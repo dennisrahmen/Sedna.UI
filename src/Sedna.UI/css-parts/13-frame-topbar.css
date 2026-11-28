@@ -137,6 +137,20 @@ a.topbar-version--pre:hover {
 .topbar > .topbar-section { overflow-x: clip; }
 .topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
 
+/* ── One line of words ─────────────────────────────────────────────────────
+   The bar is one row of --topbar-height, so a word in a section stays on one line and a
+   label that no longer fits ends in an ellipsis. A wrapped line made the section taller
+   than the bar, which clipped the first and the last line in half. A stack of two labels
+   (an eyebrow over a line of state) is two lines, each held to one. A menu, popover or
+   panel opened from the bar sets its own lines. */
+.topbar-section { white-space: nowrap; }
+.topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
+.topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
+
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
    line can be trimmed to its capitals and stand in the middle of its height — the same

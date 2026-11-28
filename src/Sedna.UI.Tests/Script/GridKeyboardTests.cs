@@ -410,4 +410,26 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.saved"));
         Assert.Equal("-1", await page.GetAttributeAsync("#edit", "tabindex"));
     }
+
+    [Fact]
+    public async Task An_arrow_a_cell_editor_cannot_use_scrolls_nothing()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Grid);
+        // Recorded after every handler, so it is the answer the browser acts on.
+        await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
+        await page.Locator("#c02").FocusAsync();
+
+        // F2 puts the caret at the end of "12". An arrow on towards that end would do nothing in
+        // the field, and the browser would scroll the grid's frame with it instead: it is
+        // cancelled. One back into the value moves the caret and is the field's.
+        await page.Keyboard.PressAsync("F2");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        var cancelled = await page.EvaluateAsync<bool[]>("() => window.cancelled");
+        Assert.Equal(new[] { true, true, false }, cancelled[1..]);
+        Assert.Equal("e02", await Active(page));
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => document.getElementById('e02').selectionStart"));
+    }
 }

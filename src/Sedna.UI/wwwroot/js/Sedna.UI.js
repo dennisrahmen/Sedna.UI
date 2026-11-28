@@ -82,7 +82,26 @@ window.sednaUi = window.sednaUi || {};
         }
         return null;
     }
-    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead };
+    function keepsKeys(el) {
+        if (el.isContentEditable) return true;
+        var tag = el.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag !== 'INPUT') return false;
+        return !/^(button|checkbox|submit|reset|image|color|file)$/i.test(el.type);
+    }
+    function keyIdle(el, k) {
+        if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
+        var start, end;
+        try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
+        if (start === null || start === undefined || start !== end) return false;
+        var length = String(el.value || '').length;
+        if (length === 0) return true;
+        if (el.tagName === 'TEXTAREA' && (k === 'Home' || k === 'End')) return false;
+        var back = getComputedStyle(el).direction === 'rtl';
+        var towardsStart = k === 'Home' || k === (back ? 'ArrowRight' : 'ArrowLeft');
+        return towardsStart ? start === 0 : end === length;
+    }
+    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -1048,13 +1067,7 @@ window.sednaUi = window.sednaUi || {};
         var row = cell.parentElement;
         return !!(row && row.hasAttribute('data-editing'));
     }
-    function keepsKeys(el) {
-        if (el.isContentEditable) return true;
-        var tag = el.tagName;
-        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
-        if (tag !== 'INPUT') return false;
-        return !/^(button|checkbox|submit|reset|image|color|file)$/i.test(el.type);
-    }
+    var keepsKeys = ui._.keepsKeys;
     function lostFocus() {
         var a = document.activeElement;
         return (a === null || a === document.body) && document.hasFocus();
@@ -1449,6 +1462,7 @@ window.sednaUi = window.sednaUi || {};
         }
         if (e.target !== cell) {
             var editor = editorOf(cell);
+            if (keepsKeys(e.target) && ui._.keyIdle(e.target, e.key)) e.preventDefault();
             if (cell.hasAttribute('data-editing') && editor && editor.contains(e.target)) { inEditor(e, grid, cell); return; }
             if (rowEditing(cell)) { inEditingRow(e, cell); return; }
             if (e.key === 'Escape') { e.preventDefault(); go(grid, cell); return; }
@@ -6951,7 +6965,10 @@ window.sednaUi = window.sednaUi || {};
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         var track = e.target.closest && e.target.closest('.carousel-track');
         if (!track) return;
-        if (e.target !== track && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+        if (e.target !== track && ui._.keepsKeys(e.target)) {
+            if (ui._.keyIdle(e.target, e.key)) e.preventDefault();
+            return;
+        }
         var c = rootOf(track);
         if (!c) return;
         var back = rtl(track), now = current(c), to;

@@ -314,8 +314,9 @@
        area links, the user widget's name and sign-out, the version tag. Aliases of the
        roles the header has always used, so nothing moves until an app points them
        elsewhere — a brand-coloured header with white text in the light variant is
-       --topbar-bg, --topbar-fg and --topbar-muted together, and --topbar-hover for what
-       the pointer is on. Panels that open from the header (the user menu, the search
+       --topbar-bg, --topbar-fg and --topbar-muted together, --topbar-hover for what
+       the pointer is on and --topbar-border for its dividers — all five, or a divider
+       stays the page's colour on the new one. Panels that open from the header (the user menu, the search
        results) are surfaces of their own and keep the page's roles.
 
        Each frame region with a surface of its own — the topbar, the sidebar, the bottom
@@ -589,8 +590,9 @@
        area links, the user widget's name and sign-out, the version tag. Aliases of the
        roles the header has always used, so nothing moves until an app points them
        elsewhere — a brand-coloured header with white text in the light variant is
-       --topbar-bg, --topbar-fg and --topbar-muted together, and --topbar-hover for what
-       the pointer is on. Panels that open from the header (the user menu, the search
+       --topbar-bg, --topbar-fg and --topbar-muted together, --topbar-hover for what
+       the pointer is on and --topbar-border for its dividers — all five, or a divider
+       stays the page's colour on the new one. Panels that open from the header (the user menu, the search
        results) are surfaces of their own and keep the page's roles.
 
        Each frame region with a surface of its own — the topbar, the sidebar, the bottom
