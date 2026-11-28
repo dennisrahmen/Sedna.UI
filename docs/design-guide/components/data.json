@@ -205,7 +205,7 @@
       { "text": "Saying where a page sits in a hierarchy", "instead": "/breadcrumbs" }
     ],
     "goals": [ "compare-records", "page-through-results", "find-a-record-on-a-list-page", "search-everything" ],
-    "stamp": "0554cceb095c259c"
+    "stamp": "1b891fdb80f44a2c"
   },
   {
     "page": "/chart",

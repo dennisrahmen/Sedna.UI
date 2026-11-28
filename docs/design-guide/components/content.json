@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "6a82859ac7a2cd22"
+    "stamp": "4b191780af67e2ce"
   },
   {
     "page": "/carousel",
@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "922f133f43b44252"
+    "stamp": "e04ef85b7d803ee4"
   },
   {
     "page": "/files",
@@ -128,7 +128,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "46f7c60be689408d"
+    "stamp": "54803f393f2b5591"
   },
   {
     "page": "/code-blocks",
@@ -144,7 +144,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "4cbe9fc9748296bb"
+    "stamp": "a0ccd49ec6f4dea6"
   },
   {
     "page": "/pdf",

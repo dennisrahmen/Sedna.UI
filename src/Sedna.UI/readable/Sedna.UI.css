@@ -4097,6 +4097,7 @@ a.topbar-version--pre:hover {
     min-width: 0;
     padding: 0 var(--space-5);
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
 }
 .topbar-nav::-webkit-scrollbar { display: none; }
@@ -4700,8 +4701,9 @@ a.card.card--fill { display: flex; }
    it selects.
 
    The modifier hands the head's padding to the strip. The block padding goes because
-   the tab already carries its own, and the head's border becomes the strip's line — so
-   the indicator, which is the tab's border pulled up 1px, meets the body edge. The
+   the tab already carries its own, and the strip reaches 1px down over the head's
+   border, so the line it paints in its own bottom row lies on the head's — and the
+   indicator, drawn over the strip's line, meets the body edge. The
    inline padding goes because the tab carries 16px of its own, which is the body's
    gutter, so the first tab's label lines up with the body text.
 
@@ -4721,7 +4723,7 @@ a.card.card--fill { display: flex; }
 .card-head--tabs .tabs {
     flex: 1;
     min-width: 0;            /* or a long strip widens the card instead of scrolling */
-    border-bottom: none;     /* the head draws the line the indicator sits on */
+    margin-block-end: -1px;  /* its line on the head's, so the indicator covers both */
 }
 /* The tab's inline padding IS the body's gutter, and has to stay it under compact
    density too, or the first label drifts off the body text when the gutter narrows.
@@ -5435,7 +5437,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
    container: a lone action under a list on a phone, a large touch target. The button
    keeps its tier's height and centres its label; a label too long for the width wraps.
    `.tabs--fill` and `.segmented--fill` are the same modifier for a row of options,
-   which share the width equally. */
+   which share the width equally; `.tabs--fill-narrow` and `.segmented--fill-narrow`
+   share it on a phone only and keep their natural width above the breakpoint. */
 .btn.btn--fill { display: flex; width: 100%; white-space: normal; }
 
 /* A label that may run to two lines — a recipient's name over their organisation in a
@@ -7763,7 +7766,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 }
 .markdown-body pre {
     background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-surface);
-    padding: var(--space-5) var(--space-6); overflow-x: auto; margin: 0.6em 0;
+    padding: var(--space-5) var(--space-6); overflow-x: auto; overflow-y: hidden; margin: 0.6em 0;
 }
 .markdown-body pre code { background: none; border: none; padding: 0; }
 /* An image or a video in the text is never wider than it, and keeps its proportions. */
@@ -7779,7 +7782,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
    content sets its minimum size: it scrolls, and the renderer gives it a tab stop so a
    keyboard can reach the part that is off-screen. Alignment is the `align` attribute the
    renderer writes, which is what a GitHub-flavoured table says. */
-.markdown-body table { display: block; overflow-x: auto; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
+.markdown-body table { display: block; overflow-x: auto; overflow-y: hidden; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
 .markdown-body th, .markdown-body td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
 .markdown-body th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 .markdown-body :is(th, td)[align="center"] { text-align: center; }
@@ -8056,6 +8059,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
     overflow-x: auto;
+    overflow-y: hidden;
 }
 .editor .ql-editor .ql-code-block-container .ql-ui { top: var(--space-2); inset-inline-end: var(--space-2); }
 .editor .ql-editor a { color: var(--accent); text-decoration: underline; }
@@ -11438,11 +11442,23 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     display: flex;
     align-items: stretch;
     gap: var(--space-1);
-    border-bottom: 1px solid var(--border);
+    /* The strip's line is painted inside its own box, as its bottom pixel row, rather
+       than as a border under it. A scroller clips what it holds at its padding edge, so
+       a tab cannot reach a border below it: pulled over one with a negative margin, the
+       indicator lost its lower pixel to the clip and the strip gained a pixel of
+       vertical overflow, which a trackpad scrolled. Painted inside, the line lies under
+       the tabs and the active tab's indicator is drawn over it. The background stays
+       where it is while the tabs scroll, so the line runs the strip's whole width. */
+    background-image: linear-gradient(var(--border), var(--border));
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
     /* Overflow scrolls rather than wraps. A wrapped second row pushes the content
        down and the underline stops reading as one continuous strip. The scrollbar
-       is hidden because the tabs themselves are the affordance. */
+       is hidden because the tabs themselves are the affordance. Sideways only: a
+       strip of tabs is one row high and never scrolls up and down (OverflowAxisTests). */
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
@@ -11457,8 +11473,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     border: none;
     /* The indicator is a transparent border that gains a colour, not a border that
        appears — otherwise the label jumps 2px when it is selected. */
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;              /* sit the indicator on the container's line */
+    border-bottom: 2px solid transparent;   /* drawn over the strip's line */
     color: var(--muted);
     font-family: inherit;
     font-size: var(--text-4);
@@ -11520,9 +11535,30 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .tabs--fill > .menu-anchor { inline-size: auto; block-size: auto; }
 .tabs--fill > .menu-anchor > .tab { flex: 1 1 auto; }
 
+/* Filling on a phone only: `--fill-narrow` shares the row below the phone breakpoint and
+   leaves the tabs their natural widths above it, where a strip of four stretched across a
+   wide panel reads as a row of buttons. The same rules as `--fill`, inside the breakpoint.
+   Every filling row has this twin (FillModifierTests). */
+@media (max-width: 560px) {
+    .tabs.tabs--fill-narrow {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(min-content, 1fr);
+    }
+    .tabs--fill-narrow > .tab,
+    .tabs--fill-narrow > .menu-anchor > .tab {
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+    .tabs--fill-narrow > .menu-anchor { align-self: stretch; }
+    .tabs--fill-narrow > .menu-anchor > .tab { flex: 1 1 auto; }
+}
+
 /* A strip inside a card head is `.card-head--tabs`, declared beside `.card-head` in
-   30-cards.css because it is that head's modifier. It drops this padding, the strip's
-   own bottom border and the head's block padding, so the indicator meets the body
+   30-cards.css because it is that head's modifier. It drops the head's padding and
+   lays the strip's line over the head's border, so the indicator meets the body
    edge. Do not write a second answer here. */
 
 /* ── A word on its own ─────────────────────────────────────────────────────
@@ -11865,6 +11901,24 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    tab's is in `.tabs--fill`. */
 .segmented--fill > .menu-anchor { inline-size: auto; block-size: auto; }
 .segmented--fill > .menu-anchor > .segmented-option { flex: 1 1 auto; }
+/* As wide as its container on a phone only, its natural width above the breakpoint —
+   the same rules as `--fill`, inside it. `.tabs--fill-narrow` is its twin. */
+@media (max-width: 560px) {
+    .segmented.segmented--fill-narrow {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+    .segmented--fill-narrow > .segmented-option,
+    .segmented--fill-narrow > .menu-anchor > .segmented-option {
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+    }
+    .segmented--fill-narrow > .menu-anchor { align-self: stretch; }
+    .segmented--fill-narrow > .menu-anchor > .segmented-option { flex: 1 1 auto; }
+}
 .segmented-option input {
     position: absolute;
     inset: 0;
@@ -14470,6 +14524,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     margin: 0;
     padding: var(--space-6) var(--space-7);
     overflow-x: auto;
+    overflow-y: hidden;
     font-family: var(--font-mono);
     font-size: var(--text-3);
     line-height: 1.55;
@@ -14663,6 +14718,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 }
 .diff-body {
     overflow-x: auto;
+    overflow-y: hidden;
     direction: ltr;
 }
 .diff-table {
@@ -14992,6 +15048,7 @@ td.diff-gap { background: var(--surface-soft); }
     gap: var(--space-3);
     margin-bottom: var(--space-6);
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
     font-size: var(--text-3);
     white-space: nowrap;
@@ -17933,6 +17990,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     display: flex;
     gap: var(--carousel-gap);
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: inline mandatory;
     /* The buttons and the dots are the way to see where it is; a scrollbar under a row
@@ -18169,7 +18227,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 /* A table in untrusted prose is the one thing that breaks the page width, because
    its own content sets its minimum size. */
-.prose table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; }
+.prose table { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
 .prose :is(th, td):not(:has(*)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
 .prose th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
@@ -18226,7 +18284,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 /* A <pre> arriving from elsewhere has lines nobody chose the length of, so it
    wraps rather than pushing the card wide — and still scrolls, because a single
    unbreakable token has nowhere to wrap. */
-.prose--foreign pre { white-space: pre-wrap; overflow-x: auto; }
+.prose--foreign pre { white-space: pre-wrap; overflow-x: auto; overflow-y: hidden; }
 /* Everything that carries its own intrinsic size. `.prose` already caps <img>;
    an embed, a video and an inline <svg> are the ones that get missed. */
 .prose--foreign img,
@@ -18607,6 +18665,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     grid-auto-columns: minmax(min(15rem, 80%), 1fr);
     gap: var(--space-5);
     overflow-x: auto;
+    /* A board an app gives a height scrolls down as well: lanes outgrow it. */
+    overflow-y: auto;
     padding-block-end: var(--space-2);
 }
 .drag-lane {
@@ -22907,6 +22967,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     padding: var(--space-3) var(--space-4);
     max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     border-radius: var(--radius-inner);
     background: var(--code-bg);
     color: var(--code-fg);
@@ -25500,6 +25561,9 @@ button.inbox-item-title {
     padding: var(--space-9);
     list-style: none;
     overflow-x: auto;
+    /* A diagram an app gives a height scrolls down as well, as a long one laid down the
+       page does. */
+    overflow-y: auto;
     overscroll-behavior-x: contain;
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;
@@ -28163,6 +28227,12 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .chart:focus-visible:not([data-chart-pointer])::after { outline: 2px solid CanvasText; outline-offset: -2px; }
     button.chart-key:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
 
+    /* A tab strip's line is a gradient in its own bottom row, so the tab's indicator can
+       be drawn over it, and the mode drops every gradient. The strip keeps its own paint —
+       the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
+    .tabs { forced-color-adjust: none; }
+    .tabs > * { forced-color-adjust: auto; }
+
     /* Selected and current states are backgrounds, which are flattened away. An
        outline is what is left that the mode still paints. */
     .nav-link.active,
@@ -28708,7 +28778,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    lets a descendant ask whether this scroller can still be scrolled: a pinned table
    column asks, so that its edge shadow is painted only while a column is actually
    hidden behind it. */
-.sedna-scroll-x { overflow-x: auto; container-type: scroll-state; }
+.sedna-scroll-x { overflow-x: auto; overflow-y: hidden; container-type: scroll-state; }
 
 /* And the block axis. `.sedna-scroll` supplied the scrollbar and the edge fade (in
    16-frame-page-scroll.css) but neither of the two declarations that make it a

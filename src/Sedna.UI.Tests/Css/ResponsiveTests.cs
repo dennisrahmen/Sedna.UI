@@ -29,6 +29,7 @@ public class ResponsiveTests
         "flex-basis", "align-items", "align-self", "justify-content", "order",
         "gap", "row-gap", "column-gap",
         "grid-template-columns", "grid-template-rows", "grid-template-areas", "grid-area", "grid-column", "grid-row",
+        "grid-auto-flow", "grid-auto-columns", "grid-auto-rows",
         "position", "top", "right", "bottom", "left", "float", "clear",
         "inset", "inset-block", "inset-inline", "inset-block-start", "inset-block-end",
         "inset-inline-start", "inset-inline-end",

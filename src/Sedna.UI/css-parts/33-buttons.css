@@ -69,7 +69,8 @@
    container: a lone action under a list on a phone, a large touch target. The button
    keeps its tier's height and centres its label; a label too long for the width wraps.
    `.tabs--fill` and `.segmented--fill` are the same modifier for a row of options,
-   which share the width equally. */
+   which share the width equally; `.tabs--fill-narrow` and `.segmented--fill-narrow`
+   share it on a phone only and keep their natural width above the breakpoint. */
 .btn.btn--fill { display: flex; width: 100%; white-space: normal; }
 
 /* A label that may run to two lines — a recipient's name over their organisation in a

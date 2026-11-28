@@ -91,6 +91,24 @@
    tab's is in `.tabs--fill`. */
 .segmented--fill > .menu-anchor { inline-size: auto; block-size: auto; }
 .segmented--fill > .menu-anchor > .segmented-option { flex: 1 1 auto; }
+/* As wide as its container on a phone only, its natural width above the breakpoint —
+   the same rules as `--fill`, inside it. `.tabs--fill-narrow` is its twin. */
+@media (max-width: 560px) {
+    .segmented.segmented--fill-narrow {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+    .segmented--fill-narrow > .segmented-option,
+    .segmented--fill-narrow > .menu-anchor > .segmented-option {
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+    }
+    .segmented--fill-narrow > .menu-anchor { align-self: stretch; }
+    .segmented--fill-narrow > .menu-anchor > .segmented-option { flex: 1 1 auto; }
+}
 .segmented-option input {
     position: absolute;
     inset: 0;

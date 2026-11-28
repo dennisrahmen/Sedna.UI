@@ -6226,14 +6226,22 @@
       "family": "segmented",
       "variants": [
         "segmented--fill",
+        "segmented--fill-narrow",
         "segmented--lg",
         "segmented--sm"
       ],
       "combinedWith": [
-        "segmented--fill"
+        "segmented--fill",
+        "segmented--fill-narrow"
       ]
     },
     "segmented--fill": {
+      "family": "segmented",
+      "combinedWith": [
+        "segmented"
+      ]
+    },
+    "segmented--fill-narrow": {
       "family": "segmented",
       "combinedWith": [
         "segmented"
@@ -6892,13 +6900,21 @@
     "tabs": {
       "family": "tabs",
       "variants": [
-        "tabs--fill"
+        "tabs--fill",
+        "tabs--fill-narrow"
       ],
       "combinedWith": [
-        "tabs--fill"
+        "tabs--fill",
+        "tabs--fill-narrow"
       ]
     },
     "tabs--fill": {
+      "family": "tabs",
+      "combinedWith": [
+        "tabs"
+      ]
+    },
+    "tabs--fill-narrow": {
       "family": "tabs",
       "combinedWith": [
         "tabs"

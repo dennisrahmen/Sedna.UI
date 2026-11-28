@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
 namespace Sedna.UI.Tests;
@@ -82,6 +83,85 @@ public class FillModifierTests : ScriptTestBase
         Assert.True(Math.Abs(r[1]) < 0.5, $"The trigger is {r[1]:0.0}px off its anchor's width.");
         Assert.True(r[2] < 0.5, $"The trigger's top and bottom are {r[2]:0.0}px off its siblings'.");
         Assert.True(r[3] <= 0, $".{classes} overflows by {r[3]}px.");
+    }
+
+    /// <summary>
+    /// Every row of options that fills — a block whose <c>--fill</c> modifier treats an item in a
+    /// <c>.menu-anchor</c> as an item — and nothing else.
+    /// </summary>
+    private static ISet<string> FillingRows() =>
+        Regex.Matches(Assets.StripComments(Assets.Css), @"\.([a-z][a-z0-9-]*)--fill\s*>\s*\.menu-anchor\b")
+            .Select(m => m.Groups[1].Value).ToHashSet();
+
+    /// <summary>
+    /// Each filling row has a twin that fills on a phone only, and each is measured below. A new
+    /// filling row gets a line in <see cref="Rows"/> and its <c>--fill-narrow</c> twin.
+    /// </summary>
+    [Fact]
+    public void Every_filling_row_has_a_twin_that_fills_on_a_phone_only()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var rows = FillingRows();
+        Assert.NotEmpty(rows);
+        var measured = Rows().Select(r => ((string)r[0]).Split(' ')[0]).ToHashSet();
+        Assert.True(rows.SetEquals(measured),
+            $"Filling rows in the stylesheet: {string.Join(", ", rows.Order())}; measured here: {string.Join(", ", measured.Order())}.");
+        foreach (var block in rows)
+        {
+            Assert.True(css.Contains($".{block}--fill-narrow > .menu-anchor", StringComparison.Ordinal),
+                $".{block}--fill has no .{block}--fill-narrow twin that treats a .menu-anchor as an item.");
+            Assert.Matches(new Regex(@"@media \(max-width: 560px\)\s*\{[^@]*\." + Regex.Escape(block) + @"\." + Regex.Escape(block) + "--fill-narrow"), css);
+        }
+    }
+
+    public static TheoryData<string, string, bool> NarrowRows()
+    {
+        var data = new TheoryData<string, string, bool>();
+        foreach (var source in new[] { Rows(), RowsWithAMenu() })
+            foreach (var row in source)
+                foreach (var phone in new[] { false, true })
+                    data.Add(((string)row[0]).Replace("--fill", "--fill-narrow", StringComparison.Ordinal), (string)row[1], phone);
+        return data;
+    }
+
+    /// <summary>
+    /// <c>--fill-narrow</c> leaves the row its natural width on a desktop, and on a phone shares it
+    /// as <c>--fill</c> does — a trigger in a <c>.menu-anchor</c> included.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(NarrowRows))]
+    public async Task A_row_that_fills_on_a_phone_only_is_natural_on_a_desktop(string classes, string items, bool phone)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""
+            <div style="width: 640px"><div class="{classes}" id="row">{items}</div></div>
+            """);
+        await page.SetViewportSizeAsync(phone ? 375 : 1280, 800);
+
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+                const row = document.getElementById('row');
+                const widths = [...row.children].map(c => c.getBoundingClientRect().width);
+                const trigger = document.getElementById('trigger');
+                return [Math.max(...widths) - Math.min(...widths), row.scrollWidth - row.clientWidth,
+                        row.getBoundingClientRect().width, row.parentElement.getBoundingClientRect().width,
+                        trigger ? trigger.getBoundingClientRect().width - trigger.parentElement.getBoundingClientRect().width : 0,
+                        [...row.children].reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)];
+            }
+            """);
+        if (phone)
+        {
+            Assert.True(r[0] < 1, $"On a phone the items of .{classes} differ in width by {r[0]:0.0}px.");
+            Assert.True(r[1] <= 0, $"On a phone .{classes} overflows by {r[1]}px.");
+            Assert.True(Math.Abs(r[2] - r[3]) < 0.5,
+                $"On a phone .{classes} is {r[2]:0}px wide in a {r[3]:0}px container.");
+            Assert.True(Math.Abs(r[4]) < 0.5, $"On a phone the trigger is {r[4]:0.0}px off its anchor's width.");
+        }
+        else
+        {
+            Assert.True(r[0] >= 1, $"On a desktop the items of .{classes} share the row equally; they keep their own widths.");
+            Assert.True(r[5] < r[3] - 1, $"On a desktop the items of .{classes} fill the {r[3]:0}px container.");
+        }
     }
 
     [Fact]

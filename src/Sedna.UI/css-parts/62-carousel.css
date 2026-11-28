@@ -54,6 +54,7 @@
     display: flex;
     gap: var(--carousel-gap);
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: inline mandatory;
     /* The buttons and the dots are the way to see where it is; a scrollbar under a row
