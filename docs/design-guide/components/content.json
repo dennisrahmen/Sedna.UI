@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "e04ef85b7d803ee4"
+    "stamp": "945393d55b62ddda"
   },
   {
     "page": "/files",

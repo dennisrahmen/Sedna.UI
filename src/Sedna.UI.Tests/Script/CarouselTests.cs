@@ -21,7 +21,7 @@ public class CarouselTests : ScriptTestBase
         <section class="carousel" aria-roledescription="carousel" aria-label="News" data-carousel id="c" style="width:400px">
           <div class="carousel-track" tabindex="0" aria-label="Slides" id="track">
             <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 of 4" style="height:80px">One</div>
-            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="2 of 4" style="height:80px">Two</div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="2 of 4" style="height:80px">Two <input type="checkbox" id="check" aria-label="Keep" /></div>
             <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="3 of 4" style="height:80px">Three <input id="field" /></div>
             <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="4 of 4" style="height:80px">Four</div>
           </div>
@@ -114,9 +114,11 @@ public class CarouselTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('next').getAttribute('aria-disabled') === 'true'");
 
         // A press on the disabled button goes nowhere, and keeps the focus where it was.
+        var rest = await Js.ScrollPosition(page, "#track");
         await page.FocusAsync("#next");
         await page.Keyboard.PressAsync("Enter");
-        await Js.Frames(page);
+        await Js.ScrollAtRest(page, "#track");
+        Assert.Equal(rest, await Js.ScrollPosition(page, "#track"));
         Assert.Equal(3, await Current(page));
         Assert.Equal("next", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
@@ -149,12 +151,51 @@ public class CarouselTests : ScriptTestBase
         await page.Keyboard.PressAsync("Home");
         await WaitForCurrent(page, 1);
 
-        // An arrow key in a field inside a slide is the field's.
+        // An arrow key on a checkbox in a slide moves the slides, as on any element there.
+        await Js.Run(page, "() => sednaUi.carousel.go('c', 1)");
+        await WaitForCurrent(page, 2);
+        await page.FocusAsync("#check");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await WaitForCurrent(page, 3);
+    }
+
+    /// <summary>What the page did with each key: whether its default was cancelled.</summary>
+    private static Task<bool[]> Cancelled(IPage page) =>
+        page.EvaluateAsync<bool[]>("() => window.cancelled.splice(0)");
+
+    [Fact]
+    public async Task A_field_in_a_slide_keeps_its_arrow_keys_and_one_it_cannot_use_scrolls_nothing()
+    {
+        if (NoBrowser) return;
+        var page = await OpenReduced();
+        // Recorded after every handler, so it is the answer the browser acts on.
+        await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
         await Js.Run(page, "() => sednaUi.carousel.go('c', 2)");
         await WaitForCurrent(page, 3);
         await page.FocusAsync("#field");
+
+        // With nothing typed, the arrow and Home and End would do nothing in the field. Left to
+        // the browser they scroll the track, and WebKit does — some of the time, some frames
+        // later, which is why waiting for frames and reading the slide was not enough: the key
+        // has to be cancelled, so the scroll never starts.
+        foreach (var key in new[] { "ArrowRight", "ArrowLeft", "End", "Home" })
+            await page.Keyboard.PressAsync(key);
+        var idle = await Cancelled(page);
+        Assert.Equal(new[] { true, true, true, true }, idle);
+
+        // With words in it the arrows move the caret, and only at an end do they stop there.
+        await page.Keyboard.TypeAsync("abc");
+        await Cancelled(page);
+        await page.Keyboard.PressAsync("ArrowLeft");
         await page.Keyboard.PressAsync("ArrowRight");
-        await Js.Frames(page);
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        var moved = await Cancelled(page);
+        Assert.Equal(new[] { false, false, true, false, true }, moved);
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => document.getElementById('field').selectionStart"));
+
+        await Js.ScrollAtRest(page, "#track");
         Assert.Equal(2, await Current(page));
     }
 

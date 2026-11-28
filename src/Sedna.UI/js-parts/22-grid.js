@@ -156,15 +156,7 @@
         return !!(row && row.hasAttribute('data-editing'));
     }
 
-    /* A control that keeps the arrow keys for itself: one typed into, a list, a radio
-       group, a slider. */
-    function keepsKeys(el) {
-        if (el.isContentEditable) return true;
-        var tag = el.tagName;
-        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
-        if (tag !== 'INPUT') return false;
-        return !/^(button|checkbox|submit|reset|image|color|file)$/i.test(el.type);
-    }
+    var keepsKeys = ui._.keepsKeys;
 
     /* Focus fell to the page — its node was removed or hidden — and not away from it. */
     function lostFocus() {
@@ -647,6 +639,8 @@
 
         if (e.target !== cell) {
             var editor = editorOf(cell);
+            // A key a field keeps but cannot use would scroll the grid's frame instead.
+            if (keepsKeys(e.target) && ui._.keyIdle(e.target, e.key)) e.preventDefault();
             if (cell.hasAttribute('data-editing') && editor && editor.contains(e.target)) { inEditor(e, grid, cell); return; }
             if (rowEditing(cell)) { inEditingRow(e, cell); return; }
             if (e.key === 'Escape') { e.preventDefault(); go(grid, cell); return; }

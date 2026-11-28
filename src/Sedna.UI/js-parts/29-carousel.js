@@ -165,8 +165,13 @@
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         var track = e.target.closest && e.target.closest('.carousel-track');
         if (!track) return;
-        // A field inside a slide keeps its own arrow keys.
-        if (e.target !== track && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+        // A field inside a slide keeps its own arrow keys. One it cannot use — its caret
+        // already at that end — is cancelled, or the browser scrolls the track with it and
+        // the snap carries the track to the next slide.
+        if (e.target !== track && ui._.keepsKeys(e.target)) {
+            if (ui._.keyIdle(e.target, e.key)) e.preventDefault();
+            return;
+        }
         var c = rootOf(track);
         if (!c) return;
         var back = rtl(track), now = current(c), to;

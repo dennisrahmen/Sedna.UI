@@ -271,7 +271,37 @@ window.sednaUi = window.sednaUi || {};
         return null;
     }
 
-    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead };
+    /* A control that keeps the arrow keys for itself: one typed into, a list, a radio
+       group, a slider. A checkbox or a button does not, so a part that moves on the
+       arrow keys moves from one as from any other element. */
+    function keepsKeys(el) {
+        if (el.isContentEditable) return true;
+        var tag = el.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag !== 'INPUT') return false;
+        return !/^(button|checkbox|submit|reset|image|color|file)$/i.test(el.type);
+    }
+
+    /* Whether a key a field keeps would do nothing in it: an arrow, Home or End towards
+       an end its caret is already at, or in a field with nothing typed. The browser hands
+       such a key on to scroll the nearest scroller, and WebKit does, so a part that leaves
+       a field its keys cancels this one — in a carousel the scroll snapped to the next
+       slide. A field whose caret cannot be read (a number, a slider, a list) is its own. */
+    function keyIdle(el, k) {
+        if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
+        var start, end;
+        try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
+        if (start === null || start === undefined || start !== end) return false;
+        var length = String(el.value || '').length;
+        if (length === 0) return true;
+        // Home and End in a textarea go to the line's ends, which the offsets do not say.
+        if (el.tagName === 'TEXTAREA' && (k === 'Home' || k === 'End')) return false;
+        var back = getComputedStyle(el).direction === 'rtl';
+        var towardsStart = k === 'Home' || k === (back ? 'ArrowRight' : 'ArrowLeft');
+        return towardsStart ? start === 0 : end === length;
+    }
+
+    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -1988,15 +2018,7 @@ window.sednaUi = window.sednaUi || {};
         return !!(row && row.hasAttribute('data-editing'));
     }
 
-    /* A control that keeps the arrow keys for itself: one typed into, a list, a radio
-       group, a slider. */
-    function keepsKeys(el) {
-        if (el.isContentEditable) return true;
-        var tag = el.tagName;
-        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
-        if (tag !== 'INPUT') return false;
-        return !/^(button|checkbox|submit|reset|image|color|file)$/i.test(el.type);
-    }
+    var keepsKeys = ui._.keepsKeys;
 
     /* Focus fell to the page — its node was removed or hidden — and not away from it. */
     function lostFocus() {
@@ -2479,6 +2501,8 @@ window.sednaUi = window.sednaUi || {};
 
         if (e.target !== cell) {
             var editor = editorOf(cell);
+            // A key a field keeps but cannot use would scroll the grid's frame instead.
+            if (keepsKeys(e.target) && ui._.keyIdle(e.target, e.key)) e.preventDefault();
             if (cell.hasAttribute('data-editing') && editor && editor.contains(e.target)) { inEditor(e, grid, cell); return; }
             if (rowEditing(cell)) { inEditingRow(e, cell); return; }
             if (e.key === 'Escape') { e.preventDefault(); go(grid, cell); return; }
@@ -10866,8 +10890,13 @@ window.sednaUi = window.sednaUi || {};
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         var track = e.target.closest && e.target.closest('.carousel-track');
         if (!track) return;
-        // A field inside a slide keeps its own arrow keys.
-        if (e.target !== track && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+        // A field inside a slide keeps its own arrow keys. One it cannot use — its caret
+        // already at that end — is cancelled, or the browser scrolls the track with it and
+        // the snap carries the track to the next slide.
+        if (e.target !== track && ui._.keepsKeys(e.target)) {
+            if (ui._.keyIdle(e.target, e.key)) e.preventDefault();
+            return;
+        }
         var c = rootOf(track);
         if (!c) return;
         var back = rtl(track), now = current(c), to;

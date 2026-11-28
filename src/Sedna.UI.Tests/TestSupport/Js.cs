@@ -39,6 +39,10 @@ internal static class Js
     /// passed, however slow the machine. What a test waits on when it checks that nothing
     /// happened — a wait in milliseconds proves that only on a machine fast enough. Not on a
     /// page whose clock is paused: frames run on that clock too, and there the test runs it.
+    /// Not for what the browser itself does with an input either: WebKit starts the scroll an
+    /// unhandled key causes frames after the key, so a key that must not scroll is checked by
+    /// its default being cancelled (CarouselTests, GridKeyboardTests), and a scroller that must
+    /// not have moved is read after <see cref="ScrollAtRest"/>.
     /// </summary>
     public static Task Frames(IPage page, int count = 2) =>
         page.EvaluateAsync("n => new Promise(r => { const step = k => k ? requestAnimationFrame(() => step(k - 1)) : r(); step(n); })", count);

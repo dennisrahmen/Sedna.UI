@@ -196,7 +196,37 @@ window.sednaUi = window.sednaUi || {};
         return null;
     }
 
-    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead };
+    /* A control that keeps the arrow keys for itself: one typed into, a list, a radio
+       group, a slider. A checkbox or a button does not, so a part that moves on the
+       arrow keys moves from one as from any other element. */
+    function keepsKeys(el) {
+        if (el.isContentEditable) return true;
+        var tag = el.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag !== 'INPUT') return false;
+        return !/^(button|checkbox|submit|reset|image|color|file)$/i.test(el.type);
+    }
+
+    /* Whether a key a field keeps would do nothing in it: an arrow, Home or End towards
+       an end its caret is already at, or in a field with nothing typed. The browser hands
+       such a key on to scroll the nearest scroller, and WebKit does, so a part that leaves
+       a field its keys cancels this one — in a carousel the scroll snapped to the next
+       slide. A field whose caret cannot be read (a number, a slider, a list) is its own. */
+    function keyIdle(el, k) {
+        if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
+        var start, end;
+        try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
+        if (start === null || start === undefined || start !== end) return false;
+        var length = String(el.value || '').length;
+        if (length === 0) return true;
+        // Home and End in a textarea go to the line's ends, which the offsets do not say.
+        if (el.tagName === 'TEXTAREA' && (k === 'Home' || k === 'End')) return false;
+        var back = getComputedStyle(el).direction === 'rtl';
+        var towardsStart = k === 'Home' || k === (back ? 'ArrowRight' : 'ArrowLeft');
+        return towardsStart ? start === 0 : end === length;
+    }
+
+    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
 
     ui.configure = function (opts) {
         if (!opts) return;
