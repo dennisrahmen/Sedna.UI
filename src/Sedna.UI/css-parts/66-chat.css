@@ -159,6 +159,7 @@
     padding: var(--space-3) var(--space-4);
     max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     border-radius: var(--radius-inner);
     background: var(--code-bg);
     color: var(--code-fg);

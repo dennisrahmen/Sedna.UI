@@ -213,8 +213,9 @@ a.card.card--fill { display: flex; }
    it selects.
 
    The modifier hands the head's padding to the strip. The block padding goes because
-   the tab already carries its own, and the head's border becomes the strip's line — so
-   the indicator, which is the tab's border pulled up 1px, meets the body edge. The
+   the tab already carries its own, and the strip reaches 1px down over the head's
+   border, so the line it paints in its own bottom row lies on the head's — and the
+   indicator, drawn over the strip's line, meets the body edge. The
    inline padding goes because the tab carries 16px of its own, which is the body's
    gutter, so the first tab's label lines up with the body text.
 
@@ -234,7 +235,7 @@ a.card.card--fill { display: flex; }
 .card-head--tabs .tabs {
     flex: 1;
     min-width: 0;            /* or a long strip widens the card instead of scrolling */
-    border-bottom: none;     /* the head draws the line the indicator sits on */
+    margin-block-end: -1px;  /* its line on the head's, so the indicator covers both */
 }
 /* The tab's inline padding IS the body's gutter, and has to stay it under compact
    density too, or the first label drifts off the body text when the gutter narrows.

@@ -246,7 +246,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 }
 .markdown-body pre {
     background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-surface);
-    padding: var(--space-5) var(--space-6); overflow-x: auto; margin: 0.6em 0;
+    padding: var(--space-5) var(--space-6); overflow-x: auto; overflow-y: hidden; margin: 0.6em 0;
 }
 .markdown-body pre code { background: none; border: none; padding: 0; }
 /* An image or a video in the text is never wider than it, and keeps its proportions. */
@@ -262,7 +262,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
    content sets its minimum size: it scrolls, and the renderer gives it a tab stop so a
    keyboard can reach the part that is off-screen. Alignment is the `align` attribute the
    renderer writes, which is what a GitHub-flavoured table says. */
-.markdown-body table { display: block; overflow-x: auto; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
+.markdown-body table { display: block; overflow-x: auto; overflow-y: hidden; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
 .markdown-body th, .markdown-body td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
 .markdown-body th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 .markdown-body :is(th, td)[align="center"] { text-align: center; }

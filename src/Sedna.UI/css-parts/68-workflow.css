@@ -228,6 +228,9 @@
     padding: var(--space-9);
     list-style: none;
     overflow-x: auto;
+    /* A diagram an app gives a height scrolls down as well, as a long one laid down the
+       page does. */
+    overflow-y: auto;
     overscroll-behavior-x: contain;
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;

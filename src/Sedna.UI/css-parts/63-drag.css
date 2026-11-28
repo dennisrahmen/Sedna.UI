@@ -151,6 +151,8 @@
     grid-auto-columns: minmax(min(15rem, 80%), 1fr);
     gap: var(--space-5);
     overflow-x: auto;
+    /* A board an app gives a height scrolls down as well: lanes outgrow it. */
+    overflow-y: auto;
     padding-block-end: var(--space-2);
 }
 .drag-lane {

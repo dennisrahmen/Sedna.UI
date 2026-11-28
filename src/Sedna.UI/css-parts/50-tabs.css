@@ -17,11 +17,23 @@
     display: flex;
     align-items: stretch;
     gap: var(--space-1);
-    border-bottom: 1px solid var(--border);
+    /* The strip's line is painted inside its own box, as its bottom pixel row, rather
+       than as a border under it. A scroller clips what it holds at its padding edge, so
+       a tab cannot reach a border below it: pulled over one with a negative margin, the
+       indicator lost its lower pixel to the clip and the strip gained a pixel of
+       vertical overflow, which a trackpad scrolled. Painted inside, the line lies under
+       the tabs and the active tab's indicator is drawn over it. The background stays
+       where it is while the tabs scroll, so the line runs the strip's whole width. */
+    background-image: linear-gradient(var(--border), var(--border));
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
     /* Overflow scrolls rather than wraps. A wrapped second row pushes the content
        down and the underline stops reading as one continuous strip. The scrollbar
-       is hidden because the tabs themselves are the affordance. */
+       is hidden because the tabs themselves are the affordance. Sideways only: a
+       strip of tabs is one row high and never scrolls up and down (OverflowAxisTests). */
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
@@ -36,8 +48,7 @@
     border: none;
     /* The indicator is a transparent border that gains a colour, not a border that
        appears — otherwise the label jumps 2px when it is selected. */
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;              /* sit the indicator on the container's line */
+    border-bottom: 2px solid transparent;   /* drawn over the strip's line */
     color: var(--muted);
     font-family: inherit;
     font-size: var(--text-4);
@@ -100,8 +111,8 @@
 .tabs--fill > .menu-anchor > .tab { flex: 1 1 auto; }
 
 /* A strip inside a card head is `.card-head--tabs`, declared beside `.card-head` in
-   30-cards.css because it is that head's modifier. It drops this padding, the strip's
-   own bottom border and the head's block padding, so the indicator meets the body
+   30-cards.css because it is that head's modifier. It drops the head's padding and
+   lays the strip's line over the head's border, so the indicator meets the body
    edge. Do not write a second answer here. */
 
 /* ── A word on its own ─────────────────────────────────────────────────────

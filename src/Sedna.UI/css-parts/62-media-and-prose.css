@@ -196,7 +196,7 @@
 }
 /* A table in untrusted prose is the one thing that breaks the page width, because
    its own content sets its minimum size. */
-.prose table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; }
+.prose table { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
 .prose :is(th, td):not(:has(*)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
 .prose th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
@@ -253,7 +253,7 @@
 /* A <pre> arriving from elsewhere has lines nobody chose the length of, so it
    wraps rather than pushing the card wide — and still scrolls, because a single
    unbreakable token has nowhere to wrap. */
-.prose--foreign pre { white-space: pre-wrap; overflow-x: auto; }
+.prose--foreign pre { white-space: pre-wrap; overflow-x: auto; overflow-y: hidden; }
 /* Everything that carries its own intrinsic size. `.prose` already caps <img>;
    an embed, a video and an inline <svg> are the ones that get missed. */
 .prose--foreign img,
