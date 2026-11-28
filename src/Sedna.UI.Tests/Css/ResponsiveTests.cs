@@ -15,6 +15,7 @@ public class ResponsiveTests
     private static readonly HashSet<string> GeometryProperties = new(StringComparer.Ordinal)
     {
         "width", "min-width", "max-width", "height", "min-height", "max-height",
+        "inline-size", "min-inline-size", "max-inline-size", "block-size", "min-block-size", "max-block-size",
         "aspect-ratio", "object-fit", "visibility", "content", "pointer-events",
         "clip-path", "border-spacing", "border-collapse",
         // Print flow, and the outlines forced colours needs.

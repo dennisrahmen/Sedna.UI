@@ -41,8 +41,8 @@
     from { opacity: 0; transform: translateY(4px); }
 }
 
-:where(.tr-clickable > td:first-child, :is(a, button).list-row) { position: relative; }
-.tr-clickable:not([aria-selected="true"]):hover > td:first-child::after,
+:where(.tr-clickable > :is(td, th):first-child, :is(a, button).list-row) { position: relative; }
+.tr-clickable:not([aria-selected="true"]):hover > :is(td, th):first-child::after,
 :is(a, button).list-row:not([aria-selected="true"], [aria-current="true"]):hover::after {
     content: "";
     position: absolute;

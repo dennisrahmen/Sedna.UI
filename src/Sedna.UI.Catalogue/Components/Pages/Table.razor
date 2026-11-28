@@ -135,7 +135,9 @@
             scrolls under it — use it for the column a row is <em>identified</em> by;
             <code>.table--pin-end</code> does the same at the other edge, where a row's actions are.
             Both need a horizontal scroll container, <code>.sedna-scroll-x</code>, and neither combines
-            with <code>.table--stack</code>, which has no sideways scroll to pin against.
+            with <code>.table--stack</code>, which has no sideways scroll to pin against. The column
+            a row is identified by is its row header, <code>&lt;th scope="row"&gt;</code>: it is
+            pinned, striped and selected like any body cell and keeps the body's look.
             <strong>Scroll this table both ways.</strong>
         </p>
     </CatExample>

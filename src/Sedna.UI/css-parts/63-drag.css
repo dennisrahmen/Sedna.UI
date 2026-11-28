@@ -118,8 +118,14 @@
 }
 .drag-grid > .drag-item > i { font-size: var(--text-8); color: var(--muted); }
 
-/* The grip. As tall as the row, so a finger does not have to find a glyph. */
+/* The grip. As tall as the row, so a finger does not have to find a glyph. It is the top
+   of its holder's local stacking (3), and the holder isolates it, so a positioned layer
+   of the app's beside it at 2 or below lies under the grip, and the grip never paints
+   over a pinned column or a sticky header around its row. */
+:where(:has(> .drag-handle)) { isolation: isolate; }
 .drag-handle {
+    position: relative;
+    z-index: 3;
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -213,8 +213,12 @@
 
 /* A handle between the two, `[data-resize="--split-aside"]` with
    `data-resize-measure=".sedna-split-aside"`, that the reader drags to widen the aside. It
-   sits in the gap and takes no room of its own. */
+   sits in the gap and takes no room of its own. It is the top of the split's local
+   stacking (3), and the split isolates it, so a positioned layer of the app's at 2 or
+   below lies under the handle. */
+:where(.sedna-split:has(> .split-resize)) { isolation: isolate; }
 .split-resize {
+    z-index: 3;
     flex: 0 0 var(--space-7);
     align-self: stretch;
     min-inline-size: 0;

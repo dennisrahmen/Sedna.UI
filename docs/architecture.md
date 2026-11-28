@@ -618,6 +618,22 @@ menu and the keyboard's focus ring above everything else in the frame.
 fork's bracket peels off a straight wire rather than notching it, and `2` for what sits on a line —
 a decision's diamond and a loop's count.
 
+**Every grip is `3`, the top of its holder's local stacking, and the holder isolates it.** The
+grips are `.card-resize` and its `--inline` and `--corner` forms, a table's `.col-resize`, the
+`.split-resize` between a split's two sides, a calendar block's `.cal-resize` and `.drag-handle`.
+Whatever holds one — the card or the app's own panel, the header cell, the `.sedna-split`, the
+calendar block, the row or head the handle sits in — is a stacking context (`isolation: isolate`, or
+the `z-index` it has already), so:
+
+- anything an app positions inside the holder at `2` or below lies under the grip — a layer that
+  covers a panel while a `.panel-grid` is arranged, a positioned tile, a cell's own badge;
+- the grip never reaches past its holder, so it does not paint over a pinned column, a sticky
+  header or a toolbar that the holder scrolls under.
+
+An app layer that must cover the grips as well takes a `z-index` above `3` and owns that choice.
+A dropdown inside a holder is ordered within it; the library's menus are raised into the top layer
+when they open, so they are not.
+
 **The local values are a scale of their own, and a sticky table uses three of them.** They order
 cells inside one table and never anything else: `1` is a pinned column's body cells, above the static
 cells they slide across; `2` is `.table--sticky`'s header row and `.table--sticky-foot`'s footer row,

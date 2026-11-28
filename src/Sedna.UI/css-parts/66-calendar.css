@@ -1251,8 +1251,10 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     inset-inline: 0;
     inset-block-end: 0;
     block-size: var(--space-3);
-    /* Local stacking: over the block's own ::after, which covers its last part-line. */
-    z-index: 1;
+    /* The top of the block's local stacking, as every grip is: over the block's own
+       ::after, which covers its last part-line, and over anything the app positions in
+       the block at 2 or below. The block is a stacking context of its own already. */
+    z-index: 3;
     cursor: ns-resize;
     touch-action: none;
 }

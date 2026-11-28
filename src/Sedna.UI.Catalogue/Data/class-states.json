@@ -6834,6 +6834,7 @@
     "table--fixed": {
       "family": "table",
       "combinedWith": [
+        "table--stack",
         "table--sticky"
       ]
     },
@@ -6852,7 +6853,8 @@
     "table--stack": {
       "family": "table",
       "combinedWith": [
-        "table"
+        "table",
+        "table--fixed"
       ]
     },
     "table--stagger": {

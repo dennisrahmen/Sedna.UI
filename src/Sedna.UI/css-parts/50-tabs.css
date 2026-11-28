@@ -96,7 +96,7 @@
    rest. The shares are grid columns rather than flex items because a flex share is
    weighted by content, and a tab's padding would then count where an anchor's does not.
    Every filling row treats an anchored item so (FillModifierTests). */
-.tabs--fill > .menu-anchor { align-self: stretch; }
+.tabs--fill > .menu-anchor { inline-size: auto; block-size: auto; }
 .tabs--fill > .menu-anchor > .tab { flex: 1 1 auto; }
 
 /* A strip inside a card head is `.card-head--tabs`, declared beside `.card-head` in

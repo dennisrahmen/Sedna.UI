@@ -1,0 +1,46 @@
+<div class="card">
+    <div class="card-head card-head--tabs">
+        <div class="tabs" role="tablist" data-tabs aria-label="Orders">
+            <button class="tab" role="tab" aria-selected="true" id="card-tab-open" aria-controls="card-panel-open" type="button">
+                <span>Open</span> <span class="tab-count">3</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" id="card-tab-done" aria-controls="card-panel-done" type="button" tabindex="-1">
+                Done
+            </button>
+        </div>
+        <div class="card-head-right">
+            <div class="menu-anchor">
+                <button class="btn btn--sm btn--ghost btn--icon" type="button" data-menu-toggle aria-expanded="false" aria-label="Choose columns">
+                    <i class="ri-layout-column-line"></i>
+                </button>
+                <div class="menu" hidden>
+                    <span class="menu-label">Show columns</span>
+                    <label class="form-check"><input type="checkbox" checked disabled /> <span>Order</span></label>
+                    <label class="form-check"><input type="checkbox" checked /> <span>Customer</span></label>
+                    <label class="form-check"><input type="checkbox" checked /> <span>Total (EUR)</span></label>
+                    <hr class="menu-sep" />
+                    <button class="menu-item" type="button"><i class="ri-arrow-go-back-line"></i> <span>Reset columns</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body card-body--flush">
+        <div class="tab-panel" role="tabpanel" id="card-panel-open" aria-labelledby="card-tab-open">
+            <table class="table">
+                <thead>
+                    <tr><th>Order</th><th>Customer</th><th class="col-num">Total (EUR)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>ORD-4209</td><td>Northwind Retail</td><td class="col-num">1,248.00</td></tr>
+                    <tr><td>ORD-4204</td><td>Alex Fischer</td><td class="col-num">86.40</td></tr>
+                    <tr><td>ORD-4198</td><td>Northwind Retail</td><td class="col-num">412.90</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="card-panel-done" aria-labelledby="card-tab-done" hidden>
+            <div class="card-body">
+                <p class="form-hint">No order was closed today.</p>
+            </div>
+        </div>
+    </div>
+</div>

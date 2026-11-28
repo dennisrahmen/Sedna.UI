@@ -127,10 +127,16 @@ a.card.card--fill { display: flex; }
 .card--resizable > .card-body { flex: 1 1 auto; min-block-size: 0; overflow: auto; }
 /* The three handles lie over the edge of whatever holds them, all placed the same way, so
    they work on a card and on any panel of the app's own — a window with no head or body —
-   alike: the holder is positioned at no specificity, and an app's own position wins. */
-:where(:has(> .card-resize)) { position: relative; }
+   alike: the holder is positioned at no specificity, and an app's own position wins.
+
+   A grip is the top of its holder's local stacking (3, docs/architecture.md), and the
+   holder isolates its stacking: whatever the app positions inside the panel at 2 or
+   below — a layer that covers the panel while it is arranged, a positioned tile — lies
+   under the handles, and the handles never reach past the panel. */
+:where(:has(> .card-resize)) { position: relative; isolation: isolate; }
 .card-resize {
     position: absolute;
+    z-index: 3;
     inset-inline: 0;
     inset-block-end: 0;
     block-size: var(--space-4);

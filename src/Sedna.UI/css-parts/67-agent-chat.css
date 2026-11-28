@@ -186,9 +186,6 @@
 /* What is attached sits inside the frame, above the text, on the text's own left edge. */
 .chat-composer--prompt > .chat-composer-files { padding-inline: var(--space-4); padding-block-start: var(--space-2); }
 .chat-composer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-/* A `.menu-anchor` sets itself at the start of its row (58-menu.css) so a menu opens under its
-   trigger; in the toolbar its trigger stands on the row's line like every other control. */
-.chat-composer-tools > .menu-anchor { align-self: center; }
 /* A hint in the toolbar's row starts where the text above it does: the field's own inset, 
    which a button's padding gives the glyphs beside it. */
 .chat-composer-tools > .form-hint { padding-inline: var(--space-4); }
