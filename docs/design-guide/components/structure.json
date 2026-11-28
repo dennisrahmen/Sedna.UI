@@ -24,7 +24,7 @@
   },
   {
     "page": "/page-navigation",
-    "useFor": "Moving around one long page: its contents with the section in view marked, and a way back to the top.",
+    "useFor": "Moving around one long page: its contents with the section in view marked, and a way back to the top. A contents longer than the screen scrolls on its own beside the page; --collapse shows only the current section's sub-sections, and --rail turns it into a narrow column of marks that opens on hover or focus.",
     "combineWith": [
       { "page": "/grid#stacking-and-a-sticky-aside", "how": "The contents in the aside of a .sedna-split--sticky, so they stay in view while the content scrolls past." },
       { "page": "/page-recipes#settings-page", "how": "The contents of a long settings form beside it, one link per form section." }
@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "7443555eb4b31a55"
+    "stamp": "a2ea3705652eb40b"
   },
   {
     "page": "/breadcrumbs",

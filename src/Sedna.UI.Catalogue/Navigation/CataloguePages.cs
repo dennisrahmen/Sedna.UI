@@ -163,7 +163,7 @@ internal static class CataloguePages
             "page-head page-head--collapse sticky fold collapse collapsing shrink scroll divider callout note"),
         new("/page-navigation", Structure, "In-page navigation", "ri-list-indefinite",
             "A long page's contents with the section in view marked, and a way back to the top.",
-            "page-toc on this page contents table of contents toc anchor scroll spy scrollspy section heading current location data-spy fragment jump back-to-top back to top scroll up"),
+            "page-toc on this page contents table of contents toc anchor scroll spy scrollspy section heading current location data-spy fragment jump long contents overflow page-toc--collapse current section page-toc--rail rail minimap marks back-to-top back to top scroll up"),
         new("/breadcrumbs", Structure, "Breadcrumbs", "ri-arrow-right-s-line",
             "The trail above a page's title that says where it sits, when the sidebar cannot show how deep it is.",
             "breadcrumb breadcrumbs trail path hierarchy parent where am i location aria-current"),

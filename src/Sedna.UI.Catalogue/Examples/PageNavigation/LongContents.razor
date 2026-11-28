@@ -1,0 +1,135 @@
+<div class="sedna-scroll" style="max-height: 24rem" tabindex="0" aria-label="Operations handbook">
+    <div class="sedna-split sedna-split--sm sedna-split--stack-sm sedna-split--sticky">
+        <article>
+            <h2 id="lc-accounts">Accounts</h2>
+            <p>Every person who works in the console has an account of their own; a shared login cannot be audited.</p>
+            <h3 id="lc-creating-an-account">Creating an account</h3>
+            <p>An administrator invites the person by e-mail, and the invitation lapses after 7 days.</p>
+            <h3 id="lc-roles">Roles</h3>
+            <p>A role decides what a person may change. Viewer, operator and administrator cover most teams.</p>
+            <h3 id="lc-single-sign-on">Single sign-on</h3>
+            <p>With single sign-on the password lives with the identity provider, and the console never sees it.</p>
+            <h2 id="lc-orders">Orders</h2>
+            <p>An order is one delivery address and the items going to it, from placing to delivery.</p>
+            <h3 id="lc-placing-an-order">Placing an order</h3>
+            <p>An order placed before 2 pm on a working day leaves the warehouse the same day.</p>
+            <h3 id="lc-order-states">Order states</h3>
+            <p>Placed, picked, packed, sent and delivered. Each change is stamped with who made it and when.</p>
+            <h3 id="lc-partial-delivery">Partial delivery</h3>
+            <p>An item out of stock is sent later, and the order stays open until it is.</p>
+            <h3 id="lc-cancelling">Cancelling</h3>
+            <p>An order can be cancelled until it is packed; after that it is a return.</p>
+            <h2 id="lc-delivery">Delivery</h2>
+            <p>Every parcel is tracked from the moment it is collected.</p>
+            <h3 id="lc-couriers">Couriers</h3>
+            <p>Standard delivery takes 2 to 3 working days, next-day delivery reaches most addresses.</p>
+            <h3 id="lc-delivery-windows">Delivery windows</h3>
+            <p>A customer can pick a two-hour window on next-day orders, for a fee.</p>
+            <h3 id="lc-parcel-lockers">Parcel lockers</h3>
+            <p>A parcel locker holds the order for 3 days, and the code arrives by text message.</p>
+            <h2 id="lc-returns">Returns</h2>
+            <p>Anything can be returned within 30 days of delivery, unused and in its original packaging.</p>
+            <h3 id="lc-return-reasons">Return reasons</h3>
+            <p>The reason a customer picks decides who pays for the label.</p>
+            <h3 id="lc-refunds">Refunds</h3>
+            <p>The refund goes back to the card the order was paid with, within 3 working days of the check.</p>
+            <h3 id="lc-exchanges">Exchanges</h3>
+            <p>An exchange is a return and a new order, linked so the customer pays nothing twice.</p>
+            <h2 id="lc-invoices">Invoices</h2>
+            <p>An invoice is issued when the order is sent, not when it is placed.</p>
+            <h3 id="lc-invoice-numbers">Invoice numbers</h3>
+            <p>Numbers run without gaps within a year; a cancelled invoice keeps its number.</p>
+            <h3 id="lc-credit-notes">Credit notes</h3>
+            <p>A refund raises a credit note against the invoice, never an edit of it.</p>
+            <h3 id="lc-payment-terms">Payment terms</h3>
+            <p>Business customers pay within 30 days; a reminder goes out on day 31.</p>
+            <h2 id="lc-stock">Stock</h2>
+            <p>Stock is counted per warehouse, and an order takes it from the nearest one that has it.</p>
+            <h3 id="lc-warehouses">Warehouses</h3>
+            <p>Each warehouse has its own cut-off time for same-day dispatch.</p>
+            <h3 id="lc-reorder-levels">Reorder levels</h3>
+            <p>When stock falls below its reorder level, the item appears on the buying list.</p>
+            <h2 id="lc-reports">Reports</h2>
+            <p>Reports are built overnight from the day's closed orders.</p>
+            <h3 id="lc-daily-summary">Daily summary</h3>
+            <p>The daily summary lands in every operator's inbox at 7 am.</p>
+            <h3 id="lc-exports">Exports</h3>
+            <p>Any report can be exported as CSV for the finance team.</p>
+            <h2 id="lc-integrations">Integrations</h2>
+            <p>Other systems hear about orders through webhooks, and ask through the API.</p>
+            <h3 id="lc-webhooks">Webhooks</h3>
+            <p>A webhook that fails is retried five times over an hour, then reported.</p>
+            <h3 id="lc-rate-limits">Rate limits</h3>
+            <p>The API takes 600 requests a minute per key; past that it answers 429.</p>
+        </article>
+        <aside class="sedna-split-aside">
+            <nav class="page-toc" style="--page-toc-max: calc(24rem - 2 * var(--space-7))" aria-label="On this page" data-spy>
+                <p class="page-toc-title">On this page</p>
+                <ol class="page-toc-list">
+                    <li>
+                        <a class="page-toc-link" href="#lc-accounts">Accounts</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-creating-an-account">Creating an account</a></li>
+                            <li><a class="page-toc-link" href="#lc-roles">Roles</a></li>
+                            <li><a class="page-toc-link" href="#lc-single-sign-on">Single sign-on</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a class="page-toc-link" href="#lc-orders">Orders</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-placing-an-order">Placing an order</a></li>
+                            <li><a class="page-toc-link" href="#lc-order-states">Order states</a></li>
+                            <li><a class="page-toc-link" href="#lc-partial-delivery">Partial delivery</a></li>
+                            <li><a class="page-toc-link" href="#lc-cancelling">Cancelling</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a class="page-toc-link" href="#lc-delivery">Delivery</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-couriers">Couriers</a></li>
+                            <li><a class="page-toc-link" href="#lc-delivery-windows">Delivery windows</a></li>
+                            <li><a class="page-toc-link" href="#lc-parcel-lockers">Parcel lockers</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a class="page-toc-link" href="#lc-returns">Returns</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-return-reasons">Return reasons</a></li>
+                            <li><a class="page-toc-link" href="#lc-refunds">Refunds</a></li>
+                            <li><a class="page-toc-link" href="#lc-exchanges">Exchanges</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a class="page-toc-link" href="#lc-invoices">Invoices</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-invoice-numbers">Invoice numbers</a></li>
+                            <li><a class="page-toc-link" href="#lc-credit-notes">Credit notes</a></li>
+                            <li><a class="page-toc-link" href="#lc-payment-terms">Payment terms</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a class="page-toc-link" href="#lc-stock">Stock</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-warehouses">Warehouses</a></li>
+                            <li><a class="page-toc-link" href="#lc-reorder-levels">Reorder levels</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a class="page-toc-link" href="#lc-reports">Reports</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-daily-summary">Daily summary</a></li>
+                            <li><a class="page-toc-link" href="#lc-exports">Exports</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a class="page-toc-link" href="#lc-integrations">Integrations</a>
+                        <ol class="page-toc-list">
+                            <li><a class="page-toc-link" href="#lc-webhooks">Webhooks</a></li>
+                            <li><a class="page-toc-link" href="#lc-rate-limits">Rate limits</a></li>
+                        </ol>
+                    </li>
+                </ol>
+            </nav>
+        </aside>
+    </div>
+</div>

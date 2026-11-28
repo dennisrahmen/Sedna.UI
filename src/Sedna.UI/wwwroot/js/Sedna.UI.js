@@ -7272,6 +7272,7 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     if (!('IntersectionObserver' in window)) return;
     var spies = new Map();
+    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     function idOf(link) {
         var href = link.getAttribute('href') || '';
         if (href.length < 2 || href.charAt(0) !== '#') return null;
@@ -7300,7 +7301,35 @@ window.sednaUi = window.sednaUi || {};
         var max = el.scrollHeight - el.clientHeight;
         return max > 1 && el.scrollTop >= max - 1;
     }
+    function listScroller(spy, link) {
+        for (var el = link.parentElement; el; el = el.parentElement) {
+            if (el.scrollHeight > el.clientHeight + 1) {
+                var o = getComputedStyle(el).overflowY;
+                if (o === 'auto' || o === 'scroll' || o === 'hidden') return el;
+            }
+            if (el === spy.nav) return null;
+        }
+        return null;
+    }
+    function follow(spy, always) {
+        var link = spy.links[spy.marked];
+        if (!link) return;
+        var box = listScroller(spy, link);
+        if (!box) return;
+        var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();
+        var edge = Math.min(b.height / 4, 48);
+        if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
+        var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
+        var smooth = !always && !(reduce && reduce.matches);
+        try {
+            box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
+        } catch (e) {
+            box.scrollTop = top;
+        }
+    }
     function mark(spy, index) {
+        var changed = spy.marked !== index;
+        spy.marked = index;
         for (var i = 0; i < spy.links.length; i++) {
             if (i === index) {
                 if (spy.links[i].getAttribute('aria-current') !== 'location') spy.links[i].setAttribute('aria-current', 'location');
@@ -7308,6 +7337,7 @@ window.sednaUi = window.sednaUi || {};
                 spy.links[i].removeAttribute('aria-current');
             }
         }
+        if (changed) follow(spy, false);
     }
     function current(spy) {
         if (spy.links.length === 0) return -1;
@@ -7328,18 +7358,22 @@ window.sednaUi = window.sednaUi || {};
         var spy = spies.get(nav);
         if (!spy) return;
         spy.io.disconnect();
+        if (spy.ro) spy.ro.disconnect();
         spies.delete(nav);
     }
     function start(nav) {
         var found = linksOf(nav);
         var spy = {
+            nav: nav,
             links: found.links,
             targets: found.targets,
             root: found.targets.length ? scrollerOf(found.targets[0]) : null,
             state: new Map(),
             pinned: -1,
             pinnedAt: null,
-            io: null
+            marked: -1,
+            io: null,
+            ro: null
         };
         spy.io = new IntersectionObserver(function (entries) {
             for (var i = 0; i < entries.length; i++) {
@@ -7350,6 +7384,10 @@ window.sednaUi = window.sednaUi || {};
             update(spy);
         }, { root: spy.root, rootMargin: '0px 0px -60% 0px', threshold: 0 });
         for (var i = 0; i < spy.targets.length; i++) spy.io.observe(spy.targets[i]);
+        if ('ResizeObserver' in window) {
+            spy.ro = new ResizeObserver(function () { follow(spy, true); });
+            spy.ro.observe(nav);
+        }
         spies.set(nav, spy);
         update(spy);
     }

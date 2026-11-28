@@ -107,6 +107,8 @@
     .page-head--collapse { animation: none; position: static; }
     .page-head--collapse .page-head-text > p { animation: none; white-space: normal; }
     .page-toc-fold > .page-toc-title::after { transition: none; }   /* 57 — the caret */
+    /* 57 — a long contents scrolls with no fade at its ends; its scrollbar says there is more. */
+    .page-toc { animation: none; }
     /* 57 — the button comes in at once, a screen down, instead of fading in. */
     .back-to-top { animation-timing-function: step-end; }
     a.stat            { transition: none; }   /* 54 */
