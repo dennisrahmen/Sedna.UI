@@ -151,12 +151,13 @@
     <CatExample TExample="Examples.Logs.TestResults" Title="Test results" Demo="ex-demo--block">
         <p>
             The run as a whole is a <a href="/bars"><code>.stack-bar</code></a> of <code>series-go</code>,
-            <code>series-danger</code> and <code>series-muted</code> with its legend in words. Each suite is a
+            <code>series-warn</code>, <code>series-danger</code> and <code>series-muted</code> with its legend in words. Each suite is a
             <code>details.test-suite</code>, open where something failed, its summary the
             <code>.test-suite-name</code>, the <code>.test-suite-count</code> and the
             <code>.test-time</code>. Each test is a <code>.test-case</code> in <code>.test-cases</code>, under
-            its suite's icon. <code>--pass</code>, <code>--fail</code> and <code>--skip</code> colour the
-            icon, and <strong>the outcome is in words as well</strong>: the count on a suite, a
+            its suite's icon. <code>--pass</code>, <code>--warn</code>, <code>--fail</code> and <code>--skip</code> colour the
+            icon &mdash; <code>--warn</code> is a test that passed with something to look at, with
+            <code>ri-alert-fill</code> as the warn tone's glyph everywhere &mdash; and <strong>the outcome is in words as well</strong>: the count on a suite, a
             <code>.visually-hidden</code> word on a test. A failed test's message follows it in an
             <code>.output-trace</code>.
         </p>

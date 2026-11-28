@@ -264,6 +264,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
     overflow-x: auto;
+    overflow-y: hidden;
 }
 .editor .ql-editor .ql-code-block-container .ql-ui { top: var(--space-2); inset-inline-end: var(--space-2); }
 .editor .ql-editor a { color: var(--accent); text-decoration: underline; }

@@ -42,8 +42,9 @@ public sealed record SednaUiSettings
     /// <c>dark</c>/<c>light</c> on read — it is what lets a settings UI show
     /// "follow system" as selected. The attribute actually applied to
     /// <c>&lt;html data-variant&gt;</c> is always the resolved <c>dark</c> or
-    /// <c>light</c>; <c>"system"</c> only ever appears here, in the stored
-    /// preference.
+    /// <c>light</c>; <c>"system"</c> only ever appears here, as the preference.
+    /// With nothing stored it is the boot script's <c>data-variant-default</c>, the
+    /// mode the page was actually drawn in.
     /// </remarks>
     [JsonPropertyName("variant")]
     public string Variant { get; init; } = "dark";

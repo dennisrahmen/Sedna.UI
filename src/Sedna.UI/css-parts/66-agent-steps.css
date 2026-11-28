@@ -26,10 +26,13 @@
 
    ── Steps ──
    The tool calls behind an answer, in order, each a <details> that opens on its input
-   and output. `data-state` on each <li> — pending, running, done, failed — the same
-   vocabulary as `.steps`. A 20px marker column with a 2px connector centred under it.
+   and output. `data-state` on each <li> — pending, running, done, warn, failed — the
+   vocabulary of `.steps`, with `warn` for a call that finished with something to
+   look at: a partial result, a retry that worked. Its icon is `ri-alert-line`, as the
+   warn tone's is everywhere else. A 20px marker column with a 2px connector centred
+   under it.
 
-   Step states: pending, running, done, failed.
+   Step states: pending, running, done, warn, failed.
      <ol class="agent-steps">
        <li data-state="done">
          <span class="agent-step-icon"><i class="ri-check-line"></i></span>
@@ -131,6 +134,7 @@
     line-height: 1;
 }
 .agent-steps > li[data-state="done"]    .agent-step-icon { background: var(--go-bg); color: var(--go-fg); box-shadow: none; }
+.agent-steps > li[data-state="warn"]    .agent-step-icon { background: var(--warn-bg); color: var(--warn-fg); box-shadow: none; }
 .agent-steps > li[data-state="failed"]  .agent-step-icon { background: var(--danger-bg); color: var(--danger-fg); box-shadow: none; }
 .agent-steps > li[data-state="running"] .agent-step-icon { background: none; box-shadow: none; }
 .agent-steps > li[data-state="pending"] { color: var(--muted); }

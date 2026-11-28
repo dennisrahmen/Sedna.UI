@@ -2265,7 +2265,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .nav-tools-sep { border: none; border-top: 1px solid var(--sidebar-border); margin: var(--space-3) var(--space-8); }
 
 /* Sidebar status card (a monitored dependency: API reachable, DB connected, …).
-   The --ok / --fail modifiers are commonly composed dynamically in the nav. */
+   The --ok / --warn / --fail modifiers are commonly composed dynamically in the nav;
+   --warn is a dependency that answers but is degraded — slow, or one replica down. */
 .nav-status-card {
     display: flex;
     flex-direction: column;
@@ -2291,6 +2292,9 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .nav-status-card--ok   { border-inline-start-color: var(--go-solid); }
 .nav-status-card--ok   .nav-status-dot   { background: var(--go-solid); box-shadow: 0 0 5px var(--go-ring); }
 .nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
+.nav-status-card--warn { border-inline-start-color: var(--warn-solid); }
+.nav-status-card--warn .nav-status-dot   { background: var(--warn-solid); }
+.nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
 .nav-status-card--fail { border-inline-start-color: var(--danger-solid); }
 .nav-status-card--fail .nav-status-dot   { background: var(--danger-solid); }
 .nav-status-card--fail .nav-status-state { color: var(--danger-fg); }
@@ -2541,6 +2545,26 @@ a.topbar-version--pre:hover {
 .topbar > .stale,
 .topbar > .topbar-version { align-self: center; margin-inline: var(--space-6); }
 
+/* ── The end of the bar stays on screen ─────────────────────────────────────
+   However much an app puts in its header, the user widget and the leading button stay
+   whole and inside the bar: the middle gives way instead. A `.topbar-section`, the
+   spacer, a search box and every loose item shrink first, to nothing if they must, a
+   section clipping what no longer fits; only once they have gone do the other
+   `.topbar-btn`s narrow, the last thing to give. Before, every child kept its own width
+   and a phone header with a few app buttons pushed the user menu off the right edge.
+
+   The shrink factors are what order it: a flex line takes its shortfall from each item
+   in proportion to its factor times its width, so a factor of 1000 against 1 empties
+   the middle before a button loses a pixel. On a phone, put what the bar can lose in
+   `.topbar-wide` (19-frame-responsive.css), which goes under 560px; this is the floor
+   under that, not a layout to design for. */
+.topbar > .user-widget,
+.topbar > .topbar-btn--start { flex-shrink: 0; }
+.topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
+.topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
+.topbar > .topbar-section { overflow-x: clip; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
+
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
    line can be trimmed to its capitals and stand in the middle of its height — the same
@@ -2729,6 +2753,21 @@ a.topbar-version--pre:hover {
     overflow-y: auto;
     min-height: 0;
     position: relative;
+    /* Where a box that sticks to the top of the page meets the page's edge, as a top
+       inset. A sticky box stops at its scroller's padding, so in the frame's page it
+       reaches back through `--page-pad`; `.page-head--collapse`, `.toolbar--sticky` and
+       `.table--sticky`'s head all stick there. */
+    --page-sticky-top: calc(-1 * var(--page-pad));
+}
+/* A scroller inside the page is the edge for what sticks inside it, and it has no padding
+   of its own to reach through. Give a scroller of the app's own `.sedna-scroll`, which is
+   how this knows it is one. */
+.page :is(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --page-sticky-top: 0px; }
+/* A flowing page on a phone is not a scroller: the document is, and what sticks stands
+   under the topbar that sticks to it. */
+@media (max-width: 560px) {
+    .layout--flow > .content > .page { --page-sticky-top: var(--safe-block-start); }
+    .layout--flow:has(> .content > .topbar) > .content > .page { --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height)); }
 }
 
 /* ── The rhythm between page sections ───────────────────────────────────────
@@ -3453,28 +3492,30 @@ a.topbar-version--pre:hover {
     }
     .layout--flow > .content { overflow: visible; min-width: 0; }
     /* In the flow, and filling the column so a .page--fill foot still sits at the
-       bottom; the scroll shadows go with the scrolling. */
-    .layout--flow .page {
+       bottom; the scroll shadows go with the scrolling. Only the flow layout's own
+       page, header and bar, through child selectors: a frame drawn inside its page —
+       a preview of another screen — keeps a page that scrolls. */
+    .layout--flow > .content > .page {
         flex: 1 0 auto;
         min-width: 0;
         overflow: visible;
         background: none;
     }
-    .layout--flow .topbar {
+    .layout--flow > .content > .topbar {
         position: sticky;
         top: var(--safe-block-start);
     }
     /* The banner scrolls away under the sticky header, which keeps the shadow: see
        18-frame-banner.css. */
-    .layout--flow .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
-    .layout--flow .topbar + .page-banner { position: static; box-shadow: none; }
+    .layout--flow > .content > .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
+    .layout--flow > .content > .topbar + .page-banner { position: static; box-shadow: none; }
     .layout--flow > .sidebar {
         position: sticky;
         top: 0;
         height: 100dvh;
         align-self: flex-start;
     }
-    .layout--flow .bottombar {
+    .layout--flow > .content > .bottombar {
         position: sticky;
         bottom: 0;
     }
@@ -4056,6 +4097,7 @@ a.topbar-version--pre:hover {
     min-width: 0;
     padding: 0 var(--space-5);
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
 }
 .topbar-nav::-webkit-scrollbar { display: none; }
@@ -4432,13 +4474,26 @@ a.topbar-version--pre:hover {
    catalogue at https://www.sedna-ui.com/. */
 
 /* ── Cards ──────────────────────────────────────────────────────────────── */
+/* A card clips its content to its rounded corners with `overflow: clip`, which cuts to
+   the same corners as `hidden` without making the card a scroll container. A box with
+   `hidden` scrolls, even though nothing scrolls it, so everything sticky inside it stuck
+   to the card, which never moves: a `.table--sticky` head and a `.form-actions--sticky`
+   row in a card did not stick at all. With `clip` they stick to the scroller around the
+   card — the page.
+
+   A scroll container's automatic minimum size is zero and a clipped box's is its
+   content, so the two zero minimums keep what `hidden` gave a card that is a flex or
+   grid item: one wide table inside it does not widen its column, and a `.card--fill`
+   in a fixed row still scrolls its body rather than growing out of the row. */
 .card {
     --surface-here: var(--surface-raised-1);
     --muted-here: var(--muted);
     background: var(--surface-raised-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    overflow: hidden;
+    overflow: clip;
+    min-inline-size: 0;
+    min-block-size: 0;
 }
 /* A card inside a card takes the next step up the ladder, and the one inside
    that takes the third. Nothing in the markup says which level it is — the
@@ -4554,10 +4609,16 @@ a.card.card--fill { display: flex; }
 .card--resizable > .card-body { flex: 1 1 auto; min-block-size: 0; overflow: auto; }
 /* The three handles lie over the edge of whatever holds them, all placed the same way, so
    they work on a card and on any panel of the app's own — a window with no head or body —
-   alike: the holder is positioned at no specificity, and an app's own position wins. */
-:where(:has(> .card-resize)) { position: relative; }
+   alike: the holder is positioned at no specificity, and an app's own position wins.
+
+   A grip is the top of its holder's local stacking (3, docs/architecture.md), and the
+   holder isolates its stacking: whatever the app positions inside the panel at 2 or
+   below — a layer that covers the panel while it is arranged, a positioned tile — lies
+   under the handles, and the handles never reach past the panel. */
+:where(:has(> .card-resize)) { position: relative; isolation: isolate; }
 .card-resize {
     position: absolute;
+    z-index: 3;
     inset-inline: 0;
     inset-block-end: 0;
     block-size: var(--space-4);
@@ -4640,8 +4701,9 @@ a.card.card--fill { display: flex; }
    it selects.
 
    The modifier hands the head's padding to the strip. The block padding goes because
-   the tab already carries its own, and the head's border becomes the strip's line — so
-   the indicator, which is the tab's border pulled up 1px, meets the body edge. The
+   the tab already carries its own, and the strip reaches 1px down over the head's
+   border, so the line it paints in its own bottom row lies on the head's — and the
+   indicator, drawn over the strip's line, meets the body edge. The
    inline padding goes because the tab carries 16px of its own, which is the body's
    gutter, so the first tab's label lines up with the body text.
 
@@ -4661,7 +4723,7 @@ a.card.card--fill { display: flex; }
 .card-head--tabs .tabs {
     flex: 1;
     min-width: 0;            /* or a long strip widens the card instead of scrolling */
-    border-bottom: none;     /* the head draws the line the indicator sits on */
+    margin-block-end: -1px;  /* its line on the head's, so the indicator covers both */
 }
 /* The tab's inline padding IS the body's gutter, and has to stay it under compact
    density too, or the first label drifts off the body text when the gutter narrows.
@@ -4775,7 +4837,7 @@ a.card.card--fill { display: flex; }
 
    The body scrolls when the card is given less height than its content — a fixed
    row of `.sedna-grid-24--rows` — so the head and the foot stay in view and the
-   foot is never cut off by the card's own `overflow: hidden`. A card sized by its
+   foot is never cut off by the card's own `overflow: clip`. A card sized by its
    content never overflows, so nothing changes for one that is not constrained. */
 .card--fill { display: flex; flex-direction: column; }
 .card--fill > .card-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -5280,8 +5342,23 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
+/* A row header — `<th scope="row">` in the body, the cell that names its record — is a
+   body cell: it looks like the cells beside it, and every rule for a body cell names it
+   beside the `td` (pinned, selected, striped, hovered, stacked, fixed). `:where()` keeps
+   this at the weight of the column-head rule above, so a group row's own heading
+   (`.tr-group > th`, later) still wins; the child combinators keep it off the header of
+   a table nested in a body cell. A `.tr-pinned` record in the head is a body row too. */
+.table > :where(tbody) > :where(tr) > th,
+.table > :where(thead) > :where(.tr-pinned) > th {
+    background: transparent;
+    font-weight: inherit;
+    color: inherit;
+    font-size: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+}
 .tr-clickable { cursor: pointer; user-select: none; }
-.tr-clickable:hover > td,
+.tr-clickable:hover > :is(td, th),
 .tr-clickable:hover::after { background: var(--bg-hover); }
 .col-muted { color: var(--muted); font-size: var(--text-3); white-space: nowrap; }
 
@@ -5360,7 +5437,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
    container: a lone action under a list on a phone, a large touch target. The button
    keeps its tier's height and centres its label; a label too long for the width wraps.
    `.tabs--fill` and `.segmented--fill` are the same modifier for a row of options,
-   which share the width equally. */
+   which share the width equally; `.tabs--fill-narrow` and `.segmented--fill-narrow`
+   share it on a phone only and keep their natural width above the breakpoint. */
 .btn.btn--fill { display: flex; width: 100%; white-space: normal; }
 
 /* A label that may run to two lines — a recipient's name over their organisation in a
@@ -5702,6 +5780,52 @@ textarea.form-input::-webkit-resizer {
    the collision it resolves, so it is order-independent. */
 .input-group.toolbar-input { width: var(--toolbar-input-width); }
 .toolbar-count { font-size: var(--text-3); color: var(--muted); white-space: nowrap; }
+
+/* ── A toolbar that stays in view ───────────────────────────────────────────
+   `.toolbar--sticky` holds the search and the filters at the top of the page while the
+   list under them scrolls, so a long list can be searched from anywhere in it:
+
+     <div class="page-head">…</div>
+     <div class="toolbar toolbar--sticky">…</div>
+     <div class="card"><table class="table table--sticky">…</table></div>
+
+   It sticks to the top edge of the page, through the page's padding
+   (`--page-sticky-top`), and only while its parent is in view — so the toolbar and the
+   list it controls share a parent: the page, or one card that holds both. One sticky
+   toolbar per parent.
+
+   It paints the surface it sits on, the page or a card, and a band of that surface
+   `--toolbar-sticky-pad` deep above and below its controls, so no row shows through
+   round them. The band is a shadow, not padding: at rest the toolbar takes exactly the
+   room an ordinary one does, and the page's rhythm round it is unchanged. z-index 3 is
+   local: it keeps the toolbar above a sticky table head and a pinned column that scroll
+   up to it.
+
+   The foot of the band is `--toolbar-sticky-reach` below the page's edge, declared on
+   the toolbar's parent, and a `.table--sticky` anywhere inside that parent pins its head
+   there. 29-sticky-toolbar.js measures the toolbar and writes its height on the parent
+   as `--toolbar-sticky-height`, so a toolbar that wraps onto two lines on a phone moves
+   the head down with it. Without the script the height is one control's, which is right
+   for a toolbar on one line. Set `--toolbar-sticky-pad` on the parent to change the
+   band. */
+.toolbar--sticky {
+    position: sticky;
+    inset-block-start: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-pad, var(--space-4)));
+    z-index: 3;
+    background: var(--surface-here, var(--bg));
+    box-shadow:
+        0 calc(-1 * var(--toolbar-sticky-pad, var(--space-4))) 0 var(--surface-here, var(--bg)),
+        0 var(--toolbar-sticky-pad, var(--space-4)) 0 var(--surface-here, var(--bg));
+}
+/* A scroller inside the parent is the edge for a head inside it, and no part of the
+   toolbar is in that scroller. */
+:where(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
+/* Outweighs the reset, so a toolbar whose own parent is a scroller still counts in it. */
+:has(> .toolbar--sticky) {
+    --toolbar-sticky-pad: var(--space-4);
+    --toolbar-sticky-height: var(--control-height);
+    --toolbar-sticky-reach: calc(var(--toolbar-sticky-height) + 2 * var(--toolbar-sticky-pad));
+}
 
 }
 
@@ -7176,8 +7300,12 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 
 /* A handle between the two, `[data-resize="--split-aside"]` with
    `data-resize-measure=".sedna-split-aside"`, that the reader drags to widen the aside. It
-   sits in the gap and takes no room of its own. */
+   sits in the gap and takes no room of its own. It is the top of the split's local
+   stacking (3), and the split isolates it, so a positioned layer of the app's at 2 or
+   below lies under the handle. */
+:where(.sedna-split:has(> .split-resize)) { isolation: isolate; }
 .split-resize {
+    z-index: 3;
     flex: 0 0 var(--space-7);
     align-self: stretch;
     min-inline-size: 0;
@@ -7638,7 +7766,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 }
 .markdown-body pre {
     background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-surface);
-    padding: var(--space-5) var(--space-6); overflow-x: auto; margin: 0.6em 0;
+    padding: var(--space-5) var(--space-6); overflow-x: auto; overflow-y: hidden; margin: 0.6em 0;
 }
 .markdown-body pre code { background: none; border: none; padding: 0; }
 /* An image or a video in the text is never wider than it, and keeps its proportions. */
@@ -7654,7 +7782,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
    content sets its minimum size: it scrolls, and the renderer gives it a tab stop so a
    keyboard can reach the part that is off-screen. Alignment is the `align` attribute the
    renderer writes, which is what a GitHub-flavoured table says. */
-.markdown-body table { display: block; overflow-x: auto; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
+.markdown-body table { display: block; overflow-x: auto; overflow-y: hidden; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
 .markdown-body th, .markdown-body td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
 .markdown-body th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 .markdown-body :is(th, td)[align="center"] { text-align: center; }
@@ -7931,6 +8059,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
     overflow-x: auto;
+    overflow-y: hidden;
 }
 .editor .ql-editor .ql-code-block-container .ql-ui { top: var(--space-2); inset-inline-end: var(--space-2); }
 .editor .ql-editor a { color: var(--accent); text-decoration: underline; }
@@ -9068,12 +9197,6 @@ fieldset.form-field > legend {
     }
 }
 
-/* A card clips its content to its corners with `overflow: hidden`, which makes it a
-   scroll container of its own, and a row cannot stick inside a box that never
-   scrolls. `clip` cuts to the same corners without being one, so the row sticks to
-   the scroller around the card. */
-.card:has(.form-actions--sticky, .form-actions--save-bar) { overflow: clip; }
-
 .form-actions--save-bar { display: none; }
 [data-dirty] .form-actions--save-bar { display: flex; }
 
@@ -9642,8 +9765,10 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
        <span class="file-item-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Cancel">…</button></span>
      </li>
 
-   Uploading needs no modifier — the bar is the state. `--done` and `--error` colour
-   the status glyph, and the glyph's shape says it without the colour. The same item
+   Uploading needs no modifier — the bar is the state. `--done`, `--warn` and `--error`
+   colour the status glyph, and the glyph's shape says it without the colour. `--warn`
+   is a file that went up with something to say — a sheet whose two rows were skipped —
+   and takes `ri-alert-fill`, the warn tone's glyph everywhere else. The same item
    is a file attached to a record, or to a chat message, as an `<a>` that downloads. */
 .file-item-main {
     flex: 1;
@@ -9656,6 +9781,8 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 .file-item-main > .progress { height: 3px; }
 .file-item-status { flex-shrink: 0; font-size: var(--text-6); color: var(--muted); }
 .file-item--done .file-item-status { color: var(--go-fg); }
+.file-item--warn .file-item-status,
+.file-item--warn .file-meta { color: var(--warn-fg); }
 .file-item--error .file-item-status { color: var(--danger-fg); }
 .file-item--error .file-meta { color: var(--danger-fg); }
 .file-item-actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
@@ -9671,7 +9798,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── The whole batch ────────────────────────────────────────────────────────
    One line over a list of uploads: how far the batch has got, "3 of 5", its speed and
    time left, and the buttons that act on all of it — pause all, resume all, cancel all.
-   The bar runs along its foot. `--paused`, `--done` and `--error` colour the glyph and
+   The bar runs along its foot. `--paused`, `--done`, `--warn` and `--error` colour the glyph and
    the bar the way the same modifiers colour an item's.
 
      <div class="file-batch" role="group" aria-label="Uploads">
@@ -9717,6 +9844,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .file-batch--paused .progress-bar { background: var(--muted); }
 .file-batch--done .file-batch-status { color: var(--go-fg); }
 .file-batch--done .progress-bar { background: var(--go-solid); }
+.file-batch--warn .file-batch-status { color: var(--warn-fg); }
+.file-batch--warn .progress-bar { background: var(--warn-solid); }
 .file-batch--error { border-color: var(--danger-border); }
 .file-batch--error .file-batch-status { color: var(--danger-fg); }
 .file-batch--error .progress-bar { background: var(--danger-solid); }
@@ -11313,11 +11442,23 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     display: flex;
     align-items: stretch;
     gap: var(--space-1);
-    border-bottom: 1px solid var(--border);
+    /* The strip's line is painted inside its own box, as its bottom pixel row, rather
+       than as a border under it. A scroller clips what it holds at its padding edge, so
+       a tab cannot reach a border below it: pulled over one with a negative margin, the
+       indicator lost its lower pixel to the clip and the strip gained a pixel of
+       vertical overflow, which a trackpad scrolled. Painted inside, the line lies under
+       the tabs and the active tab's indicator is drawn over it. The background stays
+       where it is while the tabs scroll, so the line runs the strip's whole width. */
+    background-image: linear-gradient(var(--border), var(--border));
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
     /* Overflow scrolls rather than wraps. A wrapped second row pushes the content
        down and the underline stops reading as one continuous strip. The scrollbar
-       is hidden because the tabs themselves are the affordance. */
+       is hidden because the tabs themselves are the affordance. Sideways only: a
+       strip of tabs is one row high and never scrolls up and down (OverflowAxisTests). */
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
@@ -11332,8 +11473,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     border: none;
     /* The indicator is a transparent border that gains a colour, not a border that
        appears — otherwise the label jumps 2px when it is selected. */
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;              /* sit the indicator on the container's line */
+    border-bottom: 2px solid transparent;   /* drawn over the strip's line */
     color: var(--muted);
     font-family: inherit;
     font-size: var(--text-4);
@@ -11392,12 +11532,33 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    rest. The shares are grid columns rather than flex items because a flex share is
    weighted by content, and a tab's padding would then count where an anchor's does not.
    Every filling row treats an anchored item so (FillModifierTests). */
-.tabs--fill > .menu-anchor { align-self: stretch; }
+.tabs--fill > .menu-anchor { inline-size: auto; block-size: auto; }
 .tabs--fill > .menu-anchor > .tab { flex: 1 1 auto; }
 
+/* Filling on a phone only: `--fill-narrow` shares the row below the phone breakpoint and
+   leaves the tabs their natural widths above it, where a strip of four stretched across a
+   wide panel reads as a row of buttons. The same rules as `--fill`, inside the breakpoint.
+   Every filling row has this twin (FillModifierTests). */
+@media (max-width: 560px) {
+    .tabs.tabs--fill-narrow {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(min-content, 1fr);
+    }
+    .tabs--fill-narrow > .tab,
+    .tabs--fill-narrow > .menu-anchor > .tab {
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+    .tabs--fill-narrow > .menu-anchor { inline-size: auto; block-size: auto; }
+    .tabs--fill-narrow > .menu-anchor > .tab { flex: 1 1 auto; }
+}
+
 /* A strip inside a card head is `.card-head--tabs`, declared beside `.card-head` in
-   30-cards.css because it is that head's modifier. It drops this padding, the strip's
-   own bottom border and the head's block padding, so the indicator meets the body
+   30-cards.css because it is that head's modifier. It drops the head's padding and
+   lays the strip's line over the head's border, so the indicator meets the body
    edge. Do not write a second answer here. */
 
 /* ── A word on its own ─────────────────────────────────────────────────────
@@ -11738,8 +11899,26 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 }
 /* An option that opens a menu, in its `.menu-anchor`, is a column like the others, as a
    tab's is in `.tabs--fill`. */
-.segmented--fill > .menu-anchor { align-self: stretch; }
+.segmented--fill > .menu-anchor { inline-size: auto; block-size: auto; }
 .segmented--fill > .menu-anchor > .segmented-option { flex: 1 1 auto; }
+/* As wide as its container on a phone only, its natural width above the breakpoint —
+   the same rules as `--fill`, inside it. `.tabs--fill-narrow` is its twin. */
+@media (max-width: 560px) {
+    .segmented.segmented--fill-narrow {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+    .segmented--fill-narrow > .segmented-option,
+    .segmented--fill-narrow > .menu-anchor > .segmented-option {
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+    }
+    .segmented--fill-narrow > .menu-anchor { inline-size: auto; block-size: auto; }
+    .segmented--fill-narrow > .menu-anchor > .segmented-option { flex: 1 1 auto; }
+}
 .segmented-option input {
     position: absolute;
     inset: 0;
@@ -14119,22 +14298,13 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     --page-head-fold: calc(var(--space-2) + var(--page-head-lede));
     --page-head-range: calc(var(--space-11) * 2);
 }
-/* A sticky box stops at its scroller's padding, so a head in the frame's page reaches
-   back through it to the edge, as `.form-actions--sticky` does at the foot. */
-.page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: calc(-1 * var(--page-pad)); }
-/* A flowing page on a phone is not a scroller: the head stands under the topbar. */
-@media (max-width: 560px) {
-    .layout--flow > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: var(--safe-block-start); }
-    .layout--flow:has(> .content > .topbar) > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
-        inset-block-start: calc(var(--safe-block-start) + var(--topbar-height));
-    }
-}
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand and would fold the head on a timer, once, on load. */
 @supports (animation-timeline: scroll()) {
     .page-head--collapse {
         position: sticky;
-        inset-block-start: 0;
+        /* The page's top edge, through its padding (16-frame-page-scroll.css). */
+        inset-block-start: var(--page-sticky-top, 0px);
         z-index: 60;
         background: var(--surface-here, var(--bg));
         animation: sedna-page-head-fold linear both, sedna-page-head-edge linear both;
@@ -14354,6 +14524,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     margin: 0;
     padding: var(--space-6) var(--space-7);
     overflow-x: auto;
+    overflow-y: hidden;
     font-family: var(--font-mono);
     font-size: var(--text-3);
     line-height: 1.55;
@@ -14547,6 +14718,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 }
 .diff-body {
     overflow-x: auto;
+    overflow-y: hidden;
     direction: ltr;
 }
 .diff-table {
@@ -14876,6 +15048,7 @@ td.diff-gap { background: var(--surface-soft); }
     gap: var(--space-3);
     margin-bottom: var(--space-6);
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
     font-size: var(--text-3);
     white-space: nowrap;
@@ -15147,16 +15320,21 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    `position: relative` stays on the anchor. It is no longer what positions the
    panel, but it is the containing block an app's own absolutely positioned
    children inside a trigger already rely on. */
-/* align-self: start alongside the inline display, because the display alone does not
-   hold. A flex or grid item is blockified and then stretched by the default
-   `align-items: stretch`, so an `inline-flex` anchor inside a flex column becomes
-   full-width — and the panel, which hangs off the anchor's inline-END edge, detaches
-   from its trigger and appears at the far side of the container. An app that genuinely
-   wants a full-width anchor sets `align-self: stretch` back. */
+/* The anchor is as large as its trigger on both axes, whatever holds it. A flex or grid
+   item is blockified and then stretched by the default `align-items: stretch`, so an
+   `inline-flex` anchor inside a flex column became full-width — and the panel, which
+   hangs off the anchor's inline-END edge, detached from its trigger and appeared at the
+   far side of the container. A size of its own is what stops a stretch, so the anchor
+   keeps its trigger's box and is otherwise aligned by its row like any other control:
+   centred in a head or a toolbar that centres, at the start of a row that stretches. An
+   `align-self` would have done the first and undone the second — the trigger stood at
+   the top of every centring row taller than itself. An app that genuinely wants a
+   full-width anchor sets `inline-size: auto` back. */
 .menu-anchor {
     position: relative;
     display: inline-flex;
-    align-self: start;
+    inline-size: fit-content;
+    block-size: fit-content;
     anchor-name: --sedna-menu-anchor;
     anchor-scope: --sedna-menu-anchor;
 }
@@ -15663,12 +15841,22 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* ── Sticky header ──────────────────────────────────────────────────────────
-   The header stays put while the body scrolls. Two things this needs from the
-   markup, and it silently does nothing without them:
-     1. A scroll container around the table — `.sedna-scroll` with a max-height. The
-        header sticks to the nearest scrolling ancestor, and with none it sticks to
-        the page, where the topbar is already.
-     2. `border-collapse: separate` — a collapsed table's borders belong to the
+   The header stays put while the body scrolls. It sticks to the nearest scrolling
+   ancestor: a `.sedna-scroll` with a max-height around the table, or with none the
+   page, where it stands at the page's top edge (`--page-sticky-top`) and under a
+   `.toolbar--sticky` that shares a parent with the table (`--toolbar-sticky-reach`).
+   A `.card` round the table clips without scrolling, so the head in a card sticks to
+   the page.
+
+   `--table-sticky-top` is where the head pins, set on the table: for a bar of the app's
+   own that stays over the list, or a scroller with padding of its own.
+
+   A table that also scrolls sideways, in a `.sedna-scroll-x`, scrolls in its own frame,
+   and its head sticks within that frame rather than to the page: a box cannot stick to
+   the page while its parent scrolls. Give that frame a max-height to keep the head.
+
+   One thing this needs from the markup, and it silently does nothing without it:
+     1. `border-collapse: separate` — a collapsed table's borders belong to the
         table, not the cell, so the header's bottom border scrolls away and leaves
         the rows running into the header text. That is why the border is drawn with
         a box-shadow here rather than a border.
@@ -15683,10 +15871,14 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    The cells' second shadow paints a pixel of the header's own surface above it, over
    the seam a fractional device-pixel ratio can leave between the header and the top
    of its scroller. The scroller clips it everywhere else. */
-.table--sticky { border-collapse: separate; border-spacing: 0; }
+.table--sticky {
+    --table-sticky-top: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-reach, 0px));
+    border-collapse: separate;
+    border-spacing: 0;
+}
 .table--sticky thead {
     position: sticky;
-    top: 0;
+    top: var(--table-sticky-top);
     z-index: 2;
 }
 .table--sticky thead th {
@@ -15731,7 +15923,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
     background-color: var(--surface-here, var(--bg));
     background-image: linear-gradient(var(--surface-soft), var(--surface-soft));
 }
-.table thead .tr-pinned > td {
+.table thead .tr-pinned > :is(td, th) {
     background-color: var(--surface-here, var(--bg));
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
     border-bottom-color: var(--border-strong);
@@ -15755,10 +15947,10 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    by that instead, its own place in the whole table, odd numbers striped — a header
    row is row 1, so the body's second row is the first striped, as without it. Both
    rules stay at (0,2,3) through `:where()`, so row selection still wins the tie. */
-.table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > td,
-.table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > td,
+.table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > :is(td, th),
+.table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > :is(td, th),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"])::after { background: var(--surface-soft); }
-.table--zebra .tr-clickable:hover > td,
+.table--zebra .tr-clickable:hover > :is(td, th),
 .table--zebra .tr-clickable:hover::after { background: var(--bg-hover); }
 
 /* ── Sortable header ────────────────────────────────────────────────────────
@@ -15828,19 +16020,19 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    above, which then loses on source order. Without it selection is (0,2,2) and an
    even striped row would show the stripe instead of the selection — the more
    important of the two signals, silently dropped. */
-.table tbody tr[aria-selected="true"] > td,
+.table tbody tr[aria-selected="true"] > :is(td, th),
 .table tbody tr[aria-selected="true"]::after { background: var(--brand-tint); }
 
 /* The marker goes on the FIRST cell, not on every one. An inset shadow is drawn
    per box, so `> td` gave each cell its own 3px rule and the row read as a set of
    vertical dividers rather than one leading edge. It cannot go on the <tr>: a
    row's box is not painted when the table's borders are collapsed. */
-.table:not(.table--pin-start) tbody tr[aria-selected="true"] > td:first-child { position: relative; }
+.table:not(.table--pin-start) tbody tr[aria-selected="true"] > :is(td, th):first-child { position: relative; }
 /* Drawn over the lines above and below the row, as the detail row's rule is, so the bar
    fills the row from line to line and two selected rows read as one bar. An inset shadow
    stopped at the cell's padding box, a border short at each end. The stacked layout keeps the
    shadow: its cells carry their label in the ::before this one would be. */
-.table:not(.table--stack) tbody tr[aria-selected="true"] > td:first-child::before {
+.table:not(.table--stack) tbody tr[aria-selected="true"] > :is(td, th):first-child::before {
     content: "";
     position: absolute;
     inset-block: -1px;
@@ -15849,7 +16041,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
     background: var(--selected);
     pointer-events: none;
 }
-.table--stack tbody tr[aria-selected="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--selected); }
+.table--stack tbody tr[aria-selected="true"] > :is(td, th):first-child { box-shadow: inset 3px 0 0 var(--selected); }
 
 /* A cell that holds only a checkbox and its label. An inline-flex box sits on the line's
    baseline with the strut's descent under it, so the box stood a few pixels above the middle
@@ -15934,8 +16126,8 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 .table--pin-start { --pin-edge-start: var(--shadow-edge-start); }
 .table--pin-end   { --pin-edge-end:   var(--shadow-edge-end); }
 
-.table--pin-start tbody tr > td:first-child:not([colspan]),
-.table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+.table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+.table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
 .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]) {
     --pin-shadow: var(--pin-edge-start);
     position: sticky;
@@ -15945,8 +16137,8 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
     background-image: linear-gradient(var(--pin-tint, transparent), var(--pin-tint, transparent));
     box-shadow: var(--pin-shadow);
 }
-.table--pin-end tbody tr > td:last-child:not([colspan]),
-.table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+.table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+.table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
 .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) {
     --pin-shadow: var(--pin-edge-end);
     position: sticky;
@@ -15996,26 +16188,26 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    70-rtl.css's `[dir="rtl"] .table--pin-start` can outrank it. */
 @container not scroll-state(scrollable: inline-start) {
     .table--pin-start thead th:first-child:not([colspan]),
-    .table--pin-start tbody tr > td:first-child:not([colspan]),
-    .table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+    .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+    .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
     .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 }
 @container not scroll-state(scrollable: inline-end) {
     .table--pin-end thead th:last-child:not([colspan]),
-    .table--pin-end tbody tr > td:last-child:not([colspan]),
-    .table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+    .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+    .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
     .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 }
 /* The same two facts as attributes, written by 22-scroll-edge.js, for the engine
    without scroll-state() — WebKit, where a table that fit still drew the end
    shadow. Where the query works the two agree. */
 .sedna-scroll-x[data-scroll-start] .table--pin-start thead th:first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start tbody tr > td:first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+.sedna-scroll-x[data-scroll-start] .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+.sedna-scroll-x[data-scroll-start] .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
 .sedna-scroll-x[data-scroll-start] .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]),
 .sedna-scroll-x[data-scroll-end] .table--pin-end thead th:last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end tbody tr > td:last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+.sedna-scroll-x[data-scroll-end] .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+.sedna-scroll-x[data-scroll-end] .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
 .sedna-scroll-x[data-scroll-end] .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 
 /* ── Group rows ─────────────────────────────────────────────────────────────
@@ -16062,7 +16254,8 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 }
 /* Under a sticky header the group row is a header too, and pins beneath it. The
    header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px.
+   `--table-head-height` on the table where its header is not the default 35px. It pins
+   under the head wherever the head pins, `--table-sticky-top`.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
@@ -16070,7 +16263,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 .table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
 .table--sticky .tr-group > th {
     position: sticky;
-    top: calc(var(--table-head-height) + var(--table-filter-height) - 1px);
+    top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
     z-index: 1;
 }
 
@@ -16398,7 +16591,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    surface, and its save and cancel buttons are the app's — `data-row-save` and
    `data-row-cancel` on them let Enter and Escape in an editor press them. Keep the
    same size of button in the row in both modes, and the row keeps its height. */
-.table tbody tr[data-editing] > td,
+.table tbody tr[data-editing] > :is(td, th),
 .table tbody tr[data-editing]::after { background: var(--surface-soft); }
 .table tbody tr[data-editing] { --pin-tint: var(--surface-soft); }
 
@@ -16555,12 +16748,15 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 .table--fixed:has(> thead > tr:first-child > .col-fill) > thead > tr:not(:first-child) > :is(th, td) { max-inline-size: 0; }
 
 /* The grip's cell holds it; a sticky or pinned cell is positioned already, and zero
-   specificity leaves it so. */
-:where(.table th:has(> .col-resize)) { position: relative; }
+   specificity leaves it so. The grip is the top of the cell's own stacking (3), and the
+   cell isolates it, so a positioned layer of the app's in the cell at 2 or below lies
+   under the grip and the grip never paints over a pinned column or a sticky header. */
+:where(.table th:has(> .col-resize)) { position: relative; isolation: isolate; }
 .col-resize {
     --resize-min: var(--col-min);
     --resize-max: var(--col-max);
     position: absolute;
+    z-index: 3;
     inset-block: 0;
     inset-inline-end: 0;
     inline-size: var(--space-4);
@@ -16639,6 +16835,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     min-inline-size: 100%;
     box-sizing: border-box;
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
 /* A grouped header spanning several columns. */
@@ -16681,7 +16878,22 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
        column, a fitted one, a fixed table's ellipsis: a card has no column to run into,
        and a value that cannot wrap makes the table wider than the screen. */
     .table.table--stack :is(tbody, tfoot) :is(td, th) { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
-    .table--stack tr > :is(td, th):last-child { border-bottom: none; }
+    /* A card is as wide as the screen, and a cell as wide as its card: every width a column
+       gives its cells — a fixed table's fill rule, which holds a body cell at zero so only
+       the header sizes a column, a control's floor, a prose column's ceiling, a fitted
+       column's 1% — sized a column that is no longer there. Undone here, the fill rule by
+       its own selector because nothing lighter outweighs it. */
+    .table.table--stack :is(tbody, tfoot) > tr > :is(td, th),
+    .table--stack.table--fixed:has(> thead > tr:first-child > .col-fill) > :is(tbody, tfoot) > tr > :is(th, td) {
+        inline-size: auto;
+        min-inline-size: 0;
+        max-inline-size: none;
+    }
+    /* A cell with nothing to show is not a line of the card: the blank cell a table that
+       fills its width ends with, `aria-hidden`, and any empty cell with no label. An empty
+       cell with a `data-label` stays — a field the record leaves blank is still a field. */
+    .table--stack tr > :is(td, th):is([aria-hidden="true"], :empty:not([data-label])) { display: none; }
+    .table--stack tr > :is(td, th):nth-last-child(1 of :not([aria-hidden="true"], :empty:not([data-label]))) { border-bottom: none; }
     .table--stack :is(td, th)[data-label]::before {
         content: attr(data-label);
         float: inline-start;
@@ -17779,6 +17991,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     display: flex;
     gap: var(--carousel-gap);
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: inline mandatory;
     /* The buttons and the dots are the way to see where it is; a scrollbar under a row
@@ -18015,7 +18228,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 /* A table in untrusted prose is the one thing that breaks the page width, because
    its own content sets its minimum size. */
-.prose table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; }
+.prose table { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
 .prose :is(th, td):not(:has(*)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
 .prose th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
@@ -18072,7 +18285,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 /* A <pre> arriving from elsewhere has lines nobody chose the length of, so it
    wraps rather than pushing the card wide — and still scrolls, because a single
    unbreakable token has nowhere to wrap. */
-.prose--foreign pre { white-space: pre-wrap; overflow-x: auto; }
+.prose--foreign pre { white-space: pre-wrap; overflow-x: auto; overflow-y: hidden; }
 /* Everything that carries its own intrinsic size. `.prose` already caps <img>;
    an embed, a video and an inline <svg> are the ones that get missed. */
 .prose--foreign img,
@@ -18414,8 +18627,14 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 .drag-grid > .drag-item > i { font-size: var(--text-8); color: var(--muted); }
 
-/* The grip. As tall as the row, so a finger does not have to find a glyph. */
+/* The grip. As tall as the row, so a finger does not have to find a glyph. It is the top
+   of its holder's local stacking (3), and the holder isolates it, so a positioned layer
+   of the app's beside it at 2 or below lies under the grip, and the grip never paints
+   over a pinned column or a sticky header around its row. */
+:where(:has(> .drag-handle)) { isolation: isolate; }
 .drag-handle {
+    position: relative;
+    z-index: 3;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -18447,6 +18666,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     grid-auto-columns: minmax(min(15rem, 80%), 1fr);
     gap: var(--space-5);
     overflow-x: auto;
+    /* A board an app gives a height scrolls down as well: lanes outgrow it. */
+    overflow-y: auto;
     padding-block-end: var(--space-2);
 }
 .drag-lane {
@@ -20390,7 +20611,7 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
     padding: var(--space-6) var(--space-7) var(--space-3);
 }
 /* The last row with cells: a virtualized table ends with an empty spacer row. */
-.popover--flush > .table tr:nth-last-child(1 of :where(:not(:empty))) > td { border-bottom: none; }
+.popover--flush > .table tr:nth-last-child(1 of :where(:not(:empty))) > :is(td, th) { border-bottom: none; }
 
 /* A hover card's trigger opens its card on a long press under a finger (22-popover.js),
    so the platform's own long-press callout — a link's preview, its address — must not
@@ -20759,10 +20980,13 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 
    ── Steps ──
    The tool calls behind an answer, in order, each a <details> that opens on its input
-   and output. `data-state` on each <li> — pending, running, done, failed — the same
-   vocabulary as `.steps`. A 20px marker column with a 2px connector centred under it.
+   and output. `data-state` on each <li> — pending, running, done, warn, failed — the
+   vocabulary of `.steps`, with `warn` for a call that finished with something to
+   look at: a partial result, a retry that worked. Its icon is `ri-alert-line`, as the
+   warn tone's is everywhere else. A 20px marker column with a 2px connector centred
+   under it.
 
-   Step states: pending, running, done, failed.
+   Step states: pending, running, done, warn, failed.
      <ol class="agent-steps">
        <li data-state="done">
          <span class="agent-step-icon"><i class="ri-check-line"></i></span>
@@ -20864,6 +21088,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     line-height: 1;
 }
 .agent-steps > li[data-state="done"]    .agent-step-icon { background: var(--go-bg); color: var(--go-fg); box-shadow: none; }
+.agent-steps > li[data-state="warn"]    .agent-step-icon { background: var(--warn-bg); color: var(--warn-fg); box-shadow: none; }
 .agent-steps > li[data-state="failed"]  .agent-step-icon { background: var(--danger-bg); color: var(--danger-fg); box-shadow: none; }
 .agent-steps > li[data-state="running"] .agent-step-icon { background: none; box-shadow: none; }
 .agent-steps > li[data-state="pending"] { color: var(--muted); }
@@ -22544,8 +22769,10 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     inset-inline: 0;
     inset-block-end: 0;
     block-size: var(--space-3);
-    /* Local stacking: over the block's own ::after, which covers its last part-line. */
-    z-index: 1;
+    /* The top of the block's local stacking, as every grip is: over the block's own
+       ::after, which covers its last part-line, and over anything the app positions in
+       the block at 2 or below. The block is a stacking context of its own already. */
+    z-index: 3;
     cursor: ns-resize;
     touch-action: none;
 }
@@ -22741,6 +22968,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     padding: var(--space-3) var(--space-4);
     max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     border-radius: var(--radius-inner);
     background: var(--code-bg);
     color: var(--code-fg);
@@ -23750,9 +23978,6 @@ button.inbox-item-title {
 /* What is attached sits inside the frame, above the text, on the text's own left edge. */
 .chat-composer--prompt > .chat-composer-files { padding-inline: var(--space-4); padding-block-start: var(--space-2); }
 .chat-composer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-/* A `.menu-anchor` sets itself at the start of its row (58-menu.css) so a menu opens under its
-   trigger; in the toolbar its trigger stands on the row's line like every other control. */
-.chat-composer-tools > .menu-anchor { align-self: center; }
 /* A hint in the toolbar's row starts where the text above it does: the field's own inset, 
    which a button's padding gives the glyphs beside it. */
 .chat-composer-tools > .form-hint { padding-inline: var(--space-4); }
@@ -24338,7 +24563,9 @@ button.inbox-item-title {
        </ul>
      </details>
 
-   `--pass`, `--fail` and `--skip` colour the leading icon; the icon is decoration, so
+   `--pass`, `--warn`, `--fail` and `--skip` colour the leading icon — `--warn` is a test
+   that passed with something to look at, a suite that passed with a warning in it, and
+   takes `ri-alert-fill` as the warn tone does everywhere else. The icon is decoration, so
    the outcome is also in words — the suite's count, a `.visually-hidden` word on a
    test. A failed test's message and trace follow it in an `.output-trace`, under the
    name. Times are tabular, at the row's end, so they line up down the run. */
@@ -24376,6 +24603,8 @@ button.inbox-item-title {
 .test-case > i { flex: none; font-size: var(--text-5); }
 .test-suite--pass > summary > i,
 .test-case--pass > i { color: var(--go-fg); }
+.test-suite--warn > summary > i,
+.test-case--warn > i { color: var(--warn-fg); }
 .test-suite--fail > summary > i,
 .test-case--fail > i { color: var(--danger-fg); }
 .test-suite--skip > summary > i,
@@ -25333,6 +25562,9 @@ button.inbox-item-title {
     padding: var(--space-9);
     list-style: none;
     overflow-x: auto;
+    /* A diagram an app gives a height scrolls down as well, as a long one laid down the
+       page does. */
+    overflow-y: auto;
     overscroll-behavior-x: contain;
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;
@@ -26691,7 +26923,7 @@ button.inbox-item-title {
 
    Drawn on the element's own border box — a fill over the padding box, the colours
    under it in the border box — so it needs no pseudo-element: it works on an <input>,
-   inside an `overflow: hidden` card, and under the focus ring. That is also why this
+   inside a card that clips its corners, and under the focus ring. That is also why this
    part comes after every component it paints over: the beam replaces the element's
    background, and an earlier part would lose to the element's own rule. What sits under
    the beam is the element's fill, re-stated per component below.
@@ -26828,7 +27060,7 @@ button.inbox-item-title {
    its delay, and nothing is left on it once it has arrived. A finished animation that
    still holds `transform` makes the row the containing block of everything fixed
    inside it, so an anchored `.menu` or `.popover` in the row is laid out inside the row
-   and clipped by the card's `overflow: hidden`. `EntranceAnimationScanTests` fails on
+   and clipped by the card's `overflow: clip`. `EntranceAnimationScanTests` fails on
    any animation that would do the same.
 
    `--row-hover-accent` draws a strip at the inline start of a clickable row under
@@ -26857,8 +27089,8 @@ button.inbox-item-title {
     from { opacity: 0; transform: translateY(4px); }
 }
 
-:where(.tr-clickable > td:first-child, :is(a, button).list-row) { position: relative; }
-.tr-clickable:not([aria-selected="true"]):hover > td:first-child::after,
+:where(.tr-clickable > :is(td, th):first-child, :is(a, button).list-row) { position: relative; }
+.tr-clickable:not([aria-selected="true"]):hover > :is(td, th):first-child::after,
 :is(a, button).list-row:not([aria-selected="true"], [aria-current="true"]):hover::after {
     content: "";
     position: absolute;
@@ -27464,9 +27696,9 @@ button.inbox-item-title {
 a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret):hover { background: var(--tone-bg-hover); }
 
 /* A table row that means something — stale, failing, waiting. */
-.table tr:is(.tr--brand, .tr--go, .tr--warn, .tr--danger, .tr--info, .tr--secret) > td,
+.table tr:is(.tr--brand, .tr--go, .tr--warn, .tr--danger, .tr--info, .tr--secret) > :is(td, th),
 .table tr:is(.tr--brand, .tr--go, .tr--warn, .tr--danger, .tr--info, .tr--secret)::after { background: var(--tone-bg); }
-.table tr:is(.tr--brand, .tr--go, .tr--warn, .tr--danger, .tr--info, .tr--secret):hover > td,
+.table tr:is(.tr--brand, .tr--go, .tr--warn, .tr--danger, .tr--info, .tr--secret):hover > :is(td, th),
 .table tr:is(.tr--brand, .tr--go, .tr--warn, .tr--danger, .tr--info, .tr--secret):hover::after { background: var(--tone-bg-hover); }
 
 /* An ordinary neutral ghost button placed straight in the header reads the header's
@@ -27995,6 +28227,12 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* So is the chart's, and a legend key that switches a series rings like a button. */
     .chart:focus-visible:not([data-chart-pointer])::after { outline: 2px solid CanvasText; outline-offset: -2px; }
     button.chart-key:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
+
+    /* A tab strip's line is a gradient in its own bottom row, so the tab's indicator can
+       be drawn over it, and the mode drops every gradient. The strip keeps its own paint —
+       the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
+    .tabs { forced-color-adjust: none; }
+    .tabs > * { forced-color-adjust: auto; }
 
     /* Selected and current states are backgrounds, which are flattened away. An
        outline is what is left that the mode still paints. */
@@ -28541,7 +28779,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    lets a descendant ask whether this scroller can still be scrolled: a pinned table
    column asks, so that its edge shadow is painted only while a column is actually
    hidden behind it. */
-.sedna-scroll-x { overflow-x: auto; container-type: scroll-state; }
+.sedna-scroll-x { overflow-x: auto; overflow-y: hidden; container-type: scroll-state; }
 
 /* And the block axis. `.sedna-scroll` supplied the scrollbar and the edge fade (in
    16-frame-page-scroll.css) but neither of the two declarations that make it a

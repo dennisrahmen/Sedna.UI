@@ -417,12 +417,6 @@
     }
 }
 
-/* A card clips its content to its corners with `overflow: hidden`, which makes it a
-   scroll container of its own, and a row cannot stick inside a box that never
-   scrolls. `clip` cuts to the same corners without being one, so the row sticks to
-   the scroller around the card. */
-.card:has(.form-actions--sticky, .form-actions--save-bar) { overflow: clip; }
-
 .form-actions--save-bar { display: none; }
 [data-dirty] .form-actions--save-bar { display: flex; }
 

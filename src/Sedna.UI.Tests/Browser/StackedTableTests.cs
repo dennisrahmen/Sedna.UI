@@ -99,4 +99,78 @@ public class StackedTableTests : ScriptTestBase
             "() => [document.getElementById('t').getBoundingClientRect().width, document.getElementById('box').getBoundingClientRect().width]");
         Assert.True(widths[0] <= widths[1] + 0.5, $"The stacked table is {widths[0]:0}px wide in a {widths[1]:0}px column.");
     }
+
+    // A table that fills its width without a fill column ends every row in a blank cell;
+    // in a card it would be a band of padding under the last value.
+    [Fact]
+    public async Task A_blank_cell_is_no_line_of_the_card()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <table class="table table--stack" id="t">
+              <thead><tr><th>Order</th><th>State</th><th>Note</th><th aria-hidden="true"></th></tr></thead>
+              <tbody>
+                <tr id="row">
+                  <th scope="row" data-label="Order">ORD-4209</th>
+                  <td data-label="State" id="last">On hold</td>
+                  <td id="empty"></td>
+                  <td aria-hidden="true" id="spacer"></td>
+                </tr>
+                <tr><td data-label="Order">ORD-4204</td><td data-label="State">Paid</td><td data-label="Note" id="labelled"></td><td aria-hidden="true"></td></tr>
+              </tbody>
+            </table>
+            """);
+        await page.SetViewportSizeAsync(375, 700);
+
+        var r = await page.EvaluateAsync<string[]>("""
+            () => {
+                const cs = id => getComputedStyle(document.getElementById(id));
+                const row = document.getElementById('row').getBoundingClientRect(), last = document.getElementById('last').getBoundingClientRect();
+                return [cs('spacer').display, cs('empty').display, cs('labelled').display, cs('last').borderBottomWidth, String(row.bottom - last.bottom)];
+            }
+            """);
+        Assert.Equal("none", r[0]);
+        Assert.Equal("none", r[1]);
+        Assert.NotEqual("none", r[2]);
+        Assert.Equal("0px", r[3]);
+        Assert.True(double.Parse(r[4], System.Globalization.CultureInfo.InvariantCulture) <= 1.5,
+            $"The card runs {r[4]}px past its last value.");
+        Assert.Empty(errors);
+    }
+
+    // A fixed table with a fill column holds its body cells at zero width so that only its
+    // header sizes a column; on a phone there is no column, and the cells are the card's width.
+    [Theory]
+    [InlineData("table table--fixed table--stack", true)]
+    [InlineData("table table--fixed table--stack", false)]
+    public async Task A_fixed_table_stacks_on_a_phone(string classes, bool fill)
+    {
+        if (NoBrowser) return;
+        var notes = fill ? """<th class="col-fill" style="--col-min: 160px">Notes</th>""" : "<th>Notes</th>";
+        var (page, errors) = await OpenStyled($"""
+            <div class="sedna-scroll-x" id="box">
+              <table class="{classes}" id="t">
+                <thead><tr><th class="col-num" style="--col-width: 64px">No.</th><th style="--col-width: 192px">Rider<div class="col-resize" data-resize="--col-width" role="separator" aria-orientation="vertical" aria-label="Resize Rider" aria-valuenow="192" tabindex="0"></div></th>{notes}</tr></thead>
+                <tbody>
+                  <tr class="tr-group"><th colspan="3" scope="rowgroup" id="group"><div class="tr-group-body">Novice class</div></th></tr>
+                  <tr id="row"><td class="col-num" data-label="No.">1</td><th scope="row" data-label="Rider">Alex Fischer</th><td data-label="Notes">Late entry, confirmed by the office on Friday.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            """);
+        await page.SetViewportSizeAsync(375, 700);
+
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+                const w = el => el.getBoundingClientRect().width;
+                const row = document.getElementById('row');
+                return [w(document.getElementById('box')), w(row), w(document.getElementById('group')), ...[...row.children].map(w)];
+            }
+            """);
+        Assert.True(r[1] <= r[0] + 0.5 && r[1] >= r[0] - 4, $"The card is {r[1]:0}px wide in a {r[0]:0}px box (fill column: {fill}).");
+        Assert.True(r[2] >= r[0] - 4, $"The group row is {r[2]:0}px wide in a {r[0]:0}px box (fill column: {fill}).");
+        foreach (var cell in r.Skip(3))
+            Assert.True(Math.Abs(cell - r[1]) <= 2.5, $"A body cell is {cell:0}px wide in a {r[1]:0}px card (fill column: {fill}).");
+        Assert.Empty(errors);
+    }
 }

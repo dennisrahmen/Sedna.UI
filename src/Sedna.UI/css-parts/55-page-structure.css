@@ -53,22 +53,13 @@
     --page-head-fold: calc(var(--space-2) + var(--page-head-lede));
     --page-head-range: calc(var(--space-11) * 2);
 }
-/* A sticky box stops at its scroller's padding, so a head in the frame's page reaches
-   back through it to the edge, as `.form-actions--sticky` does at the foot. */
-.page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: calc(-1 * var(--page-pad)); }
-/* A flowing page on a phone is not a scroller: the head stands under the topbar. */
-@media (max-width: 560px) {
-    .layout--flow > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: var(--safe-block-start); }
-    .layout--flow:has(> .content > .topbar) > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
-        inset-block-start: calc(var(--safe-block-start) + var(--topbar-height));
-    }
-}
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand and would fold the head on a timer, once, on load. */
 @supports (animation-timeline: scroll()) {
     .page-head--collapse {
         position: sticky;
-        inset-block-start: 0;
+        /* The page's top edge, through its padding (16-frame-page-scroll.css). */
+        inset-block-start: var(--page-sticky-top, 0px);
         z-index: 60;
         background: var(--surface-here, var(--bg));
         animation: sedna-page-head-fold linear both, sedna-page-head-edge linear both;

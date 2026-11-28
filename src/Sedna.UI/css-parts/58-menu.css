@@ -89,16 +89,21 @@
    `position: relative` stays on the anchor. It is no longer what positions the
    panel, but it is the containing block an app's own absolutely positioned
    children inside a trigger already rely on. */
-/* align-self: start alongside the inline display, because the display alone does not
-   hold. A flex or grid item is blockified and then stretched by the default
-   `align-items: stretch`, so an `inline-flex` anchor inside a flex column becomes
-   full-width — and the panel, which hangs off the anchor's inline-END edge, detaches
-   from its trigger and appears at the far side of the container. An app that genuinely
-   wants a full-width anchor sets `align-self: stretch` back. */
+/* The anchor is as large as its trigger on both axes, whatever holds it. A flex or grid
+   item is blockified and then stretched by the default `align-items: stretch`, so an
+   `inline-flex` anchor inside a flex column became full-width — and the panel, which
+   hangs off the anchor's inline-END edge, detached from its trigger and appeared at the
+   far side of the container. A size of its own is what stops a stretch, so the anchor
+   keeps its trigger's box and is otherwise aligned by its row like any other control:
+   centred in a head or a toolbar that centres, at the start of a row that stretches. An
+   `align-self` would have done the first and undone the second — the trigger stood at
+   the top of every centring row taller than itself. An app that genuinely wants a
+   full-width anchor sets `inline-size: auto` back. */
 .menu-anchor {
     position: relative;
     display: inline-flex;
-    align-self: start;
+    inline-size: fit-content;
+    block-size: fit-content;
     anchor-name: --sedna-menu-anchor;
     anchor-scope: --sedna-menu-anchor;
 }

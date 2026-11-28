@@ -44,3 +44,49 @@
 .input-group.toolbar-input { width: var(--toolbar-input-width); }
 .toolbar-count { font-size: var(--text-3); color: var(--muted); white-space: nowrap; }
 
+/* ── A toolbar that stays in view ───────────────────────────────────────────
+   `.toolbar--sticky` holds the search and the filters at the top of the page while the
+   list under them scrolls, so a long list can be searched from anywhere in it:
+
+     <div class="page-head">…</div>
+     <div class="toolbar toolbar--sticky">…</div>
+     <div class="card"><table class="table table--sticky">…</table></div>
+
+   It sticks to the top edge of the page, through the page's padding
+   (`--page-sticky-top`), and only while its parent is in view — so the toolbar and the
+   list it controls share a parent: the page, or one card that holds both. One sticky
+   toolbar per parent.
+
+   It paints the surface it sits on, the page or a card, and a band of that surface
+   `--toolbar-sticky-pad` deep above and below its controls, so no row shows through
+   round them. The band is a shadow, not padding: at rest the toolbar takes exactly the
+   room an ordinary one does, and the page's rhythm round it is unchanged. z-index 3 is
+   local: it keeps the toolbar above a sticky table head and a pinned column that scroll
+   up to it.
+
+   The foot of the band is `--toolbar-sticky-reach` below the page's edge, declared on
+   the toolbar's parent, and a `.table--sticky` anywhere inside that parent pins its head
+   there. 29-sticky-toolbar.js measures the toolbar and writes its height on the parent
+   as `--toolbar-sticky-height`, so a toolbar that wraps onto two lines on a phone moves
+   the head down with it. Without the script the height is one control's, which is right
+   for a toolbar on one line. Set `--toolbar-sticky-pad` on the parent to change the
+   band. */
+.toolbar--sticky {
+    position: sticky;
+    inset-block-start: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-pad, var(--space-4)));
+    z-index: 3;
+    background: var(--surface-here, var(--bg));
+    box-shadow:
+        0 calc(-1 * var(--toolbar-sticky-pad, var(--space-4))) 0 var(--surface-here, var(--bg)),
+        0 var(--toolbar-sticky-pad, var(--space-4)) 0 var(--surface-here, var(--bg));
+}
+/* A scroller inside the parent is the edge for a head inside it, and no part of the
+   toolbar is in that scroller. */
+:where(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
+/* Outweighs the reset, so a toolbar whose own parent is a scroller still counts in it. */
+:has(> .toolbar--sticky) {
+    --toolbar-sticky-pad: var(--space-4);
+    --toolbar-sticky-height: var(--control-height);
+    --toolbar-sticky-reach: calc(var(--toolbar-sticky-height) + 2 * var(--toolbar-sticky-pad));
+}
+

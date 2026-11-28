@@ -464,7 +464,10 @@ light-theme branding would silently stop applying. `sedna.variant` in `localStor
 `"system"`, which is a real, user-selectable third mode rather than a value collapsed to `dark`/`light`
 on read: with it stored, the variant follows a live `matchMedia('(prefers-color-scheme: light)')`
 listener, and a stored `dark`/`light` still wins outright over both the listener and the boot script
-tag's own `data-variant-default`.
+tag's own `data-variant-default`. With nothing stored, the main script reads `data-variant-default` and
+`data-theme-default` off the boot script's tag as well: `settings.load()` reports the default the page
+was drawn in and `settings.apply()`, which runs whenever any other setting changes, resolves it again —
+a `"system"` default keeps following the machine — and neither default is ever written to storage.
 
 **`data-variant` on any element scopes the variant to that subtree.** The attribute is the library's: an element that carries it for another purpose of the app's own is a subtree now, so name that attribute something else. `<section data-variant="dark">` on a
 light page reads as a dark page inside — text, controls, badges, native form controls and scrollbars — and
@@ -614,9 +617,27 @@ menu and the keyboard's focus ring above everything else in the frame.
 
 **A banner under the topbar uses `3`**, so the shadow it draws for the header falls over the page's own positioned rows and a table's sticky header and stays under the header at 60.
 
+**A sticky toolbar uses `3`**, as `.form-actions--sticky` does at the foot: `.toolbar--sticky` stays above a sticky table header and the pinned cells that scroll up to it, and under the topbar at 60.
+
 **A workflow uses them inside its own diagram**, which isolates its stacking: `1` for the wires, so a
 fork's bracket peels off a straight wire rather than notching it, and `2` for what sits on a line —
 a decision's diamond and a loop's count.
+
+**Every grip is `3`, the top of its holder's local stacking, and the holder isolates it.** The
+grips are `.card-resize` and its `--inline` and `--corner` forms, a table's `.col-resize`, the
+`.split-resize` between a split's two sides, a calendar block's `.cal-resize` and `.drag-handle`.
+Whatever holds one — the card or the app's own panel, the header cell, the `.sedna-split`, the
+calendar block, the row or head the handle sits in — is a stacking context (`isolation: isolate`, or
+the `z-index` it has already), so:
+
+- anything an app positions inside the holder at `2` or below lies under the grip — a layer that
+  covers a panel while a `.panel-grid` is arranged, a positioned tile, a cell's own badge;
+- the grip never reaches past its holder, so it does not paint over a pinned column, a sticky
+  header or a toolbar that the holder scrolls under.
+
+An app layer that must cover the grips as well takes a `z-index` above `3` and owns that choice.
+A dropdown inside a holder is ordered within it; the library's menus are raised into the top layer
+when they open, so they are not.
 
 **The local values are a scale of their own, and a sticky table uses three of them.** They order
 cells inside one table and never anything else: `1` is a pinned column's body cells, above the static
@@ -721,6 +742,7 @@ Two things the flat list does not say:
 | `carousel` | The behaviour behind a `.carousel` with `data-carousel`. `data-carousel-prev` / `data-carousel-next` move one slide, `data-carousel-to="n"` goes to slide n counted from 1 — smoothly, at once under reduced motion. The slide in view (the track's element child whose inline start is nearest the track's) and its dot carry `aria-current="true"`, and the previous or next button with nowhere to go `aria-disabled="true"`, staying focusable. On the focused `.carousel-track` ← → move a slide, mirrored right to left, and Home / End go to the ends. Once the track comes to rest on another slide, the app's `[data-carousel-live]` region gets its `data-carousel-say` sentence with `{position}`, `{count}` and `{label}` filled in, else the slide's `aria-label`; nothing is said on load. It never moves on a timer. `go(el, index)`, `next(el)`, `prev(el)` return the index gone to, `current(el)` the one in view, counted from 0, or -1 |
 | — | `29-fragment.js` adds no member. A click on a link written as a bare fragment (`href="#main"`) whose target is on the page is cancelled, and the target is scrolled to and focused — under `<base href="/">` the link would otherwise open the start page, and Blazor's own same-page jump never moves focus. `#top`, where no element has that id, scrolls the scroller the link is in — `.page`, a `.sedna-scroll` or the document — back to its start and focuses it. A modified click, a click another handler already cancelled, and a fragment naming no element are left alone. The address does not change |
 | — | `29-spy.js` adds no member. A nav carrying `data-spy` lists the page's sections as bare fragment links, and the link to the section the reader is in carries `aria-current="location"`: the one whose heading most recently came into the top two fifths of what scrolls it — the frame's `.page`, a `.sedna-scroll` or the document — as an `IntersectionObserver` reports, the first link before any heading has arrived and the last once the scroller is at its end. A click on one of the links makes it current until the reader scrolls again. Lists and headings a render adds or replaces are picked up as they land |
+| — | `29-sticky-toolbar.js` adds no member. It measures every `.toolbar--sticky` and writes its border-box height on the toolbar's parent as `--toolbar-sticky-height`, which `--toolbar-sticky-reach` and so a `.table--sticky` head in that parent read: the head pins under the toolbar however many lines it wraps onto. It measures again when a toolbar changes size, when content lands, and when a render puts the parent's `style` back, and takes the height off a parent whose toolbar has gone. Without it the stylesheet assumes a toolbar of one line |
 | — | `29-time.js` adds no member. It keeps every `<time datetime>` with `data-relative` (time since) or `data-countdown` (time left) current from one timer, which sleeps until the soonest element changes — the next whole unit, or the next unit taking over — and not at all while the page is hidden. The words are the app's: a format per unit — `data-seconds`, `data-minutes`, `data-hours`, `data-days`, `data-weeks`, `data-months`, `data-years` — with `{n}` where the number goes, and optionally one per plural category of the nearest `lang`, `data-minutes-one` and `-two`, `-few`, `-many`, `-zero`. The script picks the unit, formats the number with `Intl.NumberFormat` and writes the result into the element's own text node; a unit with no format is counted in the next smaller one that has one, and an element with no formats is left alone. Counts are whole units rounded down; a countdown never shows zero before it is zero, and at zero dispatches a bubbling `sedna-countdown-end` with `detail.until` once per element and `datetime`. Elements a render adds, and a `datetime`, format or `lang` it changes, are picked up as they land |
 | `spotlight` | Tour geometry and the input model, not the sequence. `at(hole, target, { pad, include, scroll })` positions `.spotlight-hole` over an element, a list of them or a selector — correctly inside a CSS-zoomed frame — and returns the rectangle; `scroll: 'nearest'` or `'center'` brings the target into view first, once per step under `follow` — `null` when nothing visible is left; `tipAt(tip, rect, { placement, gap, margin, boundary })` places the bubble on any of the four sides, flips it when the side does not fit, clamps it into the viewport — or into `boundary` — and reports the side used; `follow(hole, target, opts)` keeps both attached across scroll, resize, re-render and a dialog opening or closing, returning `{ update, stop, side }`; `lock(opts)` / `unlock()` make the rest of the page inert and gate hover hints. A step whose target is inside an open modal `<dialog>` raises the hole and the bubble into the top layer after it and moves the bubble inside, and puts both back when the step leaves or the dialog closes. The steps, the copy and the order stay the app's |
 | `graph` | The graph's front door. It finds every `[data-graph]`, starts each as it comes within a screen of the viewport — importing `Sedna.UI.graph.js` and the engine, relative to itself, the first time — delegates the `data-graph-*` controls from `document`, and takes a graph down when its element leaves the document. `get(elOrId)` resolves the graph's handle, `init(root)` starts every graph in `root` at once, `invoke(id, method, args)` is the bridge `ISednaGraphs` calls, and `release()` — called by `Sedna.UI.lib.module.js` once Blazor has started — ends the wait on a prerendered page, where graphs are held so they are drawn once, in the markup the interactive render leaves. The handle, the controls and the events are in [graph.md](graph.md) |

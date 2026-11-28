@@ -117,6 +117,26 @@ a.topbar-version--pre:hover {
 .topbar > .stale,
 .topbar > .topbar-version { align-self: center; margin-inline: var(--space-6); }
 
+/* ── The end of the bar stays on screen ─────────────────────────────────────
+   However much an app puts in its header, the user widget and the leading button stay
+   whole and inside the bar: the middle gives way instead. A `.topbar-section`, the
+   spacer, a search box and every loose item shrink first, to nothing if they must, a
+   section clipping what no longer fits; only once they have gone do the other
+   `.topbar-btn`s narrow, the last thing to give. Before, every child kept its own width
+   and a phone header with a few app buttons pushed the user menu off the right edge.
+
+   The shrink factors are what order it: a flex line takes its shortfall from each item
+   in proportion to its factor times its width, so a factor of 1000 against 1 empties
+   the middle before a button loses a pixel. On a phone, put what the bar can lose in
+   `.topbar-wide` (19-frame-responsive.css), which goes under 560px; this is the floor
+   under that, not a layout to design for. */
+.topbar > .user-widget,
+.topbar > .topbar-btn--start { flex-shrink: 0; }
+.topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
+.topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
+.topbar > .topbar-section { overflow-x: clip; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
+
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
    line can be trimmed to its capitals and stand in the middle of its height — the same

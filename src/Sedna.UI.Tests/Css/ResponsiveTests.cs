@@ -15,6 +15,7 @@ public class ResponsiveTests
     private static readonly HashSet<string> GeometryProperties = new(StringComparer.Ordinal)
     {
         "width", "min-width", "max-width", "height", "min-height", "max-height",
+        "inline-size", "min-inline-size", "max-inline-size", "block-size", "min-block-size", "max-block-size",
         "aspect-ratio", "object-fit", "visibility", "content", "pointer-events",
         "clip-path", "border-spacing", "border-collapse",
         // Print flow, and the outlines forced colours needs.
@@ -28,6 +29,7 @@ public class ResponsiveTests
         "flex-basis", "align-items", "align-self", "justify-content", "order",
         "gap", "row-gap", "column-gap",
         "grid-template-columns", "grid-template-rows", "grid-template-areas", "grid-area", "grid-column", "grid-row",
+        "grid-auto-flow", "grid-auto-columns", "grid-auto-rows",
         "position", "top", "right", "bottom", "left", "float", "clear",
         "inset", "inset-block", "inset-inline", "inset-block-start", "inset-block-end",
         "inset-inline-start", "inset-inline-end",

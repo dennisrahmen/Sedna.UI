@@ -5,12 +5,22 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* ── Sticky header ──────────────────────────────────────────────────────────
-   The header stays put while the body scrolls. Two things this needs from the
-   markup, and it silently does nothing without them:
-     1. A scroll container around the table — `.sedna-scroll` with a max-height. The
-        header sticks to the nearest scrolling ancestor, and with none it sticks to
-        the page, where the topbar is already.
-     2. `border-collapse: separate` — a collapsed table's borders belong to the
+   The header stays put while the body scrolls. It sticks to the nearest scrolling
+   ancestor: a `.sedna-scroll` with a max-height around the table, or with none the
+   page, where it stands at the page's top edge (`--page-sticky-top`) and under a
+   `.toolbar--sticky` that shares a parent with the table (`--toolbar-sticky-reach`).
+   A `.card` round the table clips without scrolling, so the head in a card sticks to
+   the page.
+
+   `--table-sticky-top` is where the head pins, set on the table: for a bar of the app's
+   own that stays over the list, or a scroller with padding of its own.
+
+   A table that also scrolls sideways, in a `.sedna-scroll-x`, scrolls in its own frame,
+   and its head sticks within that frame rather than to the page: a box cannot stick to
+   the page while its parent scrolls. Give that frame a max-height to keep the head.
+
+   One thing this needs from the markup, and it silently does nothing without it:
+     1. `border-collapse: separate` — a collapsed table's borders belong to the
         table, not the cell, so the header's bottom border scrolls away and leaves
         the rows running into the header text. That is why the border is drawn with
         a box-shadow here rather than a border.
@@ -25,10 +35,14 @@
    The cells' second shadow paints a pixel of the header's own surface above it, over
    the seam a fractional device-pixel ratio can leave between the header and the top
    of its scroller. The scroller clips it everywhere else. */
-.table--sticky { border-collapse: separate; border-spacing: 0; }
+.table--sticky {
+    --table-sticky-top: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-reach, 0px));
+    border-collapse: separate;
+    border-spacing: 0;
+}
 .table--sticky thead {
     position: sticky;
-    top: 0;
+    top: var(--table-sticky-top);
     z-index: 2;
 }
 .table--sticky thead th {
@@ -73,7 +87,7 @@
     background-color: var(--surface-here, var(--bg));
     background-image: linear-gradient(var(--surface-soft), var(--surface-soft));
 }
-.table thead .tr-pinned > td {
+.table thead .tr-pinned > :is(td, th) {
     background-color: var(--surface-here, var(--bg));
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
     border-bottom-color: var(--border-strong);
@@ -97,10 +111,10 @@
    by that instead, its own place in the whole table, odd numbers striped — a header
    row is row 1, so the body's second row is the first striped, as without it. Both
    rules stay at (0,2,3) through `:where()`, so row selection still wins the tie. */
-.table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > td,
-.table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > td,
+.table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > :is(td, th),
+.table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > :is(td, th),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"])::after { background: var(--surface-soft); }
-.table--zebra .tr-clickable:hover > td,
+.table--zebra .tr-clickable:hover > :is(td, th),
 .table--zebra .tr-clickable:hover::after { background: var(--bg-hover); }
 
 /* ── Sortable header ────────────────────────────────────────────────────────
@@ -170,19 +184,19 @@
    above, which then loses on source order. Without it selection is (0,2,2) and an
    even striped row would show the stripe instead of the selection — the more
    important of the two signals, silently dropped. */
-.table tbody tr[aria-selected="true"] > td,
+.table tbody tr[aria-selected="true"] > :is(td, th),
 .table tbody tr[aria-selected="true"]::after { background: var(--brand-tint); }
 
 /* The marker goes on the FIRST cell, not on every one. An inset shadow is drawn
    per box, so `> td` gave each cell its own 3px rule and the row read as a set of
    vertical dividers rather than one leading edge. It cannot go on the <tr>: a
    row's box is not painted when the table's borders are collapsed. */
-.table:not(.table--pin-start) tbody tr[aria-selected="true"] > td:first-child { position: relative; }
+.table:not(.table--pin-start) tbody tr[aria-selected="true"] > :is(td, th):first-child { position: relative; }
 /* Drawn over the lines above and below the row, as the detail row's rule is, so the bar
    fills the row from line to line and two selected rows read as one bar. An inset shadow
    stopped at the cell's padding box, a border short at each end. The stacked layout keeps the
    shadow: its cells carry their label in the ::before this one would be. */
-.table:not(.table--stack) tbody tr[aria-selected="true"] > td:first-child::before {
+.table:not(.table--stack) tbody tr[aria-selected="true"] > :is(td, th):first-child::before {
     content: "";
     position: absolute;
     inset-block: -1px;
@@ -191,7 +205,7 @@
     background: var(--selected);
     pointer-events: none;
 }
-.table--stack tbody tr[aria-selected="true"] > td:first-child { box-shadow: inset 3px 0 0 var(--selected); }
+.table--stack tbody tr[aria-selected="true"] > :is(td, th):first-child { box-shadow: inset 3px 0 0 var(--selected); }
 
 /* A cell that holds only a checkbox and its label. An inline-flex box sits on the line's
    baseline with the strut's descent under it, so the box stood a few pixels above the middle
@@ -276,8 +290,8 @@
 .table--pin-start { --pin-edge-start: var(--shadow-edge-start); }
 .table--pin-end   { --pin-edge-end:   var(--shadow-edge-end); }
 
-.table--pin-start tbody tr > td:first-child:not([colspan]),
-.table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+.table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+.table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
 .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]) {
     --pin-shadow: var(--pin-edge-start);
     position: sticky;
@@ -287,8 +301,8 @@
     background-image: linear-gradient(var(--pin-tint, transparent), var(--pin-tint, transparent));
     box-shadow: var(--pin-shadow);
 }
-.table--pin-end tbody tr > td:last-child:not([colspan]),
-.table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+.table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+.table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
 .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) {
     --pin-shadow: var(--pin-edge-end);
     position: sticky;
@@ -338,26 +352,26 @@
    70-rtl.css's `[dir="rtl"] .table--pin-start` can outrank it. */
 @container not scroll-state(scrollable: inline-start) {
     .table--pin-start thead th:first-child:not([colspan]),
-    .table--pin-start tbody tr > td:first-child:not([colspan]),
-    .table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+    .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+    .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
     .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 }
 @container not scroll-state(scrollable: inline-end) {
     .table--pin-end thead th:last-child:not([colspan]),
-    .table--pin-end tbody tr > td:last-child:not([colspan]),
-    .table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+    .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+    .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
     .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 }
 /* The same two facts as attributes, written by 22-scroll-edge.js, for the engine
    without scroll-state() — WebKit, where a table that fit still drew the end
    shadow. Where the query works the two agree. */
 .sedna-scroll-x[data-scroll-start] .table--pin-start thead th:first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start tbody tr > td:first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+.sedna-scroll-x[data-scroll-start] .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+.sedna-scroll-x[data-scroll-start] .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
 .sedna-scroll-x[data-scroll-start] .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]),
 .sedna-scroll-x[data-scroll-end] .table--pin-end thead th:last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end tbody tr > td:last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+.sedna-scroll-x[data-scroll-end] .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+.sedna-scroll-x[data-scroll-end] .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
 .sedna-scroll-x[data-scroll-end] .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 
 /* ── Group rows ─────────────────────────────────────────────────────────────
@@ -404,7 +418,8 @@
 }
 /* Under a sticky header the group row is a header too, and pins beneath it. The
    header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px.
+   `--table-head-height` on the table where its header is not the default 35px. It pins
+   under the head wherever the head pins, `--table-sticky-top`.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
@@ -412,7 +427,7 @@
 .table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
 .table--sticky .tr-group > th {
     position: sticky;
-    top: calc(var(--table-head-height) + var(--table-filter-height) - 1px);
+    top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
     z-index: 1;
 }
 
@@ -740,7 +755,7 @@
    surface, and its save and cancel buttons are the app's — `data-row-save` and
    `data-row-cancel` on them let Enter and Escape in an editor press them. Keep the
    same size of button in the row in both modes, and the row keeps its height. */
-.table tbody tr[data-editing] > td,
+.table tbody tr[data-editing] > :is(td, th),
 .table tbody tr[data-editing]::after { background: var(--surface-soft); }
 .table tbody tr[data-editing] { --pin-tint: var(--surface-soft); }
 
@@ -897,12 +912,15 @@
 .table--fixed:has(> thead > tr:first-child > .col-fill) > thead > tr:not(:first-child) > :is(th, td) { max-inline-size: 0; }
 
 /* The grip's cell holds it; a sticky or pinned cell is positioned already, and zero
-   specificity leaves it so. */
-:where(.table th:has(> .col-resize)) { position: relative; }
+   specificity leaves it so. The grip is the top of the cell's own stacking (3), and the
+   cell isolates it, so a positioned layer of the app's in the cell at 2 or below lies
+   under the grip and the grip never paints over a pinned column or a sticky header. */
+:where(.table th:has(> .col-resize)) { position: relative; isolation: isolate; }
 .col-resize {
     --resize-min: var(--col-min);
     --resize-max: var(--col-max);
     position: absolute;
+    z-index: 3;
     inset-block: 0;
     inset-inline-end: 0;
     inline-size: var(--space-4);
@@ -981,6 +999,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     min-inline-size: 100%;
     box-sizing: border-box;
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
 /* A grouped header spanning several columns. */
@@ -1023,7 +1042,22 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
        column, a fitted one, a fixed table's ellipsis: a card has no column to run into,
        and a value that cannot wrap makes the table wider than the screen. */
     .table.table--stack :is(tbody, tfoot) :is(td, th) { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
-    .table--stack tr > :is(td, th):last-child { border-bottom: none; }
+    /* A card is as wide as the screen, and a cell as wide as its card: every width a column
+       gives its cells — a fixed table's fill rule, which holds a body cell at zero so only
+       the header sizes a column, a control's floor, a prose column's ceiling, a fitted
+       column's 1% — sized a column that is no longer there. Undone here, the fill rule by
+       its own selector because nothing lighter outweighs it. */
+    .table.table--stack :is(tbody, tfoot) > tr > :is(td, th),
+    .table--stack.table--fixed:has(> thead > tr:first-child > .col-fill) > :is(tbody, tfoot) > tr > :is(th, td) {
+        inline-size: auto;
+        min-inline-size: 0;
+        max-inline-size: none;
+    }
+    /* A cell with nothing to show is not a line of the card: the blank cell a table that
+       fills its width ends with, `aria-hidden`, and any empty cell with no label. An empty
+       cell with a `data-label` stays — a field the record leaves blank is still a field. */
+    .table--stack tr > :is(td, th):is([aria-hidden="true"], :empty:not([data-label])) { display: none; }
+    .table--stack tr > :is(td, th):nth-last-child(1 of :not([aria-hidden="true"], :empty:not([data-label]))) { border-bottom: none; }
     .table--stack :is(td, th)[data-label]::before {
         content: attr(data-label);
         float: inline-start;

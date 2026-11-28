@@ -17,6 +17,13 @@
    missing in some embedded webviews, and an exception there must not stop the
    theme applying.
 
+   With nothing stored, the variant is the boot script's: its data-variant-default
+   ("dark", "light" or "system") is read off the same tag boot.js reads it from, so
+   load() reports what boot resolved and apply() — called whenever any OTHER setting
+   changes — re-resolves it rather than writing "dark" over a page boot made light.
+   data-theme-default seeds config.themeDefault the same way, until configure() says
+   otherwise. Neither default is ever written to storage: only a reader's choice is.
+
    The app's own preferences ride along. The boot script's data-app-attrs names
    them, and for each one apply() writes the value stored under that name to
    <html data-app-<name>> — or removes the attribute when nothing is stored — so a
@@ -31,6 +38,34 @@
     function systemPrefersLight() {
         return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
     }
+
+    // The boot script's own tag, by the attributes it reads or by its file name.
+    function bootTag() {
+        return document.querySelector('script[data-variant-default], script[data-theme-default], '
+            + 'script[data-app-attrs], script[src*="Sedna.UI.boot"]');
+    }
+
+    // The variant mode for somebody who has stored none: the boot tag's
+    // data-variant-default, or dark — boot.js's own fallback.
+    function variantDefault() {
+        var tag = bootTag();
+        var v = tag && tag.getAttribute('data-variant-default');
+        return (v === 'light' || v === 'dark' || v === 'system') ? v : 'dark';
+    }
+
+    // A stored mode always wins; the default only governs someone who has chosen nothing.
+    function variantMode() {
+        var v = readRaw(key('variant'));
+        return (v === 'light' || v === 'dark' || v === 'system') ? v : variantDefault();
+    }
+
+    // The theme name the boot script stamps with nothing stored. It seeds
+    // config.themeDefault once, at load, so configure() still has the last word.
+    (function () {
+        var tag = bootTag();
+        var name = tag && tag.getAttribute('data-theme-default');
+        if (name && config.themeDefault === 'sedna') config.themeDefault = name;
+    })();
 
     // The names data-app-attrs lists, cut down to the same safe token the boot
     // script accepts. A name is used in a storage key and an attribute name, so
@@ -57,7 +92,6 @@
     ui.settings = {
         load: function () {
             var g = function (k) { return readRaw(key(k)); };
-            var v = g('variant');
             return {
                 // The document's own language before the browser's: boot.js leaves
                 // <html lang> alone unless a choice was stored, so reporting
@@ -66,7 +100,7 @@
                 lang:    g('lang') || document.documentElement.lang
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
-                variant: (v === 'light' || v === 'dark' || v === 'system') ? v : 'dark',
+                variant: variantMode(),
                 cvd:     g('cvd') === '1',
                 density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
                 // The document's own direction when nothing is stored, for the same
@@ -93,12 +127,9 @@
             var root = document.documentElement;
             root.setAttribute('data-theme', g('theme') || config.themeDefault);
 
-            var v = g('variant');
-            var variant;
-            if (v === 'light' || v === 'dark') variant = v;
-            else if (v === 'system') variant = systemPrefersLight() ? 'light' : 'dark';
-            else variant = 'dark';
-            root.setAttribute('data-variant', variant);
+            var mode = variantMode();
+            root.setAttribute('data-variant',
+                mode === 'system' ? (systemPrefersLight() ? 'light' : 'dark') : mode);
 
             if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
             else root.removeAttribute('data-cvd');
@@ -134,13 +165,13 @@
         }
     };
 
-    // Live tracking: while the stored preference is literally "system", the
-    // variant follows the OS without a reload. A stored "dark" or "light" is an
-    // explicit choice and must not be disturbed by this listener.
+    // Live tracking: while the mode is "system" — stored, or the boot default with
+    // nothing stored — the variant follows the OS without a reload. A stored "dark"
+    // or "light" is an explicit choice and must not be disturbed by this listener.
     try {
         if (window.matchMedia) {
             window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-                if (readRaw(key('variant')) === 'system') ui.settings.apply();
+                if (variantMode() === 'system') ui.settings.apply();
             });
         }
     } catch (e) { /* ignore */ }

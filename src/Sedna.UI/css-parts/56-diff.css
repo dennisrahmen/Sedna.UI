@@ -82,6 +82,7 @@
 }
 .diff-body {
     overflow-x: auto;
+    overflow-y: hidden;
     direction: ltr;
 }
 .diff-table {

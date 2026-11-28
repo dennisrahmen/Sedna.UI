@@ -23,8 +23,23 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
+/* A row header — `<th scope="row">` in the body, the cell that names its record — is a
+   body cell: it looks like the cells beside it, and every rule for a body cell names it
+   beside the `td` (pinned, selected, striped, hovered, stacked, fixed). `:where()` keeps
+   this at the weight of the column-head rule above, so a group row's own heading
+   (`.tr-group > th`, later) still wins; the child combinators keep it off the header of
+   a table nested in a body cell. A `.tr-pinned` record in the head is a body row too. */
+.table > :where(tbody) > :where(tr) > th,
+.table > :where(thead) > :where(.tr-pinned) > th {
+    background: transparent;
+    font-weight: inherit;
+    color: inherit;
+    font-size: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+}
 .tr-clickable { cursor: pointer; user-select: none; }
-.tr-clickable:hover > td,
+.tr-clickable:hover > :is(td, th),
 .tr-clickable:hover::after { background: var(--bg-hover); }
 .col-muted { color: var(--muted); font-size: var(--text-3); white-space: nowrap; }
 

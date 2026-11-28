@@ -257,6 +257,17 @@
     "avoid": "Hiding parts of the frame with breakpoints of the app's own instead of .sidebar-wide and .topbar-wide."
   },
   {
+    "id": "fit-the-header-on-a-phone",
+    "goal": "Let the user reach the header's controls and their menu at phone width",
+    "phrases": [ "which buttons show at phone width", "topbar responsive hide button on phone", "header too wide on mobile", "user menu pushed off screen", "hide a header item on a narrow screen" ],
+    "answer": [
+      { "page": "/topbar#on-a-phone", "role": "primary" },
+      { "page": "/frame#narrow-screens", "role": "part" }
+    ],
+    "how": "A .topbar--responsive, or a topbar inside .layout--responsive, hides .topbar-wide under 560px: put it on what the reader can do without there, a hint, a line of state, a shortcut the menu covers. Whatever is left, the user widget and the leading button keep their place and the middle of the bar gives way.",
+    "avoid": "Putting .topbar-wide on a button that is only in the header, or on the user widget: what the reader acts on has to stay reachable."
+  },
+  {
     "id": "pick-a-workspace",
     "goal": "Let the user choose a workspace before entering the app",
     "phrases": [ "workspace picker", "choose a tenant", "select an organisation", "select workspace" ],
@@ -382,6 +393,18 @@
     ],
     "how": "Page head, toolbar, the chips of what is applied, the table in a card and the pager, each a child of .page so its rhythm spaces them. The toolbar's count and the pager agree.",
     "avoid": "Swapping the table for an empty page when a filter finds nothing: the table keeps its head and one .tr-empty row."
+  },
+  {
+    "id": "keep-a-list-searchable-while-it-scrolls",
+    "goal": "Let the user search and read a long list without scrolling back up to its search box",
+    "phrases": [ "sticky toolbar", "sticky search bar", "sticky filter bar", "keep the search box in view", "sticky table header under a toolbar" ],
+    "answer": [
+      { "page": "/page-recipes#list-that-stays-searchable", "role": "primary" },
+      { "page": "/toolbar#toolbar-that-stays-in-view", "role": "part" },
+      { "page": "/table#sticky-header", "role": "part" }
+    ],
+    "how": "A .toolbar--sticky and the card holding a .table--sticky, both children of .page: the toolbar sticks to the page's top edge and the head pins under it, however many lines the toolbar wraps onto. The page head scrolls away.",
+    "avoid": "Wrapping the table in a .sedna-scroll-x, which scrolls in its own frame, so the head sticks within that frame and not under the toolbar."
   },
   {
     "id": "read-a-record",

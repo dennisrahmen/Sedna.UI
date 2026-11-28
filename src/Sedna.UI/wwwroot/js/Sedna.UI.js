@@ -172,6 +172,24 @@ window.sednaUi = window.sednaUi || {};
     function systemPrefersLight() {
         return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
     }
+    function bootTag() {
+        return document.querySelector('script[data-variant-default], script[data-theme-default], '
+            + 'script[data-app-attrs], script[src*="Sedna.UI.boot"]');
+    }
+    function variantDefault() {
+        var tag = bootTag();
+        var v = tag && tag.getAttribute('data-variant-default');
+        return (v === 'light' || v === 'dark' || v === 'system') ? v : 'dark';
+    }
+    function variantMode() {
+        var v = readRaw(key('variant'));
+        return (v === 'light' || v === 'dark' || v === 'system') ? v : variantDefault();
+    }
+    (function () {
+        var tag = bootTag();
+        var name = tag && tag.getAttribute('data-theme-default');
+        if (name && config.themeDefault === 'sedna') config.themeDefault = name;
+    })();
     function appNames() {
         var tag = document.querySelector('script[data-app-attrs]');
         var list = ((tag && tag.getAttribute('data-app-attrs')) || '').split(/\s+/);
@@ -187,12 +205,11 @@ window.sednaUi = window.sednaUi || {};
     ui.settings = {
         load: function () {
             var g = function (k) { return readRaw(key(k)); };
-            var v = g('variant');
             return {
                 lang:    g('lang') || document.documentElement.lang
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
-                variant: (v === 'light' || v === 'dark' || v === 'system') ? v : 'dark',
+                variant: variantMode(),
                 cvd:     g('cvd') === '1',
                 density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
                 dir:     g('dir') === 'rtl' ? 'rtl' : (g('dir') === 'ltr' ? 'ltr'
@@ -215,12 +232,9 @@ window.sednaUi = window.sednaUi || {};
             var g = function (k) { return readRaw(key(k)); };
             var root = document.documentElement;
             root.setAttribute('data-theme', g('theme') || config.themeDefault);
-            var v = g('variant');
-            var variant;
-            if (v === 'light' || v === 'dark') variant = v;
-            else if (v === 'system') variant = systemPrefersLight() ? 'light' : 'dark';
-            else variant = 'dark';
-            root.setAttribute('data-variant', variant);
+            var mode = variantMode();
+            root.setAttribute('data-variant',
+                mode === 'system' ? (systemPrefersLight() ? 'light' : 'dark') : mode);
             if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
             else root.removeAttribute('data-cvd');
             var density = g('density');
@@ -247,7 +261,7 @@ window.sednaUi = window.sednaUi || {};
     try {
         if (window.matchMedia) {
             window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-                if (readRaw(key('variant')) === 'system') ui.settings.apply();
+                if (variantMode() === 'system') ui.settings.apply();
             });
         }
     } catch (e) { /* ignore */ }
@@ -7383,6 +7397,62 @@ window.sednaUi = window.sednaUi || {};
                 }
             }
         }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-spy', 'href', 'id'] });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
+})(window.sednaUi);
+(function (ui) {
+    var PROP = '--toolbar-sticky-height';
+    var SELECTOR = '.toolbar--sticky';
+    var held = [];
+    var sizes = 'ResizeObserver' in window ? new ResizeObserver(function () { schedule(); }) : null;
+    var styles = 'MutationObserver' in window ? new MutationObserver(function () { schedule(); }) : null;
+    var pending = false;
+    function hasToolbar(parent) {
+        for (var c = parent.firstElementChild; c; c = c.nextElementSibling) {
+            if (c.matches(SELECTOR) && c.isConnected) return true;
+        }
+        return false;
+    }
+    function write(parent, value) {
+        if (parent.style.getPropertyValue(PROP) === value) return;
+        parent.style.setProperty(PROP, value);
+    }
+    function refresh() {
+        var kept = [];
+        for (var i = 0; i < held.length; i++) {
+            var toolbar = held[i][0], parent = held[i][1];
+            if (toolbar.isConnected && toolbar.parentElement === parent) { kept.push(held[i]); continue; }
+            if (sizes) sizes.unobserve(toolbar);
+            if (parent.style.getPropertyValue(PROP) && !hasToolbar(parent)) parent.style.removeProperty(PROP);
+        }
+        held = kept;
+        var all = document.querySelectorAll(SELECTOR);
+        for (var j = 0; j < all.length; j++) {
+            var bar = all[j], host = bar.parentElement;
+            if (!host) continue;
+            var known = false;
+            for (var k = 0; k < held.length; k++) if (held[k][0] === bar) { known = true; break; }
+            if (!known) {
+                held.push([bar, host]);
+                if (sizes) sizes.observe(bar);
+                if (styles) styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+            }
+            write(host, Math.floor(bar.getBoundingClientRect().height * 100) / 100 + 'px');
+        }
+        return all.length;
+    }
+    function schedule() {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () { pending = false; refresh(); });
+    }
+    function watch() {
+        refresh();
+        window.addEventListener('resize', schedule);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
+        if (!('MutationObserver' in window)) return;
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();

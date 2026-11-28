@@ -82,6 +82,7 @@
     gap: var(--space-3);
     margin-bottom: var(--space-6);
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
     font-size: var(--text-3);
     white-space: nowrap;

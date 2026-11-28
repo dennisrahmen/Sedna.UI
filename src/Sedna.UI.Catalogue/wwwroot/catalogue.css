@@ -358,7 +358,9 @@
     flex-wrap: wrap;
     gap: 10px;
     align-items: flex-start;
+    /* A wide demo scrolls sideways; nothing scrolls it up and down. */
     overflow-x: auto;
+    overflow-y: hidden;
 }
 .ex-demo--block { display: block; }
 .ex-demo--pad { padding: 32px; }

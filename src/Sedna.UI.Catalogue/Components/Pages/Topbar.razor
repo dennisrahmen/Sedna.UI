@@ -40,6 +40,23 @@
             <code>--topbar-muted</code> beside it at 4.5:1 or more.
         </p>
     </CatExample>
+
+    <CatExample TExample="Examples.Topbar.OnAPhone" Title="On a phone" Demo="ex-demo--block ex-demo--flush">
+        <p>
+            <strong>Narrow the window below 560px.</strong> On a <code>.topbar--responsive</code>, or any
+            topbar inside <code>.layout--responsive</code>, <code>.topbar-wide</code> hides what it is on
+            at phone width: put it on header content the reader can do without there &mdash; a hint, a line
+            of state, a keyboard shortcut the bottom bar or the menu covers, the version. Never on anything
+            the reader acts on, and never on the user widget: a button that is only in the header has to
+            stay in the header. The user widget drops its name and keeps its avatar on its own.
+        </p>
+        <p>
+            Whatever is left, the end of the bar stays on screen: the leading <code>.topbar-btn--start</code>
+            and the <code>.user-widget</code> keep their width, sections and loose items shrink and clip
+            first, and the other <code>.topbar-btn</code>s narrow only once those have gone. That is a floor,
+            not a layout &mdash; a header that has to use it has too much in it for a phone.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <CatGroup Title="Menus">

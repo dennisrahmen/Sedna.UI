@@ -123,9 +123,18 @@
 
     <CatExample TExample="Examples.Table.StickyHeader" Title="Sticky header" Demo="ex-demo--block">
         <p>
-            <code>.table--sticky</code> needs a scroll container around the table with a
-            <code>max-height</code>, and silently does nothing without one: the header sticks to the
-            nearest scrolling ancestor, and with none that is the page, where the topbar already is.
+            <code>.table--sticky</code> holds the header while the rows scroll. It sticks to the nearest
+            scrolling ancestor &mdash; here a <code>.sedna-scroll</code> with a <code>max-height</code>,
+            and with none the page, where it pins at the page's top edge and under a
+            <a href="/toolbar#toolbar-that-stays-in-view"><code>.toolbar--sticky</code></a> that shares
+            its parent. A card around the table clips without scrolling, so a head in a card sticks to
+            the page. <code>--table-sticky-top</code> on the table moves where it pins.
+        </p>
+        <p>
+            A table that also scrolls sideways, in a <code>.sedna-scroll-x</code>, scrolls in its own
+            frame, and its head sticks within that frame and not to the page: a box cannot stick to the
+            page while its parent scrolls sideways. Give that frame a <code>max-height</code> to keep the
+            head in view.
         </p>
     </CatExample>
 
@@ -135,7 +144,9 @@
             scrolls under it — use it for the column a row is <em>identified</em> by;
             <code>.table--pin-end</code> does the same at the other edge, where a row's actions are.
             Both need a horizontal scroll container, <code>.sedna-scroll-x</code>, and neither combines
-            with <code>.table--stack</code>, which has no sideways scroll to pin against.
+            with <code>.table--stack</code>, which has no sideways scroll to pin against. The column
+            a row is identified by is its row header, <code>&lt;th scope="row"&gt;</code>: it is
+            pinned, striped and selected like any body cell and keeps the body's look.
             <strong>Scroll this table both ways.</strong>
         </p>
     </CatExample>
