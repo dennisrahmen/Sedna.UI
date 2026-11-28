@@ -112,9 +112,8 @@ public class BootThemeTests : ScriptTestBase
     public async Task The_main_script_falls_back_to_the_configured_default_theme()
     {
         if (NoBrowser) return;
-        // The other half: configure() carries the same name, because the boot script's
-        // attribute cannot reach settings.load() and an app reading it back would be
-        // told a theme is active that is not the one on <html>.
+        // The other half: configure() carries the same name, so an app reading it back
+        // is told the theme that is on <html>, with or without the boot attribute.
         var page = await Open("<p>x</p>");
 
         var before = await page.EvaluateAsync<string>("() => sednaUi.settings.load().theme");
@@ -202,5 +201,73 @@ public class BootThemeTests : ScriptTestBase
         await page.ReloadAsync();
         Assert.Equal("forest",
             await page.EvaluateAsync<string>("() => document.documentElement.dataset.theme"));
+    }
+
+    [Theory]
+    [InlineData("density", "compact")]
+    [InlineData("cvd", "1")]
+    [InlineData("dir", "rtl")]
+    public async Task A_system_default_page_stays_on_the_machines_side_when_another_setting_changes(
+        string setting, string value)
+    {
+        if (NoBrowser) return;
+        // The report: boot followed a light machine, then a density change ran apply(),
+        // which read "nothing stored" as dark and flipped a page the reader never chose.
+        const string tag = """<script src="/js/Sedna.UI.boot.js" data-variant-default="system"></script>""";
+        var page = await Open("<p>x</p>", head: tag, colorScheme: ColorScheme.Light);
+
+        Assert.Equal("light", await page.EvaluateAsync<string>("() => document.documentElement.dataset.variant"));
+        Assert.Equal("system", await page.EvaluateAsync<string>("() => sednaUi.settings.load().variant"));
+
+        await Js.Run(page, $"() => sednaUi.settings.save('{setting}', '{value}')");
+
+        Assert.Equal("light", await page.EvaluateAsync<string>("() => document.documentElement.dataset.variant"));
+        Assert.Equal("system", await page.EvaluateAsync<string>("() => sednaUi.settings.load().variant"));
+        Assert.Null(await page.EvaluateAsync<string?>("() => localStorage.getItem('sedna.variant')"));
+    }
+
+    [Fact]
+    public async Task A_system_default_page_follows_the_machine_live_with_nothing_stored()
+    {
+        if (NoBrowser) return;
+        const string tag = """<script src="/js/Sedna.UI.boot.js" data-variant-default="system"></script>""";
+        var page = await Open("<p>x</p>", head: tag, colorScheme: ColorScheme.Light);
+
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await page.WaitForFunctionAsync("() => document.documentElement.dataset.variant === 'dark'");
+        Assert.Null(await page.EvaluateAsync<string?>("() => localStorage.getItem('sedna.variant')"));
+    }
+
+    [Fact]
+    public async Task A_light_default_survives_another_setting_on_a_dark_machine()
+    {
+        if (NoBrowser) return;
+        const string tag = """<script src="/js/Sedna.UI.boot.js" data-variant-default="light"></script>""";
+        var page = await Open("<p>x</p>", head: tag, colorScheme: ColorScheme.Dark);
+
+        Assert.Equal("light", await page.EvaluateAsync<string>("() => sednaUi.settings.load().variant"));
+        await Js.Run(page, "() => sednaUi.settings.save('density', 'touch')");
+
+        Assert.Equal("light", await page.EvaluateAsync<string>("() => document.documentElement.dataset.variant"));
+        Assert.Null(await page.EvaluateAsync<string?>("() => localStorage.getItem('sedna.variant')"));
+    }
+
+    [Fact]
+    public async Task The_main_script_takes_the_boot_tags_default_theme_until_configured()
+    {
+        if (NoBrowser) return;
+        // The theme default is the other setting with a boot attribute, and it had the same
+        // fault: before configure() ran, apply() wrote "sedna" over the app's own default.
+        const string tag =
+            """<script src="/js/Sedna.UI.boot.js" data-theme-default="northwind"></script>""";
+        var page = await Open("<p>x</p>", head: tag);
+
+        Assert.Equal("northwind", await page.EvaluateAsync<string>("() => sednaUi.settings.load().theme"));
+        await Js.Run(page, "() => sednaUi.settings.save('density', 'compact')");
+        Assert.Equal("northwind", await page.EvaluateAsync<string>("() => document.documentElement.dataset.theme"));
+        Assert.Null(await page.EvaluateAsync<string?>("() => localStorage.getItem('sedna.theme')"));
+
+        await Js.Run(page, "() => sednaUi.configure({ themeDefault: 'forest' })");
+        Assert.Equal("forest", await page.EvaluateAsync<string>("() => document.documentElement.dataset.theme"));
     }
 }

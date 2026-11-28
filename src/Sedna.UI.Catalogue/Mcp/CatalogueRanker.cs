@@ -39,6 +39,9 @@ internal static class CatalogueRanker
     private const int LongFieldWord = 200;
     private const int MarkupWord = 100;
 
+    /// <summary>The score of a candidate whose identifier is the whole query.</summary>
+    public const int WholeName = Exact + 200;
+
     /// <summary>Normalises both sides so `btn--go btn--solid`, `.btn--go.btn--solid`, `btn go` and `BtnGo` agree.</summary>
     public static string Normalise(string text)
     {
@@ -78,7 +81,7 @@ internal static class CatalogueRanker
         // first term and finds the second among its own modifiers, and one exact
         // hit outweighs two near-exact ones. Scoring the query as a unit first is
         // what makes a compound name findable by its compound name.
-        if (id == string.Join(' ', terms)) return (Exact + 200, "name");
+        if (id == string.Join(' ', terms)) return (WholeName, "name");
         var shorts = shortFields.Select(Normalise).ToList();
         var longs = longFields.Select(Normalise).ToList();
 

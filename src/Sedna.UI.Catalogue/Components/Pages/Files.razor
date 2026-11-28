@@ -86,7 +86,7 @@
             <a href="/form-file"><code>.dropzone</code></a> above, and one <code>.file-item</code> per
             file under it. Uploading needs no modifier: a <a href="/progress"><code>.progress</code></a>
             in <code>.file-item-main</code> is the state and the size column says how far.
-            <code>.file-item--done</code> and <code>.file-item--error</code> colour the
+            <code>.file-item--done</code>, <code>.file-item--warn</code> and <code>.file-item--error</code> colour the
             <code>.file-item-status</code> glyph, whose shape says the same without the colour, and a
             failure's meta line says why. <code>.file-item-actions</code> holds what can be done to it
             now &mdash; cancel while it goes, retry when it failed, delete once it is there. Name every
@@ -105,7 +105,7 @@
         <p>
             <code>.file-batch</code> is one line over the list: how far the whole batch has got, &ldquo;3 of
             5&rdquo;, and the buttons that act on all of it, with a bar along its foot.
-            <code>.file-batch--paused</code>, <code>--done</code> and <code>--error</code> colour its glyph and
+            <code>.file-batch--paused</code>, <code>--done</code>, <code>--warn</code> and <code>--error</code> colour its glyph and
             bar as the item modifiers colour an item's. Keep the counts in words, not only in the bar.
         </p>
     </CatExample>

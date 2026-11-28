@@ -464,7 +464,10 @@ light-theme branding would silently stop applying. `sedna.variant` in `localStor
 `"system"`, which is a real, user-selectable third mode rather than a value collapsed to `dark`/`light`
 on read: with it stored, the variant follows a live `matchMedia('(prefers-color-scheme: light)')`
 listener, and a stored `dark`/`light` still wins outright over both the listener and the boot script
-tag's own `data-variant-default`.
+tag's own `data-variant-default`. With nothing stored, the main script reads `data-variant-default` and
+`data-theme-default` off the boot script's tag as well: `settings.load()` reports the default the page
+was drawn in and `settings.apply()`, which runs whenever any other setting changes, resolves it again —
+a `"system"` default keeps following the machine — and neither default is ever written to storage.
 
 **`data-variant` on any element scopes the variant to that subtree.** The attribute is the library's: an element that carries it for another purpose of the app's own is a subtree now, so name that attribute something else. `<section data-variant="dark">` on a
 light page reads as a dark page inside — text, controls, badges, native form controls and scrollbars — and

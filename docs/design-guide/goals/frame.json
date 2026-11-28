@@ -257,6 +257,17 @@
     "avoid": "Hiding parts of the frame with breakpoints of the app's own instead of .sidebar-wide and .topbar-wide."
   },
   {
+    "id": "fit-the-header-on-a-phone",
+    "goal": "Let the user reach the header's controls and their menu at phone width",
+    "phrases": [ "which buttons show at phone width", "topbar responsive hide button on phone", "header too wide on mobile", "user menu pushed off screen", "hide a header item on a narrow screen" ],
+    "answer": [
+      { "page": "/topbar#on-a-phone", "role": "primary" },
+      { "page": "/frame#narrow-screens", "role": "part" }
+    ],
+    "how": "A .topbar--responsive, or a topbar inside .layout--responsive, hides .topbar-wide under 560px: put it on what the reader can do without there, a hint, a line of state, a shortcut the menu covers. Whatever is left, the user widget and the leading button keep their place and the middle of the bar gives way.",
+    "avoid": "Putting .topbar-wide on a button that is only in the header, or on the user widget: what the reader acts on has to stay reachable."
+  },
+  {
     "id": "pick-a-workspace",
     "goal": "Let the user choose a workspace before entering the app",
     "phrases": [ "workspace picker", "choose a tenant", "select an organisation", "select workspace" ],

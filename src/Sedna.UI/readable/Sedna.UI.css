@@ -2265,7 +2265,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .nav-tools-sep { border: none; border-top: 1px solid var(--sidebar-border); margin: var(--space-3) var(--space-8); }
 
 /* Sidebar status card (a monitored dependency: API reachable, DB connected, …).
-   The --ok / --fail modifiers are commonly composed dynamically in the nav. */
+   The --ok / --warn / --fail modifiers are commonly composed dynamically in the nav;
+   --warn is a dependency that answers but is degraded — slow, or one replica down. */
 .nav-status-card {
     display: flex;
     flex-direction: column;
@@ -2291,6 +2292,9 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .nav-status-card--ok   { border-inline-start-color: var(--go-solid); }
 .nav-status-card--ok   .nav-status-dot   { background: var(--go-solid); box-shadow: 0 0 5px var(--go-ring); }
 .nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
+.nav-status-card--warn { border-inline-start-color: var(--warn-solid); }
+.nav-status-card--warn .nav-status-dot   { background: var(--warn-solid); }
+.nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
 .nav-status-card--fail { border-inline-start-color: var(--danger-solid); }
 .nav-status-card--fail .nav-status-dot   { background: var(--danger-solid); }
 .nav-status-card--fail .nav-status-state { color: var(--danger-fg); }
@@ -2540,6 +2544,26 @@ a.topbar-version--pre:hover {
 .topbar > .health-badge,
 .topbar > .stale,
 .topbar > .topbar-version { align-self: center; margin-inline: var(--space-6); }
+
+/* ── The end of the bar stays on screen ─────────────────────────────────────
+   However much an app puts in its header, the user widget and the leading button stay
+   whole and inside the bar: the middle gives way instead. A `.topbar-section`, the
+   spacer, a search box and every loose item shrink first, to nothing if they must, a
+   section clipping what no longer fits; only once they have gone do the other
+   `.topbar-btn`s narrow, the last thing to give. Before, every child kept its own width
+   and a phone header with a few app buttons pushed the user menu off the right edge.
+
+   The shrink factors are what order it: a flex line takes its shortfall from each item
+   in proportion to its factor times its width, so a factor of 1000 against 1 empties
+   the middle before a button loses a pixel. On a phone, put what the bar can lose in
+   `.topbar-wide` (19-frame-responsive.css), which goes under 560px; this is the floor
+   under that, not a layout to design for. */
+.topbar > .user-widget,
+.topbar > .topbar-btn--start { flex-shrink: 0; }
+.topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
+.topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
+.topbar > .topbar-section { overflow-x: clip; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
@@ -9642,8 +9666,10 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
        <span class="file-item-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Cancel">…</button></span>
      </li>
 
-   Uploading needs no modifier — the bar is the state. `--done` and `--error` colour
-   the status glyph, and the glyph's shape says it without the colour. The same item
+   Uploading needs no modifier — the bar is the state. `--done`, `--warn` and `--error`
+   colour the status glyph, and the glyph's shape says it without the colour. `--warn`
+   is a file that went up with something to say — a sheet whose two rows were skipped —
+   and takes `ri-alert-fill`, the warn tone's glyph everywhere else. The same item
    is a file attached to a record, or to a chat message, as an `<a>` that downloads. */
 .file-item-main {
     flex: 1;
@@ -9656,6 +9682,8 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 .file-item-main > .progress { height: 3px; }
 .file-item-status { flex-shrink: 0; font-size: var(--text-6); color: var(--muted); }
 .file-item--done .file-item-status { color: var(--go-fg); }
+.file-item--warn .file-item-status,
+.file-item--warn .file-meta { color: var(--warn-fg); }
 .file-item--error .file-item-status { color: var(--danger-fg); }
 .file-item--error .file-meta { color: var(--danger-fg); }
 .file-item-actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
@@ -9671,7 +9699,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── The whole batch ────────────────────────────────────────────────────────
    One line over a list of uploads: how far the batch has got, "3 of 5", its speed and
    time left, and the buttons that act on all of it — pause all, resume all, cancel all.
-   The bar runs along its foot. `--paused`, `--done` and `--error` colour the glyph and
+   The bar runs along its foot. `--paused`, `--done`, `--warn` and `--error` colour the glyph and
    the bar the way the same modifiers colour an item's.
 
      <div class="file-batch" role="group" aria-label="Uploads">
@@ -9717,6 +9745,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .file-batch--paused .progress-bar { background: var(--muted); }
 .file-batch--done .file-batch-status { color: var(--go-fg); }
 .file-batch--done .progress-bar { background: var(--go-solid); }
+.file-batch--warn .file-batch-status { color: var(--warn-fg); }
+.file-batch--warn .progress-bar { background: var(--warn-solid); }
 .file-batch--error { border-color: var(--danger-border); }
 .file-batch--error .file-batch-status { color: var(--danger-fg); }
 .file-batch--error .progress-bar { background: var(--danger-solid); }
@@ -20759,10 +20789,13 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 
    ── Steps ──
    The tool calls behind an answer, in order, each a <details> that opens on its input
-   and output. `data-state` on each <li> — pending, running, done, failed — the same
-   vocabulary as `.steps`. A 20px marker column with a 2px connector centred under it.
+   and output. `data-state` on each <li> — pending, running, done, warn, failed — the
+   vocabulary of `.steps`, with `warn` for a call that finished with something to
+   look at: a partial result, a retry that worked. Its icon is `ri-alert-line`, as the
+   warn tone's is everywhere else. A 20px marker column with a 2px connector centred
+   under it.
 
-   Step states: pending, running, done, failed.
+   Step states: pending, running, done, warn, failed.
      <ol class="agent-steps">
        <li data-state="done">
          <span class="agent-step-icon"><i class="ri-check-line"></i></span>
@@ -20864,6 +20897,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     line-height: 1;
 }
 .agent-steps > li[data-state="done"]    .agent-step-icon { background: var(--go-bg); color: var(--go-fg); box-shadow: none; }
+.agent-steps > li[data-state="warn"]    .agent-step-icon { background: var(--warn-bg); color: var(--warn-fg); box-shadow: none; }
 .agent-steps > li[data-state="failed"]  .agent-step-icon { background: var(--danger-bg); color: var(--danger-fg); box-shadow: none; }
 .agent-steps > li[data-state="running"] .agent-step-icon { background: none; box-shadow: none; }
 .agent-steps > li[data-state="pending"] { color: var(--muted); }
@@ -24338,7 +24372,9 @@ button.inbox-item-title {
        </ul>
      </details>
 
-   `--pass`, `--fail` and `--skip` colour the leading icon; the icon is decoration, so
+   `--pass`, `--warn`, `--fail` and `--skip` colour the leading icon — `--warn` is a test
+   that passed with something to look at, a suite that passed with a warning in it, and
+   takes `ri-alert-fill` as the warn tone does everywhere else. The icon is decoration, so
    the outcome is also in words — the suite's count, a `.visually-hidden` word on a
    test. A failed test's message and trace follow it in an `.output-trace`, under the
    name. Times are tabular, at the row's end, so they line up down the run. */
@@ -24376,6 +24412,8 @@ button.inbox-item-title {
 .test-case > i { flex: none; font-size: var(--text-5); }
 .test-suite--pass > summary > i,
 .test-case--pass > i { color: var(--go-fg); }
+.test-suite--warn > summary > i,
+.test-case--warn > i { color: var(--warn-fg); }
 .test-suite--fail > summary > i,
 .test-case--fail > i { color: var(--danger-fg); }
 .test-suite--skip > summary > i,

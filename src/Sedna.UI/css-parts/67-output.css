@@ -398,7 +398,9 @@
        </ul>
      </details>
 
-   `--pass`, `--fail` and `--skip` colour the leading icon; the icon is decoration, so
+   `--pass`, `--warn`, `--fail` and `--skip` colour the leading icon — `--warn` is a test
+   that passed with something to look at, a suite that passed with a warning in it, and
+   takes `ri-alert-fill` as the warn tone does everywhere else. The icon is decoration, so
    the outcome is also in words — the suite's count, a `.visually-hidden` word on a
    test. A failed test's message and trace follow it in an `.output-trace`, under the
    name. Times are tabular, at the row's end, so they line up down the run. */
@@ -436,6 +438,8 @@
 .test-case > i { flex: none; font-size: var(--text-5); }
 .test-suite--pass > summary > i,
 .test-case--pass > i { color: var(--go-fg); }
+.test-suite--warn > summary > i,
+.test-case--warn > i { color: var(--warn-fg); }
 .test-suite--fail > summary > i,
 .test-case--fail > i { color: var(--danger-fg); }
 .test-suite--skip > summary > i,

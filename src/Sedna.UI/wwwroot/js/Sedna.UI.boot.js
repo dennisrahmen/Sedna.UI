@@ -53,7 +53,10 @@
                        what it reads. Unlike the language cookie it takes no prefix
                        for the same reason.
    data-variant-default  "dark" (the default), "light", or "system" to follow
-                       prefers-color-scheme until the user chooses.
+                       prefers-color-scheme until the user chooses. The main
+                       script reads it off the same tag: with nothing stored,
+                       settings.load() reports it and settings.apply() resolves it,
+                       so changing another setting never turns it into dark.
    data-theme-default  Which theme name to stamp when nothing is stored. Default
                        "sedna". It must be SednaUiOptions.Default, which is the
                        theme SednaUiBrand.ToCss emits at bare :root — every other
@@ -68,8 +71,9 @@
                          <script src="…/Sedna.UI.boot.js"
                                  data-theme-default="@SednaOptions.Default"></script>
 
-                       ISednaUi.ConfigureAsync() pushes the same value to the main
-                       script, so the two agree once the circuit is up.
+                       The main script reads this attribute off the same tag, and
+                       ISednaUi.ConfigureAsync() pushes the same value to it, so the
+                       two agree before the circuit is up and after.
    data-app-attrs      The app's OWN preferences to apply before first paint, as a
                        whitespace-separated list of names: data-app-attrs="mochi".
                        For each name, a value stored under "<prefix><name>" is

@@ -2631,7 +2631,8 @@
       "variants": [
         "file-batch--done",
         "file-batch--error",
-        "file-batch--paused"
+        "file-batch--paused",
+        "file-batch--warn"
       ]
     },
     "file-batch--done": {
@@ -2641,6 +2642,9 @@
       "family": "file-batch"
     },
     "file-batch--paused": {
+      "family": "file-batch"
+    },
+    "file-batch--warn": {
       "family": "file-batch"
     },
     "file-batch-actions": {
@@ -2712,7 +2716,8 @@
       "variants": [
         "file-item--done",
         "file-item--error",
-        "file-item--paused"
+        "file-item--paused",
+        "file-item--warn"
       ],
       "pseudoClasses": [
         ":focus-visible",
@@ -2726,6 +2731,9 @@
       "family": "file-item"
     },
     "file-item--paused": {
+      "family": "file-item"
+    },
+    "file-item--warn": {
       "family": "file-item"
     },
     "file-item-actions": {
@@ -4406,7 +4414,8 @@
       "family": "nav-status-card",
       "variants": [
         "nav-status-card--fail",
-        "nav-status-card--ok"
+        "nav-status-card--ok",
+        "nav-status-card--warn"
       ],
       "pseudoClasses": [
         ":hover"
@@ -4416,6 +4425,9 @@
       "family": "nav-status-card"
     },
     "nav-status-card--ok": {
+      "family": "nav-status-card"
+    },
+    "nav-status-card--warn": {
       "family": "nav-status-card"
     },
     "nav-status-dot": {
@@ -6898,7 +6910,8 @@
       "variants": [
         "test-case--fail",
         "test-case--pass",
-        "test-case--skip"
+        "test-case--skip",
+        "test-case--warn"
       ]
     },
     "test-case--fail": {
@@ -6908,6 +6921,9 @@
       "family": "test-case"
     },
     "test-case--skip": {
+      "family": "test-case"
+    },
+    "test-case--warn": {
       "family": "test-case"
     },
     "test-case-name": {
@@ -6921,7 +6937,8 @@
       "variants": [
         "test-suite--fail",
         "test-suite--pass",
-        "test-suite--skip"
+        "test-suite--skip",
+        "test-suite--warn"
       ],
       "attributes": [
         ":not([open])",
@@ -6935,6 +6952,9 @@
       "family": "test-suite"
     },
     "test-suite--skip": {
+      "family": "test-suite"
+    },
+    "test-suite--warn": {
       "family": "test-suite"
     },
     "test-suite-count": {

@@ -172,6 +172,24 @@ window.sednaUi = window.sednaUi || {};
     function systemPrefersLight() {
         return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
     }
+    function bootTag() {
+        return document.querySelector('script[data-variant-default], script[data-theme-default], '
+            + 'script[data-app-attrs], script[src*="Sedna.UI.boot"]');
+    }
+    function variantDefault() {
+        var tag = bootTag();
+        var v = tag && tag.getAttribute('data-variant-default');
+        return (v === 'light' || v === 'dark' || v === 'system') ? v : 'dark';
+    }
+    function variantMode() {
+        var v = readRaw(key('variant'));
+        return (v === 'light' || v === 'dark' || v === 'system') ? v : variantDefault();
+    }
+    (function () {
+        var tag = bootTag();
+        var name = tag && tag.getAttribute('data-theme-default');
+        if (name && config.themeDefault === 'sedna') config.themeDefault = name;
+    })();
     function appNames() {
         var tag = document.querySelector('script[data-app-attrs]');
         var list = ((tag && tag.getAttribute('data-app-attrs')) || '').split(/\s+/);
@@ -187,12 +205,11 @@ window.sednaUi = window.sednaUi || {};
     ui.settings = {
         load: function () {
             var g = function (k) { return readRaw(key(k)); };
-            var v = g('variant');
             return {
                 lang:    g('lang') || document.documentElement.lang
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
-                variant: (v === 'light' || v === 'dark' || v === 'system') ? v : 'dark',
+                variant: variantMode(),
                 cvd:     g('cvd') === '1',
                 density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
                 dir:     g('dir') === 'rtl' ? 'rtl' : (g('dir') === 'ltr' ? 'ltr'
@@ -215,12 +232,9 @@ window.sednaUi = window.sednaUi || {};
             var g = function (k) { return readRaw(key(k)); };
             var root = document.documentElement;
             root.setAttribute('data-theme', g('theme') || config.themeDefault);
-            var v = g('variant');
-            var variant;
-            if (v === 'light' || v === 'dark') variant = v;
-            else if (v === 'system') variant = systemPrefersLight() ? 'light' : 'dark';
-            else variant = 'dark';
-            root.setAttribute('data-variant', variant);
+            var mode = variantMode();
+            root.setAttribute('data-variant',
+                mode === 'system' ? (systemPrefersLight() ? 'light' : 'dark') : mode);
             if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
             else root.removeAttribute('data-cvd');
             var density = g('density');
@@ -247,7 +261,7 @@ window.sednaUi = window.sednaUi || {};
     try {
         if (window.matchMedia) {
             window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-                if (readRaw(key('variant')) === 'system') ui.settings.apply();
+                if (variantMode() === 'system') ui.settings.apply();
             });
         }
     } catch (e) { /* ignore */ }

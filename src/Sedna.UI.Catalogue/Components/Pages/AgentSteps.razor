@@ -34,7 +34,9 @@
         <p>
             <code>ol.agent-steps</code> is the tool calls behind an answer, in order. Each <code>&lt;li&gt;</code>
             carries <code>data-state</code> &mdash; <code>pending</code>, <code>running</code>,
-            <code>done</code> or <code>failed</code>, the same words as <a href="/collections"><code>.steps</code></a>
+            <code>done</code>, <code>warn</code> or <code>failed</code>, the words of
+            <a href="/collections"><code>.steps</code></a> with <code>warn</code> for a step that finished with
+            something to look at
             &mdash; an <code>.agent-step-icon</code>, and a <code>details.agent-step</code> that opens on what
             the step sent and what came back. <code>.agent-step-meta</code> is the count and the time, on the
             end. A running step's marker is a small <a href="/orb">orb</a>.

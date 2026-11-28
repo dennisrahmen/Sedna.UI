@@ -69,7 +69,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-connection-state" ],
-    "stamp": "38c2ae6bf95a7e3e"
+    "stamp": "712714357ced82b7"
   },
   {
     "page": "/count",
@@ -85,7 +85,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [],
-    "stamp": "d2e685e4e331f2f5"
+    "stamp": "88e0d4f5577f2a71"
   },
   {
     "page": "/kbd",

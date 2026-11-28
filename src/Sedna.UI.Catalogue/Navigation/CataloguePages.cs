@@ -133,7 +133,7 @@ internal static class CataloguePages
             "bottombar bottom bar tab bar mobile phone dock accessory hide on scroll layout--bottombar tint card icons menu first sheet actions"),
         new("/topbar", Frame, "Topbar and user", "ri-layout-top-2-line",
             "The header strip: the status and version chips, the app switcher and the user widget.",
-            "topbar header user-widget user-menu avatar version build tag status health tip hover hint app-switcher app switcher apps launcher waffle grid"),
+            "topbar header user-widget user-menu avatar version build tag status health tip hover hint app-switcher app switcher apps launcher waffle grid topbar-wide topbar--responsive phone mobile narrow width responsive hide overflow off-screen"),
         new("/search", Frame, "Header search", "ri-search-line",
             "The search box in the topbar, and the result panel the script ranks and fills from the app's templates.",
             "search header search search-max search-panel search-item results find query index rank ranking typeahead autocomplete data-search sednaUi.search topbar-btn--search"),
