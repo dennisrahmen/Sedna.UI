@@ -384,6 +384,18 @@
     "avoid": "Swapping the table for an empty page when a filter finds nothing: the table keeps its head and one .tr-empty row."
   },
   {
+    "id": "keep-a-list-searchable-while-it-scrolls",
+    "goal": "Let the user search and read a long list without scrolling back up to its search box",
+    "phrases": [ "sticky toolbar", "sticky search bar", "sticky filter bar", "keep the search box in view", "sticky table header under a toolbar" ],
+    "answer": [
+      { "page": "/page-recipes#list-that-stays-searchable", "role": "primary" },
+      { "page": "/toolbar#toolbar-that-stays-in-view", "role": "part" },
+      { "page": "/table#sticky-header", "role": "part" }
+    ],
+    "how": "A .toolbar--sticky and the card holding a .table--sticky, both children of .page: the toolbar sticks to the page's top edge and the head pins under it, however many lines the toolbar wraps onto. The page head scrolls away.",
+    "avoid": "Wrapping the table in a .sedna-scroll-x, which scrolls in its own frame, so the head sticks within that frame and not under the toolbar."
+  },
+  {
     "id": "read-a-record",
     "goal": "Let the user read one record and act on it",
     "phrases": [ "entity view", "detail page", "record overview", "item details page", "single record view" ],

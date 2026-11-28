@@ -12,7 +12,7 @@
    its delay, and nothing is left on it once it has arrived. A finished animation that
    still holds `transform` makes the row the containing block of everything fixed
    inside it, so an anchored `.menu` or `.popover` in the row is laid out inside the row
-   and clipped by the card's `overflow: hidden`. `EntranceAnimationScanTests` fails on
+   and clipped by the card's `overflow: clip`. `EntranceAnimationScanTests` fails on
    any animation that would do the same.
 
    `--row-hover-accent` draws a strip at the inline start of a clickable row under

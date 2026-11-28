@@ -23,19 +23,20 @@
     <table class="table">
         <thead><tr><th>Recipe</th><th>The reader came to</th></tr></thead>
         <tbody>
-            <tr><td><a href="#an-overview">Overview</a></td><td>See how things stand, and what needs them</td></tr>
-            <tr><td><a href="#a-list-page">List page</a></td><td>Find one record among many</td></tr>
-            <tr><td><a href="#a-list-page-while-it-loads">List while it loads</a></td><td>The same, before the rows have arrived</td></tr>
-            <tr><td><a href="#a-list-with-nothing-in-it-yet">Empty list on first visit</a></td><td>Start, on their first visit</td></tr>
+            <tr><td><a href="#overview">Overview</a></td><td>See how things stand, and what needs them</td></tr>
+            <tr><td><a href="#list-page">List page</a></td><td>Find one record among many</td></tr>
+            <tr><td><a href="#list-that-stays-searchable">List that stays searchable</a></td><td>Search and read a long list without scrolling back up</td></tr>
+            <tr><td><a href="#list-while-it-loads">List while it loads</a></td><td>The same, before the rows have arrived</td></tr>
+            <tr><td><a href="#empty-list-on-first-visit">Empty list on first visit</a></td><td>Start, on their first visit</td></tr>
             <tr><td><a href="#search-results">Search results</a></td><td>Find something whose kind they do not know</td></tr>
-            <tr><td><a href="#a-detail-page">Detail page</a></td><td>Read one record and act on it</td></tr>
-            <tr><td><a href="#a-create-or-edit-page">Create or edit page</a></td><td>Make a record, or change one</td></tr>
-            <tr><td><a href="#a-step-in-a-longer-task">Step in a longer task</a></td><td>Do something that takes several decisions</td></tr>
+            <tr><td><a href="#detail-page">Detail page</a></td><td>Read one record and act on it</td></tr>
+            <tr><td><a href="#create-or-edit-page">Create or edit page</a></td><td>Make a record, or change one</td></tr>
+            <tr><td><a href="#step-in-a-longer-task">Step in a longer task</a></td><td>Do something that takes several decisions</td></tr>
             <tr><td><a href="#start-page">Start page</a></td><td>Learn what the site offers, and where to go next</td></tr>
-            <tr><td><a href="#a-list-beside-its-record">List beside its record</a></td><td>Work through many records one after another</td></tr>
-            <tr><td><a href="#a-settings-page">Settings page</a></td><td>Change how the app behaves for them</td></tr>
-            <tr><td><a href="#an-account-page">Account page</a></td><td>See and change what the app knows about them</td></tr>
-            <tr><td><a href="#a-sign-in-page">Sign-in page</a></td><td>Get in</td></tr>
+            <tr><td><a href="#list-beside-its-record">List beside its record</a></td><td>Work through many records one after another</td></tr>
+            <tr><td><a href="#settings-page">Settings page</a></td><td>Change how the app behaves for them</td></tr>
+            <tr><td><a href="#account-page">Account page</a></td><td>See and change what the app knows about them</td></tr>
+            <tr><td><a href="#sign-in-page">Sign-in page</a></td><td>Get in</td></tr>
         </tbody>
     </table>
 </div>
@@ -68,6 +69,25 @@
             those are on this page. When nothing matches, the table keeps its head and shows one
             <code>.tr-empty</code> row, as on <a href="/table">Tables</a> &mdash; a filter that found
             nothing is not an empty page.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.PageRecipes.SearchableList" Title="List that stays searchable" Shell="Customers" ShellHeight="560px">
+        <p>
+            <strong>Live &mdash; scroll the page.</strong> The heading scrolls away; the search and the
+            filters stay at the top of the page, and the column heads stay under them, so a long list can
+            be searched and read from anywhere in it.
+            <a href="/toolbar#toolbar-that-stays-in-view"><code>.toolbar--sticky</code></a> sticks to the
+            page's top edge on a band of the surface it sits on, and the
+            <a href="/table#sticky-header"><code>.table--sticky</code></a> head pins under that band,
+            however many lines the toolbar wraps onto. The toolbar and the card share a parent,
+            <code>.page</code>, which is what lets the head find the toolbar; a card clips without
+            scrolling, so the head inside it sticks to the page.
+        </p>
+        <p>
+            A table too wide for a phone, in a <code>.sedna-scroll-x</code>, scrolls in its own frame, and
+            its head then sticks within that frame rather than under the toolbar. Keep the columns of a
+            list like this one few enough to fit, with the detail of a row under its name.
         </p>
     </CatExample>
 

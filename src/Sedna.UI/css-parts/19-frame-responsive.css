@@ -153,28 +153,30 @@
     }
     .layout--flow > .content { overflow: visible; min-width: 0; }
     /* In the flow, and filling the column so a .page--fill foot still sits at the
-       bottom; the scroll shadows go with the scrolling. */
-    .layout--flow .page {
+       bottom; the scroll shadows go with the scrolling. Only the flow layout's own
+       page, header and bar, through child selectors: a frame drawn inside its page —
+       a preview of another screen — keeps a page that scrolls. */
+    .layout--flow > .content > .page {
         flex: 1 0 auto;
         min-width: 0;
         overflow: visible;
         background: none;
     }
-    .layout--flow .topbar {
+    .layout--flow > .content > .topbar {
         position: sticky;
         top: var(--safe-block-start);
     }
     /* The banner scrolls away under the sticky header, which keeps the shadow: see
        18-frame-banner.css. */
-    .layout--flow .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
-    .layout--flow .topbar + .page-banner { position: static; box-shadow: none; }
+    .layout--flow > .content > .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
+    .layout--flow > .content > .topbar + .page-banner { position: static; box-shadow: none; }
     .layout--flow > .sidebar {
         position: sticky;
         top: 0;
         height: 100dvh;
         align-self: flex-start;
     }
-    .layout--flow .bottombar {
+    .layout--flow > .content > .bottombar {
         position: sticky;
         bottom: 0;
     }

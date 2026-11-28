@@ -7127,6 +7127,12 @@
       "family": "toast-stack"
     },
     "toolbar": {
+      "family": "toolbar",
+      "variants": [
+        "toolbar--sticky"
+      ]
+    },
+    "toolbar--sticky": {
       "family": "toolbar"
     },
     "toolbar-actions": {

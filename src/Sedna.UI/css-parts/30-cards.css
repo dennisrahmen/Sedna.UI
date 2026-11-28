@@ -5,13 +5,26 @@
    catalogue at https://www.sedna-ui.com/. */
 
 /* ── Cards ──────────────────────────────────────────────────────────────── */
+/* A card clips its content to its rounded corners with `overflow: clip`, which cuts to
+   the same corners as `hidden` without making the card a scroll container. A box with
+   `hidden` scrolls, even though nothing scrolls it, so everything sticky inside it stuck
+   to the card, which never moves: a `.table--sticky` head and a `.form-actions--sticky`
+   row in a card did not stick at all. With `clip` they stick to the scroller around the
+   card — the page.
+
+   A scroll container's automatic minimum size is zero and a clipped box's is its
+   content, so the two zero minimums keep what `hidden` gave a card that is a flex or
+   grid item: one wide table inside it does not widen its column, and a `.card--fill`
+   in a fixed row still scrolls its body rather than growing out of the row. */
 .card {
     --surface-here: var(--surface-raised-1);
     --muted-here: var(--muted);
     background: var(--surface-raised-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    overflow: hidden;
+    overflow: clip;
+    min-inline-size: 0;
+    min-block-size: 0;
 }
 /* A card inside a card takes the next step up the ladder, and the one inside
    that takes the third. Nothing in the markup says which level it is — the
@@ -348,7 +361,7 @@ a.card.card--fill { display: flex; }
 
    The body scrolls when the card is given less height than its content — a fixed
    row of `.sedna-grid-24--rows` — so the head and the foot stay in view and the
-   foot is never cut off by the card's own `overflow: hidden`. A card sized by its
+   foot is never cut off by the card's own `overflow: clip`. A card sized by its
    content never overflows, so nothing changes for one that is not constrained. */
 .card--fill { display: flex; flex-direction: column; }
 .card--fill > .card-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }

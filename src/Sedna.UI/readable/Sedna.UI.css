@@ -2729,6 +2729,21 @@ a.topbar-version--pre:hover {
     overflow-y: auto;
     min-height: 0;
     position: relative;
+    /* Where a box that sticks to the top of the page meets the page's edge, as a top
+       inset. A sticky box stops at its scroller's padding, so in the frame's page it
+       reaches back through `--page-pad`; `.page-head--collapse`, `.toolbar--sticky` and
+       `.table--sticky`'s head all stick there. */
+    --page-sticky-top: calc(-1 * var(--page-pad));
+}
+/* A scroller inside the page is the edge for what sticks inside it, and it has no padding
+   of its own to reach through. Give a scroller of the app's own `.sedna-scroll`, which is
+   how this knows it is one. */
+.page :is(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --page-sticky-top: 0px; }
+/* A flowing page on a phone is not a scroller: the document is, and what sticks stands
+   under the topbar that sticks to it. */
+@media (max-width: 560px) {
+    .layout--flow > .content > .page { --page-sticky-top: var(--safe-block-start); }
+    .layout--flow:has(> .content > .topbar) > .content > .page { --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height)); }
 }
 
 /* ── The rhythm between page sections ───────────────────────────────────────
@@ -3453,28 +3468,30 @@ a.topbar-version--pre:hover {
     }
     .layout--flow > .content { overflow: visible; min-width: 0; }
     /* In the flow, and filling the column so a .page--fill foot still sits at the
-       bottom; the scroll shadows go with the scrolling. */
-    .layout--flow .page {
+       bottom; the scroll shadows go with the scrolling. Only the flow layout's own
+       page, header and bar, through child selectors: a frame drawn inside its page —
+       a preview of another screen — keeps a page that scrolls. */
+    .layout--flow > .content > .page {
         flex: 1 0 auto;
         min-width: 0;
         overflow: visible;
         background: none;
     }
-    .layout--flow .topbar {
+    .layout--flow > .content > .topbar {
         position: sticky;
         top: var(--safe-block-start);
     }
     /* The banner scrolls away under the sticky header, which keeps the shadow: see
        18-frame-banner.css. */
-    .layout--flow .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
-    .layout--flow .topbar + .page-banner { position: static; box-shadow: none; }
+    .layout--flow > .content > .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
+    .layout--flow > .content > .topbar + .page-banner { position: static; box-shadow: none; }
     .layout--flow > .sidebar {
         position: sticky;
         top: 0;
         height: 100dvh;
         align-self: flex-start;
     }
-    .layout--flow .bottombar {
+    .layout--flow > .content > .bottombar {
         position: sticky;
         bottom: 0;
     }
@@ -4432,13 +4449,26 @@ a.topbar-version--pre:hover {
    catalogue at https://www.sedna-ui.com/. */
 
 /* ── Cards ──────────────────────────────────────────────────────────────── */
+/* A card clips its content to its rounded corners with `overflow: clip`, which cuts to
+   the same corners as `hidden` without making the card a scroll container. A box with
+   `hidden` scrolls, even though nothing scrolls it, so everything sticky inside it stuck
+   to the card, which never moves: a `.table--sticky` head and a `.form-actions--sticky`
+   row in a card did not stick at all. With `clip` they stick to the scroller around the
+   card — the page.
+
+   A scroll container's automatic minimum size is zero and a clipped box's is its
+   content, so the two zero minimums keep what `hidden` gave a card that is a flex or
+   grid item: one wide table inside it does not widen its column, and a `.card--fill`
+   in a fixed row still scrolls its body rather than growing out of the row. */
 .card {
     --surface-here: var(--surface-raised-1);
     --muted-here: var(--muted);
     background: var(--surface-raised-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    overflow: hidden;
+    overflow: clip;
+    min-inline-size: 0;
+    min-block-size: 0;
 }
 /* A card inside a card takes the next step up the ladder, and the one inside
    that takes the third. Nothing in the markup says which level it is — the
@@ -4775,7 +4805,7 @@ a.card.card--fill { display: flex; }
 
    The body scrolls when the card is given less height than its content — a fixed
    row of `.sedna-grid-24--rows` — so the head and the foot stay in view and the
-   foot is never cut off by the card's own `overflow: hidden`. A card sized by its
+   foot is never cut off by the card's own `overflow: clip`. A card sized by its
    content never overflows, so nothing changes for one that is not constrained. */
 .card--fill { display: flex; flex-direction: column; }
 .card--fill > .card-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -5702,6 +5732,52 @@ textarea.form-input::-webkit-resizer {
    the collision it resolves, so it is order-independent. */
 .input-group.toolbar-input { width: var(--toolbar-input-width); }
 .toolbar-count { font-size: var(--text-3); color: var(--muted); white-space: nowrap; }
+
+/* ── A toolbar that stays in view ───────────────────────────────────────────
+   `.toolbar--sticky` holds the search and the filters at the top of the page while the
+   list under them scrolls, so a long list can be searched from anywhere in it:
+
+     <div class="page-head">…</div>
+     <div class="toolbar toolbar--sticky">…</div>
+     <div class="card"><table class="table table--sticky">…</table></div>
+
+   It sticks to the top edge of the page, through the page's padding
+   (`--page-sticky-top`), and only while its parent is in view — so the toolbar and the
+   list it controls share a parent: the page, or one card that holds both. One sticky
+   toolbar per parent.
+
+   It paints the surface it sits on, the page or a card, and a band of that surface
+   `--toolbar-sticky-pad` deep above and below its controls, so no row shows through
+   round them. The band is a shadow, not padding: at rest the toolbar takes exactly the
+   room an ordinary one does, and the page's rhythm round it is unchanged. z-index 3 is
+   local: it keeps the toolbar above a sticky table head and a pinned column that scroll
+   up to it.
+
+   The foot of the band is `--toolbar-sticky-reach` below the page's edge, declared on
+   the toolbar's parent, and a `.table--sticky` anywhere inside that parent pins its head
+   there. 29-sticky-toolbar.js measures the toolbar and writes its height on the parent
+   as `--toolbar-sticky-height`, so a toolbar that wraps onto two lines on a phone moves
+   the head down with it. Without the script the height is one control's, which is right
+   for a toolbar on one line. Set `--toolbar-sticky-pad` on the parent to change the
+   band. */
+.toolbar--sticky {
+    position: sticky;
+    inset-block-start: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-pad, var(--space-4)));
+    z-index: 3;
+    background: var(--surface-here, var(--bg));
+    box-shadow:
+        0 calc(-1 * var(--toolbar-sticky-pad, var(--space-4))) 0 var(--surface-here, var(--bg)),
+        0 var(--toolbar-sticky-pad, var(--space-4)) 0 var(--surface-here, var(--bg));
+}
+/* A scroller inside the parent is the edge for a head inside it, and no part of the
+   toolbar is in that scroller. */
+:where(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
+/* Outweighs the reset, so a toolbar whose own parent is a scroller still counts in it. */
+:has(> .toolbar--sticky) {
+    --toolbar-sticky-pad: var(--space-4);
+    --toolbar-sticky-height: var(--control-height);
+    --toolbar-sticky-reach: calc(var(--toolbar-sticky-height) + 2 * var(--toolbar-sticky-pad));
+}
 
 }
 
@@ -9067,12 +9143,6 @@ fieldset.form-field > legend {
         inset-block-end: var(--bottombar-reach);
     }
 }
-
-/* A card clips its content to its corners with `overflow: hidden`, which makes it a
-   scroll container of its own, and a row cannot stick inside a box that never
-   scrolls. `clip` cuts to the same corners without being one, so the row sticks to
-   the scroller around the card. */
-.card:has(.form-actions--sticky, .form-actions--save-bar) { overflow: clip; }
 
 .form-actions--save-bar { display: none; }
 [data-dirty] .form-actions--save-bar { display: flex; }
@@ -14119,22 +14189,13 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     --page-head-fold: calc(var(--space-2) + var(--page-head-lede));
     --page-head-range: calc(var(--space-11) * 2);
 }
-/* A sticky box stops at its scroller's padding, so a head in the frame's page reaches
-   back through it to the edge, as `.form-actions--sticky` does at the foot. */
-.page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: calc(-1 * var(--page-pad)); }
-/* A flowing page on a phone is not a scroller: the head stands under the topbar. */
-@media (max-width: 560px) {
-    .layout--flow > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: var(--safe-block-start); }
-    .layout--flow:has(> .content > .topbar) > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
-        inset-block-start: calc(var(--safe-block-start) + var(--topbar-height));
-    }
-}
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand and would fold the head on a timer, once, on load. */
 @supports (animation-timeline: scroll()) {
     .page-head--collapse {
         position: sticky;
-        inset-block-start: 0;
+        /* The page's top edge, through its padding (16-frame-page-scroll.css). */
+        inset-block-start: var(--page-sticky-top, 0px);
         z-index: 60;
         background: var(--surface-here, var(--bg));
         animation: sedna-page-head-fold linear both, sedna-page-head-edge linear both;
@@ -15663,12 +15724,22 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* ── Sticky header ──────────────────────────────────────────────────────────
-   The header stays put while the body scrolls. Two things this needs from the
-   markup, and it silently does nothing without them:
-     1. A scroll container around the table — `.sedna-scroll` with a max-height. The
-        header sticks to the nearest scrolling ancestor, and with none it sticks to
-        the page, where the topbar is already.
-     2. `border-collapse: separate` — a collapsed table's borders belong to the
+   The header stays put while the body scrolls. It sticks to the nearest scrolling
+   ancestor: a `.sedna-scroll` with a max-height around the table, or with none the
+   page, where it stands at the page's top edge (`--page-sticky-top`) and under a
+   `.toolbar--sticky` that shares a parent with the table (`--toolbar-sticky-reach`).
+   A `.card` round the table clips without scrolling, so the head in a card sticks to
+   the page.
+
+   `--table-sticky-top` is where the head pins, set on the table: for a bar of the app's
+   own that stays over the list, or a scroller with padding of its own.
+
+   A table that also scrolls sideways, in a `.sedna-scroll-x`, scrolls in its own frame,
+   and its head sticks within that frame rather than to the page: a box cannot stick to
+   the page while its parent scrolls. Give that frame a max-height to keep the head.
+
+   One thing this needs from the markup, and it silently does nothing without it:
+     1. `border-collapse: separate` — a collapsed table's borders belong to the
         table, not the cell, so the header's bottom border scrolls away and leaves
         the rows running into the header text. That is why the border is drawn with
         a box-shadow here rather than a border.
@@ -15683,10 +15754,14 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    The cells' second shadow paints a pixel of the header's own surface above it, over
    the seam a fractional device-pixel ratio can leave between the header and the top
    of its scroller. The scroller clips it everywhere else. */
-.table--sticky { border-collapse: separate; border-spacing: 0; }
+.table--sticky {
+    --table-sticky-top: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-reach, 0px));
+    border-collapse: separate;
+    border-spacing: 0;
+}
 .table--sticky thead {
     position: sticky;
-    top: 0;
+    top: var(--table-sticky-top);
     z-index: 2;
 }
 .table--sticky thead th {
@@ -16062,7 +16137,8 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 }
 /* Under a sticky header the group row is a header too, and pins beneath it. The
    header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px.
+   `--table-head-height` on the table where its header is not the default 35px. It pins
+   under the head wherever the head pins, `--table-sticky-top`.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
@@ -16070,7 +16146,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 .table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
 .table--sticky .tr-group > th {
     position: sticky;
-    top: calc(var(--table-head-height) + var(--table-filter-height) - 1px);
+    top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
     z-index: 1;
 }
 
@@ -26691,7 +26767,7 @@ button.inbox-item-title {
 
    Drawn on the element's own border box — a fill over the padding box, the colours
    under it in the border box — so it needs no pseudo-element: it works on an <input>,
-   inside an `overflow: hidden` card, and under the focus ring. That is also why this
+   inside a card that clips its corners, and under the focus ring. That is also why this
    part comes after every component it paints over: the beam replaces the element's
    background, and an earlier part would lose to the element's own rule. What sits under
    the beam is the element's fill, re-stated per component below.
@@ -26828,7 +26904,7 @@ button.inbox-item-title {
    its delay, and nothing is left on it once it has arrived. A finished animation that
    still holds `transform` makes the row the containing block of everything fixed
    inside it, so an anchored `.menu` or `.popover` in the row is laid out inside the row
-   and clipped by the card's `overflow: hidden`. `EntranceAnimationScanTests` fails on
+   and clipped by the card's `overflow: clip`. `EntranceAnimationScanTests` fails on
    any animation that would do the same.
 
    `--row-hover-accent` draws a strip at the inline start of a clickable row under

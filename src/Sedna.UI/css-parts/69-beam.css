@@ -8,7 +8,7 @@
 
    Drawn on the element's own border box — a fill over the padding box, the colours
    under it in the border box — so it needs no pseudo-element: it works on an <input>,
-   inside an `overflow: hidden` card, and under the focus ring. That is also why this
+   inside a card that clips its corners, and under the focus ring. That is also why this
    part comes after every component it paints over: the beam replaces the element's
    background, and an earlier part would lose to the element's own rule. What sits under
    the beam is the element's fill, re-stated per component below.

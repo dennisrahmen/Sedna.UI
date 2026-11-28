@@ -7388,6 +7388,62 @@ window.sednaUi = window.sednaUi || {};
     else watch();
 })(window.sednaUi);
 (function (ui) {
+    var PROP = '--toolbar-sticky-height';
+    var SELECTOR = '.toolbar--sticky';
+    var held = [];
+    var sizes = 'ResizeObserver' in window ? new ResizeObserver(function () { schedule(); }) : null;
+    var styles = 'MutationObserver' in window ? new MutationObserver(function () { schedule(); }) : null;
+    var pending = false;
+    function hasToolbar(parent) {
+        for (var c = parent.firstElementChild; c; c = c.nextElementSibling) {
+            if (c.matches(SELECTOR) && c.isConnected) return true;
+        }
+        return false;
+    }
+    function write(parent, value) {
+        if (parent.style.getPropertyValue(PROP) === value) return;
+        parent.style.setProperty(PROP, value);
+    }
+    function refresh() {
+        var kept = [];
+        for (var i = 0; i < held.length; i++) {
+            var toolbar = held[i][0], parent = held[i][1];
+            if (toolbar.isConnected && toolbar.parentElement === parent) { kept.push(held[i]); continue; }
+            if (sizes) sizes.unobserve(toolbar);
+            if (parent.style.getPropertyValue(PROP) && !hasToolbar(parent)) parent.style.removeProperty(PROP);
+        }
+        held = kept;
+        var all = document.querySelectorAll(SELECTOR);
+        for (var j = 0; j < all.length; j++) {
+            var bar = all[j], host = bar.parentElement;
+            if (!host) continue;
+            var known = false;
+            for (var k = 0; k < held.length; k++) if (held[k][0] === bar) { known = true; break; }
+            if (!known) {
+                held.push([bar, host]);
+                if (sizes) sizes.observe(bar);
+                if (styles) styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+            }
+            write(host, Math.floor(bar.getBoundingClientRect().height * 100) / 100 + 'px');
+        }
+        return all.length;
+    }
+    function schedule() {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () { pending = false; refresh(); });
+    }
+    function watch() {
+        refresh();
+        window.addEventListener('resize', schedule);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
+        if (!('MutationObserver' in window)) return;
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
+})(window.sednaUi);
+(function (ui) {
     var SECOND = 1000, MINUTE = 60 * SECOND, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
     var UNITS = [
         { name: 'seconds', size: SECOND },
