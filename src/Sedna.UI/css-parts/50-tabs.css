@@ -110,6 +110,27 @@
 .tabs--fill > .menu-anchor { align-self: stretch; }
 .tabs--fill > .menu-anchor > .tab { flex: 1 1 auto; }
 
+/* Filling on a phone only: `--fill-narrow` shares the row below the phone breakpoint and
+   leaves the tabs their natural widths above it, where a strip of four stretched across a
+   wide panel reads as a row of buttons. The same rules as `--fill`, inside the breakpoint.
+   Every filling row has this twin (FillModifierTests). */
+@media (max-width: 560px) {
+    .tabs.tabs--fill-narrow {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(min-content, 1fr);
+    }
+    .tabs--fill-narrow > .tab,
+    .tabs--fill-narrow > .menu-anchor > .tab {
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+    .tabs--fill-narrow > .menu-anchor { align-self: stretch; }
+    .tabs--fill-narrow > .menu-anchor > .tab { flex: 1 1 auto; }
+}
+
 /* A strip inside a card head is `.card-head--tabs`, declared beside `.card-head` in
    30-cards.css because it is that head's modifier. It drops the head's padding and
    lays the strip's line over the head's border, so the indicator meets the body
