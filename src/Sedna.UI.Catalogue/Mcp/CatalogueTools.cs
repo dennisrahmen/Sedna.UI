@@ -194,6 +194,8 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             }
         }
 
+        if (kind is null or "goal" or "page") LiftNamedPages(terms, hits, kind);
+
         var clamped = Math.Clamp(limit, 1, MaxSearchResults);
 
         // Stable: ties keep source order, so two identical calls return identical JSON.
@@ -656,6 +658,117 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
     private const string Unreleased = "unreleased";
 
     private static string Since(string? version) => version ?? Unreleased;
+
+    /// <summary>Above every ordinary hit: a page the query names by its title, and its goals.</summary>
+    private const int Named = 1500;
+
+    /// <summary>Below <see cref="Named"/> by more than a lifted goal rises: a page reached only
+    /// through one of its goals, and that page's goals.</summary>
+    private const int ByGoal = 1100;
+
+    /// <summary>
+    /// A query that names a page — its title or its route — or one of the goals its guide
+    /// entry lists, and whose every other word is that page's or its goals', is a question about
+    /// that page. It and the goals the query touches go first, whatever the AND of the ordinary
+    /// ranking made of a query spread over several goals.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// "first-run tour spotlight coach mark welcome new user" names <c>/spotlight</c> and
+    /// touches all three of its goals, and found nothing: no single candidate carries all nine
+    /// words, so the AND dropped every one. The words are matched whole, or as the start of a
+    /// word — "mark" is "marks" — and a page's own words cover its label, route, keywords and
+    /// blurb and the ids, sentences and phrases of its goals.
+    /// </para>
+    /// <para>
+    /// The order inside the lift: the page's goals that matched every word on their own, in the
+    /// ranking's own order, then those whose phrase the query holds, then the page, then the
+    /// goals that carry some of the other words. A page named by its title outranks one reached
+    /// through a goal, the longer title and the one earlier in the query first. A query that is
+    /// one candidate's whole name is left as the ranking had it, except that the page whose goal
+    /// it names comes up behind that goal; and a page reached through a goal alone is not lifted
+    /// while another page's goal matched every word too.
+    /// </para>
+    /// </remarks>
+    private void LiftNamedPages(List<string> terms, List<Hit> hits, string? kind)
+    {
+        if (terms.Count == 0) return;
+        // A query that is a class's, a token's or a page's own name asks for that one.
+        if (hits.Any(h => h.Kind != "goal" && h.Score >= CatalogueRanker.WholeName)) return;
+        var wholeGoals = hits.Where(h => h.Kind == "goal" && h.Score >= CatalogueRanker.WholeName)
+            .Select(h => h.Ref).ToHashSet(StringComparer.Ordinal);
+        var query = " " + string.Join(' ', terms) + " ";
+
+        // The goals that matched every word on their own, at a goal's strength, and their scores.
+        var strong = hits.Where(h => h.Kind == "goal" && h.Score >= GoalFloor)
+            .GroupBy(h => h.Ref, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Max(h => h.Score), StringComparer.Ordinal);
+
+        foreach (var page in CataloguePages.All)
+        {
+            var entry = guide.EntryFor(page.Route);
+            var goals = entry is null ? [] : guide.GoalsOf(entry);
+            var ids = goals.Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
+
+            // The name the query holds, the longest of the title and the route.
+            var pageNames = new[] { page.Label, page.Route.TrimStart('/') }
+                .Select(CatalogueRanker.Normalise).Where(n => n.Length > 0).ToList();
+            var named = pageNames.Where(n => query.Contains(" " + n + " ", StringComparison.Ordinal))
+                .OrderByDescending(n => n.Length).FirstOrDefault();
+            var namesPage = named is not null && wholeGoals.Count == 0;
+            var namedGoals = goals.Where(g => GoalNames(g).Any(n => query.Contains(" " + n + " ", StringComparison.Ordinal)))
+                .Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
+            if (!namesPage && namedGoals.Count == 0) continue;
+
+            // Reached through a goal alone, while another page's goal matched too: that one may
+            // be the answer, and a goal asked for by its whole name is only this page's if it owns it.
+            if (!namesPage && (!strong.Keys.All(ids.Contains) || !wholeGoals.All(ids.Contains))) continue;
+
+            var own = string.Join(' ', new[] { page.Label, page.Route, page.Keywords, page.Blurb }
+                .Concat(goals.SelectMany(GoalWords)));
+            if (!terms.All(t => Covers(own, t))) continue;
+
+            // The words beyond the page's name say which of its goals are asked about.
+            var nameWords = namesPage ? named!.Split(' ').ToHashSet(StringComparer.Ordinal) : [];
+            var asked = terms.Where(t => !nameWords.Contains(t)).ToList();
+
+            // A longer title, and one earlier in the query, before a shorter or later one.
+            var at = namesPage ? query[..query.IndexOf(" " + named + " ", StringComparison.Ordinal)].Count(c => c == ' ') : 0;
+            var baseScore = namesPage ? Named + 10 * Math.Min(nameWords.Count, 4) + Math.Max(0, 9 - at) : ByGoal;
+
+            if (kind is null or "page")
+            {
+                hits.RemoveAll(h => h.Kind == "page" && h.Ref == page.Route);
+                hits.Add(new Hit("page", page.Route, page.Label, page.Blurb, page.Route, [], baseScore, "name"));
+            }
+
+            if (kind is not (null or "goal")) continue;
+            foreach (var goal in goals)
+            {
+                var words = string.Join(' ', GoalWords(goal));
+                var touched = asked.Count(t => Covers(words, t));
+                if (touched == 0 && !namedGoals.Contains(goal.Id) && !strong.ContainsKey(goal.Id)) continue;
+
+                var score = strong.TryGetValue(goal.Id, out var strict) ? baseScore + 100 + strict / 10
+                    : namedGoals.Contains(goal.Id) ? baseScore + 50 + Math.Min(touched, 49)
+                    : baseScore - 100 + Math.Min(touched, 49);
+                var existing = hits.FindIndex(h => h.Kind == "goal" && h.Ref == goal.Id);
+                if (existing >= 0 && hits[existing].Score >= score) continue;
+                if (existing >= 0) hits.RemoveAt(existing);
+                hits.Add(new Hit("goal", goal.Id, goal.Goal, Trim(goal.How), goal.PrimaryPage, [], score, "goal"));
+            }
+        }
+    }
+
+    private static IEnumerable<string> GoalNames(GuideGoal goal) =>
+        goal.Phrases.Prepend(goal.Goal).Prepend(goal.Id).Select(CatalogueRanker.Normalise);
+
+    private static IEnumerable<string> GoalWords(GuideGoal goal) =>
+        goal.Phrases.Prepend(goal.Goal).Prepend(goal.Id);
+
+    /// <summary>The term as a whole word of the text, or as the start of one of three letters or more.</summary>
+    private static bool Covers(string text, string term) =>
+        CatalogueRanker.Terms(text).Any(w => w == term || (term.Length >= 3 && w.StartsWith(term, StringComparison.Ordinal)));
 
     /// <summary>A blurb short enough to scan in a result list.</summary>
     private static string Trim(string blurb) =>

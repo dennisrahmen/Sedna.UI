@@ -1,16 +1,18 @@
 <div class="card" style="max-width:760px">
     <div class="card-head">
         <h3>Orders.Tests</h3>
-        <span class="card-head-right text-muted text-sm text-nums">9 tests in 1.89 s</span>
+        <span class="card-head-right text-muted text-sm text-nums">11 tests in 1.97 s</span>
     </div>
     <div class="card-body">
-        <div class="stack-bar" role="img" aria-label="9 tests: 5 passed, 2 failed, 2 skipped">
-            <span class="stack-bar-segment series-go" style="--value: 55.6%"></span>
-            <span class="stack-bar-segment series-danger" style="--value: 22.2%"></span>
-            <span class="stack-bar-segment series-muted" style="--value: 22.2%"></span>
+        <div class="stack-bar" role="img" aria-label="11 tests: 6 passed, 1 with a warning, 2 failed, 2 skipped">
+            <span class="stack-bar-segment series-go" style="--value: 54.5%"></span>
+            <span class="stack-bar-segment series-warn" style="--value: 9.1%"></span>
+            <span class="stack-bar-segment series-danger" style="--value: 18.2%"></span>
+            <span class="stack-bar-segment series-muted" style="--value: 18.2%"></span>
         </div>
         <div class="stack-bar-legend">
-            <span class="stack-bar-key"><span class="stack-bar-swatch series-go"></span><span>5 passed</span></span>
+            <span class="stack-bar-key"><span class="stack-bar-swatch series-go"></span><span>6 passed</span></span>
+            <span class="stack-bar-key"><span class="stack-bar-swatch series-warn"></span><span>1 with a warning</span></span>
             <span class="stack-bar-key"><span class="stack-bar-swatch series-danger"></span><span>2 failed</span></span>
             <span class="stack-bar-key"><span class="stack-bar-swatch series-muted"></span><span>2 skipped</span></span>
         </div>
@@ -103,6 +105,29 @@ Actual:   1</pre>
                 <span class="test-case-name">Price_rounds_half_to_even</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time">31 ms</span>
+            </li>
+        </ul>
+    </details>
+    <details class="test-suite test-suite--warn">
+        <summary>
+            <i class="ri-alert-fill" aria-hidden="true"></i>
+            <span class="test-suite-name">Orders.Tests.CurrencyTests</span>
+            <span class="test-suite-count">1 passed, 1 with a warning</span>
+            <span class="test-time">0.08 s</span>
+        </summary>
+        <ul class="test-cases">
+            <li class="test-case test-case--pass">
+                <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+                <span class="test-case-name">Currency_is_read_from_the_order_not_the_customer</span>
+                <span class="visually-hidden">passed</span>
+                <span class="test-time">36 ms</span>
+            </li>
+            <li class="test-case test-case--warn">
+                <i class="ri-alert-fill" aria-hidden="true"></i>
+                <span class="test-case-name">Price_falls_back_to_the_list_price</span>
+                <span class="visually-hidden">passed with a warning</span>
+                <span class="test-time">44 ms</span>
+                <pre class="output-trace">warning: the discount table for EUR is 3 days old</pre>
             </li>
         </ul>
     </details>

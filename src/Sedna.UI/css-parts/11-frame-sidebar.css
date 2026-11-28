@@ -150,7 +150,8 @@
 .nav-tools-sep { border: none; border-top: 1px solid var(--sidebar-border); margin: var(--space-3) var(--space-8); }
 
 /* Sidebar status card (a monitored dependency: API reachable, DB connected, …).
-   The --ok / --fail modifiers are commonly composed dynamically in the nav. */
+   The --ok / --warn / --fail modifiers are commonly composed dynamically in the nav;
+   --warn is a dependency that answers but is degraded — slow, or one replica down. */
 .nav-status-card {
     display: flex;
     flex-direction: column;
@@ -176,6 +177,9 @@
 .nav-status-card--ok   { border-inline-start-color: var(--go-solid); }
 .nav-status-card--ok   .nav-status-dot   { background: var(--go-solid); box-shadow: 0 0 5px var(--go-ring); }
 .nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
+.nav-status-card--warn { border-inline-start-color: var(--warn-solid); }
+.nav-status-card--warn .nav-status-dot   { background: var(--warn-solid); }
+.nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
 .nav-status-card--fail { border-inline-start-color: var(--danger-solid); }
 .nav-status-card--fail .nav-status-dot   { background: var(--danger-solid); }
 .nav-status-card--fail .nav-status-state { color: var(--danger-fg); }

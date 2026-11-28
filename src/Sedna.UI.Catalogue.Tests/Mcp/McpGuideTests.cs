@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using Sedna.UI.Catalogue.Navigation;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 
 namespace Sedna.UI.Catalogue.Tests;
@@ -65,6 +67,80 @@ public class McpGuideTests(CatalogueAppFixture app)
 
         Assert.True(hits.Count > 0 && hits[0].GetProperty("ref").GetString() == goal,
             $"\"{query}\" ranks {string.Join(", ", hits.Select(h => h.GetProperty("ref").GetString()))}, not \"{goal}\" first.");
+    }
+
+    [Fact]
+    public async Task A_query_spread_over_a_pages_goals_finds_the_page_and_its_goals_first()
+    {
+        // As a consuming app's agent typed it: the page's name and words from each of its three
+        // goals. No one candidate holds all nine words, and the AND used to drop every one.
+        var hits = (await Mcp.Tool("search", new { query = "first-run tour spotlight coach mark welcome new user", limit = 4 }))
+            .GetProperty("hits").EnumerateArray().Select(h => h.GetProperty("ref").GetString()).ToList();
+
+        Assert.Equal("/spotlight", hits.FirstOrDefault());
+        Assert.Equal(
+            ["point-out-something-new", "take-a-guided-tour", "welcome-a-new-user"],
+            hits.Skip(1).Take(3).Order(StringComparer.Ordinal).ToList());
+    }
+
+    [Theory]
+    // Searches a consuming app's agent made and found nothing for.
+    [InlineData("topbar responsive hide button on phone narrow width")]
+    [InlineData("which buttons show at phone width")]
+    public async Task The_narrow_header_is_found_by_the_words_an_agent_typed(string query)
+    {
+        var hits = (await Mcp.Tool("search", new { query, limit = TopHits }))
+            .GetProperty("hits").EnumerateArray().Select(h => h.GetProperty("ref").GetString()).ToList();
+
+        Assert.Contains("fit-the-header-on-a-phone", hits);
+    }
+
+    [Fact]
+    public async Task Every_page_is_found_with_its_goals_by_its_name_and_their_words()
+    {
+        // Every guide entry, asked for the way the report above asked for one: its title and the
+        // first phrase of each goal it lists. The page and its goals come before anything else;
+        // and its title beside one goal's phrase brings back that goal and the page first.
+        var problems = new ConcurrentBag<string>();
+        var guide = GuideFiles.Guide;
+        var entries = guide.Entries
+            .Select(e => (Entry: e, Page: CataloguePages.All.FirstOrDefault(p => p.Route == e.Page), Goals: guide.GoalsOf(e)))
+            .Where(x => x.Page is not null && x.Goals.Count > 0)
+            .ToList();
+        Assert.NotEmpty(entries);
+
+        await Parallel.ForEachAsync(entries, new ParallelOptions { MaxDegreeOfParallelism = 8 }, async (item, _) =>
+        {
+            var (entry, page, goals) = item;
+            var query = page!.Label + " " + string.Join(' ', goals.Select(g => g.Phrases[0]));
+            var refs = (await Mcp.Tool("search", new { query, limit = 25 }))
+                .GetProperty("hits").EnumerateArray().Select(h => h.GetProperty("ref").GetString()).ToList();
+
+            // The page and its goals, in any order, ahead of everything else.
+            var late = goals.Select(g => g.Id).Prepend(entry.Page)
+                .Where(r => refs.IndexOf(r) is var at && (at < 0 || at > goals.Count)).ToList();
+            if (late.Count > 0)
+                problems.Add($"\"{query}\" does not rank {string.Join(", ", late)} among its first {goals.Count + 1}: "
+                             + string.Join(", ", refs.Take(goals.Count + 1)) + ".");
+
+            foreach (var goal in goals)
+            {
+                var one = $"{page.Label} {goal.Phrases[0]}";
+                var first = (await Mcp.Tool("search", new { query = one, limit = 25 }))
+                    .GetProperty("hits").EnumerateArray().Select(h => h.GetProperty("ref").GetString()).ToList();
+                // The goal near the top, and before the page nothing but goals and the pages the
+                // query names as well — a phrase can be another page's title.
+                var before = first.TakeWhile(r => r != entry.Page).ToList();
+                var asked = $" {one.ToLowerInvariant()} ";
+                bool Answers(string? r) => guide.Goal(r ?? "") is not null
+                    || CataloguePages.All.Any(p => p.Route == r && asked.Contains($" {p.Label.ToLowerInvariant()} ", StringComparison.Ordinal));
+                if (!first.Take(TopHits).Contains(goal.Id) || before.Count == first.Count || !before.All(Answers))
+                    problems.Add($"\"{one}\" ranks {string.Join(", ", first.Take(goals.Count + 1))}: not {goal.Id} near the top "
+                                 + $"with only goals and the pages it names before {entry.Page}.");
+            }
+        });
+
+        Assert.True(problems.IsEmpty, string.Join(Environment.NewLine, problems.Order(StringComparer.Ordinal)));
     }
 
     [Fact]

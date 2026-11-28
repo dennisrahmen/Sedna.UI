@@ -257,7 +257,7 @@
       { "text": "Reordering items by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads" ],
-    "stamp": "523314dfec9a105a"
+    "stamp": "76f1625f54e04db7"
   },
   {
     "page": "/form-numeric",

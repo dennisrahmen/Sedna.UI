@@ -1041,6 +1041,9 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .nav-status-card--ok   { border-inline-start-color: var(--go-solid); }
 .nav-status-card--ok   .nav-status-dot   { background: var(--go-solid); box-shadow: 0 0 5px var(--go-ring); }
 .nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
+.nav-status-card--warn { border-inline-start-color: var(--warn-solid); }
+.nav-status-card--warn .nav-status-dot   { background: var(--warn-solid); }
+.nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
 .nav-status-card--fail { border-inline-start-color: var(--danger-solid); }
 .nav-status-card--fail .nav-status-dot   { background: var(--danger-solid); }
 .nav-status-card--fail .nav-status-state { color: var(--danger-fg); }
@@ -1186,6 +1189,12 @@ a.topbar-version--pre:hover {
 .topbar > .health-badge,
 .topbar > .stale,
 .topbar > .topbar-version { align-self: center; margin-inline: var(--space-6); }
+.topbar > .user-widget,
+.topbar > .topbar-btn--start { flex-shrink: 0; }
+.topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
+.topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
+.topbar > .topbar-section { overflow-x: clip; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
 .topbar-version:not(:has(> *)) { display: inline-block; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-1) + var(--cap-gap)); }
 }
 @layer sedna.frame {
@@ -5218,6 +5227,8 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 .file-item-main > .progress { height: 3px; }
 .file-item-status { flex-shrink: 0; font-size: var(--text-6); color: var(--muted); }
 .file-item--done .file-item-status { color: var(--go-fg); }
+.file-item--warn .file-item-status,
+.file-item--warn .file-meta { color: var(--warn-fg); }
 .file-item--error .file-item-status { color: var(--danger-fg); }
 .file-item--error .file-meta { color: var(--danger-fg); }
 .file-item-actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
@@ -5260,6 +5271,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .file-batch--paused .progress-bar { background: var(--muted); }
 .file-batch--done .file-batch-status { color: var(--go-fg); }
 .file-batch--done .progress-bar { background: var(--go-solid); }
+.file-batch--warn .file-batch-status { color: var(--warn-fg); }
+.file-batch--warn .progress-bar { background: var(--warn-solid); }
 .file-batch--error { border-color: var(--danger-border); }
 .file-batch--error .file-batch-status { color: var(--danger-fg); }
 .file-batch--error .progress-bar { background: var(--danger-solid); }
@@ -11777,6 +11790,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     line-height: 1;
 }
 .agent-steps > li[data-state="done"]    .agent-step-icon { background: var(--go-bg); color: var(--go-fg); box-shadow: none; }
+.agent-steps > li[data-state="warn"]    .agent-step-icon { background: var(--warn-bg); color: var(--warn-fg); box-shadow: none; }
 .agent-steps > li[data-state="failed"]  .agent-step-icon { background: var(--danger-bg); color: var(--danger-fg); box-shadow: none; }
 .agent-steps > li[data-state="running"] .agent-step-icon { background: none; box-shadow: none; }
 .agent-steps > li[data-state="pending"] { color: var(--muted); }
@@ -14039,6 +14053,8 @@ button.inbox-item-title {
 .test-case > i { flex: none; font-size: var(--text-5); }
 .test-suite--pass > summary > i,
 .test-case--pass > i { color: var(--go-fg); }
+.test-suite--warn > summary > i,
+.test-case--warn > i { color: var(--warn-fg); }
 .test-suite--fail > summary > i,
 .test-case--fail > i { color: var(--danger-fg); }
 .test-suite--skip > summary > i,

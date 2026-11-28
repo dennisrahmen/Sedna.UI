@@ -15,8 +15,8 @@
       { "text": "A panel that slides over the page", "instead": "/drawer" },
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
-    "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired" ],
-    "stamp": "e8a634a6789c8aac"
+    "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired" ],
+    "stamp": "df1c050c92dd0209"
   },
   {
     "page": "/nav",
@@ -34,7 +34,7 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "c928695807e1f866"
+    "stamp": "168d4f816598a812"
   },
   {
     "page": "/nav-layouts",
@@ -51,7 +51,7 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "3fff679c401ddf36"
+    "stamp": "25c3b7f2a433b6b3"
   },
   {
     "page": "/bottombar",
@@ -70,7 +70,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "b0ca3074e63fc0c4"
+    "stamp": "ec48d0d31659e3e1"
   },
   {
     "page": "/topbar",
@@ -82,15 +82,16 @@
       { "page": "/popover", "how": "The app switcher is a popover opened by a .topbar-btn with popovertarget." },
       { "page": "/status-dot#connection-state", "how": "The status in the right cluster is a .health-badge, its state in a word beside the dot." },
       { "page": "/notifications#inbox-from-the-bell", "how": "The bell is a .topbar-btn whose label carries the unread count, opening the inbox." },
-      { "page": "/hover-hints", "how": "An icon-only .topbar-btn is named by aria-label and says its consequence in a data-tip." }
+      { "page": "/hover-hints", "how": "An icon-only .topbar-btn is named by aria-label and says its consequence in a data-tip." },
+      { "page": "/frame#narrow-screens", "how": "Under 560px .topbar-wide hides what the reader can do without, and the bottom bar takes over the places a phone header has no room for." }
     ],
     "notFor": [
       { "text": "A command palette opened from the keyboard", "instead": "/palette" },
       { "text": "Searching the rows of one list", "instead": "/toolbar#filters-and-a-count" },
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
-    "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as" ],
-    "stamp": "3b8bc8c25bf4bdc0"
+    "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
+    "stamp": "84195e56f143750d"
   },
   {
     "page": "/search",
@@ -105,7 +106,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-the-whole-app" ],
-    "stamp": "4fab377a4cf7f933"
+    "stamp": "0c96392b0602479f"
   },
   {
     "page": "/status-bar",
@@ -155,7 +156,7 @@
       { "text": "A label on the collapsed rail's links", "instead": "/nav#collapsed-rail" }
     ],
     "goals": [ "show-status-history", "explain-a-control", "act-with-an-icon-button", "explain-a-disabled-action" ],
-    "stamp": "65125b09e63de46d"
+    "stamp": "6bd2ebee2f518326"
   },
   {
     "page": "/common-pages",
@@ -176,7 +177,7 @@
       { "text": "Signing in", "instead": "/page-recipes#sign-in-page" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "explain-access-denied", "say-a-page-was-not-found", "recover-from-a-server-error", "sign-in-after-the-session-expired", "warn-before-the-session-ends", "say-when-maintenance-ends", "count-down-to-a-deadline" ],
-    "stamp": "df6a236d516e3702"
+    "stamp": "6fa2315c94d7cce2"
   },
   {
     "page": "/page-recipes",

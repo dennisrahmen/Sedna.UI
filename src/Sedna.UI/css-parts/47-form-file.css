@@ -176,8 +176,10 @@
        <span class="file-item-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Cancel">…</button></span>
      </li>
 
-   Uploading needs no modifier — the bar is the state. `--done` and `--error` colour
-   the status glyph, and the glyph's shape says it without the colour. The same item
+   Uploading needs no modifier — the bar is the state. `--done`, `--warn` and `--error`
+   colour the status glyph, and the glyph's shape says it without the colour. `--warn`
+   is a file that went up with something to say — a sheet whose two rows were skipped —
+   and takes `ri-alert-fill`, the warn tone's glyph everywhere else. The same item
    is a file attached to a record, or to a chat message, as an `<a>` that downloads. */
 .file-item-main {
     flex: 1;
@@ -190,6 +192,8 @@
 .file-item-main > .progress { height: 3px; }
 .file-item-status { flex-shrink: 0; font-size: var(--text-6); color: var(--muted); }
 .file-item--done .file-item-status { color: var(--go-fg); }
+.file-item--warn .file-item-status,
+.file-item--warn .file-meta { color: var(--warn-fg); }
 .file-item--error .file-item-status { color: var(--danger-fg); }
 .file-item--error .file-meta { color: var(--danger-fg); }
 .file-item-actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
@@ -205,7 +209,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── The whole batch ────────────────────────────────────────────────────────
    One line over a list of uploads: how far the batch has got, "3 of 5", its speed and
    time left, and the buttons that act on all of it — pause all, resume all, cancel all.
-   The bar runs along its foot. `--paused`, `--done` and `--error` colour the glyph and
+   The bar runs along its foot. `--paused`, `--done`, `--warn` and `--error` colour the glyph and
    the bar the way the same modifiers colour an item's.
 
      <div class="file-batch" role="group" aria-label="Uploads">
@@ -251,6 +255,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .file-batch--paused .progress-bar { background: var(--muted); }
 .file-batch--done .file-batch-status { color: var(--go-fg); }
 .file-batch--done .progress-bar { background: var(--go-solid); }
+.file-batch--warn .file-batch-status { color: var(--warn-fg); }
+.file-batch--warn .progress-bar { background: var(--warn-solid); }
 .file-batch--error { border-color: var(--danger-border); }
 .file-batch--error .file-batch-status { color: var(--danger-fg); }
 .file-batch--error .progress-bar { background: var(--danger-solid); }
