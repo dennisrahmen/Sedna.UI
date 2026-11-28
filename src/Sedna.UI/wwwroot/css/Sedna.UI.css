@@ -1298,6 +1298,12 @@ a.topbar-version--pre:hover {
     overflow-y: auto;
     min-height: 0;
     position: relative;
+    --page-sticky-top: calc(-1 * var(--page-pad));
+}
+.page :is(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --page-sticky-top: 0px; }
+@media (max-width: 560px) {
+    .layout--flow > .content > .page { --page-sticky-top: var(--safe-block-start); }
+    .layout--flow:has(> .content > .topbar) > .content > .page { --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height)); }
 }
 .page > * + *:not(h1, h2, h3, h4, h5, h6, .lede, dialog, [popover]) { margin-block-start: var(--page-gap); }
 .page--fill { display: flex; flex-direction: column; }
@@ -1654,25 +1660,25 @@ a.topbar-version--pre:hover {
         overflow: clip visible;
     }
     .layout--flow > .content { overflow: visible; min-width: 0; }
-    .layout--flow .page {
+    .layout--flow > .content > .page {
         flex: 1 0 auto;
         min-width: 0;
         overflow: visible;
         background: none;
     }
-    .layout--flow .topbar {
+    .layout--flow > .content > .topbar {
         position: sticky;
         top: var(--safe-block-start);
     }
-    .layout--flow .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
-    .layout--flow .topbar + .page-banner { position: static; box-shadow: none; }
+    .layout--flow > .content > .topbar:has(+ .page-banner) { box-shadow: var(--shadow-topbar); }
+    .layout--flow > .content > .topbar + .page-banner { position: static; box-shadow: none; }
     .layout--flow > .sidebar {
         position: sticky;
         top: 0;
         height: 100dvh;
         align-self: flex-start;
     }
-    .layout--flow .bottombar {
+    .layout--flow > .content > .bottombar {
         position: sticky;
         bottom: 0;
     }
@@ -2254,7 +2260,9 @@ a.topbar-version--pre:hover {
     background: var(--surface-raised-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    overflow: hidden;
+    overflow: clip;
+    min-inline-size: 0;
+    min-block-size: 0;
 }
 .card .card {
     --surface-here: var(--surface-raised-2);
@@ -2932,6 +2940,21 @@ textarea.form-input::-webkit-resizer {
 .toolbar-input--grow { --toolbar-input-width: auto; flex: 1 1 12rem; min-width: 12rem; }
 .input-group.toolbar-input { width: var(--toolbar-input-width); }
 .toolbar-count { font-size: var(--text-3); color: var(--muted); white-space: nowrap; }
+.toolbar--sticky {
+    position: sticky;
+    inset-block-start: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-pad, var(--space-4)));
+    z-index: 3;
+    background: var(--surface-here, var(--bg));
+    box-shadow:
+        0 calc(-1 * var(--toolbar-sticky-pad, var(--space-4))) 0 var(--surface-here, var(--bg)),
+        0 var(--toolbar-sticky-pad, var(--space-4)) 0 var(--surface-here, var(--bg));
+}
+:where(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
+:has(> .toolbar--sticky) {
+    --toolbar-sticky-pad: var(--space-4);
+    --toolbar-sticky-height: var(--control-height);
+    --toolbar-sticky-reach: calc(var(--toolbar-sticky-height) + 2 * var(--toolbar-sticky-pad));
+}
 }
 @layer sedna.paint {
 .modal-backdrop {
@@ -4875,7 +4898,6 @@ fieldset.form-field > legend {
         inset-block-end: var(--bottombar-reach);
     }
 }
-.card:has(.form-actions--sticky, .form-actions--save-bar) { overflow: clip; }
 .form-actions--save-bar { display: none; }
 [data-dirty] .form-actions--save-bar { display: flex; }
 .form-actions-status {
@@ -7864,17 +7886,10 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     --page-head-fold: calc(var(--space-2) + var(--page-head-lede));
     --page-head-range: calc(var(--space-11) * 2);
 }
-.page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: calc(-1 * var(--page-pad)); }
-@media (max-width: 560px) {
-    .layout--flow > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-start: var(--safe-block-start); }
-    .layout--flow:has(> .content > .topbar) > .content > .page .page-head--collapse:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
-        inset-block-start: calc(var(--safe-block-start) + var(--topbar-height));
-    }
-}
 @supports (animation-timeline: scroll()) {
     .page-head--collapse {
         position: sticky;
-        inset-block-start: 0;
+        inset-block-start: var(--page-sticky-top, 0px);
         z-index: 60;
         background: var(--surface-here, var(--bg));
         animation: sedna-page-head-fold linear both, sedna-page-head-edge linear both;
@@ -8793,10 +8808,14 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 }
 }
 @layer sedna.paint {
-.table--sticky { border-collapse: separate; border-spacing: 0; }
+.table--sticky {
+    --table-sticky-top: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-reach, 0px));
+    border-collapse: separate;
+    border-spacing: 0;
+}
 .table--sticky thead {
     position: sticky;
-    top: 0;
+    top: var(--table-sticky-top);
     z-index: 2;
 }
 .table--sticky thead th {
@@ -8972,7 +8991,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 .table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
 .table--sticky .tr-group > th {
     position: sticky;
-    top: calc(var(--table-head-height) + var(--table-filter-height) - 1px);
+    top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
     z-index: 1;
 }
 .tr-filter > th {

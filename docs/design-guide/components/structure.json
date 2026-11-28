@@ -49,7 +49,7 @@
       { "text": "The steps of a form", "instead": "/form-flow" }
     ],
     "goals": [ "show-where-a-page-sits", "browse-a-folder", "head-a-page", "say-a-page-was-not-found", "read-a-record" ],
-    "stamp": "998698ab23138dd6"
+    "stamp": "07e29d7be4b1a00e"
   },
   {
     "page": "/card",

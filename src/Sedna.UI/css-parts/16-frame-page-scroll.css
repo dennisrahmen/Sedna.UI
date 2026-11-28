@@ -27,6 +27,21 @@
     overflow-y: auto;
     min-height: 0;
     position: relative;
+    /* Where a box that sticks to the top of the page meets the page's edge, as a top
+       inset. A sticky box stops at its scroller's padding, so in the frame's page it
+       reaches back through `--page-pad`; `.page-head--collapse`, `.toolbar--sticky` and
+       `.table--sticky`'s head all stick there. */
+    --page-sticky-top: calc(-1 * var(--page-pad));
+}
+/* A scroller inside the page is the edge for what sticks inside it, and it has no padding
+   of its own to reach through. Give a scroller of the app's own `.sedna-scroll`, which is
+   how this knows it is one. */
+.page :is(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --page-sticky-top: 0px; }
+/* A flowing page on a phone is not a scroller: the document is, and what sticks stands
+   under the topbar that sticks to it. */
+@media (max-width: 560px) {
+    .layout--flow > .content > .page { --page-sticky-top: var(--safe-block-start); }
+    .layout--flow:has(> .content > .topbar) > .content > .page { --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height)); }
 }
 
 /* ── The rhythm between page sections ───────────────────────────────────────

@@ -103,7 +103,7 @@
       { "text": "A long number with a format, such as an IBAN or a card number", "instead": "/form-text#entering-a-format" }
     ],
     "goals": [ "enter-a-one-time-code" ],
-    "stamp": "1d0f863e9173fa95"
+    "stamp": "275b6f5560db81ea"
   },
   {
     "page": "/form-textarea",
@@ -156,7 +156,7 @@
       { "text": "Actions on a record", "instead": "/menu" }
     ],
     "goals": [ "pick-one-from-a-short-list", "move-rows-between-two-lists", "pick-a-microphone", "open-a-panel-upward" ],
-    "stamp": "05795a925daf9b71"
+    "stamp": "708ca56ad90be9c6"
   },
   {
     "page": "/form-combo",
@@ -174,7 +174,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-and-pick-one", "pick-several-as-chips", "enter-several-addresses", "search-a-server-list", "pick-from-a-tree", "pick-from-a-hierarchy", "tick-whole-branches", "choose-a-model", "open-a-panel-upward" ],
-    "stamp": "df28ecd1c342cfe4"
+    "stamp": "7fdbdf20d57ad779"
   },
   {
     "page": "/form-choice",
@@ -191,7 +191,7 @@
       { "text": "Filters that narrow a list", "instead": "/chip#filter-sets" }
     ],
     "goals": [ "turn-a-setting-on-or-off", "tick-an-option", "choose-one-of-a-few", "choose-between-pictures", "show-dependent-options", "answer-an-agents-question" ],
-    "stamp": "50cc6de4a5ece2c4"
+    "stamp": "144dff8a4cd4a882"
   },
   {
     "page": "/form-check-list",
@@ -209,7 +209,7 @@
       { "text": "A long set the reader builds up row by row", "instead": "/form-select#moving-rows-between-two-lists" }
     ],
     "goals": [ "pick-a-set-from-a-list" ],
-    "stamp": "71d40569ed3d5e9d"
+    "stamp": "5107927689e90eee"
   },
   {
     "page": "/segmented",
@@ -273,7 +273,7 @@
       { "text": "An exact amount typed with its unit", "instead": "/form-text#kinds-of-affix" }
     ],
     "goals": [ "choose-a-value-on-a-slider", "choose-a-span-of-values", "step-a-count" ],
-    "stamp": "44d6c01f32d160cf"
+    "stamp": "5107ad7a38ceb14b"
   },
   {
     "page": "/form-color",
@@ -287,7 +287,7 @@
       { "text": "A category told apart by colour", "instead": "/chip" }
     ],
     "goals": [ "pick-any-colour", "pick-a-preset-colour" ],
-    "stamp": "857e2bed1a6e38ba"
+    "stamp": "afe003cc2c52e763"
   },
   {
     "page": "/form-signature",

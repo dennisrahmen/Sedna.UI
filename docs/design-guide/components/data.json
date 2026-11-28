@@ -17,8 +17,8 @@
       { "text": "More rows than one page should hold", "instead": "/table-large" },
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
-    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page" ],
-    "stamp": "5c6aa2cae0753bea"
+    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
+    "stamp": "58cd3a732c658f19"
   },
   {
     "page": "/table-editing",
@@ -152,7 +152,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "e8f755a1d26ee8ca"
+    "stamp": "c97992f5f1c706de"
   },
   {
     "page": "/calendar",

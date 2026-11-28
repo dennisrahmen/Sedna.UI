@@ -155,7 +155,7 @@ internal static class CataloguePages
             Section: Pages),
         new("/page-recipes", Frame, "Page recipes", "ri-layout-masonry-line",
             "Whole pages in the app's frame: an overview, a list, a record, its forms, search, settings, an account and sign-in.",
-            "recipe template composition whole page dashboard overview list index loading skeleton empty first run onboarding detail record view create edit new form wizard step multi-step master detail inbox split messages search results settings preferences account profile sessions sign-in login page-head toolbar table pager aside feedback useful helpful survey report problem",
+            "recipe template composition whole page dashboard overview list index loading skeleton empty first run onboarding detail record view create edit new form wizard step multi-step master detail inbox split messages search results settings preferences account profile sessions sign-in login page-head toolbar table pager aside feedback useful helpful survey report problem sticky searchable keep in view",
             Section: Pages),
 
         new("/structure", Structure, "Page structure", "ri-layout-top-line",
@@ -204,7 +204,7 @@ internal static class CataloguePages
             "btn-group split-btn caret dropdown zoom"),
         new("/toolbar", Actions, "Toolbar", "ri-filter-3-line",
             "The filter bar that sits above a table or list.",
-            "filter search count width wide grow toolbar-input selection bulk"),
+            "filter search count width wide grow toolbar-input selection bulk sticky stays in view toolbar--sticky"),
         new("/menu", Actions, "Menus", "ri-more-2-fill",
             "A dropdown of actions opened from a control, and the value trigger.",
             "dropdown actions anchor scrim disclosure menu-anchor data-menu-toggle value-trigger picker overflow"),

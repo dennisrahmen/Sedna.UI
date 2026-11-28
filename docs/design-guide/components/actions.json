@@ -53,8 +53,8 @@
       { "text": "Actions that apply to the whole page", "instead": "/structure#title-and-actions" },
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
-    "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything" ],
-    "stamp": "0707b280d076fa6f"
+    "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
+    "stamp": "2f01854c26104ccc"
   },
   {
     "page": "/menu",

@@ -5,12 +5,22 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* ── Sticky header ──────────────────────────────────────────────────────────
-   The header stays put while the body scrolls. Two things this needs from the
-   markup, and it silently does nothing without them:
-     1. A scroll container around the table — `.sedna-scroll` with a max-height. The
-        header sticks to the nearest scrolling ancestor, and with none it sticks to
-        the page, where the topbar is already.
-     2. `border-collapse: separate` — a collapsed table's borders belong to the
+   The header stays put while the body scrolls. It sticks to the nearest scrolling
+   ancestor: a `.sedna-scroll` with a max-height around the table, or with none the
+   page, where it stands at the page's top edge (`--page-sticky-top`) and under a
+   `.toolbar--sticky` that shares a parent with the table (`--toolbar-sticky-reach`).
+   A `.card` round the table clips without scrolling, so the head in a card sticks to
+   the page.
+
+   `--table-sticky-top` is where the head pins, set on the table: for a bar of the app's
+   own that stays over the list, or a scroller with padding of its own.
+
+   A table that also scrolls sideways, in a `.sedna-scroll-x`, scrolls in its own frame,
+   and its head sticks within that frame rather than to the page: a box cannot stick to
+   the page while its parent scrolls. Give that frame a max-height to keep the head.
+
+   One thing this needs from the markup, and it silently does nothing without it:
+     1. `border-collapse: separate` — a collapsed table's borders belong to the
         table, not the cell, so the header's bottom border scrolls away and leaves
         the rows running into the header text. That is why the border is drawn with
         a box-shadow here rather than a border.
@@ -25,10 +35,14 @@
    The cells' second shadow paints a pixel of the header's own surface above it, over
    the seam a fractional device-pixel ratio can leave between the header and the top
    of its scroller. The scroller clips it everywhere else. */
-.table--sticky { border-collapse: separate; border-spacing: 0; }
+.table--sticky {
+    --table-sticky-top: calc(var(--page-sticky-top, 0px) + var(--toolbar-sticky-reach, 0px));
+    border-collapse: separate;
+    border-spacing: 0;
+}
 .table--sticky thead {
     position: sticky;
-    top: 0;
+    top: var(--table-sticky-top);
     z-index: 2;
 }
 .table--sticky thead th {
@@ -404,7 +418,8 @@
 }
 /* Under a sticky header the group row is a header too, and pins beneath it. The
    header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px.
+   `--table-head-height` on the table where its header is not the default 35px. It pins
+   under the head wherever the head pins, `--table-sticky-top`.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
@@ -412,7 +427,7 @@
 .table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
 .table--sticky .tr-group > th {
     position: sticky;
-    top: calc(var(--table-head-height) + var(--table-filter-height) - 1px);
+    top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
     z-index: 1;
 }
 
