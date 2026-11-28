@@ -963,7 +963,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .brand:hover { text-decoration: none; }
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); }
+.brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
+.brand-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--space-1);
@@ -1195,6 +1196,13 @@ a.topbar-version--pre:hover {
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; }
 .topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
+.topbar-section { white-space: nowrap; }
+.topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
+.topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
 .topbar-version:not(:has(> *)) { display: inline-block; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-1) + var(--cap-gap)); }
 }
 @layer sedna.frame {
@@ -1997,6 +2005,7 @@ a.topbar-version--pre:hover {
     font-weight: 600;
 }
 .nav-area-title:not(:has(> *)) { display: block; align-content: center; text-box: trim-both cap alphabetic; }
+.nav-area-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @layer sedna.frame {
 .topbar-nav {

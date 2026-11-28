@@ -57,7 +57,10 @@
    cropped rather than squashed, so supply a square asset. */
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); }
+.brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
+/* The brand is one row of --topbar-height: the name and the line under it each keep one
+   line, cut short with an ellipsis, so a long name never spills out of the row. */
+.brand-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--space-1);

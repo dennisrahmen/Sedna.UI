@@ -28,4 +28,5 @@
     --topbar-fg:    var(--on-solid);
     --topbar-muted: var(--on-solid);
     --topbar-hover: var(--brand-hover);
+    --topbar-border: var(--brand-hover);
 }
