@@ -19,6 +19,12 @@
    makes that link current at once and keeps it so until the reader scrolls again: a
    short section near the end can be jumped to and never reach the band.
 
+   A contents that scrolls on its own — `.page-toc` held beside the page, or its rail
+   opened — keeps the current link in view: when the section changes and its link is
+   near an edge or past it, the list scrolls to bring it to the middle, and when the nav
+   changes size it is brought there at once. Only a scroller inside the nav moves, so
+   the page never does; a nav with nothing to scroll is left alone.
+
    Lists the app renders later, and headings a render replaces, are picked up as they
    land; a nav that leaves the page is let go. Nothing here is a public member: the
    attribute is the whole contract, and `aria-current` is an attribute the app does not
@@ -27,8 +33,9 @@
 (function (ui) {
     if (!('IntersectionObserver' in window)) return;
 
-    // nav → { links, targets, root, io, state, pinned, pinnedAt }
+    // nav → { nav, links, targets, root, io, ro, state, pinned, pinnedAt, marked }
     var spies = new Map();
+    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
     function idOf(link) {
         var href = link.getAttribute('href') || '';
@@ -63,7 +70,41 @@
         return max > 1 && el.scrollTop >= max - 1;
     }
 
+    // The scroller between a link and its nav, the nav included, that has something to
+    // scroll. `hidden` counts: a rail at rest scrolls, it only shows no bar.
+    function listScroller(spy, link) {
+        for (var el = link.parentElement; el; el = el.parentElement) {
+            if (el.scrollHeight > el.clientHeight + 1) {
+                var o = getComputedStyle(el).overflowY;
+                if (o === 'auto' || o === 'scroll' || o === 'hidden') return el;
+            }
+            if (el === spy.nav) return null;
+        }
+        return null;
+    }
+
+    // The current link to the middle of its list: always when asked, otherwise only when
+    // it is within a quarter of the list's height of an edge, or past one.
+    function follow(spy, always) {
+        var link = spy.links[spy.marked];
+        if (!link) return;
+        var box = listScroller(spy, link);
+        if (!box) return;
+        var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();
+        var edge = Math.min(b.height / 4, 48);
+        if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
+        var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
+        var smooth = !always && !(reduce && reduce.matches);
+        try {
+            box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
+        } catch (e) {
+            box.scrollTop = top;
+        }
+    }
+
     function mark(spy, index) {
+        var changed = spy.marked !== index;
+        spy.marked = index;
         for (var i = 0; i < spy.links.length; i++) {
             if (i === index) {
                 if (spy.links[i].getAttribute('aria-current') !== 'location') spy.links[i].setAttribute('aria-current', 'location');
@@ -71,6 +112,7 @@
                 spy.links[i].removeAttribute('aria-current');
             }
         }
+        if (changed) follow(spy, false);
     }
 
     function current(spy) {
@@ -94,19 +136,23 @@
         var spy = spies.get(nav);
         if (!spy) return;
         spy.io.disconnect();
+        if (spy.ro) spy.ro.disconnect();
         spies.delete(nav);
     }
 
     function start(nav) {
         var found = linksOf(nav);
         var spy = {
+            nav: nav,
             links: found.links,
             targets: found.targets,
             root: found.targets.length ? scrollerOf(found.targets[0]) : null,
             state: new Map(),
             pinned: -1,
             pinnedAt: null,
-            io: null
+            marked: -1,
+            io: null,
+            ro: null
         };
         // The band is the top two fifths of the scroller: a heading that has come that
         // far is the one being read. Above it is passed; below it, not yet reached.
@@ -119,6 +165,12 @@
             update(spy);
         }, { root: spy.root, rootMargin: '0px 0px -60% 0px', threshold: 0 });
         for (var i = 0; i < spy.targets.length; i++) spy.io.observe(spy.targets[i]);
+        // A nav that changes size — the page widened past the split's stacking width, a
+        // rail opened — has its current link back in the middle at once.
+        if ('ResizeObserver' in window) {
+            spy.ro = new ResizeObserver(function () { follow(spy, true); });
+            spy.ro.observe(nav);
+        }
         spies.set(nav, spy);
         update(spy);
     }

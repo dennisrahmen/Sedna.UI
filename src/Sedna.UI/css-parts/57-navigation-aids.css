@@ -140,8 +140,32 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    Beside the content it sits in a `.sedna-split--sticky` aside, which keeps it in view
    while the page scrolls past; stacked above the content, `.page-toc-fold` lets the
    reader fold it away. A `<p class="page-toc-title">` with the list after it is the
-   same contents without the fold. */
-.page-toc { font-size: var(--text-4); }
+   same contents without the fold.
+
+   Beside the content, a contents taller than the room it has scrolls on its own. It is
+   held to `--page-toc-max` — the viewport under the topbar, less the page's padding and
+   the aside's inset above and below — with a fade at an end that has more past it, and the spy keeps the
+   section in view inside it without moving the page. A wheel that reaches its end stays
+   there. Stacked above the content it is as long as its list, and the page scrolls it.
+   In a sticky column of the app's own, declare `--page-toc-beside: sticky` on the
+   column; where the column's scroller is shorter than the viewport, as in a
+   `.sedna-scroll` box, set `--page-toc-max` on the nav to what fits.
+
+   Two variants for a long page; the full list is the default, so the page reads at a
+   glance:
+     --collapse  a section's sub-sections show only while it is the section being read,
+                 or while focus is inside it, so the list is the page's top level and
+                 where the reader is. With nothing marked — no `data-spy`, no script —
+                 every level shows.
+     --rail      beside the content, one short mark per link instead of its words, the
+                 section being read longer and in the brand colour. Hovered, or with
+                 focus inside it, the links open over the content in full. The aside
+                 narrows to the rail. Stacked, or where the pointer cannot hover, it is
+                 the ordinary list. */
+.page-toc {
+    --page-toc-max: calc(100dvh - var(--topbar-height) - var(--page-pad) - 2 * var(--space-7));
+    font-size: var(--text-4);
+}
 .page-toc-title {
     display: flex;
     align-items: center;
@@ -202,6 +226,136 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 }
 /* The section the current sub-section belongs to reads as the one the reader is in. */
 .page-toc-list > li:has(> .page-toc-list .page-toc-link[aria-current="location"]) > .page-toc-link { color: var(--fg); }
+
+/* Beside the content: where the split keeps its aside in view. */
+@container sedna-split (width >= 560px) {
+    .sedna-split--stack-sm.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
+}
+@container sedna-split (width >= 900px) {
+    .sedna-split--stack-md.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
+}
+@container sedna-split (width >= 1200px) {
+    .sedna-split--stack-lg.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
+}
+/* A scroller clips at its padding box, so it is padded by the 1px the current link's
+   bar reaches back over the rule and the focus ring around the title, and drawn back
+   by as much, so nothing moves when it starts to scroll. */
+@container style(--page-toc-beside: sticky) {
+    .page-toc {
+        max-block-size: var(--page-toc-max);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding: var(--space-1);
+        margin: calc(-1 * var(--space-1));
+        mask-image: linear-gradient(to bottom, transparent, currentColor var(--page-toc-fade-start),
+            currentColor calc(100% - var(--page-toc-fade-end)), transparent);
+    }
+}
+/* The fade at an end with more past it: how far the nav has scrolled, as a
+   scroll-driven animation of its own, so nothing measures. A nav with nothing to
+   scroll — stacked, or short — has no timeline, and the two lengths stay at nothing.
+   Only behind @supports, as `.back-to-top` is. */
+@property --page-toc-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --page-toc-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+    .page-toc {
+        animation: sedna-page-toc-fade linear both;
+        animation-timeline: scroll(self);
+    }
+}
+@keyframes sedna-page-toc-fade {
+    0%       { --page-toc-fade-start: 0px;             --page-toc-fade-end: var(--space-10); }
+    10%, 90% { --page-toc-fade-start: var(--space-10); --page-toc-fade-end: var(--space-10); }
+    100%     { --page-toc-fade-start: var(--space-10); --page-toc-fade-end: 0px; }
+}
+
+/* ── --collapse: the current section's sub-sections only ───────────────────
+   Only once the spy has marked a link, so a nav it does not reach keeps every level. */
+.page-toc--collapse:has([aria-current="location"]) .page-toc-list .page-toc-list { display: none; }
+.page-toc--collapse:has([aria-current="location"]) .page-toc-list li:is(:has([aria-current="location"]), :focus-within) > .page-toc-list { display: block; }
+
+/* ── --rail: a mark per link, the words on hover or focus ───────────────────
+   Only for a pointer that hovers: a mark is too small to aim a finger at, and a touch
+   has no hover to open it with. `R` below is the rail at rest and `P` the rail opened.
+
+   At rest each link keeps its words for a screen reader at a font size of nothing, and
+   draws a border on a pseudo-element as its mark: a border, not a background, so forced
+   colours keep it. The current mark is longer as well as brand-coloured, so it reads
+   without colour. A `.page-toc-fold` stays open: its title is the panel's heading, not a
+   control. */
+@media (hover: hover) and (pointer: fine) {
+    .sedna-split > .sedna-split-aside:has(> .page-toc--rail) { --split-aside: var(--space-10); }
+    @container style(--page-toc-beside: sticky) {
+        .page-toc--rail .page-toc-fold::details-content { content-visibility: visible; }
+        .page-toc--rail .page-toc-fold > .page-toc-title { pointer-events: none; }
+        .page-toc--rail .page-toc-fold > .page-toc-title::after { display: none; }
+
+        /* R */
+        .page-toc--rail:not(:hover, :focus-within) { overflow-y: hidden; scrollbar-width: none; }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-title {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-list { border-inline-start: none; }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-list .page-toc-link {
+            position: relative;
+            inline-size: var(--space-7);
+            block-size: var(--space-4);
+            margin-inline-start: auto;
+            padding: 0;
+            border: 0;
+            overflow: hidden;
+            font-size: 0;
+        }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-list .page-toc-list .page-toc-link { inline-size: var(--space-5); }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-list .page-toc-link[aria-current="location"] { inline-size: var(--space-8); }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-link::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0;
+            inset-block-start: calc(50% - 1.5px);
+            border-block-start: 3px solid var(--border-strong);
+            border-radius: 2px;
+        }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand); }
+
+        /* P — over the content, from the aside's edge toward the page. A panel takes no
+           fade: the mask would take its edge and shadow with it, and its scrollbar shows. */
+        .sedna-split-aside:has(> .page-toc--rail:is(:hover, :focus-within)) { z-index: 550; }
+        .page-toc--rail:is(:hover, :focus-within) {
+            position: absolute;
+            inset-block-start: 0;
+            inset-inline-end: 0;
+            z-index: 550;
+            inline-size: 16rem;
+            margin: 0;
+            padding: var(--space-4);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-panel);
+            box-shadow: var(--shadow-dropdown);
+            mask-image: none;
+            scrollbar-width: thin;
+        }
+        .sedna-split > .sedna-split-aside:first-child > .page-toc--rail:is(:hover, :focus-within) {
+            inset-inline-start: 0;
+            inset-inline-end: auto;
+        }
+    }
+}
 
 /* ── Back to top ────────────────────────────────────────────────────────────
    A round button at the end edge of the page that takes the reader back to its top,

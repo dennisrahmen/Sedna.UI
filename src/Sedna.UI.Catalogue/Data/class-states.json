@@ -4783,6 +4783,16 @@
       ]
     },
     "page-toc": {
+      "family": "page-toc",
+      "variants": [
+        "page-toc--collapse",
+        "page-toc--rail"
+      ]
+    },
+    "page-toc--collapse": {
+      "family": "page-toc"
+    },
+    "page-toc--rail": {
       "family": "page-toc"
     },
     "page-toc-fold": {

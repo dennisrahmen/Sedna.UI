@@ -302,7 +302,7 @@
     "src/Sedna.UI.Catalogue/Examples/Pager/Pagination.razor": "334b00003b605b5e",
     "src/Sedna.UI.Catalogue/Examples/Pager/PaginationViewState.razor": "375314a15a7ebcc0",
     "src/Sedna.UI.Catalogue/Examples/Pager/UnderATable.razor": "acd981ad16da1ba1",
-    "src/Sedna.UI/css-parts/57-navigation-aids.css": "8625c70cfd9606cd"
+    "src/Sedna.UI/css-parts/57-navigation-aids.css": "28e0ee0e0bd24c97"
   },
   "/sparkline": {
     "src/Sedna.UI.Catalogue/Components/Pages/Sparkline.razor": "15612b94887b8f1f",

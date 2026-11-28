@@ -587,7 +587,7 @@ component and are not part of the scale — a sticky table uses 1, 2 and 3, and 
 says which is which and why the pinned column cannot sit at 0. Every rung is in use. A test fails on any value not on the scale, so a new
 layer is added to the table in `docs/architecture.md` first.
 
-550 carries the dropdown panels: `.menu`, `.search-panel`, `.popover`, `.form-combo-panel` and the user widget's own. A real
+550 carries the dropdown panels: `.menu`, `.search-panel`, `.popover`, `.form-combo-panel`, an opened `.page-toc--rail` and the user widget's own. A real
 `.popover` is in the top layer and ignores the scale entirely; the rung is its fallback.
 
 **The browser floor is the current release of two engines: Chromium (Chrome, Edge) and WebKit as

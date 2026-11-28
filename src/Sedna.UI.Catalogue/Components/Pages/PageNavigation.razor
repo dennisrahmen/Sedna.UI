@@ -24,6 +24,41 @@
     </p>
 </CatExample>
 
+<CatExample TExample="Examples.PageNavigation.LongContents" Title="Long contents" Demo="ex-demo--block">
+    <p>
+        <strong>Live &mdash; scroll the page.</strong> Beside the content, a contents longer than
+        the room under the sticky edge scrolls on its own, fades at an end that has more past it,
+        and keeps the section being read in view, so every link stays reachable and the marked
+        one is always on screen. Its height is <code>--page-toc-max</code>: the viewport under the
+        topbar, which is right for the frame&rsquo;s page. In a box shorter than the viewport, as
+        here, set it on the nav to what fits. In a sticky column of your own rather than the
+        split&rsquo;s aside, declare <code>--page-toc-beside: sticky</code> on the column.
+        Stacked above the content it is as long as its list.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.PageNavigation.CurrentSection" Title="Current section only" Demo="ex-demo--block">
+    <p>
+        <strong>Live &mdash; scroll the page.</strong> <code>.page-toc--collapse</code> shows a
+        section&rsquo;s sub-sections only while it is the section being read, or while focus is
+        inside it, so a long contents reads as the page&rsquo;s top level and where the reader is.
+        It is a choice for a page whose top level is the useful overview: the full list is the
+        default, because it shows the whole page at a glance. Until the spy has marked a link
+        &mdash; without <code>data-spy</code>, or before the script runs &mdash; every level shows.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.PageNavigation.Rail" Title="Rail" Demo="ex-demo--block">
+    <p>
+        <strong>Live &mdash; hover the marks, or Tab into them.</strong>
+        <code>.page-toc--rail</code> draws one short mark per link beside the content, the section
+        being read longer and in the brand colour, and the aside narrows to it &mdash; a reading
+        page keeps its width. Hovered, or with focus inside it, the links open over the content in
+        full, with the section being read in view. Where the pointer cannot hover, and when the
+        split stacks, it is the ordinary list, so a finger is never asked to aim at a mark.
+    </p>
+</CatExample>
+
 <CatExample TExample="Examples.PageNavigation.BackToTop" Title="Back to top" Demo="ex-demo--block">
     <p>
         <strong>Live &mdash; scroll it.</strong> <code>.back-to-top</code> is the last thing in the
