@@ -11552,7 +11552,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
         white-space: normal;
         overflow-wrap: break-word;
     }
-    .tabs--fill-narrow > .menu-anchor { align-self: stretch; }
+    .tabs--fill-narrow > .menu-anchor { inline-size: auto; block-size: auto; }
     .tabs--fill-narrow > .menu-anchor > .tab { flex: 1 1 auto; }
 }
 
@@ -11916,7 +11916,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
         text-align: center;
         white-space: normal;
     }
-    .segmented--fill-narrow > .menu-anchor { align-self: stretch; }
+    .segmented--fill-narrow > .menu-anchor { inline-size: auto; block-size: auto; }
     .segmented--fill-narrow > .menu-anchor > .segmented-option { flex: 1 1 auto; }
 }
 .segmented-option input {
@@ -16835,6 +16835,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     min-inline-size: 100%;
     box-sizing: border-box;
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
 /* A grouped header spanning several columns. */

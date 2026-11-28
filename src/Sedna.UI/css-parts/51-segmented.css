@@ -106,7 +106,7 @@
         text-align: center;
         white-space: normal;
     }
-    .segmented--fill-narrow > .menu-anchor { align-self: stretch; }
+    .segmented--fill-narrow > .menu-anchor { inline-size: auto; block-size: auto; }
     .segmented--fill-narrow > .menu-anchor > .segmented-option { flex: 1 1 auto; }
 }
 .segmented-option input {

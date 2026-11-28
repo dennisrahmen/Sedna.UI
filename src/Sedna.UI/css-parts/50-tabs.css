@@ -127,7 +127,7 @@
         white-space: normal;
         overflow-wrap: break-word;
     }
-    .tabs--fill-narrow > .menu-anchor { align-self: stretch; }
+    .tabs--fill-narrow > .menu-anchor { inline-size: auto; block-size: auto; }
     .tabs--fill-narrow > .menu-anchor > .tab { flex: 1 1 auto; }
 }
 

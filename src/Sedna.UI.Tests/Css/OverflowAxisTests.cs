@@ -20,7 +20,7 @@ public class OverflowAxisTests
     /// Selectors not yet stating it. Each is a defect to fix, not a decision: remove the line
     /// when its rule states <c>overflow-y</c>.
     /// </summary>
-    private static readonly HashSet<string> NotYetStated = [".tr-detail-body"];
+    private static readonly HashSet<string> NotYetStated = [];
 
     private static readonly Regex Rule = new(@"(?<selector>[^{}]+)\{(?<body>[^{}]*)\}", RegexOptions.Compiled);
 
