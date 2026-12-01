@@ -27,6 +27,7 @@
      22-popover.js
      22-scroll-edge.js
      22-selection.js
+     22-toolbar.js
      22-tree.js
      23-code.js
      23-colour.js
@@ -2241,6 +2242,11 @@ window.sednaUi = window.sednaUi || {};
         var back = rtl(grid);
         var right = back ? -1 : 1;
         var primary = e.ctrlKey || e.metaKey;
+        // Alt, Ctrl and Meta with an arrow or a page key are the browser's — Back and Forward
+        // on a Mac, a tab switch — and move nothing here. Ctrl or Meta with Home or End is the
+        // grid's own first and last cell; Alt with either is the browser's.
+        if ((e.altKey || primary) && /^(Arrow|Page)/.test(e.key)) return null;
+        if (e.altKey && (e.key === 'Home' || e.key === 'End')) return null;
         switch (e.key) {
             case 'ArrowRight': return { cell: cells[Math.max(0, Math.min(cells.length - 1, i + right))] };
             case 'ArrowLeft': return { cell: cells[Math.max(0, Math.min(cells.length - 1, i - right))] };
@@ -2259,6 +2265,9 @@ window.sednaUi = window.sednaUi || {};
     function move(e, grid, cell) {
         var to = target(e, grid, cell);
         if (!to || !to.cell) return false;
+        // An arrow or page key at the edge of the grid goes nowhere, and is left to the page,
+        // which may scroll with it.
+        if (to.cell === cell && /^(Arrow|Page)/.test(e.key)) return false;
         e.preventDefault();
         var s = stateOf(grid);
         if (e.shiftKey && multi(grid)) {
@@ -2921,6 +2930,8 @@ window.sednaUi = window.sednaUi || {};
         var from = activeOf(box) || startOf(box);
         var key = e.key;
         var handled = true;
+        // Ctrl or Meta with a moving key is the browser's, and the selecting letter below is the list's.
+        if ((e.ctrlKey || e.metaKey) && key !== 'a' && key !== 'A') return;
 
         if (key === 'ArrowDown') moveTo(box, step(box, from, 1), e.shiftKey);
         else if (key === 'ArrowUp') moveTo(box, step(box, from, -1), e.shiftKey);
@@ -3162,6 +3173,8 @@ window.sednaUi = window.sednaUi || {};
     }
 
     document.addEventListener('keydown', function (e) {
+        // A chord with Alt, Ctrl or Meta is the browser's; the typeahead below says so too.
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         var item = e.target instanceof Element ? e.target.closest('.menu-item') : null;
         var menu = item ? item.closest('.menu') : null;
         if (!menu) return;
@@ -3177,7 +3190,7 @@ window.sednaUi = window.sednaUi || {};
         } else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft') && menu.classList.contains('menu-sub')) {
             var opener = menu.parentElement && menu.parentElement.querySelector(':scope > [data-menu-sub]');
             if (opener) { setSub(opener, false); next = opener; }
-        } else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        } else if (e.key.length === 1 && e.key !== ' ') {
             // A letter goes to the next item whose label starts with it, as in a platform menu.
             if (!typed.has(menu)) typed.set(menu, {});
             next = ui._.typeahead(typed.get(menu), e.key, list, item, labelOf);
@@ -3264,7 +3277,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function (e) {
         var filter = e.target instanceof Element && e.target.hasAttribute('data-menu-filter') ? e.target : null;
         var menu = filter ? filter.closest('.menu') : null;
-        if (!menu || e.isComposing) return;
+        if (!menu || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
         var first = items(menu)[0];
         if (!first) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); first.focus(); }
@@ -3951,8 +3964,8 @@ window.sednaUi = window.sednaUi || {};
    keyboard selection changed — and closes when the selection collapses or leaves
    the element, on Escape, on a scroll, and when focus leaves it; a resize places it
    again.
-   Alt+F10 moves focus into an open toolbar, ← → Home End move inside it, mirrored
-   right to left, and Escape gives focus back.
+   Alt+F10 moves focus into an open toolbar, ← → Home End move inside it as in every
+   toolbar (22-toolbar.js), and Escape gives focus back.
 
    ── Measured in JavaScript, by decision ──
    Everywhere else in the library a floating panel is placed by CSS anchor
@@ -4085,16 +4098,7 @@ window.sednaUi = window.sednaUi || {};
         if (open && !open.bar.contains(document.activeElement)) close(false);
     }
 
-    function controls(bar) {
-        var all = bar.querySelectorAll('button, [href], input, select, textarea, [tabindex]');
-        var list = [];
-        for (var i = 0; i < all.length; i++) {
-            var c = all[i];
-            if (c.disabled || c.getAttribute('tabindex') === '-1' || !c.getClientRects().length) continue;
-            list.push(c);
-        }
-        return list;
-    }
+    function controls(bar) { return ui._.toolbar.items(bar); }
 
     document.addEventListener('pointerdown', function (e) {
         if (open && open.bar.contains(e.target)) return;
@@ -4145,21 +4149,7 @@ window.sednaUi = window.sednaUi || {};
             try { first.focus({ preventScroll: true }); } catch (err) { /* refused */ }
             return;
         }
-        if (!bar.contains(e.target)) return;
-
-        var list = controls(bar);
-        var at = list.indexOf(document.activeElement);
-        if (at < 0) return;
-        var rtl = getComputedStyle(bar).direction === 'rtl';
-        var next = -1;
-        if (e.key === 'ArrowRight') next = at + (rtl ? -1 : 1);
-        else if (e.key === 'ArrowLeft') next = at + (rtl ? 1 : -1);
-        else if (e.key === 'Home') next = 0;
-        else if (e.key === 'End') next = list.length - 1;
-        else return;
-        e.preventDefault();
-        next = (next + list.length) % list.length;
-        list[next].focus({ preventScroll: true });
+        // The arrows, Home and End inside it are the toolbar part's (22-toolbar.js).
     }, true);
 
     document.addEventListener('focusout', function (e) {
@@ -4200,6 +4190,150 @@ window.sednaUi = window.sednaUi || {};
         /* Closes the open toolbar, leaving the selection as it is. */
         close: function () { close(true); }
     };
+
+})(window.sednaUi);
+
+/* ── 22-toolbar.js ──────────────────────────────────────────────── */
+/* ── Toolbars, delegated ─────────────────────────────────────────────────────
+   Every element with role="toolbar" is one tab stop, and the arrow keys move between
+   its controls: the keyboard half of the toolbar pattern, which the role promises and
+   markup cannot give. Nothing is added to the markup.
+
+     <div class="chat-actions" role="toolbar" aria-label="Message actions">
+       <button class="btn btn--icon" type="button" aria-label="Copy">…</button>
+       <button class="btn btn--icon" type="button" aria-label="Retry">…</button>
+     </div>
+
+   · Tab enters the toolbar on the control last used — the first, to begin with — and
+     leaves it on the next Tab: the other controls carry tabindex="-1", which this
+     writes and keeps, so a render the app makes does not need to know of it.
+   · Left and Right move to the next and the previous control, wrapping at the ends and
+     mirrored right to left; with aria-orientation="vertical" it is Up and Down instead.
+     Home and End go to the first and the last.
+   · Alt, Ctrl and Meta with a key are the browser's and are left alone.
+   · A control that keeps the arrow keys for itself — a text field, a slider, a list —
+     keeps them, and a key it cannot use at the end of its text leaves the toolbar.
+   · A disabled control, one that is not shown, and a control inside a menu, a popover or
+     a dialog the toolbar holds are not stops. An `aria-disabled` one is: it can be
+     reached and says why it does nothing.
+
+   A rich-text editor's toolbar is the editor's own and is left to 44-editor.js. The
+   selection toolbar (22-selection.js) uses `ui._.toolbar.items` for the control it
+   opens on and takes its arrows from here.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    var BAR = '[role="toolbar"]';
+    var CONTROL = 'button, [href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [tabindex]';
+    // What a toolbar holds that is not part of its row: the list a button opens.
+    var OWN = '.menu, [role="menu"], [popover], dialog, ' + BAR;
+
+    var kept = typeof WeakMap === 'function' ? new WeakMap() : null;   // the stop last used in each toolbar
+
+    /* A rich-text editor draws its own toolbar and keeps its own keys. */
+    function owned(bar) { return !!bar.closest('[data-editor]'); }
+
+    function inRow(bar, el) {
+        for (var p = el.parentElement; p && p !== bar; p = p.parentElement) {
+            if (p.matches(OWN)) return false;
+        }
+        return true;
+    }
+
+    /* The controls of `bar` that are stops: in order, not disabled, not nested in a list
+       of their own. `shown` leaves out one that is not rendered, as a key can only land on
+       what is there. */
+    function items(bar, shown) {
+        var out = [], all = bar.querySelectorAll(CONTROL);
+        for (var i = 0; i < all.length; i++) {
+            var c = all[i];
+            if (c.disabled || !inRow(bar, c)) continue;
+            if (shown !== false && !c.getClientRects().length) continue;
+            out.push(c);
+        }
+        return out;
+    }
+
+    function setStop(bar, stop) {
+        var all = items(bar, false);
+        for (var i = 0; i < all.length; i++) {
+            var on = all[i] === stop;
+            if (on) { if (all[i].getAttribute('tabindex') !== '0') all[i].setAttribute('tabindex', '0'); }
+            else if (all[i].getAttribute('tabindex') !== '-1') all[i].setAttribute('tabindex', '-1');
+        }
+        if (kept) kept.set(bar, stop);
+    }
+
+    /* One stop in `bar`: the one last used while it is still there, else the first. */
+    function rove(bar) {
+        if (owned(bar)) return;
+        var list = items(bar), last = kept && kept.get(bar);
+        var stop = last && list.indexOf(last) !== -1 ? last : list[0];
+        if (stop) setStop(bar, stop);
+    }
+
+    function roveAll(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        var bars = scope.querySelectorAll(BAR);
+        for (var i = 0; i < bars.length; i++) rove(bars[i]);
+        if (scope !== document && scope.matches && scope.matches(BAR)) rove(scope);
+        var holder = scope !== document && scope.closest ? scope.closest(BAR) : null;
+        if (holder) rove(holder);
+    }
+
+    ui._.toolbar = { items: items };
+
+    document.addEventListener('focusin', function (e) {
+        var bar = e.target instanceof Element ? e.target.closest(BAR) : null;
+        if (!bar || owned(bar)) return;
+        var list = items(bar);
+        if (list.indexOf(e.target) !== -1) setStop(bar, e.target);
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!(e.target instanceof Element)) return;
+        var bar = e.target.closest(BAR);
+        if (!bar || owned(bar)) return;
+        var list = items(bar), at = list.indexOf(e.target);
+        if (at < 0) return;
+
+        var vertical = bar.getAttribute('aria-orientation') === 'vertical';
+        var rtl = getComputedStyle(bar).direction === 'rtl';
+        var next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+        var prev = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+        var to = -1;
+        if (e.key === next) to = at + 1;
+        else if (e.key === prev) to = at - 1;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = list.length - 1;
+        else return;
+
+        // A field keeps its own keys; one it cannot use is not a move, nor a scroll of the page.
+        if (ui._.keepsKeys(e.target)) {
+            if (ui._.keyIdle(e.target, e.key)) e.preventDefault();
+            return;
+        }
+        e.preventDefault();
+        list[(to + list.length) % list.length].focus();
+    });
+
+    function watch() {
+        roveAll();
+        if (!('MutationObserver' in window)) return;
+        // Childlist only: the tab stops are attribute changes, and watching those would loop.
+        new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                var added = records[i].addedNodes;
+                for (var j = 0; j < added.length; j++) {
+                    if (added[j].nodeType === 1) roveAll(added[j]);
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 
 })(window.sednaUi);
 
@@ -6021,7 +6155,7 @@ window.sednaUi = window.sednaUi || {};
         switch (e.key) {
             case 'ArrowDown':
             case 'ArrowUp':
-                if (!host.querySelector('.form-combo-panel')) return;
+                if (!host.querySelector('.form-combo-panel') || e.ctrlKey || e.metaKey) return;
                 e.preventDefault();
                 if (e.altKey && e.key === 'ArrowUp') { close(host); return; }
                 if (!openNow) { open(host); return; }
@@ -7397,6 +7531,7 @@ window.sednaUi = window.sednaUi || {};
         input.addEventListener('input', function () { render(input.value); });
 
         input.addEventListener('keydown', function (e) {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }
             else if (e.key === 'Home') { e.preventDefault(); highlight(0); }
@@ -7891,7 +8026,7 @@ window.sednaUi = window.sednaUi || {};
             return;
         }
 
-        if (!panel || panel.hidden || !rows().length) return;
+        if (!panel || panel.hidden || !rows().length || e.altKey || e.ctrlKey || e.metaKey) return;
 
         if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }

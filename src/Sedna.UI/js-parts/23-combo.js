@@ -742,7 +742,7 @@
         switch (e.key) {
             case 'ArrowDown':
             case 'ArrowUp':
-                if (!host.querySelector('.form-combo-panel')) return;
+                if (!host.querySelector('.form-combo-panel') || e.ctrlKey || e.metaKey) return;
                 e.preventDefault();
                 if (e.altKey && e.key === 'ArrowUp') { close(host); return; }
                 if (!openNow) { open(host); return; }
