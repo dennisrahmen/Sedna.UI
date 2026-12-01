@@ -99,6 +99,19 @@ public class InteropTests : BunitContext
     }
 
     [Fact]
+    public async Task Moving_an_item_and_resizing_by_steps_call_the_script_members_a_drag_and_a_resize_share()
+    {
+        JSInterop.Setup<bool>("sednaUi.drag.move", _ => true).SetResult(true);
+        JSInterop.Setup<bool>("sednaUi.resize.step", _ => true).SetResult(true);
+
+        Assert.True(await Wrapper().MoveDragItemAsync("ORD-4209", "queue", 2));
+        Assert.True(await Wrapper().ResizeByStepsAsync(default, -3));
+
+        Assert.Equal(["ORD-4209", "queue", 2], Only("sednaUi.drag.move").Arguments);
+        Assert.Equal(-3.0, Only("sednaUi.resize.step").Arguments[1]);
+    }
+
+    [Fact]
     public async Task A_toast_handle_dismisses_and_replaces_the_toast_it_names()
     {
         JSInterop.Setup<int>("sednaUi.toast.show", _ => true).SetResult(3);
