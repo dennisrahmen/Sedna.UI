@@ -18,7 +18,7 @@
     </div>
 </div>
 
-<div class="popover" id="orders-range-quick" popover style="position-anchor: --orders-range">
+<div class="popover" id="orders-range-quick" popover role="dialog" aria-label="Quick select a time range" style="position-anchor: --orders-range">
     <strong class="popover-title">Quick select</strong>
     <div class="input-group input-group--sm">
         <select class="form-select" aria-label="Before or after now">
@@ -66,10 +66,10 @@
     </div>
 </div>
 
-<div class="popover datepicker" id="orders-range-custom" popover style="position-anchor: --orders-range">
+<div class="popover datepicker" id="orders-range-custom" popover role="dialog" aria-label="Custom time range" style="position-anchor: --orders-range">
     <div class="datepicker-head">
         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Previous month"><i class="ri-arrow-left-s-line"></i></button>
-        <span class="datepicker-title">November 2026</span>
+        <span class="datepicker-title" aria-live="polite">November 2026</span>
         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Next month"><i class="ri-arrow-right-s-line"></i></button>
     </div>
     <div class="cal-month cal-month--mini">

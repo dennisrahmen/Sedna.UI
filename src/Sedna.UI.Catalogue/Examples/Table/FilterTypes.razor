@@ -29,7 +29,7 @@
                     <button class="form-input form-input--sm form-trigger" type="button" popovertarget="ft-region" aria-label="Filter by region, 2 selected">
                         <span>2 selected</span>
                     </button>
-                    <div class="popover" id="ft-region" popover>
+                    <div class="popover" id="ft-region" popover role="dialog" aria-label="Filter by region">
                         <strong class="popover-title">Region</strong>
                         <div class="sedna-col">
                             <label class="form-check"><input type="checkbox" checked /> <span>EU-West</span></label>
@@ -65,10 +65,10 @@
                     <button class="form-input form-input--sm form-trigger" type="button" popovertarget="ft-deployed" aria-label="Filter by last deploy, 7 to 11 September 2026">
                         <i class="ri-calendar-line"></i><span>7–11 Sep 2026</span>
                     </button>
-                    <div class="popover datepicker" id="ft-deployed" popover>
+                    <div class="popover datepicker" id="ft-deployed" popover role="dialog" aria-label="Filter by last deploy">
                         <div class="datepicker-head">
                             <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Previous month"><i class="ri-arrow-left-s-line"></i></button>
-                            <span class="datepicker-title">September 2026</span>
+                            <span class="datepicker-title" aria-live="polite">September 2026</span>
                             <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Next month"><i class="ri-arrow-right-s-line"></i></button>
                         </div>
                         <div class="cal-month cal-month--mini">

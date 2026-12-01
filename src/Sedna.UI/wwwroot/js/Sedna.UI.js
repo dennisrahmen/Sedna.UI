@@ -3985,6 +3985,103 @@ window.sednaUi = window.sednaUi || {};
     else markAll();
 })(window.sednaUi);
 (function (ui) {
+    var GROUP = '.cal-month, .cal-months, .cal-years';
+    var ITEM = 'button.cal-day, button.cal-pick';
+    function toArray(list) { return Array.prototype.slice.call(list); }
+    function groupOf(el) { return el && el.closest ? el.closest(GROUP) : null; }
+    function itemsOf(group) {
+        return toArray(group.querySelectorAll(ITEM)).filter(function (b) { return groupOf(b) === group; });
+    }
+    function enabled(list) { return list.filter(function (b) { return !b.disabled; }); }
+    function stopOf(list) {
+        var on = enabled(list);
+        for (var i = 0; i < on.length; i++) if (on[i].getAttribute('aria-pressed') === 'true') return on[i];
+        for (var j = 0; j < on.length; j++) if (on[j].hasAttribute('aria-current')) return on[j];
+        return on[0] || null;
+    }
+    function rove(group, stop) {
+        var list = itemsOf(group);
+        stop = stop || stopOf(list);
+        list.forEach(function (b) {
+            var want = b === stop ? '0' : '-1';
+            if (b.getAttribute('tabindex') !== want) b.setAttribute('tabindex', want);
+        });
+    }
+    function init() {
+        toArray(document.querySelectorAll(GROUP)).forEach(function (g) {
+            if (g.querySelector(ITEM)) rove(g, g.contains(document.activeElement) ? groupHolds(g) : null);
+        });
+    }
+    function groupHolds(group) {
+        var list = enabled(itemsOf(group));
+        for (var i = 0; i < list.length; i++) if (list[i].getAttribute('tabindex') === '0') return list[i];
+        return null;
+    }
+    function across(list, from, down) {
+        var here = from.getBoundingClientRect();
+        var best = null, bestTop = null, bestGap = null;
+        enabled(list).forEach(function (b) {
+            var r = b.getBoundingClientRect();
+            var dy = down ? r.top - here.top : here.top - r.top;
+            if (dy < 1) return;
+            var gap = Math.abs((r.left + r.width / 2) - (here.left + here.width / 2));
+            if (bestTop === null || dy < bestTop - 1 || (Math.abs(dy - bestTop) <= 1 && gap < bestGap)) {
+                best = b; bestTop = dy; bestGap = gap;
+            }
+        });
+        return best;
+    }
+    function rowOf(list, from) {
+        var top = from.getBoundingClientRect().top;
+        return enabled(list).filter(function (b) { return Math.abs(b.getBoundingClientRect().top - top) < 1; });
+    }
+    function target(group, from, key) {
+        var all = itemsOf(group), on = enabled(all);
+        var at = on.indexOf(from);
+        var rtl = getComputedStyle(group).direction === 'rtl';
+        if (key === 'ArrowRight') return on[at + (rtl ? -1 : 1)] || null;
+        if (key === 'ArrowLeft') return on[at + (rtl ? 1 : -1)] || null;
+        if (key === 'ArrowDown') return across(all, from, true);
+        if (key === 'ArrowUp') return across(all, from, false);
+        var row = rowOf(all, from);
+        if (key === 'Home') return row[rtl ? row.length - 1 : 0] || null;
+        if (key === 'End') return row[rtl ? 0 : row.length - 1] || null;
+        return null;
+    }
+    document.addEventListener('keydown', function (e) {
+        if (ui._.composing(e) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (!/^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(e.key)) return;
+        var from = e.target instanceof Element ? e.target.closest(ITEM) : null;
+        var group = from ? groupOf(from) : null;
+        if (!group) return;
+        e.preventDefault();
+        var next = target(group, from, e.key);
+        if (!next) return;
+        rove(group, next);
+        next.focus();
+    });
+    document.addEventListener('focusin', function (e) {
+        var from = e.target instanceof Element ? e.target.closest(ITEM) : null;
+        var group = from ? groupOf(from) : null;
+        if (group && !from.disabled) rove(group, from);
+    });
+    var queued = false;
+    function soon() {
+        if (queued) return;
+        queued = true;
+        (window.queueMicrotask || setTimeout)(function () { queued = false; init(); });
+    }
+    function start() {
+        init();
+        if (typeof MutationObserver === 'function') {
+            new MutationObserver(soon).observe(document.documentElement,
+                { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'disabled'] });
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+})(window.sednaUi);
+(function (ui) {
     var COPIED = [
         'boxSizing', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'fontStretch',
         'fontFeatureSettings', 'lineHeight', 'letterSpacing', 'wordSpacing', 'textIndent', 'textTransform',
