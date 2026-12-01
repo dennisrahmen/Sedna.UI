@@ -704,6 +704,10 @@ window.sednaUi = window.sednaUi || {};
         if (!(max > min) || isNaN(v)) return 0;
         return Math.min(1, Math.max(0, (v - min) / (max - min)));
     }
+    function say(input, slot, out) {
+        var text = (out.textContent || '').replace(/\s+/g, ' ').trim();
+        if (text && input.getAttribute('aria-valuetext') !== text) input.setAttribute('aria-valuetext', text);
+    }
     function inputFor(output, ranges) {
         var ids = (output.getAttribute('for') || '').split(/\s+/);
         for (var i = 0; i < ranges.length; i++) {
@@ -730,6 +734,7 @@ window.sednaUi = window.sednaUi || {};
             out.style.setProperty('--range-at', String(ratio(input)));
             var slot = out.hasAttribute('data-range-value') ? out : out.querySelector('[data-range-value]');
             if (slot && slot.textContent !== input.value) slot.textContent = input.value;
+            if (slot) say(input, slot, out);
         }
     }
     function syncReadouts() {
@@ -740,7 +745,9 @@ window.sednaUi = window.sednaUi || {};
             var slot = out.hasAttribute('data-range-value') ? out : out.querySelector('[data-range-value]');
             if (!slot) continue;
             var input = document.getElementById((out.getAttribute('for') || '').split(/\s+/)[0]);
-            if (input && input.tagName === 'INPUT' && input.type === 'range' && slot.textContent !== input.value) slot.textContent = input.value;
+            if (!input || input.tagName !== 'INPUT' || input.type !== 'range') continue;
+            if (slot.textContent !== input.value) slot.textContent = input.value;
+            say(input, slot, out);
         }
     }
     function syncAll() {

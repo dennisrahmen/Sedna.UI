@@ -57,6 +57,7 @@ something, it is listed below and repeated in the class's own comment.
 | `.form-actions--save-bar` | the reason in words in `.form-actions-status` — the warning icon is decoration — and `data-dirty` taken off as soon as the work is saved, so the bar and the leave prompt go with it |
 | A session timeout warning | `role="alertdialog"` with `aria-labelledby` and `aria-describedby` on the app's `<dialog class="modal">`, opened at least two minutes before the end (WCAG 2.2.1), a button that extends the session, and the countdown as a `<time data-countdown>` that is not a live region |
 | `.segmented` | one `name` shared by every radio, and a group name via `<fieldset>` or `aria-labelledby` |
+| `.form-range-value`, `.form-range-bubble` | `aria-live="off"` on the `output` and the number in a `data-range-value` element: the script copies the readout, unit included, into the range's `aria-valuetext`, and an `output` left live is read beside the slider's own value |
 | `.rating` | shown: `role="img"` and an `aria-label` that says the score in words. Taken: `role="radiogroup"` with a name, one `name` shared by every radio, and an `aria-label` on each radio that says its score |
 | `.form-code` | a name for the one input (`<label>` or `aria-labelledby`), `autocomplete="one-time-code"`, `maxlength` equal to `--code-length`, and `pattern` and `required`; a rejected code is `aria-invalid` on that input |
 | `.text-code` | the visible groups `aria-hidden="true"` and a `.visually-hidden` sibling that spells the digits one by one ("4 8 2 9 1 3") |
