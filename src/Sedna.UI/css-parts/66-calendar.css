@@ -115,6 +115,11 @@
     font-size: var(--text-3);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    /* Over a background event, which is positioned across the whole day and paints over
+       what is not: an opaque tint — a contrast mode's, a forced palette's — must not cover
+       the date. Local stacking, 1 over the event's 0. */
+    position: relative;
+    z-index: 1;
 }
 .cal-day[aria-current="date"] .cal-day-num { background: var(--brand); color: var(--on-solid); }
 .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-tint); }
@@ -223,13 +228,13 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
    Tinted is the default. `--filled` is for what must stand out — confirmed, or
    happening now — `--outline` for what should recede, and `--tentative` for an event
    not yet accepted: a dashed edge on a faint hatch. Say "tentative" in text as well; a
-   dash is not a word. A filled event's ink is the calendar's own surface, which each
+   dash is not a word. A filled event's ink is `--cal-solid-ink`, the calendar's own surface, which each
    family's accent is already measured against. The pair of classes on the selector
    outweighs `button.cal-event`, which removes a button's own borders. */
 :is(.cal-event, .cal-block).cal-event--filled {
     background: var(--cal-solid);
     border-inline-start-color: var(--cal-solid);
-    color: var(--card-bg);
+    color: var(--cal-solid-ink);
 }
 .cal-event--filled .cal-event-time { color: inherit; }
 :is(.cal-event, .cal-block):is(.cal-event--outline, .cal-event--tentative) {

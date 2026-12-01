@@ -19,7 +19,9 @@ public static class SednaUiBrand
     /// (<c>--brand</c>, <c>--bg</c> and the rest) already ships in the stylesheet and already
     /// points at the palette, so a theme that changes only its anchors needs no semantic block.
     /// A theme with <see cref="SednaTheme.DarkRoles"/> or <see cref="SednaTheme.LightRoles"/>
-    /// gets one block per variant for those roles alone. The two absolutes, <c>--white</c> and <c>--black</c>, are emitted once, in the
+    /// gets one block per variant for those roles alone, inside <c>@media (forced-colors: none)</c>:
+    /// a reader whose system forces its own colours gets the library's mapping of them, which an
+    /// unlayered role would replace. The two absolutes, <c>--white</c> and <c>--black</c>, are emitted once, in the
     /// <c>:root</c> block, because they do not vary by theme.
     /// </para>
     /// <para>
@@ -65,9 +67,13 @@ public static class SednaUiBrand
             css.Append('}');
         }
 
-        // A theme's own roles per variant, after its palette. Not in high contrast, whose
-        // roles are the library's measured ones. The default theme's also apply before a
-        // data-theme is set.
+        // A theme's own roles per variant, after its palette. They stand aside in the reader's
+        // own colours (forced colours) and in high contrast, whose roles are the library's measured
+        // ones: the setting inside the app (data-contrast="more"), and the system's
+        // (prefers-contrast: more) unless the app has set data-contrast="off". The default theme's
+        // also apply before a data-theme is set.
+        var roles = new StringBuilder();
+        var rolesAgainstSystemContrast = new StringBuilder();
         foreach (var theme in themes)
         {
             var self = theme.Name == options.Default
@@ -77,13 +83,23 @@ public static class SednaUiBrand
             // own data-variant, which redeclares the variant-sensitive tokens and would otherwise
             // drop the theme's roles. The page's own form comes last in the list, and counts
             // the same specificity as the scope form beside it.
-            AppendRoles(css,
+            AppendRoles(roles,
                 self + ":not([data-contrast=\"more\"]) :where([data-variant]:not([data-variant=\"light\"]))," +
                 self + ":not([data-variant=\"light\"],[data-contrast=\"more\"])", theme.DarkRoles);
-            AppendRoles(css,
+            AppendRoles(roles,
                 self + ":not([data-contrast=\"more\"]) [data-variant=\"light\"]," +
                 self + "[data-variant=\"light\"]:not([data-contrast=\"more\"])", theme.LightRoles);
+            AppendRoles(rolesAgainstSystemContrast,
+                self + "[data-contrast=\"off\"] :where([data-variant]:not([data-variant=\"light\"]))," +
+                self + ":not([data-variant=\"light\"])[data-contrast=\"off\"]", theme.DarkRoles);
+            AppendRoles(rolesAgainstSystemContrast,
+                self + "[data-contrast=\"off\"] [data-variant=\"light\"]," +
+                self + "[data-variant=\"light\"][data-contrast=\"off\"]", theme.LightRoles);
         }
+        if (roles.Length > 0)
+            css.Append("@media (forced-colors:none) and (not (prefers-contrast:more)){").Append(roles).Append('}');
+        if (rolesAgainstSystemContrast.Length > 0)
+            css.Append("@media (forced-colors:none) and (prefers-contrast:more){").Append(rolesAgainstSystemContrast).Append('}');
 
         return css.ToString();
     }

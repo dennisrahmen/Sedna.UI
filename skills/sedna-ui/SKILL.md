@@ -368,6 +368,10 @@ The only file in this project that may contain `:root { --… }` is `wwwroot/css
 only **redefine tokens the library already declares** — normally `--brand*`, `--accent` and
 `--sidebar-active`.
 
+Every token it redefines sits inside `@media (forced-colors: none) { … }`, as the block in the library's
+getting-started page does. A reader whose system forces its own colours gets those colours from the
+library's tokens, and an unlayered token of this app's outside the wrapper would replace them.
+
 **Never declare a new `--` name that the library does not define.** A future library version may
 introduce that exact name with a different meaning, and this app would silently break on upgrade.
 

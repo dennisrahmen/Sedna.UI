@@ -21,6 +21,9 @@
     },
     "active": {
       "family": "active",
+      "pseudoClasses": [
+        ":focus-visible"
+      ],
       "combinedWith": [
         "bottombar-item",
         "nav-area",
@@ -737,6 +740,7 @@
         "[aria-current=\"page\"]"
       ],
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ]
     },
@@ -4007,16 +4011,10 @@
       ]
     },
     "md-input": {
-      "family": "md-input",
-      "pseudoClasses": [
-        ":hover"
-      ]
+      "family": "md-input"
     },
     "md-preview": {
-      "family": "md-preview",
-      "pseudoClasses": [
-        ":hover"
-      ]
+      "family": "md-preview"
     },
     "md-tool": {
       "family": "md-tool",
@@ -4386,6 +4384,7 @@
         "[data-nav-miss]"
       ],
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -7073,6 +7072,7 @@
     "th-filter--active": {
       "family": "th-filter",
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ]
     },

@@ -170,6 +170,7 @@
     border-radius: 50%;
     transition: transform var(--motion-fast) ease;
 }
+.switch input[type="checkbox"]:not(:checked)::after { background: var(--switch-knob-off); }
 .switch input[type="checkbox"]:hover { border-color: var(--border-hover); }
 .switch input[type="checkbox"]:checked {
     background: var(--control-on);

@@ -457,6 +457,8 @@
     --cal-weekend-tone-fg: var(--info-fg);
     --cal-holiday-tone-bg: var(--danger-bg);
     --cal-holiday-tone-fg: var(--danger-fg);
+    /* A filled event's ink: the calendar's own surface, which each family's accent is measured against. */
+    --cal-solid-ink:       var(--card-bg);
 
     /* What the words of a page head with a picture stand on: nothing, over the scrim. In
        forced colours the scrim, a gradient, is dropped and this is the user's canvas, which
@@ -501,6 +503,17 @@
        every filled control. Ice White here would lower all six ratios at once,
        which is why --white exists in the palette as an absolute. */
     --on-solid:        var(--white);          /* text on any filled/solid button */
+    /* The label on each semantic family's own solid, as --info-on-solid is the info family's:
+       a family whose fill moves — a theme, a contrast mode, the reader's own forced palette —
+       moves its label with it. Each follows --on-solid until something says otherwise. */
+    --go-on-solid:     var(--on-solid);
+    --warn-on-solid:   var(--on-solid);
+    --danger-on-solid: var(--on-solid);
+    /* A switch's knob while it is off, on the control edge's colour; on, it is --on-solid on --control-on. */
+    --switch-knob-off: var(--on-solid);
+    /* Text and glyphs over a picture's scrim — a video's duration, the lightbox's chrome. A picture has no
+       palette, so the scrim and this ink are a pair of their own: white on a dark scrim in every variant. */
+    --on-media:        var(--on-solid);
     /* Hover and press steps of the tones that had none, mixed from their own roles so
        every theme and variant moves them too (69-tone.css). */
     --badge-cyan-active: color-mix(in srgb, var(--badge-cyan-fg), var(--badge-cyan-bg) 25%);
@@ -531,6 +544,9 @@
        teal-400), where white fails AA; the light theme's are 600 steps, and the
        light block swaps this to white. */
     --on-viz:          var(--slate-900);
+    /* The second series' fill is cyan-600 in both variants, so its ink is dark in both: the light variant's
+       white on it is 3.53:1, and the other series are dark there and keep it. */
+    --on-viz-2:        var(--slate-900);
     --redacted:        var(--crimson-400);
 
     /* ── Brand — THE app override point ─────────────────────────────────────
@@ -851,8 +867,10 @@
     --tip-bg:        var(--slate-925);
     --tip-border:    var(--slate-600);
     --tip-fg:        var(--slate-50);
-    --scrollbar:       var(--slate-700);
-    --scrollbar-hover: var(--slate-600);
+    /* The scrollbar's thumb: 3:1 against the page, a card and a raised surface in every
+       palette (ScrollbarTests). The track is the surface under it. */
+    --scrollbar:       var(--slate-500);
+    --scrollbar-track: transparent;
     --scroll-shade:    color-mix(in srgb, var(--black) 30%, transparent);      /* scroll-edge fade */
 
     /* ── Shadows (full box-shadow values — themes swap the colour) ─────────
@@ -907,6 +925,24 @@
     --agent-skeleton-warm: color-mix(in srgb, var(--agent-from) 24%, var(--skeleton-bg));
     --agent-sphere-ring:  color-mix(in srgb, var(--agent-to) 30%, transparent);
     --agent-sphere-halo:  color-mix(in srgb, var(--agent-to) 70%, transparent);
+
+    /* Declared here, with the tokens that differ by variant, because forced colours remaps
+       them: a token a remap block names is redeclared on a subtree that names its own variant. */
+    --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
+    --field-border:       var(--slate-500);
+    --control-border:     var(--field-border);
+    --warn-hover:      var(--amber-800);
+    --warn-active:     var(--amber-900);
+    --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
+    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
+    --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
+    --warn-ring-solid: color-mix(in srgb, var(--amber-500) 50%, transparent);
+    --reconnect-warn-bg:     color-mix(in srgb, var(--amber-900) 72%, var(--slate-950));
+    --reconnect-warn-border: var(--amber-600);
+    --reconnect-warn-fg:     var(--amber-200);
+    --reconnect-fail-bg:     color-mix(in srgb, var(--crimson-900) 72%, var(--slate-950));
+    --reconnect-fail-border: var(--crimson-700);
+    --reconnect-fail-fg:     var(--crimson-400);
 }
 
 /* Everything that does not depend on the variant. Declared once, inherited by every subtree. */
@@ -963,13 +999,16 @@
        a step past --border-strong, for 3:1 against a card (StateContrastTests).
        --control-on is what a checked checkbox, a checked radio, an on switch and a
        slider's filled track and thumb are painted in. */
-    --field-border:       var(--slate-500);
-    --control-border:     var(--field-border);
 
     /* ── Disabled ───────────────────────────────────────────────────────────
        How far a disabled control's graphic fades — the check, the radio dot, the
        switch, the slider, the colour swatch. A number, not a colour. Labels do not fade. */
     --disabled-opacity: 0.4;
+
+    /* The width of every scrollbar the document draws: `auto`, the platform's own, or `thin`.
+       A scroller's width is not inherited, so a rule on every element reads this. WCAG's
+       target size asks for the normal width, which is why `auto` is the default. */
+    --scrollbar-width: auto;
 
     /* ── Topbar ─────────────────────────────────────────────────────────────
        The header's surface and what is drawn straight on it: the icon buttons, the
@@ -1006,19 +1045,12 @@
        "info", "secret" — informational and sensitive-value surfaces
        [data-cvd="1"] swaps ONLY the go family to blue, so go-vs-danger reads as
        blue-vs-red for deuteranopia/protanopia. Amber and brand keep their roles. */
-    --warn-hover:      var(--amber-800);
-    --warn-active:     var(--amber-900);
-    --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
-    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
-    --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
-    --warn-ring-solid: color-mix(in srgb, var(--amber-500) 50%, transparent);
 
     /* ── Component surfaces ─────────────────────────────────────────────── */
     /* A video's letterbox, and the scrim under a label or a play glyph on a picture.
        Black in every theme for the same reason as --backdrop: a film is framed in
        black, and a label on a photograph cannot know what the photograph is. */
     --media-bg:      var(--black);
-    --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
     /* The two ends of the scrim over a page head's picture (56-page-head-hero.css): strong
        where the words are, soft where the picture shows. Black in every theme, and solved
        for white text over the brightest photograph there is — HeroTests measures it. */
@@ -1044,12 +1076,6 @@
        the last step toward the base ramp's floor gets a darker field of the
        same hue out of tokens the theme already defines, so it follows a
        rebrand for free. Both pairs stay well clear of AA: 6.1:1 and 9.9:1. */
-    --reconnect-warn-bg:     color-mix(in srgb, var(--amber-900) 72%, var(--slate-950));
-    --reconnect-warn-border: var(--amber-600);
-    --reconnect-warn-fg:     var(--amber-200);
-    --reconnect-fail-bg:     color-mix(in srgb, var(--crimson-900) 72%, var(--slate-950));
-    --reconnect-fail-border: var(--crimson-700);
-    --reconnect-fail-fg:     var(--crimson-400);
 
     /* ── Spacing scale ──────────────────────────────────────────────────────
        Every padding, margin and gap in the library resolves through one of these.
@@ -1520,8 +1546,7 @@
     --tip-bg:        var(--white);
     --tip-border:    var(--slate-300);
     --tip-fg:        var(--slate-900);
-    --scrollbar:       var(--slate-300);
-    --scrollbar-hover: var(--slate-400);
+    --scrollbar:       var(--slate-500);
     --scroll-shade:    color-mix(in srgb, var(--slate-900) 16%, transparent);
 
     --shadow-topbar:    0 3px 8px color-mix(in srgb, var(--slate-900) 10%, transparent);
@@ -1609,11 +1634,16 @@
      · `[data-contrast="more"]` on <html> — a setting inside the app, for the many
        people whose OS is not set but who want it here
 
-   The attribute is deliberately NOT written by boot.js from the media query. A media
-   query and an attribute would then both be live, and an app that wanted to offer
-   "follow the system / always on / always off" could not express the third state.
-   The app sets the attribute; the media query covers everybody who never opens
-   settings.
+   Both change the same tokens: the media block at the end repeats the attribute's two
+   blocks while the attribute is absent, and ThemeRemapTests holds them equal. Without script
+   the system's setting still gives the whole mode, which is the only automatic route on an
+   Apple device.
+
+   `[data-contrast="off"]` is the third state: the app's own choice to ignore the system's
+   setting, which "follow the system / always on / always off" needs. The attribute is
+   stamped before first paint by Sedna.UI.boot.js from the stored `contrast` setting, which
+   is "more", "off" or nothing — the system's — and kept by sednaUi.settings; the attribute
+   is never written from the media query.
 
    What changes, and what does not:
      · Borders go to full strength and dividers become real lines. Most of what makes
@@ -1653,6 +1683,9 @@
     --border-strong:   var(--slate-300);
     --border-hover:    var(--white);
     --divider:         var(--slate-500);
+    /* A box a reader types into: the strongest edge of the three, which is what makes it a
+       control. A card's edge and a divider are not controls. */
+    --field-border:    var(--slate-300);
     --card-bg:         var(--slate-950);
     --surface-soft:    var(--slate-900);
     --surface-strong:  var(--slate-800);
@@ -1740,7 +1773,6 @@
     --backdrop:       color-mix(in srgb, var(--black) 85%, transparent);
     --overlay:        color-mix(in srgb, var(--black) 85%, transparent);
     --scrollbar:       var(--slate-400);
-    --scrollbar-hover: var(--slate-300);
 }
 
 /* Light, high contrast. Composes with the light variant by being more specific. */
@@ -1756,6 +1788,7 @@
     --border-strong:   var(--slate-800);
     --border-hover:    var(--black);
     --divider:         var(--slate-400);
+    --field-border:    var(--slate-700);
     --card-bg:         var(--white);
     --surface-soft:    var(--slate-100);
     --surface-strong:  var(--slate-200);
@@ -1843,32 +1876,188 @@
     --tip-border:      var(--slate-800);
     --tip-fg:          var(--black);
     --scrollbar:       var(--slate-500);
-    --scrollbar-hover: var(--slate-700);
     --redacted:        var(--crimson-900);
 }
 
-/* The OS setting, for anybody who never opens the app's own settings. Only :root
-   remaps, so `Appearance_media_queries_only_remap_tokens` holds. */
+/* The system's setting, for anybody who never opens the app's own settings: the same two
+   blocks as above, token for token, in force while the attribute is absent. The attribute set
+   to "more" is the blocks above, and set to "off" is neither: the app's own choice stands
+   against the system's. ThemeRemapTests holds the two lists equal. Only :root remaps, so
+   `Appearance_media_queries_only_remap_tokens` holds. */
 @media (prefers-contrast: more) {
-    :root :where([data-variant]),
-    :root {
-        --border:         var(--slate-400);
-        --border-strong:  var(--slate-300);
-        --divider:        var(--slate-500);
-        --fg-soft:        var(--white);
-        --muted:          var(--slate-300);
-        --surface-soft:   var(--slate-900);
-        --surface-strong: var(--slate-800);
+    :root:not([data-contrast]) :where([data-variant]),
+    :root:not([data-contrast]) {
+        --bg:              var(--black);
+        --bg-elevated:     var(--slate-950);
+        --bg-hover:        var(--slate-800);
+        --fg:              var(--white);
+        --fg-soft:         var(--white);
+        --muted:           var(--slate-300);
+        --border:          var(--slate-400);
+        --border-strong:   var(--slate-300);
+        --border-hover:    var(--white);
+        --divider:         var(--slate-500);
+        --field-border:    var(--slate-300);
+        --card-bg:         var(--slate-950);
+        --surface-soft:    var(--slate-900);
+        --surface-strong:  var(--slate-800);
+        --brand-soft:      var(--coral-400);
+        --brand-text:      var(--coral-300);
+        --brand-tint:      var(--coral-950);
+        --brand-tint-strong: var(--coral-900);
+        --accent:          var(--orbit-300);
+        --sidebar-bg:      var(--black);
+        --sidebar-border:  var(--slate-400);
+        --sidebar-fg:      var(--white);
+        --sidebar-hover:   var(--slate-700);
+        --go-bg:      var(--green-900);
+        --go-border:  var(--green-400);
+        --go-fg:      var(--green-300);
+        --warn-bg:     var(--amber-900);
+        --warn-border: var(--amber-400);
+        --warn-fg:     var(--amber-300);
+        --danger-bg:            var(--crimson-900);
+        --danger-border:        var(--crimson-400);
+        --danger-border-strong: var(--crimson-300);
+        --field-border-danger:  var(--crimson-300);
+        --field-border-warn:    var(--amber-300);
+        --danger-fg:            var(--crimson-300);
+        --info-bg:     var(--orbit-950);
+        --info-border: var(--orbit-300);
+        --info-fg:     var(--orbit-200);
+        --info-solid:  var(--orbit-300);
+        --info-on-solid: var(--black);
+        --secret-bg:     var(--violet-900);
+        --secret-border: var(--violet-300);
+        --secret-fg:     var(--violet-200);
+        --sev-1-solid:  var(--crimson-800);
+        --sev-1-bg:     var(--crimson-800);
+        --sev-1-border: var(--crimson-300);
+        --sev-1-fg:     var(--white);
+        --sev-2-solid:  var(--orange-300);
+        --sev-2-bg:     var(--orange-900);
+        --sev-2-border: var(--orange-300);
+        --sev-2-fg:     var(--orange-200);
+        --sev-3-solid:  var(--amber-300);
+        --sev-3-bg:     var(--amber-900);
+        --sev-3-border: var(--amber-400);
+        --sev-3-fg:     var(--amber-300);
+        --sev-4-solid:  var(--orbit-300);
+        --sev-4-bg:     var(--orbit-950);
+        --sev-4-border: var(--orbit-300);
+        --sev-4-fg:     var(--orbit-200);
+        --sev-5-solid:  var(--slate-300);
+        --sev-5-bg:     var(--slate-800);
+        --sev-5-border: var(--slate-300);
+        --sev-5-fg:     var(--slate-200);
+        --badge-bg:      var(--slate-800);
+        --table-head-bg: var(--slate-800);
+        --badge-cyan-bg: var(--cyan-900);     --badge-cyan-border: var(--cyan-300);     --badge-cyan-fg: var(--cyan-200);
+        --badge-orange-bg: var(--orange-900); --badge-orange-border: var(--orange-300); --badge-orange-fg: var(--orange-200);
+        --badge-teal-bg: var(--teal-900);     --badge-teal-border: var(--teal-300);     --badge-teal-fg: var(--teal-200);
+        --skeleton-bg:    var(--slate-800);
+        --skeleton-sheen: var(--slate-700);
+        --progress-track: var(--slate-700);
+        --heat-1:         var(--orbit-700);
+        --heat-2:         var(--orbit-500);
+        --heat-3:         var(--orbit-300);
+        --heat-4:         var(--orbit-100);
+        --btn-active-bg:  var(--slate-700);
+        --code-fg:        var(--indigo-200);
+        --code-bg:        var(--indigo-900);
+        --backdrop:       color-mix(in srgb, var(--black) 85%, transparent);
+        --overlay:        color-mix(in srgb, var(--black) 85%, transparent);
+        --scrollbar:       var(--slate-400);
     }
-    :root [data-variant="light"],
-    :root[data-variant="light"] {
-        --border:         var(--slate-600);
-        --border-strong:  var(--slate-800);
-        --divider:        var(--slate-400);
-        --fg-soft:        var(--black);
-        --muted:          var(--slate-800);
-        --surface-soft:   var(--slate-100);
-        --surface-strong: var(--slate-200);
+
+    :root:not([data-contrast]) [data-variant="light"],
+    :root[data-variant="light"]:not([data-contrast]) {
+        --bg:              var(--white);
+        --bg-elevated:     var(--white);
+        --bg-hover:        var(--slate-200);
+        --fg:              var(--black);
+        --fg-soft:         var(--black);
+        --muted:           var(--slate-800);
+        --border:          var(--slate-600);
+        --border-strong:   var(--slate-800);
+        --border-hover:    var(--black);
+        --divider:         var(--slate-400);
+        --field-border:    var(--slate-700);
+        --card-bg:         var(--white);
+        --surface-soft:    var(--slate-100);
+        --surface-strong:  var(--slate-200);
+        --brand-soft:      var(--coral-700);
+        --brand-text:      var(--coral-900);
+        --brand-tint:      var(--coral-200);
+        --brand-tint-strong: var(--coral-300);
+        --accent:          var(--orbit-800);
+        --sidebar-bg:      var(--white);
+        --sidebar-border:  var(--slate-600);
+        --sidebar-fg:      var(--black);
+        --sidebar-hover:   var(--slate-200);
+        --go-bg:      var(--green-200);
+        --go-border:  var(--green-800);
+        --go-fg:      var(--green-900);
+        --warn-bg:     var(--amber-200);
+        --warn-border: var(--amber-800);
+        --warn-fg:     var(--amber-900);
+        --danger-bg:            var(--crimson-200);
+        --danger-border:        var(--crimson-800);
+        --danger-border-strong: var(--crimson-900);
+        --field-border-danger:  var(--crimson-900);
+        --field-border-warn:    var(--amber-900);
+        --danger-fg:            var(--crimson-900);
+        --info-bg:     var(--orbit-100);
+        --info-border: var(--orbit-800);
+        --info-fg:     var(--orbit-900);
+        --info-solid:  var(--orbit-900);
+        --info-on-solid: var(--on-solid);
+        --secret-bg:     var(--violet-200);
+        --secret-border: var(--violet-800);
+        --secret-fg:     var(--violet-900);
+        --sev-1-solid:  var(--crimson-800);
+        --sev-1-bg:     var(--crimson-800);
+        --sev-1-border: var(--crimson-900);
+        --sev-1-fg:     var(--white);
+        --sev-2-solid:  var(--orange-900);
+        --sev-2-bg:     var(--orange-200);
+        --sev-2-border: var(--orange-800);
+        --sev-2-fg:     var(--orange-900);
+        --sev-3-solid:  var(--amber-900);
+        --sev-3-bg:     var(--amber-200);
+        --sev-3-border: var(--amber-800);
+        --sev-3-fg:     var(--amber-900);
+        --sev-4-solid:  var(--orbit-900);
+        --sev-4-bg:     var(--orbit-100);
+        --sev-4-border: var(--orbit-800);
+        --sev-4-fg:     var(--orbit-900);
+        --sev-5-solid:  var(--slate-700);
+        --sev-5-bg:     var(--slate-200);
+        --sev-5-border: var(--slate-600);
+        --sev-5-fg:     var(--slate-900);
+        --badge-bg:      var(--slate-200);
+        --table-head-bg: var(--slate-200);
+        --badge-cyan-bg: var(--cyan-200);     --badge-cyan-border: var(--cyan-800);     --badge-cyan-fg: var(--cyan-900);
+        --badge-orange-bg: var(--orange-200); --badge-orange-border: var(--orange-800); --badge-orange-fg: var(--orange-900);
+        --badge-teal-bg: var(--teal-200);     --badge-teal-border: var(--teal-800);     --badge-teal-fg: var(--teal-900);
+        --skeleton-bg:    var(--slate-200);
+        --skeleton-sheen: var(--slate-300);
+        --progress-track: var(--slate-300);
+        --viz-previous:   var(--slate-600);
+        --heat-1:         var(--orbit-400);
+        --heat-2:         var(--orbit-600);
+        --heat-3:         var(--orbit-800);
+        --heat-4:         var(--orbit-950);
+        --btn-active-bg:  var(--slate-400);
+        --code-fg:        var(--indigo-900);
+        --code-bg:        var(--indigo-200);
+        --backdrop:       color-mix(in srgb, var(--black) 60%, transparent);
+        --overlay:        color-mix(in srgb, var(--white) 90%, transparent);
+        --tip-bg:          var(--white);
+        --tip-border:      var(--slate-800);
+        --tip-fg:          var(--black);
+        --scrollbar:       var(--slate-500);
+        --redacted:        var(--crimson-900);
     }
 }
 }
@@ -1883,18 +2072,19 @@ html, body { margin: 0; height: 100%; }
 /* On <html>, not :root — the selectors are equivalent, but a :root block in this
    library is a token block and may hold custom properties only.
 
-   `scrollbar-width` and `scrollbar-color` are inherited properties, so declaring them
-   here reaches every scroll container in the document: a modal body, a drawer, the
-   palette list, a code block, a table wrapper, and an app's own scrollers. Declare
-   them here rather than on a list of the containers the library creates: that list is
-   never complete, and one unthemed OS scrollbar inside a modal is what a gap in it
-   looks like. Anything that wants a different bar overrides these two on itself,
-   which is what `.breadcrumb` does to hide its own. */
+   `scrollbar-color` is inherited, so declaring it here reaches every scroll container in
+   the document: a modal body, a drawer, the palette list, a code block, a table wrapper,
+   and an app's own scrollers. `scrollbar-width` is not, and the page itself rarely scrolls
+   — the shell's content does — so the rule after this one sets it on every element, from
+   the same token for all of them. Both are declared here rather than on a list of the
+   containers the library creates: that list is never complete, and one unthemed OS
+   scrollbar inside a modal is what a gap in it looks like. Anything that wants a
+   different bar overrides these on itself, which is what `.breadcrumb` does to hide its own. */
 html {
     color-scheme: var(--color-scheme);
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar) transparent;
+    scrollbar-color: var(--scrollbar) var(--scrollbar-track);
 }
+* { scrollbar-width: var(--scrollbar-width); }
 
 /* A subtree that names its own variant — `<section data-variant="dark">` — is a page of its
    own inside the page. Its tokens are redeclared by the token blocks (01-tokens.css); this is
@@ -1905,7 +2095,7 @@ html {
 :root [data-variant] {
     color-scheme: var(--color-scheme);
     color: var(--fg);
-    scrollbar-color: var(--scrollbar) transparent;
+    scrollbar-color: var(--scrollbar) var(--scrollbar-track);
 }
 
 body {
@@ -2853,21 +3043,6 @@ a.topbar-version--pre:hover {
 }
 .back-link:hover { color: var(--fg); }
 
-/* The scrollbar's SHAPE. Its colour and width are inherited from <html> in
-   06-base-elements.css; these pseudo-elements are not inheritable, so the selector is
-   the universal one for the same reason — every scroll container in the document, not
-   a list of the ones the library creates.
-
-   Thin, track-less thumb with breathing room from a transparent, clipped border. */
-*::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb {
-    background: var(--scrollbar); border-radius: var(--radius-pill);
-    border: 2px solid transparent; background-clip: padding-box;
-}
-*::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
-*::-webkit-scrollbar-corner { background: transparent; }
-
 /* Soft top/bottom scroll shadows so the scroll edge fades instead of cutting
    hard. The two solid cover gradients (background-attachment: local) ride the
    content and hide the shadow at the very top/bottom; the two edge shadows
@@ -3274,7 +3449,7 @@ a.topbar-version--pre:hover {
    the selectors weigh. A control that belongs to the frame is a frame class —
    `.topbar-btn` and `.user-signout` already are.
 
-   The fill is the semantic solid, which carries `--on-solid` at AA in every
+   The fill is the semantic solid, which carries its family's own ink at AA in every
    theme (white on warn 5.31, on danger 4.61 — docs/BRANDING.md §6). Hover is a
    ring in `currentColor` rather than a darker fill: the token set has no
    `--danger-hover`, because `.btn--danger` hovers on its tint, and a ring works
@@ -3299,13 +3474,13 @@ a.topbar-version--pre:hover {
 }
 .status-bar-action i { font-size: var(--text-4); }
 .status-bar-action:hover { border-color: currentColor; text-decoration: none; }
-.status-bar-action:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--on-solid); }
+.status-bar-action:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
 .status-bar--reconnecting .status-bar-action,
-.status-bar--paused .status-bar-action { background: var(--warn-solid); }
+.status-bar--paused .status-bar-action { background: var(--warn-solid); color: var(--warn-on-solid); }
 .status-bar--failed .status-bar-action,
 .status-bar--resume-failed .status-bar-action,
 .status-bar--expired .status-bar-action,
-.status-bar--error .status-bar-action { background: var(--danger-solid); }
+.status-bar--error .status-bar-action { background: var(--danger-solid); color: var(--danger-on-solid); }
 
 /* The dismiss, on the error bar. A <button> rather than the project template's
    <span>: it is a control, so it has to be focusable and announced as one, and a
@@ -3332,7 +3507,7 @@ a.topbar-version--pre:hover {
 }
 .status-bar-action ~ .status-bar-dismiss { margin-inline-start: var(--space-3); }
 .status-bar-dismiss:hover { opacity: 1; }
-.status-bar-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--on-solid); }
+.status-bar-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
 
 /* Inside the reconnect modal, one row at a time. The id carries the specificity,
    so there is no !important here and nothing for an app to fight. */
@@ -3586,7 +3761,6 @@ a.topbar-version--pre:hover {
 .kiosk-stage { grid-area: stage; min-inline-size: 0; min-block-size: 0; }
 .kiosk-side  { grid-area: side; min-block-size: 0; inline-size: var(--kiosk-side); }
 .kiosk, .kiosk * { scrollbar-width: none; }
-.kiosk::-webkit-scrollbar, .kiosk *::-webkit-scrollbar { display: none; }
 }
 
 /* ── 20-frame-layouts.css → @layer sedna.frame ──────────────────────────────────────────────── */
@@ -4030,7 +4204,6 @@ a.topbar-version--pre:hover {
        and only in the expanded rail, whose 1px divider took the last pixel. */
     padding: var(--space-4) var(--space-1);
 }
-.nav-areas-list::-webkit-scrollbar { display: none; }
 
 .nav-area {
     display: flex;
@@ -4122,7 +4295,6 @@ a.topbar-version--pre:hover {
     overflow-y: hidden;
     scrollbar-width: none;
 }
-.topbar-nav::-webkit-scrollbar { display: none; }
 
 .topbar-nav-link {
     display: flex;
@@ -7714,20 +7886,8 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 }
 html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 
-/* Theme the scroll + resize chrome on both panes so the browser-default white
-   scrollbar corner and resizer grip don't show through. */
-.md-editor .md-input,
-.md-editor .md-preview { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
-.md-editor .md-input::-webkit-scrollbar,
-.md-editor .md-preview::-webkit-scrollbar { width: 10px; height: 10px; }
-.md-editor .md-input::-webkit-scrollbar-thumb,
-.md-editor .md-preview::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: var(--radius-pill); }
-.md-editor .md-input::-webkit-scrollbar-thumb:hover,
-.md-editor .md-preview::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
-.md-editor .md-input::-webkit-scrollbar-track,
-.md-editor .md-preview::-webkit-scrollbar-track,
-.md-editor .md-input::-webkit-scrollbar-corner,
-.md-editor .md-preview::-webkit-scrollbar-corner { background: transparent; }
+/* The resizer grip is the one piece of scroll chrome the scrollbar properties do not reach:
+   drawn in the thumb's colour, so the browser-default grip does not show through. */
 .md-editor .md-input::-webkit-resizer,
 .md-editor .md-preview::-webkit-resizer {
     background: linear-gradient(-45deg, transparent 0 4px, var(--scrollbar) 4px 5px,
@@ -8494,6 +8654,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     border-radius: 50%;
     transition: transform var(--motion-fast) ease;
 }
+.switch input[type="checkbox"]:not(:checked)::after { background: var(--switch-knob-off); }
 .switch input[type="checkbox"]:hover { border-color: var(--border-hover); }
 .switch input[type="checkbox"]:checked {
     background: var(--control-on);
@@ -11483,7 +11644,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     overflow-y: hidden;
     scrollbar-width: none;
 }
-.tabs::-webkit-scrollbar { display: none; }
 
 .tab {
     flex-shrink: 0;
@@ -12050,12 +12210,12 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .avatar--muted { background: var(--surface-strong); color: var(--muted); }
 /* One person one colour, from the series tokens, so four people in a thread are
    four hues and none of them is a semantic one. The initials take `--on-viz`, the
-   ink measured against the series fills in each theme: the brand text on one was
+   ink measured against the series fills in each theme (`--on-viz-2` for the second, whose fill is cyan-600 in both variants): the brand text on one was
    unreadable, and white fails on the dark theme's light steps. */
 /* The first series colour is the brand, whose measured ink is white (4.55:1);
    the dark ink lands under the floor on it. */
 .avatar--viz-1 { background: var(--viz-1); color: var(--on-solid); }
-.avatar--viz-2 { background: var(--viz-2); color: var(--on-viz); }
+.avatar--viz-2 { background: var(--viz-2); color: var(--on-viz-2); }
 .avatar--viz-3 { background: var(--viz-3); color: var(--on-viz); }
 .avatar--viz-4 { background: var(--viz-4); color: var(--on-viz); }
 .avatar--viz-5 { background: var(--viz-5); color: var(--on-viz); }
@@ -14390,7 +14550,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     background: var(--go-solid);
     border: 1px solid var(--go-solid);
     border-radius: var(--radius-surface);
-    color: var(--on-solid);
+    color: var(--go-on-solid);
     text-align: center;
     overflow-wrap: anywhere;
     print-color-adjust: exact;
@@ -15075,7 +15235,6 @@ td.diff-gap { background: var(--surface-soft); }
     font-size: var(--text-3);
     white-space: nowrap;
 }
-.breadcrumb::-webkit-scrollbar { display: none; }
 .breadcrumb-item {
     display: inline-flex;
     align-items: center;
@@ -15233,7 +15392,6 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
         max-block-size: var(--page-toc-max);
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
         padding: var(--space-1);
         margin: calc(-1 * var(--space-1));
         mask-image: linear-gradient(to bottom, transparent, currentColor var(--page-toc-fade-start),
@@ -15336,7 +15494,6 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
             border-radius: var(--radius-panel);
             box-shadow: var(--shadow-dropdown);
             mask-image: none;
-            scrollbar-width: thin;
         }
         .sedna-split > .sedna-split-aside:first-child > .page-toc--rail:is(:hover, :focus-within) {
             inset-inline-start: 0;
@@ -17487,7 +17644,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .steps > li[data-state="done"]::before {
     background: var(--go-solid);
     border-color: var(--go-solid);
-    color: var(--on-solid);
+    color: var(--go-on-solid);
 }
 .steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-solid); }
 .steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
@@ -18175,7 +18332,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     scrollbar-width: none;
     border-radius: var(--radius-surface);
 }
-.carousel-track::-webkit-scrollbar { display: none; }
 .carousel-track:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* A slide's width is the track's, less the peek and the gaps between the slides in
@@ -19756,7 +19912,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     padding: 0 var(--space-3);
     border-radius: var(--radius-inner);
     background: var(--media-scrim);
-    color: var(--on-solid);
+    color: var(--on-media);
     font-size: var(--text-2);
     font-weight: 600;
     line-height: round(1.6em, 2px);
@@ -19774,7 +19930,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     height: 40px;
     border-radius: 50%;
     background: var(--media-scrim);
-    color: var(--on-solid);
+    color: var(--on-media);
     font-size: var(--text-8);
 }
 }
@@ -19806,7 +19962,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
    Which picture is in it is the app's state — one dialog whose stage the app
    re-renders, or one dialog per attachment — and so are the arrow keys: the buttons
    are there for the pointer and the keyboard tabs to them. The chrome is drawn in
-   `--on-solid` over the backdrop, which is dark in both variants.
+   `--on-media` over the backdrop, which is dark in both variants.
    ─────────────────────────────────────────────────────────────────────────── */
 dialog.lightbox {
     --lightbox-bar: 56px;   /* the head's and the caption's height, which the stage keeps clear */
@@ -19819,7 +19975,7 @@ dialog.lightbox {
     padding: 0;
     border: none;
     background: transparent;
-    color: var(--on-solid);
+    color: var(--on-media);
     overflow: hidden;
 }
 dialog.lightbox::backdrop {
@@ -19894,9 +20050,9 @@ dialog.lightbox::before {
 /* The library's ghost buttons, in the chrome's own ink: on the backdrop a ghost's
    text colour is the page's, which is the wrong one in the light variant. */
 .lightbox-actions > .btn,
-.lightbox-actions > form > .btn { color: var(--on-solid); }
+.lightbox-actions > form > .btn { color: var(--on-media); }
 .lightbox-actions > .btn:hover,
-.lightbox-actions > form > .btn:hover { color: var(--on-solid); background: var(--backdrop); border-color: transparent; }
+.lightbox-actions > form > .btn:hover { color: var(--on-media); background: var(--backdrop); border-color: transparent; }
 
 /* The way to the neighbours: round, on the sides, over the stage's padding. */
 .lightbox-prev,
@@ -19913,7 +20069,7 @@ dialog.lightbox::before {
     border: none;
     border-radius: 50%;
     background: var(--backdrop);
-    color: var(--on-solid);
+    color: var(--on-media);
     font-size: var(--text-8);
     cursor: pointer;
 }
@@ -21296,7 +21452,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     line-height: 1;
 }
 .agent-plan > li[data-state="done"] { color: var(--muted); }
-.agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--on-solid); box-shadow: none; }
+.agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--go-on-solid); box-shadow: none; }
 .agent-plan > li[data-state="current"] { color: var(--fg); font-weight: 600; }
 .agent-plan > li[data-state="current"] .agent-plan-mark { box-shadow: none; }
 .agent-plan > li[data-state="skipped"] { color: var(--muted); }
@@ -21809,6 +21965,11 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
     font-size: var(--text-3);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    /* Over a background event, which is positioned across the whole day and paints over
+       what is not: an opaque tint — a contrast mode's, a forced palette's — must not cover
+       the date. Local stacking, 1 over the event's 0. */
+    position: relative;
+    z-index: 1;
 }
 .cal-day[aria-current="date"] .cal-day-num { background: var(--brand); color: var(--on-solid); }
 .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-tint); }
@@ -21917,13 +22078,13 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
    Tinted is the default. `--filled` is for what must stand out — confirmed, or
    happening now — `--outline` for what should recede, and `--tentative` for an event
    not yet accepted: a dashed edge on a faint hatch. Say "tentative" in text as well; a
-   dash is not a word. A filled event's ink is the calendar's own surface, which each
+   dash is not a word. A filled event's ink is `--cal-solid-ink`, the calendar's own surface, which each
    family's accent is already measured against. The pair of classes on the selector
    outweighs `button.cal-event`, which removes a button's own borders. */
 :is(.cal-event, .cal-block).cal-event--filled {
     background: var(--cal-solid);
     border-inline-start-color: var(--cal-solid);
-    color: var(--card-bg);
+    color: var(--cal-solid-ink);
 }
 .cal-event--filled .cal-event-time { color: inherit; }
 :is(.cal-event, .cal-block):is(.cal-event--outline, .cal-event--tentative) {
@@ -26071,16 +26232,16 @@ button.inbox-item-title {
 /* Two bars: paused, not stopped. */
 .workflow-step[data-state="waiting"] > .workflow-node::after {
     background:
-        linear-gradient(var(--on-solid), var(--on-solid)) calc(50% - 2px) 50% / 2px 40% no-repeat,
-        linear-gradient(var(--on-solid), var(--on-solid)) calc(50% + 2px) 50% / 2px 40% no-repeat;
+        linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% - 2px) 50% / 2px 40% no-repeat,
+        linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% + 2px) 50% / 2px 40% no-repeat;
 }
 .workflow-step[data-state="done"] > .workflow-node::before { border-color: var(--go-solid); background: var(--go-solid); }
 .workflow-step[data-state="failed"] > .workflow-node::before { border-color: var(--danger-solid); background: var(--danger-solid); }
 /* The cross: two bars, turned. */
 .workflow-step[data-state="failed"] > .workflow-node::after {
     background:
-        linear-gradient(var(--on-solid), var(--on-solid)) 50% 50% / 2px 50% no-repeat,
-        linear-gradient(var(--on-solid), var(--on-solid)) 50% 50% / 50% 2px no-repeat;
+        linear-gradient(var(--danger-on-solid), var(--danger-on-solid)) 50% 50% / 2px 50% no-repeat,
+        linear-gradient(var(--danger-on-solid), var(--danger-on-solid)) 50% 50% / 50% 2px no-repeat;
     rotate: 45deg;
 }
 .workflow-step[data-state="skipped"] > .workflow-node::before,
@@ -26099,8 +26260,8 @@ button.inbox-item-title {
     block-size: calc(var(--workflow-mark) * 0.5);
     border-radius: 0;
     /* rtl-ok: a tick is not directional, so its two strokes stay physical. */
-    border-right: 2px solid var(--on-solid);
-    border-bottom: 2px solid var(--on-solid);
+    border-right: 2px solid var(--go-on-solid);
+    border-bottom: 2px solid var(--go-on-solid);
     rotate: 45deg;
 }
 .workflow-step[data-state="done"] > .workflow-node::after {
@@ -27489,22 +27650,22 @@ button.inbox-item-title {
 .timeline > li[data-kind="go"] > .timeline-mark {
     background: var(--go-solid);
     border-color: var(--go-solid);
-    color: var(--on-solid);
+    color: var(--go-on-solid);
 }
 .timeline > li[data-kind="warn"] > .timeline-mark {
     background: var(--warn-solid);
     border-color: var(--warn-solid);
-    color: var(--on-solid);
+    color: var(--warn-on-solid);
 }
 .timeline > li[data-kind="danger"] > .timeline-mark {
     background: var(--danger-solid);
     border-color: var(--danger-solid);
-    color: var(--on-solid);
+    color: var(--danger-on-solid);
 }
 .timeline > li[data-kind="info"] > .timeline-mark {
     background: var(--info-solid);
     border-color: var(--info-solid);
-    color: var(--on-solid);
+    color: var(--info-on-solid);
 }
 
 /* ── A marker that is a face ────────────────────────────────────────────────
@@ -27666,7 +27827,7 @@ button.inbox-item-title {
     --tone-solid-edge: var(--go-fg);
     --tone-ring: var(--go-ring);
     --tone-ring-solid: var(--go-ring);
-    --tone-on-solid: var(--on-solid);
+    --tone-on-solid: var(--go-on-solid);
 }
 
 .btn--warn, .fab--warn, .badge--warn, .alert--warn, .callout--warn, .toast--warn, .chip--warn, .stat--warn, .tr--warn, .page-banner--warn, .ribbon--warn, .count-badge--warn {
@@ -27682,7 +27843,7 @@ button.inbox-item-title {
     --tone-solid-edge: var(--warn-fg);
     --tone-ring: var(--warn-ring);
     --tone-ring-solid: var(--warn-ring-solid);
-    --tone-on-solid: var(--on-solid);
+    --tone-on-solid: var(--warn-on-solid);
 }
 
 .btn--danger, .fab--danger, .badge--danger, .alert--danger, .callout--danger, .toast--danger, .chip--danger, .stat--danger, .tr--danger, .page-banner--danger, .ribbon--danger, .count-badge--danger {
@@ -27698,7 +27859,7 @@ button.inbox-item-title {
     --tone-solid-edge: var(--danger-fg);
     --tone-ring: var(--danger-ring);
     --tone-ring-solid: var(--danger-ring);
-    --tone-on-solid: var(--on-solid);
+    --tone-on-solid: var(--danger-on-solid);
 }
 
 .btn--info, .fab--info, .badge--info, .alert--info, .callout--info, .toast--info, .chip--info, .stat--info, .tr--info, .page-banner--info, .ribbon--info, .count-badge--info {
@@ -28194,7 +28355,14 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --bg-hover:        Highlight;
         --fg:              CanvasText;
         --fg-soft:         CanvasText;
-        --muted:           GrayText;
+        /* Secondary text is text. GrayText is the reader's colour for what is switched off,
+           and a muted line in it reads as disabled; the disabled ink and the placeholder
+           keep it, so each is still told from a typed value. */
+        --muted:           CanvasText;
+        --disabled-fg:     GrayText;
+        --placeholder:     GrayText;
+        --field-border:    CanvasText;
+        --control-border:  CanvasText;
         --border:          CanvasText;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;
@@ -28207,6 +28375,20 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --cal-holiday-bg:  Canvas;
         --on-solid:        HighlightText;
         --on-viz:          CanvasText;
+        --on-viz-2:        CanvasText;
+        /* A semantic solid collapses to CanvasText below, so its label is the reader's own
+           Canvas: the one pair of the palette every theme guarantees. HighlightText is
+           guaranteed against Highlight alone, and the brand is the only solid left there. */
+        --go-on-solid:     Canvas;
+        --warn-on-solid:   Canvas;
+        --danger-on-solid: Canvas;
+        --info-on-solid:   Canvas;
+        --cal-solid-ink:   Canvas;
+        --switch-knob-off: Canvas;
+        /* A picture has no palette to pair with, so what stands over one is a Canvas scrim with
+           the reader's text on it. */
+        --on-media:        CanvasText;
+        --media-scrim:     Canvas;
 
         --brand:           Highlight;
         --brand-hover:     Highlight;
@@ -28214,22 +28396,50 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --brand-soft:      Highlight;
         --brand-text:      LinkText;
         --brand-tint:      Canvas;
+        --brand-tint-strong: Canvas;
         --accent:          LinkText;
 
         --sidebar-bg:      Canvas;
         --sidebar-border:   CanvasText;
         --sidebar-fg:      CanvasText;
         --sidebar-active:  Highlight;
+        --sidebar-hover:   Highlight;
+        --scrollbar:       CanvasText;
+        --scrollbar-track: Canvas;
 
         /* The semantic families collapse: the user's palette has no green or amber,
            and inventing one defeats the mode. What must survive is the *shape* — the
            leading rules, the icons and the text, all of which are borders and glyphs. */
         --go-solid: CanvasText;   --go-bg: Canvas;     --go-border: CanvasText;   --go-fg: CanvasText;
+        --go-hover: CanvasText;   --go-active: CanvasText; --go-bg-hover: Canvas;     --go-bg-active: Canvas;
+        --go-ring: CanvasText;
         --warn-solid: CanvasText; --warn-bg: Canvas;   --warn-border: CanvasText; --warn-fg: CanvasText;
+        --warn-hover: CanvasText; --warn-active: CanvasText; --warn-bg-hover: Canvas; --warn-bg-active: Canvas;
+        --warn-ring: CanvasText;  --warn-ring-solid: CanvasText;
         --danger-solid: CanvasText; --danger-bg: Canvas; --danger-fg: CanvasText;
+        --danger-hover: CanvasText; --danger-active: CanvasText;
+        --danger-bg-hover: Canvas;  --danger-bg-active: Canvas; --danger-ring: CanvasText;
         --danger-border: CanvasText; --danger-border-strong: CanvasText;
         --field-border-danger: CanvasText; --field-border-warn: CanvasText;
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
+        --info-solid: CanvasText; --info-hover: CanvasText; --info-active: CanvasText;
+        --info-bg-hover: Canvas;  --info-bg-active: Canvas;  --info-ring: CanvasText;
+        /* The categorical hues are labels and nothing else, so they collapse as the
+           semantic ones do. */
+        --badge-cyan-bg: Canvas;   --badge-cyan-border: CanvasText;   --badge-cyan-fg: CanvasText;
+        --badge-orange-bg: Canvas; --badge-orange-border: CanvasText; --badge-orange-fg: CanvasText;
+        --badge-teal-bg: Canvas;   --badge-teal-border: CanvasText;   --badge-teal-fg: CanvasText;
+        /* The severity ramp ranks by the fill, which the mode keeps for step 1 and takes
+           away from the rest; the rank is the label's, as the ramp's docs require. */
+        --sev-1-solid: CanvasText; --sev-1-bg: CanvasText; --sev-1-border: CanvasText; --sev-1-fg: Canvas;
+        --sev-2-solid: CanvasText; --sev-2-bg: Canvas;     --sev-2-border: CanvasText; --sev-2-fg: CanvasText;
+        --sev-3-solid: CanvasText; --sev-3-bg: Canvas;     --sev-3-border: CanvasText; --sev-3-fg: CanvasText;
+        --sev-4-solid: CanvasText; --sev-4-bg: Canvas;     --sev-4-border: CanvasText; --sev-4-fg: CanvasText;
+        --sev-5-solid: CanvasText; --sev-5-bg: Canvas;     --sev-5-border: CanvasText; --sev-5-fg: CanvasText;
+        --reconnect-warn-bg: Canvas; --reconnect-warn-border: CanvasText; --reconnect-warn-fg: CanvasText;
+        --reconnect-fail-bg: Canvas; --reconnect-fail-border: CanvasText; --reconnect-fail-fg: CanvasText;
+        --redacted: CanvasText;
+        --btn-active-bg: Highlight;
         /* Data on its way into the step at work is the other thing it points at. */
         --flow-light: Highlight; --flow-line: CanvasText; --flow-tint: Canvas; --flow-glow: Canvas;
         --presence-out-of-office: CanvasText;
@@ -28244,7 +28454,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --table-head-bg: Canvas;
         --skeleton-bg: Canvas;
         --skeleton-sheen: Canvas;
-        --progress-track: Canvas;
+        --progress-track: GrayText;
         --viz-previous: GrayText;
         /* A heatmap's steps are its data, so they stay steps: the user's own ink mixed
            into the user's own canvas, from none to all of it. */
@@ -28288,17 +28498,17 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .switch input[type="checkbox"]:focus-visible,
     .form-range:focus-visible,
     .input-group:focus-within,
-    .tab:focus-visible,
     .menu-item:focus-visible,
     .page-link:focus-visible,
     .chip-dismiss:focus-visible,
     .th-sort:focus-visible,
     .th-filter:focus-visible,
     .input-clear:focus-visible,
-    .accordion summary:focus-visible,
     .form-section--box > summary:focus-visible > .form-section-legend,
     .tree [role="treeitem"]:focus-visible > .tree-row,
     .skip-link:focus,
+    .status-bar-action:focus-visible,
+    .status-bar-dismiss:focus-visible,
     .fab:focus-visible,
     .back-to-top:focus-visible,
     .page-toc-link:focus-visible,
@@ -28319,7 +28529,6 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
        each rule that draws --focus-ring and fails until it is named here. */
     .nav-group > summary:focus-visible,
     .nav-area:focus-visible,
-    .topbar-nav-link:focus-visible,
     .bottombar-item:focus-visible,
     .form-check input[type="checkbox"]:focus-visible,
     .form-check input[type="radio"]:focus-visible,
@@ -28393,8 +28602,13 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .app-switcher-item:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
     .workflow:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .editor .ql-editor :is(img, video)[data-editor-selected] { outline: 2px solid CanvasText; outline-offset: 2px; }
-    /* Inside its header cell, which clips what is drawn past its edge. */
-    .col-resize:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+    /* Inside the box that clips what is drawn past its edge: a header cell, a tab strip that
+       scrolls, the topbar's row of links, an accordion that rounds its corners, a breadcrumb. */
+    .col-resize:focus-visible,
+    .tab:focus-visible,
+    .topbar-nav-link:focus-visible,
+    .accordion summary:focus-visible,
+    a.breadcrumb-item:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .inbox-item:has(.inbox-item-title:focus-visible) { outline: 2px solid CanvasText; outline-offset: -2px; }
@@ -28437,6 +28651,23 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .choice-tile:has(> input:checked),
     .form-check-list--cards > .form-check:has(> input:checked),
     .app-switcher-item[aria-current]:not([aria-current="false"]) { outline: 1px solid Highlight; }
+    /* A selected item the keyboard stands on is rung like any other: the selected outline
+       above is as specific as the focus ones, or more, and would otherwise be what shows. */
+    .nav-link.active:focus-visible,
+    .menu-item[aria-current]:not([aria-current="false"]):focus-visible,
+    .page-link[aria-current="page"]:focus-visible,
+    .page-toc-link[aria-current="location"]:focus-visible,
+    .list-row[aria-current="true"]:focus-visible,
+    .list-row[aria-selected="true"]:focus-visible,
+    .th-filter--active:focus-visible,
+    .chat-reaction[aria-pressed="true"]:focus-visible,
+    .swatch[aria-pressed="true"]:focus-visible,
+    .cal-day:is([aria-pressed="true"], [aria-selected="true"], [aria-current="date"]):focus-visible,
+    .cal-pick:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])):focus-visible,
+    .editor-toolbar [aria-pressed="true"]:focus-visible,
+    .workflow-node[aria-pressed="true"]:focus-visible,
+    .app-switcher-item[aria-current]:not([aria-current="false"]):focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
+    .tab[aria-selected="true"]:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* A selected table row is a tint and an inset bar, and neither is painted here. Each
        cell is outlined inside its own box, so the row reads as one marked band. */
     .table tbody tr[aria-selected="true"] > td { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -28559,6 +28790,92 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* A QR code is read by a camera, not the reader: it keeps its dark ink on light paper,
        as an image does, or a dark palette would invert it into a code few cameras read. */
     .qr { forced-color-adjust: none; }
+    /* A solid fill and its label. A label on a fill is a pair, and forced colours paints the
+       two on separate terms: the label keeps the system colour it names while the fill is
+       taken for Canvas, so HighlightText lands on Canvas and the words are gone. Every rule
+       that reads an ink for a solid opts out, so the fill and the label both stay the user's
+       palette through the tokens above — the brand a Highlight with HighlightText on it, every
+       other solid a CanvasText with Canvas on it. ForcedColorsInkTests finds each rule that
+       reads one and fails until it is named here. */
+    .btn.btn--solid,
+    .fab,
+    .badge.badge--solid,
+    .badge--sev-1,
+    .alert.alert--solid,
+    .avatar--viz-1,
+    .nav-count,
+    .bottombar-count,
+    .chat-launcher,
+    .chat-launcher-count,
+    .status-bar-action,
+    .skip-link,
+    .confirmation-panel,
+    .file-tile-badge,
+    .file-tile-play,
+    dialog.lightbox,
+    .lightbox-actions > .btn,
+    .lightbox-actions > form > .btn,
+    .lightbox-prev,
+    .lightbox-next,
+    .cal-day[aria-current="date"] .cal-day-num,
+    .cal-month--mini .cal-day,
+    .cal-month--mini .cal-day--range-start,
+    .cal-month--mini .cal-day--range-end,
+    .cal-pick,
+    :is(.cal-event, .cal-block).cal-event--filled,
+    .btn-mic,
+    .steps > li[data-state="done"]::before,
+    .timeline-mark,
+    .agent-plan-mark,
+    .workflow-node-icon--agent,
+    .workflow-node::before,
+    .workflow-node::after,
+    .workflow-decision > [data-state="chosen"]::before,
+    .workflow-decision > [data-state="chosen"]::after,
+    .editor .ql-editor li[data-list="checked"] > .ql-ui,
+    [data-drag-count],
+    .sedna-mochi-check-mark,
+    .switch input[type="checkbox"] { forced-color-adjust: none; }
+
+    /* A part that is its own paint and has no label to carry it. */
+    .progress,
+    .progress-ring,
+    .context-ring,
+    .graph-swatch,
+    .meter,
+    .stack-bar,
+    .bar-list-track,
+    .cal-day--marked::after,
+    .workflow-node-icon,
+    .form-range { forced-color-adjust: none; }
+
+    /* A busy button hides its words with a transparent fill, which the mode overrides, so
+       the label would show under the ring that says it is working. */
+    .btn[aria-busy="true"] { forced-color-adjust: none; }
+
+    /* An avatar is a disc of a colour, and the mode flattens the disc to the page, so its
+       initials would stand bare; an outline draws the disc the colour was. */
+    .avatar,
+    .agent-avatar { outline: 1px solid CanvasText; outline-offset: -1px; }
+    /* An avatar inside something that opts out — a filled event — is still a disc the mode
+       flattens, and its initials are the user's text on it. */
+    .avatar:not(.avatar--viz-1) { forced-color-adjust: auto; }
+
+    /* A tour step's hole is a box-shadow spread, which the mode does not paint: the hole and
+       its ring are an outline round the target. */
+    .spotlight-hole { outline: 2px solid Highlight; outline-offset: 2px; }
+
+    /* A mark on a row that hovers is drawn in the colour the hover fills the row with: a dot
+       Highlight on Highlight is nothing. A ring in the reader's Canvas stands it off the bar. */
+    .inbox-item--unread .inbox-item-time::before,
+    .nav-status-dot,
+    .chart-swatch,
+    .tree-toggle,
+    .cal-month--mini .cal-day--in-range { outline: 1px solid Canvas; outline-offset: 0; }
+
+    /* A press is the one state nothing else in this mode draws. */
+    .btn:active,
+    button.list-row:active { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 }
 

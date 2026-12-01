@@ -172,20 +172,8 @@
 }
 html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 
-/* Theme the scroll + resize chrome on both panes so the browser-default white
-   scrollbar corner and resizer grip don't show through. */
-.md-editor .md-input,
-.md-editor .md-preview { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
-.md-editor .md-input::-webkit-scrollbar,
-.md-editor .md-preview::-webkit-scrollbar { width: 10px; height: 10px; }
-.md-editor .md-input::-webkit-scrollbar-thumb,
-.md-editor .md-preview::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: var(--radius-pill); }
-.md-editor .md-input::-webkit-scrollbar-thumb:hover,
-.md-editor .md-preview::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
-.md-editor .md-input::-webkit-scrollbar-track,
-.md-editor .md-preview::-webkit-scrollbar-track,
-.md-editor .md-input::-webkit-scrollbar-corner,
-.md-editor .md-preview::-webkit-scrollbar-corner { background: transparent; }
+/* The resizer grip is the one piece of scroll chrome the scrollbar properties do not reach:
+   drawn in the thumb's colour, so the browser-default grip does not show through. */
 .md-editor .md-input::-webkit-resizer,
 .md-editor .md-preview::-webkit-resizer {
     background: linear-gradient(-45deg, transparent 0 4px, var(--scrollbar) 4px 5px,

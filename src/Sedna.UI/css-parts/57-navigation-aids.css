@@ -87,7 +87,6 @@
     font-size: var(--text-3);
     white-space: nowrap;
 }
-.breadcrumb::-webkit-scrollbar { display: none; }
 .breadcrumb-item {
     display: inline-flex;
     align-items: center;
@@ -245,7 +244,6 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
         max-block-size: var(--page-toc-max);
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
         padding: var(--space-1);
         margin: calc(-1 * var(--space-1));
         mask-image: linear-gradient(to bottom, transparent, currentColor var(--page-toc-fade-start),
@@ -348,7 +346,6 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
             border-radius: var(--radius-panel);
             box-shadow: var(--shadow-dropdown);
             mask-image: none;
-            scrollbar-width: thin;
         }
         .sedna-split > .sedna-split-aside:first-child > .page-toc--rail:is(:hover, :focus-within) {
             inset-inline-start: 0;

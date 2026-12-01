@@ -36,7 +36,6 @@
     overflow-y: hidden;
     scrollbar-width: none;
 }
-.tabs::-webkit-scrollbar { display: none; }
 
 .tab {
     flex-shrink: 0;

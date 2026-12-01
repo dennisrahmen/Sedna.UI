@@ -73,7 +73,7 @@
     --tone-solid-edge: var(--go-fg);
     --tone-ring: var(--go-ring);
     --tone-ring-solid: var(--go-ring);
-    --tone-on-solid: var(--on-solid);
+    --tone-on-solid: var(--go-on-solid);
 }
 
 .btn--warn, .fab--warn, .badge--warn, .alert--warn, .callout--warn, .toast--warn, .chip--warn, .stat--warn, .tr--warn, .page-banner--warn, .ribbon--warn, .count-badge--warn {
@@ -89,7 +89,7 @@
     --tone-solid-edge: var(--warn-fg);
     --tone-ring: var(--warn-ring);
     --tone-ring-solid: var(--warn-ring-solid);
-    --tone-on-solid: var(--on-solid);
+    --tone-on-solid: var(--warn-on-solid);
 }
 
 .btn--danger, .fab--danger, .badge--danger, .alert--danger, .callout--danger, .toast--danger, .chip--danger, .stat--danger, .tr--danger, .page-banner--danger, .ribbon--danger, .count-badge--danger {
@@ -105,7 +105,7 @@
     --tone-solid-edge: var(--danger-fg);
     --tone-ring: var(--danger-ring);
     --tone-ring-solid: var(--danger-ring);
-    --tone-on-solid: var(--on-solid);
+    --tone-on-solid: var(--danger-on-solid);
 }
 
 .btn--info, .fab--info, .badge--info, .alert--info, .callout--info, .toast--info, .chip--info, .stat--info, .tr--info, .page-banner--info, .ribbon--info, .count-badge--info {

@@ -71,6 +71,8 @@
     --cal-weekend-tone-fg: var(--info-fg);
     --cal-holiday-tone-bg: var(--danger-bg);
     --cal-holiday-tone-fg: var(--danger-fg);
+    /* A filled event's ink: the calendar's own surface, which each family's accent is measured against. */
+    --cal-solid-ink:       var(--card-bg);
 
     /* What the words of a page head with a picture stand on: nothing, over the scrim. In
        forced colours the scrim, a gradient, is dropped and this is the user's canvas, which
@@ -115,6 +117,17 @@
        every filled control. Ice White here would lower all six ratios at once,
        which is why --white exists in the palette as an absolute. */
     --on-solid:        var(--white);          /* text on any filled/solid button */
+    /* The label on each semantic family's own solid, as --info-on-solid is the info family's:
+       a family whose fill moves — a theme, a contrast mode, the reader's own forced palette —
+       moves its label with it. Each follows --on-solid until something says otherwise. */
+    --go-on-solid:     var(--on-solid);
+    --warn-on-solid:   var(--on-solid);
+    --danger-on-solid: var(--on-solid);
+    /* A switch's knob while it is off, on the control edge's colour; on, it is --on-solid on --control-on. */
+    --switch-knob-off: var(--on-solid);
+    /* Text and glyphs over a picture's scrim — a video's duration, the lightbox's chrome. A picture has no
+       palette, so the scrim and this ink are a pair of their own: white on a dark scrim in every variant. */
+    --on-media:        var(--on-solid);
     /* Hover and press steps of the tones that had none, mixed from their own roles so
        every theme and variant moves them too (69-tone.css). */
     --badge-cyan-active: color-mix(in srgb, var(--badge-cyan-fg), var(--badge-cyan-bg) 25%);
@@ -145,6 +158,9 @@
        teal-400), where white fails AA; the light theme's are 600 steps, and the
        light block swaps this to white. */
     --on-viz:          var(--slate-900);
+    /* The second series' fill is cyan-600 in both variants, so its ink is dark in both: the light variant's
+       white on it is 3.53:1, and the other series are dark there and keep it. */
+    --on-viz-2:        var(--slate-900);
     --redacted:        var(--crimson-400);
 
     /* ── Brand — THE app override point ─────────────────────────────────────
@@ -465,8 +481,10 @@
     --tip-bg:        var(--slate-925);
     --tip-border:    var(--slate-600);
     --tip-fg:        var(--slate-50);
-    --scrollbar:       var(--slate-700);
-    --scrollbar-hover: var(--slate-600);
+    /* The scrollbar's thumb: 3:1 against the page, a card and a raised surface in every
+       palette (ScrollbarTests). The track is the surface under it. */
+    --scrollbar:       var(--slate-500);
+    --scrollbar-track: transparent;
     --scroll-shade:    color-mix(in srgb, var(--black) 30%, transparent);      /* scroll-edge fade */
 
     /* ── Shadows (full box-shadow values — themes swap the colour) ─────────
@@ -521,6 +539,24 @@
     --agent-skeleton-warm: color-mix(in srgb, var(--agent-from) 24%, var(--skeleton-bg));
     --agent-sphere-ring:  color-mix(in srgb, var(--agent-to) 30%, transparent);
     --agent-sphere-halo:  color-mix(in srgb, var(--agent-to) 70%, transparent);
+
+    /* Declared here, with the tokens that differ by variant, because forced colours remaps
+       them: a token a remap block names is redeclared on a subtree that names its own variant. */
+    --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
+    --field-border:       var(--slate-500);
+    --control-border:     var(--field-border);
+    --warn-hover:      var(--amber-800);
+    --warn-active:     var(--amber-900);
+    --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
+    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
+    --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
+    --warn-ring-solid: color-mix(in srgb, var(--amber-500) 50%, transparent);
+    --reconnect-warn-bg:     color-mix(in srgb, var(--amber-900) 72%, var(--slate-950));
+    --reconnect-warn-border: var(--amber-600);
+    --reconnect-warn-fg:     var(--amber-200);
+    --reconnect-fail-bg:     color-mix(in srgb, var(--crimson-900) 72%, var(--slate-950));
+    --reconnect-fail-border: var(--crimson-700);
+    --reconnect-fail-fg:     var(--crimson-400);
 }
 
 /* Everything that does not depend on the variant. Declared once, inherited by every subtree. */
@@ -577,13 +613,16 @@
        a step past --border-strong, for 3:1 against a card (StateContrastTests).
        --control-on is what a checked checkbox, a checked radio, an on switch and a
        slider's filled track and thumb are painted in. */
-    --field-border:       var(--slate-500);
-    --control-border:     var(--field-border);
 
     /* ── Disabled ───────────────────────────────────────────────────────────
        How far a disabled control's graphic fades — the check, the radio dot, the
        switch, the slider, the colour swatch. A number, not a colour. Labels do not fade. */
     --disabled-opacity: 0.4;
+
+    /* The width of every scrollbar the document draws: `auto`, the platform's own, or `thin`.
+       A scroller's width is not inherited, so a rule on every element reads this. WCAG's
+       target size asks for the normal width, which is why `auto` is the default. */
+    --scrollbar-width: auto;
 
     /* ── Topbar ─────────────────────────────────────────────────────────────
        The header's surface and what is drawn straight on it: the icon buttons, the
@@ -620,19 +659,12 @@
        "info", "secret" — informational and sensitive-value surfaces
        [data-cvd="1"] swaps ONLY the go family to blue, so go-vs-danger reads as
        blue-vs-red for deuteranopia/protanopia. Amber and brand keep their roles. */
-    --warn-hover:      var(--amber-800);
-    --warn-active:     var(--amber-900);
-    --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
-    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
-    --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
-    --warn-ring-solid: color-mix(in srgb, var(--amber-500) 50%, transparent);
 
     /* ── Component surfaces ─────────────────────────────────────────────── */
     /* A video's letterbox, and the scrim under a label or a play glyph on a picture.
        Black in every theme for the same reason as --backdrop: a film is framed in
        black, and a label on a photograph cannot know what the photograph is. */
     --media-bg:      var(--black);
-    --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
     /* The two ends of the scrim over a page head's picture (56-page-head-hero.css): strong
        where the words are, soft where the picture shows. Black in every theme, and solved
        for white text over the brightest photograph there is — HeroTests measures it. */
@@ -658,12 +690,6 @@
        the last step toward the base ramp's floor gets a darker field of the
        same hue out of tokens the theme already defines, so it follows a
        rebrand for free. Both pairs stay well clear of AA: 6.1:1 and 9.9:1. */
-    --reconnect-warn-bg:     color-mix(in srgb, var(--amber-900) 72%, var(--slate-950));
-    --reconnect-warn-border: var(--amber-600);
-    --reconnect-warn-fg:     var(--amber-200);
-    --reconnect-fail-bg:     color-mix(in srgb, var(--crimson-900) 72%, var(--slate-950));
-    --reconnect-fail-border: var(--crimson-700);
-    --reconnect-fail-fg:     var(--crimson-400);
 
     /* ── Spacing scale ──────────────────────────────────────────────────────
        Every padding, margin and gap in the library resolves through one of these.

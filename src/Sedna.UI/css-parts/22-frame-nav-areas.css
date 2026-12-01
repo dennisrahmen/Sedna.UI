@@ -71,7 +71,6 @@
        and only in the expanded rail, whose 1px divider took the last pixel. */
     padding: var(--space-4) var(--space-1);
 }
-.nav-areas-list::-webkit-scrollbar { display: none; }
 
 .nav-area {
     display: flex;

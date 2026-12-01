@@ -57,6 +57,19 @@ public sealed record SednaUiSettings
     public bool ColourBlind { get; init; }
 
     /// <summary>
+    /// <c>"system"</c>, <c>"more"</c> or <c>"off"</c> — whether the high-contrast palette follows the
+    /// reader's <c>prefers-contrast</c> setting, is always on, or is always off.
+    /// </summary>
+    /// <remarks>
+    /// <c>"more"</c> and <c>"off"</c> are <c>&lt;html data-contrast&gt;</c>; <c>"system"</c> is no
+    /// attribute. Like <see cref="Direction"/> it is written only once a choice has been stored, and
+    /// with nothing stored this reports what the document already says, so an app that sets the
+    /// attribute itself keeps it.
+    /// </remarks>
+    [JsonPropertyName("contrast")]
+    public string Contrast { get; init; } = "system";
+
+    /// <summary>
     /// <c>"comfortable"</c>, <c>"compact"</c> or <c>"touch"</c> — the spacing and control
     /// heights the page is drawn at.
     /// </summary>

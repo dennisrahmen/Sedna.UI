@@ -41,4 +41,3 @@
 .kiosk-stage { grid-area: stage; min-inline-size: 0; min-block-size: 0; }
 .kiosk-side  { grid-area: side; min-block-size: 0; inline-size: var(--kiosk-side); }
 .kiosk, .kiosk * { scrollbar-width: none; }
-.kiosk::-webkit-scrollbar, .kiosk *::-webkit-scrollbar { display: none; }

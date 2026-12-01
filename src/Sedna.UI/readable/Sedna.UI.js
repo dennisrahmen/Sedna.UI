@@ -430,7 +430,7 @@ window.sednaUi = window.sednaUi || {};
 
 /* ── 10-settings.js ──────────────────────────────────────────────── */
 /* ── Theme / accessibility settings ──────────────────────────────────────────
-   localStorage is the source of truth; the data-theme / data-variant / data-cvd /
+   localStorage is the source of truth; the data-theme / data-variant / data-cvd / data-contrast /
    data-density attributes and the dir attribute on <html> drive the CSS. The boot
    script applies them before first paint; save() keeps them applied.
 
@@ -507,6 +507,13 @@ window.sednaUi = window.sednaUi || {};
         return list.filter(function (name) { return /^[a-z][a-z0-9-]*$/.test(name); });
     }
 
+    // "more", "off" or "system": the stored choice, else the document's own attribute.
+    function storedContrast(stored) {
+        if (stored === 'more' || stored === 'off' || stored === 'system') return stored;
+        var attr = document.documentElement.getAttribute('data-contrast');
+        return (attr === 'more' || attr === 'off') ? attr : 'system';
+    }
+
     // Who wants to know when the applied settings change. Plain functions, so this
     // part stays framework-agnostic; the Blazor bridge is in 40-interop.js.
     var listeners = [];
@@ -533,6 +540,9 @@ window.sednaUi = window.sednaUi || {};
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
                 cvd:     g('cvd') === '1',
+                // A stored choice, else what the document already says: the attribute is the
+                // app's own until the reader chooses, and "system" is no attribute at all.
+                contrast: storedContrast(g('contrast')),
                 density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
                 // The document's own direction when nothing is stored, for the same
                 // reason as lang above: the host page is the authority until the
@@ -564,6 +574,11 @@ window.sednaUi = window.sednaUi || {};
 
             if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
             else root.removeAttribute('data-cvd');
+            // Only a stored choice writes the attribute, as dir does: with nothing stored the
+            // host page's own data-contrast stands. "system" is stored as itself and removes it.
+            var contrast = g('contrast');
+            if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
+            else if (contrast === 'system') root.removeAttribute('data-contrast');
             var density = g('density');
             if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
             else root.removeAttribute('data-density');

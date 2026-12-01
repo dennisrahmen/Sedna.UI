@@ -55,7 +55,7 @@ internal static class TokenGroups
         new("Colour roles", "Surfaces, text, lines", [
             "--bg", "--bg-elevated", "--bg-hover", "--fg", "--fg-soft", "--muted", "--placeholder",
             "--border", "--border-strong", "--border-hover", "--divider", "--card-bg",
-            "--surface-soft", "--surface-strong", "--on-solid", "--on-viz", "--redacted",
+            "--surface-soft", "--surface-strong", "--on-solid", "--on-media", "--on-viz", "--on-viz-2", "--redacted",
         ]),
 
         new("Colour roles", "Named surfaces and elevation", [
@@ -86,7 +86,7 @@ internal static class TokenGroups
 
         // The edge of every box a reader types or picks into, at rest and focused, apart
         // from --border so fields can be firmed up without firming up every divider.
-        new("Controls and chrome", "Fields", ["--field-border", "--field-border-focus", "--field-border-danger", "--field-border-warn", "--control-border", "--control-on", "--rating-on", "--rating-off", "--focus-ring"]),
+        new("Controls and chrome", "Fields", ["--field-border", "--field-border-focus", "--field-border-danger", "--field-border-warn", "--control-border", "--control-on", "--switch-knob-off", "--rating-on", "--rating-off", "--focus-ring"]),
 
         // A disabled control: its label, fill and edge — the label still at 4.5:1.
         new("Controls and chrome", "Disabled", ["--disabled-fg", "--disabled-bg", "--disabled-border"]),
@@ -108,17 +108,17 @@ internal static class TokenGroups
         new("Controls and chrome", "Panel bars", ["--modal-head-bg", "--modal-foot-bg", "--card-head-bg"]),
 
         new("Status", "Go (sends outward)", [
-            "--go-solid", "--go-hover", "--go-active", "--go-bg", "--go-bg-hover", "--go-bg-active",
+            "--go-solid", "--go-on-solid", "--go-hover", "--go-active", "--go-bg", "--go-bg-hover", "--go-bg-active",
             "--go-border", "--go-fg", "--go-ring",
         ]),
 
         new("Status", "Warn (control changes)", [
-            "--warn-solid", "--warn-hover", "--warn-active", "--warn-bg", "--warn-bg-hover",
+            "--warn-solid", "--warn-on-solid", "--warn-hover", "--warn-active", "--warn-bg", "--warn-bg-hover",
             "--warn-bg-active", "--warn-border", "--warn-fg", "--warn-ring", "--warn-ring-solid",
         ]),
 
         new("Status", "Danger", [
-            "--danger-solid", "--danger-hover", "--danger-active", "--danger-bg", "--danger-bg-hover", "--danger-bg-active",
+            "--danger-solid", "--danger-on-solid", "--danger-hover", "--danger-active", "--danger-bg", "--danger-bg-hover", "--danger-bg-active",
             "--danger-border", "--danger-border-strong", "--danger-fg", "--danger-ring",
         ]),
 
@@ -146,7 +146,7 @@ internal static class TokenGroups
         new("Controls and chrome", "Component surfaces", [
             "--badge-bg", "--table-head-bg", "--btn-active-bg", "--code-fg", "--code-bg",
             "--backdrop", "--overlay", "--spotlight-dim", "--media-bg", "--media-scrim", "--hero-scrim-strong", "--hero-scrim-soft", "--hero-text-bg", "--tip-bg", "--tip-border", "--tip-fg",
-            "--scrollbar", "--scrollbar-hover", "--scroll-shade",
+            "--scrollbar", "--scrollbar-track", "--scrollbar-width", "--scroll-shade",
             "--progress-track", "--skeleton-bg", "--skeleton-sheen",
             "--presence-out-of-office",
         ]),
@@ -160,7 +160,7 @@ internal static class TokenGroups
 
         new("Controls and chrome", "Calendar shades", [
             "--cal-weekend-bg", "--cal-holiday-bg",
-            "--cal-weekend-tone-bg", "--cal-weekend-tone-fg", "--cal-holiday-tone-bg", "--cal-holiday-tone-fg",
+            "--cal-weekend-tone-bg", "--cal-weekend-tone-fg", "--cal-holiday-tone-bg", "--cal-holiday-tone-fg", "--cal-solid-ink",
         ]),
 
         new("Controls and chrome", "Reconnect banner", [

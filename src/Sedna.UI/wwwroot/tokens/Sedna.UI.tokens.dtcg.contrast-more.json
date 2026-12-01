@@ -493,6 +493,10 @@
     }
   },
   "field": {
+    "field-border": {
+      "$type": "color",
+      "$value": "{slate.slate-300}"
+    },
     "field-border-danger": {
       "$type": "color",
       "$value": "{crimson.crimson-300}"
@@ -694,10 +698,6 @@
     "scrollbar": {
       "$type": "color",
       "$value": "{slate.slate-400}"
-    },
-    "scrollbar-hover": {
-      "$type": "color",
-      "$value": "{slate.slate-300}"
     }
   },
   "secret": {
