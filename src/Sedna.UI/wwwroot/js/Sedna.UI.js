@@ -2379,17 +2379,31 @@ window.sednaUi = window.sednaUi || {};
     }, true);
 })(window.sednaUi);
 (function (ui) {
+    var sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var t = entries[i].target;
+            var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
+            if (el) mark(el);
+        }
+    }) : null;
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
         var pos = Math.abs(el.scrollLeft);
         el.toggleAttribute('data-scroll-start', max <= 1 || pos <= 1);
         el.toggleAttribute('data-scroll-end', max <= 1 || pos >= max - 1);
     }
+    function track(el) {
+        if (!sizes) return;
+        sizes.observe(el);
+        if (el.firstElementChild) sizes.observe(el.firstElementChild);
+    }
     function markAll(root) {
         var scope = root && root.querySelectorAll ? root : document;
         var all = scope.querySelectorAll('.sedna-scroll-x');
-        for (var i = 0; i < all.length; i++) mark(all[i]);
-        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) mark(scope);
+        for (var i = 0; i < all.length; i++) { mark(all[i]); track(all[i]); }
+        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) { mark(scope); track(scope); }
+        var holder = scope !== document && scope.closest ? scope.closest('.sedna-scroll-x') : null;
+        if (holder) { mark(holder); track(holder); }
     }
     document.addEventListener('scroll', function (e) {
         var el = e.target;
@@ -6940,7 +6954,7 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var said = typeof WeakMap === 'function' ? new WeakMap() : null;
-    var settling = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var heading = typeof WeakMap === 'function' ? new WeakMap() : null;
     function rootOf(el) {
         if (typeof el === 'string') el = document.getElementById(el);
         return el && el.closest ? el.closest('[data-carousel]') : null;
@@ -6964,6 +6978,7 @@ window.sednaUi = window.sednaUi || {};
             var at = Math.abs(offset(track, slides[i], back));
             if (at < bestAt - 0.5) { best = i; bestAt = at; }
         }
+        if (slides.length && edges(track).end && !edges(track).start) return slides.length - 1;
         return best;
     }
     function edges(track) {
@@ -7021,16 +7036,24 @@ window.sednaUi = window.sednaUi || {};
         index = Math.max(0, Math.min(slides.length - 1, index | 0));
         var back = rtl(track);
         var by = offset(track, slides[index], back);
+        var max = track.scrollWidth - track.clientWidth;
         var left = track.scrollLeft + (back ? -by : by);
+        left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
         var smooth = !(reduce && reduce.matches);
-        track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'auto' });
+        if (heading) heading.delete(c);
+        if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
+        track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'instant' });
         if (!smooth) mark(c, true);
+        else if (heading) heading.set(c, index);
         return index;
+    }
+    function from(c) {
+        return heading && heading.has(c) ? heading.get(c) : current(c);
     }
     ui.carousel = {
         go: go,
-        next: function (el) { var c = rootOf(el); return c ? go(c, current(c) + 1) : -1; },
-        prev: function (el) { var c = rootOf(el); return c ? go(c, current(c) - 1) : -1; },
+        next: function (el) { var c = rootOf(el); return c ? go(c, from(c) + 1) : -1; },
+        prev: function (el) { var c = rootOf(el); return c ? go(c, from(c) - 1) : -1; },
         current: function (el) { var c = rootOf(el); return c ? current(c) : -1; }
     };
     document.addEventListener('click', function (e) {
@@ -7057,7 +7080,7 @@ window.sednaUi = window.sednaUi || {};
         }
         var c = rootOf(track);
         if (!c) return;
-        var back = rtl(track), now = current(c), to;
+        var back = rtl(track), now = from(c), to;
         if (e.key === 'ArrowRight') to = back ? now - 1 : now + 1;
         else if (e.key === 'ArrowLeft') to = back ? now + 1 : now - 1;
         else if (e.key === 'Home') to = 0;
@@ -7068,9 +7091,7 @@ window.sednaUi = window.sednaUi || {};
     });
     var frame = null;
     function settle(c) {
-        if (!settling) return;
-        clearTimeout(settling.get(c));
-        settling.delete(c);
+        if (heading) heading.delete(c);
         mark(c, true);
     }
     document.addEventListener('scroll', function (e) {
@@ -7079,10 +7100,6 @@ window.sednaUi = window.sednaUi || {};
         var c = rootOf(track);
         if (!c) return;
         if (!frame) frame = requestAnimationFrame(function () { frame = null; mark(c, false); });
-        if (settling) {
-            clearTimeout(settling.get(c));
-            settling.set(c, setTimeout(function () { settle(c); }, 150));
-        }
     }, true);
     document.addEventListener('scrollend', function (e) {
         var track = e.target;

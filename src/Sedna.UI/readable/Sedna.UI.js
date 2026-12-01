@@ -3857,9 +3857,22 @@ window.sednaUi = window.sednaUi || {};
    query works the two agree; where it does not, the attributes are the only signal.
    They are attributes an app never renders, so a Blazor re-render neither reverts
    them nor fights over them — the observer below puts them back on a node that was
-   replaced. Nothing here is a public member: the attributes are the whole contract.
+   replaced. A scroller is also marked when it or its content changes size — a container
+   that narrows, rows that arrive into one that is already there — so the marks never
+   describe a size the scroller no longer has. Nothing here is a public member: the
+   attributes are the whole contract.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
+
+    // Watches the scroller and what it holds: the container narrowing and the content
+    // growing both change whether it scrolls.
+    var sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var t = entries[i].target;
+            var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
+            if (el) mark(el);
+        }
+    }) : null;
 
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
@@ -3870,11 +3883,20 @@ window.sednaUi = window.sednaUi || {};
         el.toggleAttribute('data-scroll-end', max <= 1 || pos >= max - 1);
     }
 
+    function track(el) {
+        if (!sizes) return;
+        sizes.observe(el);
+        if (el.firstElementChild) sizes.observe(el.firstElementChild);
+    }
+
     function markAll(root) {
         var scope = root && root.querySelectorAll ? root : document;
         var all = scope.querySelectorAll('.sedna-scroll-x');
-        for (var i = 0; i < all.length; i++) mark(all[i]);
-        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) mark(scope);
+        for (var i = 0; i < all.length; i++) { mark(all[i]); track(all[i]); }
+        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) { mark(scope); track(scope); }
+        // Rows added into a scroller that is already there change what it holds.
+        var holder = scope !== document && scope.closest ? scope.closest('.sedna-scroll-x') : null;
+        if (holder) { mark(holder); track(holder); }
     }
 
     /* Capture, because `scroll` does not bubble. */
@@ -10886,7 +10908,9 @@ window.sednaUi = window.sednaUi || {};
 
     var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var said = typeof WeakMap === 'function' ? new WeakMap() : null;
-    var settling = typeof WeakMap === 'function' ? new WeakMap() : null;
+    // The slide a press has sent the track towards and it has not yet reached, so a second
+    // press before it arrives goes on from there instead of from where the track still is.
+    var heading = typeof WeakMap === 'function' ? new WeakMap() : null;
 
     function rootOf(el) {
         if (typeof el === 'string') el = document.getElementById(el);
@@ -10918,6 +10942,9 @@ window.sednaUi = window.sednaUi || {};
             var at = Math.abs(offset(track, slides[i], back));
             if (at < bestAt - 0.5) { best = i; bestAt = at; }
         }
+        // At the end the last slide is the one in view, though with two or more to a view
+        // the track stops before its start reaches the track's.
+        if (slides.length && edges(track).end && !edges(track).start) return slides.length - 1;
         return best;
     }
 
@@ -10990,20 +11017,33 @@ window.sednaUi = window.sednaUi || {};
 
         var back = rtl(track);
         var by = offset(track, slides[index], back);
+        var max = track.scrollWidth - track.clientWidth;
         var left = track.scrollLeft + (back ? -by : by);
+        // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
+        left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
         var smooth = !(reduce && reduce.matches);
-        track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'auto' });
-        // An instant scroll has landed already; a smooth one is marked as it moves.
+        if (heading) heading.delete(c);
+        if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
+        // `instant`, not `auto`: an app's `scroll-behavior: smooth` is not asked for here.
+        track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'instant' });
+        // An instant scroll has landed already; a smooth one is marked as it moves and is
+        // headed for `index` until it comes to rest.
         if (!smooth) mark(c, true);
+        else if (heading) heading.set(c, index);
         return index;
+    }
+
+    /* Where a step starts: the slide the track is heading for, else the one in view. */
+    function from(c) {
+        return heading && heading.has(c) ? heading.get(c) : current(c);
     }
 
     ui.carousel = {
         /* Goes to the slide at `index`, counted from 0, in the carousel `el` is or is
            inside — an element or an id. Returns the index it goes to, or -1. */
         go: go,
-        next: function (el) { var c = rootOf(el); return c ? go(c, current(c) + 1) : -1; },
-        prev: function (el) { var c = rootOf(el); return c ? go(c, current(c) - 1) : -1; },
+        next: function (el) { var c = rootOf(el); return c ? go(c, from(c) + 1) : -1; },
+        prev: function (el) { var c = rootOf(el); return c ? go(c, from(c) - 1) : -1; },
         /* The index of the slide in view, or -1. */
         current: function (el) { var c = rootOf(el); return c ? current(c) : -1; }
     };
@@ -11036,7 +11076,7 @@ window.sednaUi = window.sednaUi || {};
         }
         var c = rootOf(track);
         if (!c) return;
-        var back = rtl(track), now = current(c), to;
+        var back = rtl(track), now = from(c), to;
         if (e.key === 'ArrowRight') to = back ? now - 1 : now + 1;
         else if (e.key === 'ArrowLeft') to = back ? now + 1 : now - 1;
         else if (e.key === 'Home') to = 0;
@@ -11046,13 +11086,10 @@ window.sednaUi = window.sednaUi || {};
         go(c, to);
     });
 
-    /* Marked as it scrolls, a frame at a time; said once it comes to rest — at
-       `scrollend` where the engine has it, else when a moment passes with no scroll. */
+    /* Marked as it scrolls, a frame at a time; said once it comes to rest, at `scrollend`. */
     var frame = null;
     function settle(c) {
-        if (!settling) return;
-        clearTimeout(settling.get(c));
-        settling.delete(c);
+        if (heading) heading.delete(c);
         mark(c, true);
     }
 
@@ -11062,11 +11099,6 @@ window.sednaUi = window.sednaUi || {};
         var c = rootOf(track);
         if (!c) return;
         if (!frame) frame = requestAnimationFrame(function () { frame = null; mark(c, false); });
-        if (settling) {
-            clearTimeout(settling.get(c));
-            // page-timer: the fallback for an engine without `scrollend`.
-            settling.set(c, setTimeout(function () { settle(c); }, 150));
-        }
     }, true);
 
     document.addEventListener('scrollend', function (e) {
