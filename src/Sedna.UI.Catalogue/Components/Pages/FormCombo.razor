@@ -153,7 +153,14 @@
             <code>.chip--invalid</code> keeps a rejected entry as a chip rather than throwing the typo away;
             clicking its label in a managed field puts it back in the input. A managed field checks addresses
             with <code>data-combo-validate="email"</code>, which, unlike <code>type="email"</code>, rejects a
-            domain with no dot.
+            domain with no dot. The rejected chip is also underlined with a wave, so it is told by more than its
+            tint, and the field says what changed: an empty <code>[data-combo-live]</code> polite region carries
+            the app's sentences (<code>data-combo-added</code>, <code>-removed</code>, <code>-cleared</code>,
+            <code>-invalid</code>, <code>-empty</code>, with <code>{label}</code>, <code>{labels}</code> and
+            <code>{query}</code> filled in), and <code>data-combo-invalid</code> is also the text of the
+            <code>[data-combo-error]</code> element the input's <code>aria-describedby</code> names, shown only
+            while an entry is refused. Where C#
+            renders the chips the app says what it changed in its own region.
         </p>
     </CatExample>
 

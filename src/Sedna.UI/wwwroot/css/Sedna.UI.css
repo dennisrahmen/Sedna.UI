@@ -6819,6 +6819,11 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
 }
 .chip--invalid > i,
 .chip--invalid .chip-dismiss { color: var(--danger-fg); }
+.chip--invalid .chip-label {
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+}
 button.chip { font-family: inherit; cursor: pointer; }
 button.chip:hover { border-color: var(--border-hover); }
 button.chip:not([aria-pressed="true"], .chip--active):hover,

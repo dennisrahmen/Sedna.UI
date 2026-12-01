@@ -12526,6 +12526,13 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
 }
 .chip--invalid > i,
 .chip--invalid .chip-dismiss { color: var(--danger-fg); }
+/* The wave is the cue that does not rest on colour: a rejected chip is told from an accepted one
+   by its text as well as its tint. */
+.chip--invalid .chip-label {
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+}
 
 /* A chip that is a <button>: a filter offered and toggled in place, such as a log
    level. `aria-pressed` carries the state for a screen reader and, on a button, the

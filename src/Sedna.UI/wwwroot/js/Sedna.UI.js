@@ -3432,6 +3432,15 @@ window.sednaUi = window.sednaUi || {};
         }
         mark(host);
         paint(host);
+        nothing(host);
+    }
+    function nothing(host) {
+        if (!empty) return;
+        var q = query(host);
+        var none = !!q && !fromServer(host) && options(host).every(function (o) { return o.hidden; });
+        if (empty.get(host) === none) return;
+        empty.set(host, none);
+        if (none) say(host, 'empty', { query: q });
     }
     function runs(q, text) {
         var n = q.toLowerCase(), h = text.toLowerCase();
@@ -3556,6 +3565,16 @@ window.sednaUi = window.sednaUi || {};
             return (c.getAttribute('data-value') || '').toLowerCase() === key;
         })[0] || null;
     }
+    function say(host, kind, values) {
+        var live = host.querySelector('[data-combo-live]');
+        var sentence = live && live.getAttribute('data-combo-' + kind);
+        if (!sentence) return null;
+        var said = sentence.replace(/\{(label|labels|query)\}/g, function (all, name) { return values && values[name] !== undefined ? values[name] : ''; });
+        live.textContent = live.textContent === said ? said + ' ' : said;
+        return said;
+    }
+    var refused = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var empty = typeof WeakMap === 'function' ? new WeakMap() : null;
     function addChip(host, value, label) {
         var template = host.querySelector('template[data-combo-chip]');
         var input = inputOf(host);
@@ -3571,6 +3590,7 @@ window.sednaUi = window.sednaUi || {};
         if (text) text.textContent = label;
         toArray(chip.querySelectorAll('input[type="hidden"]')).forEach(function (h) { h.value = value; });
         input.parentNode.insertBefore(chip, input);
+        say(host, 'added', { label: label });
     }
     function unselect(host, value) {
         options(host).forEach(function (o) {
@@ -3587,6 +3607,19 @@ window.sednaUi = window.sednaUi || {};
         });
         if (bad) input.setAttribute('aria-invalid', 'true');
         else input.removeAttribute('aria-invalid');
+        var labels = chips(host).filter(function (c) { return c.classList.contains('chip--invalid'); })
+            .map(function (c) { return c.getAttribute('data-value') || ''; }).join(', ');
+        var error = host.querySelector('[data-combo-error]');
+        var sentence = host.querySelector('[data-combo-live]');
+        var text = sentence ? (sentence.getAttribute('data-combo-invalid') || '').replace(/\{(labels|label)\}/g, labels) : '';
+        if (error) {
+            if (bad && text) error.textContent = text;
+            error.hidden = !(bad && text);
+        }
+        if (refused && refused.get(host) !== labels) {
+            refused.set(host, labels);
+            if (bad) say(host, 'invalid', { label: labels, labels: labels });
+        }
     }
     function selectManaged(host, option) {
         var mode = modeOf(host), value = valueOf(option), label = labelOf(option);
@@ -3759,7 +3792,9 @@ window.sednaUi = window.sednaUi || {};
             if (managed(host)) {
                 var chip = dismiss.closest('.chip');
                 var value = chip.getAttribute('data-value');
+                var gone = (chip.querySelector('.chip-label') || chip).textContent.trim();
                 chip.remove();
+                say(host, 'removed', { label: gone });
                 if (value !== null) {
                     if (treeOf(host)) untree(host, value);
                     else unselect(host, value);
@@ -3782,6 +3817,7 @@ window.sednaUi = window.sednaUi || {};
         if (e.target.closest('.form-combo-clear')) {
             if (managed(host)) {
                 chips(host).forEach(function (c) { c.remove(); });
+                say(host, 'cleared');
                 options(host).forEach(function (o) { o.setAttribute('aria-selected', 'false'); });
                 var tree = treeOf(host);
                 if (tree) ui._.tree.items(tree).forEach(function (i) {

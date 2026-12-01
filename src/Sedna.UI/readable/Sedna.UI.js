@@ -5193,6 +5193,20 @@ window.sednaUi = window.sednaUi || {};
    attributes is replaced with the chip's label. Leave data-combo-managed off
    wherever C# renders the chips: both would add one.
 
+   THE FIELD'S CHANGES ARE SAID. The nearest `[data-combo-live]` is the app's polite live region,
+   and its attributes are the app's sentences — {label}, {labels} and {query} filled in:
+
+     data-combo-added="{label} added."          a chip was added (a managed field)
+     data-combo-removed="{label} removed."      a chip was removed (a managed field)
+     data-combo-cleared="Every address removed."
+     data-combo-invalid="{labels} is not an e-mail address."   an entry was refused
+     data-combo-empty="Nothing matches {query}."   the filter left no option
+
+   A sentence the app did not write is not said. `data-combo-invalid` is also written into the
+   `[data-combo-error]` element, shown while an entry is refused and hidden again once none is,
+   so the message the input's `aria-describedby` names says why it is `aria-invalid`. Where C#
+   renders the chips the app says what it changed in its own region; the script has no part in it.
+
    A TREE SELECT is the same field with a `.tree` (role="tree") in the panel in place of
    the listbox. Its items are the options: ↓ ↑ move between the visible ones, → ← open
    and close a branch while nothing is typed (mirrored in RTL), Enter clicks the item's
@@ -5389,6 +5403,17 @@ window.sednaUi = window.sednaUi || {};
         }
         mark(host);
         paint(host);
+        nothing(host);
+    }
+
+    /* The filter left no option: said once, and again after something matched in between. */
+    function nothing(host) {
+        if (!empty) return;
+        var q = query(host);
+        var none = !!q && !fromServer(host) && options(host).every(function (o) { return o.hidden; });
+        if (empty.get(host) === none) return;
+        empty.set(host, none);
+        if (none) say(host, 'empty', { query: q });
     }
 
     /* Where the query sits in a label, as [start, end) runs: the substring when
@@ -5547,6 +5572,21 @@ window.sednaUi = window.sednaUi || {};
         })[0] || null;
     }
 
+    /* One sentence in the app's words into the field's live region. The same sentence twice is
+       not a change, so a screen reader would stay silent on the second: a trailing no-break space
+       makes it one. */
+    function say(host, kind, values) {
+        var live = host.querySelector('[data-combo-live]');
+        var sentence = live && live.getAttribute('data-combo-' + kind);
+        if (!sentence) return null;
+        var said = sentence.replace(/\{(label|labels|query)\}/g, function (all, name) { return values && values[name] !== undefined ? values[name] : ''; });
+        live.textContent = live.textContent === said ? said + ' ' : said;
+        return said;
+    }
+
+    var refused = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var empty = typeof WeakMap === 'function' ? new WeakMap() : null;
+
     function addChip(host, value, label) {
         var template = host.querySelector('template[data-combo-chip]');
         var input = inputOf(host);
@@ -5564,6 +5604,7 @@ window.sednaUi = window.sednaUi || {};
         toArray(chip.querySelectorAll('input[type="hidden"]')).forEach(function (h) { h.value = value; });
 
         input.parentNode.insertBefore(chip, input);
+        say(host, 'added', { label: label });
     }
 
     function unselect(host, value) {
@@ -5582,6 +5623,21 @@ window.sednaUi = window.sednaUi || {};
         });
         if (bad) input.setAttribute('aria-invalid', 'true');
         else input.removeAttribute('aria-invalid');
+
+        // The message the input's aria-describedby names, and one announcement when the set refused changes.
+        var labels = chips(host).filter(function (c) { return c.classList.contains('chip--invalid'); })
+            .map(function (c) { return c.getAttribute('data-value') || ''; }).join(', ');
+        var error = host.querySelector('[data-combo-error]');
+        var sentence = host.querySelector('[data-combo-live]');
+        var text = sentence ? (sentence.getAttribute('data-combo-invalid') || '').replace(/\{(labels|label)\}/g, labels) : '';
+        if (error) {
+            if (bad && text) error.textContent = text;
+            error.hidden = !(bad && text);
+        }
+        if (refused && refused.get(host) !== labels) {
+            refused.set(host, labels);
+            if (bad) say(host, 'invalid', { label: labels, labels: labels });
+        }
     }
 
     /* A managed field's own selection. Only ever reached with data-combo-managed —
@@ -5831,7 +5887,9 @@ window.sednaUi = window.sednaUi || {};
             if (managed(host)) {
                 var chip = dismiss.closest('.chip');
                 var value = chip.getAttribute('data-value');
+                var gone = (chip.querySelector('.chip-label') || chip).textContent.trim();
                 chip.remove();
+                say(host, 'removed', { label: gone });
                 if (value !== null) {
                     if (treeOf(host)) untree(host, value);
                     else unselect(host, value);
@@ -5857,6 +5915,7 @@ window.sednaUi = window.sednaUi || {};
         if (e.target.closest('.form-combo-clear')) {
             if (managed(host)) {
                 chips(host).forEach(function (c) { c.remove(); });
+                say(host, 'cleared');
                 options(host).forEach(function (o) { o.setAttribute('aria-selected', 'false'); });
                 var tree = treeOf(host);
                 if (tree) ui._.tree.items(tree).forEach(function (i) {
