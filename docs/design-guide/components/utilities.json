@@ -79,7 +79,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region" ],
-    "stamp": "e606fbd43853854c"
+    "stamp": "015399a03223e09a"
   },
   {
     "page": "/utility-safe-area",

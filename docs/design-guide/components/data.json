@@ -18,7 +18,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "5bb03367f9a5530a"
+    "stamp": "43f59760f5d6b289"
   },
   {
     "page": "/table-editing",
@@ -68,7 +68,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "0f9b7371f7d05ef2"
+    "stamp": "80e6474a097f6dd0"
   },
   {
     "page": "/filtering",
@@ -87,7 +87,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "8ef9fefe2d7943de"
+    "stamp": "afcb7e8f2a2c9de6"
   },
   {
     "page": "/stat",
@@ -171,7 +171,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "5070373639123192"
+    "stamp": "ed4e940aab3ebb82"
   },
   {
     "page": "/calendar-agenda",
@@ -188,7 +188,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "16612ce2e092606d"
+    "stamp": "9c9fd756d1571db4"
   },
   {
     "page": "/pager",
@@ -205,7 +205,7 @@
       { "text": "Saying where a page sits in a hierarchy", "instead": "/breadcrumbs" }
     ],
     "goals": [ "compare-records", "page-through-results", "find-a-record-on-a-list-page", "search-everything" ],
-    "stamp": "97211bbcae8ea096"
+    "stamp": "3ce5a20aba78e76e"
   },
   {
     "page": "/chart",
@@ -272,7 +272,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "b2184fa8532782d1"
+    "stamp": "49a3623625bebf08"
   },
   {
     "page": "/graph-plugins",

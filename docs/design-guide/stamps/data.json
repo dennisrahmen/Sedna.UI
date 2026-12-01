@@ -47,10 +47,10 @@
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "60ecb8b55ff1be81",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "8443e3c2b50a6d6f",
     "src/Sedna.UI/css-parts/66-calendar-agenda.css": "07787691b9ff38ae",
-    "src/Sedna.UI/css-parts/66-calendar.css": "07c99f9e44bad7ae",
+    "src/Sedna.UI/css-parts/66-calendar.css": "f7bbfd91b7654f4a",
     "src/Sedna.UI/js-parts/20-tips.js": "0513b59bff223ee4",
     "src/Sedna.UI/js-parts/22-popover.js": "8a05431b2d66def7",
-    "src/Sedna.UI/js-parts/22-scroll-edge.js": "42a5f951d5a9617d"
+    "src/Sedna.UI/js-parts/22-scroll-edge.js": "38b1b81819d49341"
   },
   "/calendar-agenda": {
     "src/Sedna.UI.Catalogue/Components/Pages/CalendarAgenda.razor": "77afa424b3cf312b",
@@ -65,10 +65,10 @@
     "src/Sedna.UI/css-parts/46-form-layout.css": "78ddc87e44ee3151",
     "src/Sedna.UI/css-parts/65-popover.css": "80b8a33e967097c3",
     "src/Sedna.UI/css-parts/66-calendar-agenda.css": "07787691b9ff38ae",
-    "src/Sedna.UI/css-parts/66-calendar.css": "07c99f9e44bad7ae",
+    "src/Sedna.UI/css-parts/66-calendar.css": "f7bbfd91b7654f4a",
     "src/Sedna.UI/js-parts/22-popover.js": "8a05431b2d66def7",
     "src/Sedna.UI/js-parts/22-tree.js": "4e9eefd37ed6656c",
-    "src/Sedna.UI/js-parts/26-drag.js": "d9bdf7f82120d241",
+    "src/Sedna.UI/js-parts/26-drag.js": "867fd358feeeb35d",
     "src/Sedna.UI/js-parts/26-panels.js": "600c60b25bbbd10e",
     "src/Sedna.UI/js-parts/26-resize.js": "b78c7863bfdfbd96"
   },
@@ -124,7 +124,7 @@
     "src/Sedna.UI/js-parts/21-readonly.js": "5b20258743ff7fbd",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-toolbar.js": "e1c426319c17d9a2"
+    "src/Sedna.UI/js-parts/22-toolbar.js": "5d8a136c27803fde"
   },
   "/graph": {
     "src/Sedna.UI.Catalogue/Components/Pages/Graph.razor": "0238c08518ebe104",
@@ -230,7 +230,7 @@
     "src/Sedna.UI/js-parts/20-tips.js": "0513b59bff223ee4",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-toolbar.js": "e1c426319c17d9a2",
+    "src/Sedna.UI/js-parts/22-toolbar.js": "5d8a136c27803fde",
     "src/Sedna.UI/js-parts/43-graph.js": "4975e3a7312c8122",
     "src/Sedna.UI/js-parts/51-toast.js": "2fb04f633c667a90"
   },
@@ -304,7 +304,7 @@
     "src/Sedna.UI.Catalogue/Examples/Pager/Pagination.razor": "334b00003b605b5e",
     "src/Sedna.UI.Catalogue/Examples/Pager/PaginationViewState.razor": "375314a15a7ebcc0",
     "src/Sedna.UI.Catalogue/Examples/Pager/UnderATable.razor": "acd981ad16da1ba1",
-    "src/Sedna.UI/css-parts/57-navigation-aids.css": "91e50a054d18a78e"
+    "src/Sedna.UI/css-parts/57-navigation-aids.css": "35f30c828deeefa1"
   },
   "/sparkline": {
     "src/Sedna.UI.Catalogue/Components/Pages/Sparkline.razor": "15612b94887b8f1f",
@@ -370,7 +370,7 @@
     "src/Sedna.UI/editor-parts/65-mention.js": "cf961ecb9dfea54a",
     "src/Sedna.UI/js-parts/22-listbox.js": "2790c21b54465252",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-scroll-edge.js": "42a5f951d5a9617d",
+    "src/Sedna.UI/js-parts/22-scroll-edge.js": "38b1b81819d49341",
     "src/Sedna.UI/js-parts/22-tree.js": "4e9eefd37ed6656c",
     "src/Sedna.UI/js-parts/23-combo.js": "e330a09c26d12a4f",
     "src/Sedna.UI/js-parts/23-mention.js": "01d3e6759ea2e2c3",
@@ -398,12 +398,12 @@
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-listbox.js": "2790c21b54465252",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-scroll-edge.js": "42a5f951d5a9617d",
-    "src/Sedna.UI/js-parts/22-toolbar.js": "e1c426319c17d9a2",
+    "src/Sedna.UI/js-parts/22-scroll-edge.js": "38b1b81819d49341",
+    "src/Sedna.UI/js-parts/22-toolbar.js": "5d8a136c27803fde",
     "src/Sedna.UI/js-parts/22-tree.js": "4e9eefd37ed6656c",
     "src/Sedna.UI/js-parts/23-combo.js": "e330a09c26d12a4f",
     "src/Sedna.UI/js-parts/23-mention.js": "01d3e6759ea2e2c3",
-    "src/Sedna.UI/js-parts/26-drag.js": "d9bdf7f82120d241",
+    "src/Sedna.UI/js-parts/26-drag.js": "867fd358feeeb35d",
     "src/Sedna.UI/js-parts/26-panels.js": "600c60b25bbbd10e",
     "src/Sedna.UI/js-parts/26-resize.js": "b78c7863bfdfbd96"
   },

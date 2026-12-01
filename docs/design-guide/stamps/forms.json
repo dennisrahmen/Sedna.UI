@@ -146,7 +146,7 @@
     "src/Sedna.UI/css-parts/53-chip.css": "57f5805c375d59a8",
     "src/Sedna.UI/css-parts/61-buttons-extra.css": "5b6ef9c7e90deb1e",
     "src/Sedna.UI/css-parts/65-popover.css": "80b8a33e967097c3",
-    "src/Sedna.UI/css-parts/66-calendar.css": "07c99f9e44bad7ae",
+    "src/Sedna.UI/css-parts/66-calendar.css": "f7bbfd91b7654f4a",
     "src/Sedna.UI/css-parts/80-utilities.css": "dcd9399627a08f1a",
     "src/Sedna.UI/js-parts/21-dependent.js": "bbaec1ea170566c5",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
@@ -318,7 +318,7 @@
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-listbox.js": "2790c21b54465252",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-toolbar.js": "e1c426319c17d9a2",
+    "src/Sedna.UI/js-parts/22-toolbar.js": "5d8a136c27803fde",
     "src/Sedna.UI/js-parts/22-tree.js": "4e9eefd37ed6656c",
     "src/Sedna.UI/js-parts/23-combo.js": "e330a09c26d12a4f",
     "src/Sedna.UI/js-parts/23-mention.js": "01d3e6759ea2e2c3"

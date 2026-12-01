@@ -95,7 +95,7 @@
     "src/Sedna.UI/js-parts/21-reveal.js": "c4fecfd8788f8ca5",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-toolbar.js": "e1c426319c17d9a2",
+    "src/Sedna.UI/js-parts/22-toolbar.js": "5d8a136c27803fde",
     "src/Sedna.UI/js-parts/23-combo.js": "e330a09c26d12a4f",
     "src/Sedna.UI/js-parts/27-output.js": "32769fc034f87eac",
     "src/Sedna.UI/js-parts/27-workflow.js": "63763826fdc679ba"
@@ -119,8 +119,8 @@
     "src/Sedna.UI/css-parts/66-inbox.css": "20d4b994ee7f0eb0",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-toolbar.js": "e1c426319c17d9a2",
-    "src/Sedna.UI/js-parts/23-tabs.js": "84ae9f431a3eab4d"
+    "src/Sedna.UI/js-parts/22-toolbar.js": "5d8a136c27803fde",
+    "src/Sedna.UI/js-parts/23-tabs.js": "d08879203121ae90"
   },
   "/progress": {
     "src/Sedna.UI.Catalogue/Components/Pages/Progress.razor": "e4e70d66ea01c8ec",

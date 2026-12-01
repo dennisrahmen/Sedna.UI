@@ -60,7 +60,7 @@
     "src/Sedna.UI/css-parts/20-frame-layouts.css": "dda8dfde8689ab55",
     "src/Sedna.UI/css-parts/42-empty-state.css": "1db61f292dc13633",
     "src/Sedna.UI/css-parts/42-state-art.css": "100ed38817af0329",
-    "src/Sedna.UI/css-parts/57-navigation-aids.css": "91e50a054d18a78e",
+    "src/Sedna.UI/css-parts/57-navigation-aids.css": "35f30c828deeefa1",
     "src/Sedna.UI/js-parts/21-copy.js": "aea50bb40b6b5197",
     "src/Sedna.UI/js-parts/23-nav.js": "89ac7f455237f563",
     "src/Sedna.UI/js-parts/29-time.js": "f549051fa43c4478",
@@ -147,7 +147,7 @@
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
     "src/Sedna.UI/graph-parts/70-graph.js": "a126adda623ade1e",
     "src/Sedna.UI/js-parts/23-nav.js": "89ac7f455237f563",
-    "src/Sedna.UI/js-parts/23-tabs.js": "84ae9f431a3eab4d"
+    "src/Sedna.UI/js-parts/23-tabs.js": "d08879203121ae90"
   },
   "/page-recipes": {
     "src/Sedna.UI.Catalogue/Components/Pages/PageRecipes.razor": "1adfbda09e1bba29",
@@ -178,14 +178,14 @@
     "src/Sedna.UI/css-parts/43-content-grids.css": "1d53dce209161b60",
     "src/Sedna.UI/css-parts/46-form-layout.css": "78ddc87e44ee3151",
     "src/Sedna.UI/css-parts/54-stat.css": "b19d974b3466780b",
-    "src/Sedna.UI/css-parts/57-navigation-aids.css": "91e50a054d18a78e",
+    "src/Sedna.UI/css-parts/57-navigation-aids.css": "35f30c828deeefa1",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "8443e3c2b50a6d6f",
     "src/Sedna.UI/css-parts/60-lists.css": "6cacdf02ae149162",
     "src/Sedna.UI/css-parts/69-tone.css": "97ec973b87e69fa2",
     "src/Sedna.UI/graph-parts/70-graph.js": "a126adda623ade1e",
     "src/Sedna.UI/js-parts/10-settings.js": "42ea842606686c5d",
     "src/Sedna.UI/js-parts/21-dependent.js": "bbaec1ea170566c5",
-    "src/Sedna.UI/js-parts/22-scroll-edge.js": "42a5f951d5a9617d",
+    "src/Sedna.UI/js-parts/22-scroll-edge.js": "38b1b81819d49341",
     "src/Sedna.UI/js-parts/29-sticky-toolbar.js": "34522711c9e6ab99",
     "src/Sedna.UI/js-parts/40-interop.js": "70bae7b61809f412",
     "src/Sedna.UI/js-parts/42-modal.js": "26acd4b9cda02cfc",
@@ -236,6 +236,6 @@
     "src/Sedna.UI/js-parts/20-tips.js": "0513b59bff223ee4",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-menu.js": "6c1759af64f23fc1",
-    "src/Sedna.UI/js-parts/22-toolbar.js": "e1c426319c17d9a2"
+    "src/Sedna.UI/js-parts/22-toolbar.js": "5d8a136c27803fde"
   }
 }

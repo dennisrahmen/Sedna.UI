@@ -2666,6 +2666,10 @@ window.sednaUi = window.sednaUi || {};
         watch(bar);
         var list = items(bar), last = kept.get(bar);
         var stop = last && list.indexOf(last) !== -1 ? last : list[0];
+        if (!stop) {
+            var all = items(bar, false);
+            stop = last && all.indexOf(last) !== -1 ? last : all[0];
+        }
         if (stop) setStop(bar, stop);
     }
     function watch(bar) {

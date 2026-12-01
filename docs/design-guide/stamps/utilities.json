@@ -23,7 +23,7 @@
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "60ecb8b55ff1be81",
     "src/Sedna.UI/css-parts/46-form-layout.css": "78ddc87e44ee3151",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "8443e3c2b50a6d6f",
-    "src/Sedna.UI/js-parts/22-scroll-edge.js": "42a5f951d5a9617d"
+    "src/Sedna.UI/js-parts/22-scroll-edge.js": "38b1b81819d49341"
   },
   "/utility-spacing": {
     "src/Sedna.UI.Catalogue/Components/Pages/UtilitySpacing.razor": "1846a42f17cabe69",

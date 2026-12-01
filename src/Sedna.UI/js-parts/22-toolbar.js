@@ -81,6 +81,12 @@
         watch(bar);
         var list = items(bar), last = kept.get(bar);
         var stop = last && list.indexOf(last) !== -1 ? last : list[0];
+        // A toolbar whose controls are all hidden for now — message actions that show on hover —
+        // still has one stop, so they are not all tabbable the moment they appear.
+        if (!stop) {
+            var all = items(bar, false);
+            stop = last && all.indexOf(last) !== -1 ? last : all[0];
+        }
         if (stop) setStop(bar, stop);
     }
 

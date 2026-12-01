@@ -230,6 +230,19 @@ public class ModifierKeysTests : ScriptTestBase
     }
 
     [Fact]
+    public async Task A_toolbar_whose_controls_are_all_hidden_for_now_still_has_one_stop()
+    {
+        if (NoBrowser) return;
+        // Message actions that show on hover are visibility: hidden until then.
+        var (page, _) = await OpenStyled("""
+            <div role="toolbar" aria-label="Message actions" id="bar" style="visibility:hidden">
+              <button type="button" id="a">A</button><button type="button" id="b">B</button><button type="button" id="c">C</button>
+            </div>
+            """);
+        Assert.Equal(["a"], await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#bar button')].filter(b => b.tabIndex === 0).map(b => b.id)"));
+    }
+
+    [Fact]
     public async Task An_editors_toolbar_is_left_to_the_editor()
     {
         if (NoBrowser) return;
