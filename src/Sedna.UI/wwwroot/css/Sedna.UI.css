@@ -3250,6 +3250,21 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     opacity: 1;
 }
 .toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
+@media (hover: none) {
+    .toast-stack--pile:is(:hover, :focus-within, :where(*)) {
+        display: flex;
+        align-items: normal;
+        pointer-events: auto;
+    }
+    .toast-stack--pile:is(:hover, :focus-within, :where(*)) > .toast {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        transform: none;
+        opacity: 1;
+    }
+    .toast-stack--pile:is(:hover, :focus-within, :where(*)) > .toast > * { opacity: 1; }
+}
 .toast-stack > .toast[data-toast-queued] { display: none; }
 [data-sedna-toasts] > .toast {
     --toast-swipe: 0px;
@@ -13298,12 +13313,15 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--motion-fast), visibility var(--motion-fast);
+    transition: opacity var(--motion-fast);
 }
 .chat-message--mine .chat-actions { inset-inline-end: auto; inset-inline-start: 0; }
 .chat-message:hover .chat-actions,
-.chat-message:focus-within .chat-actions { opacity: 1; visibility: visible; }
+.chat-message:focus-within .chat-actions { opacity: 1; }
+@media (hover: none) {
+    .chat-message:has(.chat-actions) { margin-block-start: var(--space-8); }
+    .chat-actions { opacity: 1; }
+}
 .chat-seen {
     display: flex;
     align-items: center;

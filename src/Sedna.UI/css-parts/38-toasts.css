@@ -205,6 +205,25 @@
 }
 .toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
 
+/* Where there is no hover (a phone), the pile is spread out the whole time: a pile that opens
+   on hover or focus alone has no way to be opened by touch. `:where(*)` is always true and
+   weighs nothing, so each rule keeps the weight of its hover twin above and wins the same way. */
+@media (hover: none) {
+    .toast-stack--pile:is(:hover, :focus-within, :where(*)) {
+        display: flex;
+        align-items: normal;
+        pointer-events: auto;
+    }
+    .toast-stack--pile:is(:hover, :focus-within, :where(*)) > .toast {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        transform: none;
+        opacity: 1;
+    }
+    .toast-stack--pile:is(:hover, :focus-within, :where(*)) > .toast > * { opacity: 1; }
+}
+
 /* Over the limit, sednaUi.configure({ toastLimit }): the oldest wait, out of sight. */
 .toast-stack > .toast[data-toast-queued] { display: none; }
 

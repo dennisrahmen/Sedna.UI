@@ -283,7 +283,11 @@
    React, reply, more — a row of ghost icon buttons that appears beside the
    bubble on hover and whenever anything in the message has focus, so the keyboard
    reaches it. Positioned in the gap above the bubble's far corner so it covers
-   nothing. */
+   nothing.
+
+   The strip is transparent at rest and never `visibility: hidden`: a hidden button has
+   no tab stop, so nothing inside could take the focus that shows the strip. Where there
+   is no hover (a phone) it is always shown, with room for it above the message. */
 .chat-actions {
     position: absolute;
     top: calc(var(--space-6) * -1);
@@ -296,12 +300,15 @@
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--motion-fast), visibility var(--motion-fast);
+    transition: opacity var(--motion-fast);
 }
 .chat-message--mine .chat-actions { inset-inline-end: auto; inset-inline-start: 0; }
 .chat-message:hover .chat-actions,
-.chat-message:focus-within .chat-actions { opacity: 1; visibility: visible; }
+.chat-message:focus-within .chat-actions { opacity: 1; }
+@media (hover: none) {
+    .chat-message:has(.chat-actions) { margin-block-start: var(--space-8); }
+    .chat-actions { opacity: 1; }
+}
 
 /* Who has read up to here, after the last message. */
 .chat-seen {

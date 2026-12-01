@@ -89,8 +89,9 @@
             and whenever anything in the message has focus, so the keyboard reaches it. React and
             reply are buttons; more is a <a href="/menu"><code>.menu</code></a> with
             <code>data-menu-toggle</code>, and the destructive item is
-            <code>.menu-item--danger</code>. On a phone, where there is no hover, a long press on the
-            bubble is the app's way in &mdash; it opens the same menu.
+            <code>.menu-item--danger</code>. The strip is transparent at rest and never hidden, because a hidden
+            button has no tab stop; where there is no hover (a phone) it is shown all the time, with room
+            above the message.
         </p>
     </CatExample>
 
