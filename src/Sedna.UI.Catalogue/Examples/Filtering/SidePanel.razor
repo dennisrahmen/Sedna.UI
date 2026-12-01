@@ -3,30 +3,30 @@
         <div class="card-head">
             <h3 id="fp-title">Filters</h3>
         </div>
-        <form class="card-body" id="fp-form" aria-labelledby="fp-title">
+        <form method="post" class="card-body" id="fp-form" aria-labelledby="fp-title">
             <fieldset class="form-section">
                 <legend>Status</legend>
                 <div class="form-section-body">
-                    <label class="form-check"><input type="checkbox" checked /> <span>Open</span> <span class="form-check-count">412</span></label>
-                    <label class="form-check"><input type="checkbox" checked /> <span>Held</span> <span class="form-check-count">38</span></label>
-                    <label class="form-check"><input type="checkbox" /> <span>Shipped</span> <span class="form-check-count">1,206</span></label>
-                    <label class="form-check"><input type="checkbox" disabled /> <span>Cancelled</span> <span class="form-check-count">0</span></label>
+                    <label class="form-check"><input name="open" type="checkbox" checked /> <span>Open</span> <span class="form-check-count">412</span></label>
+                    <label class="form-check"><input name="held" type="checkbox" checked /> <span>Held</span> <span class="form-check-count">38</span></label>
+                    <label class="form-check"><input name="shipped" type="checkbox" /> <span>Shipped</span> <span class="form-check-count">1,206</span></label>
+                    <label class="form-check"><input name="cancelled" type="checkbox" disabled /> <span>Cancelled</span> <span class="form-check-count">0</span></label>
                 </div>
             </fieldset>
             <fieldset class="form-section">
                 <legend>Region</legend>
                 <div class="form-section-body">
-                    <label class="form-check"><input type="checkbox" checked /> <span>EU-West</span> <span class="form-check-count">301</span></label>
-                    <label class="form-check"><input type="checkbox" /> <span>EU-Central</span> <span class="form-check-count">97</span></label>
-                    <label class="form-check"><input type="checkbox" /> <span>US-East</span> <span class="form-check-count">52</span></label>
+                    <label class="form-check"><input name="eu-west" type="checkbox" checked /> <span>EU-West</span> <span class="form-check-count">301</span></label>
+                    <label class="form-check"><input name="eu-central" type="checkbox" /> <span>EU-Central</span> <span class="form-check-count">97</span></label>
+                    <label class="form-check"><input name="us-east" type="checkbox" /> <span>US-East</span> <span class="form-check-count">52</span></label>
                 </div>
             </fieldset>
             <fieldset class="form-section">
                 <legend>Amount</legend>
                 <div class="input-group input-group--sm">
-                    <input class="form-input" type="number" value="100" placeholder="Min" aria-label="Lowest amount" />
+                    <input name="lowest-amount" class="form-input" type="number" value="100" placeholder="Min" aria-label="Lowest amount" />
                     <span class="input-affix">–</span>
-                    <input class="form-input" type="number" placeholder="Max" aria-label="Highest amount" />
+                    <input name="highest-amount" class="form-input" type="number" placeholder="Max" aria-label="Highest amount" />
                 </div>
             </fieldset>
         </form>

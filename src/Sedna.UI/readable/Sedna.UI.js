@@ -1504,6 +1504,12 @@ window.sednaUi = window.sednaUi || {};
    `.secret-value` — reveals that element instead: it marks it `data-sedna-revealed`,
    which the stylesheet unmasks, and the button's `aria-pressed` follows the same way.
 
+   A revealed field is a `type="text"` field, which a browser may keep as form history and a
+   password manager may not offer to save, so every revealed field is made a password field
+   again when its form is submitted and when the page is restored from the back-forward cache.
+   Give the field `autocapitalize="none" spellcheck="false" autocorrect="off"`: while it is text,
+   a phone would otherwise capitalise and correct what is typed into it.
+
    The button's own `click` still reaches the app. This part adds no member to `sednaUi`.
    ─────────────────────────────────────────────────────────────────────────── */
 (function () {
@@ -1529,6 +1535,22 @@ window.sednaUi = window.sednaUi || {};
         }
         if (button) button.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+
+    // Every revealed field back to a password field, and its button to not pressed.
+    function mask(scope) {
+        var fields = scope.querySelectorAll('input[data-sedna-revealed]');
+        for (var i = 0; i < fields.length; i++) {
+            var id = fields[i].id;
+            var button = id ? document.querySelector('[data-reveal][aria-controls~="' + id.replace(/"/g, '\\"') + '"]') : null;
+            show(fields[i], button, false);
+        }
+    }
+
+    // Capturing, so the field is a password field again before anything the app does on submit.
+    document.addEventListener('submit', function (e) {
+        if (e.target instanceof HTMLFormElement) mask(e.target);
+    }, true);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) mask(document); });
 
     document.addEventListener('click', function (e) {
         var t = e.target;
@@ -7570,11 +7592,11 @@ window.sednaUi = window.sednaUi || {};
        { title, meta, code, tag, tone, href, keywords }, …
      ]);
 
-     <div class="search">
+     <search class="search">
        <i class="ri-search-line search-icon"></i>
        <input class="search-input" type="search" data-search placeholder="Search…">
        <button class="search-clear" type="button" aria-label="Clear"><i class="ri-close-line"></i></button>
-     </div>
+     </search>
 
      <div class="search-panel sedna-scroll" data-search-panel hidden>
        <div data-search-list aria-label="Results"></div>

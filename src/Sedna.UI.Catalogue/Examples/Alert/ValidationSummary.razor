@@ -1,6 +1,6 @@
-<form style="max-width:520px">
+<form method="post" style="max-width:520px">
     <div class="form-section-body">
-        <div class="alert alert--danger">
+        <div class="alert alert--danger" id="vs-summary" tabindex="-1">
             <i class="ri-error-warning-line"></i>
             <span>
                 <strong>Nothing was saved.</strong> 2 fields need attention:
@@ -10,7 +10,7 @@
         </div>
         <div class="form-field">
             <label class="form-label form-label--required" for="vs-email">Work e-mail</label>
-            <input class="form-input" id="vs-email" type="email" value="alex.fischer"
+            <input name="email" class="form-input" id="vs-email" type="email" value="alex.fischer" required
                    aria-invalid="true" aria-describedby="vs-email-error" />
             <p class="form-error" id="vs-email-error">
                 <i class="ri-error-warning-line"></i> <span>Enter the whole address, such as alex.fischer@example.com.</span>
@@ -18,7 +18,7 @@
         </div>
         <div class="form-field">
             <label class="form-label form-label--required" for="vs-region">Region</label>
-            <select class="form-input form-select" id="vs-region" aria-invalid="true"
+            <select name="region" class="form-input form-select" id="vs-region" required aria-invalid="true"
                     aria-describedby="vs-region-error">
                 <option value="" selected>Choose a region…</option>
                 <option>EU-West</option>

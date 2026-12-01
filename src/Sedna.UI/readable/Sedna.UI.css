@@ -3746,10 +3746,14 @@ a.topbar-version--pre:hover {
    The free-text box that sits at the start of the topbar, and the result panel
    that drops out of it.
 
-     <div class="search">
+     <search class="search">
        <i class="ri-search-line search-icon"></i>
        <input class="search-input" type="search" data-search placeholder="Search…">
-     </div>
+     </search>
+
+   `<search>` is the landmark, and it is for the header search and a page of search results
+   only: a filter over a table or a list is not a landmark, and a page full of them would be
+   a page of regions to tell apart.
 
    The clear button and the whole panel are built by sednaUi.search — see
    js-parts/25-search.js — so the classes below the input have no markup an app
@@ -5571,6 +5575,10 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     box-shadow: 0 0 0 2px var(--brand-glow);
 }
 .form-input::placeholder { color: var(--placeholder); }
+/* A field the browser has filled keeps the tint the browser gives it, which is a colour and
+   no more than that; the bar under the text is a second cue that is not one, so a reader who
+   cannot tell the tint sees which fields were filled for them. Focus has its own ring. */
+.form-input:autofill:not(:focus) { box-shadow: inset 0 -2px 0 var(--field-border-focus); }
 
 /* ── A text area's resize grip ────────────────────────────────────
    Vertical is the DEFAULT rather than a class, because the failure is horizontal:

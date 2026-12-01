@@ -17,18 +17,18 @@
     <li>Check and send</li>
 </ol>
 
-<form class="card" aria-labelledby="rw-title">
+<form method="post" class="card" aria-labelledby="rw-title">
     <div class="card-head"><h3 id="rw-title">Which items are coming back?</h3></div>
     <div class="card-body">
         <fieldset class="form-field">
             <legend class="form-label">Items on the order</legend>
             <div class="form-check-list form-check-list--cards">
                 <label class="form-check">
-                    <input type="checkbox" name="rw-items" value="lamp" checked />
+                    <input type="checkbox" name="rw-items" value="lamp" checked aria-labelledby="pagerecipes-wizardstep-1-name pagerecipes-wizardstep-1-meta" aria-describedby="pagerecipes-wizardstep-1-hint" />
                     <span class="choice-text">
-                        <span>Desk lamp, matte</span>
-                        <span class="choice-meta">2 delivered</span>
-                        <span class="choice-hint">Both are returned unless you change the quantity on the next step.</span>
+                        <span id="pagerecipes-wizardstep-1-name">Desk lamp, matte</span>
+                        <span id="pagerecipes-wizardstep-1-meta" class="choice-meta">2 delivered</span>
+                        <span id="pagerecipes-wizardstep-1-hint" class="choice-hint">Both are returned unless you change the quantity on the next step.</span>
                     </span>
                 </label>
                 <label class="form-check">

@@ -3,10 +3,10 @@
     <p class="form-hint" id="run-on-hint">The job starts on every agent picked here, and on one free agent of each group.</p>
     <p class="form-error" id="run-on-error"><i class="ri-error-warning-line"></i><span>Choose at least one agent or group, or run on every agent.</span></p>
     <label class="form-check">
-        <input type="checkbox" name="run-on-every" value="every" aria-invalid="true" />
+        <input type="checkbox" name="run-on-every" value="every" aria-invalid="true" aria-labelledby="formchecklist-agents-1-name" aria-describedby="formchecklist-agents-1-hint" />
         <span class="choice-text">
-            <span>Every agent</span>
-            <span class="choice-hint">Including agents registered after the job is saved.</span>
+            <span id="formchecklist-agents-1-name">Every agent</span>
+            <span id="formchecklist-agents-1-hint" class="choice-hint">Including agents registered after the job is saved.</span>
         </span>
     </label>
     <div class="choice-dependent choice-dependent--off choice-dependent--dim">
@@ -30,11 +30,11 @@
                     <span class="choice-text"><span>build-runner-03</span><span class="choice-meta text-mono">198.51.100.13</span></span>
                 </label>
                 <label class="form-check">
-                    <input type="checkbox" name="run-on-agents" value="build-runner-04" disabled />
+                    <input type="checkbox" name="run-on-agents" value="build-runner-04" disabled aria-labelledby="formchecklist-agents-2-name formchecklist-agents-2-meta" aria-describedby="formchecklist-agents-2-hint" />
                     <span class="choice-text">
-                        <span>build-runner-04</span>
-                        <span class="choice-meta text-mono">198.51.100.14</span>
-                        <span class="choice-hint">Offline since 06:40. It can be picked again once it reports in.</span>
+                        <span id="formchecklist-agents-2-name">build-runner-04</span>
+                        <span id="formchecklist-agents-2-meta" class="choice-meta text-mono">198.51.100.14</span>
+                        <span id="formchecklist-agents-2-hint" class="choice-hint">Offline since 06:40. It can be picked again once it reports in.</span>
                     </span>
                 </label>
             </div>

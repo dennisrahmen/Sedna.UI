@@ -1,11 +1,11 @@
-<form style="max-width:880px">
+<form method="post" style="max-width:880px">
     <div class="sedna-grid sedna-grid--fit">
         <fieldset class="form-section form-section--box">
             <legend>Appearance</legend>
             <div class="form-section-body">
                 <div class="form-field">
                     <label class="form-label" for="bx-theme">Theme</label>
-                    <select class="form-input form-select" id="bx-theme">
+                    <select name="theme" class="form-input form-select" id="bx-theme">
                         <option selected>Follow the system</option>
                         <option>Dark</option>
                         <option>Light</option>
@@ -13,23 +13,23 @@
                 </div>
                 <div class="form-field">
                     <label class="form-label" for="bx-density">Density</label>
-                    <select class="form-input form-select" id="bx-density">
+                    <select name="density" class="form-input form-select" id="bx-density">
                         <option selected>Comfortable</option>
                         <option>Compact</option>
                     </select>
                 </div>
-                <label class="form-check"><input type="checkbox" checked /> <span>Reduce motion</span></label>
+                <label class="form-check"><input name="reduce-motion" type="checkbox" checked /> <span>Reduce motion</span></label>
             </div>
         </fieldset>
 
         <fieldset class="form-section form-section--box">
-            <legend><label class="switch"><input type="checkbox" checked /> <span>E-mail notifications</span></label></legend>
+            <legend><label class="switch"><input name="e-mail-notifications" type="checkbox" checked /> <span>E-mail notifications</span></label></legend>
             <div class="form-section-body choice-dependent choice-dependent--dim">
                 <div class="form-field">
                     <label class="form-label" for="bx-mail">Send to</label>
-                    <input class="form-input" id="bx-mail" type="email" value="alex.fischer@example.com" />
+                    <input name="mail" class="form-input" id="bx-mail" type="email" value="alex.fischer@example.com" />
                 </div>
-                <label class="form-check"><input type="checkbox" checked /> <span>A daily digest instead of one mail per event</span></label>
+                <label class="form-check"><input name="a-daily-digest-instead-of-one-mail-per-event" type="checkbox" checked /> <span>A daily digest instead of one mail per event</span></label>
             </div>
         </fieldset>
 
@@ -57,11 +57,11 @@
                 <div class="form-field">
                     <label class="form-label" for="bx-keep">Keep history for</label>
                     <div class="input-group">
-                        <input class="form-input" id="bx-keep" type="number" value="90" />
+                        <input name="keep" class="form-input" id="bx-keep" type="number" value="90" />
                         <span class="input-affix">days</span>
                     </div>
                 </div>
-                <label class="form-check"><input type="checkbox" checked /> <span>Write an audit log</span></label>
+                <label class="form-check"><input name="write-an-audit-log" type="checkbox" checked /> <span>Write an audit log</span></label>
             </div>
         </details>
     </div>

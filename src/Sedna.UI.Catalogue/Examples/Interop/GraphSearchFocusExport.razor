@@ -3,7 +3,7 @@
 <div class="card">
     <div class="card-head">
         <div class="toolbar-filters">
-            <input class="form-input form-input--sm toolbar-input" type="search" placeholder="Find a service"
+            <input enterkeyhint="search" class="form-input form-input--sm toolbar-input" type="search" placeholder="Find a service"
                    aria-label="Find a service" @bind="_query" @bind:event="oninput" @bind:after="Search" />
             <select class="form-input form-select form-select--sm sedna-w-fit" aria-label="Show around"
                     @bind="_focus" @bind:after="Focus">

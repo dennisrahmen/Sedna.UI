@@ -3156,9 +3156,11 @@
         "[type=\"file\"]"
       ],
       "pseudoClasses": [
+        ":autofill",
         ":disabled",
         ":focus",
-        ":hover"
+        ":hover",
+        ":not(:focus)"
       ],
       "combinedWith": [
         "beam",

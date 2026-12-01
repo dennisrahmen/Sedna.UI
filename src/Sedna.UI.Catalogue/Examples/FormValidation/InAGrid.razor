@@ -1,12 +1,12 @@
-<form style="max-width:560px">
+<form method="post" style="max-width:560px">
     <div class="sedna-grid sedna-grid--sm sedna-grid--fit">
         <div class="form-field">
             <label class="form-label form-label--required" for="vg-host">Host</label>
-            <input class="form-input" id="vg-host" type="text" value="src-db-14" required />
+            <input name="host" class="form-input" id="vg-host" type="text" value="src-db-14" required />
         </div>
         <div class="form-field">
             <label class="form-label form-label--required" for="vg-port">Port</label>
-            <input class="form-input" id="vg-port" type="number" value="65900" required
+            <input name="port" class="form-input" id="vg-port" type="number" value="65900" required
                    aria-invalid="true" aria-describedby="vg-port-err" />
             <p class="form-error" id="vg-port-err">
                 <i class="ri-error-warning-line"></i>
@@ -15,7 +15,7 @@
         </div>
         <div class="form-field sedna-span-full">
             <label class="form-label" for="vg-note">Note</label>
-            <textarea class="form-input" id="vg-note" rows="2" data-state="warn" aria-describedby="vg-note-warn">Temporary — remove after the migration</textarea>
+            <textarea name="note" class="form-input" id="vg-note" rows="2" data-state="warn" aria-describedby="vg-note-warn">Temporary — remove after the migration</textarea>
             <p class="form-warning" id="vg-note-warn">
                 <i class="ri-alert-line"></i>
                 <span>Notes are shown to every operator, including contractors.</span>

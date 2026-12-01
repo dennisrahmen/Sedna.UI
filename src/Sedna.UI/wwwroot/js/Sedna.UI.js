@@ -820,6 +820,18 @@ window.sednaUi = window.sednaUi || {};
         }
         if (button) button.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    function mask(scope) {
+        var fields = scope.querySelectorAll('input[data-sedna-revealed]');
+        for (var i = 0; i < fields.length; i++) {
+            var id = fields[i].id;
+            var button = id ? document.querySelector('[data-reveal][aria-controls~="' + id.replace(/"/g, '\\"') + '"]') : null;
+            show(fields[i], button, false);
+        }
+    }
+    document.addEventListener('submit', function (e) {
+        if (e.target instanceof HTMLFormElement) mask(e.target);
+    }, true);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) mask(document); });
     document.addEventListener('click', function (e) {
         var t = e.target;
         var button = t instanceof Element ? t.closest('[data-reveal]') : null;

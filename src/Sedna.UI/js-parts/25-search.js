@@ -7,11 +7,11 @@
        { title, meta, code, tag, tone, href, keywords }, …
      ]);
 
-     <div class="search">
+     <search class="search">
        <i class="ri-search-line search-icon"></i>
        <input class="search-input" type="search" data-search placeholder="Search…">
        <button class="search-clear" type="button" aria-label="Clear"><i class="ri-close-line"></i></button>
-     </div>
+     </search>
 
      <div class="search-panel sedna-scroll" data-search-panel hidden>
        <div data-search-list aria-label="Results"></div>
