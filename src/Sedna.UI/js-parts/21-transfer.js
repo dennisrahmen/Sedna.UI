@@ -1,9 +1,7 @@
 /* ── Transfer list, delegated ────────────────────────────────────────────────
-   Moves rows between the two list boxes of a `.transfer`. The CSS lays the shape
-   out; this is the part that cannot be CSS, because moving an <option> from one
-   <select> to another is a DOM edit.
-
-   Add data-transfer to the container, and mark the two lists and the buttons:
+   Two lists and the buttons between them: the reader chooses rows in one list and presses
+   Add or Remove, or double-clicks a row. Add `data-transfer` to the container and mark the
+   two lists and the buttons:
 
      <div class="transfer" data-transfer>
        <div class="form-field">
@@ -16,32 +14,44 @@
        </div>
        <div class="form-field">
          <label class="form-label" for="t-to">Notified</label>
-         <select class="form-select" id="t-to" multiple size="6" data-transfer-to>…</select>
+         <select class="form-select" id="t-to" name="notified" multiple size="6" data-transfer-to>…</select>
        </div>
+       <p class="visually-hidden" aria-live="polite" data-transfer-live
+          data-transfer-added="{count} added to {to}: {items}."
+          data-transfer-removed="{count} removed from {from}: {items}."
+          data-transfer-none="Nothing is chosen to move."></p>
      </div>
 
-   A double-click on a row moves it on its own, which is what people try first.
+   THE APP MOVES THE ROWS. A press names the chosen rows and dispatches, on the container, a
+   bubbling, cancelable `sedna-transfer` with `{ direction, values }` — `direction` is "add" or
+   "remove", `values` the rows' values (an option's `value`, a listbox row's `data-value` or
+   else its text). The script moves nothing, so the rows stay the framework's own: the app
+   moves them in its state and renders. The rows it named are no longer chosen when the event
+   arrives, which is what a move means.
 
-   Selection is left entirely to the platform, which already has the right contract
-   for this: a plain click selects ONE row and drops the previous one, and Ctrl or
-   Shift extends. That is what a staging selection wants — nothing accumulates
-   between moves, and neither list ends up holding a highlight the reader does not
-   remember making.
+   `data-transfer-managed` on the container is for a page with no app behind it — static
+   markup posting a form. Then the script moves the rows itself, keeping the destination
+   alphabetical where it already was, scrolls the first row moved into view, and sends `change`
+   (and, for a listbox, `sedna-listbox-select`) on both lists after each move. It must not be
+   used where a framework renders the rows: the script would be moving elements the framework
+   owns. The destination is posted whole: a delegated `formdata` listener sets, under the
+   destination's name, the value of every row in it — a select's own `name`, a listbox's
+   `data-transfer-name` — and changes no DOM, so a form carries the answer however the rows
+   were chosen. The event is dispatched in this mode too, after the move, and cannot be
+   cancelled.
 
-   Both lists get a `change` event after every move, bubbling and composed, so an
-   app's existing handler — Blazor's `@onchange` included — sees it exactly as it
-   sees a click on an option. That is the whole integration: the right-hand list is
-   an ordinary `multiple` select, so a form posts it with no help from here, and
-   what the reader has chosen is what that select contains.
+   THE MOVE IS ANNOUNCED. The nearest `[data-transfer-live]` carries one sentence per outcome,
+   in the app's own words, with {count}, {items} (the rows' text), {from} and {to} (the lists'
+   names) filled in; a move with no sentence says nothing. Leave the element empty in the
+   markup: this writes its text. A sentence repeated is made a change, so it is read again.
 
-   The lists may be `<select multiple>` or `.listbox`es (22-listbox.js): a row of a listbox is
-   moved the same way, chosen is its `aria-selected`, and the destination list is
-   told with the `change` and `sedna-listbox-select` events a click would have sent.
-   A listbox posts nothing, so the app reads the right-hand list's `values`.
+   A double-click on a row moves it on its own, which is what people try first. Selection is
+   the platform's: a plain click chooses ONE row and drops the previous one, Ctrl or Shift
+   extends — a staging choice, so nothing accumulates between moves. The lists may be
+   `<select multiple>` or `.listbox`es (22-listbox.js).
 
-   Nothing about the CSS depends on this. With scripting blocked the two lists are
-   still two list boxes, still labelled, still postable — the buttons simply do
-   nothing, which is why they are buttons and not the only way to choose.
+   With scripting blocked the two lists are still two list boxes, still labelled; the buttons
+   do nothing, which is why they are not the only way to choose.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -89,23 +99,55 @@
         (at ? at.parentNode : list).insertBefore(row, at);
     }
 
-    function move(from, to, rows) {
-        if (!from || !to || !rows.length) return 0;
+    function valueOf(row) {
+        if (row instanceof HTMLOptionElement) return row.value;
+        var v = row.getAttribute && row.getAttribute('data-value');
+        return v !== null && v !== undefined ? v : textOf(row);
+    }
 
+    /* The words a list goes by: its aria-label, the text of what aria-labelledby points at, or its label. */
+    function nameOf(list) {
+        if (!list) return '';
+        var label = list.getAttribute('aria-label');
+        if (label) return label.trim();
+        var ids = (list.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+        var text = ids.map(function (id) { var el = document.getElementById(id); return el ? el.textContent.trim() : ''; }).join(' ').trim();
+        if (text) return text;
+        var own = list.labels && list.labels[0];
+        return own ? own.textContent.trim() : '';
+    }
+
+    function liveFor(host) {
+        for (var n = host; n && n.nodeType === 1; n = n.parentElement) {
+            var live = n.matches('[data-transfer-live]') ? n : n.querySelector('[data-transfer-live]');
+            if (live) return live;
+        }
+        return null;
+    }
+
+    /* One sentence in the app's words. The same sentence twice is not a change, so a screen
+       reader would stay silent on the second one: a trailing no-break space makes it one. */
+    function say(host, kind, from, to, rows) {
+        var live = liveFor(host);
+        var sentence = live && live.getAttribute('data-transfer-' + kind);
+        if (!sentence) return;
+        var said = sentence.replace(/\{(count|items|from|to)\}/g, function (all, name) {
+            if (name === 'count') return String(rows.length);
+            if (name === 'items') return rows.map(textOf).join(', ');
+            return nameOf(name === 'from' ? from : to);
+        });
+        live.textContent = live.textContent === said ? said + ' ' : said;
+    }
+
+    /* Only for a page with no framework behind it: the script moves the rows itself. */
+    function carry(from, to, rows) {
         var inOrder = sorted(to);
         for (var i = 0; i < rows.length; i++) {
             unselect(from, rows[i]);
             if (inOrder) place(to, rows[i]); else to.appendChild(rows[i]);
         }
 
-        /* Nothing arrives selected, and the destination's own selection is cleared.
-           Selection in a transfer is a STAGING act — "these are the ones I am about
-           to move" — not an answer, and the answer is which list a row is in. Rows
-           that landed selected accumulated: after three moves the right-hand list
-           had eight rows highlighted, which reads as a multi-select the reader made
-           and cannot remember making, and it made the next Remove act on all of
-           them. The first row moved is scrolled into view instead, which is the part
-           that was actually worth having. */
+        // Nothing arrives chosen, and the destination's own choice is cleared: choosing is a staging act.
         if (isBox(to)) {
             rowsOf(to).forEach(function (o) { unselect(to, o); });
             to.removeAttribute('aria-activedescendant');
@@ -114,7 +156,6 @@
 
         notify(from);
         notify(to);
-        return rows.length;
     }
 
     function notify(list) {
@@ -134,21 +175,44 @@
         };
     }
 
+    /* A press: the chosen rows of one list go to the other. Returns how many were named. */
+    function request(host, direction, rows) {
+        var pair = lists(host);
+        var from = direction === 'add' ? pair.from : pair.to;
+        var to = direction === 'add' ? pair.to : pair.from;
+        if (!from || !to) return 0;
+        if (!rows.length) { say(host, 'none', from, to, rows); return 0; }
+
+        var values = rows.map(valueOf);
+        var kind = direction === 'add' ? 'added' : 'removed';
+        var managed = host.hasAttribute('data-transfer-managed');
+
+        if (managed) carry(from, to, rows);
+        else rows.forEach(function (row) { unselect(from, row); });
+
+        var cancelled = !host.dispatchEvent(new CustomEvent('sedna-transfer', {
+            bubbles: true, composed: true, cancelable: !managed,
+            detail: { direction: direction, values: values }
+        }));
+        if (!cancelled) say(host, kind, from, to, rows);
+        return rows.length;
+    }
+
     ui.transfer = {
-        /* Moves the current selection in one direction. `host` is the element with
-           data-transfer, or any element inside it. Returns how many rows moved, so a
-           caller can tell "nothing was selected" from "it did not run". */
+        /* Names the rows chosen in the first list for the second. `host` is the element with
+           data-transfer, or any element inside it. Returns how many rows were named, so a
+           caller can tell "nothing was chosen" from "it did not run". */
         add: function (host) {
             var el = host && host.closest ? host.closest('[data-transfer]') : null;
             if (!el) return 0;
             var pair = lists(el);
-            return move(pair.from, pair.to, pair.from ? selectedIn(pair.from) : []);
+            return request(el, 'add', pair.from ? selectedIn(pair.from) : []);
         },
         remove: function (host) {
             var el = host && host.closest ? host.closest('[data-transfer]') : null;
             if (!el) return 0;
             var pair = lists(el);
-            return move(pair.to, pair.from, pair.to ? selectedIn(pair.to) : []);
+            return request(el, 'remove', pair.to ? selectedIn(pair.to) : []);
         }
     };
 
@@ -173,11 +237,30 @@
         if (!list || !host) return;
 
         var pair = lists(host);
-        var to = list === pair.from ? pair.to : list === pair.to ? pair.from : null;
-        if (!to) return;
+        if (list !== pair.from && list !== pair.to) return;
 
         e.preventDefault();
-        move(list, to, [option]);
+        request(host, list === pair.from ? 'add' : 'remove', [option]);
+    });
+
+    /* The destination of a managed transfer is posted whole, whatever was chosen in it: a
+       select posts only its chosen options and a listbox posts nothing. Sets the form's data
+       and touches no element. */
+    document.addEventListener('formdata', function (e) {
+        var form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        var hosts = Array.prototype.slice.call(form.querySelectorAll('[data-transfer][data-transfer-managed]'));
+        if (form.matches('[data-transfer][data-transfer-managed]')) hosts.unshift(form);
+        for (var i = 0; i < hosts.length; i++) {
+            var to = hosts[i].querySelector('[data-transfer-to]');
+            var name = to ? (isBox(to) ? to.getAttribute('data-transfer-name') : to.name) : '';
+            if (!name) continue;
+            e.formData.delete(name);
+            rowsOf(to).forEach(function (row) {
+                var off = isBox(to) ? row.getAttribute('aria-disabled') === 'true' : row.disabled;
+                if (!off) e.formData.append(name, valueOf(row));
+            });
+        }
     });
 
 })(window.sednaUi);

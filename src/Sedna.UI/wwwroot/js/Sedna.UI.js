@@ -864,8 +864,40 @@ window.sednaUi = window.sednaUi || {};
         }
         (at ? at.parentNode : list).insertBefore(row, at);
     }
-    function move(from, to, rows) {
-        if (!from || !to || !rows.length) return 0;
+    function valueOf(row) {
+        if (row instanceof HTMLOptionElement) return row.value;
+        var v = row.getAttribute && row.getAttribute('data-value');
+        return v !== null && v !== undefined ? v : textOf(row);
+    }
+    function nameOf(list) {
+        if (!list) return '';
+        var label = list.getAttribute('aria-label');
+        if (label) return label.trim();
+        var ids = (list.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+        var text = ids.map(function (id) { var el = document.getElementById(id); return el ? el.textContent.trim() : ''; }).join(' ').trim();
+        if (text) return text;
+        var own = list.labels && list.labels[0];
+        return own ? own.textContent.trim() : '';
+    }
+    function liveFor(host) {
+        for (var n = host; n && n.nodeType === 1; n = n.parentElement) {
+            var live = n.matches('[data-transfer-live]') ? n : n.querySelector('[data-transfer-live]');
+            if (live) return live;
+        }
+        return null;
+    }
+    function say(host, kind, from, to, rows) {
+        var live = liveFor(host);
+        var sentence = live && live.getAttribute('data-transfer-' + kind);
+        if (!sentence) return;
+        var said = sentence.replace(/\{(count|items|from|to)\}/g, function (all, name) {
+            if (name === 'count') return String(rows.length);
+            if (name === 'items') return rows.map(textOf).join(', ');
+            return nameOf(name === 'from' ? from : to);
+        });
+        live.textContent = live.textContent === said ? said + ' ' : said;
+    }
+    function carry(from, to, rows) {
         var inOrder = sorted(to);
         for (var i = 0; i < rows.length; i++) {
             unselect(from, rows[i]);
@@ -878,7 +910,6 @@ window.sednaUi = window.sednaUi || {};
         if (rows[0].scrollIntoView) rows[0].scrollIntoView({ block: 'nearest' });
         notify(from);
         notify(to);
-        return rows.length;
     }
     function notify(list) {
         list.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
@@ -895,18 +926,36 @@ window.sednaUi = window.sednaUi || {};
             to: host.querySelector('[data-transfer-to]')
         };
     }
+    function request(host, direction, rows) {
+        var pair = lists(host);
+        var from = direction === 'add' ? pair.from : pair.to;
+        var to = direction === 'add' ? pair.to : pair.from;
+        if (!from || !to) return 0;
+        if (!rows.length) { say(host, 'none', from, to, rows); return 0; }
+        var values = rows.map(valueOf);
+        var kind = direction === 'add' ? 'added' : 'removed';
+        var managed = host.hasAttribute('data-transfer-managed');
+        if (managed) carry(from, to, rows);
+        else rows.forEach(function (row) { unselect(from, row); });
+        var cancelled = !host.dispatchEvent(new CustomEvent('sedna-transfer', {
+            bubbles: true, composed: true, cancelable: !managed,
+            detail: { direction: direction, values: values }
+        }));
+        if (!cancelled) say(host, kind, from, to, rows);
+        return rows.length;
+    }
     ui.transfer = {
         add: function (host) {
             var el = host && host.closest ? host.closest('[data-transfer]') : null;
             if (!el) return 0;
             var pair = lists(el);
-            return move(pair.from, pair.to, pair.from ? selectedIn(pair.from) : []);
+            return request(el, 'add', pair.from ? selectedIn(pair.from) : []);
         },
         remove: function (host) {
             var el = host && host.closest ? host.closest('[data-transfer]') : null;
             if (!el) return 0;
             var pair = lists(el);
-            return move(pair.to, pair.from, pair.to ? selectedIn(pair.to) : []);
+            return request(el, 'remove', pair.to ? selectedIn(pair.to) : []);
         }
     };
     document.addEventListener('click', function (e) {
@@ -923,10 +972,25 @@ window.sednaUi = window.sednaUi || {};
         var host = option.closest('[data-transfer]');
         if (!list || !host) return;
         var pair = lists(host);
-        var to = list === pair.from ? pair.to : list === pair.to ? pair.from : null;
-        if (!to) return;
+        if (list !== pair.from && list !== pair.to) return;
         e.preventDefault();
-        move(list, to, [option]);
+        request(host, list === pair.from ? 'add' : 'remove', [option]);
+    });
+    document.addEventListener('formdata', function (e) {
+        var form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        var hosts = Array.prototype.slice.call(form.querySelectorAll('[data-transfer][data-transfer-managed]'));
+        if (form.matches('[data-transfer][data-transfer-managed]')) hosts.unshift(form);
+        for (var i = 0; i < hosts.length; i++) {
+            var to = hosts[i].querySelector('[data-transfer-to]');
+            var name = to ? (isBox(to) ? to.getAttribute('data-transfer-name') : to.name) : '';
+            if (!name) continue;
+            e.formData.delete(name);
+            rowsOf(to).forEach(function (row) {
+                var off = isBox(to) ? row.getAttribute('aria-disabled') === 'true' : row.disabled;
+                if (!off) e.formData.append(name, valueOf(row));
+            });
+        }
     });
 })(window.sednaUi);
 (function (ui) {

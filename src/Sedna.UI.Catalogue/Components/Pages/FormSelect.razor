@@ -112,15 +112,35 @@
             of buttons; <code>data-transfer</code> plus <code>data-transfer-from</code> /
             <code>-to</code> / <code>-add</code> / <code>-remove</code> is what
             <code><a href="/script">sednaUi.transfer</a></code> reads, and the two lists may be
-            <code>.listbox</code>es, as here, or <code>&lt;select multiple&gt;</code>s. Both lists get a bubbling
-            <code>change</code> after every move, and insertion is alphabetical only where the destination was
-            already sorted: re-ordering a list whose order means something would destroy it silently.
+            <code>.listbox</code>es, as here, or <code>&lt;select multiple&gt;</code>s.
+            <code>data-transfer-managed</code> is for markup with no framework behind it, as here: the script
+            moves the rows itself and the form posts the whole destination, under the select's
+            <code>name</code> or a listbox's <code>data-transfer-name</code>, whatever was chosen in it.
+            Insertion is alphabetical only where the destination was already sorted.
         </p>
         <p>
-            Choosing is a <em>staging</em> act &mdash; these are the ones I am about to move &mdash; and the answer is
-            which list a row ends up in. So nothing arrives chosen and the destination's own choice is cleared:
-            rows that landed chosen accumulated into a highlight the reader never made. The first row moved is
-            scrolled into view instead.
+            A <code>[data-transfer-live]</code> element is the move said aloud, in the app's words:
+            <code>data-transfer-added</code>, <code>-removed</code> and <code>-none</code> take
+            <code>{count}</code>, <code>{items}</code>, <code>{from}</code> and <code>{to}</code>. Leave it
+            empty in the markup. Choosing is a <em>staging</em> act, so nothing arrives chosen.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.FormSelect.TransferSelect" Title="Transfer between selects" Demo="ex-demo--block">
+        <p>
+            The same with <code>&lt;select multiple&gt;</code>. A select posts only its chosen options, and a
+            move clears the choice, so the destination is posted by the script's <code>formdata</code> listener:
+            every option in it, under its own <code>name</code>. No element is changed to do it.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.TransferRows" Title="Transfer from a component" Demo="ex-demo--block">
+        <p>
+            Without <code>data-transfer-managed</code> the script moves nothing. It dispatches a bubbling,
+            cancelable <code>sedna-transfer</code> &mdash; <code>@@onsedna-transfer</code> receives a
+            <code>SednaTransferEventArgs</code> with the <code>Direction</code> and the <code>Values</code>
+            &mdash; and the component moves the rows in its own state, so Blazor renders them and no element it
+            owns is touched. The rows named are no longer chosen when the event arrives.
         </p>
     </CatExample>
 

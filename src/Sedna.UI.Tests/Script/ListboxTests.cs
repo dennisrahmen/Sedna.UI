@@ -21,7 +21,7 @@ public class ListboxTests : ScriptTestBase
           <div class="listbox" role="listbox" id="single" aria-label="One" tabindex="0">
             <div role="option" data-value="x">Xray</div><div role="option" data-value="y">Yankee</div><div role="option" data-value="z">Zulu</div>
           </div>
-          <div class="transfer" data-transfer style="margin-top:20px">
+          <div class="transfer" data-transfer data-transfer-managed style="margin-top:20px">
             <div class="listbox" role="listbox" id="from" aria-multiselectable="true" aria-label="From" tabindex="0" data-transfer-from>
               <div role="option">Gamma</div><div role="option">Kilo</div><div role="option">Lima</div></div>
             <div class="transfer-actions"><button type="button" data-transfer-add aria-label="Add">+</button></div>

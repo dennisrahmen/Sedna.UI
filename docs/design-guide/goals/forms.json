@@ -288,7 +288,7 @@
     "answer": [
       { "page": "/form-select#moving-rows-between-two-lists", "role": "primary" }
     ],
-    "how": "A .transfer grid of two multiple selects with a column of arrow buttons between them; data-transfer moves the chosen rows and sends change on both, and the right-hand list is the answer the form posts.",
+    "how": "A .transfer grid of two lists with a column of arrow buttons between them. In a component data-transfer sends sedna-transfer with the direction and the values and the component moves the rows; on static markup data-transfer-managed moves them and posts the whole right-hand list. A [data-transfer-live] sentence says each move aloud.",
     "avoid": "A multiple select alone for a long set, which never shows the reader what they have chosen so far."
   },
   {

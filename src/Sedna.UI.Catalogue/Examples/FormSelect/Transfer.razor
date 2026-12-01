@@ -1,13 +1,13 @@
-<div class="transfer" data-transfer style="max-width:640px">
+<form class="transfer" data-transfer data-transfer-managed style="max-width:640px" method="post" action="#">
     <div class="form-field">
         <span class="form-label" id="tr-available-label">Available groups</span>
         <div class="listbox" role="listbox" id="tr-available" aria-labelledby="tr-available-label" aria-multiselectable="true" tabindex="0" style="--listbox-rows:6" data-transfer-from>
-            <div role="option" aria-selected="false">Facilities</div>
-            <div role="option" aria-selected="false">Finance</div>
-            <div role="option" aria-selected="false">Network</div>
-            <div role="option" aria-selected="false">Procurement</div>
-            <div role="option" aria-selected="false">Security</div>
-            <div role="option" aria-selected="false">Warehouse</div>
+            <div role="option" aria-selected="false" data-value="facilities">Facilities</div>
+            <div role="option" aria-selected="false" data-value="finance">Finance</div>
+            <div role="option" aria-selected="false" data-value="network">Network</div>
+            <div role="option" aria-selected="false" data-value="procurement">Procurement</div>
+            <div role="option" aria-selected="false" data-value="security">Security</div>
+            <div role="option" aria-selected="false" data-value="warehouse">Warehouse</div>
         </div>
         <p class="form-hint">Pick one or more, then Add. A double-click moves a single row.</p>
     </div>
@@ -25,10 +25,15 @@
 
     <div class="form-field">
         <span class="form-label" id="tr-notified-label">Notified on escalation</span>
-        <div class="listbox" role="listbox" id="tr-notified" aria-labelledby="tr-notified-label" aria-multiselectable="true" tabindex="0" style="--listbox-rows:6" data-transfer-to>
-            <div role="option" aria-selected="false">Fulfilment</div>
-            <div role="option" aria-selected="false">On call</div>
+        <div class="listbox" role="listbox" id="tr-notified" aria-labelledby="tr-notified-label" aria-multiselectable="true" tabindex="0" style="--listbox-rows:6" data-transfer-to data-transfer-name="notified">
+            <div role="option" aria-selected="false" data-value="fulfilment">Fulfilment</div>
+            <div role="option" aria-selected="false" data-value="on-call">On call</div>
         </div>
-        <p class="form-hint">This is the answer: the rows in this list. A listbox posts nothing, so read them from <code>sedna-listbox-select</code>.</p>
+        <p class="form-hint">This is the answer: every row in this list is posted as <code>notified</code>.</p>
     </div>
-</div>
+
+    <p class="visually-hidden" aria-live="polite" data-transfer-live
+       data-transfer-added="{count} added to {to}: {items}."
+       data-transfer-removed="{count} removed from {from}: {items}."
+       data-transfer-none="Nothing is chosen to move."></p>
+</form>
