@@ -5458,7 +5458,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     margin-inline-end: calc(var(--code-tracking) * -1);
 }
 .text-code > [aria-hidden="true"] > span + span { margin-inline-start: var(--code-group-gap); }
-.text-code > [aria-hidden="true"] ~ span { user-select: none; }
 }
 @layer sedna.paint {
 .form-range {

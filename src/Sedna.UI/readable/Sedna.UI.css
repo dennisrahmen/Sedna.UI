@@ -10109,7 +10109,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    Tracking follows every character but the last of the code, so a code centred in a box is
    centred exactly. A group never breaks; a code too long for its line wraps between groups.
    A screen reader reads a run of digits as one number; the visually hidden text gives it the
-   digits one by one, and is left out of a copy. A code runs left to right in every script. */
+   digits one by one, and, being clipped to nothing, stays out of a copy. A code runs left to right in every script. */
 .text-code {
     --code-tracking: 0.12em;
     --code-group-gap: 0.6em;
@@ -10132,8 +10132,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     margin-inline-end: calc(var(--code-tracking) * -1);
 }
 .text-code > [aria-hidden="true"] > span + span { margin-inline-start: var(--code-group-gap); }
-/* The spelled-out digits are the sibling after the aria-hidden groups: not part of a copy. */
-.text-code > [aria-hidden="true"] ~ span { user-select: none; }
 }
 
 /* ── 48-form-numeric.css → @layer sedna.paint ──────────────────────────────────────────────── */
