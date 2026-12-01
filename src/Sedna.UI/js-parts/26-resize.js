@@ -368,6 +368,7 @@
     /* The handle grown by `n` steps — negative to shrink — and the same events as a drag
        that ended there. A panel grows by `n` cells. False when the handle cannot move. */
     function grow(handle, n) {
+        if (!(handle instanceof Element) || !handle.hasAttribute('data-resize')) return false;
         var p = parts(handle);
         if (!p || !isFinite(n) || !n) return false;
         var grid = panelGrid(p.target);

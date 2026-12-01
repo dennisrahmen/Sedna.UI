@@ -6580,6 +6580,7 @@ window.sednaUi = window.sednaUi || {};
         return forward[key] || 0;
     }
     function grow(handle, n) {
+        if (!(handle instanceof Element) || !handle.hasAttribute('data-resize')) return false;
         var p = parts(handle);
         if (!p || !isFinite(n) || !n) return false;
         var grid = panelGrid(p.target);

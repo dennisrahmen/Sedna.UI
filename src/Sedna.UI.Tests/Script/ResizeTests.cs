@@ -442,7 +442,7 @@ public class ResizeTests : ScriptTestBase
         // The card is taller than its bound, so the first step lands on the bound.
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.getElementById('h'), 3)"));
         Assert.Equal(400, await Height(page, "card"), 1);
-        Assert.Equal([400.0], await page.EvaluateAsync<double[]>("() => window.ended"));
+        Assert.Equal(new[] { 400.0 }, await page.EvaluateAsync<double[]>("() => window.ended"));
 
         // Five steps of eight smaller; a handle that is not one cannot move.
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.getElementById('h'), -5)"));
