@@ -44,6 +44,9 @@ function formatsOf(el) {
     if (wanted.has('table')) TABLE_PARTS.forEach(p => wanted.add(p));
     return [...wanted];
 }
+function composing(ev) {
+    return ev.isComposing === true || ev.keyCode === 229;
+}
 const VALUE = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
 function htmlOf(quill) {
     if (quill.getLength() <= 1 && !quill.getContents().ops.some(op => typeof op.insert === 'object')) return '';
@@ -412,6 +415,7 @@ function wireLink(e) {
         else if (ev.target.closest('[data-editor-link-cancel]')) closeLink(e, true);
     });
     on(panel, 'keydown', ev => {
+        if (composing(ev)) return;
         if (ev.key === 'Enter' && ev.target.matches('input')) {
             ev.preventDefault();
             saveLink(e);
@@ -579,7 +583,7 @@ function wireSlash(e) {
         else if (!e.slash.hidden) updateSlash(e, false);
     });
     on(e.el, 'keydown', ev => {
-        if (e.slash.hidden || ev.isComposing || ev.target !== q.root) return;
+        if (e.slash.hidden || composing(ev) || ev.target !== q.root) return;
         const plain = !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey;
         if (ev.key === 'ArrowDown' && plain) moveSlash(e, 1);
         else if (ev.key === 'ArrowUp' && plain) moveSlash(e, -1);
@@ -860,7 +864,7 @@ function wirePick(e) {
         pick(e, node.tagName === 'IMG' ? 'image' : 'video', q.getIndex(blot));
     });
     on(q.root, 'keydown', ev => {
-        if (!ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey || !q.isEnabled()) return;
+        if (!ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey || composing(ev) || !q.isEnabled()) return;
         if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
         const r = q.getSelection();
         if (!r || r.length) return;
@@ -1016,6 +1020,7 @@ function wireMedia(e) {
         else if (ev.target.closest('[data-editor-media-cancel]')) closeMedia(e, true);
     });
     on(panel, 'keydown', ev => {
+        if (composing(ev)) return;
         if (ev.key === 'Enter' && ev.target.matches('input')) {
             ev.preventDefault();
             saveMedia(e);
@@ -1437,7 +1442,7 @@ function wireMention(e) {
         else if (!e.mention.hidden) updateMention(e, false);
     });
     on(e.el, 'keydown', ev => {
-        if (e.mention.hidden || ev.isComposing || ev.target !== q.root) return;
+        if (e.mention.hidden || composing(ev) || ev.target !== q.root) return;
         const plain = !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey;
         const shown = shownMentions(e);
         const move = step => {

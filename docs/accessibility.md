@@ -40,6 +40,10 @@ something, it is listed below and repeated in the class's own comment.
   logical one. A test fails on a physical one without a written justification.
 - **`.visually-hidden` keeps text in the accessibility tree.** It is not `display: none` and not a
   zero-size box — both remove the element from the tree as well, which is the opposite of the point.
+- **A key that confirms an input-method composition is not a command.** Every library handler of a
+  key a text field can send (Enter, Escape, Tab, an arrow) returns while `ui._.composing(event)` is
+  true: `isComposing`, or `keyCode` 229 where Safari reports the confirming Enter with `isComposing`
+  already false. An app's own keydown handler on a field does the same.
 
 ## What your markup has to supply
 

@@ -734,7 +734,7 @@
 
     document.addEventListener('keydown', function (e) {
         var input = e.target;
-        if (!isComboInput(input) || e.isComposing) return;
+        if (!isComboInput(input) || ui._.composing(e)) return;
         var host = hostOf(input), mode = modeOf(host), openNow = isOpen(host);
 
         if (e.key !== 'Backspace') disarm(host);

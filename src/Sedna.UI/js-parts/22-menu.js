@@ -127,7 +127,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -310,7 +310,7 @@
     document.addEventListener('keydown', function (e) {
         var filter = e.target instanceof Element && e.target.hasAttribute('data-menu-filter') ? e.target : null;
         var menu = filter ? filter.closest('.menu') : null;
-        if (!menu || e.isComposing) return;
+        if (!menu || ui._.composing(e)) return;
         var first = items(menu)[0];
         if (!first) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); first.focus(); }
@@ -443,6 +443,7 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
+        if (ui._.composing(e)) return;
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on) return;
         var panel = document.getElementById(on.getAttribute('data-menu-context'));

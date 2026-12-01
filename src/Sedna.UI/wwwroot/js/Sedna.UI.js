@@ -101,7 +101,10 @@ window.sednaUi = window.sednaUi || {};
         var towardsStart = k === 'Home' || k === (back ? 'ArrowRight' : 'ArrowLeft');
         return towardsStart ? start === 0 : end === length;
     }
-    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
+    function composing(e) {
+        return !!e && (e.isComposing === true || e.keyCode === 229);
+    }
+    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -1321,7 +1324,7 @@ window.sednaUi = window.sednaUi || {};
             end(grid, cell, false);
             return;
         }
-        if (e.key === 'Enter' && !e.isComposing && (e.target.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) {
+        if (e.key === 'Enter' && (e.target.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) {
             e.preventDefault();
             end(grid, cell, true);
             return;
@@ -1338,7 +1341,7 @@ window.sednaUi = window.sednaUi || {};
         var row = cell.parentElement;
         var button = null;
         if (e.key === 'Escape') button = row.querySelector('[data-row-cancel]');
-        else if (e.key === 'Enter' && !e.isComposing && e.target.classList.contains('cell-editor') && e.target.tagName !== 'TEXTAREA') button = row.querySelector('[data-row-save]');
+        else if (e.key === 'Enter' && e.target.classList.contains('cell-editor') && e.target.tagName !== 'TEXTAREA') button = row.querySelector('[data-row-save]');
         if (!button || button.disabled) return;
         e.preventDefault();
         button.click();
@@ -1450,7 +1453,7 @@ window.sednaUi = window.sednaUi || {};
         setOpen(grid, row, !expanded(row));
     });
     document.addEventListener('keydown', function (e) {
-        if (e.defaultPrevented || !(e.target instanceof Element)) return;
+        if (e.defaultPrevented || !(e.target instanceof Element) || ui._.composing(e)) return;
         if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;
         var cell = cellOf(e.target);
         if (!cell) return;
@@ -1853,7 +1856,7 @@ window.sednaUi = window.sednaUi || {};
         closeAll(null);
     });
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         e.preventDefault();
@@ -1988,7 +1991,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function (e) {
         var filter = e.target instanceof Element && e.target.hasAttribute('data-menu-filter') ? e.target : null;
         var menu = filter ? filter.closest('.menu') : null;
-        if (!menu || e.isComposing) return;
+        if (!menu || ui._.composing(e)) return;
         var first = items(menu)[0];
         if (!first) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); first.focus(); }
@@ -2081,6 +2084,7 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
+        if (ui._.composing(e)) return;
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on) return;
         var panel = document.getElementById(on.getAttribute('data-menu-context'));
@@ -2253,7 +2257,7 @@ window.sednaUi = window.sednaUi || {};
         request(panel, trigger, false);
     });
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if ((e.key !== 'Enter' && e.key !== ' ') || ui._.composing(e)) return;
         var trigger = e.target instanceof Element ? e.target : null;
         if (!trigger || !trigger.hasAttribute('data-popover')) return;
         if (trigger.tagName === 'BUTTON') return;   // a button clicks on its own
@@ -2538,7 +2542,7 @@ window.sednaUi = window.sednaUi || {};
         update();
     });
     document.addEventListener('keydown', function (e) {
-        if (!open || e.defaultPrevented) return;
+        if (!open || e.defaultPrevented || ui._.composing(e)) return;
         var bar = open.bar;
         if (e.key === 'Escape') {
             e.preventDefault();
@@ -2854,7 +2858,7 @@ window.sednaUi = window.sednaUi || {};
     }
     document.addEventListener('keydown', function (e) {
         var item = e.target;
-        if (!isItem(item) || e.isComposing || e.altKey) return;
+        if (!isItem(item) || ui._.composing(e) || e.altKey) return;
         var tree = treeOf(item);
         if (!tree || inCombo(tree)) return;
         if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;
@@ -2926,159 +2930,6 @@ window.sednaUi = window.sednaUi || {};
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweep);
     else sweep();
 })(window.sednaUi);
-(function () {
-    var GROUP = '[data-code-group]';
-    function groupOf(el) {
-        return el instanceof Element ? el.closest(GROUP) : null;
-    }
-    function valueOf(group) {
-        return group.querySelector('input[data-code-value]');
-    }
-    function boxesOf(group) {
-        var all = group.querySelectorAll('input:not([data-code-value])');
-        var out = [];
-        for (var i = 0; i < all.length; i++) {
-            if (all[i].closest(GROUP) === group && all[i].type !== 'hidden') out.push(all[i]);
-        }
-        return out;
-    }
-    function isBox(el) {
-        return el instanceof HTMLInputElement && !el.hasAttribute('data-code-value')
-            && el.type !== 'hidden' && !!groupOf(el) && !el.disabled && !el.readOnly;
-    }
-    function clean(box, text) {
-        text = String(text || '');
-        return box.getAttribute('inputmode') === 'numeric' ? text.replace(/\D+/g, '') : text.replace(/\s+/g, '');
-    }
-    function joined(boxes) {
-        var code = '';
-        for (var i = 0; i < boxes.length; i++) code += boxes[i].value;
-        return code;
-    }
-    function commit(group) {
-        var value = valueOf(group);
-        if (!value) return;
-        var code = joined(boxesOf(group));
-        if (value.value === code) return;
-        value.value = code;
-        value.dispatchEvent(new Event('input', { bubbles: true }));
-        value.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    function spread(boxes, from, text) {
-        var i = from;
-        for (var c = 0; c < text.length && i < boxes.length; c++, i++) boxes[i].value = text.charAt(c);
-        return i;
-    }
-    function go(boxes, i) {
-        var box = boxes[Math.max(0, Math.min(i, boxes.length - 1))];
-        if (box && box !== document.activeElement) box.focus();
-    }
-    function fill(group) {
-        var value = valueOf(group);
-        if (!value) return;
-        var boxes = boxesOf(group);
-        var code = value.value || '';
-        if (joined(boxes) === code) return;
-        for (var i = 0; i < boxes.length; i++) boxes[i].value = code.charAt(i);
-    }
-    function fillAll() {
-        var groups = document.querySelectorAll(GROUP);
-        for (var i = 0; i < groups.length; i++) fill(groups[i]);
-    }
-    function paste(box, text) {
-        var group = groupOf(box);
-        var boxes = boxesOf(group);
-        var from = text.length >= boxes.length ? 0 : boxes.indexOf(box);
-        var next = spread(boxes, from, text);
-        commit(group);
-        go(boxes, next);
-    }
-    document.addEventListener('input', function (e) {
-        var box = e.target;
-        if (!isBox(box)) return;
-        var group = groupOf(box);
-        var boxes = boxesOf(group);
-        var at = boxes.indexOf(box);
-        if (e.inputType === 'insertText' && typeof e.data === 'string') {
-            var typed = clean(box, e.data);
-            if (typed.length === 1) {
-                box.value = typed;
-                commit(group);
-                if (at < boxes.length - 1) go(boxes, at + 1);
-                return;
-            }
-            if (typed.length === 0) {
-                box.value = clean(box, box.value).charAt(0);
-                return;
-            }
-        }
-        var text = clean(box, box.value);
-        if (text.length <= 1) {
-            box.value = text;
-            commit(group);
-            if (text.length === 1 && at < boxes.length - 1) go(boxes, at + 1);
-            return;
-        }
-        box.value = '';
-        paste(box, text);
-    });
-    document.addEventListener('paste', function (e) {
-        var box = e.target;
-        if (!isBox(box)) return;
-        var data = '';
-        try { data = e.clipboardData ? e.clipboardData.getData('text') : ''; } catch (err) { data = ''; }
-        e.preventDefault();
-        var text = clean(box, data);
-        if (text) paste(box, text);
-    });
-    document.addEventListener('keydown', function (e) {
-        var box = e.target;
-        if (!isBox(box) || e.ctrlKey || e.metaKey || e.altKey) return;
-        var group = groupOf(box);
-        var boxes = boxesOf(group);
-        var at = boxes.indexOf(box);
-        var rtl = getComputedStyle(group).direction === 'rtl';
-        if (e.key === 'Backspace' && box.value === '' && at > 0) {
-            e.preventDefault();
-            boxes[at - 1].value = '';
-            commit(group);
-            go(boxes, at - 1);
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            go(boxes, at + ((e.key === 'ArrowRight') !== rtl ? 1 : -1));
-        } else if (e.key === 'Home' || e.key === 'End') {
-            e.preventDefault();
-            go(boxes, e.key === 'Home' ? 0 : boxes.length - 1);
-        }
-    });
-    document.addEventListener('focusin', function (e) {
-        if (!isBox(e.target)) return;
-        fill(groupOf(e.target));
-    });
-    document.addEventListener('reset', function (e) {
-        var form = e.target;
-        if (!(form instanceof HTMLFormElement)) return;
-        setTimeout(function () {
-            var groups = form.querySelectorAll(GROUP);
-            for (var i = 0; i < groups.length; i++) commit(groups[i]);
-        }, 0);
-    }, true);
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; fillAll(); });
-    }
-    function init() {
-        fillAll();
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement,
-                { childList: true, subtree: true, attributes: true, attributeFilter: ['value'] });
-        }
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-    else init();
-})();
 (function (ui) {
     var PICKER = '[data-color-picker]';
     var states = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -3886,7 +3737,7 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('keydown', function (e) {
         var input = e.target;
-        if (!isComboInput(input) || e.isComposing) return;
+        if (!isComboInput(input) || ui._.composing(e)) return;
         var host = hostOf(input), mode = modeOf(host), openNow = isOpen(host);
         if (e.key !== 'Backspace') disarm(host);
         switch (e.key) {
@@ -4111,7 +3962,7 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('keydown', function (e) {
         var area = field(e.target);
-        if (!area || e.defaultPrevented || e.isComposing) return;
+        if (!area || e.defaultPrevented || ui._.composing(e)) return;
         var mirror = mirrorOf(area);
         if (!mirror || !mirror.hasAttribute('data-ghost-rest')) return;
         if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
@@ -4272,7 +4123,7 @@ window.sednaUi = window.sednaUi || {};
         if (open && e.target === open.field) update(open.field, false);
     });
     window.addEventListener('keydown', function (e) {
-        if (!open || e.target !== open.field || e.isComposing) return;
+        if (!open || e.target !== open.field || ui._.composing(e)) return;
         var plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
         if (e.key === 'ArrowDown' && plain) move(1);
         else if (e.key === 'ArrowUp' && plain) move(-1);
@@ -4396,7 +4247,7 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('keydown', function (e) {
         var input = e.target.closest && e.target.closest('[data-nav-filter]');
-        if (!input) return;
+        if (!input || ui._.composing(e)) return;
         if (e.key === 'Escape' && input.value) {
             e.preventDefault();
             clear(input);
@@ -4488,7 +4339,7 @@ window.sednaUi = window.sednaUi || {};
         return list[next];
     }
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'F6' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key !== 'F6' || e.defaultPrevented || ui._.composing(e) || e.ctrlKey || e.altKey || e.metaKey) return;
         if (moveRegion(e.shiftKey ? -1 : 1)) e.preventDefault();
     });
 })(window.sednaUi);
@@ -4710,6 +4561,7 @@ window.sednaUi = window.sednaUi || {};
         var own = dialog;
         input.addEventListener('input', function () { render(input.value); });
         input.addEventListener('keydown', function (e) {
+            if (ui._.composing(e)) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }
             else if (e.key === 'Home') { e.preventDefault(); highlight(0); }
@@ -4718,7 +4570,7 @@ window.sednaUi = window.sednaUi || {};
             else if (e.key === 'Backspace' && !input.value && stack.length) { e.preventDefault(); back(); }
         });
         own.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && stack.length) { e.preventDefault(); back(); }
+            if (e.key === 'Escape' && stack.length && !ui._.composing(e)) { e.preventDefault(); back(); }
         });
         own.addEventListener('click', function (e) {
             if (e.target === own) { close(); return; }
@@ -4752,7 +4604,7 @@ window.sednaUi = window.sednaUi || {};
         rank: rank
     };
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'k' && e.key !== 'K') return;
+        if ((e.key !== 'k' && e.key !== 'K') || ui._.composing(e)) return;
         if (!e.ctrlKey && !e.metaKey) return;
         if (e.defaultPrevented) return;
         if (!commands.length) return;      // nothing registered: leave the browser's own binding alone
@@ -4977,7 +4829,7 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('keydown', function (e) {
         var target = e.target;
-        if (!(target instanceof Element) || !target.matches('[data-search]')) return;
+        if (!(target instanceof Element) || !target.matches('[data-search]') || ui._.composing(e)) return;
         if (e.key === 'Escape') {
             e.preventDefault();
             if (panel && !panel.hidden) close();
@@ -5884,7 +5736,7 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('dragend', function () { if (pageDepth) setPage(false); });
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
         var page = pageZone();
         if (page && page.classList.contains(OVER)) setPage(false);
     });
@@ -6962,7 +6814,7 @@ window.sednaUi = window.sednaUi || {};
         }
     });
     document.addEventListener('keydown', function (e) {
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
         var track = e.target.closest && e.target.closest('.carousel-track');
         if (!track) return;
         if (e.target !== track && ui._.keepsKeys(e.target)) {
@@ -8765,7 +8617,7 @@ window.sednaUi = window.sednaUi || {};
     md._wire = function (root, ta) {
         var off = function () { return root.getAttribute('data-md-keys') === 'off' || ta.readOnly || ta.disabled; };
         ta.addEventListener('keydown', function (e) {
-            if (e.defaultPrevented || e.isComposing || off()) return;
+            if (e.defaultPrevented || ui._.composing(e) || off()) return;
             var cmd = chord(e);
             if (cmd) { e.preventDefault(); md.apply(ta, cmd); return; }
             var plain = !e.ctrlKey && !e.metaKey && !e.altKey;
@@ -8777,7 +8629,7 @@ window.sednaUi = window.sednaUi || {};
             }
         });
         root.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !e.defaultPrevented && root.hasAttribute('data-md-fullscreen')) {
+            if (e.key === 'Escape' && !e.defaultPrevented && !ui._.composing(e) && root.hasAttribute('data-md-fullscreen')) {
                 e.preventDefault();
                 md._fullscreen(root, null, false);
             }
@@ -9040,7 +8892,7 @@ window.sednaUi = window.sednaUi || {};
             && type !== 'checkbox' && type !== 'radio' && type !== 'image' && type !== 'file';
     }
     function guardKey(e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if ((e.key !== 'Enter' && e.key !== ' ') || ui._.composing(e)) return;
         var t = e.target;
         if (!(t instanceof Element)) return;
         if (e.key === ' ' && typing(t)) return;
@@ -9413,7 +9265,7 @@ window.sednaUi = window.sednaUi || {};
             typeof d.requestClose === 'function' ? d : null;
     }
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
         var d = guardedTarget(e.target);
         if (!d) return;
@@ -9421,7 +9273,7 @@ window.sednaUi = window.sednaUi || {};
         d.requestClose();
     });
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         var d = e.target instanceof Element ? e.target.closest('dialog[data-modeless][open]') : null;
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;

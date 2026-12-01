@@ -472,7 +472,7 @@
         var off = function () { return root.getAttribute('data-md-keys') === 'off' || ta.readOnly || ta.disabled; };
 
         ta.addEventListener('keydown', function (e) {
-            if (e.defaultPrevented || e.isComposing || off()) return;
+            if (e.defaultPrevented || ui._.composing(e) || off()) return;
             var cmd = chord(e);
             if (cmd) { e.preventDefault(); md.apply(ta, cmd); return; }
             var plain = !e.ctrlKey && !e.metaKey && !e.altKey;
@@ -485,7 +485,7 @@
         });
 
         root.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !e.defaultPrevented && root.hasAttribute('data-md-fullscreen')) {
+            if (e.key === 'Escape' && !e.defaultPrevented && !ui._.composing(e) && root.hasAttribute('data-md-fullscreen')) {
                 e.preventDefault();
                 md._fullscreen(root, null, false);
             }

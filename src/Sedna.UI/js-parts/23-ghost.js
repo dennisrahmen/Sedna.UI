@@ -134,7 +134,7 @@
 
     document.addEventListener('keydown', function (e) {
         var area = field(e.target);
-        if (!area || e.defaultPrevented || e.isComposing) return;
+        if (!area || e.defaultPrevented || ui._.composing(e)) return;
         var mirror = mirrorOf(area);
         if (!mirror || !mirror.hasAttribute('data-ghost-rest')) return;
 

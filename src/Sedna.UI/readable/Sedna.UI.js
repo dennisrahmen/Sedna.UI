@@ -28,7 +28,6 @@
      22-scroll-edge.js
      22-selection.js
      22-tree.js
-     23-code.js
      23-colour.js
      23-combo.js
      23-ghost.js
@@ -301,7 +300,17 @@ window.sednaUi = window.sednaUi || {};
         return towardsStart ? start === 0 : end === length;
     }
 
-    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
+    /* Whether a key press belongs to an input method that is still composing — a Japanese,
+       Chinese or Korean candidate, an accent waiting for its letter. The press confirms or
+       cancels the composition and is not the reader's command, so a part that acts on Enter,
+       Escape, Tab or an arrow from a field asks first. `isComposing` is the standard answer;
+       `keyCode` 229 is what a WebKit keydown that confirms a composition (the Enter after the
+       last candidate) reports with `isComposing` already false. */
+    function composing(e) {
+        return !!e && (e.isComposing === true || e.keyCode === 229);
+    }
+
+    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -2324,7 +2333,7 @@ window.sednaUi = window.sednaUi || {};
             end(grid, cell, false);
             return;
         }
-        if (e.key === 'Enter' && !e.isComposing && (e.target.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) {
+        if (e.key === 'Enter' && (e.target.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) {
             e.preventDefault();
             end(grid, cell, true);
             return;
@@ -2342,7 +2351,7 @@ window.sednaUi = window.sednaUi || {};
         var row = cell.parentElement;
         var button = null;
         if (e.key === 'Escape') button = row.querySelector('[data-row-cancel]');
-        else if (e.key === 'Enter' && !e.isComposing && e.target.classList.contains('cell-editor') && e.target.tagName !== 'TEXTAREA') button = row.querySelector('[data-row-save]');
+        else if (e.key === 'Enter' && e.target.classList.contains('cell-editor') && e.target.tagName !== 'TEXTAREA') button = row.querySelector('[data-row-save]');
         if (!button || button.disabled) return;
         e.preventDefault();
         button.click();
@@ -2485,7 +2494,7 @@ window.sednaUi = window.sednaUi || {};
     /* ── Events ─────────────────────────────────────────────────────────────── */
 
     document.addEventListener('keydown', function (e) {
-        if (e.defaultPrevented || !(e.target instanceof Element)) return;
+        if (e.defaultPrevented || !(e.target instanceof Element) || ui._.composing(e)) return;
         // While a header cell is carried from the keyboard, the arrows move it.
         if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;
         var cell = cellOf(e.target);
@@ -3081,7 +3090,7 @@ window.sednaUi = window.sednaUi || {};
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -3264,7 +3273,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function (e) {
         var filter = e.target instanceof Element && e.target.hasAttribute('data-menu-filter') ? e.target : null;
         var menu = filter ? filter.closest('.menu') : null;
-        if (!menu || e.isComposing) return;
+        if (!menu || ui._.composing(e)) return;
         var first = items(menu)[0];
         if (!first) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); first.focus(); }
@@ -3397,6 +3406,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
+        if (ui._.composing(e)) return;
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on) return;
         var panel = document.getElementById(on.getAttribute('data-menu-context'));
@@ -3661,7 +3671,7 @@ window.sednaUi = window.sednaUi || {};
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if ((e.key !== 'Enter' && e.key !== ' ') || ui._.composing(e)) return;
         var trigger = e.target instanceof Element ? e.target : null;
         if (!trigger || !trigger.hasAttribute('data-popover')) return;
         if (trigger.tagName === 'BUTTON') return;   // a button clicks on its own
@@ -4106,7 +4116,7 @@ window.sednaUi = window.sednaUi || {};
     });
 
     document.addEventListener('keydown', function (e) {
-        if (!open || e.defaultPrevented) return;
+        if (!open || e.defaultPrevented || ui._.composing(e)) return;
         var bar = open.bar;
 
         if (e.key === 'Escape') {
@@ -4569,7 +4579,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('keydown', function (e) {
         var item = e.target;
-        if (!isItem(item) || e.isComposing || e.altKey) return;
+        if (!isItem(item) || ui._.composing(e) || e.altKey) return;
         var tree = treeOf(item);
         if (!tree || inCombo(tree)) return;
         if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;
@@ -4653,219 +4663,6 @@ window.sednaUi = window.sednaUi || {};
     else sweep();
 
 })(window.sednaUi);
-
-/* ── 23-code.js ──────────────────────────────────────────────── */
-/* ── One-time code ──────────────────────────────────────────────────────────
-   A `[data-code-group]` is a row of boxes, one character each, and one input marked
-   `data-code-value` that holds the whole code — the field a form posts and Blazor binds:
-
-     <div class="form-code" data-code-group role="group" aria-labelledby="code-label">
-       <input type="hidden" name="code" data-code-value>
-       <input class="form-input" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1 of 6">
-       …
-     </div>
-
-   Every other input in the group is a box. Typing a character fills the box and moves
-   to the next; Backspace in an empty box clears the one before and moves there; the
-   arrow keys, Home and End move between boxes. A code pasted into any box, or filled
-   in by the platform from `autocomplete="one-time-code"`, is spread one character to a
-   box — from the first box when it is long enough to fill them all, else from the box
-   it landed in. A box with `inputmode="numeric"` keeps digits only; any other keeps
-   every character but white space.
-
-   After every change the joined code is written into the value input, which then
-   dispatches `input` and `change` as a field does, so a form, a Blazor binding and an
-   app's own handler each see it. A value the app writes into that input — a Blazor
-   render clearing the code after a failed attempt — is spread back over the boxes:
-   at once for a hidden input, whose `value` is its attribute, and otherwise the next
-   time the reader comes back to the group. A form's reset empties the boxes and the
-   code with them.
-
-   This part adds no member to `sednaUi`.
-   ─────────────────────────────────────────────────────────────────────────── */
-(function () {
-
-    var GROUP = '[data-code-group]';
-
-    function groupOf(el) {
-        return el instanceof Element ? el.closest(GROUP) : null;
-    }
-
-    function valueOf(group) {
-        return group.querySelector('input[data-code-value]');
-    }
-
-    function boxesOf(group) {
-        var all = group.querySelectorAll('input:not([data-code-value])');
-        var out = [];
-        for (var i = 0; i < all.length; i++) {
-            if (all[i].closest(GROUP) === group && all[i].type !== 'hidden') out.push(all[i]);
-        }
-        return out;
-    }
-
-    function isBox(el) {
-        return el instanceof HTMLInputElement && !el.hasAttribute('data-code-value')
-            && el.type !== 'hidden' && !!groupOf(el) && !el.disabled && !el.readOnly;
-    }
-
-    function clean(box, text) {
-        text = String(text || '');
-        return box.getAttribute('inputmode') === 'numeric' ? text.replace(/\D+/g, '') : text.replace(/\s+/g, '');
-    }
-
-    function joined(boxes) {
-        var code = '';
-        for (var i = 0; i < boxes.length; i++) code += boxes[i].value;
-        return code;
-    }
-
-    function commit(group) {
-        var value = valueOf(group);
-        if (!value) return;
-        var code = joined(boxesOf(group));
-        if (value.value === code) return;
-        value.value = code;
-        value.dispatchEvent(new Event('input', { bubbles: true }));
-        value.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
-    // One character to a box from `from`; returns the index after the last box written.
-    function spread(boxes, from, text) {
-        var i = from;
-        for (var c = 0; c < text.length && i < boxes.length; c++, i++) boxes[i].value = text.charAt(c);
-        return i;
-    }
-
-    function go(boxes, i) {
-        var box = boxes[Math.max(0, Math.min(i, boxes.length - 1))];
-        if (box && box !== document.activeElement) box.focus();
-    }
-
-    // The app's value, spread back over the boxes where they disagree.
-    function fill(group) {
-        var value = valueOf(group);
-        if (!value) return;
-        var boxes = boxesOf(group);
-        var code = value.value || '';
-        if (joined(boxes) === code) return;
-        for (var i = 0; i < boxes.length; i++) boxes[i].value = code.charAt(i);
-    }
-
-    function fillAll() {
-        var groups = document.querySelectorAll(GROUP);
-        for (var i = 0; i < groups.length; i++) fill(groups[i]);
-    }
-
-    function paste(box, text) {
-        var group = groupOf(box);
-        var boxes = boxesOf(group);
-        var from = text.length >= boxes.length ? 0 : boxes.indexOf(box);
-        var next = spread(boxes, from, text);
-        commit(group);
-        go(boxes, next);
-    }
-
-    document.addEventListener('input', function (e) {
-        var box = e.target;
-        if (!isBox(box)) return;
-        var group = groupOf(box);
-        var boxes = boxesOf(group);
-        var at = boxes.indexOf(box);
-
-        if (e.inputType === 'insertText' && typeof e.data === 'string') {
-            var typed = clean(box, e.data);
-            if (typed.length === 1) {
-                box.value = typed;
-                commit(group);
-                if (at < boxes.length - 1) go(boxes, at + 1);
-                return;
-            }
-            if (typed.length === 0) {
-                // A refused character: the box keeps what it held, which is the one
-                // character left once the refused one is cleaned out.
-                box.value = clean(box, box.value).charAt(0);
-                return;
-            }
-        }
-
-        var text = clean(box, box.value);
-        if (text.length <= 1) {
-            box.value = text;
-            commit(group);
-            if (text.length === 1 && at < boxes.length - 1) go(boxes, at + 1);
-            return;
-        }
-        box.value = '';
-        paste(box, text);
-    });
-
-    document.addEventListener('paste', function (e) {
-        var box = e.target;
-        if (!isBox(box)) return;
-        var data = '';
-        try { data = e.clipboardData ? e.clipboardData.getData('text') : ''; } catch (err) { data = ''; }
-        e.preventDefault();
-        var text = clean(box, data);
-        if (text) paste(box, text);
-    });
-
-    document.addEventListener('keydown', function (e) {
-        var box = e.target;
-        if (!isBox(box) || e.ctrlKey || e.metaKey || e.altKey) return;
-        var group = groupOf(box);
-        var boxes = boxesOf(group);
-        var at = boxes.indexOf(box);
-        var rtl = getComputedStyle(group).direction === 'rtl';
-
-        if (e.key === 'Backspace' && box.value === '' && at > 0) {
-            e.preventDefault();
-            boxes[at - 1].value = '';
-            commit(group);
-            go(boxes, at - 1);
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            go(boxes, at + ((e.key === 'ArrowRight') !== rtl ? 1 : -1));
-        } else if (e.key === 'Home' || e.key === 'End') {
-            e.preventDefault();
-            go(boxes, e.key === 'Home' ? 0 : boxes.length - 1);
-        }
-    });
-
-    document.addEventListener('focusin', function (e) {
-        if (!isBox(e.target)) return;
-        fill(groupOf(e.target));
-    });
-
-    document.addEventListener('reset', function (e) {
-        var form = e.target;
-        if (!(form instanceof HTMLFormElement)) return;
-        // The form resets after this event; the boxes are read once it has.
-        setTimeout(function () {
-            var groups = form.querySelectorAll(GROUP);
-            for (var i = 0; i < groups.length; i++) commit(groups[i]);
-        }, 0);
-    }, true);
-
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; fillAll(); });
-    }
-
-    function init() {
-        fillAll();
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement,
-                { childList: true, subtree: true, attributes: true, attributeFilter: ['value'] });
-        }
-    }
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-    else init();
-
-})();
 
 /* ── 23-colour.js ──────────────────────────────────────────────── */
 /* ── Colour picker: the area, the hue and the alpha slider write the app's field ──
@@ -5991,7 +5788,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('keydown', function (e) {
         var input = e.target;
-        if (!isComboInput(input) || e.isComposing) return;
+        if (!isComboInput(input) || ui._.composing(e)) return;
         var host = hostOf(input), mode = modeOf(host), openNow = isOpen(host);
 
         if (e.key !== 'Backspace') disarm(host);
@@ -6316,7 +6113,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('keydown', function (e) {
         var area = field(e.target);
-        if (!area || e.defaultPrevented || e.isComposing) return;
+        if (!area || e.defaultPrevented || ui._.composing(e)) return;
         var mirror = mirrorOf(area);
         if (!mirror || !mirror.hasAttribute('data-ghost-rest')) return;
 
@@ -6555,7 +6352,7 @@ window.sednaUi = window.sednaUi || {};
     // On the window, while capturing, so a handler of the app's on the field — Enter to
     // send — does not hear a key the list took.
     window.addEventListener('keydown', function (e) {
-        if (!open || e.target !== open.field || e.isComposing) return;
+        if (!open || e.target !== open.field || ui._.composing(e)) return;
         var plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
         if (e.key === 'ArrowDown' && plain) move(1);
         else if (e.key === 'ArrowUp' && plain) move(-1);
@@ -6780,7 +6577,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('keydown', function (e) {
         var input = e.target.closest && e.target.closest('[data-nav-filter]');
-        if (!input) return;
+        if (!input || ui._.composing(e)) return;
 
         if (e.key === 'Escape' && input.value) {
             e.preventDefault();
@@ -6899,7 +6696,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'F6' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key !== 'F6' || e.defaultPrevented || ui._.composing(e) || e.ctrlKey || e.altKey || e.metaKey) return;
         if (moveRegion(e.shiftKey ? -1 : 1)) e.preventDefault();
     });
 
@@ -7337,6 +7134,7 @@ window.sednaUi = window.sednaUi || {};
         input.addEventListener('input', function () { render(input.value); });
 
         input.addEventListener('keydown', function (e) {
+            if (ui._.composing(e)) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }
             else if (e.key === 'Home') { e.preventDefault(); highlight(0); }
@@ -7350,7 +7148,7 @@ window.sednaUi = window.sednaUi || {};
         // the focus. Cancelling the keydown is what keeps the dialog open: its close
         // request is that key's default action.
         own.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && stack.length) { e.preventDefault(); back(); }
+            if (e.key === 'Escape' && stack.length && !ui._.composing(e)) { e.preventDefault(); back(); }
         });
 
         // Clicking the backdrop closes it. The dialog fills only part of the top
@@ -7409,7 +7207,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function (e) {
         // metaKey for macOS, ctrlKey everywhere else. Checking both rather than
         // sniffing the platform: a Mac user on an external PC keyboard uses Ctrl.
-        if (e.key !== 'k' && e.key !== 'K') return;
+        if ((e.key !== 'k' && e.key !== 'K') || ui._.composing(e)) return;
         if (!e.ctrlKey && !e.metaKey) return;
         // Something with the focus took the key first — the rich-text editor's link form, a
         // field of the app's own — and the palette leaves it that key.
@@ -7815,7 +7613,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('keydown', function (e) {
         var target = e.target;
-        if (!(target instanceof Element) || !target.matches('[data-search]')) return;
+        if (!(target instanceof Element) || !target.matches('[data-search]') || ui._.composing(e)) return;
 
         if (e.key === 'Escape') {
             // Escape on an open panel closes it; on a closed one it clears the box,
@@ -9211,7 +9009,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('dragend', function () { if (pageDepth) setPage(false); });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
         var page = pageZone();
         if (page && page.classList.contains(OVER)) setPage(false);
     });
@@ -10887,7 +10685,7 @@ window.sednaUi = window.sednaUi || {};
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
         var track = e.target.closest && e.target.closest('.carousel-track');
         if (!track) return;
         // A field inside a slide keeps its own arrow keys. One it cannot use — its caret
@@ -13456,7 +13254,7 @@ window.sednaUi = window.sednaUi || {};
         var off = function () { return root.getAttribute('data-md-keys') === 'off' || ta.readOnly || ta.disabled; };
 
         ta.addEventListener('keydown', function (e) {
-            if (e.defaultPrevented || e.isComposing || off()) return;
+            if (e.defaultPrevented || ui._.composing(e) || off()) return;
             var cmd = chord(e);
             if (cmd) { e.preventDefault(); md.apply(ta, cmd); return; }
             var plain = !e.ctrlKey && !e.metaKey && !e.altKey;
@@ -13469,7 +13267,7 @@ window.sednaUi = window.sednaUi || {};
         });
 
         root.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !e.defaultPrevented && root.hasAttribute('data-md-fullscreen')) {
+            if (e.key === 'Escape' && !e.defaultPrevented && !ui._.composing(e) && root.hasAttribute('data-md-fullscreen')) {
                 e.preventDefault();
                 md._fullscreen(root, null, false);
             }
@@ -13938,7 +13736,7 @@ window.sednaUi = window.sednaUi || {};
         // Only keyboard activation is blocked. Space where it types a character, and
         // space on the page body where it scrolls, both stay free — a lock that
         // swallowed every key would break both.
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if ((e.key !== 'Enter' && e.key !== ' ') || ui._.composing(e)) return;
         var t = e.target;
         if (!(t instanceof Element)) return;
         if (e.key === ' ' && typing(t)) return;
@@ -14669,7 +14467,7 @@ window.sednaUi = window.sednaUi || {};
 
     // Bubbling, so a combo or a drag that handles its own Escape has cancelled it first.
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
 
         var d = guardedTarget(e.target);
@@ -14682,7 +14480,7 @@ window.sednaUi = window.sednaUi || {};
     /* Escape inside a dialog opened without a modal closes it, as it closes a modal one:
        a close request, so a guarded one asks first. */
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         var d = e.target instanceof Element ? e.target.closest('dialog[data-modeless][open]') : null;
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;

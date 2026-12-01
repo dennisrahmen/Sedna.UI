@@ -224,7 +224,7 @@ function wireMention(e) {
         else if (!e.mention.hidden) updateMention(e, false);
     });
     on(e.el, 'keydown', ev => {
-        if (e.mention.hidden || ev.isComposing || ev.target !== q.root) return;
+        if (e.mention.hidden || composing(ev) || ev.target !== q.root) return;
         const plain = !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey;
         const shown = shownMentions(e);
         const move = step => {

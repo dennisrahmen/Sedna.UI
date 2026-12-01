@@ -416,7 +416,7 @@ function wirePick(e) {
     // keys select an image. Heard before Quill's own keyboard, which moves the selection by one
     // and skips a heard key that was cancelled.
     on(q.root, 'keydown', ev => {
-        if (!ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey || !q.isEnabled()) return;
+        if (!ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey || composing(ev) || !q.isEnabled()) return;
         if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
         const r = q.getSelection();
         if (!r || r.length) return;
@@ -594,6 +594,7 @@ function wireMedia(e) {
         else if (ev.target.closest('[data-editor-media-cancel]')) closeMedia(e, true);
     });
     on(panel, 'keydown', ev => {
+        if (composing(ev)) return;
         if (ev.key === 'Enter' && ev.target.matches('input')) {
             ev.preventDefault();
             saveMedia(e);

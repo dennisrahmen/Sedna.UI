@@ -388,7 +388,7 @@
 
     document.addEventListener('keydown', function (e) {
         var target = e.target;
-        if (!(target instanceof Element) || !target.matches('[data-search]')) return;
+        if (!(target instanceof Element) || !target.matches('[data-search]') || ui._.composing(e)) return;
 
         if (e.key === 'Escape') {
             // Escape on an open panel closes it; on a closed one it clears the box,

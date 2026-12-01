@@ -83,3 +83,11 @@ function formatsOf(el) {
     if (wanted.has('table')) TABLE_PARTS.forEach(p => wanted.add(p));
     return [...wanted];
 }
+
+/* Whether a key press belongs to an input method that is still composing. The press confirms
+   or cancels the composition and is not the reader's command, so every handler of a key that
+   can come from a text field asks first. `keyCode` 229 is what a WebKit keydown that
+   confirms a composition reports with `isComposing` already false. */
+function composing(ev) {
+    return ev.isComposing === true || ev.keyCode === 229;
+}

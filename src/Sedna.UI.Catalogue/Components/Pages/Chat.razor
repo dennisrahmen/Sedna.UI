@@ -135,7 +135,10 @@
             <a href="/chip">chips</a>, each removable; the <code>.chat-composer-row</code> holds the
             <code>.form-input</code> textarea between attach, emoji and send. Enter sends and
             Shift+Enter breaks a line &mdash; the app's handler, because the library does not know
-            which the app wants. The field grows with the text from its <code>rows</code> to about
+            which the app wants. The app's handler ignores a press that confirms an input-method
+            composition: <code>event.isComposing</code>, or <code>event.keyCode === 229</code> where
+            Safari reports a confirming Enter with <code>isComposing</code> already false &mdash;
+            the library's own keys apply the same rule. The field grows with the text from its <code>rows</code> to about
             six lines and scrolls after that (<code>field-sizing: content</code>; a browser without
             it keeps the <code>rows</code>). <code>.chat-closed</code> takes the composer's place
             when nothing can be sent any more.
