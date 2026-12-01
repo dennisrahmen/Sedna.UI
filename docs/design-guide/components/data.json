@@ -18,7 +18,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "dff45ec3f0aaf4e5"
+    "stamp": "3a18178504c61af2"
   },
   {
     "page": "/table-editing",
@@ -68,7 +68,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "6d99010c6f018588"
+    "stamp": "c430e52ccd6ee8f5"
   },
   {
     "page": "/filtering",
@@ -87,7 +87,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "99eb75f53a19fc0b"
+    "stamp": "4c67fed5bd8db52f"
   },
   {
     "page": "/stat",
@@ -152,7 +152,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "c97992f5f1c706de"
+    "stamp": "87942d38146630b2"
   },
   {
     "page": "/calendar",
@@ -188,7 +188,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "d196ca9ea24c3d2a"
+    "stamp": "08ff5f44e178902e"
   },
   {
     "page": "/pager",
@@ -223,7 +223,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "f4cd513d4cc241eb"
+    "stamp": "83aefe09f42a06b6"
   },
   {
     "page": "/graph",
