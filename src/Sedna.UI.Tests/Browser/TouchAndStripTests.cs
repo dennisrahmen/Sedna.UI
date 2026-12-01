@@ -90,7 +90,7 @@ public class TouchAndStripTests : ScriptTestBase
     [Fact]
     public async Task A_strip_does_not_fade_in_forced_colours()
     {
-        if (NoBrowser) return;
+        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var tabs = string.Concat(Enumerable.Range(1, 12).Select(i => $"<button class=\"tab\" type=\"button\">Section number {i}</button>"));
         var page = await Open($"<div class=\"tabs\" id=\"strip\" style=\"width:300px\">{tabs}</div>", head: StylesheetTag, forcedColors: Microsoft.Playwright.ForcedColors.Active);
         if (await page.EvaluateAsync<bool>("() => !CSS.supports('animation-timeline: scroll()') || !matchMedia('(forced-colors: active)').matches")) return;
