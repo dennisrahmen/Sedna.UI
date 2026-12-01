@@ -86,4 +86,32 @@ public class TouchAndStripTests : ScriptTestBase
     }
 
     private static string Normalise(string seconds) => double.Parse(seconds.TrimEnd('s'), System.Globalization.CultureInfo.InvariantCulture).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    [Fact]
+    public async Task A_strip_does_not_fade_in_forced_colours()
+    {
+        if (NoBrowser) return;
+        var tabs = string.Concat(Enumerable.Range(1, 12).Select(i => $"<button class=\"tab\" type=\"button\">Section number {i}</button>"));
+        var page = await Open($"<div class=\"tabs\" id=\"strip\" style=\"width:300px\">{tabs}</div>", head: StylesheetTag, forcedColors: Microsoft.Playwright.ForcedColors.Active);
+        if (await page.EvaluateAsync<bool>("() => !CSS.supports('animation-timeline: scroll()') || !matchMedia('(forced-colors: active)').matches")) return;
+        await Js.Frames(page);
+        Assert.Equal("0px", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('strip')).getPropertyValue('--strip-fade-end')"));
+        Assert.Equal("0px", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('strip')).getPropertyValue('--strip-fade-start')"));
+    }
+
+    [Fact]
+    public async Task A_strip_fade_is_released_when_the_strip_stops_overflowing()
+    {
+        if (NoBrowser) return;
+        var tabs = string.Concat(Enumerable.Range(1, 12).Select(i => $"<button class=\"tab\" type=\"button\">Section number {i}</button>"));
+        var (page, _) = await OpenStyled($"<div class=\"tabs\" id=\"strip\" style=\"width:300px\">{tabs}</div>");
+        if (await page.EvaluateAsync<bool>("() => !CSS.supports('animation-timeline: scroll()')")) return;
+        await Js.Run(page, "() => { const s = document.getElementById('strip'); s.scrollLeft = s.scrollWidth; }");
+        await Js.Frames(page);
+        Assert.Equal("32px", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('strip')).getPropertyValue('--strip-fade-start')"));
+
+        await Js.Run(page, "() => { document.getElementById('strip').style.width = '4000px'; }");
+        await Js.Frames(page);
+        Assert.Equal("0px", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('strip')).getPropertyValue('--strip-fade-start')"));
+    }
 }

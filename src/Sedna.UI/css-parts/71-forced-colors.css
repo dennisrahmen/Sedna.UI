@@ -71,6 +71,8 @@
         /* Data on its way into the step at work is the other thing it points at. */
         --flow-light: Highlight; --flow-line: CanvasText; --flow-tint: Canvas; --flow-glow: Canvas;
         --presence-out-of-office: CanvasText;
+        /* A mask would hide the text a strip's end fades over (57-navigation-aids.css). */
+        --strip-fade-on: 0;
         /* The nested card levels are palette steps, not aliases of --card-bg, and a
            presence mark knocks its glyph out in --surface-here — which on a raised card
            resolves to one of these. */

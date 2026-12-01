@@ -160,6 +160,75 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal("-1", await page.GetAttributeAsync("#a", "tabindex"));
     }
 
+    private const string Undo = """
+        <button id="before" type="button">Before</button>
+        <div role="toolbar" aria-label="History" id="bar">
+          <button type="button" id="undo">Undo</button><button type="button" id="redo">Redo</button><button type="button" id="save">Save</button>
+        </div>
+        <style>.gone { display: none; }</style>
+        """;
+
+    /// <summary>The controls Tab can land on in the toolbar: enabled, shown, and not at -1.</summary>
+    private const string Stops = """
+        () => [...document.querySelectorAll('#bar button')]
+            .filter(b => !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden' && !b.closest('[aria-hidden="true"]') && b.tabIndex >= 0)
+            .map(b => b.id)
+        """;
+
+    [Theory]
+    [InlineData("disabled")]
+    [InlineData("hidden")]
+    [InlineData("aria-hidden")]
+    [InlineData("class")]
+    [InlineData("visibility")]
+    [InlineData("removed")]
+    public async Task When_the_control_holding_the_tab_stop_goes_away_another_takes_it(string how)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Undo);
+        Assert.Equal(["undo"], await page.EvaluateAsync<string[]>(Stops));
+
+        // "removed" is a render that takes the node out; the others change it where it stands.
+        await Js.Run(page, $$"""
+            () => {
+              const u = document.getElementById('undo');
+              const how = '{{how}}';
+              if (how === 'disabled') u.disabled = true;
+              else if (how === 'hidden') u.hidden = true;
+              else if (how === 'aria-hidden') u.setAttribute('aria-hidden', 'true');
+              else if (how === 'class') u.className = 'gone';
+              else if (how === 'visibility') u.style.visibility = 'hidden';
+              else u.remove();
+            }
+            """);
+        await page.WaitForFunctionAsync("() => document.getElementById('redo').tabIndex === 0");
+        Assert.Equal(["redo"], await page.EvaluateAsync<string[]>(Stops));
+
+        // Tab from outside reaches the toolbar.
+        await page.FocusAsync("#before");
+        await page.Keyboard.PressAsync(Keys.Tab);
+        Assert.Equal("redo", await Active(page));
+    }
+
+    [Fact]
+    public async Task A_control_enabled_later_does_not_make_a_second_stop()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Undo.Replace("id=\"undo\"", "id=\"undo\" disabled", StringComparison.Ordinal));
+        Assert.Equal(["redo"], await page.EvaluateAsync<string[]>(Stops));
+
+        await Js.Run(page, "() => { document.getElementById('undo').disabled = false; }");
+        await page.WaitForFunctionAsync("() => document.getElementById('undo').tabIndex === -1 || document.getElementById('redo').tabIndex === -1");
+        Assert.Single(await page.EvaluateAsync<string[]>(Stops));
+
+        // And a toolbar whose every control was off has its stop when the first comes back.
+        await Js.Run(page, "() => document.querySelectorAll('#bar button').forEach(b => { b.disabled = true; })");
+        await Js.Frames(page);
+        await Js.Run(page, "() => { document.getElementById('save').disabled = false; }");
+        await page.WaitForFunctionAsync("() => document.getElementById('save').tabIndex === 0");
+        Assert.Equal(["save"], await page.EvaluateAsync<string[]>(Stops));
+    }
+
     [Fact]
     public async Task An_editors_toolbar_is_left_to_the_editor()
     {

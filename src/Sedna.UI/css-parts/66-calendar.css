@@ -1277,6 +1277,11 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 @media (hover: none) {
     .cal-resize::after { opacity: 1; }
 }
+/* A finger needs more of the edge than a hairline: as tall as a touch target, and no more than
+   half of a short block, so the grip never covers the event's own text. */
+@media (pointer: coarse) {
+    .cal-resize { block-size: min(var(--touch-target), 50%); }
+}
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its

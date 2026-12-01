@@ -710,7 +710,7 @@
         // A drag that moved nothing leaves the focus where it was picked up, possibly
         // far from where the arrows scrolled to.
         else if (d.detail.keyboard && d.item.isConnected) {
-            try { keyOwner(d.item).scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+            keyOwner(d.item).scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
         return !!moved;
     }
@@ -1007,13 +1007,11 @@
     }
 
     guard(document);
-    try {
-        new MutationObserver(function (records) {
-            records.forEach(function (r) {
-                toArray(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
-            });
-        }).observe(document, { childList: true, subtree: true });
-    } catch (e) { /* no observer: the zones present at load are guarded */ }
+    new MutationObserver(function (records) {
+        records.forEach(function (r) {
+            toArray(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
+        });
+    }).observe(document, { childList: true, subtree: true });
 
     document.addEventListener('contextmenu', function (e) {
         if (press || (drag && drag.mode === 'pointer')) e.preventDefault();

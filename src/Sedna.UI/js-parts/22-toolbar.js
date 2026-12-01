@@ -17,9 +17,14 @@
    · Alt, Ctrl and Meta with a key are the browser's and are left alone.
    · A control that keeps the arrow keys for itself — a text field, a slider, a list —
      keeps them, and a key it cannot use at the end of its text leaves the toolbar.
-   · A disabled control, one that is not shown, and a control inside a menu, a popover or
+   · A disabled control, one that is not shown — `hidden`, `aria-hidden`, `display: none`,
+     `visibility: hidden`, however the app hides it — and a control inside a menu, a popover or
      a dialog the toolbar holds are not stops. An `aria-disabled` one is: it can be
      reached and says why it does nothing.
+   · There is always one stop. When the control holding it is disabled, hidden or removed — an
+     undo button does all three — the stop moves to the first control that can take it, as the
+     toolbar changes: its children, and the `disabled`, `hidden`, `aria-hidden`, `class` and
+     `style` of what is inside it are watched.
 
    A rich-text editor's toolbar is the editor's own and is left to 44-editor.js. The
    selection toolbar (22-selection.js) uses `ui._.toolbar.items` for the control it
@@ -32,7 +37,9 @@
     // What a toolbar holds that is not part of its row: the list a button opens.
     var OWN = '.menu, [role="menu"], [popover], dialog, ' + BAR;
 
-    var kept = typeof WeakMap === 'function' ? new WeakMap() : null;   // the stop last used in each toolbar
+    var kept = new WeakMap();      // the stop last used in each toolbar
+    var watched = new WeakSet();   // the toolbars being watched for a change in their controls
+    var pending = new Set();       // toolbars to settle once the change in hand is done
 
     /* A rich-text editor draws its own toolbar and keeps its own keys. */
     function owned(bar) { return !!bar.closest('[data-editor]'); }
@@ -52,7 +59,7 @@
         for (var i = 0; i < all.length; i++) {
             var c = all[i];
             if (c.disabled || !inRow(bar, c)) continue;
-            if (shown !== false && !c.getClientRects().length) continue;
+            if (shown !== false && (!c.getClientRects().length || c.closest('[aria-hidden="true"]') || getComputedStyle(c).visibility === 'hidden')) continue;
             out.push(c);
         }
         return out;
@@ -65,15 +72,35 @@
             if (on) { if (all[i].getAttribute('tabindex') !== '0') all[i].setAttribute('tabindex', '0'); }
             else if (all[i].getAttribute('tabindex') !== '-1') all[i].setAttribute('tabindex', '-1');
         }
-        if (kept) kept.set(bar, stop);
+        kept.set(bar, stop);
     }
 
     /* One stop in `bar`: the one last used while it is still there, else the first. */
     function rove(bar) {
         if (owned(bar)) return;
-        var list = items(bar), last = kept && kept.get(bar);
+        watch(bar);
+        var list = items(bar), last = kept.get(bar);
         var stop = last && list.indexOf(last) !== -1 ? last : list[0];
         if (stop) setStop(bar, stop);
+    }
+
+    /* A toolbar's controls change under it — disabled, hidden, taken away — and the stop has
+       to follow, or every control is left at -1 and Tab cannot enter. Changes arrive together,
+       so each toolbar settles once. The tab stops are written outside the filter, so this
+       does not hear itself. */
+    function watch(bar) {
+        if (watched.has(bar)) return;
+        watched.add(bar);
+        new MutationObserver(function () {
+            pending.add(bar);
+            Promise.resolve().then(function () {
+                pending.forEach(function (b) { if (b.isConnected) rove(b); });
+                pending.clear();
+            });
+        }).observe(bar, {
+            childList: true, subtree: true, attributes: true,
+            attributeFilter: ['disabled', 'hidden', 'aria-hidden', 'class', 'style']
+        });
     }
 
     function roveAll(root) {
@@ -122,10 +149,9 @@
         list[(to + list.length) % list.length].focus();
     });
 
-    function watch() {
+    function start() {
         roveAll();
-        if (!('MutationObserver' in window)) return;
-        // Childlist only: the tab stops are attribute changes, and watching those would loop.
+        // A toolbar that arrives later, or controls that arrive in one: childlist only.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var added = records[i].addedNodes;
@@ -136,7 +162,7 @@
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
-    else watch();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
 
 })(window.sednaUi);

@@ -8,11 +8,6 @@ namespace Sedna.UI.Tests;
 /// scrolls any more: a scroll-driven animation that had finished must not keep its last frame
 /// once its timeline is gone.
 /// </summary>
-/// <remarks>
-/// WebKit keeps a length-ranged animation at its last progress when its scroller stops
-/// overflowing (its timeline reports no time and the animation still runs), so the head and
-/// the button are asserted in Chromium only; the contents' percentage range is released in both.
-/// </remarks>
 public class ScrollStateReleaseTests : ScriptTestBase
 {
     private static string Rows(int n) => string.Concat(Enumerable.Range(1, n).Select(i => $"<p class=\"row\">Row {i}</p>"));
@@ -22,7 +17,7 @@ public class ScrollStateReleaseTests : ScriptTestBase
     [Fact]
     public async Task A_folded_page_head_unfolds_when_the_page_no_longer_scrolls()
     {
-        if (NoBrowser || BrowserEngine.IsWebKit) return;
+        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="sedna-scroll" id="box" style="height:400px">
               <div class="page-head page-head--collapse" id="head"><div class="page-head-text"><h1>Orders</h1><p id="lede">Everything placed this week.</p></div></div>
@@ -45,7 +40,7 @@ public class ScrollStateReleaseTests : ScriptTestBase
     [Fact]
     public async Task Back_to_top_goes_away_when_the_page_no_longer_scrolls()
     {
-        if (NoBrowser || BrowserEngine.IsWebKit) return;
+        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="sedna-scroll" id="box" style="height:400px">
               {Rows(60)}

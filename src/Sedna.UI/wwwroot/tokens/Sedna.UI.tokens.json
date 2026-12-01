@@ -939,6 +939,7 @@
         "--flow-tint": "Canvas",
         "--flow-glow": "Canvas",
         "--presence-out-of-office": "CanvasText",
+        "--strip-fade-on": "0",
         "--surface-raised-2": "Canvas",
         "--surface-raised-3": "Canvas",
         "--secret-bg": "Canvas",

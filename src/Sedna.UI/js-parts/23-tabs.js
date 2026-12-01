@@ -131,7 +131,6 @@
 
     function watch() {
         showCurrent();
-        if (!('MutationObserver' in window)) return;
         // Childlist only: what is written back is a scroll position, not a node.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {

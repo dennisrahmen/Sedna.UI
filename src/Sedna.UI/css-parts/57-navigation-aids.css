@@ -76,7 +76,7 @@
    full length from there to one pixel past the end, and the end fade a ramp over the last
    --space-10: a finished scroll-driven animation keeps its last frame when its timeline
    goes away, so the hold is never finished (the page head, 55-page-structure.css).
-   Off under reduced motion, as the contents list's is. */
+   Off under reduced motion, as the contents list's is, and in forced colours. */
 @property --strip-fade-start {
     syntax: '<length>';
     inherits: false;
@@ -89,11 +89,15 @@
 }
 @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .tabs, .topbar-nav {
+        /* How far an end fades: the length of the ramps and of the ranges they run over. A
+           forced-colours page sets `--strip-fade-on` to 0, which makes it nothing, so no mask
+           hides the system-coloured text (71-forced-colors.css). */
+        --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
         mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
             currentColor calc(100% - var(--strip-fade-end)), transparent);
         animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
         animation-timeline: scroll(self inline);
-        animation-range: 0 var(--space-10), var(--space-10) calc(100% + 1px), calc(100% - var(--space-10)) 100%;
+        animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
     }
     /* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
     .tabs:dir(rtl), .topbar-nav:dir(rtl) {
@@ -103,13 +107,13 @@
 }
 @keyframes sedna-strip-fade-start {
     from { --strip-fade-start: 0px; }
-    to   { --strip-fade-start: var(--space-10); }
+    to   { --strip-fade-start: var(--strip-fade-size); }
 }
 @keyframes sedna-strip-fade-start-held {
-    from, to { --strip-fade-start: var(--space-10); }
+    from, to { --strip-fade-start: var(--strip-fade-size); }
 }
 @keyframes sedna-strip-fade-end {
-    from { --strip-fade-end: var(--space-10); }
+    from { --strip-fade-end: var(--strip-fade-size); }
     to   { --strip-fade-end: 0px; }
 }
 

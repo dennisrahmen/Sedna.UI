@@ -26,7 +26,7 @@
     var said = typeof WeakMap === 'function' ? new WeakMap() : null;
     // The slide a press has sent the track towards and it has not yet reached, so a second
     // press before it arrives goes on from there instead of from where the track still is.
-    var heading = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var heading = new WeakMap();
 
     function rootOf(el) {
         if (typeof el === 'string') el = document.getElementById(el);
@@ -138,20 +138,20 @@
         // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
         var smooth = !(reduce && reduce.matches);
-        if (heading) heading.delete(c);
+        heading.delete(c);
         if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
         // `instant`, not `auto`: an app's `scroll-behavior: smooth` is not asked for here.
         track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'instant' });
         // An instant scroll has landed already; a smooth one is marked as it moves and is
         // headed for `index` until it comes to rest.
         if (!smooth) mark(c, true);
-        else if (heading) heading.set(c, index);
+        else heading.set(c, index);
         return index;
     }
 
     /* Where a step starts: the slide the track is heading for, else the one in view. */
     function from(c) {
-        return heading && heading.has(c) ? heading.get(c) : current(c);
+        return heading.has(c) ? heading.get(c) : current(c);
     }
 
     ui.carousel = {
@@ -205,7 +205,7 @@
     /* Marked as it scrolls, a frame at a time; said once it comes to rest, at `scrollend`. */
     var frame = null;
     function settle(c) {
-        if (heading) heading.delete(c);
+        heading.delete(c);
         mark(c, true);
     }
 

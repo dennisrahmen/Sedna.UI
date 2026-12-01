@@ -8426,11 +8426,12 @@ td.diff-gap { background: var(--surface-soft); }
 }
 @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .tabs, .topbar-nav {
+        --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
         mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
             currentColor calc(100% - var(--strip-fade-end)), transparent);
         animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
         animation-timeline: scroll(self inline);
-        animation-range: 0 var(--space-10), var(--space-10) calc(100% + 1px), calc(100% - var(--space-10)) 100%;
+        animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
     }
     .tabs:dir(rtl), .topbar-nav:dir(rtl) {
         mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
@@ -8439,13 +8440,13 @@ td.diff-gap { background: var(--surface-soft); }
 }
 @keyframes sedna-strip-fade-start {
     from { --strip-fade-start: 0px; }
-    to   { --strip-fade-start: var(--space-10); }
+    to   { --strip-fade-start: var(--strip-fade-size); }
 }
 @keyframes sedna-strip-fade-start-held {
-    from, to { --strip-fade-start: var(--space-10); }
+    from, to { --strip-fade-start: var(--strip-fade-size); }
 }
 @keyframes sedna-strip-fade-end {
-    from { --strip-fade-end: var(--space-10); }
+    from { --strip-fade-end: var(--strip-fade-size); }
     to   { --strip-fade-end: 0px; }
 }
 .breadcrumb {
@@ -13156,6 +13157,9 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 @media (hover: none) {
     .cal-resize::after { opacity: 1; }
 }
+@media (pointer: coarse) {
+    .cal-resize { block-size: min(var(--touch-target), 50%); }
+}
 .cal-day-num:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .cal-holiday-name { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 }
@@ -16526,6 +16530,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
         --flow-light: Highlight; --flow-line: CanvasText; --flow-tint: Canvas; --flow-glow: Canvas;
         --presence-out-of-office: CanvasText;
+        --strip-fade-on: 0;
         --surface-raised-2: Canvas;
         --surface-raised-3: Canvas;
         --secret-bg: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;

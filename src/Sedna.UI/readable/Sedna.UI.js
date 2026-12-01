@@ -26,6 +26,7 @@
      22-menu.js
      22-popover.js
      22-scroll-edge.js
+     22-scroll-timeline.js
      22-selection.js
      22-toolbar.js
      22-tree.js
@@ -3893,13 +3894,13 @@ window.sednaUi = window.sednaUi || {};
 
     // Watches the scroller and what it holds: the container narrowing and the content
     // growing both change whether it scrolls.
-    var sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+    var sizes = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             var t = entries[i].target;
             var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
             if (el) mark(el);
         }
-    }) : null;
+    });
 
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
@@ -3911,7 +3912,6 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function track(el) {
-        if (!sizes) return;
         sizes.observe(el);
         if (el.firstElementChild) sizes.observe(el.firstElementChild);
     }
@@ -3952,6 +3952,53 @@ window.sednaUi = window.sednaUi || {};
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();
+
+})(window.sednaUi);
+
+/* ── 22-scroll-timeline.js ──────────────────────────────────────────────── */
+/* ── Scroll-driven states, released in WebKit ────────────────────────────────
+   The folded page head and the back-to-top button are drawn by animations whose timeline is
+   the position of a scroller. When the scroller stops overflowing — a filter leaves three
+   rows — its timeline has no range, and the stylesheet's hold animation (55-page-structure.css,
+   57-navigation-aids.css) releases the state in Chromium. WebKit keeps such an animation at
+   the progress it last had, so a head folded by a long list stays folded and the button stays
+   on a page with nothing to scroll.
+
+   Browsers clamp a scroller's position when its content shrinks, which fires `scroll` on it;
+   there, for a scroller that no longer overflows, each animation driven by it is restarted by
+   taking its `animation` off for one style recalculation, and starts again from the
+   timeline's state now. Where the timeline already released, nothing changes. Nothing is
+   written that stays: no attribute, no property, no member.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    function fits(el) {
+        return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+    }
+
+    function restart(scroller) {
+        var driven = document.getAnimations().filter(function (a) {
+            return a.timeline && a.timeline.source === scroller && a.effect && a.effect.target;
+        });
+        var targets = [];
+        driven.forEach(function (a) {
+            var t = a.effect.target;
+            if (targets.indexOf(t) < 0) targets.push(t);
+        });
+        targets.forEach(function (t) { t.style.animation = 'none'; });
+        // One style recalculation with the animations off.
+        void document.documentElement.offsetWidth;
+        targets.forEach(function (t) {
+            t.style.removeProperty('animation');
+            if (!t.getAttribute('style')) t.removeAttribute('style');
+        });
+    }
+
+    /* Capture, because `scroll` does not bubble. */
+    document.addEventListener('scroll', function (e) {
+        var el = e.target === document ? document.scrollingElement : e.target;
+        if (el && el.nodeType === 1 && fits(el)) restart(el);
+    }, true);
 
 })(window.sednaUi);
 
@@ -4227,9 +4274,14 @@ window.sednaUi = window.sednaUi || {};
    · Alt, Ctrl and Meta with a key are the browser's and are left alone.
    · A control that keeps the arrow keys for itself — a text field, a slider, a list —
      keeps them, and a key it cannot use at the end of its text leaves the toolbar.
-   · A disabled control, one that is not shown, and a control inside a menu, a popover or
+   · A disabled control, one that is not shown — `hidden`, `aria-hidden`, `display: none`,
+     `visibility: hidden`, however the app hides it — and a control inside a menu, a popover or
      a dialog the toolbar holds are not stops. An `aria-disabled` one is: it can be
      reached and says why it does nothing.
+   · There is always one stop. When the control holding it is disabled, hidden or removed — an
+     undo button does all three — the stop moves to the first control that can take it, as the
+     toolbar changes: its children, and the `disabled`, `hidden`, `aria-hidden`, `class` and
+     `style` of what is inside it are watched.
 
    A rich-text editor's toolbar is the editor's own and is left to 44-editor.js. The
    selection toolbar (22-selection.js) uses `ui._.toolbar.items` for the control it
@@ -4242,7 +4294,9 @@ window.sednaUi = window.sednaUi || {};
     // What a toolbar holds that is not part of its row: the list a button opens.
     var OWN = '.menu, [role="menu"], [popover], dialog, ' + BAR;
 
-    var kept = typeof WeakMap === 'function' ? new WeakMap() : null;   // the stop last used in each toolbar
+    var kept = new WeakMap();      // the stop last used in each toolbar
+    var watched = new WeakSet();   // the toolbars being watched for a change in their controls
+    var pending = new Set();       // toolbars to settle once the change in hand is done
 
     /* A rich-text editor draws its own toolbar and keeps its own keys. */
     function owned(bar) { return !!bar.closest('[data-editor]'); }
@@ -4262,7 +4316,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < all.length; i++) {
             var c = all[i];
             if (c.disabled || !inRow(bar, c)) continue;
-            if (shown !== false && !c.getClientRects().length) continue;
+            if (shown !== false && (!c.getClientRects().length || c.closest('[aria-hidden="true"]') || getComputedStyle(c).visibility === 'hidden')) continue;
             out.push(c);
         }
         return out;
@@ -4275,15 +4329,35 @@ window.sednaUi = window.sednaUi || {};
             if (on) { if (all[i].getAttribute('tabindex') !== '0') all[i].setAttribute('tabindex', '0'); }
             else if (all[i].getAttribute('tabindex') !== '-1') all[i].setAttribute('tabindex', '-1');
         }
-        if (kept) kept.set(bar, stop);
+        kept.set(bar, stop);
     }
 
     /* One stop in `bar`: the one last used while it is still there, else the first. */
     function rove(bar) {
         if (owned(bar)) return;
-        var list = items(bar), last = kept && kept.get(bar);
+        watch(bar);
+        var list = items(bar), last = kept.get(bar);
         var stop = last && list.indexOf(last) !== -1 ? last : list[0];
         if (stop) setStop(bar, stop);
+    }
+
+    /* A toolbar's controls change under it — disabled, hidden, taken away — and the stop has
+       to follow, or every control is left at -1 and Tab cannot enter. Changes arrive together,
+       so each toolbar settles once. The tab stops are written outside the filter, so this
+       does not hear itself. */
+    function watch(bar) {
+        if (watched.has(bar)) return;
+        watched.add(bar);
+        new MutationObserver(function () {
+            pending.add(bar);
+            Promise.resolve().then(function () {
+                pending.forEach(function (b) { if (b.isConnected) rove(b); });
+                pending.clear();
+            });
+        }).observe(bar, {
+            childList: true, subtree: true, attributes: true,
+            attributeFilter: ['disabled', 'hidden', 'aria-hidden', 'class', 'style']
+        });
     }
 
     function roveAll(root) {
@@ -4332,10 +4406,9 @@ window.sednaUi = window.sednaUi || {};
         list[(to + list.length) % list.length].focus();
     });
 
-    function watch() {
+    function start() {
         roveAll();
-        if (!('MutationObserver' in window)) return;
-        // Childlist only: the tab stops are attribute changes, and watching those would loop.
+        // A toolbar that arrives later, or controls that arrive in one: childlist only.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var added = records[i].addedNodes;
@@ -4346,8 +4419,8 @@ window.sednaUi = window.sednaUi || {};
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
-    else watch();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
 
 })(window.sednaUi);
 
@@ -7209,7 +7282,6 @@ window.sednaUi = window.sednaUi || {};
 
     function watch() {
         showCurrent();
-        if (!('MutationObserver' in window)) return;
         // Childlist only: what is written back is a scroll position, not a node.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
@@ -8831,7 +8903,7 @@ window.sednaUi = window.sednaUi || {};
         // A drag that moved nothing leaves the focus where it was picked up, possibly
         // far from where the arrows scrolled to.
         else if (d.detail.keyboard && d.item.isConnected) {
-            try { keyOwner(d.item).scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+            keyOwner(d.item).scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
         return !!moved;
     }
@@ -9128,13 +9200,11 @@ window.sednaUi = window.sednaUi || {};
     }
 
     guard(document);
-    try {
-        new MutationObserver(function (records) {
-            records.forEach(function (r) {
-                toArray(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
-            });
-        }).observe(document, { childList: true, subtree: true });
-    } catch (e) { /* no observer: the zones present at load are guarded */ }
+    new MutationObserver(function (records) {
+        records.forEach(function (r) {
+            toArray(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
+        });
+    }).observe(document, { childList: true, subtree: true });
 
     document.addEventListener('contextmenu', function (e) {
         if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
@@ -11106,7 +11176,7 @@ window.sednaUi = window.sednaUi || {};
     var said = typeof WeakMap === 'function' ? new WeakMap() : null;
     // The slide a press has sent the track towards and it has not yet reached, so a second
     // press before it arrives goes on from there instead of from where the track still is.
-    var heading = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var heading = new WeakMap();
 
     function rootOf(el) {
         if (typeof el === 'string') el = document.getElementById(el);
@@ -11218,20 +11288,20 @@ window.sednaUi = window.sednaUi || {};
         // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
         var smooth = !(reduce && reduce.matches);
-        if (heading) heading.delete(c);
+        heading.delete(c);
         if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
         // `instant`, not `auto`: an app's `scroll-behavior: smooth` is not asked for here.
         track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'instant' });
         // An instant scroll has landed already; a smooth one is marked as it moves and is
         // headed for `index` until it comes to rest.
         if (!smooth) mark(c, true);
-        else if (heading) heading.set(c, index);
+        else heading.set(c, index);
         return index;
     }
 
     /* Where a step starts: the slide the track is heading for, else the one in view. */
     function from(c) {
-        return heading && heading.has(c) ? heading.get(c) : current(c);
+        return heading.has(c) ? heading.get(c) : current(c);
     }
 
     ui.carousel = {
@@ -11285,7 +11355,7 @@ window.sednaUi = window.sednaUi || {};
     /* Marked as it scrolls, a frame at a time; said once it comes to rest, at `scrollend`. */
     var frame = null;
     function settle(c) {
-        if (heading) heading.delete(c);
+        heading.delete(c);
         mark(c, true);
     }
 

@@ -22,13 +22,13 @@
 
     // Watches the scroller and what it holds: the container narrowing and the content
     // growing both change whether it scrolls.
-    var sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+    var sizes = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             var t = entries[i].target;
             var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
             if (el) mark(el);
         }
-    }) : null;
+    });
 
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
@@ -40,7 +40,6 @@
     }
 
     function track(el) {
-        if (!sizes) return;
         sizes.observe(el);
         if (el.firstElementChild) sizes.observe(el.firstElementChild);
     }
