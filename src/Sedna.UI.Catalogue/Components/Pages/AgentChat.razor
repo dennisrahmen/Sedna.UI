@@ -137,9 +137,14 @@
             does not start with, until the app writes a different suggestion.
         </p>
         <p>
-            Update <code>data-suggestion</code> as the reader types, and remove it when there is nothing to
-            suggest. Say that Tab accepts in a hint the field names in <code>aria-describedby</code>: the ghost
-            is not read out. Textarea only; the browser's undo does not take an accepted suggestion back.
+            A suggestion may show in an empty field, on focus. The ghost is not read out, so the app writes a
+            live region, an empty <code>[data-ghost-live]</code> in the <code>.ghost-field</code> with the
+            sentence in <code>data-ghost-said</code> (<code>{suggestion}</code> is filled in): the script
+            writes it when a suggestion appears, once per suggestion and not on every character typed towards
+            it, so it is heard before Tab can insert it. Update <code>data-suggestion</code> as the reader
+            types, and remove it when there is nothing to suggest. Say that Tab accepts in a hint the field
+            names in <code>aria-describedby</code>. Textarea only; the browser's undo does not take an
+            accepted suggestion back.
         </p>
     </CatExample>
 

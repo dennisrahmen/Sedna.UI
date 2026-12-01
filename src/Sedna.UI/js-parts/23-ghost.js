@@ -6,6 +6,8 @@
      <div class="ghost-field">
        <textarea class="form-input" data-suggestion="Restart the sync worker on src-db-14"></textarea>
        <div class="ghost-text" aria-hidden="true"></div>
+       <p class="visually-hidden" aria-live="polite" data-ghost-live
+          data-ghost-said="Suggestion: {suggestion}. Press Tab to accept it."></p>
      </div>
 
    The suggestion shows while the textarea has the focus, the caret is at the end
@@ -15,6 +17,15 @@
    and so does typing something it does not start with; a dismissed suggestion stays
    away until the app writes a different one. The app updates `data-suggestion` as
    the reader types — removing it, or writing an empty one, shows nothing.
+
+   THE SUGGESTION IS HEARD BEFORE TAB CAN INSERT IT. The mirror is hidden from assistive
+   technology, so a reader who cannot see it would press Tab to leave the field and get
+   unheard text inserted. The `[data-ghost-live]` element in the `.ghost-field` is the
+   app's live region: when a suggestion appears — including in an empty field, where it
+   shows on focus — the script writes the app's sentence into it, `data-ghost-said` with
+   {suggestion} filled in, or the suggestion alone where there is none. It is written once
+   per suggestion, not on every character typed towards it, and emptied when the suggestion
+   goes. An app that offers suggestions writes the element; leave it empty in the markup.
 
    No word here is the script's: the mirror shows the reader's text and the app's
    suggestion, written as its `data-ghost-typed` and `data-ghost-rest` attributes,
@@ -53,10 +64,36 @@
         return host ? host.querySelector('.ghost-text') : null;
     }
 
+    function liveOf(area) {
+        var host = area.closest('.ghost-field');
+        return host ? host.querySelector('[data-ghost-live]') : null;
+    }
+
+    function areaOf(mirror) {
+        var host = mirror.closest('.ghost-field');
+        return host ? host.querySelector('textarea[data-suggestion]') : null;
+    }
+
+    // The suggestion each field last said aloud, so it is said once and not on every character.
+    var said = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+    function announce(area) {
+        var live = liveOf(area);
+        var suggestion = area.getAttribute('data-suggestion') || '';
+        if (!live || !said || said.get(area) === suggestion) return;
+        said.set(area, suggestion);
+        var sentence = live.getAttribute('data-ghost-said');
+        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, suggestion) : suggestion;
+    }
+
     function clear(mirror) {
         if (!mirror) return;
         mirror.removeAttribute('data-ghost-typed');
         mirror.removeAttribute('data-ghost-rest');
+        var area = areaOf(mirror);
+        var live = area ? liveOf(area) : null;
+        if (live) live.textContent = '';
+        if (said && area) said.delete(area);
     }
 
     // The rest of the suggestion to show after what is typed, or '' for none.
@@ -100,6 +137,7 @@
         mirror.setAttribute('data-ghost-typed', area.value);
         mirror.setAttribute('data-ghost-rest', shown);
         lay(area, mirror);
+        announce(area);
     }
 
     function accept(area) {

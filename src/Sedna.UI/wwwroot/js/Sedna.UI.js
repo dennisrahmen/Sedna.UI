@@ -3956,10 +3956,31 @@ window.sednaUi = window.sednaUi || {};
         var host = area.closest('.ghost-field');
         return host ? host.querySelector('.ghost-text') : null;
     }
+    function liveOf(area) {
+        var host = area.closest('.ghost-field');
+        return host ? host.querySelector('[data-ghost-live]') : null;
+    }
+    function areaOf(mirror) {
+        var host = mirror.closest('.ghost-field');
+        return host ? host.querySelector('textarea[data-suggestion]') : null;
+    }
+    var said = typeof WeakMap === 'function' ? new WeakMap() : null;
+    function announce(area) {
+        var live = liveOf(area);
+        var suggestion = area.getAttribute('data-suggestion') || '';
+        if (!live || !said || said.get(area) === suggestion) return;
+        said.set(area, suggestion);
+        var sentence = live.getAttribute('data-ghost-said');
+        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, suggestion) : suggestion;
+    }
     function clear(mirror) {
         if (!mirror) return;
         mirror.removeAttribute('data-ghost-typed');
         mirror.removeAttribute('data-ghost-rest');
+        var area = areaOf(mirror);
+        var live = area ? liveOf(area) : null;
+        if (live) live.textContent = '';
+        if (said && area) said.delete(area);
     }
     function rest(area) {
         var suggestion = area.getAttribute('data-suggestion') || '';
@@ -3997,6 +4018,7 @@ window.sednaUi = window.sednaUi || {};
         mirror.setAttribute('data-ghost-typed', area.value);
         mirror.setAttribute('data-ghost-rest', shown);
         lay(area, mirror);
+        announce(area);
     }
     function accept(area) {
         var mirror = mirrorOf(area);
