@@ -10109,8 +10109,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 }
 .text-code--sm { font-size: var(--text-5); }
 .text-code--lg { font-size: var(--text-9); }
-.text-code > .visually-hidden { user-select: none; }
-.text-code :is(span + span):not(.visually-hidden) { margin-inline-start: 0.5em; }
+/* The spelled-out digits are the sibling after the aria-hidden groups: not part of a copy. */
+.text-code > [aria-hidden="true"] ~ span { user-select: none; }
+.text-code span + span { margin-inline-start: 0.5em; }
 }
 
 /* ── 48-form-numeric.css → @layer sedna.paint ──────────────────────────────────────────────── */
