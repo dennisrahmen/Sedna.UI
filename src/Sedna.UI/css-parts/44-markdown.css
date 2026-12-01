@@ -32,7 +32,7 @@
     --editor-max-height: 480px;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.editor:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--brand-glow); }
+.editor:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .editor-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -101,6 +101,8 @@
     width: 100%; display: block;
     font-family: var(--font-mono); font-size: var(--text-3); resize: vertical;
 }
+/* The editor's frame clips what is drawn past its edge, so the field rings inside it. */
+.md-editor .md-input:focus { box-shadow: inset 0 0 0 2px var(--field-ring); }
 .md-editor .md-preview {
     display: none; box-sizing: border-box;
     padding: var(--space-6) var(--space-7); min-height: 140px;

@@ -672,6 +672,14 @@
        also tints spinners and icons, and an app with a neutral focus ring wants a
        neutral focused field without them. */
     --field-border-focus: var(--brand-soft);
+    /* The ring round a field that has the keyboard, at 2px outside its edge: the focus ring, which
+       is 6:1 against the page, where the brand's own glow it used to be was 1.15:1 and the edge
+       alone said it. An app that wants a quieter field ring sets this one token. */
+    --field-ring:         var(--focus-ring);
+    /* The edge round a word that changed inside a diff's line. A tint over the row's own tint is under
+       1.5:1, and a contrast mode makes the row opaque and leaves under 1.2:1; the mode gives the word
+       an edge of its family's border instead. */
+    --diff-word-edge:     0px;
     /* The edge of a field in a state (46-form-layout.css, "Field states"): rejected and
        unusual. Their own roles rather than --danger-border-strong and --warn-border,
        which are a tint's edge and fall far under the 3:1 a field's boundary needs on a
@@ -1686,6 +1694,7 @@
     /* A box a reader types into: the strongest edge of the three, which is what makes it a
        control. A card's edge and a divider are not controls. */
     --field-border:    var(--slate-300);
+    --diff-word-edge:  1px;
     --card-bg:         var(--slate-950);
     --surface-soft:    var(--slate-900);
     --surface-strong:  var(--slate-800);
@@ -1789,6 +1798,7 @@
     --border-hover:    var(--black);
     --divider:         var(--slate-400);
     --field-border:    var(--slate-700);
+    --diff-word-edge:  1px;
     --card-bg:         var(--white);
     --surface-soft:    var(--slate-100);
     --surface-strong:  var(--slate-200);
@@ -1898,6 +1908,7 @@
         --border-hover:    var(--white);
         --divider:         var(--slate-500);
         --field-border:    var(--slate-300);
+        --diff-word-edge:  1px;
         --card-bg:         var(--slate-950);
         --surface-soft:    var(--slate-900);
         --surface-strong:  var(--slate-800);
@@ -1983,6 +1994,7 @@
         --border-hover:    var(--black);
         --divider:         var(--slate-400);
         --field-border:    var(--slate-700);
+        --diff-word-edge:  1px;
         --card-bg:         var(--white);
         --surface-soft:    var(--slate-100);
         --surface-strong:  var(--slate-200);
@@ -2112,6 +2124,15 @@ body {
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* A link in running text is told from the words round it by more than its colour: the accent
+   against body text is under 3:1 in the dark variant (WCAG 1.4.1). It is the link with no
+   class — a link that is a control, a row, a tile or a tab names its family and is told from
+   text by its frame, and keeps `none` above. */
+a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.14em;
+}
 
 /* overflow-wrap: anywhere, because what goes in an inline <code> is exactly the kind
    of string that has no spaces to break at — an asset path, a class list, a token
@@ -2419,6 +2440,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
 .nav-link:hover { background: var(--sidebar-hover); text-decoration: none; }
+/* Inside the link: the nav scrolls and clips its sides, and a link fills its width. */
+.nav-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .nav-link:hover i { opacity: 1; }
 /* Tinted rather than a solid brand pill, so the count badge on the same row stays
    readable and any brand hue works underneath. */
@@ -2658,6 +2681,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-decoration: none;
 }
 .topbar-btn:hover { background: var(--topbar-hover); color: var(--topbar-fg); text-decoration: none; }
+/* Inside the button: the bar clips the row, and a button fills its height. */
+.topbar-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .topbar-btn--start { border-inline-start: none; border-inline-end: 1px solid var(--topbar-border); }
 
 
@@ -2841,7 +2866,7 @@ a.topbar-version--pre:hover {
 .nav-filter-input:focus {
     outline: none;
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 
 .nav-filter-empty {
@@ -2880,6 +2905,7 @@ a.topbar-version--pre:hover {
     color: var(--topbar-fg); white-space: nowrap;
 }
 .user-trigger:hover { background: var(--topbar-hover); text-decoration: none; }
+.user-trigger:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .user-info  { display: flex; flex-direction: column; align-items: flex-start; }
 .user-name  { font-size: var(--text-4); font-weight: 500; line-height: round(1.2em, 2px); }
 .user-email { font-size: var(--text-2); color: var(--topbar-muted); line-height: round(1.2em, 2px); }
@@ -2897,6 +2923,7 @@ a.topbar-version--pre:hover {
 .user-signout:hover, .user-signout:focus, .user-signout:hover:focus {
     background: var(--topbar-hover); color: var(--topbar-fg); text-decoration: none;
 }
+.user-signout:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 
 /* ── The widget's dropdown ──────────────────────────────────────────────────
    The panel itself is the tier-2 `.menu` (58-menu.css) — there is one dropdown
@@ -4834,7 +4861,7 @@ a.card.card--fill { display: flex; }
 .card-resize:hover::before,
 .card-resize:focus-visible::before,
 .card-resize[data-resizing]::before { opacity: 1; background: var(--selected); }
-.card-resize:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.card-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
 
 /* `.card-resize--inline` is the handle on the inline-end edge, a
    `[data-resize="--card-width"]` separator with `aria-orientation="vertical"`; the width
@@ -5552,6 +5579,9 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     letter-spacing: normal;
 }
 .tr-clickable { cursor: pointer; user-select: none; }
+/* A row the keyboard can reach — a context menu's target, a row that opens — rings inside itself: the
+   table's frame clips what is drawn past the first and last cell. */
+.table tbody tr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .tr-clickable:hover > :is(td, th),
 .tr-clickable:hover::after { background: var(--bg-hover); }
 .col-muted { color: var(--muted); font-size: var(--text-3); white-space: nowrap; }
@@ -5740,7 +5770,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .form-select:focus {
     outline: none;
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 .form-input::placeholder { color: var(--placeholder); }
 
@@ -7746,7 +7776,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     --editor-max-height: 480px;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.editor:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--brand-glow); }
+.editor:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .editor-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -7815,6 +7845,8 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     width: 100%; display: block;
     font-family: var(--font-mono); font-size: var(--text-3); resize: vertical;
 }
+/* The editor's frame clips what is drawn past its edge, so the field rings inside it. */
+.md-editor .md-input:focus { box-shadow: inset 0 0 0 2px var(--field-ring); }
 .md-editor .md-preview {
     display: none; box-sizing: border-box;
     padding: var(--space-6) var(--space-7); min-height: 140px;
@@ -8708,7 +8740,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .form-color.form-input--sm { inline-size: var(--control-height-sm); block-size: var(--control-height-sm); }
 .form-color.form-input--lg { inline-size: var(--control-height-lg); block-size: var(--control-height-lg); }
 .form-color:hover { border-color: var(--border-hover); }
-.form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--brand-glow); }
+.form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .form-color:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
 .form-color::-webkit-color-swatch-wrapper { padding: 0; }
 .form-color::-webkit-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
@@ -8738,7 +8770,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     cursor: pointer;
 }
 .swatch:hover { border-color: var(--border-hover); }
-.swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--brand-glow); }
+.swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
 .swatch[aria-pressed="true"]:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand-soft); }
 }
@@ -9100,7 +9132,7 @@ fieldset.form-field > legend {
 .input-group--lg .input-affix { font-size: var(--text-5); }
 .input-group:focus-within {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 /* `.form-select` is named alongside `.form-input` for the reason 34-forms.css gives
    for naming both in the shared shape rule: `.form-select` alone is a complete class
@@ -10621,7 +10653,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-combo-box:hover { border-color: var(--border-hover); }
 .form-combo-box:focus-within {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 /* Disabled is the INPUT's attribute, which is where a screen reader reads it, and the
    box follows. So do the field states, in 46-form-layout.css. */
@@ -11095,6 +11127,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 ::highlight(sedna-combo-match) {
     background-color: var(--brand-tint-strong);
     color: var(--fg);
+    /* The tint is under 1.2:1 against its row in the dark variant and says nothing to a reader who
+       cannot see it, so the match is underlined as well. */
+    text-decoration: underline;
 }
 
 /* ── States inside the panel ──────────────────────────────────────────────── */
@@ -11669,7 +11704,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* Hover recolours the label and draws a hairline where the indicator will be: no fill, so a
    strip inside a panel or a card head is not a row of grey boxes against its edge. */
 .tab:hover { color: var(--fg); border-bottom-color: var(--control-border); text-decoration: none; }
-.tab:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+/* Inside the tab: a strip scrolls, so it clips whatever is drawn past its padding box, and a tab fills
+   the strip's height — a ring outside it is cut to a bar. */
+.tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .tab:disabled,
 .tab[aria-disabled="true"] { cursor: not-allowed; }
 .tab:where(:disabled, [aria-disabled="true"]):hover { color: var(--muted); border-bottom-color: transparent; }
@@ -11824,6 +11861,25 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     box-shadow: inset 0 0 0 1px var(--selected);
 }
 .choice-tile:has(> input:checked) .choice-tile-art { color: var(--brand-text); }
+/* The chosen tile carries a tick in its corner. The edge and the tint are colour, and one pixel of
+   edge is what is left of them in a forced palette; a mark is told from a plain tile by shape. */
+.choice-tile:has(> input:checked)::after {
+    content: "\2713" / "";
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
+    display: grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 50%;
+    background: var(--selected);
+    color: var(--on-solid);
+    font-size: var(--text-2);
+    font-weight: 700;
+    line-height: 1;
+}
+.choice-tile:has(> input:disabled:checked)::after { background: var(--disabled-fg); }
 .choice-tile:has(> input:focus-visible) { box-shadow: 0 0 0 2px var(--focus-ring); }
 .choice-tile:has(> input:checked:focus-visible) { box-shadow: inset 0 0 0 1px var(--selected), 0 0 0 2px var(--focus-ring); }
 .choice-tile:has(> input:disabled) {
@@ -12599,7 +12655,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     cursor: pointer;
 }
 .chip-dismiss:hover { background: var(--bg-hover); color: var(--fg); }
-.chip-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.chip-dismiss:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 
 /* Chosen — a filter that is on, rather than one offered. A <button> chip whose
    aria-pressed is "true" is chosen by that alone, so a script that toggles the state —
@@ -14959,8 +15015,8 @@ td.diff-gap { background: var(--surface-soft); }
     color: inherit;
     text-decoration-line: none;
 }
-.diff-code ins { background: var(--go-bg-active); }
-.diff-code del { background: var(--danger-bg-active); }
+.diff-code ins { background: var(--go-bg-active); box-shadow: inset 0 0 0 var(--diff-word-edge) var(--go-border); }
+.diff-code del { background: var(--danger-bg-active); box-shadow: inset 0 0 0 var(--diff-word-edge) var(--danger-border-strong); }
 
 /* Lines left out, or a hunk's header. */
 .diff-fold > td {
@@ -15248,6 +15304,8 @@ td.diff-gap { background: var(--surface-soft); }
    cannot be cancelled by one, so an underline here also underlines the item's icon and
    the `/` separator after it. */
 a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
+/* Inside the item: the trail scrolls and clips its height to the items'. */
+a.breadcrumb-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 .breadcrumb-item + .breadcrumb-item::before {
     content: '/';
     color: var(--border-strong);
@@ -17311,7 +17369,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 }
 .listbox:focus {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 .listbox[aria-disabled="true"] { background: var(--disabled-bg); border-color: var(--disabled-border); color: var(--disabled-fg); cursor: not-allowed; }
 
@@ -17913,6 +17971,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 .tree-row:hover { background: var(--bg-hover); color: var(--fg); text-decoration: none; }
 .tree [role="treeitem"]:focus-visible > .tree-row { box-shadow: 0 0 0 2px var(--focus-ring); }
+/* A row that is itself the link: the tree scrolls, so the ring is inside it. */
+.tree a.tree-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* Inside a combo field the keyboard stays in the input, and the item it is on is
    `data-active` — the same tint an option takes there. */
 .tree [role="treeitem"][data-active] > .tree-row { background: var(--bg-hover); color: var(--fg); }
@@ -18434,7 +18494,9 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .gallery > a:hover .media-frame,
 .gallery > button:hover .media-frame { border-color: var(--border-hover); }
 .gallery > *:focus-visible { outline: none; }
-.gallery > *:focus-visible .media-frame { box-shadow: 0 0 0 2px var(--focus-ring); }
+/* An outline inside the frame, over the picture: the button round it clips what is drawn past its
+   edge, and a shadow inside would be painted under the picture. */
+.gallery > *:focus-visible .media-frame { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* Pictures that share one frame — the photos in a message, the ones on a card — two
    across with a hairline between them. The frame they sit in has the corners, so the
    pictures have none of their own. */
@@ -19685,7 +19747,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
 .file-icon--sm > i { font-size: var(--text-6); }
 .file-icon--lg { --file-icon-size: 56px; }
 .file-icon--lg > i { font-size: var(--text-10); }
-.file-icon--pdf    { --file-icon-ink: var(--viz-1); }
+.file-icon--pdf    { --file-icon-ink: var(--brand-text); }
 .file-icon--image  { --file-icon-ink: var(--viz-2); }
 .file-icon--slides { --file-icon-ink: var(--viz-3); }
 .file-icon--sheet  { --file-icon-ink: var(--viz-4); }
@@ -20110,7 +20172,7 @@ dialog.lightbox::before {
 /* A bare picture loses its baseline gap. A `.media-frame` keeps its own display: it
    centres what it holds, a picture that does not fill it or a `.file-icon` alike. */
 .media-open > img { display: block; }
-.media-open:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+.media-open:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
 }
 
 /* ── 64-media-player.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -22044,7 +22106,7 @@ button.cal-weeknum:focus-visible { outline: none; box-shadow: inset 0 0 0 2px va
 a.cal-event:hover,
 button.cal-event:hover { filter: brightness(1.15); text-decoration: none; }
 button.cal-event { border-block: none; border-inline-end: none; font-family: inherit; text-align: start; cursor: pointer; }
-.cal-event:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.cal-event:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* --fg-soft, not --muted: the pill is a tinted surface, and muted text on a tint falls
    under the contrast floor. The weight is what sets the time apart from the title. */
 .cal-event-time { color: var(--fg-soft); font-weight: 400; font-variant-numeric: tabular-nums; flex-shrink: 0; }
@@ -22345,7 +22407,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     block-size: var(--cal-block-rest);
     background: inherit;
 }
-.cal-block:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.cal-block:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .cal-block .cal-event-time { display: block; }
 
 .cal-now {
@@ -24253,6 +24315,7 @@ button.inbox-item-title {
 }
 .citation:hover,
 .citation:focus-visible { background: var(--agent-tint); color: var(--accent); outline: none; }
+.citation:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
 .source-card {
     display: grid;
@@ -24293,7 +24356,7 @@ button.inbox-item-title {
     background: var(--surface-raised-2);
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--brand-glow); }
+.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .chat-composer--prompt .chat-composer-row > .form-input,
 .chat-composer--prompt .chat-composer-row > .form-input:focus,
 .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input,
@@ -26101,6 +26164,12 @@ button.inbox-item-title {
 :is(a, button).workflow-node:hover { border-color: var(--border-hover); }
 :is(a, button).workflow-node:focus-visible { outline: none; --workflow-ring: 0 0 0 2px var(--focus-ring); }
 .workflow-node[aria-pressed="true"] { --workflow-ring: 0 0 0 2px var(--selected); }
+/* Pressed and focused: the focus ring stands outside the selected one with a gap of the surface
+   between, as a swatch's does — where --selected and --focus-ring are one colour, two rings of it
+   side by side are one thicker ring and say nothing about focus. */
+:is(a, button).workflow-node[aria-pressed="true"]:focus-visible {
+    --workflow-ring: 0 0 0 2px var(--selected), 0 0 0 4px var(--surface-here), 0 0 0 6px var(--focus-ring);
+}
 
 .workflow-node-head {
     display: grid;
@@ -26166,6 +26235,13 @@ button.inbox-item-title {
 /* Neutral until a `.series-*` on the tile names its colour — at no weight, so the
    series class wins wherever it sits in the stylesheet. */
 :where(.workflow-node-icon) { color: var(--fg-soft); }
+/* The glyph stands on a tint of its own colour, so a family's colour here is its text step: the
+   fill step a series paints a bar in is under 3:1 against its own tint on a dark card. */
+.workflow-node-icon.series-1 { color: var(--brand-text); }
+.workflow-node-icon.series-go { color: var(--go-fg); }
+.workflow-node-icon.series-warn { color: var(--warn-fg); }
+.workflow-node-icon.series-danger { color: var(--danger-fg); }
+.workflow-node-icon.series-info { color: var(--info-fg); }
 /* An agent's step, in the agent's colours. */
 .workflow-node-icon--agent {
     background: linear-gradient(135deg, var(--agent-from), var(--agent-to));
@@ -27284,7 +27360,7 @@ button.inbox-item-title {
 }
 .beam--glow { box-shadow: 0 0 18px -4px var(--agent-glow-dim); }
 .beam--glow:focus,
-.beam--glow:focus-within { box-shadow: 0 0 0 2px var(--brand-glow), 0 0 18px -4px var(--agent-glow-dim); }
+.beam--glow:focus-within { box-shadow: 0 0 0 2px var(--field-ring), 0 0 18px -4px var(--agent-glow-dim); }
 
 /* What sits under the beam is the element's own fill. */
 .form-input.beam,
@@ -28500,19 +28576,16 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .input-group:focus-within,
     .menu-item:focus-visible,
     .page-link:focus-visible,
-    .chip-dismiss:focus-visible,
-    .th-sort:focus-visible,
     .th-filter:focus-visible,
     .input-clear:focus-visible,
     .form-section--box > summary:focus-visible > .form-section-legend,
     .tree [role="treeitem"]:focus-visible > .tree-row,
     .skip-link:focus,
+    .citation:focus-visible,
     .status-bar-action:focus-visible,
     .status-bar-dismiss:focus-visible,
     .fab:focus-visible,
     .back-to-top:focus-visible,
-    .page-toc-link:focus-visible,
-    .page-toc-fold > .page-toc-title:focus-visible,
     button.sheet-handle:focus-visible,
     .form-color:focus-visible,
     .form-color-area:focus-visible,
@@ -28520,16 +28593,11 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .editor:focus-within,
     a.file-item:focus-visible,
     .file-tile:has(.file-tile-open:focus-visible),
-    .media-transcript > summary:focus-visible,
     .media-transcript-time:focus-visible,
     .drag-item:focus-visible,
     .drag-handle:focus-visible,
-    :is(a, button).list-row:focus-visible,
     /* Every control below draws its ring as a box-shadow too; ForcedColorsFocusTests finds
        each rule that draws --focus-ring and fails until it is named here. */
-    .nav-group > summary:focus-visible,
-    .nav-area:focus-visible,
-    .bottombar-item:focus-visible,
     .form-check input[type="checkbox"]:focus-visible,
     .form-check input[type="radio"]:focus-visible,
     .modal-close:focus-visible,
@@ -28537,12 +28605,18 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-file:has(input:focus-visible) .btn,
     .dropzone:focus-within,
     .form-combo-box:has(> .form-combo-input):focus-within,
+    .form-combo-box:focus-within,
+    .nav-filter-input:focus,
+    .search-input:focus,
+    .listbox:focus,
+    .chat-composer--prompt:focus-within,
+    .beam--glow:focus,
+    .beam--glow:focus-within,
     .form-combo-btn:focus-visible,
     .form-combo-box > .chip[data-armed],
     .form-combo-group-action[data-active],
     .segmented-option:has(input:focus-visible),
     .segmented-option:has(input:checked:focus-visible),
-    .listbox:focus-visible [role="option"][data-active],
     button.chip:focus-visible,
     a.chip:focus-visible,
     a.stat:focus-visible,
@@ -28552,35 +28626,24 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .code-block-expand:focus-visible,
     .carousel-track:focus-visible,
     .value-trigger:focus-visible,
-    .list--cards > li > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible,
-    .gallery > *:focus-visible .media-frame,
     .link-preview:focus-visible,
     .file-tile:focus-visible,
     .lightbox-prev:focus-visible,
     .lightbox-next:focus-visible,
-    .media-open:focus-visible,
     .reasoning > summary:focus-visible,
-    .agent-tool > summary:focus-visible,
-    button.cal-weeknum:focus-visible,
-    .cal-event:focus-visible,
-    .cal-block:focus-visible,
     button.cal-day:focus-visible,
     button.datepicker-title:focus-visible,
     .cal-pick:focus-visible,
     .chat-reaction:focus-visible,
     .chat-emoji:focus-visible,
-    .chat-pane > .chat:focus-visible,
     .chat-jump:focus-visible,
     .chat-launcher:focus-visible,
     .output-details > summary:focus-visible,
     .output-frames-fold > summary:focus-visible,
-    .card-resize:focus-visible,
     .choice-tile:has(> input:focus-visible),
     button.cal-mark:focus-visible,
-    .sticky-group-toggle:focus-visible,
     .choice-tile:has(> input:checked:focus-visible),
     .split-resize:focus-visible,
-    .cal-resize:focus-visible,
     button.cal-more:focus-visible,
     a.cal-agenda-title:focus-visible,
     :is(a, button).toast-body:focus-visible,
@@ -28602,12 +28665,45 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .app-switcher-item:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
     .workflow:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .editor .ql-editor :is(img, video)[data-editor-selected] { outline: 2px solid CanvasText; outline-offset: 2px; }
-    /* Inside the box that clips what is drawn past its edge: a header cell, a tab strip that
-       scrolls, the topbar's row of links, an accordion that rounds its corners, a breadcrumb. */
+    /* Inside the box that clips what is drawn past its edge, as each draws it without the mode:
+       a header cell, a strip that scrolls, a list of rows in a card, the sidebar's scroller, the
+       bar's row of controls, an accordion that rounds its corners, a calendar's events at the edge
+       of their week. A ring outside any of these is cut to a bar. */
     .col-resize:focus-visible,
     .tab:focus-visible,
     .topbar-nav-link:focus-visible,
+    .topbar-btn:focus-visible,
+    .user-trigger:focus-visible,
+    .user-signout:focus-visible,
+    .nav-link:focus-visible,
+    .nav-group > summary:focus-visible,
+    .nav-area:focus-visible,
+    .bottombar-item:focus-visible,
+    .page-toc-link:focus-visible,
+    .sticky-group-toggle:focus-visible,
+    .th-sort:focus-visible,
+    :is(a, button).list-row:focus-visible,
+    .list--cards > li > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible,
     .accordion summary:focus-visible,
+    .media-transcript > summary:focus-visible,
+    .agent-tool > summary:focus-visible,
+    .chat-pane > .chat:focus-visible,
+    .input-group .btn:focus-visible,
+    button.cal-weeknum:focus-visible,
+    .cal-event:focus-visible,
+    .cal-block:focus-visible,
+    .cal-resize:focus-visible,
+    .card-resize:focus-visible,
+    .media-open:focus-visible,
+    .gallery > *:focus-visible .media-frame,
+    .chip-dismiss:focus-visible,
+    .listbox:focus-visible [role="option"][data-active],
+    .palette-input:focus,
+    .md-editor .md-input:focus,
+    .table tbody tr:focus-visible,
+    .tree a.tree-row:focus-visible,
+    .page-toc-fold > .page-toc-title:focus-visible,
+    :is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible,
     a.breadcrumb-item:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
@@ -28653,21 +28749,31 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .app-switcher-item[aria-current]:not([aria-current="false"]) { outline: 1px solid Highlight; }
     /* A selected item the keyboard stands on is rung like any other: the selected outline
        above is as specific as the focus ones, or more, and would otherwise be what shows. */
-    .nav-link.active:focus-visible,
     .menu-item[aria-current]:not([aria-current="false"]):focus-visible,
     .page-link[aria-current="page"]:focus-visible,
-    .page-toc-link[aria-current="location"]:focus-visible,
-    .list-row[aria-current="true"]:focus-visible,
-    .list-row[aria-selected="true"]:focus-visible,
     .th-filter--active:focus-visible,
     .chat-reaction[aria-pressed="true"]:focus-visible,
     .swatch[aria-pressed="true"]:focus-visible,
     .cal-day:is([aria-pressed="true"], [aria-selected="true"], [aria-current="date"]):focus-visible,
     .cal-pick:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])):focus-visible,
     .editor-toolbar [aria-pressed="true"]:focus-visible,
-    .workflow-node[aria-pressed="true"]:focus-visible,
+    :is(a, button).workflow-node[aria-pressed="true"]:focus-visible,
     .app-switcher-item[aria-current]:not([aria-current="false"]):focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
+    /* The same, for the items whose ring is inside: a link of the sidebar's scroller, a row in a
+       card, a contents link, a tab. */
+    .file-tile:has(.file-tile-check :checked):has(.file-tile-open:focus-visible),
+    .file-tile:has(.file-tile-check :checked):focus-visible,
+    .nav-link.active:focus-visible,
+    .list-row[aria-current="true"]:focus-visible,
+    .list-row[aria-selected="true"]:focus-visible,
+    .page-toc-link[aria-current="location"]:focus-visible,
     .tab[aria-selected="true"]:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+    .tree [aria-selected="true"]:focus-visible > .tree-row,
+    .tree [aria-current]:not([aria-current="false"]):focus-visible > .tree-row,
+    .tree [aria-selected="true"] > a.tree-row:focus-visible,
+    .tree [aria-current]:not([aria-current="false"]) > a.tree-row:focus-visible,
+    .table :is(td, th)[data-editing] > .cell-editor:focus,
+    .table tr[data-editing] > :is(td, th) > .cell-editor:focus { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* A selected table row is a tint and an inset bar, and neither is painted here. Each
        cell is outlined inside its own box, so the row reads as one marked band. */
     .table tbody tr[aria-selected="true"] > td { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -28835,6 +28941,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .editor .ql-editor li[data-list="checked"] > .ql-ui,
     [data-drag-count],
     .sedna-mochi-check-mark,
+    .choice-tile:has(> input:checked)::after,
     .switch input[type="checkbox"] { forced-color-adjust: none; }
 
     /* A part that is its own paint and has no label to carry it. */
@@ -29293,6 +29400,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 .sedna-scroll--sm { --scroll-max: 12rem; }
 .sedna-scroll--md { --scroll-max: 20rem; }
 .sedna-scroll--lg { --scroll-max: 32rem; }
+/* A scroller the keyboard can reach rings inside itself: it is clipped by the card or the frame it
+   sits in, and its own overflow cuts a ring drawn outside it. */
+:is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
 /* ── State ──────────────────────────────────────────────────────────────────
    The `hidden` attribute hides, whatever class the element carries. The browser hides

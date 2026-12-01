@@ -194,7 +194,7 @@ button.cal-weeknum:focus-visible { outline: none; box-shadow: inset 0 0 0 2px va
 a.cal-event:hover,
 button.cal-event:hover { filter: brightness(1.15); text-decoration: none; }
 button.cal-event { border-block: none; border-inline-end: none; font-family: inherit; text-align: start; cursor: pointer; }
-.cal-event:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.cal-event:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* --fg-soft, not --muted: the pill is a tinted surface, and muted text on a tint falls
    under the contrast floor. The weight is what sets the time apart from the title. */
 .cal-event-time { color: var(--fg-soft); font-weight: 400; font-variant-numeric: tabular-nums; flex-shrink: 0; }
@@ -495,7 +495,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     block-size: var(--cal-block-rest);
     background: inherit;
 }
-.cal-block:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.cal-block:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .cal-block .cal-event-time { display: block; }
 
 .cal-now {

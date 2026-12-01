@@ -171,4 +171,4 @@ dialog.lightbox::before {
 /* A bare picture loses its baseline gap. A `.media-frame` keeps its own display: it
    centres what it holds, a picture that does not fill it or a `.file-icon` alike. */
 .media-open > img { display: block; }
-.media-open:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+.media-open:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }

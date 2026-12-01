@@ -39,6 +39,9 @@
     letter-spacing: normal;
 }
 .tr-clickable { cursor: pointer; user-select: none; }
+/* A row the keyboard can reach — a context menu's target, a row that opens — rings inside itself: the
+   table's frame clips what is drawn past the first and last cell. */
+.table tbody tr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .tr-clickable:hover > :is(td, th),
 .tr-clickable:hover::after { background: var(--bg-hover); }
 .col-muted { color: var(--muted); font-size: var(--text-3); white-space: nowrap; }

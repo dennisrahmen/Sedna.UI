@@ -83,7 +83,7 @@ public class TokenDeclarationTests
         // loudly here instead, so adopting nesting means fixing the parser first.
         var css = Assets.StripComments(Assets.Css);
 
-        var opened = Regex.Matches(css, @":root(?:\[[^\]]*\])*\s*\{", RegexOptions.Compiled).Count;
+        var opened = Regex.Matches(css, @":root(?:\[[^\]]*\]|:not\(\[[^\]]*\]\))*\s*\{", RegexOptions.Compiled).Count;
         var parsed = Assets.TokenBlocks(css).Count();
 
         Assert.True(opened == parsed,

@@ -32,7 +32,7 @@
 }
 .beam--glow { box-shadow: 0 0 18px -4px var(--agent-glow-dim); }
 .beam--glow:focus,
-.beam--glow:focus-within { box-shadow: 0 0 0 2px var(--brand-glow), 0 0 18px -4px var(--agent-glow-dim); }
+.beam--glow:focus-within { box-shadow: 0 0 0 2px var(--field-ring), 0 0 18px -4px var(--agent-glow-dim); }
 
 /* What sits under the beam is the element's own fill. */
 .form-input.beam,

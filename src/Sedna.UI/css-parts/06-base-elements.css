@@ -46,6 +46,15 @@ body {
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* A link in running text is told from the words round it by more than its colour: the accent
+   against body text is under 3:1 in the dark variant (WCAG 1.4.1). It is the link with no
+   class — a link that is a control, a row, a tile or a tab names its family and is told from
+   text by its frame, and keeps `none` above. */
+a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.14em;
+}
 
 /* overflow-wrap: anywhere, because what goes in an inline <code> is exactly the kind
    of string that has no spaces to break at — an asset path, a class list, a token

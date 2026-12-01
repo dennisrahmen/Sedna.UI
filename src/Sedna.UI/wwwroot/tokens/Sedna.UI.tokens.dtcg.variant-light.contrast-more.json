@@ -478,6 +478,15 @@
       }
     }
   },
+  "diff": {
+    "diff-word-edge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    }
+  },
   "divider": {
     "divider": {
       "$type": "color",

@@ -1,0 +1,273 @@
+using Microsoft.Playwright;
+using Xunit.Abstractions;
+using Sedna.UI.Catalogue.Tests.TestSupport;
+using Sedna.UI.Tests.TestSupport;
+
+namespace Sedna.UI.Catalogue.Tests;
+
+/// <summary>
+/// Nothing an example draws is lost when the system forces its own colours: every word and every
+/// icon is still legible against what is behind it, and every mark that stood on its own is still
+/// painted, in a dark palette and a light one.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Measured on the paint, from screenshots, because the computed colours say nothing about it: the
+/// mode flattens every fill to Canvas while keeping the system colour a label names, so a label can
+/// compute to a colour and be painted on a fill of the same one. Each word's own pixels are read
+/// against the colour most of its box has, and each leaf mark's against its surroundings, once in
+/// the page's own palette and once in forced colours.
+/// </para>
+/// <para>
+/// Only a loss is reported: text that was legible and no longer is — under 4.5:1, or 3:1 when it is
+/// large — and a mark that was told from its surroundings and no longer is. What was already not
+/// legible without the mode is not this scan's to judge. Text over a picture, a disabled control,
+/// anything faded, and anything covered or clipped at the moment it is read are passed over.
+/// </para>
+/// </remarks>
+[Collection(CatalogueAppCollection.Name)]
+[Trait(ScanKind.Name, ScanKind.Scan)]
+public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper output)
+{
+    public static TheoryData<string> Pages() => RoutedPages.ScannedAsTheoryData();
+
+    private const int Scale = 2;
+
+    private sealed record Seen(double Y, bool[] Clear, double[][][] Rects, double[][][] Holes);
+
+    /// <summary>Everything the example regions draw that can be measured: each word's rects and each leaf mark's box.</summary>
+    private const string Collect = """
+        () => {
+          const root = document.querySelector('.cat-main') ?? document.body;
+          const regions = [...root.querySelectorAll('.ex-demo')];
+          const inRegion = el => regions.some(r => r.contains(el));
+          const skip = el => el.closest('script, style, template, select, textarea, [hidden], svg, [inert], .ex-code, pre.ex-pre, [data-sedna-toasts], .visually-hidden, [disabled], [aria-disabled="true"], :disabled, img, video, canvas, picture')
+            || el.querySelector?.('img, video, canvas, picture');
+          const vis = el => el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+          const cls = el => el.tagName.toLowerCase() + [...el.classList].filter(c => !/^(ri-|sedna-|ex-|cat-)/.test(c)).map(c => '.' + c).join('');
+          const label = el => {
+            const ex = el.closest('[id]');
+            return cls(el) + (ex && ex !== el ? ' in #' + ex.id : '');
+          };
+          const opacity = el => { let o = 1; for (let e = el; e && e !== document.documentElement; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
+          const items = [];
+          const nodes = [];
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          for (let n; (n = walker.nextNode());) {
+            if (!n.nodeValue.trim()) continue;
+            const p = n.parentElement;
+            if (!p || !inRegion(p) || skip(p) || !vis(p) || opacity(p) < 1) continue;
+            nodes.push({ kind: 'text', node: n, el: p });
+          }
+          for (const el of root.querySelectorAll('.ex-demo *')) {
+            if (el.childElementCount > 0 || el.textContent.trim() !== '' || skip(el) || !vis(el) || opacity(el) < 1) continue;
+            if (el.tagName === 'I') continue;
+            const r = el.getBoundingClientRect();
+            if (r.width < 6 || r.height < 6) continue;
+            const c = getComputedStyle(el);
+            const alpha = v => { const m = v.match(/rgba?\(([^)]+)\)/); if (!m) return v && v !== 'transparent' ? 1 : 0; const q = m[1].split(/[ ,\/]+/); return q.length > 3 ? parseFloat(q[3]) : 1; };
+            const paints = alpha(c.backgroundColor) > 0 || c.backgroundImage !== 'none'
+              || ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && alpha(c['border' + s + 'Color']) > 0);
+            if (!paints || c.backgroundImage.includes('url(')) continue;
+            nodes.push({ kind: 'mark', node: null, el });
+          }
+          window.__fcNodes = nodes;
+          return nodes.map((x, k) => {
+            const c = getComputedStyle(x.el);
+            return { k, kind: x.kind, label: label(x.el), fontSize: parseFloat(c.fontSize), weight: parseInt(c.fontWeight) || 400 };
+          });
+        }
+        """;
+
+    /// <summary>Where each collected item is now, and whether it is wholly in the viewport with nothing over it.</summary>
+    private const string Read = """
+        () => {
+          const points = [[0.5, 0.5], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]];
+          const unclipped = (el, r) => {
+            for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+              const cs = getComputedStyle(e);
+              if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+              const c = e.getBoundingClientRect();
+              const top = c.top + e.clientTop, left = c.left + e.clientLeft;
+              if (r.top < top - 0.5 || r.bottom > top + e.clientHeight + 0.5 || r.left < left - 0.5 || r.right > left + e.clientWidth + 0.5) return false;
+            }
+            return true;
+          };
+          const rects = [], holes = [], clear = [];
+          for (const x of window.__fcNodes) {
+            const el = x.el;
+            if (!el.isConnected || !el.checkVisibility({ checkVisibilityCSS: true })) { rects.push([]); holes.push([]); clear.push(false); continue; }
+            const er = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            const mine = [];
+            const hole = [];
+            if (x.kind === 'text') {
+              const rg = document.createRange();
+              rg.selectNodeContents(x.node);
+              const inline = cs.display === 'inline';
+              const bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
+              for (const r of rg.getClientRects()) {
+                let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
+                if (!inline) { x0 = Math.max(x0, er.left + bl); y0 = Math.max(y0, er.top + bt); x1 = Math.min(x1, er.right - br); y1 = Math.min(y1, er.bottom - bb); }
+                const h = y1 - y0; y0 += h * 0.2; y1 -= h * 0.2; x0 += 1; x1 -= 1;
+                if (x1 - x0 < 3 || y1 - y0 < 3) continue;
+                mine.push([x0, y0, x1 - x0, y1 - y0]);
+                if (mine.length >= 5) break;
+              }
+            } else {
+              mine.push([er.left - 2, er.top - 2, er.width + 4, er.height + 4]);
+            }
+            const first = mine[0];
+            const ok = first && er.top >= 0 && er.bottom <= innerHeight && er.left >= 0 && er.right <= innerWidth && unclipped(el, er)
+              && points.every(([fx, fy]) => { const hit = document.elementFromPoint(er.left + er.width * fx, er.top + er.height * fy); return !!hit && (el.contains(hit) || hit.contains(el)); });
+            rects.push(mine); holes.push(hole); clear.push(!!ok);
+          }
+          return { y: scrollY, clear, rects, holes };
+        }
+        """;
+
+    [Theory]
+    [MemberData(nameof(Pages))]
+    public async Task Nothing_an_example_draws_is_lost_in_forced_colours(string route)
+    {
+        if (app.NoBrowser || route.Length == 0 || !BrowserEngine.EmulatesForcedColors) return;
+        var problems = new List<string>();
+        var measured = 0;
+        foreach (var scheme in new[] { ColorScheme.Dark, ColorScheme.Light })
+        {
+            var context = await app.Browser!.NewContextAsync(new()
+            {
+                DeviceScaleFactor = Scale,
+                ViewportSize = new() { Width = 1280, Height = 900 },
+                ReducedMotion = ReducedMotion.Reduce,
+                ColorScheme = scheme,
+            });
+            try
+            {
+                var page = await context.NewPageAsync();
+                await app.GotoInteractiveAsync(page, route);
+                await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { transition: none !important; animation-play-state: paused !important; caret-color: transparent !important; } html { scrollbar-width: none !important; }" });
+                // The data-variant is the page's own; the system's palette follows colour scheme.
+                await page.EvaluateAsync("v => document.documentElement.setAttribute('data-variant', v)", scheme == ColorScheme.Dark ? "dark" : "light");
+                await Js.Settle(page);
+
+                var items = System.Text.Json.JsonSerializer.Deserialize<List<Collected>>(
+                    await page.EvaluateAsync<string>("async () => JSON.stringify(await (" + Collect + ")())"),
+                    new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+                if (items.Count == 0) continue;
+
+                var height = await page.EvaluateAsync<double>("() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)");
+                var viewport = page.ViewportSize!.Height;
+                var done = new HashSet<int>();
+                var scan = new List<string>();
+                for (double top = 0; ; top += viewport - 200)
+                {
+                    await page.EvaluateAsync("y => window.scrollTo(0, y)", top);
+                    await Js.Frames(page);
+                    await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.None });
+                    await Js.Frames(page);
+                    var baseSeen = await ReadAsync(page);
+                    var baseShot = Ink.Png.Decode(await page.ScreenshotAsync());
+                    await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
+                    await Js.Frames(page);
+                    var forcedSeen = await ReadAsync(page);
+                    var forcedShot = Ink.Png.Decode(await page.ScreenshotAsync());
+
+                    foreach (var item in items)
+                    {
+                        if (done.Contains(item.K) || !baseSeen.Clear[item.K] || !forcedSeen.Clear[item.K]) continue;
+                        // The same place in both: a layout that moved between the pictures is not compared.
+                        if (!Same(baseSeen.Rects[item.K], forcedSeen.Rects[item.K])) continue;
+                        done.Add(item.K);
+                        var before = Measure(baseShot, baseSeen.Rects[item.K], item.Kind == "text");
+                        var after = Measure(forcedShot, forcedSeen.Rects[item.K], item.Kind == "text");
+                        if (before is null || after is null) continue;
+                        measured++;
+                        if (item.Kind == "text")
+                        {
+                            var large = item.FontSize >= 24 || (item.FontSize >= 18.66 && item.Weight >= 700);
+                            var floor = large ? 3.0 : 4.5;
+                            if (before.Ratio >= floor && after.Ratio < floor)
+                                scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground})");
+                        }
+                        else if (before.Ratio >= 1.25 && after.Ratio < 1.1)
+                            scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours");
+                    }
+
+                    if (top + viewport >= height - 1) break;
+                }
+                problems.AddRange(scan.Select(p => $"{(scheme == ColorScheme.Dark ? "dark" : "light")}: {p}"));
+            }
+            finally { await context.CloseAsync(); }
+        }
+
+        output.WriteLine($"{route}: {measured} measured, {problems.Count} lost");
+        Assert.True(problems.Count == 0, $"{route}:{Environment.NewLine}{string.Join(Environment.NewLine, problems.Distinct())}");
+    }
+
+    private sealed record Collected(int K, string Kind, string Label, double FontSize, int Weight);
+
+    private sealed record Measured(double Ratio, string Ink, string Ground);
+
+    private static async Task<Seen> ReadAsync(IPage page)
+    {
+        var json = await page.EvaluateAsync<string>("() => JSON.stringify((" + Read + ")())");
+        var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        var clear = root.GetProperty("clear").EnumerateArray().Select(c => c.GetBoolean()).ToArray();
+        double[][][] Rects(string name) => [.. root.GetProperty(name).EnumerateArray()
+            .Select(list => list.EnumerateArray().Select(r => r.EnumerateArray().Select(v => v.GetDouble()).ToArray()).ToArray())];
+        return new(root.GetProperty("y").GetDouble(), clear, Rects("rects"), Rects("holes"));
+    }
+
+    private static bool Same(double[][] a, double[][] b) =>
+        a.Length == b.Length && a.Zip(b).All(p => p.First.Zip(p.Second).All(v => Math.Abs(v.First - v.Second) < 1.5));
+
+    /// <summary>
+    /// The colour most of the rects' pixels are, and the most contrasting of the colours that make up more than
+    /// a fraction of them: the ground and the ink, and how far apart.
+    /// </summary>
+    private static Measured? Measure(Ink.Png image, double[][] rects, bool text)
+    {
+        var counts = new Dictionary<int, int>();
+        var n = 0;
+        foreach (var r in rects)
+        {
+            int x0 = Math.Max(0, (int)Math.Round(r[0] * Scale)), y0 = Math.Max(0, (int)Math.Round(r[1] * Scale));
+            int x1 = Math.Min(image.Width, (int)Math.Round((r[0] + r[2]) * Scale)), y1 = Math.Min(image.Height, (int)Math.Round((r[1] + r[3]) * Scale));
+            for (var y = y0; y < y1; y++)
+                for (var x = x0; x < x1; x++)
+                {
+                    var (cr, cg, cb) = image.Pixel(x, y);
+                    var key = (cr << 16) | (cg << 8) | cb;
+                    counts[key] = counts.GetValueOrDefault(key) + 1;
+                    n++;
+                }
+        }
+        if (n < 4) return null;
+        var ground = counts.MaxBy(c => c.Value).Key;
+        var floor = Math.Max(3, n * (text ? 0.006 : 0.004));
+        var ink = ground;
+        var best = 1.0;
+        foreach (var (colour, count) in counts)
+        {
+            if (count < floor) continue;
+            var ratio = Ratio(colour, ground);
+            if (ratio > best) { best = ratio; ink = colour; }
+        }
+        return new(best, $"#{ink:x6}", $"#{ground:x6}");
+    }
+
+    private static double Ratio(int a, int b)
+    {
+        var la = Luminance(a);
+        var lb = Luminance(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+
+        static double Luminance(int c)
+        {
+            static double F(int v) { var s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+            return 0.2126 * F((c >> 16) & 255) + 0.7152 * F((c >> 8) & 255) + 0.0722 * F(c & 255);
+        }
+    }
+}

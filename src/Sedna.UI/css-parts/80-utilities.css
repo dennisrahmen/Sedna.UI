@@ -263,6 +263,9 @@
 .sedna-scroll--sm { --scroll-max: 12rem; }
 .sedna-scroll--md { --scroll-max: 20rem; }
 .sedna-scroll--lg { --scroll-max: 32rem; }
+/* A scroller the keyboard can reach rings inside itself: it is clipped by the card or the frame it
+   sits in, and its own overflow cuts a ring drawn outside it. */
+:is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
 /* ── State ──────────────────────────────────────────────────────────────────
    The `hidden` attribute hides, whatever class the element carries. The browser hides

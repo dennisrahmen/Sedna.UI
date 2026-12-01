@@ -59,6 +59,7 @@
     /* A box a reader types into: the strongest edge of the three, which is what makes it a
        control. A card's edge and a divider are not controls. */
     --field-border:    var(--slate-300);
+    --diff-word-edge:  1px;
     --card-bg:         var(--slate-950);
     --surface-soft:    var(--slate-900);
     --surface-strong:  var(--slate-800);
@@ -162,6 +163,7 @@
     --border-hover:    var(--black);
     --divider:         var(--slate-400);
     --field-border:    var(--slate-700);
+    --diff-word-edge:  1px;
     --card-bg:         var(--white);
     --surface-soft:    var(--slate-100);
     --surface-strong:  var(--slate-200);
@@ -271,6 +273,7 @@
         --border-hover:    var(--white);
         --divider:         var(--slate-500);
         --field-border:    var(--slate-300);
+        --diff-word-edge:  1px;
         --card-bg:         var(--slate-950);
         --surface-soft:    var(--slate-900);
         --surface-strong:  var(--slate-800);
@@ -356,6 +359,7 @@
         --border-hover:    var(--black);
         --divider:         var(--slate-400);
         --field-border:    var(--slate-700);
+        --diff-word-edge:  1px;
         --card-bg:         var(--white);
         --surface-soft:    var(--slate-100);
         --surface-strong:  var(--slate-200);

@@ -31,7 +31,39 @@ something, it is listed below and repeated in the class's own comment.
   does not paint `box-shadow` at all** — so each one is restated as an `outline`, which it does paint.
   Without that the library would be unusable by keyboard for exactly the people most likely to be in
   that mode. Selected and current states are restated as outlines for the same reason: they are
-  backgrounds, and backgrounds are flattened away.
+  backgrounds, and backgrounds are flattened away, and a selected item the keyboard stands on is rung
+  like any other. A ring drawn inside its control is restated inside it (`outline-offset: -2px`).
+  - **A solid fill and its label stay a pair.** The mode keeps the system colour a label names and takes
+    the fill for Canvas, so every rule that sets the label of a solid opts out
+    (`forced-color-adjust: none`) and paints its tokens: the brand a Highlight with HighlightText on it,
+    every other solid a CanvasText with Canvas on it (`--go-on-solid`, `--warn-on-solid`,
+    `--danger-on-solid`, `--info-on-solid`). Over a picture the ink is `--on-media` on a Canvas scrim.
+    A coloured bar of your own writes `forced-color-adjust: none` on the element that sets its tokens.
+  - **Every colour role is the reader's palette.** The mapping is complete: a test resolves every
+    colour token under forced colours, in both variants, the colour-blind palette and high contrast, and
+    fails on one that still ends at a colour of the library's. Data colours — a series, the colour
+    picker's spectrum, an agent's hues — are the named exception.
+  - **Your own `brand.css` goes inside `@media (forced-colors: none)`**, and so do the roles a theme
+    sets: a token of yours outside it is unlayered and replaces the reader's palette.
+  - **`ForcedColorsScanTests` measures every example** in a dark and a light forced palette, from
+    screenshots: text that was legible and no longer is, and a mark that vanishes. `FocusRingScanTests`
+    focuses every control and checks that something rings in forced colours and that no ring is cut by the
+    strip, row or scroller it fills.
+- **High contrast has three states.** `data-contrast="more"` is the palette, `data-contrast="off"` is the
+  normal one whatever the system says, and with no attribute the system's `prefers-contrast: more` gives
+  the same tokens: the stylesheet repeats the attribute's blocks under the media query, and a test holds the
+  two equal. A theme's own roles stand aside in high contrast, so the measured pairs hold. A field's edge
+  is the strongest edge there, and a word that changed inside a diff gets an edge of its own.
+- **A link in running text is underlined.** The accent against body text is under 3:1 in the dark variant,
+  so colour alone does not tell a link from its words. A link with no class is underlined; a link that is a
+  control, a row, a tile or a tab names its family and keeps its frame.
+- **The scrollbar is a token on every scroller.** `--scrollbar` (the thumb, 3:1 against the page, a card
+  and a raised surface in every palette), `--scrollbar-track` and `--scrollbar-width` (`auto`, or `thin`
+  for an app that wants it) are read by every element that scrolls. The standard properties are all it
+  uses; the prefixed pseudo-elements are not styled.
+- **A field's ring is the focus ring.** `--field-ring` is `--focus-ring` and is read by every field
+  family; a ring that was a brand glow at 1.15:1 against the page said nothing but the edge.
+- **A chosen tile carries a tick**, a combo's match is underlined, and a chosen thing is never only a colour.
 - **Reduced motion is honoured in one place.** `95-reduced-motion.css` switches off every animation and
   transition in the library, and `ReducedMotionTests` fails on any that has no off switch. Nothing there
   removes information: the spinner still reads as busy while static, and the indeterminate progress bar

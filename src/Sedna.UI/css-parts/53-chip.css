@@ -83,7 +83,7 @@
     cursor: pointer;
 }
 .chip-dismiss:hover { background: var(--bg-hover); color: var(--fg); }
-.chip-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.chip-dismiss:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 
 /* Chosen — a filter that is on, rather than one offered. A <button> chip whose
    aria-pressed is "true" is chosen by that alone, so a script that toggles the state —

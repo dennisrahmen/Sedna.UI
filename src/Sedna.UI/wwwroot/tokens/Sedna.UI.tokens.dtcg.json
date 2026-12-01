@@ -1820,6 +1820,15 @@
       "$value": "{crimson.crimson-700}"
     }
   },
+  "diff": {
+    "diff-word-edge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    }
+  },
   "disabled": {
     "disabled-bg": {
       "$type": "color",
@@ -1884,6 +1893,10 @@
     "field-border-warn": {
       "$type": "color",
       "$value": "{amber.amber-500}"
+    },
+    "field-ring": {
+      "$type": "color",
+      "$value": "{focus.focus-ring}"
     }
   },
   "flow": {
