@@ -5376,37 +5376,61 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-signature:has([data-signature-value][aria-invalid="true"]) .form-signature-pad { border-color: var(--field-border-danger); }
 }
 @layer sedna.paint {
-.form-code {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-4);
-    width: fit-content;
-}
-.form-code > .form-input {
-    flex-shrink: 0;
-    width: var(--control-height);
-    padding: 0;
+.form-input.form-code {
+    --code-cell: var(--control-height);
+    --code-edge: var(--field-border);
+    --code-length: 6;
+    --code-group: var(--code-length);
+    --code-inset: calc((var(--code-cell) - 1ch) / 2);
+    width: calc(var(--code-length) * var(--code-cell) + 2 * var(--code-inset) + 4px);
+    max-width: 100%;
+    padding-block: 0;
+    padding-inline: calc(2 * var(--code-inset)) 0;
     font-family: var(--font-mono);
     font-size: var(--text-8);
     font-variant-numeric: tabular-nums;
-    text-align: center;
+    letter-spacing: calc(var(--code-cell) - 1ch);
+    text-align: start;
+    background-image:
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-group) * var(--code-cell) - 3px), var(--code-edge) 0 calc(var(--code-group) * var(--code-cell))),
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell)),
+        linear-gradient(var(--code-edge), var(--code-edge));
+    background-size:
+        calc((var(--code-length) - 0.5) * var(--code-cell)) 100%,
+        calc(var(--code-length) * var(--code-cell)) 100%,
+        1px 100%;
+    background-position: var(--code-inset) 0;
+    background-repeat: no-repeat;
+    background-origin: padding-box;
 }
-.form-code--sm > .form-input {
+.form-input.form-code--sm {
+    --code-cell: var(--control-height-sm);
     min-height: var(--control-height-sm);
-    width: var(--control-height-sm);
     font-size: var(--text-5);
 }
-.form-code--lg > .form-input {
+.form-input.form-code--lg {
+    --code-cell: var(--control-height-lg);
     min-height: var(--control-height-lg);
-    width: var(--control-height-lg);
     font-size: var(--text-9);
 }
-.form-code-sep {
-    color: var(--muted);
-    font-size: var(--text-6);
-    line-height: 1;
-    user-select: none;
+.form-input.form-code:disabled { --code-edge: var(--disabled-border); }
+.form-input.form-code[aria-invalid="true"] { --code-edge: var(--field-border-danger); }
+.form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
+.text-code {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: var(--text-8);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    direction: ltr;
+    unicode-bidi: isolate;
 }
+.text-code--sm { font-size: var(--text-5); }
+.text-code--lg { font-size: var(--text-9); }
+.text-code > .visually-hidden { user-select: none; }
+.text-code :is(span + span):not(.visually-hidden) { margin-inline-start: 0.5em; }
 }
 @layer sedna.paint {
 .form-range {

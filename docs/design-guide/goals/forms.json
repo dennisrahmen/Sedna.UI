@@ -185,8 +185,19 @@
       { "page": "/form-code#sign-in-code", "role": "primary" },
       { "page": "/form-code#rejected-code", "role": "part" }
     ],
-    "how": "A .form-code row of boxes with data-code-group, the first with autocomplete=\"one-time-code\", and one hidden data-code-value input that carries the name the form posts. Typing moves on, Backspace goes back, and a pasted or autofilled code fills every box.",
-    "avoid": "A name or a maxlength on each box, which posts the code a digit at a time and cuts an autofilled code to its first digit."
+    "how": "One .form-input.form-code with --code-length cells, a name, autocomplete=\"one-time-code\", maxlength, pattern and required: the browser validates it and the form posts it with no script. A code to read out is .text-code, in groups, with the digits spelled in .visually-hidden text.",
+    "avoid": "A box per character, which posts nothing without script, cannot be validated by the browser and breaks the platform's own paste and autofill."
+  },
+  {
+    "id": "show-a-code-to-read-out",
+    "goal": "Show a code the user reads out or types somewhere else",
+    "phrases": [ "pairing code", "verification code display", "read out a code", "show a pin", "code in groups" ],
+    "answer": [
+      { "page": "/form-code#code-on-a-page", "role": "primary" },
+      { "page": "/form-code#code-in-a-dialog", "role": "part" }
+    ],
+    "how": "A .text-code span with the digits in groups, one span to a group and nothing between them, the visible groups aria-hidden and a .visually-hidden sibling that spells the digits one by one. The gap between groups is CSS, so a copy holds the digits only.",
+    "avoid": "Spaces typed between the digits, which a copy carries along, and a bare run of digits, which a screen reader reads as one large number."
   },
   {
     "id": "write-a-longer-text",

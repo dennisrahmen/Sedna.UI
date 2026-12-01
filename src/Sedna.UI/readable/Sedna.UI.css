@@ -9983,67 +9983,107 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── 48-form-code.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── One-time code ──────────────────────────────────────────────────────────
-   A short code typed one character to a box — a sign-in code, a PIN. The boxes are what
-   the reader types into; ONE input, `data-code-value`, holds the whole code, and it is
-   the field: it carries the `name` a form posts and the value Blazor binds. The boxes
-   carry no name, so they post nothing.
+   A short code typed into ONE input — a sign-in code, a PIN — drawn as a row of cells. The
+   input is the field: it carries the `name` a form posts, the `maxlength`, the `pattern` and
+   `required` the browser validates, and the value Blazor binds, and it posts without script.
 
-     <div class="form-code" data-code-group role="group" aria-labelledby="code-label">
-       <input type="hidden" name="code" data-code-value>
-       <input class="form-input" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1 of 6">
-       <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 2 of 6">
-       …
-     </div>
+     <input class="form-input form-code" type="text" name="code" style="--code-length: 6"
+            inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required
+            aria-labelledby="code-label">
 
-   23-code.js moves the reader from box to box, spreads a pasted or autofilled code over
-   all of them, and writes the joined code into the value input with that input's own
-   `input` and `change` events. The first box carries `autocomplete="one-time-code"`,
-   which is where a phone offers the code it just received; give the boxes no
-   `maxlength`, or that code arrives cut to its first character.
+   `--code-length` is the number of cells and equals `maxlength`; the width is that many cells.
+   The cells are painted, not elements: each character takes one cell because the input's
+   letter-spacing is the cell's width less one character's, a monospaced face makes that exact,
+   and the first character's inset centres it in its cell. A divider between two cells is a
+   hairline, and `--code-group` (cells to a group) draws the boundary between two groups
+   heavier. A single input cannot hold a gap, so a group is told by its divider.
 
-   Each box is a `.form-input`, so its edge, its focus ring, its states — rejected on
-   `aria-invalid`, unusual on `data-state="warn"` — and its disabled look are the text
-   field's. Put the state on every box. The tier goes on the group, as on an
-   `.input-group`; a `.form-code-sep` between two runs of boxes is a gap the reader sees
-   and a screen reader skips (`aria-hidden="true"`).
+   The cell is the tier's control height, square, and the type follows it. The edge, the focus
+   ring, the rejected look (`aria-invalid`), the unusual look (`data-state="warn"`) and the
+   disabled look are the text field's, because it is one; the dividers follow the edge.
 
    A code is digits and Latin letters, which run left to right in every script, so a
-   right-to-left page keeps the boxes in that order (70-rtl.css).
+   right-to-left page keeps the cells in that order (70-rtl.css).
+
+   `.text-code` is the read-only counterpart: a code to be read out and typed elsewhere.
    ─────────────────────────────────────────────────────────────────────────── */
-.form-code {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-4);
-    /* A column stretches its children; a code is as wide as its boxes. */
-    width: fit-content;
-}
-.form-code > .form-input {
-    flex-shrink: 0;
-    width: var(--control-height);
-    /* The box is square and its height is the tier's; the field's own block padding
-       would make the line box plus padding outgrow it at the code's larger type. */
-    padding: 0;
+.form-input.form-code {
+    --code-cell: var(--control-height);
+    --code-edge: var(--field-border);
+    --code-length: 6;
+    --code-group: var(--code-length);
+    /* The room a cell leaves round its character; the first and last cells sit this far in from
+       the field's edge, which is what lets a full code fit without the field scrolling. */
+    --code-inset: calc((var(--code-cell) - 1ch) / 2);
+    /* The cells set the width, not the field's own line: the cells, the inset at each end, a pixel of
+       edge either side, and two pixels over for the caret after the last character. */
+    width: calc(var(--code-length) * var(--code-cell) + 2 * var(--code-inset) + 4px);
+    max-width: 100%;
+    padding-block: 0;
+    /* The first character's left edge: in from the field's edge by the inset, then by the cell's
+       own room, so its middle is its cell's middle. */
+    padding-inline: calc(2 * var(--code-inset)) 0;
     font-family: var(--font-mono);
     font-size: var(--text-8);
     font-variant-numeric: tabular-nums;
-    text-align: center;
+    /* Every character is followed by this much, which makes its advance exactly one cell. */
+    letter-spacing: calc(var(--code-cell) - 1ch);
+    text-align: start;
+    /* The edges of the cells in the field's own edge colour, drawn over its background: the heavier
+       ones between two groups, then one at every cell's end, then the row's own start. */
+    background-image:
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-group) * var(--code-cell) - 3px), var(--code-edge) 0 calc(var(--code-group) * var(--code-cell))),
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell)),
+        linear-gradient(var(--code-edge), var(--code-edge));
+    background-size:
+        calc((var(--code-length) - 0.5) * var(--code-cell)) 100%,
+        calc(var(--code-length) * var(--code-cell)) 100%,
+        1px 100%;
+    background-position: var(--code-inset) 0;
+    background-repeat: no-repeat;
+    background-origin: padding-box;
 }
-.form-code--sm > .form-input {
+.form-input.form-code--sm {
+    --code-cell: var(--control-height-sm);
     min-height: var(--control-height-sm);
-    width: var(--control-height-sm);
     font-size: var(--text-5);
 }
-.form-code--lg > .form-input {
+.form-input.form-code--lg {
+    --code-cell: var(--control-height-lg);
     min-height: var(--control-height-lg);
-    width: var(--control-height-lg);
     font-size: var(--text-9);
 }
-.form-code-sep {
-    color: var(--muted);
-    font-size: var(--text-6);
-    line-height: 1;
-    user-select: none;
+.form-input.form-code:disabled { --code-edge: var(--disabled-border); }
+.form-input.form-code[aria-invalid="true"] { --code-edge: var(--field-border-danger); }
+.form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
+
+/* ── A code to read out ────────────────────────────────────────────────────
+   Plain monospaced text, large, in the colour of whatever it sits on, so it reads in light and
+   dark and on a toned surface. The digits are written in groups, one span to a group; the gap
+   between two groups is the CSS's, so a copy holds the digits and nothing between them.
+
+     <span class="text-code">
+       <span aria-hidden="true"><span>482</span><span>913</span></span>
+       <span class="visually-hidden">4 8 2 9 1 3</span>
+     </span>
+
+   A screen reader reads a run of digits as one number; the visually hidden text gives it the
+   digits one by one, and is left out of a copy. A code runs left to right in every script. */
+.text-code {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: var(--text-8);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    direction: ltr;
+    unicode-bidi: isolate;
 }
+.text-code--sm { font-size: var(--text-5); }
+.text-code--lg { font-size: var(--text-9); }
+.text-code > .visually-hidden { user-select: none; }
+.text-code :is(span + span):not(.visually-hidden) { margin-inline-start: 0.5em; }
 }
 
 /* ── 48-form-numeric.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -28124,7 +28164,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 [dir="rtl"] .rating-star::after { transform: scaleX(-1); }
 
 /* 48 — a one-time code is digits and Latin letters, which run left to right in every
-   script, so its boxes keep that order, and so do the arrow keys 23-code.js reads. */
+   script, so its cells keep that order. */
 [dir="rtl"] .form-code { direction: ltr; }
 
 /* 62 — a carousel's previous and next buttons hold arrows that point the way the slides

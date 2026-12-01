@@ -58,7 +58,8 @@ something, it is listed below and repeated in the class's own comment.
 | A session timeout warning | `role="alertdialog"` with `aria-labelledby` and `aria-describedby` on the app's `<dialog class="modal">`, opened at least two minutes before the end (WCAG 2.2.1), a button that extends the session, and the countdown as a `<time data-countdown>` that is not a live region |
 | `.segmented` | one `name` shared by every radio, and a group name via `<fieldset>` or `aria-labelledby` |
 | `.rating` | shown: `role="img"` and an `aria-label` that says the score in words. Taken: `role="radiogroup"` with a name, one `name` shared by every radio, and an `aria-label` on each radio that says its score |
-| `.form-code` | a group name (`role="group"` and `aria-labelledby`), an `aria-label` per box ("Digit 2 of 6"), `autocomplete="one-time-code"` on the first box, and the `name` on the `data-code-value` input alone |
+| `.form-code` | a name for the one input (`<label>` or `aria-labelledby`), `autocomplete="one-time-code"`, `maxlength` equal to `--code-length`, and `pattern` and `required`; a rejected code is `aria-invalid` on that input |
+| `.text-code` | the visible groups `aria-hidden="true"` and a `.visually-hidden` sibling that spells the digits one by one ("4 8 2 9 1 3") |
 | `.input-reveal` | `aria-label="Show password"`, unchanged when pressed, and `aria-pressed="false"` to start; `aria-controls` naming the field |
 | `.avatar` | the person's name in text, an `alt`, or a `.visually-hidden` span. Initials are not a name. |
 | `.chip-dismiss` | `aria-label="Remove <the value>"`. `×` alone is announced as "times". |

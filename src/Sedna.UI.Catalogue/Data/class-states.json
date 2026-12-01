@@ -2930,16 +2930,29 @@
       "variants": [
         "form-code--lg",
         "form-code--sm"
+      ],
+      "attributes": [
+        "[aria-invalid=\"true\"]",
+        "[data-state=\"warn\"]"
+      ],
+      "pseudoClasses": [
+        ":disabled"
+      ],
+      "combinedWith": [
+        "form-input"
       ]
     },
     "form-code--lg": {
-      "family": "form-code"
+      "family": "form-code",
+      "combinedWith": [
+        "form-input"
+      ]
     },
     "form-code--sm": {
-      "family": "form-code"
-    },
-    "form-code-sep": {
-      "family": "form-code-sep"
+      "family": "form-code",
+      "combinedWith": [
+        "form-input"
+      ]
     },
     "form-color": {
       "family": "form-color",
@@ -3137,6 +3150,8 @@
         "form-input--sm"
       ],
       "attributes": [
+        "[aria-invalid=\"true\"]",
+        "[data-state=\"warn\"]",
         "[readonly]",
         "[type=\"file\"]"
       ],
@@ -3146,7 +3161,10 @@
         ":hover"
       ],
       "combinedWith": [
-        "beam"
+        "beam",
+        "form-code",
+        "form-code--lg",
+        "form-code--sm"
       ]
     },
     "form-input--lg": {
@@ -7014,6 +7032,19 @@
     },
     "text-clamp-more": {
       "family": "text-clamp-more"
+    },
+    "text-code": {
+      "family": "text-code",
+      "variants": [
+        "text-code--lg",
+        "text-code--sm"
+      ]
+    },
+    "text-code--lg": {
+      "family": "text-code"
+    },
+    "text-code--sm": {
+      "family": "text-code"
     },
     "text-danger": {
       "family": "text-danger"

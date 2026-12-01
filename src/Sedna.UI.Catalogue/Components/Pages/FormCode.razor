@@ -1,58 +1,87 @@
 @page "/form-code"
 
 <CatHead Title="One-time codes">
-    <code>.form-code</code> is a row of boxes, one character each, for a sign-in code or a PIN. The
-    boxes are what the reader types into; one input marked <code>data-code-value</code> holds the
-    whole code, and that input is the field.
+    <code>.form-code</code> on one <code>.form-input</code> draws a short code &mdash; a sign-in code, a
+    PIN &mdash; as a row of cells, one character to a cell. The input is the field: it posts its
+    <code>name</code> with no script, and the browser validates its <code>required</code>,
+    <code>pattern</code> and <code>maxlength</code>. <code>.text-code</code> is the read-only
+    counterpart, for a code the reader has to read out.
 </CatHead>
 
-<CatExample TExample="Examples.FormCode.Code" Title="Sign-in code" Demo="ex-demo--block">
-    <p>
-        <code>data-code-group</code> on the row hands it to the script. Typing moves to the next box,
-        Backspace in an empty box goes back one, and a code pasted into any box, or offered by a phone
-        from <code>autocomplete="one-time-code"</code> on the first box, fills them all. After every
-        change the joined code is written into the <code>data-code-value</code> input, which dispatches
-        <code>input</code> and <code>change</code> like any field &mdash; so it is the one that carries
-        the <code>name</code> a form posts, and the one a Blazor <code>@@bind</code> goes on.
-    </p>
-    <p>
-        The boxes carry no <code>name</code> and no <code>maxlength</code>: a name would post each digit
-        on its own, and a maximum of one cuts an autofilled code to its first digit.
-        <code>inputmode="numeric"</code> brings up the number pad and keeps a box to digits.
-    </p>
-</CatExample>
+<CatGroup Title="Typing a code">
+    <CatExample TExample="Examples.FormCode.Code" Title="Sign-in code" Demo="ex-demo--block">
+        <p>
+            <code>--code-length</code> is the number of cells and equals <code>maxlength</code>; the
+            input is that many cells wide. <code>inputmode="numeric"</code> brings up the number pad,
+            <code>pattern</code> is what the browser checks on submit, and
+            <code>autocomplete="one-time-code"</code> is where a phone offers the code it just received.
+            Pasting and autofilling are the platform's own: a code longer than <code>maxlength</code> is
+            cut, so a pasted code with a space in it is cut too &mdash; accept the spaces in the
+            app&rsquo;s own handler if the code arrives that way.
+        </p>
+    </CatExample>
 
-<CatExample TExample="Examples.FormCode.Grouped" Title="Letters, in two runs" Demo="ex-demo--block">
-    <p>
-        Leave <code>inputmode</code> off for a code with letters in it. A
-        <code>.form-code-sep</code> between two runs of boxes is for the eye, so it carries
-        <code>aria-hidden="true"</code>; the code a form posts has no separator in it.
-    </p>
-</CatExample>
+    <CatExample TExample="Examples.FormCode.Grouped" Title="Letters, in two runs" Demo="ex-demo--block">
+        <p>
+            Leave <code>inputmode</code> off for a code with letters in it. <code>--code-group</code> is the
+            number of cells to a group: the divider between two groups is heavier. One input cannot hold a
+            gap, so a group is told by its divider, and the code the form posts has no separator in it.
+        </p>
+    </CatExample>
 
-<CatExample TExample="Examples.FormCode.Sizes" Title="Three sizes" Demo="ex-demo--block">
-    <p>
-        <code>.form-code--sm</code> and <code>.form-code--lg</code> go on the row, as an
-        <a href="/form-text">input group</a>&rsquo;s tier does, and every box is square at that tier&rsquo;s
-        <a href="/concepts">control height</a>.
-    </p>
-</CatExample>
+    <CatExample TExample="Examples.FormCode.Sizes" Title="Three sizes" Demo="ex-demo--block">
+        <p>
+            <code>.form-code--sm</code> and <code>.form-code--lg</code> go beside <code>.form-code</code>,
+            as the field&rsquo;s own <code>.form-input--sm</code> and <code>--lg</code> do, and every cell is
+            square at that tier&rsquo;s <a href="/concepts">control height</a>.
+        </p>
+    </CatExample>
 
-<CatExample TExample="Examples.FormCode.Rejected" Title="Rejected code" Demo="ex-demo--block">
-    <p>
-        Every box is a <code>.form-input</code>, so a rejected code is <code>aria-invalid="true"</code> on
-        every box, pointing at the message with <code>aria-describedby</code>, exactly as on a
-        <a href="/form-validation">text field</a>. A value the app writes into the
-        <code>data-code-value</code> input &mdash; the code it kept, or an empty one after a failed
-        attempt &mdash; is spread back over the boxes.
-    </p>
-</CatExample>
+    <CatExample TExample="Examples.FormCode.Rejected" Title="Rejected code" Demo="ex-demo--block">
+        <p>
+            It is a <code>.form-input</code>, so a rejected code is <code>aria-invalid="true"</code> on the
+            one input, pointing at the message with <code>aria-describedby</code>, exactly as on a
+            <a href="/form-validation">text field</a>; the dividers take the edge&rsquo;s colour.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.FormCode.Disabled" Title="Disabled code" Demo="ex-demo--block">
+        <p>
+            <code>disabled</code> dims the field and its dividers as it does a text field, and takes it out
+            of the post.
+        </p>
+    </CatExample>
+</CatGroup>
+
+<CatGroup Title="Reading a code out">
+    <CatExample TExample="Examples.FormCode.ReadOut" Title="Code on a page" Demo="ex-demo--block">
+        <p>
+            <code>.text-code</code> is plain monospaced text in the colour of whatever it sits on. The
+            digits are written in groups, one span to a group with no space between them: the gap is the
+            CSS&rsquo;s, so a copy holds the digits and nothing else. A screen reader reads a run of digits
+            as one number, so the visible groups are <code>aria-hidden="true"</code> and a
+            <code>.visually-hidden</code> sibling spells the digits one by one; that sibling is left out of a
+            copy.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.FormCode.ReadOutSizes" Title="Code sizes" Demo="ex-demo--block">
+        <p><code>.text-code--sm</code> and <code>.text-code--lg</code> change the size and nothing else.</p>
+    </CatExample>
+
+    <CatExample TExample="Examples.FormCode.ReadOutDialog" Title="Code in a dialog">
+        <p>
+            The same markup in a <a href="/modal">modal</a>, where a code is often read from. It stays left
+            to right in a right-to-left page.
+        </p>
+    </CatExample>
+</CatGroup>
 
 <div class="callout callout--info">
     <i class="ri-text-direction-r"></i>
     <div class="callout-body">
         <span class="callout-title">Right to left</span>
-        A code is digits and Latin letters, which run left to right in every script, so its boxes keep
-        that order on a right-to-left page, and so do the arrow keys.
+        A code is digits and Latin letters, which run left to right in every script, so its cells and its
+        read-out keep that order on a right-to-left page.
     </div>
 </div>

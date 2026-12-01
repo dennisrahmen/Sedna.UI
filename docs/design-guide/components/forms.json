@@ -82,7 +82,7 @@
     ],
     "notFor": [
       { "text": "Several lines of text", "instead": "/form-textarea" },
-      { "text": "A code typed a character to a box", "instead": "/form-code" },
+      { "text": "A code typed into cells", "instead": "/form-code" },
       { "text": "A date or a time", "instead": "/form-datetime" },
       { "text": "Picking from a known list while typing", "instead": "/form-combo#searchable-select" },
       { "text": "A number adjusted one step at a time", "instead": "/form-numeric#plus-and-minus-buttons" }
@@ -92,17 +92,18 @@
   },
   {
     "page": "/form-code",
-    "useFor": "A short code typed a character to a box, such as a sign-in code, a PIN or a recovery code, posted as one value.",
+    "useFor": "A short code typed into one input drawn as cells, such as a sign-in code, a PIN or a recovery code, posted as one value; and a code shown to be read out, in groups of digits.",
     "combineWith": [
-      { "page": "/form#fields", "how": "The row of boxes takes a field's label and hint like any other control." },
-      { "page": "/form-validation", "how": "A rejected code is aria-invalid on every box, all pointing at one .form-error." },
+      { "page": "/form#fields", "how": "The cells take a field's label and hint like any other control." },
+      { "page": "/form-validation", "how": "A rejected code is aria-invalid on the input, pointing at one .form-error." },
+      { "page": "/modal", "how": "A code to read out is often shown in a dialog, in .text-code--lg." },
       { "page": "/page-recipes#sign-in-page", "how": "The page a sign-in code is asked on." }
     ],
     "notFor": [
       { "text": "A password", "instead": "/form-text#showing-a-password" },
       { "text": "A long number with a format, such as an IBAN or a card number", "instead": "/form-text#entering-a-format" }
     ],
-    "goals": [ "enter-a-one-time-code" ],
+    "goals": [ "enter-a-one-time-code", "show-a-code-to-read-out" ],
     "stamp": "275b6f5560db81ea"
   },
   {
