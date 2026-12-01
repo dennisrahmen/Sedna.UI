@@ -32,7 +32,7 @@ public class SelectedFocusTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
-        await page.EvaluateAsync("v => document.documentElement.setAttribute('data-variant', v)", variant);
+        await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
 
         const string Paint = """
             id => {
@@ -42,10 +42,10 @@ public class SelectedFocusTests : ScriptTestBase
             """;
         var resting = await page.EvaluateAsync<string>(Paint, id);
 
-        await page.EvaluateAsync("id => { document.activeElement?.blur(); }", id);
-        await page.Keyboard.PressAsync("Tab");
+        await page.EvaluateAsync<object?>("id => { document.activeElement?.blur(); }", id);
+        await page.Keyboard.PressAsync(Keys.Tab);
         for (var i = 0; i < 6 && await page.EvaluateAsync<string>("() => document.activeElement?.id ?? ''") != id; i++)
-            await page.Keyboard.PressAsync("Tab");
+            await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal(id, await page.EvaluateAsync<string>("() => document.activeElement?.id ?? ''"));
         var focused = await page.EvaluateAsync<string>(Paint, id);
 

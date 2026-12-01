@@ -25,7 +25,7 @@ public class RunningTextLinkTests : ScriptTestBase
             <a id="card" class="card" href="#h">Card</a>
             <a id="chip" class="chip" href="#i">Chip</a>
             """);
-        await page.EvaluateAsync("v => document.documentElement.setAttribute('data-variant', v)", variant);
+        await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
 
         async Task<string> Line(string id) =>
             await page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).textDecorationLine", id);

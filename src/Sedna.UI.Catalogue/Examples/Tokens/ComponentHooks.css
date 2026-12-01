@@ -2,9 +2,6 @@
    ring round the record on show would read as a failure. */
 /* The same in both variants: declared once, inherited by every subtree. */
 :root {
-    /* Calm lines between cards. */
-    --field-border: var(--slate-500);
-
     /* A disabled "Delete (0)" that can still be read. */
     --disabled-opacity: 0.6;
 }
@@ -13,6 +10,9 @@
    it too, or it gets the library's value. */
 :root,
 :root :where([data-variant="dark"]) {
+    /* Calm lines between cards. */
+    --field-border: var(--slate-500);
+
     /* Firm edges on the fields. */
     --field-border-focus: var(--fg-soft);
 

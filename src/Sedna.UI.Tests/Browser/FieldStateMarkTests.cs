@@ -47,10 +47,10 @@ public class FieldStateMarkTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fields, extraHead: "<style>*, *::before, *::after { transition: none !important; }</style>");
-        await page.EvaluateAsync("() => document.documentElement.style.setProperty('--field-ring', 'rgb(1, 2, 3)')");
+        await page.EvaluateAsync<object?>("() => document.documentElement.style.setProperty('--field-ring', 'rgb(1, 2, 3)')");
         // A key first, so what the script focuses next is focused the way the keyboard does.
-        await page.Keyboard.PressAsync("Tab");
-        await page.EvaluateAsync("id => document.getElementById(id).focus()", focus);
+        await page.Keyboard.PressAsync(Keys.Tab);
+        await page.EvaluateAsync<object?>("id => document.getElementById(id).focus()", focus);
 
         var shadow = await page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).boxShadow", box);
         Assert.Contains("rgb(1, 2, 3)", shadow, StringComparison.Ordinal);
@@ -77,7 +77,7 @@ public class FieldStateMarkTests : ScriptTestBase
               <label class="choice-tile" id="b"><input type="radio" name="l"><span class="choice-tile-title">Grid</span></label>
             </div>
             """);
-        await page.EvaluateAsync("v => document.documentElement.setAttribute('data-variant', v)", variant);
+        await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
 
         string After(string id) => page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id), '::after').content", id).GetAwaiter().GetResult();
         Assert.Contains("✓", After("a"), StringComparison.Ordinal);
@@ -101,7 +101,7 @@ public class FieldStateMarkTests : ScriptTestBase
             <table class="table diff"><tr class="diff-add"><td class="diff-code">image: orders:<ins id="ins">1.5</ins></td></tr>
             <tr class="diff-del"><td class="diff-code">image: orders:<del id="del">1.4</del></td></tr></table>
             """);
-        await page.EvaluateAsync("""
+        await page.EvaluateAsync<object?>("""
             ([v, c]) => { const r = document.documentElement; r.setAttribute('data-variant', v); if (c) r.setAttribute('data-contrast', c); }
             """, new[] { variant, contrast });
 

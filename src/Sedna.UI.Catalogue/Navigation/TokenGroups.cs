@@ -86,7 +86,7 @@ internal static class TokenGroups
 
         // The edge of every box a reader types or picks into, at rest and focused, apart
         // from --border so fields can be firmed up without firming up every divider.
-        new("Controls and chrome", "Fields", ["--field-border", "--field-border-focus", "--field-border-danger", "--field-border-warn", "--control-border", "--control-on", "--switch-knob-off", "--rating-on", "--rating-off", "--focus-ring"]),
+        new("Controls and chrome", "Fields", ["--field-border", "--field-border-focus", "--field-border-danger", "--field-border-warn", "--control-border", "--control-on", "--switch-knob-off", "--rating-on", "--rating-off", "--focus-ring", "--field-ring"]),
 
         // A disabled control: its label, fill and edge — the label still at 4.5:1.
         new("Controls and chrome", "Disabled", ["--disabled-fg", "--disabled-bg", "--disabled-border"]),
@@ -147,7 +147,7 @@ internal static class TokenGroups
             "--badge-bg", "--table-head-bg", "--btn-active-bg", "--code-fg", "--code-bg",
             "--backdrop", "--overlay", "--spotlight-dim", "--media-bg", "--media-scrim", "--hero-scrim-strong", "--hero-scrim-soft", "--hero-text-bg", "--tip-bg", "--tip-border", "--tip-fg",
             "--scrollbar", "--scrollbar-track", "--scrollbar-width", "--scroll-shade",
-            "--progress-track", "--skeleton-bg", "--skeleton-sheen",
+            "--progress-track", "--skeleton-bg", "--skeleton-sheen", "--diff-word-edge",
             "--presence-out-of-office",
         ]),
 

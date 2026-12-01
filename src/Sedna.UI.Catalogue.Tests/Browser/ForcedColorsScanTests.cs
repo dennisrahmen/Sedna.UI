@@ -148,7 +148,7 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                 await app.GotoInteractiveAsync(page, route);
                 await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { transition: none !important; animation-play-state: paused !important; caret-color: transparent !important; } html { scrollbar-width: none !important; }" });
                 // The data-variant is the page's own; the system's palette follows colour scheme.
-                await page.EvaluateAsync("v => document.documentElement.setAttribute('data-variant', v)", scheme == ColorScheme.Dark ? "dark" : "light");
+                await Js.Run(page, "v => document.documentElement.setAttribute('data-variant', v)", scheme == ColorScheme.Dark ? "dark" : "light");
                 await Js.Settle(page);
 
                 var items = System.Text.Json.JsonSerializer.Deserialize<List<Collected>>(
@@ -162,7 +162,7 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                 var scan = new List<string>();
                 for (double top = 0; ; top += viewport - 200)
                 {
-                    await page.EvaluateAsync("y => window.scrollTo(0, y)", top);
+                    await Js.Run(page, "y => window.scrollTo(0, y)", top);
                     await Js.Frames(page);
                     await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.None });
                     await Js.Frames(page);

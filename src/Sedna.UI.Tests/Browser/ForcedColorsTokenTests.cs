@@ -74,7 +74,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
         if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i><div data-variant=\"dark\" id=\"dark-inside\"></div>");
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
-        await page.EvaluateAsync("""
+        await page.EvaluateAsync<object?>("""
             ([v, cvd, c]) => {
               const r = document.documentElement;
               r.setAttribute('data-variant', v);

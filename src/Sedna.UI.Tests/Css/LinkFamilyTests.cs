@@ -15,7 +15,7 @@ public class LinkFamilyTests
     private static readonly string[] Containers =
     [
         "card", "stat", "list-row", "chip", "source-card", "link-preview", "file-item", "file-tile",
-        "app-switcher-item", "cal-event", "workflow-node",
+        "app-switcher-item", "cal-event", "workflow-node", "tree-row",
     ];
 
     /// <summary>

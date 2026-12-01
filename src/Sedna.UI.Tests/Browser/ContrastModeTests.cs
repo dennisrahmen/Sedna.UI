@@ -27,7 +27,7 @@ public class ContrastModeTests : ScriptTestBase
     private async Task<Dictionary<string, string>> Tokens(IPage page, string variant, string? contrastAttribute, Contrast preference)
     {
         await page.EmulateMediaAsync(new() { Contrast = preference });
-        await page.EvaluateAsync("""
+        await page.EvaluateAsync<object?>("""
             ([v, c]) => {
               const r = document.documentElement;
               r.setAttribute('data-variant', v);
@@ -115,7 +115,7 @@ public class ContrastModeTests : ScriptTestBase
             DarkRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6", ["--brand"] = "#d62828" },
         };
         var (page, _) = await OpenStyled("""<div class="card" id="c">Card</div><i id="p"></i>""", extraHead: $"<style>{Css(theme)}</style>");
-        await page.EvaluateAsync("() => document.documentElement.setAttribute('data-theme', 'pink')");
+        await page.EvaluateAsync<object?>("() => document.documentElement.setAttribute('data-theme', 'pink')");
 
         async Task<string> Brand() => await page.EvaluateAsync<string>("""
             () => { const p = document.getElementById('p'); p.style.cssText = 'forced-color-adjust:none;background-color:var(--brand)';
@@ -127,7 +127,7 @@ public class ContrastModeTests : ScriptTestBase
 
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
         var forced = await Brand();
-        await page.EvaluateAsync("() => { const p = document.getElementById('p'); p.style.cssText = 'forced-color-adjust:none;background-color:Highlight'; }");
+        await page.EvaluateAsync<object?>("() => { const p = document.getElementById('p'); p.style.cssText = 'forced-color-adjust:none;background-color:Highlight'; }");
         var highlight = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('p')).backgroundColor");
         Assert.Equal(highlight, forced);
     }
@@ -154,7 +154,7 @@ public class ContrastModeTests : ScriptTestBase
 
         Assert.Equal("more", await page.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')"));
         // A save of another setting rewrites the others and leaves this one: nothing was stored for it.
-        await page.EvaluateAsync("() => sednaUi.settings.save('density', 'compact')");
+        await page.EvaluateAsync<object?>("() => sednaUi.settings.save('density', 'compact')");
         Assert.Equal("more", await page.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')"));
         Assert.Equal("more", await page.EvaluateAsync<string>("() => sednaUi.settings.load().contrast"));
     }
@@ -167,12 +167,12 @@ public class ContrastModeTests : ScriptTestBase
         string? Attribute() => page.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')").GetAwaiter().GetResult();
 
         Assert.Equal("system", await page.EvaluateAsync<string>("() => sednaUi.settings.load().contrast"));
-        await page.EvaluateAsync("() => sednaUi.settings.save('contrast', 'off')");
+        await page.EvaluateAsync<object?>("() => sednaUi.settings.save('contrast', 'off')");
         Assert.Equal("off", Attribute());
         Assert.Equal("off", await page.EvaluateAsync<string>("() => sednaUi.settings.load().contrast"));
-        await page.EvaluateAsync("() => sednaUi.settings.save('contrast', 'more')");
+        await page.EvaluateAsync<object?>("() => sednaUi.settings.save('contrast', 'more')");
         Assert.Equal("more", Attribute());
-        await page.EvaluateAsync("() => sednaUi.settings.save('contrast', 'system')");
+        await page.EvaluateAsync<object?>("() => sednaUi.settings.save('contrast', 'system')");
         Assert.Null(Attribute());
         Assert.Equal("system", await page.EvaluateAsync<string>("() => sednaUi.settings.load().contrast"));
     }

@@ -13,8 +13,8 @@ public class ScopedVariantTests
 {
     private static readonly Regex Rule = new(@"(?<selector>[^{}]+)\{(?<body>[^{}]*)\}", RegexOptions.Compiled);
     private static readonly Regex ScopeMember = new(
-        @"^:root(?<attrs>(?:\[[^\]]*\])*) (?::where\(\[data-variant\]\)|\[data-variant=""light""\])$", RegexOptions.Compiled);
-    private static readonly Regex RootMember = new(@"^:root(?<attrs>(?:\[[^\]]*\])*)$", RegexOptions.Compiled);
+        @"^:root(?<attrs>(?:\[[^\]]*\]|:not\(\[[^\]]*\]\))*) (?::where\(\[data-variant\]\)|\[data-variant=""light""\])$", RegexOptions.Compiled);
+    private static readonly Regex RootMember = new(@"^:root(?<attrs>(?:\[[^\]]*\]|:not\(\[[^\]]*\]\))*)$", RegexOptions.Compiled);
 
     private static string Css => Assets.StripComments(Assets.Css);
 

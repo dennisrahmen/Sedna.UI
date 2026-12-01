@@ -52,11 +52,11 @@ public class ScrollbarTests : ScriptTestBase
         // A component that hides its own still does.
         Assert.Equal("none", Width("strip"));
 
-        await page.EvaluateAsync("() => document.documentElement.style.setProperty('--scrollbar-width', 'thin')");
+        await page.EvaluateAsync<object?>("() => document.documentElement.style.setProperty('--scrollbar-width', 'thin')");
         Assert.Equal("thin", Width("outer"));
         Assert.Equal("none", Width("strip"));
 
-        await page.EvaluateAsync("() => document.documentElement.style.setProperty('--scrollbar', 'rgb(1, 2, 3)')");
+        await page.EvaluateAsync<object?>("() => document.documentElement.style.setProperty('--scrollbar', 'rgb(1, 2, 3)')");
         var colour = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('outer')).scrollbarColor");
         Assert.Contains("rgb(1, 2, 3)", colour, StringComparison.Ordinal);
     }
