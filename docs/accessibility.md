@@ -62,7 +62,7 @@ something, it is listed below and repeated in the class's own comment.
   for an app that wants it) are read by every element that scrolls. The standard properties are all it
   uses; the prefixed pseudo-elements are not styled.
 - **A field's ring is the focus ring.** `--field-ring` is `--focus-ring` and is read by every field
-  family; a ring that was a brand glow at 1.15:1 against the page said nothing but the edge.
+  family, so a field's ring is as strong as a button's.
 - **A chosen tile carries a tick**, a combo's match is underlined, and a chosen thing is never only a colour.
 - **Reduced motion is honoured in one place.** `95-reduced-motion.css` switches off every animation and
   transition in the library, and `ReducedMotionTests` fails on any that has no off switch. Nothing there

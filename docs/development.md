@@ -79,6 +79,12 @@ The guards, and what each is for:
 | Token blocks declare only custom properties | Token blocks define values, not styles |
 | Theme blocks only remap tokens | CSS load order stays irrelevant |
 | Appearance media queries only remap tokens | Same, for `prefers-color-scheme` / `prefers-contrast` / `forced-colors` |
+| Every rule that sets the label of a solid opts out of forced colours | The mode keeps the label's system colour and flattens the fill, so the words would be painted on Canvas (`ForcedColorsInkTests`) |
+| Every colour role is the reader's palette in forced colours | A token that still ends at a ramp step paints the library's colour on every element that opts out (`ForcedColorsTokenTests`) |
+| Every focus ring is restated for forced colours, inside where it is drawn inside | Forced colours paint no shadow, and an outline at the default offset is cut by the box that clips it (`ForcedColorsFocusTests`) |
+| Every example keeps its words and marks in forced colours, and every control rings whole | Measured from screenshots in a dark and a light palette (`ForcedColorsScanTests`, `FocusRingScanTests`) |
+| The system's contrast setting remaps the tokens the attribute does | The two lists are copies of one; a token in one only gives a reader half the mode (`ThemeRemapTests`, `ContrastModeTests`) |
+| The documented `brand.css` block is inside `@media (forced-colors: none)` | An unlayered token of the app's replaces the reader's palette (`HostPageTests`) |
 | Layout media queries only change geometry | A colour set inside a breakpoint is invisible to a rebrand and to a theme remap. Token-valued properties are allowed |
 | The responsive rail mirrors the collapsed rail | CSS cannot alias a selector, so the two are duplicated; this catches the drift |
 | Every class a component emits exists in the stylesheet | A misspelt class name renders unstyled with no error |

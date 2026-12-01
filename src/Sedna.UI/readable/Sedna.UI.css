@@ -673,8 +673,7 @@
        neutral focused field without them. */
     --field-border-focus: var(--brand-soft);
     /* The ring round a field that has the keyboard, at 2px outside its edge: the focus ring, which
-       is 6:1 against the page, where the brand's own glow it used to be was 1.15:1 and the edge
-       alone said it. An app that wants a quieter field ring sets this one token. */
+       is 6:1 against the page; a brand glow is 1.15:1 and leaves the edge to say it. An app that wants a quieter field ring sets this one token. */
     --field-ring:         var(--focus-ring);
     /* The edge round a word that changed inside a diff's line. A tint over the row's own tint is under
        1.5:1, and a contrast mode makes the row opaque and leaves under 1.2:1; the mode gives the word

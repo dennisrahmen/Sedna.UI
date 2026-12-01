@@ -26,7 +26,7 @@
             }
         </div>
 
-        <div class="segmented" role="radiogroup" aria-label="Contrast">
+        <div class="segmented" role="radiogroup" aria-label="Contrast: follow the system, always high or always normal">
             @foreach (var contrast in Contrasts)
             {
                 <label class="segmented-option">
@@ -80,7 +80,7 @@
         [("comfortable", "Comfortable"), ("compact", "Compact"), ("touch", "Touch")];
 
     private static readonly (string Value, string Label)[] Contrasts =
-        [("system", "Contrast: system"), ("more", "Contrast: high"), ("off", "Contrast: normal")];
+        [("system", "Auto"), ("more", "High"), ("off", "Normal")];
 
     private string? _report;
 

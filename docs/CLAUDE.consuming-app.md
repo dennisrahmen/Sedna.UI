@@ -490,7 +490,8 @@ The version is pinned and does not float. Before bumping it:
 1. Read the release notes at <https://github.com/dennisrahmen/Sedna.UI/releases>.
 2. Grep this app's stylesheets for every class name the release adds — see above.
 3. Check the pages this app renders, in each theme and variant (`data-theme`, `data-variant`,
-   `data-cvd`, `data-density`).
+   `data-cvd`, `data-contrast`, `data-density`) and with the system's forced colours on, since the
+   `brand.css` block carries a wrapper for them.
 
 After bumping it, build. The package's class check warns `SEDNAUI001` for each use of a class a release
 renamed, with the classes that replace it, and `SEDNAUI002` for one it removed. Apply the renames with the
