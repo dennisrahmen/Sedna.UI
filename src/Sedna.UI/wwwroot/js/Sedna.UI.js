@@ -4493,10 +4493,12 @@ window.sednaUi = window.sednaUi || {};
     });
 })(window.sednaUi);
 (function (ui) {
+    function isOff(tab) { return !!tab.disabled || tab.getAttribute('aria-disabled') === 'true'; }
     function tabsIn(list) {
-        return Array.prototype.filter.call(
-            list.querySelectorAll('[role="tab"]'),
-            function (t) { return !t.disabled && t.getAttribute('aria-disabled') !== 'true'; });
+        return Array.prototype.filter.call(list.querySelectorAll('[role="tab"]'), function (t) { return !isOff(t); });
+    }
+    function reveal(tab) {
+        try { tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
     }
     function select(list, tab) {
         var all = list.querySelectorAll('[role="tab"]');
@@ -4505,7 +4507,10 @@ window.sednaUi = window.sednaUi || {};
             all[i].setAttribute('aria-selected', String(isIt));
             all[i].tabIndex = isIt ? 0 : -1;
             var panel = document.getElementById(all[i].getAttribute('aria-controls') || '');
-            if (panel) panel.hidden = !isIt;
+            if (panel) {
+                if (isIt) panel.hidden = false;
+                else panel.setAttribute('hidden', 'until-found');
+            }
         }
     }
     function managed(list) { return list.getAttribute('data-tabs') === 'managed'; }
@@ -4519,20 +4524,33 @@ window.sednaUi = window.sednaUi || {};
                     : document.querySelector('[role="tab"][aria-controls="' + CSS.escape(tabOrPanelId) + '"]');
             }
             var list = tab && tab.closest('[data-tabs]');
-            if (!list) return;
+            if (!list || isOff(tab)) return;
             if (managed(list)) tab.click();
             else select(list, tab);
+            reveal(tab);
         }
     };
     document.addEventListener('click', function (e) {
         var tab = e.target.closest('[data-tabs] [role="tab"]');
-        if (!tab || tab.disabled) return;
+        if (!tab || isOff(tab)) return;
         var list = tab.closest('[data-tabs]');
+        reveal(tab);
         if (managed(list)) return;
         e.preventDefault();
         select(list, tab);
     });
+    document.addEventListener('beforematch', function (e) {
+        var panel = e.target instanceof Element ? e.target.closest('[role="tabpanel"]') : null;
+        if (!panel || !panel.id) return;
+        var tab = document.querySelector('[data-tabs] [role="tab"][aria-controls="' + CSS.escape(panel.id) + '"]');
+        var list = tab && tab.closest('[data-tabs]');
+        if (!list || isOff(tab)) return;
+        if (managed(list)) tab.click();
+        else select(list, tab);
+        reveal(tab);
+    });
     document.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         var tab = e.target.closest('[data-tabs] [role="tab"]');
         if (!tab) return;
         var list = tab.closest('[data-tabs]');
@@ -4540,10 +4558,12 @@ window.sednaUi = window.sednaUi || {};
         var at = tabs.indexOf(tab);
         if (at < 0) return;
         var rtl = getComputedStyle(list).direction === 'rtl';
-        var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft';
+        var vertical = list.getAttribute('aria-orientation') === 'vertical';
+        var next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+        var prev = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
         var to = -1;
-        if (e.key === next || e.key === 'ArrowDown') to = (at + 1) % tabs.length;
-        else if (e.key === prev || e.key === 'ArrowUp') to = (at - 1 + tabs.length) % tabs.length;
+        if (e.key === next) to = (at + 1) % tabs.length;
+        else if (e.key === prev) to = (at - 1 + tabs.length) % tabs.length;
         else if (e.key === 'Home') to = 0;
         else if (e.key === 'End') to = tabs.length - 1;
         else return;
@@ -4551,6 +4571,7 @@ window.sednaUi = window.sednaUi || {};
         tabs[to].focus();
         if (managed(list)) tabs[to].click();
         else select(list, tabs[to]);
+        reveal(tabs[to]);
     });
 })(window.sednaUi);
 (function (ui) {
@@ -5019,12 +5040,15 @@ window.sednaUi = window.sednaUi || {};
     var SLOP = 4;          // px a mouse or a handle press moves before it is a drag
     var TOUCH_SLOP = 10;   // px a finger may drift during the hold before it is a scroll
     var EDGE = 48;         // px from a scroller's edge where auto-scroll starts
-    var SPEED = 16;        // px per frame at the edge itself
+    var SPEED = 16;        // px per 60 Hz frame at the edge itself; scaled by the time a frame took
+    var FRAME = 1000 / 60; // ms one such frame lasts
+    var LONGEST = 3;       // frames of time one tick may count, so a stalled tab does not leap
     var CONTROL = 'a[href], button, input, select, textarea, label, summary, [contenteditable], [data-resize]';
     var drag = null;           // the drag in progress
     var press = null;          // a press that may become one
     var swallowUntil = 0;      // the click that follows a pointer drag is not a click
     var swallowKeyup = false;  // nor is the keyup of the Space that picked an item up
+    var scripted = false;      // the drag in progress was asked for by ui.drag.move
     var cancelledPointer = null; // a pointer drag Escape ended, whose release is still to come
     function toArray(list) { return Array.prototype.slice.call(list); }
     function isZone(el) { return !!el && el.nodeType === 1 && el.hasAttribute('data-drag-zone'); }
@@ -5154,7 +5178,7 @@ window.sednaUi = window.sednaUi || {};
         return null;
     }
     function announce(kind) {
-        if (!drag || drag.mode !== 'keyboard') return;
+        if (!drag || (drag.mode !== 'keyboard' && kind !== 'drop' && kind !== 'cancel')) return;
         var live = liveFor(drag.item);
         if (!live) return;
         var back = kind === 'cancel' || !drag.zone;
@@ -5215,7 +5239,7 @@ window.sednaUi = window.sednaUi || {};
         if (valid) markEdge(zone, index, y);
         else clearEdge();
     }
-    function begin(item, mode, x, y) {
+    function begin(item, mode, x, y, id) {
         var from = zoneOf(item);
         var all = itemsOf(from);
         var fromIndex = all.indexOf(item);
@@ -5230,7 +5254,7 @@ window.sednaUi = window.sednaUi || {};
             type: item.getAttribute('data-drag-type'),
             zone: from.getAttribute('data-drag-zone'),
             index: fromIndex,
-            keyboard: mode === 'keyboard',
+            keyboard: mode === 'keyboard' && !scripted,
             effect: effect
         };
         if (!send(item, 'sedna-dragstart', detail, true)) return false;
@@ -5238,7 +5262,7 @@ window.sednaUi = window.sednaUi || {};
         drag = {
             item: item, mode: mode, from: from, fromIndex: fromIndex, detail: detail,
             carried: carried, start: start, together: together, copy: effect === 'copy',
-            name: itemName(item),
+            name: itemName(item), id: id,
             hadStyle: item.hasAttribute('style'),
             grabX: x - rect.left, grabY: y - rect.top, x: x, y: y, x0: x, y0: y, tx: 0, ty: 0,
             left0: rect.left, top0: rect.top, width: rect.width, ref: null,
@@ -5263,6 +5287,7 @@ window.sednaUi = window.sednaUi || {};
                 : slotAt(x, y);
         }
         item.setAttribute('data-dragging', mode);
+        if (mode === 'keyboard' && !scripted && keyOwner(item) !== item) keyOwner(item).setAttribute('aria-pressed', 'true');
         if (carried.length > 1) {
             item.setAttribute('data-drag-count', String(carried.length));
             carried.forEach(function (el) { if (el !== item) el.setAttribute('data-drag-carried', ''); });
@@ -5277,7 +5302,7 @@ window.sednaUi = window.sednaUi || {};
         if (mode === 'keyboard') {
             if (drag.home) target(drag.home, 0);
             else target(from, start);
-            announce('pickup');
+            if (!scripted) announce('pickup');
         } else {
             target(from, start, y);
             tick();
@@ -5363,7 +5388,7 @@ window.sednaUi = window.sednaUi || {};
         if (!held.hadStyle && !held.el.getAttribute('style')) held.el.removeAttribute('style');
     }
     function finish(commit) {
-        if (!drag) return;
+        if (!drag) return false;
         var d = drag;
         cancelAnimationFrame(d.frame);
         var zone = d.zone;
@@ -5372,7 +5397,7 @@ window.sednaUi = window.sednaUi || {};
         if (d.cells) moved = landed && ui._.panels.changed(d.cells);
         var landing = d.cells ? panelNow(!moved) : null;
         var effect = d.detail.effect;
-        if (d.mode === 'keyboard') announce(moved ? 'drop' : 'cancel');
+        announce(moved ? 'drop' : 'cancel');
         clearEdge();
         setOver(null);
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
@@ -5382,6 +5407,7 @@ window.sednaUi = window.sednaUi || {};
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
+        if (d.mode === 'keyboard' && keyOwner(d.item) !== d.item) keyOwner(d.item).removeAttribute('aria-pressed');
         d.item.removeAttribute('data-drag-count');
         d.carried.forEach(function (el) {
             el.removeAttribute('data-drag-carried');
@@ -5402,7 +5428,7 @@ window.sednaUi = window.sednaUi || {};
                 to: zone.getAttribute('data-drag-zone'),
                 index: index,
                 fromIndex: d.fromIndex,
-                keyboard: d.mode === 'keyboard',
+                keyboard: d.detail.keyboard,
                 fromSlot: d.home ? d.home.getAttribute('data-drag-zone') : null,
                 effect: effect
             };
@@ -5418,12 +5444,16 @@ window.sednaUi = window.sednaUi || {};
             item: id, items: d.detail.items, type: d.detail.type,
             zone: went ? zone.getAttribute('data-drag-zone') : d.detail.zone,
             index: went ? index : d.fromIndex,
-            keyboard: d.mode === 'keyboard',
+            keyboard: d.detail.keyboard,
             dropped: !!moved,
             effect: effect
         };
         send(d.item.isConnected ? d.item : document, 'sedna-dragend', end);
-        if (went && d.mode === 'keyboard') refocus(id, keyOwner(d.item) !== d.item);
+        if (went && d.detail.keyboard) refocus(id, keyOwner(d.item) !== d.item);
+        else if (d.detail.keyboard && d.item.isConnected) {
+            try { keyOwner(d.item).scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+        }
+        return !!moved;
     }
     function refocus(id, viaHandle) {
         var observer = null;
@@ -5483,11 +5513,11 @@ window.sednaUi = window.sednaUi || {};
         }
         return items.length;
     }
-    function speed(p, lo, hi) {
+    function speed(p, lo, hi, frames) {
         if (hi - lo < EDGE * 3) return 0;
         if (p < lo - EDGE || p > hi + EDGE) return 0;
-        if (p < lo + EDGE) return -Math.ceil(SPEED * Math.min(1, (lo + EDGE - p) / EDGE));
-        if (p > hi - EDGE) return Math.ceil(SPEED * Math.min(1, (p - (hi - EDGE)) / EDGE));
+        if (p < lo + EDGE) return -Math.ceil(SPEED * frames * Math.min(1, (lo + EDGE - p) / EDGE));
+        if (p > hi - EDGE) return Math.ceil(SPEED * frames * Math.min(1, (p - (hi - EDGE)) / EDGE));
         return 0;
     }
     function scrollable(el, axis) {
@@ -5496,17 +5526,16 @@ window.sednaUi = window.sednaUi || {};
         if (!/(auto|scroll|overlay)/.test(overflow)) return false;
         return axis === 'y' ? el.scrollHeight > el.clientHeight : el.scrollWidth > el.clientWidth;
     }
-    function tryScroll(el, x, y) {
+    function tryScroll(el, x, y, frames) {
         var r = el.getBoundingClientRect();
-        var dy = x >= r.left && x <= r.right && scrollable(el, 'y') ? speed(y, r.top, r.bottom) : 0;
-        var dx = y >= r.top && y <= r.bottom && scrollable(el, 'x') ? speed(x, r.left, r.right) : 0;
+        var dy = x >= r.left && x <= r.right && scrollable(el, 'y') ? speed(y, r.top, r.bottom, frames) : 0;
+        var dx = y >= r.top && y <= r.bottom && scrollable(el, 'x') ? speed(x, r.left, r.right, frames) : 0;
         if (!dx && !dy) return false;
         var top = el.scrollTop, left = el.scrollLeft;
-        el.scrollTop += dy;
-        el.scrollLeft += dx;
+        el.scrollBy({ left: dx, top: dy, behavior: 'instant' });
         return el.scrollTop !== top || el.scrollLeft !== left;
     }
-    function autoScroll(x, y) {
+    function autoScroll(x, y, frames) {
         if (!drag.travelled) {
             if (Math.max(Math.abs(x - drag.x0), Math.abs(y - drag.y0)) < EDGE / 3) return;
             drag.travelled = true;
@@ -5517,13 +5546,12 @@ window.sednaUi = window.sednaUi || {};
             for (var n = chains[c]; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
                 if (seen.indexOf(n) !== -1) continue;
                 seen.push(n);
-                if (tryScroll(n, x, y)) return;
+                if (tryScroll(n, x, y, frames)) return;
             }
         }
-        var root = document.scrollingElement || document.documentElement;
-        var dy = speed(y, 0, window.innerHeight);
-        var dx = speed(x, 0, window.innerWidth);
-        if (dy || dx) root.scrollBy ? window.scrollBy(dx, dy) : (root.scrollTop += dy);
+        var dy = speed(y, 0, window.innerHeight, frames);
+        var dx = speed(x, 0, window.innerWidth, frames);
+        if (dy || dx) window.scrollBy({ left: dx, top: dy, behavior: 'instant' });
     }
     function update() {
         var d = drag;
@@ -5559,11 +5587,14 @@ window.sednaUi = window.sednaUi || {};
         var index = valid ? indexAt(zone, d.x, d.y) : 0;
         if (zone !== d.zone || index !== d.index || !d.edge) target(zone, index, d.y);
     }
-    function tick() {
+    function tick(now) {
         if (!drag || drag.mode !== 'pointer') return;
         if (!drag.item.isConnected) { finish(false); return; }
+        now = typeof now === 'number' ? now : performance.now();
+        var frames = drag.last ? Math.min(LONGEST, Math.max(0, (now - drag.last) / FRAME)) : 1;
+        drag.last = now;
         update();
-        autoScroll(drag.x, drag.y);
+        autoScroll(drag.x, drag.y, frames);
         drag.frame = requestAnimationFrame(tick);
     }
     function clearPress() {
@@ -5572,6 +5603,7 @@ window.sednaUi = window.sednaUi || {};
         press = null;
     }
     document.addEventListener('pointerdown', function (e) {
+        swallowUntil = 0;
         if (drag || press || !e.isPrimary) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         var item = liftable(e.target);
@@ -5583,7 +5615,7 @@ window.sednaUi = window.sednaUi || {};
                 if (!press) return;
                 var p = press;
                 press = null;
-                if (begin(p.item, 'pointer', p.x, p.y)) drag.id = p.id;
+                begin(p.item, 'pointer', p.x, p.y, p.id);
             }, ui._.hold);
             return;
         }
@@ -5591,6 +5623,7 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('pointermove', function (e) {
         if (drag && drag.mode === 'pointer') {
+            if (e.pointerId !== drag.id) return;
             drag.x = e.clientX;
             drag.y = e.clientY;
             return;
@@ -5604,8 +5637,7 @@ window.sednaUi = window.sednaUi || {};
         if (moved <= SLOP) return;
         var p = press;
         press = null;
-        if (begin(p.item, 'pointer', p.x, p.y)) {
-            drag.id = p.id;
+        if (begin(p.item, 'pointer', p.x, p.y, p.id)) {
             drag.x = e.clientX;
             drag.y = e.clientY;
         }
@@ -5614,7 +5646,7 @@ window.sednaUi = window.sednaUi || {};
         if (press && e.pointerId === press.id) clearPress();
         if (cancelledPointer === e.pointerId) {
             cancelledPointer = null;
-            swallowUntil = e.timeStamp + 500;
+            swallowUntil = e.pointerType === 'touch' ? 0 : e.timeStamp + 500;
         }
         if (!drag || drag.mode !== 'pointer' || e.pointerId !== drag.id) return;
         if (commit) {
@@ -5622,14 +5654,32 @@ window.sednaUi = window.sednaUi || {};
             drag.y = e.clientY;
             update();
         }
-        swallowUntil = e.timeStamp + 500;
+        swallowUntil = e.pointerType === 'touch' ? 0 : e.timeStamp + 500;
         finish(commit);
     }
     document.addEventListener('pointerup', function (e) { release(e, true); });
     document.addEventListener('pointercancel', function (e) { release(e, false); });
-    document.addEventListener('touchmove', function (e) {
-        if ((drag && drag.mode === 'pointer') || (press && press.handle)) e.preventDefault();
-    }, { passive: false });
+    var guarded = new WeakSet();
+    function blockScroll(e) {
+        if (drag && drag.mode === 'pointer') e.preventDefault();
+    }
+    function guard(root) {
+        var found = root.matches && root.matches('[data-drag-zone]') ? [root] : [];
+        if (root.querySelectorAll) found = found.concat(toArray(root.querySelectorAll('[data-drag-zone]')));
+        found.forEach(function (zone) {
+            if (guarded.has(zone)) return;
+            guarded.add(zone);
+            zone.addEventListener('touchmove', blockScroll, { passive: false });
+        });
+    }
+    guard(document);
+    try {
+        new MutationObserver(function (records) {
+            records.forEach(function (r) {
+                toArray(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
+            });
+        }).observe(document, { childList: true, subtree: true });
+    } catch (e) { /* no observer: the zones present at load are guarded */ }
     document.addEventListener('contextmenu', function (e) {
         if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
     });
@@ -5745,6 +5795,7 @@ window.sednaUi = window.sednaUi || {};
     var MOVES = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
     document.addEventListener('keydown', function (e) {
         if (drag && drag.mode === 'keyboard') {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.key === 'Escape') { e.preventDefault(); finish(false); }
             else if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault();
@@ -5781,7 +5832,34 @@ window.sednaUi = window.sednaUi || {};
     });
     ui.drag = {
         cancel: function () { finish(false); },
-        active: function () { return drag ? drag.detail.item : null; }
+        active: function () { return drag ? drag.detail.item : null; },
+        move: function (item, to, index) {
+            if (drag) return false;
+            var el = item;
+            if (typeof item === 'string') {
+                var all = document.querySelectorAll('[data-drag-item]');
+                el = null;
+                for (var i = 0; i < all.length && !el; i++) if (all[i].getAttribute('data-drag-item') === item) el = all[i];
+            }
+            var from = el instanceof Element ? zoneOf(el) : null;
+            if (!from || disabled(el) || disabled(from) || resting(from) || isCells(from)) return false;
+            var zone = from;
+            if (typeof to === 'string') {
+                zone = null;
+                var zones = document.querySelectorAll('[data-drag-zone]');
+                for (var j = 0; j < zones.length && !zone; j++) if (zones[j].getAttribute('data-drag-zone') === to) zone = zones[j];
+            } else if (to) zone = to;
+            if (!isZone(zone)) return false;
+            scripted = true;
+            try {
+                if (!begin(el, 'keyboard', 0, 0)) return false;
+                if (zone.getAttribute('data-drop-state') !== 'valid' || isSlot(zone)) { finish(false); return false; }
+                var n = others(zone).length;
+                var at = index === undefined || index === null ? n : Math.max(0, Math.min(n, Math.round(Number(index)) || 0));
+                target(zone, at);
+                return finish(true);
+            } finally { scripted = false; }
+        }
     };
 })(window.sednaUi);
 (function (ui) {
@@ -6284,7 +6362,10 @@ window.sednaUi = window.sednaUi || {};
             done({ target: p.target, property: property, key: p.key }, null);
         });
     }
-    ui.resize = { reset: reset };
+    ui.resize = {
+        reset: reset,
+        step: function (handle, n) { return grow(handle, Number(n)); }
+    };
     function sizeSession(handle, list, x0, y0) {
         var single = list.length === 1, a0 = list[0];
         var threshold = single ? foldAt(handle) : null, folding = false;
@@ -6362,21 +6443,20 @@ window.sednaUi = window.sednaUi || {};
             end: function (released) { panelDone(s, target, was, released); }
         };
     }
-    function panelKey(handle, p, grid, key, steps) {
+    function panelGrow(handle, p, grid, cells) {
         var props = properties(handle);
-        var by = arrow(handle, key);
-        if (props.length !== 1 || !by) return false;
+        if (props.length !== 1) return false;
         var P = ui._.panels, s = P.begin(grid);
         var was = P.find(s.start, p.target.getAttribute('data-drag-item'));
         var dim = dimOf(props[0]);
         var want = { w: was.w, h: was.h };
-        want[dim] += by * sign(handle, { block: dim === 'h', measured: p.target }) * steps;
+        want[dim] += cells;
         panelPreview(s, p.target, want, panelLimits(handle, p.target, s.cols, was), dim);
         panelDone(s, p.target, was, true);
         return true;
     }
     document.addEventListener('pointerdown', function (e) {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || !e.isPrimary) return;
         var handle = e.target instanceof Element ? e.target.closest('[data-resize]') : null;
         if (!handle) return;
         var list = axes(handle);
@@ -6389,8 +6469,9 @@ window.sednaUi = window.sednaUi || {};
         var session = grid
             ? panelSession(handle, list, grid, e.clientX, e.clientY)
             : sizeSession(handle, list, e.clientX, e.clientY);
-        function move(ev) { session.move(ev); }
+        function move(ev) { if (ev.pointerId === e.pointerId) session.move(ev); }
         function up(ev) {
+            if (ev.pointerId !== e.pointerId) return;
             handle.removeEventListener('pointermove', move);
             handle.removeEventListener('pointerup', up);
             handle.removeEventListener('pointercancel', up);
@@ -6410,22 +6491,27 @@ window.sednaUi = window.sednaUi || {};
         var forward = block ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
         return forward[key] || 0;
     }
-    function press(handle, key, steps) {
+    function grow(handle, n) {
         var p = parts(handle);
-        if (!p) return false;
+        if (!p || !isFinite(n) || !n) return false;
         var grid = panelGrid(p.target);
-        if (grid) return !ui._.panels.resting(grid) && panelKey(handle, p, grid, key, steps);
-        if (key === 'Home') { reset(handle); return true; }
-        var by = arrow(handle, key);
-        if (!by) return false;
+        if (grid) return !ui._.panels.resting(grid) && panelGrow(handle, p, grid, Math.round(n));
         var a = { handle: handle, p: p, aria: true };
-        var current = size(p), wanted = current + by * sign(handle, p) * stepOf(handle) * steps;
+        var current = size(p), wanted = current + stepOf(handle) * n;
         if (foldAt(handle) !== null && wanted < current && current <= bounds(handle).min + 0.5) {
             fold(handle, p, p.target.style.getPropertyValue(p.property), handle.getAttribute('aria-valuenow'));
             return true;
         }
         done(p, apply(a, wanted));
         return true;
+    }
+    function press(handle, key, steps) {
+        var p = parts(handle);
+        if (!p) return false;
+        if (!panelGrid(p.target) && key === 'Home') { reset(handle); return true; }
+        var by = arrow(handle, key);
+        if (!by) return false;
+        return grow(handle, by * sign(handle, p) * steps);
     }
     function ownGrip(el) {
         for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
@@ -7241,6 +7327,10 @@ window.sednaUi = window.sednaUi || {};
         try { d.sheet.releasePointerCapture(e.pointerId); } catch (err) { /* already gone */ }
         var speed = d.dy / Math.max(1, e.timeStamp - d.t0);
         if (d.moved > 3) dragged = true;
+        if (e.type === 'pointercancel') {
+            if (d.snap) rest(d.sheet, shareOf(d.sheet)); else springBack(d.sheet);
+            return;
+        }
         if (d.snap) { settle(d, speed); return; }
         if (d.dy > d.height * DISTANCE || (speed > FLICK && d.dy > FLICK_FLOOR)) slideOut(d.sheet);
         else springBack(d.sheet);

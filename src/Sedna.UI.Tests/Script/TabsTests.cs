@@ -149,4 +149,88 @@ public class TabsTests : ScriptTestBase
         Assert.Equal("true", await page.GetAttributeAsync("#m-t1", "aria-selected"));
         Assert.Equal(["m-t2", "m-t1"], await page.EvaluateAsync<string[]>("() => window.clicked"));
     }
+
+    [Theory]
+    [InlineData("Alt+ArrowRight")]
+    [InlineData("Control+ArrowRight")]
+    [InlineData("Meta+ArrowRight")]
+    [InlineData("Alt+Home")]
+    public async Task A_key_with_a_modifier_is_the_browsers_and_moves_no_tab(string chord)
+    {
+        if (NoBrowser) return;
+        var page = await Open(TabsFixture);
+        await Js.Run(page, "() => { window.prevented = null; document.addEventListener('keydown', e => { window.prevented = e.defaultPrevented; }); }");
+        await page.Locator("#t1").FocusAsync();
+        await page.Keyboard.PressAsync(chord);
+        Assert.Equal("t1", await page.EvaluateAsync<string>("() => document.activeElement.id"));
+        Assert.Equal("true", await page.GetAttributeAsync("#t1", "aria-selected"));
+        Assert.False(await page.EvaluateAsync<bool>("() => window.prevented === true"));
+    }
+
+    [Fact]
+    public async Task The_arrows_follow_the_orientation_of_the_tablist()
+    {
+        if (NoBrowser) return;
+        var page = await Open(TabsFixture.Replace("class=\"tabs\" data-tabs", "class=\"tabs\" role=\"tablist\" data-tabs", StringComparison.Ordinal));
+
+        // Horizontal: the vertical arrows are the page's.
+        await page.Locator("#t1").FocusAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        Assert.Equal("t1", await page.EvaluateAsync<string>("() => document.activeElement.id"));
+
+        await Js.Run(page, "() => document.querySelector('[data-tabs]').setAttribute('aria-orientation', 'vertical')");
+        await page.Keyboard.PressAsync("ArrowRight");
+        Assert.Equal("t1", await page.EvaluateAsync<string>("() => document.activeElement.id"));
+        await page.Keyboard.PressAsync("ArrowDown");
+        Assert.Equal("t3", await page.EvaluateAsync<string>("() => document.activeElement.id"));
+    }
+
+    [Fact]
+    public async Task An_aria_disabled_tab_cannot_be_selected_by_a_click_or_by_the_script()
+    {
+        if (NoBrowser) return;
+        var page = await Open(TabsFixture.Replace("id=\"t3\"", "id=\"t3\" aria-disabled=\"true\"", StringComparison.Ordinal));
+
+        await page.Locator("#t3").ClickAsync(new() { Force = true });
+        Assert.Equal("false", await page.GetAttributeAsync("#t3", "aria-selected"));
+        await Js.Run(page, "() => window.sednaUi.tabs.select('t3')");
+        Assert.Equal("false", await page.GetAttributeAsync("#t3", "aria-selected"));
+        Assert.Equal("true", await page.GetAttributeAsync("#t1", "aria-selected"));
+    }
+
+    [Fact]
+    public async Task A_panel_a_tab_hides_is_found_by_the_browser_and_a_match_selects_its_tab()
+    {
+        if (NoBrowser) return;
+        var page = await Open(TabsFixture);
+
+        await page.Locator("#t3").ClickAsync();
+        Assert.Equal("until-found", await page.GetAttributeAsync("#p1", "hidden"));
+        Assert.Null(await page.GetAttributeAsync("#p3", "hidden"));
+
+        // The browser asks for the panel the match is in before it shows it.
+        await Js.Run(page, "() => document.getElementById('p1').dispatchEvent(new Event('beforematch', { bubbles: true }))");
+        Assert.Equal("true", await page.GetAttributeAsync("#t1", "aria-selected"));
+        Assert.Equal("until-found", await page.GetAttributeAsync("#p3", "hidden"));
+    }
+
+    [Fact]
+    public async Task The_selected_tab_is_scrolled_into_view_in_a_strip_that_scrolls()
+    {
+        if (NoBrowser) return;
+        var tabs = string.Concat(Enumerable.Range(1, 12).Select(i =>
+            $"<button class=\"tab\" role=\"tab\" aria-controls=\"q{i}\" aria-selected=\"{(i == 1 ? "true" : "false")}\" id=\"s{i}\">Section number {i}</button>"));
+        var page = await Open($"<div class=\"tabs\" role=\"tablist\" data-tabs id=\"strip\" style=\"width:300px\">{tabs}</div>", head: StylesheetTag);
+
+        await page.Locator("#s12").ClickAsync(new() { Force = true });
+        await Js.ScrollAtRest(page, "#strip");
+        Assert.True(await page.EvaluateAsync<bool>("""
+            () => { const t = document.getElementById('s12').getBoundingClientRect(), s = document.getElementById('strip').getBoundingClientRect();
+                    return t.left >= s.left - 1 && t.right <= s.right + 1; }
+            """), "The clicked tab is not wholly in view.");
+
+        await Js.Run(page, "() => window.sednaUi.tabs.select('s1')");
+        await Js.ScrollAtRest(page, "#strip");
+        Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('strip').scrollLeft < 5"));
+    }
 }

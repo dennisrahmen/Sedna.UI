@@ -735,9 +735,6 @@
       "family": "breadcrumb-item",
       "attributes": [
         "[aria-current=\"page\"]"
-      ],
-      "pseudoClasses": [
-        ":hover"
       ]
     },
     "btn": {

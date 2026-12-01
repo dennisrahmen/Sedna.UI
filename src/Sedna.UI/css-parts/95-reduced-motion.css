@@ -102,6 +102,8 @@
     .progress--indeterminate .progress-bar { animation: none; width: 100%; }
     .progress--route  { animation: none; }    /* 41 — there at once, filled, still saying "loading" */
     .tab              { transition: none; }   /* 50 */
+    /* 57 — a strip that scrolls has no fade at its ends. */
+    .tabs, .topbar-nav { animation: none; }
     /* 55 — the head stays as written and scrolls away with the page: no fold, and
        nothing pinned that the page then slides under. */
     .page-head--collapse { animation: none; position: static; }

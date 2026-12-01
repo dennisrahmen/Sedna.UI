@@ -202,7 +202,14 @@
         });
     }
 
-    ui.resize = { reset: reset };
+    ui.resize = {
+        reset: reset,
+        // Grows the handle's target by `n` steps of its data-resize-step — cells on a panel
+        // grid — or shrinks it for a negative `n`, within its bounds, and sends the same
+        // sedna-resize a drag that ended there does. A button an app writes calls this
+        // where dragging is not the only way to resize. False when nothing could move.
+        step: function (handle, n) { return grow(handle, Number(n)); }
+    };
 
     /* ── A size in pixels ─────────────────────────────────────────────────── */
 
@@ -298,16 +305,15 @@
         };
     }
 
-    /* An arrow on a panel's edge: a cell, or four with Shift, and the arrangement at once. */
-    function panelKey(handle, p, grid, key, steps) {
+    /* A panel's edge grown by `cells` — negative to shrink — and the arrangement at once. */
+    function panelGrow(handle, p, grid, cells) {
         var props = properties(handle);
-        var by = arrow(handle, key);
-        if (props.length !== 1 || !by) return false;
+        if (props.length !== 1) return false;
         var P = ui._.panels, s = P.begin(grid);
         var was = P.find(s.start, p.target.getAttribute('data-drag-item'));
         var dim = dimOf(props[0]);
         var want = { w: was.w, h: was.h };
-        want[dim] += by * sign(handle, { block: dim === 'h', measured: p.target }) * steps;
+        want[dim] += cells;
         panelPreview(s, p.target, want, panelLimits(handle, p.target, s.cols, was), dim);
         panelDone(s, p.target, was, true);
         return true;
@@ -316,7 +322,7 @@
     /* ── Input ────────────────────────────────────────────────────────────── */
 
     document.addEventListener('pointerdown', function (e) {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || !e.isPrimary) return;
         var handle = e.target instanceof Element ? e.target.closest('[data-resize]') : null;
         if (!handle) return;
         var list = axes(handle);
@@ -331,8 +337,10 @@
             ? panelSession(handle, list, grid, e.clientX, e.clientY)
             : sizeSession(handle, list, e.clientX, e.clientY);
 
-        function move(ev) { session.move(ev); }
+        // Only the pointer that pressed moves or ends the resize.
+        function move(ev) { if (ev.pointerId === e.pointerId) session.move(ev); }
         function up(ev) {
+            if (ev.pointerId !== e.pointerId) return;
             handle.removeEventListener('pointermove', move);
             handle.removeEventListener('pointerup', up);
             handle.removeEventListener('pointercancel', up);
@@ -357,18 +365,15 @@
         return forward[key] || 0;
     }
 
-    /* One key on a handle: Home resets it, an arrow along its axis moves it `steps` steps.
-       False for any other key. */
-    function press(handle, key, steps) {
+    /* The handle grown by `n` steps — negative to shrink — and the same events as a drag
+       that ended there. A panel grows by `n` cells. False when the handle cannot move. */
+    function grow(handle, n) {
         var p = parts(handle);
-        if (!p) return false;
+        if (!p || !isFinite(n) || !n) return false;
         var grid = panelGrid(p.target);
-        if (grid) return !ui._.panels.resting(grid) && panelKey(handle, p, grid, key, steps);
-        if (key === 'Home') { reset(handle); return true; }
-        var by = arrow(handle, key);
-        if (!by) return false;
+        if (grid) return !ui._.panels.resting(grid) && panelGrow(handle, p, grid, Math.round(n));
         var a = { handle: handle, p: p, aria: true };
-        var current = size(p), wanted = current + by * sign(handle, p) * stepOf(handle) * steps;
+        var current = size(p), wanted = current + stepOf(handle) * n;
         // Already as small as it goes, and asked for less: put it away.
         if (foldAt(handle) !== null && wanted < current && current <= bounds(handle).min + 0.5) {
             fold(handle, p, p.target.style.getPropertyValue(p.property), handle.getAttribute('aria-valuenow'));
@@ -376,6 +381,17 @@
         }
         done(p, apply(a, wanted));
         return true;
+    }
+
+    /* One key on a handle: Home resets it, an arrow along its axis moves it `steps` steps.
+       False for any other key. */
+    function press(handle, key, steps) {
+        var p = parts(handle);
+        if (!p) return false;
+        if (!panelGrid(p.target) && key === 'Home') { reset(handle); return true; }
+        var by = arrow(handle, key);
+        if (!by) return false;
+        return grow(handle, by * sign(handle, p) * steps);
     }
 
     /* The grip that belongs to `el` itself — a header cell's own — not one further in. */

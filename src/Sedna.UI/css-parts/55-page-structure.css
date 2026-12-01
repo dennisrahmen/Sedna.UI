@@ -46,7 +46,14 @@
    of the ordinary height fit beside it, a `.btn--lg` does not.
 
    Progressive: an engine without scroll-driven animations, and a reader who asked for
-   reduced motion, get the ordinary head, which scrolls away with the page. */
+   reduced motion, get the ordinary head, which scrolls away with the page.
+
+   Each fold is two animations: the ramp over the first --page-head-range of scrolling,
+   which fills only backwards, and a hold of the folded state from there to one pixel past
+   the end of the scroll range. A scroll-driven animation that had finished keeps its last
+   frame when its timeline goes away, so a head folded by a long list would stay folded
+   once a filter left nothing to scroll; the hold is never finished, and with no timeline
+   neither animation applies. */
 .page-head--collapse {
     /* The supporting line's own line height, as a length the head can do sums with. */
     --page-head-lede: round(calc(var(--text-4) * 1.4), 2px);
@@ -55,17 +62,19 @@
 }
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand and would fold the head on a timer, once, on load. */
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .page-head--collapse {
         position: sticky;
         /* The page's top edge, through its padding (16-frame-page-scroll.css). */
         inset-block-start: var(--page-sticky-top, 0px);
         z-index: 60;
         background: var(--surface-here, var(--bg));
-        animation: sedna-page-head-fold linear both, sedna-page-head-edge linear both;
-        animation-composition: add, replace;
+        animation: sedna-page-head-fold linear backwards, sedna-page-head-edge linear backwards,
+            sedna-page-head-folded linear none, sedna-page-head-edged linear none;
+        animation-composition: add, replace, add, replace;
         animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range);
+        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
     /* The title is at least as tall as the actions beside it, so folding the line under
        it takes exactly that line off the head. */
@@ -78,10 +87,12 @@
         line-height: var(--page-head-lede);
         text-overflow: ellipsis;
         white-space: nowrap;
-        animation: sedna-page-head-fold-lede linear both, sedna-page-head-fade linear both;
-        animation-composition: add, replace;
+        animation: sedna-page-head-fold-lede linear backwards, sedna-page-head-fade linear backwards,
+            sedna-page-head-folded-lede linear none, sedna-page-head-faded linear none;
+        animation-composition: add, replace, add, replace;
         animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range);
+        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
 }
 /* Added to the margin and padding the head already has, so a head under a breadcrumb,
@@ -97,12 +108,28 @@
 @keyframes sedna-page-head-edge {
     to { box-shadow: 0 1px 0 var(--border); }
 }
+/* The folded state, held: the same values as the ramps end on. */
+@keyframes sedna-page-head-folded {
+    from, to {
+        margin-block-end: calc(var(--page-head-fold) - 2 * var(--space-4));
+        padding-block: var(--space-4);
+    }
+}
+@keyframes sedna-page-head-edged {
+    from, to { box-shadow: 0 1px 0 var(--border); }
+}
 /* The line's margin takes back its own height and the gap above it. */
 @keyframes sedna-page-head-fold-lede {
     to { margin-block-start: calc(-1 * var(--page-head-fold)); }
 }
 @keyframes sedna-page-head-fade {
     to { opacity: 0; visibility: hidden; }
+}
+@keyframes sedna-page-head-folded-lede {
+    from, to { margin-block-start: calc(-1 * var(--page-head-fold)); }
+}
+@keyframes sedna-page-head-faded {
+    from, to { opacity: 0; visibility: hidden; }
 }
 
 /* ── Confirmation ───────────────────────────────────────────────────────────

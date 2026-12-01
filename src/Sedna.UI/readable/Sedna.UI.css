@@ -1889,12 +1889,19 @@ html, body { margin: 0; height: 100%; }
    them here rather than on a list of the containers the library creates: that list is
    never complete, and one unthemed OS scrollbar inside a modal is what a gap in it
    looks like. Anything that wants a different bar overrides these two on itself,
-   which is what `.breadcrumb` does to hide its own. */
+   which is what a strip that hides its own, `.tabs`, does. */
 html {
     color-scheme: var(--color-scheme);
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar) transparent;
+    /* A phone turned to landscape does not enlarge text on its own: sizes are the page's. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
+/* A control is pressed, not zoomed: two quick taps on one — a stepper, a pager, a carousel's
+   button — press twice and do not double-tap to zoom the page, and a tap is not held back
+   waiting to see whether a second follows. Panning and pinching stay. */
+:where(a[href], button, summary, label, [role="button"], input, select) { touch-action: manipulation; }
 
 /* A subtree that names its own variant — `<section data-variant="dark">` — is a page of its
    own inside the page. Its tokens are redeclared by the token blocks (01-tokens.css); this is
@@ -4646,7 +4653,6 @@ a.card.card--fill { display: flex; }
     block-size: var(--space-4);
     margin: 0;
     cursor: ns-resize;
-    touch-action: none;
 }
 .card-resize::before {
     content: "";
@@ -4663,6 +4669,16 @@ a.card.card--fill { display: flex; }
 .card-resize:focus-visible::before,
 .card-resize[data-resizing]::before { opacity: 1; background: var(--selected); }
 .card-resize:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+/* A finger has no hover to show the bar and needs more than a hairline of edge to land on:
+   the bar stays drawn, and each grip is as thick as a touch target, over the card's edge. */
+@media (hover: none) {
+    .card-resize::before { opacity: 1; }
+}
+@media (pointer: coarse) {
+    .card-resize { block-size: var(--touch-target); }
+    .card-resize--inline { inline-size: var(--touch-target); block-size: auto; }
+    .card-resize--corner { inline-size: var(--touch-target); block-size: var(--touch-target); }
+}
 
 /* `.card-resize--inline` is the handle on the inline-end edge, a
    `[data-resize="--card-width"]` separator with `aria-orientation="vertical"`; the width
@@ -6129,12 +6145,11 @@ dialog.modal::backdrop {
    circle is a square nearly three times its size.
 
    The hit target is the part that has to be got right: 6px is not one. It is
-   grown by an absolutely positioned ::before rather than by padding, so a row of
-   button dots occupies exactly the same space as a row of span dots and the two
-   forms stay interchangeable. The insets are deliberately asymmetric — 9px in the
-   block axis is free, while the inline axis may only take half of `.deck-dots`'
-   6px gap, because two overlapping hit areas mean a press lands on the wrong
-   step. */
+   grown by an absolutely positioned ::before rather than by padding. A row of button
+   dots is spaced wider than a row of span dots: `--space-8` between dots, so two
+   neighbours are never closer than 24px centre to centre and each hit area, 24px
+   tall and 26px wide, ends where its neighbour's begins — overlapping areas would
+   put a press on the wrong step. */
 button.deck-dot {
     position: relative;
     padding: 0;
@@ -6146,8 +6161,9 @@ button.deck-dot::before {
     content: '';
     position: absolute;
     inset-block: -9px;
-    inset-inline: -3px;
+    inset-inline: -10px;
 }
+.deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
 button.deck-dot[aria-current]:hover { background: var(--brand); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
@@ -7333,7 +7349,6 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     min-inline-size: 0;
     margin-inline: calc(var(--space-7) * -1);
     cursor: ew-resize;
-    touch-action: none;
     position: relative;
 }
 .split-resize::before {
@@ -14313,7 +14328,14 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    of the ordinary height fit beside it, a `.btn--lg` does not.
 
    Progressive: an engine without scroll-driven animations, and a reader who asked for
-   reduced motion, get the ordinary head, which scrolls away with the page. */
+   reduced motion, get the ordinary head, which scrolls away with the page.
+
+   Each fold is two animations: the ramp over the first --page-head-range of scrolling,
+   which fills only backwards, and a hold of the folded state from there to one pixel past
+   the end of the scroll range. A scroll-driven animation that had finished keeps its last
+   frame when its timeline goes away, so a head folded by a long list would stay folded
+   once a filter left nothing to scroll; the hold is never finished, and with no timeline
+   neither animation applies. */
 .page-head--collapse {
     /* The supporting line's own line height, as a length the head can do sums with. */
     --page-head-lede: round(calc(var(--text-4) * 1.4), 2px);
@@ -14322,17 +14344,19 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 }
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand and would fold the head on a timer, once, on load. */
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .page-head--collapse {
         position: sticky;
         /* The page's top edge, through its padding (16-frame-page-scroll.css). */
         inset-block-start: var(--page-sticky-top, 0px);
         z-index: 60;
         background: var(--surface-here, var(--bg));
-        animation: sedna-page-head-fold linear both, sedna-page-head-edge linear both;
-        animation-composition: add, replace;
+        animation: sedna-page-head-fold linear backwards, sedna-page-head-edge linear backwards,
+            sedna-page-head-folded linear none, sedna-page-head-edged linear none;
+        animation-composition: add, replace, add, replace;
         animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range);
+        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
     /* The title is at least as tall as the actions beside it, so folding the line under
        it takes exactly that line off the head. */
@@ -14345,10 +14369,12 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
         line-height: var(--page-head-lede);
         text-overflow: ellipsis;
         white-space: nowrap;
-        animation: sedna-page-head-fold-lede linear both, sedna-page-head-fade linear both;
-        animation-composition: add, replace;
+        animation: sedna-page-head-fold-lede linear backwards, sedna-page-head-fade linear backwards,
+            sedna-page-head-folded-lede linear none, sedna-page-head-faded linear none;
+        animation-composition: add, replace, add, replace;
         animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range);
+        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
 }
 /* Added to the margin and padding the head already has, so a head under a breadcrumb,
@@ -14364,12 +14390,28 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 @keyframes sedna-page-head-edge {
     to { box-shadow: 0 1px 0 var(--border); }
 }
+/* The folded state, held: the same values as the ramps end on. */
+@keyframes sedna-page-head-folded {
+    from, to {
+        margin-block-end: calc(var(--page-head-fold) - 2 * var(--space-4));
+        padding-block: var(--space-4);
+    }
+}
+@keyframes sedna-page-head-edged {
+    from, to { box-shadow: 0 1px 0 var(--border); }
+}
 /* The line's margin takes back its own height and the gap above it. */
 @keyframes sedna-page-head-fold-lede {
     to { margin-block-start: calc(-1 * var(--page-head-fold)); }
 }
 @keyframes sedna-page-head-fade {
     to { opacity: 0; visibility: hidden; }
+}
+@keyframes sedna-page-head-folded-lede {
+    from, to { margin-block-start: calc(-1 * var(--page-head-fold)); }
+}
+@keyframes sedna-page-head-faded {
+    from, to { opacity: 0; visibility: hidden; }
 }
 
 /* ── Confirmation ───────────────────────────────────────────────────────────
@@ -15053,49 +15095,126 @@ td.diff-gap { background: var(--surface-soft); }
    row, the toolbar's alignment. */
 :not(.page, .toolbar, .toolbar-filters, .toolbar-actions) > * + .pagination { margin-block-start: var(--space-7); }
 
+/* ── A strip that scrolls ───────────────────────────────────────────────────
+   `.tabs` and `.topbar-nav` scroll sideways with their scrollbar hidden, so nothing
+   says the row goes on. Each end that has more past it fades out, as the contents
+   list's ends do, by how far the strip has scrolled: a scroll-driven animation of two
+   lengths, so nothing measures. A strip with nothing to scroll has no timeline and the
+   lengths stay at nothing. The selected tab is scrolled into view by 23-tabs.js.
+
+   The start fade is a ramp over the first --space-10 of scrolling and a hold of its
+   full length from there to one pixel past the end, and the end fade a ramp over the last
+   --space-10: a finished scroll-driven animation keeps its last frame when its timeline
+   goes away, so the hold is never finished (the page head, 55-page-structure.css).
+   Off under reduced motion, as the contents list's is. */
+@property --strip-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --strip-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .tabs, .topbar-nav {
+        mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
+            currentColor calc(100% - var(--strip-fade-end)), transparent);
+        animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--space-10), var(--space-10) calc(100% + 1px), calc(100% - var(--space-10)) 100%;
+    }
+    /* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
+    .tabs:dir(rtl), .topbar-nav:dir(rtl) {
+        mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
+            currentColor calc(100% - var(--strip-fade-end)), transparent);
+    }
+}
+@keyframes sedna-strip-fade-start {
+    from { --strip-fade-start: 0px; }
+    to   { --strip-fade-start: var(--space-10); }
+}
+@keyframes sedna-strip-fade-start-held {
+    from, to { --strip-fade-start: var(--space-10); }
+}
+@keyframes sedna-strip-fade-end {
+    from { --strip-fade-end: var(--space-10); }
+    to   { --strip-fade-end: 0px; }
+}
+
 /* ── Breadcrumb ─────────────────────────────────────────────────────────────
    Where this page sits, when the sidebar cannot show it — a record three levels
    inside a section. If the sidebar already highlights the page, a breadcrumb repeats
    it and earns nothing.
 
-   The separator is a pseudo-element on the item, so it is never selected when the
-   trail is copied and is never read out. The last item is the current page: mark it
-   aria-current="page" and leave it as a <span>, not a link to where you already are.
+     <nav aria-label="Breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="/orders">Orders</a></li>
+         <li class="breadcrumb-item" aria-current="page">ORD-4209</li>
+       </ol>
+     </nav>
 
-   Long trails scroll rather than wrap, and the leading edge is what gets cut,
-   because the levels nearest the current page are the useful ones. */
+   An ordered list, so a screen reader counts the levels. The last item is the current
+   page: mark it aria-current="page" and leave it as text, not a link to where you
+   already are.
+
+   The separator is a pseudo-element with empty alternative text, so it is never read
+   out as part of a link's name and never selected when the trail is copied.
+
+   The trail never scrolls. When it is too long for its row the ancestors give up
+   their width — each ends in an ellipsis — and the current page stays whole, wrapping
+   onto a second line rather than being cut. */
 .breadcrumb {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin-bottom: var(--space-6);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
     font-size: var(--text-3);
-    white-space: nowrap;
 }
-.breadcrumb::-webkit-scrollbar { display: none; }
+/* The wrapper may be narrower than its trail: in a flex row it shrinks, and the ancestors
+   give up their width inside it. */
+nav:has(> .breadcrumb) { min-inline-size: 0; }
 .breadcrumb-item {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    flex-shrink: 0;
+    flex: 0 1 auto;
+    min-inline-size: 0;
     color: var(--muted);
+    white-space: nowrap;
+}
+.breadcrumb-item > a {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: inherit;
     text-decoration: none;
+    text-overflow: ellipsis;
 }
 .breadcrumb-item i { font-size: var(--text-5); }
 /* Colour, not an underline. `text-decoration` propagates to every descendant and
    cannot be cancelled by one, so an underline here also underlines the item's icon and
    the `/` separator after it. */
-a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
+.breadcrumb-item > a:hover { color: var(--fg); text-decoration: none; }
+/* Inside the link, because the link clips what overflows it. */
+.breadcrumb-item > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
 .breadcrumb-item + .breadcrumb-item::before {
-    content: '/';
+    content: '/' / '';
+    flex: none;
     color: var(--border-strong);
     /* Not a font glyph choice: a slash is one character wide in any typeface, so
        the trail does not reflow when the font falls back. */
 }
-.breadcrumb-item[aria-current="page"] { color: var(--fg); }
+.breadcrumb-item[aria-current="page"] {
+    flex: none;
+    max-inline-size: 100%;
+    color: var(--fg);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
@@ -15103,6 +15222,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    height, given back by its minimum height, or in a margin. See "The line a row is centred on" in 06-base-elements.css. */
 .page-link:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .breadcrumb-item:not(:has(> *)) { display: inline-block; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.breadcrumb-item > a:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* A block container has no flex gap, so the separator takes the gap as its own margin. */
 .breadcrumb-item + .breadcrumb-item:not(:has(> *))::before { margin-inline-end: var(--space-3); }
 
@@ -15234,6 +15354,8 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
+        /* A link brought into view by Tab rests clear of the faded ends, with its ring. */
+        scroll-padding-block: calc(var(--space-10) + var(--space-2));
         padding: var(--space-1);
         margin: calc(-1 * var(--space-1));
         mask-image: linear-gradient(to bottom, transparent, currentColor var(--page-toc-fade-start),
@@ -15254,10 +15376,14 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
     inherits: false;
     initial-value: 0px;
 }
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .page-toc {
         animation: sedna-page-toc-fade linear both;
         animation-timeline: scroll(self);
+        /* One pixel past the end, so the animation is never finished: a finished one keeps
+           its last frame when the nav stops scrolling, and the fade would stay on a nav
+           that fits. */
+        animation-range: 0% calc(100% + 1px);
     }
 }
 @keyframes sedna-page-toc-fade {
@@ -15391,15 +15517,26 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 }
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand, runs the fade once on a timer, and leaves the button hidden for good. */
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    /* Hidden by itself, and shown by two animations that follow the scroll: the ramp, and a
+       hold of the shown state to one pixel past the end of the range. With no timeline —
+       the page no longer scrolls — neither applies and the button is gone; a finished
+       animation would have kept it. */
     .back-to-top {
-        animation: sedna-back-to-top linear both;
+        opacity: 0;
+        visibility: hidden;
+        animation: sedna-back-to-top linear none, sedna-back-to-top-held linear none;
         animation-timeline: scroll();
-        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11));
+        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11)),
+            calc(var(--back-to-top-after) + var(--space-11)) calc(100% + 1px);
     }
 }
 @keyframes sedna-back-to-top {
     from { opacity: 0; visibility: hidden; }
+    to   { opacity: 1; visibility: visible; }
+}
+@keyframes sedna-back-to-top-held {
+    from, to { opacity: 1; visibility: visible; }
 }
 }
 
@@ -16937,7 +17074,9 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
     inset-inline-end: 0;
     inline-size: var(--space-4);
     cursor: col-resize;
-    touch-action: none;
+}
+@media (pointer: coarse) {
+    .col-resize { inline-size: var(--touch-target); }
 }
 /* The column's edge, drawn at rest so the reader sees it can be moved, and full height
    and in the selection colour while it is held. A border, which forced colours paints. */
@@ -18736,6 +18875,11 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
+
+/* Every grip a script drags by pointer is claimed outright, whatever class the app gave it: a
+   resize handle and the graph's minimap. A finger on one drags at once rather than
+   scrolling, and the browser does not cancel the pointer to pan the page. */
+:where([data-resize], [data-graph-minimap]) { touch-action: none; }
 
 /* A handle is claimed outright: a finger on it drags at once rather than scrolling. */
 :where([data-drag-handle]) {
@@ -22950,7 +23094,6 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
        the block at 2 or below. The block is a stacking context of its own already. */
     z-index: 3;
     cursor: ns-resize;
-    touch-action: none;
 }
 /* A short bar in the event's hue, shown where the grip can be used. A border, so forced
    colours still draw it. */
@@ -27247,20 +27390,12 @@ button.inbox-item-title {
 .table--stagger tbody > tr,
 .list--stagger > li {
     animation: sedna-row-in var(--motion-slow) ease-out backwards;
-    animation-delay: calc(var(--row-index, 12) * var(--stagger-step));
+    /* A row's place is its own sibling index, counted from 0 and no later than the twelfth.
+       `initial` makes the property empty on each row, so one a row inherits from an element
+       around it — a list nested in a row of another — is not taken for its own. */
+    --row-index: initial;
+    animation-delay: calc(var(--row-index, min(sibling-index() - 1, 12)) * var(--stagger-step));
 }
-.table--stagger tbody > tr:nth-child(1), .list--stagger > li:nth-child(1) { --row-index: 0; }
-.table--stagger tbody > tr:nth-child(2), .list--stagger > li:nth-child(2) { --row-index: 1; }
-.table--stagger tbody > tr:nth-child(3), .list--stagger > li:nth-child(3) { --row-index: 2; }
-.table--stagger tbody > tr:nth-child(4), .list--stagger > li:nth-child(4) { --row-index: 3; }
-.table--stagger tbody > tr:nth-child(5), .list--stagger > li:nth-child(5) { --row-index: 4; }
-.table--stagger tbody > tr:nth-child(6), .list--stagger > li:nth-child(6) { --row-index: 5; }
-.table--stagger tbody > tr:nth-child(7), .list--stagger > li:nth-child(7) { --row-index: 6; }
-.table--stagger tbody > tr:nth-child(8), .list--stagger > li:nth-child(8) { --row-index: 7; }
-.table--stagger tbody > tr:nth-child(9), .list--stagger > li:nth-child(9) { --row-index: 8; }
-.table--stagger tbody > tr:nth-child(10), .list--stagger > li:nth-child(10) { --row-index: 9; }
-.table--stagger tbody > tr:nth-child(11), .list--stagger > li:nth-child(11) { --row-index: 10; }
-.table--stagger tbody > tr:nth-child(12), .list--stagger > li:nth-child(12) { --row-index: 11; }
 @keyframes sedna-row-in {
     from { opacity: 0; transform: translateY(4px); }
 }
@@ -28394,7 +28529,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .workflow:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .editor .ql-editor :is(img, video)[data-editor-selected] { outline: 2px solid CanvasText; outline-offset: 2px; }
     /* Inside its header cell, which clips what is drawn past its edge. */
-    .col-resize:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+    .col-resize:focus-visible,
+    .breadcrumb-item > a:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .inbox-item:has(.inbox-item-title:focus-visible) { outline: 2px solid CanvasText; outline-offset: -2px; }
@@ -29257,6 +29393,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .progress--indeterminate .progress-bar { animation: none; width: 100%; }
     .progress--route  { animation: none; }    /* 41 — there at once, filled, still saying "loading" */
     .tab              { transition: none; }   /* 50 */
+    /* 57 — a strip that scrolls has no fade at its ends. */
+    .tabs, .topbar-nav { animation: none; }
     /* 55 — the head stays as written and scrolls away with the page: no fold, and
        nothing pinned that the page then slides under. */
     .page-head--collapse { animation: none; position: static; }

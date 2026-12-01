@@ -150,7 +150,7 @@ public class PageHeadCollapseTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame(
-            """<nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-item" href="#">Orders</a><span class="breadcrumb-item" aria-current="page">Held</span></nav>""" + Head));
+            """<nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#">Orders</a></li><li class="breadcrumb-item" aria-current="page">Held</li></ol></nav>""" + Head));
         await page.SetViewportSizeAsync(1280, 700);
 
         var rest = await At(page, 0);

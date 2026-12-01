@@ -1256,7 +1256,6 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
        the block at 2 or below. The block is a stacking context of its own already. */
     z-index: 3;
     cursor: ns-resize;
-    touch-action: none;
 }
 /* A short bar in the event's hue, shown where the grip can be used. A border, so forced
    colours still draw it. */
