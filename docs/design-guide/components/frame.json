@@ -91,7 +91,7 @@
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
     "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
-    "stamp": "647cb54a2a054861"
+    "stamp": "8a8107aeb45a4779"
   },
   {
     "page": "/search",
@@ -106,7 +106,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-the-whole-app" ],
-    "stamp": "52fdbafbce09779d"
+    "stamp": "e5d4fc0af58df80b"
   },
   {
     "page": "/status-bar",
@@ -198,6 +198,6 @@
       { "text": "A dashboard of panels the reader arranges", "instead": "/panel-grid#panels-the-reader-reorders" }
     ],
     "goals": [ "search-the-whole-app", "see-who-is-signed-in", "sign-in", "see-how-things-stand", "find-a-record-on-a-list-page", "read-a-record", "create-or-edit-a-record", "do-a-task-in-steps", "work-through-records", "search-everything", "change-settings", "manage-their-account", "ask-if-a-page-helped", "show-content-loading", "explain-an-empty-view", "group-settings-in-boxes", "answer-one-question-at-a-time", "jump-to-a-section", "see-the-step-they-are-on", "see-what-a-site-offers", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "8145b5bbb0c44897"
+    "stamp": "6f010788b8560229"
   }
 ]

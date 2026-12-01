@@ -9,7 +9,7 @@
     "src/Sedna.UI.Catalogue/Examples/Alert/Variants.razor": "0a7585118e67efc3",
     "src/Sedna.UI/css-parts/30-cards.css": "7d106cdbc39b38fb",
     "src/Sedna.UI/css-parts/37-alerts.css": "b373565eb8452442",
-    "src/Sedna.UI/css-parts/46-form-layout.css": "27ffe089dab48ac5",
+    "src/Sedna.UI/css-parts/46-form-layout.css": "78ddc87e44ee3151",
     "src/Sedna.UI/css-parts/69-tone.css": "97ec973b87e69fa2",
     "src/Sedna.UI/css-parts/80-utilities.css": "dcd9399627a08f1a",
     "src/Sedna.UI/js-parts/21-dependent.js": "bbaec1ea170566c5"
@@ -78,7 +78,7 @@
     "src/Sedna.UI/css-parts/40-skeleton.css": "ab10b278a6dcc7ac",
     "src/Sedna.UI/css-parts/42-empty-state.css": "1db61f292dc13633",
     "src/Sedna.UI/css-parts/44-markdown.css": "ff29a883f5861586",
-    "src/Sedna.UI/css-parts/46-form-layout.css": "27ffe089dab48ac5",
+    "src/Sedna.UI/css-parts/46-form-layout.css": "78ddc87e44ee3151",
     "src/Sedna.UI/css-parts/49-form-combo.css": "978e09d3e3ce494b",
     "src/Sedna.UI/css-parts/49-form-select-base.css": "9ed804601cd07302",
     "src/Sedna.UI/css-parts/51-segmented.css": "68b5405181556485",

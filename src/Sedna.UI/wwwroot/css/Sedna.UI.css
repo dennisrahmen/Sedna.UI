@@ -4758,7 +4758,7 @@ fieldset.form-field > legend {
 .form-error i,
 .form-warning i { font-size: var(--text-5); flex-shrink: 0; margin-block-start: calc((var(--row-line) - 1em) / 2); }
 .form-label--required::after {
-    content: '*';
+    content: '*' / '';
     margin-inline-start: var(--space-2);
     color: var(--danger-fg);
 }
@@ -10975,7 +10975,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
     font-variant-numeric: tabular-nums;
 }
 .file-meta > * + *::before {
-    content: '·';
+    content: '·' / '';
     margin-inline-end: var(--space-3);
 }
 .file-cell {

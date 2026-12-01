@@ -48,6 +48,11 @@
    and keeps that handle's `aria-valuenow` current; with none, the corner's own. It sends
    one `sedna-resize` for each property it changed, and folds nothing.
 
+   NOT ONLY BY DRAGGING. `sednaUi.resize.step(handle, n)` grows the handle's target by `n`
+   steps of `data-resize-step` — shrinks it for a negative `n` — within the bounds, and sends
+   the `sedna-resize` a drag that ended there does, for a button the app writes where
+   dragging is not the only way to resize. Only the pointer that pressed moves a resize.
+
    A PANEL. A handle on a panel of a panel grid — `--panel-w`, `--panel-h`, or the two —
    counts in cells, and 26-panels.js arranges the grid around the new size: the property
    is the app's and is not written, the preview is, and `sedna-resize` carries `value` in

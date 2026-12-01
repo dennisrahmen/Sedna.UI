@@ -8912,7 +8912,7 @@ fieldset.form-field > legend {
    control, which is what is actually announced and enforced, and aria-hidden on
    any marker you write in the markup instead. */
 .form-label--required::after {
-    content: '*';
+    content: '*' / '';
     margin-inline-start: var(--space-2);
     color: var(--danger-fg);
 }
@@ -19731,7 +19731,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
     font-variant-numeric: tabular-nums;
 }
 .file-meta > * + *::before {
-    content: '·';
+    content: '·' / '';
     margin-inline-end: var(--space-3);
 }
 

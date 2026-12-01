@@ -111,7 +111,14 @@
        are the app's: see `announce` below.
 
    Near the edge of anything that scrolls, a pointer drag scrolls it, the viewport
-   included.
+   included, at a speed that follows the time a frame took. Only the pointer that lifted an
+   item carries it. The handle a keyboard drag was picked up from carries aria-pressed while
+   it is held, and a drop or a cancel is announced under a pointer too.
+
+   NOT ONLY BY DRAGGING. A person who cannot drag needs the same change another way, and the
+   app writes it: a button that calls `sednaUi.drag.move(item, zone, index)` moves an item the
+   way a drop would, with the same three events and `keyboard: false`, and the script still
+   moves no node.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 

@@ -8232,7 +8232,14 @@ window.sednaUi = window.sednaUi || {};
        are the app's: see `announce` below.
 
    Near the edge of anything that scrolls, a pointer drag scrolls it, the viewport
-   included.
+   included, at a speed that follows the time a frame took. Only the pointer that lifted an
+   item carries it. The handle a keyboard drag was picked up from carries aria-pressed while
+   it is held, and a drop or a cancel is announced under a pointer too.
+
+   NOT ONLY BY DRAGGING. A person who cannot drag needs the same change another way, and the
+   app writes it: a button that calls `sednaUi.drag.move(item, zone, index)` moves an item the
+   way a drop would, with the same three events and `keyboard: false`, and the script still
+   moves no node.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -10022,6 +10029,11 @@ window.sednaUi = window.sednaUi || {};
    bounds and step from the handle on the same element that writes that property alone,
    and keeps that handle's `aria-valuenow` current; with none, the corner's own. It sends
    one `sedna-resize` for each property it changed, and folds nothing.
+
+   NOT ONLY BY DRAGGING. `sednaUi.resize.step(handle, n)` grows the handle's target by `n`
+   steps of `data-resize-step` — shrinks it for a negative `n` — within the bounds, and sends
+   the `sedna-resize` a drag that ended there does, for a button the app writes where
+   dragging is not the only way to resize. Only the pointer that pressed moves a resize.
 
    A PANEL. A handle on a panel of a panel grid — `--panel-w`, `--panel-h`, or the two —
    counts in cells, and 26-panels.js arranges the grid around the new size: the property
