@@ -48,7 +48,7 @@ public class ComposingPressTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
-        await page.EvaluateAsync("() => sednaUi.search.register([{ title: 'Queue', href: '/queue' }])");
+        await Js.Run(page, "() => sednaUi.search.register([{ title: 'Queue', href: '/queue' }])");
 
         // Enter would click the first item; Escape would close the menu.
         Assert.False(await page.EvaluateAsync<bool>(Press("menu-filter", "Enter", shape)));

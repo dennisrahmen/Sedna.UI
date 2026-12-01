@@ -197,7 +197,7 @@ public class GhostTextTests : ScriptTestBase
         Assert.Equal("Suggestion: Restart the sync worker. Press Tab to accept it.", await Said(page));
 
         // Typing towards it does not say it again.
-        await page.EvaluateAsync("() => { document.getElementById('live').dataset.writes = 0; new MutationObserver(r => { document.getElementById('live').dataset.writes = Number(document.getElementById('live').dataset.writes) + r.length; }).observe(document.getElementById('live'), { childList: true, characterData: true, subtree: true }); }");
+        await Js.Run(page, "() => { document.getElementById('live').dataset.writes = 0; new MutationObserver(r => { document.getElementById('live').dataset.writes = Number(document.getElementById('live').dataset.writes) + r.length; }).observe(document.getElementById('live'), { childList: true, characterData: true, subtree: true }); }");
         await page.Keyboard.TypeAsync("Rest");
         await Showing(page, "art the sync worker");
         Assert.Equal("0", await page.GetAttributeAsync("#live", "data-writes"));
@@ -208,7 +208,7 @@ public class GhostTextTests : ScriptTestBase
         Assert.Equal("", await Said(page));
 
         // A different suggestion from the app is said afresh.
-        await page.EvaluateAsync("() => document.getElementById('t').setAttribute('data-suggestion', 'Rest the replica instead')");
+        await Js.Run(page, "() => document.getElementById('t').setAttribute('data-suggestion', 'Rest the replica instead')");
         await Showing(page, " the replica instead");
         Assert.Equal("Suggestion: Rest the replica instead. Press Tab to accept it.", await Said(page));
 

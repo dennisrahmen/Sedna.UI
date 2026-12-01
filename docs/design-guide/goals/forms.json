@@ -190,8 +190,8 @@
   },
   {
     "id": "show-a-code-to-read-out",
-    "goal": "Show a code the user reads out or types somewhere else",
-    "phrases": [ "pairing code", "verification code display", "read out a code", "show a pin", "code in groups" ],
+    "goal": "Let the user read out a code or type it somewhere else",
+    "phrases": [ "code to read out", "verification code display", "read out a code", "show a pin", "code in groups" ],
     "answer": [
       { "page": "/form-code#code-on-a-page", "role": "primary" },
       { "page": "/form-code#code-in-a-dialog", "role": "part" }

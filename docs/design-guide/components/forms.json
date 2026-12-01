@@ -157,7 +157,7 @@
       { "text": "Actions on a record", "instead": "/menu" }
     ],
     "goals": [ "pick-one-from-a-short-list", "move-rows-between-two-lists", "pick-a-microphone", "open-a-panel-upward" ],
-    "stamp": "7f7e9adf53a9cb37"
+    "stamp": "4a6fb534548ddeb4"
   },
   {
     "page": "/form-combo",

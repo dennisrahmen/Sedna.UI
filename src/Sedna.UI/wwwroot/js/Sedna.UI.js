@@ -957,10 +957,10 @@ window.sednaUi = window.sednaUi || {};
         if (managed) carry(from, to, rows);
         else rows.forEach(function (row) { unselect(from, row); });
         var cancelled = !host.dispatchEvent(new CustomEvent('sedna-transfer', {
-            bubbles: true, composed: true, cancelable: !managed,
+            bubbles: true, composed: true, cancelable: true,
             detail: { direction: direction, values: values }
         }));
-        if (!cancelled) say(host, kind, from, to, rows);
+        if (managed || !cancelled) say(host, kind, from, to, rows);
         return rows.length;
     }
     ui.transfer = {

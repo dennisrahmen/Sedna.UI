@@ -110,7 +110,7 @@ public class DaysTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, _) = await OpenStyled(Month());
-        await page.EvaluateAsync("() => { document.getElementById('d8').setAttribute('aria-pressed', 'false'); document.getElementById('d12').setAttribute('aria-pressed', 'true'); }");
+        await Js.Run(page, "() => { document.getElementById('d8').setAttribute('aria-pressed', 'false'); document.getElementById('d12').setAttribute('aria-pressed', 'true'); }");
         await page.WaitForFunctionAsync("() => document.getElementById('d12').getAttribute('tabindex') === '0'");
         Assert.Equal(["d12"], await Stops(page));
     }

@@ -223,7 +223,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "c55b4d78fc307f41"
+    "stamp": "f4cd513d4cc241eb"
   },
   {
     "page": "/graph",

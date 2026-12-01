@@ -75,7 +75,7 @@ public class ComboSaysTests : ScriptTestBase
         await page.Keyboard.TypeAsync("zzz");
         // Said when the filter first leaves nothing, with the query as it was then.
         Assert.Equal("Nothing matches z.", await Said(page, "live2"));
-        await page.EvaluateAsync("() => { document.getElementById('live2').textContent = ''; }");
+        await Js.Run(page, "() => { document.getElementById('live2').textContent = ''; }");
         await page.Keyboard.TypeAsync("z");   // still nothing: not said again
         Assert.Equal("", await Said(page, "live2"));
     }

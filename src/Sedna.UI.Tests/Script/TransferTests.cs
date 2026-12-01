@@ -102,11 +102,11 @@ public class TransferTests : ScriptTestBase
         await Js.Run(page, "() => document.addEventListener('sedna-transfer', e => { if (window.__cancel) e.preventDefault(); })");
 
         await ChooseKilo(page, false);
-        await page.EvaluateAsync("() => { window.__cancel = true; }");
+        await Js.Run(page, "() => { window.__cancel = true; }");
         await page.Locator("[data-transfer-add]").ClickAsync();
         Assert.Equal("", await Said(page));
 
-        await page.EvaluateAsync("() => { window.__cancel = false; }");
+        await Js.Run(page, "() => { window.__cancel = false; }");
         await ChooseKilo(page, false);
         await page.Locator("[data-transfer-add]").ClickAsync();
         var first = await Said(page);
@@ -129,7 +129,7 @@ public class TransferTests : ScriptTestBase
         var from = select ? "sf" : "from";
         var to = select ? "st" : "to";
         await ChooseKilo(page, select);
-        await page.EvaluateAsync("() => { window.__changes = 0; document.getElementById('f').addEventListener('change', () => window.__changes++); }");
+        await Js.Run(page, "() => { window.__changes = 0; document.getElementById('f').addEventListener('change', () => window.__changes++); }");
         await page.Locator("[data-transfer-add]").ClickAsync();
 
         Assert.Equal(["Gamma", "Lima"], await Rows(page, from));
