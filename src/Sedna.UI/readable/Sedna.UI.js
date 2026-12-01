@@ -1608,15 +1608,15 @@ window.sednaUi = window.sednaUi || {};
    arrives, which is what a move means.
 
    `data-transfer-managed` on the container is for a page with no app behind it — static
-   markup posting a form. Then the script moves the rows itself, keeping the destination
+   markup posting a form. Then the script moves the rows itself, after the event, unless a
+   handler cancelled it — the contract is the same in both modes: keeping the destination
    alphabetical where it already was, scrolls the first row moved into view, and sends `change`
    (and, for a listbox, `sedna-listbox-select`) on both lists after each move. It must not be
    used where a framework renders the rows: the script would be moving elements the framework
    owns. The destination is posted whole: a delegated `formdata` listener sets, under the
    destination's name, the value of every row in it — a select's own `name`, a listbox's
    `data-transfer-name` — and changes no DOM, so a form carries the answer however the rows
-   were chosen. The event is dispatched in this mode too, after the move, and a cancel changes
-   nothing, the rows having moved.
+   were chosen. A handler that cancels `sedna-transfer` stops the move and its announcement.
 
    THE MOVE IS ANNOUNCED. The nearest `[data-transfer-live]` carries one sentence per outcome,
    in the app's own words, with {count}, {items} (the rows' text), {from} and {to} (the lists'
@@ -1763,17 +1763,18 @@ window.sednaUi = window.sednaUi || {};
 
         var values = rows.map(valueOf);
         var kind = direction === 'add' ? 'added' : 'removed';
-        var managed = host.hasAttribute('data-transfer-managed');
+        // The rows named are no longer chosen when the event arrives, wherever the app puts them.
+        rows.forEach(function (row) { unselect(from, row); });
 
-        if (managed) carry(from, to, rows);
-        else rows.forEach(function (row) { unselect(from, row); });
-
-        // After a managed move there is nothing left to cancel: the rows have moved.
-        var cancelled = !host.dispatchEvent(new CustomEvent('sedna-transfer', {
+        var allowed = host.dispatchEvent(new CustomEvent('sedna-transfer', {
             bubbles: true, composed: true, cancelable: true,
             detail: { direction: direction, values: values }
         }));
-        if (managed || !cancelled) say(host, kind, from, to, rows);
+        // One contract for both modes: a cancel stops the move, and its announcement.
+        if (!allowed) return 0;
+
+        if (host.hasAttribute('data-transfer-managed')) carry(from, to, rows);
+        say(host, kind, from, to, rows);
         return rows.length;
     }
 
@@ -6172,7 +6173,8 @@ window.sednaUi = window.sednaUi || {};
    first enabled one, and moves it as the reader moves. The arrow keys move between buttons —
    Left and Right by one (mirrored in a right-to-left page), Up and Down to the button in the
    row above or below nearest across, Home and End to the first and last of the row — and skip a
-   disabled button. A press of Enter or Space is the button's own. The part writes
+   disabled button (`disabled` or `aria-disabled="true"`). An arrow with nowhere to go — the edge
+   of the grid — is left to the page. A press of Enter or Space is the button's own. The part writes
    `tabindex` on the app's buttons, an attribute a render leaves alone while the app writes none.
 
    A month grid whose days are not buttons — a calendar of events — is left as it is.
@@ -6191,7 +6193,9 @@ window.sednaUi = window.sednaUi || {};
         return toArray(group.querySelectorAll(ITEM)).filter(function (b) { return groupOf(b) === group; });
     }
 
-    function enabled(list) { return list.filter(function (b) { return !b.disabled; }); }
+    // A day the reader cannot choose: disabled, or marked so for assistive technology.
+    function off(b) { return b.disabled || b.getAttribute('aria-disabled') === 'true'; }
+    function enabled(list) { return list.filter(function (b) { return !off(b); }); }
 
     // The one that holds the tab stop: the chosen one, else the current one, else the first.
     function stopOf(list) {
@@ -6265,9 +6269,10 @@ window.sednaUi = window.sednaUi || {};
         var from = e.target instanceof Element ? e.target.closest(ITEM) : null;
         var group = from ? groupOf(from) : null;
         if (!group) return;
-        e.preventDefault();
+        // At the edge of the grid there is nowhere to go, and the key goes on to the page.
         var next = target(group, from, e.key);
         if (!next) return;
+        e.preventDefault();
         rove(group, next);
         next.focus();
     });
@@ -6275,7 +6280,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('focusin', function (e) {
         var from = e.target instanceof Element ? e.target.closest(ITEM) : null;
         var group = from ? groupOf(from) : null;
-        if (group && !from.disabled) rove(group, from);
+        if (group && !off(from)) rove(group, from);
     });
 
     var queued = false;

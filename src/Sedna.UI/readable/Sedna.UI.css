@@ -6363,58 +6363,44 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
    Opened, the stack is a column again, and `align-items` goes back to `normal`: in the
    grid it places a toast at the bottom of the cell, in a column it would push every
    toast to the inline end of whatever box the stack fills. */
-.toast-stack--pile {
-    --toast-pile-step: var(--space-4);
-    display: grid;
-    align-items: end;
-}
-.toast-stack--pile > .toast {
-    position: relative;
-    grid-area: 1 / 1;
-    transform-origin: 50% 0;
-    transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease;
-}
-.toast-stack--pile > .toast:not(:last-child) {
-    height: 0;
-    min-height: 100%;
-    overflow: hidden;
-}
-.toast-stack--pile > .toast:not(:last-child) > * { opacity: 0; }
-.toast-stack--pile > .toast:nth-last-child(2) { transform: translateY(calc(var(--toast-pile-step) * -1)) scale(0.95); }
-.toast-stack--pile > .toast:nth-last-child(3) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); }
-.toast-stack--pile > .toast:nth-last-child(n+4) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); opacity: 0; }
+/* Only where there is a hover to open it. With none (a phone) the stack stays the plain column
+   it is without `.toast-stack--pile`: a pile that opened on hover or focus alone could not be
+   opened by touch. */
+@media (hover: hover) {
+    .toast-stack--pile {
+        --toast-pile-step: var(--space-4);
+        display: grid;
+        align-items: end;
+    }
+    .toast-stack--pile > .toast {
+        position: relative;
+        grid-area: 1 / 1;
+        transform-origin: 50% 0;
+        transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease;
+    }
+    .toast-stack--pile > .toast:not(:last-child) {
+        height: 0;
+        min-height: 100%;
+        overflow: hidden;
+    }
+    .toast-stack--pile > .toast:not(:last-child) > * { opacity: 0; }
+    .toast-stack--pile > .toast:nth-last-child(2) { transform: translateY(calc(var(--toast-pile-step) * -1)) scale(0.95); }
+    .toast-stack--pile > .toast:nth-last-child(3) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); }
+    .toast-stack--pile > .toast:nth-last-child(n+4) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); opacity: 0; }
 
-.toast-stack--pile:is(:hover, :focus-within) {
-    display: flex;
-    align-items: normal;
-    pointer-events: auto;
-}
-.toast-stack--pile:is(:hover, :focus-within) > .toast {
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    transform: none;
-    opacity: 1;
-}
-.toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
-
-/* Where there is no hover (a phone), the pile is spread out the whole time: a pile that opens
-   on hover or focus alone has no way to be opened by touch. `:where(*)` is always true and
-   weighs nothing, so each rule keeps the weight of its hover twin above and wins the same way. */
-@media (hover: none) {
-    .toast-stack--pile:is(:hover, :focus-within, :where(*)) {
+    .toast-stack--pile:is(:hover, :focus-within) {
         display: flex;
         align-items: normal;
         pointer-events: auto;
     }
-    .toast-stack--pile:is(:hover, :focus-within, :where(*)) > .toast {
+    .toast-stack--pile:is(:hover, :focus-within) > .toast {
         height: auto;
         min-height: 0;
         overflow: visible;
         transform: none;
         opacity: 1;
     }
-    .toast-stack--pile:is(:hover, :focus-within, :where(*)) > .toast > * { opacity: 1; }
+    .toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
 }
 
 /* Over the limit, sednaUi.configure({ toastLimit }): the oldest wait, out of sight. */
@@ -9246,8 +9232,32 @@ fieldset.form-field > legend {
     }
 }
 
-.form-actions--save-bar { display: none; }
-[data-dirty] .form-actions--save-bar { display: flex; }
+/* While the form is clean the bar is not there for the eye, and it is not `display: none`: its
+   status stays rendered, empty, so that when the work becomes unsaved the sentence appears
+   inside a status region that already exists, which is what makes a screen reader say it. The bar
+   is clipped to nothing and out of the layout, its buttons and the status's content are
+   `visibility: hidden` (no tab stop, nothing to read), and `data-dirty` gives all of it back. */
+.form-actions--save-bar {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+}
+.form-actions--save-bar > :not(.form-actions-status),
+.form-actions--save-bar .form-actions-status > * { visibility: hidden; }
+[data-dirty] .form-actions--save-bar {
+    position: sticky;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    pointer-events: auto;
+    display: flex;
+}
+[data-dirty] .form-actions--save-bar > :not(.form-actions-status),
+[data-dirty] .form-actions--save-bar .form-actions-status > * { visibility: visible; }
 
 .form-actions-status {
     display: flex;
@@ -10085,33 +10095,45 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
 
 /* ── A code to read out ────────────────────────────────────────────────────
-   Plain monospaced text, large, in the colour of whatever it sits on, so it reads in light and
-   dark and on a toned surface. The digits are written in groups, one span to a group; the gap
-   between two groups is the CSS's, so a copy holds the digits and nothing between them.
+   Plain monospaced text, large, semibold, in the colour of whatever it sits on, so it reads in
+   light and dark and on a toned surface. The digits are written in groups, one span to a group
+   inside an `aria-hidden` wrapper, with nothing between the spans; the gap between two groups
+   is `--code-group-gap` and the space between two characters `--code-tracking`, so a copy holds
+   the digits and nothing between them.
 
      <span class="text-code">
        <span aria-hidden="true"><span>482</span><span>913</span></span>
        <span class="visually-hidden">4 8 2 9 1 3</span>
      </span>
 
+   Tracking follows every character but the last of the code, so a code centred in a box is
+   centred exactly. A group never breaks; a code too long for its line wraps between groups.
    A screen reader reads a run of digits as one number; the visually hidden text gives it the
    digits one by one, and is left out of a copy. A code runs left to right in every script. */
 .text-code {
+    --code-tracking: 0.12em;
+    --code-group-gap: 0.6em;
     position: relative;
-    display: inline-block;
     font-family: var(--font-mono);
-    font-size: var(--text-8);
+    font-size: var(--text-10);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.12em;
-    white-space: nowrap;
     direction: ltr;
     unicode-bidi: isolate;
 }
-.text-code--sm { font-size: var(--text-5); }
-.text-code--lg { font-size: var(--text-9); }
+.text-code--sm { font-size: var(--text-8); }
+.text-code--lg { font-size: var(--text-11); }
+/* Each group carries its own tracking and takes the last character's back, so the tracking
+   sits between characters only; the gap is what separates one group from the next. */
+.text-code > [aria-hidden="true"] > span {
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: var(--code-tracking);
+    margin-inline-end: calc(var(--code-tracking) * -1);
+}
+.text-code > [aria-hidden="true"] > span + span { margin-inline-start: var(--code-group-gap); }
 /* The spelled-out digits are the sibling after the aria-hidden groups: not part of a copy. */
 .text-code > [aria-hidden="true"] ~ span { user-select: none; }
-.text-code span + span { margin-inline-start: 0.5em; }
 }
 
 /* ── 48-form-numeric.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -28278,6 +28300,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --fg-soft:         CanvasText;
         --muted:           GrayText;
         --border:          CanvasText;
+        --field-border:    CanvasText;
+        --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;
         --divider:         CanvasText;
@@ -28489,6 +28513,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* A tab strip's line is a gradient in its own bottom row, so the tab's indicator can
        be drawn over it, and the mode drops every gradient. The strip keeps its own paint —
        the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
+    /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
+       they are drawn in the system colours the tokens above name. */
+    .form-input.form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
 

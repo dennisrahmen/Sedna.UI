@@ -136,7 +136,7 @@
 
     <CatExample TExample="Examples.Interop.TransferRows" Title="Transfer from a component" Demo="ex-demo--block">
         <p>
-            Without <code>data-transfer-managed</code> the script moves nothing. It dispatches a bubbling,
+            Without <code>data-transfer-managed</code> the script moves nothing (with it, it moves the rows after the event unless a handler cancelled it). It dispatches a bubbling,
             cancelable <code>sedna-transfer</code> &mdash; <code>@@onsedna-transfer</code> receives a
             <code>SednaTransferEventArgs</code> with the <code>Direction</code> and the <code>Values</code>
             &mdash; and the component moves the rows in its own state, so Blazor renders them and no element it

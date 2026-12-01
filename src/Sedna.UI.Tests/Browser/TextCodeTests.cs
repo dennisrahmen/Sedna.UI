@@ -24,10 +24,11 @@ public class TextCodeTests : ScriptTestBase
         var (page, errors) = await OpenStyled(Fixture);
 
         var gap = await page.EvaluateAsync<double[]>("""
-            () => { const g = document.querySelectorAll('#md [aria-hidden] > span'); const em = parseFloat(getComputedStyle(g[0]).fontSize);
-                    return [g[1].getBoundingClientRect().left - g[0].getBoundingClientRect().right, em]; }
+            () => { const g = document.querySelectorAll('#md [aria-hidden] > span'); const cs = getComputedStyle(g[0]); const em = parseFloat(cs.fontSize);
+                    // Between the last character and the next group's first: the boxes' distance, and the tracking the box ends with.
+                    return [g[1].getBoundingClientRect().left - g[0].getBoundingClientRect().right + parseFloat(cs.letterSpacing), em]; }
             """);
-        Assert.True(gap[0] >= gap[1] * 0.4, $"The groups are {gap[0]}px apart at {gap[1]}px type.");
+        Assert.Equal(gap[1] * 0.6, gap[0], 0.75);
 
         // Selected as a reader selects it, which is what a copy takes.
         await page.Locator("#md").ClickAsync(new() { ClickCount = 3 });
@@ -58,5 +59,51 @@ public class TextCodeTests : ScriptTestBase
             () => { const g = document.querySelectorAll('#rtl [aria-hidden] > span'); return g[0].getBoundingClientRect().left < g[1].getBoundingClientRect().left; }
             """);
         Assert.True(order);
+    }
+
+    private const string Frame = """
+        <div id="box" style="width:400px; padding:12px 0; text-align:center; background:#fff; color:#000">
+          <span class="text-code" id="c"><span aria-hidden="true"><span>888</span><span>888</span></span><span class="visually-hidden">8 8 8 8 8 8</span></span>
+        </div>
+        <div id="narrow" style="width:170px; text-align:center">
+          <span class="text-code" id="w"><span aria-hidden="true"><span>8888</span><span>8888</span><span>8888</span></span><span class="visually-hidden">8 8 8 8 8 8 8 8 8 8 8 8</span></span>
+        </div>
+        """;
+
+    [Fact]
+    public async Task A_code_centres_exactly_because_no_tracking_follows_its_last_character()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Frame);
+        var shot = await page.Locator("#box").ScreenshotAsync();
+        var margins = await page.EvaluateAsync<double[]>("""
+            async b64 => {
+              const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+              const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+              const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+              const d = g.getImageData(0, 0, img.width, img.height).data;
+              let left = img.width, right = -1;
+              for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++)
+                if (d[(y * img.width + x) * 4] < 128) { if (x < left) left = x; if (x > right) right = x; }
+              return [left, img.width - 1 - right];
+            }
+            """, Convert.ToBase64String(shot));
+        // '8' has equal side bearings, so the ink sits as far from one edge as from the other.
+        Assert.True(Math.Abs(margins[0] - margins[1]) <= 1.5, $"Ink is {margins[0]}px from the left and {margins[1]}px from the right.");
+    }
+
+    [Fact]
+    public async Task A_group_never_breaks_and_a_long_code_wraps_between_groups()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Frame);
+        var r = await page.EvaluateAsync<double[]>("""
+            () => { const g = [...document.querySelectorAll('#w [aria-hidden] > span')];
+                    const tops = g.map(x => Math.round(x.getBoundingClientRect().top));
+                    const lines = g.map(x => x.getClientRects().length);
+                    return [new Set(tops).size, ...lines]; }
+            """);
+        Assert.True(r[0] >= 2, "A code wider than its box wraps.");
+        Assert.All(r.Skip(1), n => Assert.Equal(1, n));   // each group is one box on one line
     }
 }

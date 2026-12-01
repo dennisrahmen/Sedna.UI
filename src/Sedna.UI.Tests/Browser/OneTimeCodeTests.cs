@@ -155,3 +155,79 @@ public class OneTimeCodeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 }
+
+/// <summary>
+/// The cells of a one-time code are painted, and every mode that replaces colours has to leave them visible: a divider
+/// is a pixel that differs from the field's own ground, in light, dark, high contrast, forced colours and disabled.
+/// </summary>
+public class OneTimeCodeEdgeTests : ScriptTestBase
+{
+    private const string Field = """
+        <div style="padding:24px">
+          <input class="form-input form-code" id="f" name="c" style="--code-length: 6" maxlength="6" aria-label="Code">
+          <input class="form-input form-code" id="d" name="d" style="--code-length: 6; margin-top:16px" maxlength="6" disabled aria-label="Disabled code">
+        </div>
+        """;
+
+    // Pixel columns across the vertical middle of the field: the ground in the middle of the first cell, and the colour
+    // at each divider, as the page paints them.
+    private const string Sample = """
+        async ([id, b64]) => {
+          const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const el = document.getElementById(id), cs = getComputedStyle(el);
+          const cell = parseFloat(cs.getPropertyValue('--code-cell'));
+          const pad = parseFloat(cs.paddingInlineStart) / 2;
+          const y = Math.floor(img.height / 2);
+          const px = x => Array.from(g.getImageData(Math.round(x), y, 1, 1).data.slice(0, 3));
+          const ground = px(1 + pad + cell / 2);
+          const dividers = [];
+          const far = p => Math.abs(p[0] - ground[0]) + Math.abs(p[1] - ground[1]) + Math.abs(p[2] - ground[2]);
+          for (let k = 1; k <= 5; k++) {
+            // The hairline is a pixel wide and may land on either side of the computed edge.
+            const x = 1 + pad + k * cell;
+            dividers.push([px(x - 2), px(x - 1), px(x), px(x + 1)].sort((a, b) => far(b) - far(a))[0]);
+          }
+          return { ground, dividers };
+        }
+        """;
+
+    private static async Task AssertDividersShow(IPage page, string id)
+    {
+        var shot = await page.Locator("#" + id).ScreenshotAsync();
+        var r = await page.EvaluateAsync<System.Text.Json.JsonElement>(Sample, new object[] { id, Convert.ToBase64String(shot) });
+        var ground = r.GetProperty("ground").EnumerateArray().Select(x => x.GetInt32()).ToArray();
+        var i = 0;
+        foreach (var d in r.GetProperty("dividers").EnumerateArray())
+        {
+            i++;
+            var rgb = d.EnumerateArray().Select(x => x.GetInt32()).ToArray();
+            var delta = Math.Abs(rgb[0] - ground[0]) + Math.Abs(rgb[1] - ground[1]) + Math.Abs(rgb[2] - ground[2]);
+            Assert.True(delta >= 60, $"#{id}: divider {i} is {string.Join(",", rgb)} on a ground of {string.Join(",", ground)}.");
+        }
+    }
+
+    [Theory]
+    [InlineData(ColorScheme.Light, false, false)]
+    [InlineData(ColorScheme.Dark, false, false)]
+    [InlineData(ColorScheme.Light, true, false)]
+    [InlineData(ColorScheme.Dark, true, false)]
+    [InlineData(ColorScheme.Dark, false, true)]
+    [InlineData(ColorScheme.Light, false, true)]
+    public async Task The_dividers_show_in_light_dark_high_contrast_and_forced_colours(ColorScheme scheme, bool contrast, bool forced)
+    {
+        if (NoBrowser) return;
+        var page = await Open(Field, head: StylesheetTag, colorScheme: scheme, forcedColors: forced ? ForcedColors.Active : null);
+        if (contrast) await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-contrast', 'more'); return true; }");
+        await AssertDividersShow(page, "f");
+    }
+
+    [Fact]
+    public async Task A_disabled_codes_dividers_still_show_in_forced_colours()
+    {
+        if (NoBrowser) return;
+        var page = await Open(Field, head: StylesheetTag, forcedColors: ForcedColors.Active);
+        await AssertDividersShow(page, "d");
+    }
+}

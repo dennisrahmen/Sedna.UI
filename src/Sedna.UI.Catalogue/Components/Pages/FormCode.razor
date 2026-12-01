@@ -66,7 +66,12 @@
     </CatExample>
 
     <CatExample TExample="Examples.FormCode.ReadOutSizes" Title="Code sizes" Demo="ex-demo--block">
-        <p><code>.text-code--sm</code> and <code>.text-code--lg</code> change the size and nothing else.</p>
+        <p>
+            <code>.text-code--sm</code> and <code>.text-code--lg</code> change the size and nothing else.
+            <code>--code-tracking</code> is the space between two characters and <code>--code-group-gap</code>
+            the gap between two groups; no tracking follows the last character, so a code in a centred box
+            is centred exactly. A group never breaks, and a code too long for its line wraps between groups.
+        </p>
     </CatExample>
 
     <CatExample TExample="Examples.FormCode.ReadOutDialog" Title="Code in a dialog">

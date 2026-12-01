@@ -30,15 +30,15 @@
    arrives, which is what a move means.
 
    `data-transfer-managed` on the container is for a page with no app behind it — static
-   markup posting a form. Then the script moves the rows itself, keeping the destination
+   markup posting a form. Then the script moves the rows itself, after the event, unless a
+   handler cancelled it — the contract is the same in both modes: keeping the destination
    alphabetical where it already was, scrolls the first row moved into view, and sends `change`
    (and, for a listbox, `sedna-listbox-select`) on both lists after each move. It must not be
    used where a framework renders the rows: the script would be moving elements the framework
    owns. The destination is posted whole: a delegated `formdata` listener sets, under the
    destination's name, the value of every row in it — a select's own `name`, a listbox's
    `data-transfer-name` — and changes no DOM, so a form carries the answer however the rows
-   were chosen. The event is dispatched in this mode too, after the move, and a cancel changes
-   nothing, the rows having moved.
+   were chosen. A handler that cancels `sedna-transfer` stops the move and its announcement.
 
    THE MOVE IS ANNOUNCED. The nearest `[data-transfer-live]` carries one sentence per outcome,
    in the app's own words, with {count}, {items} (the rows' text), {from} and {to} (the lists'
@@ -185,17 +185,18 @@
 
         var values = rows.map(valueOf);
         var kind = direction === 'add' ? 'added' : 'removed';
-        var managed = host.hasAttribute('data-transfer-managed');
+        // The rows named are no longer chosen when the event arrives, wherever the app puts them.
+        rows.forEach(function (row) { unselect(from, row); });
 
-        if (managed) carry(from, to, rows);
-        else rows.forEach(function (row) { unselect(from, row); });
-
-        // After a managed move there is nothing left to cancel: the rows have moved.
-        var cancelled = !host.dispatchEvent(new CustomEvent('sedna-transfer', {
+        var allowed = host.dispatchEvent(new CustomEvent('sedna-transfer', {
             bubbles: true, composed: true, cancelable: true,
             detail: { direction: direction, values: values }
         }));
-        if (managed || !cancelled) say(host, kind, from, to, rows);
+        // One contract for both modes: a cancel stops the move, and its announcement.
+        if (!allowed) return 0;
+
+        if (host.hasAttribute('data-transfer-managed')) carry(from, to, rows);
+        say(host, kind, from, to, rows);
         return rows.length;
     }
 

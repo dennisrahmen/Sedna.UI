@@ -114,4 +114,34 @@ public class DaysTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('d12').getAttribute('tabindex') === '0'");
         Assert.Equal(["d12"], await Stops(page));
     }
+
+    [Fact]
+    public async Task An_arrow_at_the_edge_goes_on_to_the_page_and_a_day_marked_aria_disabled_is_passed_over()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Month());
+        await page.EvaluateAsync<bool>("() => { document.getElementById('d9').setAttribute('aria-disabled', 'true'); return true; }");
+        await page.FocusAsync("#d8");
+        await page.Keyboard.PressAsync("ArrowRight");
+        Assert.Equal("d10", await Active(page));            // d9 is aria-disabled
+
+        // The first enabled day of the grid has nothing before it: the key is not taken.
+        await page.FocusAsync("#d2");
+        var taken = await page.EvaluateAsync<bool>("""
+            () => { const e = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
+                    document.getElementById('d2').dispatchEvent(e); return e.defaultPrevented; }
+            """);
+        Assert.False(taken);
+        Assert.Equal("d2", await Active(page));
+        var up = await page.EvaluateAsync<bool>("""
+            () => { const e = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true });
+                    document.getElementById('d2').dispatchEvent(e); return e.defaultPrevented; }
+            """);
+        Assert.False(up);
+        var last = await page.EvaluateAsync<bool>("""
+            () => { const e = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+                    document.getElementById('d13').dispatchEvent(e); return e.defaultPrevented; }
+            """);
+        Assert.False(last);
+    }
 }

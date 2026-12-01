@@ -74,30 +74,42 @@
 .form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
 
 /* ── A code to read out ────────────────────────────────────────────────────
-   Plain monospaced text, large, in the colour of whatever it sits on, so it reads in light and
-   dark and on a toned surface. The digits are written in groups, one span to a group; the gap
-   between two groups is the CSS's, so a copy holds the digits and nothing between them.
+   Plain monospaced text, large, semibold, in the colour of whatever it sits on, so it reads in
+   light and dark and on a toned surface. The digits are written in groups, one span to a group
+   inside an `aria-hidden` wrapper, with nothing between the spans; the gap between two groups
+   is `--code-group-gap` and the space between two characters `--code-tracking`, so a copy holds
+   the digits and nothing between them.
 
      <span class="text-code">
        <span aria-hidden="true"><span>482</span><span>913</span></span>
        <span class="visually-hidden">4 8 2 9 1 3</span>
      </span>
 
+   Tracking follows every character but the last of the code, so a code centred in a box is
+   centred exactly. A group never breaks; a code too long for its line wraps between groups.
    A screen reader reads a run of digits as one number; the visually hidden text gives it the
    digits one by one, and is left out of a copy. A code runs left to right in every script. */
 .text-code {
+    --code-tracking: 0.12em;
+    --code-group-gap: 0.6em;
     position: relative;
-    display: inline-block;
     font-family: var(--font-mono);
-    font-size: var(--text-8);
+    font-size: var(--text-10);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.12em;
-    white-space: nowrap;
     direction: ltr;
     unicode-bidi: isolate;
 }
-.text-code--sm { font-size: var(--text-5); }
-.text-code--lg { font-size: var(--text-9); }
+.text-code--sm { font-size: var(--text-8); }
+.text-code--lg { font-size: var(--text-11); }
+/* Each group carries its own tracking and takes the last character's back, so the tracking
+   sits between characters only; the gap is what separates one group from the next. */
+.text-code > [aria-hidden="true"] > span {
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: var(--code-tracking);
+    margin-inline-end: calc(var(--code-tracking) * -1);
+}
+.text-code > [aria-hidden="true"] > span + span { margin-inline-start: var(--code-group-gap); }
 /* The spelled-out digits are the sibling after the aria-hidden groups: not part of a copy. */
 .text-code > [aria-hidden="true"] ~ span { user-select: none; }
-.text-code span + span { margin-inline-start: 0.5em; }

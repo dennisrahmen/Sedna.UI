@@ -6,8 +6,8 @@ namespace Sedna.UI;
 /// </summary>
 /// <remarks>
 /// The script has moved nothing: the app moves the rows in its own state and renders them. The rows named
-/// are no longer chosen when this arrives. The event is cancelable, and a handler that cancels it keeps the
-/// move from being announced.
+/// are no longer chosen when this arrives. The event is cancelable, and a handler that cancels it stops the move — the script's own, on a page
+/// marked <c>data-transfer-managed</c> — and keeps it from being announced.
 /// </remarks>
 public sealed class SednaTransferEventArgs : EventArgs
 {

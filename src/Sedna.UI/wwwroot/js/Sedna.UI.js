@@ -953,14 +953,14 @@ window.sednaUi = window.sednaUi || {};
         if (!rows.length) { say(host, 'none', from, to, rows); return 0; }
         var values = rows.map(valueOf);
         var kind = direction === 'add' ? 'added' : 'removed';
-        var managed = host.hasAttribute('data-transfer-managed');
-        if (managed) carry(from, to, rows);
-        else rows.forEach(function (row) { unselect(from, row); });
-        var cancelled = !host.dispatchEvent(new CustomEvent('sedna-transfer', {
+        rows.forEach(function (row) { unselect(from, row); });
+        var allowed = host.dispatchEvent(new CustomEvent('sedna-transfer', {
             bubbles: true, composed: true, cancelable: true,
             detail: { direction: direction, values: values }
         }));
-        if (managed || !cancelled) say(host, kind, from, to, rows);
+        if (!allowed) return 0;
+        if (host.hasAttribute('data-transfer-managed')) carry(from, to, rows);
+        say(host, kind, from, to, rows);
         return rows.length;
     }
     ui.transfer = {
@@ -4004,7 +4004,8 @@ window.sednaUi = window.sednaUi || {};
     function itemsOf(group) {
         return toArray(group.querySelectorAll(ITEM)).filter(function (b) { return groupOf(b) === group; });
     }
-    function enabled(list) { return list.filter(function (b) { return !b.disabled; }); }
+    function off(b) { return b.disabled || b.getAttribute('aria-disabled') === 'true'; }
+    function enabled(list) { return list.filter(function (b) { return !off(b); }); }
     function stopOf(list) {
         var on = enabled(list);
         for (var i = 0; i < on.length; i++) if (on[i].getAttribute('aria-pressed') === 'true') return on[i];
@@ -4066,16 +4067,16 @@ window.sednaUi = window.sednaUi || {};
         var from = e.target instanceof Element ? e.target.closest(ITEM) : null;
         var group = from ? groupOf(from) : null;
         if (!group) return;
-        e.preventDefault();
         var next = target(group, from, e.key);
         if (!next) return;
+        e.preventDefault();
         rove(group, next);
         next.focus();
     });
     document.addEventListener('focusin', function (e) {
         var from = e.target instanceof Element ? e.target.closest(ITEM) : null;
         var group = from ? groupOf(from) : null;
-        if (group && !from.disabled) rove(group, from);
+        if (group && !off(from)) rove(group, from);
     });
     var queued = false;
     function soon() {

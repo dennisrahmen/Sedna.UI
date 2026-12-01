@@ -154,4 +154,19 @@ public class TransferTests : ScriptTestBase
         await page.SelectOptionAsync("#st", "h");
         Assert.Equal(["h"], await Posted(page));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_handler_that_cancels_the_event_stops_a_managed_move_and_its_announcement(bool select)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(select ? Selects("data-transfer-managed") : Boxes("data-transfer-managed"));
+        await Js.Run(page, "() => document.addEventListener('sedna-transfer', e => e.preventDefault())");
+        await ChooseKilo(page, select);
+        await page.Locator("[data-transfer-add]").ClickAsync();
+        Assert.Equal(["Gamma", "Kilo", "Lima"], await Rows(page, select ? "sf" : "from"));
+        Assert.Equal(["Hotel"], await Rows(page, select ? "st" : "to"));
+        Assert.Equal("", await Said(page));
+    }
 }
