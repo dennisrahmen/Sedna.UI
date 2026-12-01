@@ -461,6 +461,8 @@ window.sednaUi = window.sednaUi || {};
    <html data-app-<name>> — or removes the attribute when nothing is stored — so a
    save('mochi', 'off') moves the attribute the boot script stamped before first
    paint. The list is read off the boot script's own tag, so it is written once.
+
+   A setting changed in another tab of the origin is applied here too, as it arrives.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -596,6 +598,18 @@ window.sednaUi = window.sednaUi || {};
             };
         }
     };
+
+    // A setting saved in another tab of the same origin arrives as a `storage` event in this
+    // one: the attributes follow without a reload, and listeners are told. The event never
+    // fires in the tab that wrote it, so a save does not apply twice. A cleared store has no
+    // key. The language is the page's own words and is not carried across.
+    window.addEventListener('storage', function (e) {
+        try {
+            if (e.storageArea !== localStorage) return;
+            if (e.key !== null && e.key.indexOf(key('')) !== 0) return;
+        } catch (x) { return; }
+        ui.settings.apply();
+    });
 
     // Live tracking: while the mode is "system" — stored, or the boot default with
     // nothing stored — the variant follows the OS without a reload. A stored "dark"
@@ -7107,9 +7121,17 @@ window.sednaUi = window.sednaUi || {};
         return Array.prototype.filter.call(list.querySelectorAll('[role="tab"]'), function (t) { return !isOff(t); });
     }
 
-    function reveal(tab) {
-        try { tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+    /* Brings `tab` wholly into view along its strip, and moves nothing else: the page is not
+       scrolled to a strip that is off screen. Right to left needs nothing of its own, as the
+       distances are measured on screen. */
+    function bringIn(strip, tab) {
+        if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect();
+        if (t.left < s.left) strip.scrollLeft -= s.left - t.left;
+        else if (t.right > s.right) strip.scrollLeft += t.right - s.right;
     }
+
+    function reveal(tab) { bringIn(tab.closest('[data-tabs]') || tab.parentElement, tab); }
 
     function select(list, tab) {
         var all = list.querySelectorAll('[role="tab"]');
@@ -7173,6 +7195,32 @@ window.sednaUi = window.sednaUi || {};
         else select(list, tab);
         reveal(tab);
     });
+
+    /* A strip that opens with its current tab past the edge shows it: the selected tab of a
+       tablist, the current area of the topbar. */
+    function showCurrent(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
+        for (var i = 0; i < strips.length; i++) {
+            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link.active, .topbar-nav-link[aria-current="page"]');
+            if (now) bringIn(strips[i], now);
+        }
+    }
+
+    function watch() {
+        showCurrent();
+        if (!('MutationObserver' in window)) return;
+        // Childlist only: what is written back is a scroll position, not a node.
+        new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                for (var j = 0; j < records[i].addedNodes.length; j++) {
+                    if (records[i].addedNodes[j].nodeType === 1) showCurrent(records[i].addedNodes[j]);
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 
     document.addEventListener('keydown', function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey) return;

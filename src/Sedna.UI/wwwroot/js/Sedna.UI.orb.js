@@ -467,7 +467,7 @@ function tick(ms) {
     const t = ms / 1000;
     let any = false;
     for (const o of orbs) {
-        if (!o.visible) continue;
+        if (!o.visible || o.el.hasAttribute('data-orb-still')) continue;
         any = true;
         if (t - o.drawn < INTERVAL[lodFor(o.size)] - SLACK) continue;
         o.drawn = t;
@@ -546,7 +546,7 @@ function attach(el) {
     resize(o);
     sizes.observe(el);
     seen.observe(el);
-    attributes.observe(el, { attributes: true, attributeFilter: ['data-orb', 'data-orb-tone'] });
+    attributes.observe(el, { attributes: true, attributeFilter: ['data-orb', 'data-orb-tone', 'data-orb-still'] });
     run();
     return o.handle;
 }

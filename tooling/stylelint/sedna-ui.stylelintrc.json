@@ -22,6 +22,7 @@
         "/\\.agent-avatar--hero(?![\\w-])/",
         "/\\.agent-avatar--lg(?![\\w-])/",
         "/\\.agent-avatar--sm(?![\\w-])/",
+        "/\\.agent-avatar--still(?![\\w-])/",
         "/\\.agent-avatar--xl(?![\\w-])/",
         "/\\.agent-avatar--xs(?![\\w-])/",
         "/\\.agent-plan(?![\\w-])/",

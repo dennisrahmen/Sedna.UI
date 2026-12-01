@@ -43,9 +43,17 @@
         return Array.prototype.filter.call(list.querySelectorAll('[role="tab"]'), function (t) { return !isOff(t); });
     }
 
-    function reveal(tab) {
-        try { tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+    /* Brings `tab` wholly into view along its strip, and moves nothing else: the page is not
+       scrolled to a strip that is off screen. Right to left needs nothing of its own, as the
+       distances are measured on screen. */
+    function bringIn(strip, tab) {
+        if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect();
+        if (t.left < s.left) strip.scrollLeft -= s.left - t.left;
+        else if (t.right > s.right) strip.scrollLeft += t.right - s.right;
     }
+
+    function reveal(tab) { bringIn(tab.closest('[data-tabs]') || tab.parentElement, tab); }
 
     function select(list, tab) {
         var all = list.querySelectorAll('[role="tab"]');
@@ -109,6 +117,32 @@
         else select(list, tab);
         reveal(tab);
     });
+
+    /* A strip that opens with its current tab past the edge shows it: the selected tab of a
+       tablist, the current area of the topbar. */
+    function showCurrent(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
+        for (var i = 0; i < strips.length; i++) {
+            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link.active, .topbar-nav-link[aria-current="page"]');
+            if (now) bringIn(strips[i], now);
+        }
+    }
+
+    function watch() {
+        showCurrent();
+        if (!('MutationObserver' in window)) return;
+        // Childlist only: what is written back is a scroll position, not a node.
+        new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                for (var j = 0; j < records[i].addedNodes.length; j++) {
+                    if (records[i].addedNodes[j].nodeType === 1) showCurrent(records[i].addedNodes[j]);
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 
     document.addEventListener('keydown', function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey) return;

@@ -277,6 +277,13 @@ window.sednaUi = window.sednaUi || {};
             };
         }
     };
+    window.addEventListener('storage', function (e) {
+        try {
+            if (e.storageArea !== localStorage) return;
+            if (e.key !== null && e.key.indexOf(key('')) !== 0) return;
+        } catch (x) { return; }
+        ui.settings.apply();
+    });
     try {
         if (window.matchMedia) {
             window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
@@ -4584,9 +4591,13 @@ window.sednaUi = window.sednaUi || {};
     function tabsIn(list) {
         return Array.prototype.filter.call(list.querySelectorAll('[role="tab"]'), function (t) { return !isOff(t); });
     }
-    function reveal(tab) {
-        try { tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+    function bringIn(strip, tab) {
+        if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect();
+        if (t.left < s.left) strip.scrollLeft -= s.left - t.left;
+        else if (t.right > s.right) strip.scrollLeft += t.right - s.right;
     }
+    function reveal(tab) { bringIn(tab.closest('[data-tabs]') || tab.parentElement, tab); }
     function select(list, tab) {
         var all = list.querySelectorAll('[role="tab"]');
         for (var i = 0; i < all.length; i++) {
@@ -4636,6 +4647,27 @@ window.sednaUi = window.sednaUi || {};
         else select(list, tab);
         reveal(tab);
     });
+    function showCurrent(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
+        for (var i = 0; i < strips.length; i++) {
+            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link.active, .topbar-nav-link[aria-current="page"]');
+            if (now) bringIn(strips[i], now);
+        }
+    }
+    function watch() {
+        showCurrent();
+        if (!('MutationObserver' in window)) return;
+        new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                for (var j = 0; j < records[i].addedNodes.length; j++) {
+                    if (records[i].addedNodes[j].nodeType === 1) showCurrent(records[i].addedNodes[j]);
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
     document.addEventListener('keydown', function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         var tab = e.target.closest('[data-tabs] [role="tab"]');

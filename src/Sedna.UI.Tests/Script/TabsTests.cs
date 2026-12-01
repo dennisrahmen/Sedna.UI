@@ -233,4 +233,15 @@ public class TabsTests : ScriptTestBase
         await Js.ScrollAtRest(page, "#strip");
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('strip').scrollLeft < 5"));
     }
+
+    [Fact]
+    public async Task A_strip_that_opens_on_a_tab_past_its_edge_shows_it_without_moving_the_page()
+    {
+        if (NoBrowser) return;
+        var tabs = string.Concat(Enumerable.Range(1, 12).Select(i =>
+            $"<button class=\"tab\" role=\"tab\" aria-controls=\"o{i}\" aria-selected=\"{(i == 12 ? "true" : "false")}\" id=\"o{i}t\">Section number {i}</button>"));
+        var page = await Open($"<div style=\"height:2000px\"></div><div class=\"tabs\" role=\"tablist\" data-tabs id=\"strip\" style=\"width:300px\">{tabs}</div>", head: StylesheetTag);
+        await page.WaitForFunctionAsync("() => document.getElementById('strip').scrollLeft > 0");
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => scrollY"));
+    }
 }

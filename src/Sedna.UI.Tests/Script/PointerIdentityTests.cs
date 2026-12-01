@@ -13,7 +13,7 @@ public class PointerIdentityTests : ScriptTestBase
 {
     /// <summary>A move and a release from a pointer that is not the mouse, at the given point.</summary>
     private static Task SendForeign(IPage page, double x, double y, string target = "body") =>
-        page.EvaluateAsync($$"""
+        Js.Run(page, $$"""
             () => {
               const send = type => document.querySelector('{{target}}').dispatchEvent(new PointerEvent(type, {
                 pointerId: 77, pointerType: 'touch', isPrimary: false,

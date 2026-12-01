@@ -68,6 +68,7 @@
         "agent-avatar--hero",
         "agent-avatar--lg",
         "agent-avatar--sm",
+        "agent-avatar--still",
         "agent-avatar--xl",
         "agent-avatar--xs"
       ],
@@ -94,6 +95,9 @@
       "family": "agent-avatar"
     },
     "agent-avatar--sm": {
+      "family": "agent-avatar"
+    },
+    "agent-avatar--still": {
       "family": "agent-avatar"
     },
     "agent-avatar--xl": {

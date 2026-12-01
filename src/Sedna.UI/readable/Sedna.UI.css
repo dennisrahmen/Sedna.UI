@@ -21186,6 +21186,9 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
    Beside a person it is still a circle, so it fits an `.avatar-group`: write
    `class="avatar agent-avatar"` and the group's overlap and cut-out apply.
 
+   `.agent-avatar--still` holds it still whatever its state, for a screen where a row of them
+   would move at once: the lights rest where the sphere is drawn, and `--level` still sizes it.
+
    An avatar is never the only carrier of a name — the same rule as `.avatar`.
    ─────────────────────────────────────────────────────────────────────────── */
 .agent-avatar {
@@ -21233,6 +21236,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
         radial-gradient(circle at 50% 46%, transparent 56%, var(--agent-sphere-shade) 100%);
     box-shadow: inset 0 0 0 1px var(--agent-sphere-rim);
 }
+/* Present, not moving: the fluid rests, as `.mochi--still` rests. */
+.agent-avatar--still::before { animation: none; }
 @keyframes agent-avatar-swirl { to { rotate: 1turn; } }
 @keyframes agent-avatar-flow  { to { translate: 6% -4%; } }
 
@@ -29308,8 +29313,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 
    What is NOT switched off: nothing here removes information. The spinner still
    reads as busy while static, the skeleton still reads as a placeholder, and the
-   indeterminate progress bar is filled rather than blanked so it still says "in
-   progress, no estimate".
+   indeterminate progress bar is striped across its track rather than blanked so it still
+   says "in progress, no estimate" and does not look finished.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
 
@@ -29390,7 +29395,13 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     [dir="rtl"] .skeleton { animation: none; background-image: none; }   /* 70 — the mirrored sweep */
     .progress-bar     { transition: none; }   /* 41 */
     .progress-ring    { transition: none; }   /* 41 — the arc lands on its value */
-    .progress--indeterminate .progress-bar { animation: none; width: 100%; }
+    /* The bar spans the track and is cut into diagonal stripes, in its own colour whatever the
+       tone: a full track says "no estimate", where a solid bar would say "finished". */
+    .progress--indeterminate .progress-bar {
+        animation: none;
+        width: 100%;
+        mask-image: repeating-linear-gradient(-45deg, currentColor 0 var(--space-3), transparent var(--space-3) var(--space-5));
+    }
     .progress--route  { animation: none; }    /* 41 — there at once, filled, still saying "loading" */
     .tab              { transition: none; }   /* 50 */
     /* 57 — a strip that scrolls has no fade at its ends. */
