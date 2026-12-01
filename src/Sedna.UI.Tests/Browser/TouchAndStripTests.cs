@@ -66,23 +66,24 @@ public class TouchAndStripTests : ScriptTestBase
     public async Task A_stagger_counts_a_rows_own_place_and_not_one_inherited()
     {
         if (NoBrowser) return;
-        var (page, _) = await OpenStyled("""
-            <ul class="list list--stagger" id="outer">
-              <li style="--row-index: 7">
-                <ul class="list list--stagger" id="inner"><li>a</li><li>b</li><li>c</li></ul>
-              </li>
-              <li id="second">two</li>
+        // The rows from the thirteenth on have no place of their own to name, so they would take
+        // the one their parent row carries.
+        var rows = string.Concat(Enumerable.Range(1, 14).Select(i => $"<li>r{i}</li>"));
+        var (page, _) = await OpenStyled($"""
+            <ul class="list list--stagger">
+              <li style="--row-index: 7"><ul class="list list--stagger" id="inner">{rows}</ul></li>
             </ul>
             """);
         var delays = await page.EvaluateAsync<string[]>("""
-            () => [...document.querySelectorAll('#inner > li'), document.getElementById('second')]
-                .map(li => getComputedStyle(li).animationDelay)
+            () => [...document.querySelectorAll('#inner > li')].map(li => getComputedStyle(li).animationDelay)
             """);
         var step = await page.EvaluateAsync<string>("""
             () => { const p = document.createElement('i'); p.style.transitionDelay = 'var(--stagger-step)'; document.body.append(p); const v = getComputedStyle(p).transitionDelay; p.remove(); return v; }
             """);
         var one = double.Parse(step.TrimEnd('s'), System.Globalization.CultureInfo.InvariantCulture);
-        Assert.Equal(new[] { 0, one, 2 * one, one }.Select(n => n.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)), delays.Select(Normalise));
+        // The first is 0, the second one step, and from the thirteenth on twelve steps together.
+        Assert.Equal(new[] { 0, one, 12 * one, 12 * one }.Select(n => n.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)),
+            new[] { delays[0], delays[1], delays[12], delays[13] }.Select(Normalise));
     }
 
     private static string Normalise(string seconds) => double.Parse(seconds.TrimEnd('s'), System.Globalization.CultureInfo.InvariantCulture).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
