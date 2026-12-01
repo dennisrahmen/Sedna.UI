@@ -254,4 +254,17 @@ public class ExampleFormRulesTests
 
         AssertNone(problems, "A phone labels its return key from enterkeyhint; a search field says search:");
     }
+
+    [Fact]
+    public void A_calendar_view_is_a_named_group()
+    {
+        var problems = new List<string>();
+        foreach (var (path, source) in Live())
+            foreach (Match v in Regex.Matches(source, @"<div class=""cal-(?:month|week|timeline|year|agenda)(?:\s[^""]*)?""[^>]*>"))
+                if (!v.Value.Contains("cal-month--mini", StringComparison.Ordinal)
+                    && (!v.Value.Contains("role=\"group\"", StringComparison.Ordinal) || !Regex.IsMatch(v.Value, @"aria-label(ledby)?=")))
+                    problems.Add($"{path}: {Short(v.Value)}");
+
+        AssertNone(problems, "A month, a week, a timeline, a year and an agenda are each a group the reader can be told the name of:");
+    }
 }
