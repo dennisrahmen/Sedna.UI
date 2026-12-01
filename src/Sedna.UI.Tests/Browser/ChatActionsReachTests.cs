@@ -41,13 +41,18 @@ public class ChatActionsReachTests : ScriptTestBase
     }
 
     [Fact]
-    public void Where_there_is_no_hover_the_actions_and_the_toast_pile_are_shown_all_the_time()
+    public void Where_there_is_no_hover_the_actions_are_shown_and_the_toast_pile_is_the_plain_stack()
     {
         var css = Assets.StripComments(Assets.Css);
         var none = string.Concat(Assets.MediaBlocks(css)
             .Where(m => m.Condition.Contains("hover: none", StringComparison.Ordinal)).Select(m => m.Body));
         Assert.Matches(@"\.chat-actions\s*\{[^{}]*opacity\s*:\s*1", none);
-        Assert.Contains(".toast-stack--pile:is(:hover, :focus-within, :where(*)) > .toast", none, StringComparison.Ordinal);
+        // The pile's closed and open rules are written for a hover only, so with none the stack is the plain column.
+        var hover = string.Concat(Assets.MediaBlocks(css)
+            .Where(m => m.Condition.Contains("hover: hover", StringComparison.Ordinal)).Select(m => m.Body));
+        Assert.Contains(".toast-stack--pile:is(:hover, :focus-within) > .toast", hover, StringComparison.Ordinal);
+        Assert.Contains(".toast-stack--pile > .toast:not(:last-child)", hover, StringComparison.Ordinal);
+        Assert.DoesNotContain(":where(*)", css, StringComparison.Ordinal);
 
         // A hidden button has no tab stop, so the strip is only ever transparent.
         var rest = Regex.Match(css, @"\.chat-actions\s*\{(?<body>[^{}]*)\}");
