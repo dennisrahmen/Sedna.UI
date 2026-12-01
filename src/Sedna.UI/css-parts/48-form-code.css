@@ -25,7 +25,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 .form-input.form-code {
     --code-cell: var(--control-height);
-    --code-edge: var(--field-border);
+    --code-edge: var(--code-divider);
     --code-length: 6;
     --code-group: var(--code-length);
     /* The room a cell leaves round its character; the first and last cells sit this far in from

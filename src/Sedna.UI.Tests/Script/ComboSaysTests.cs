@@ -83,7 +83,7 @@ public class ComboSaysTests : ScriptTestBase
     [Fact]
     public async Task A_rejected_chips_wave_is_drawn_in_forced_colours_in_a_colour_that_differs_from_the_ground()
     {
-        if (NoBrowser) return;
+        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open("""
             <div style="padding:24px"><span class="chip chip--invalid" id="c"><span class="chip-label" id="l">ops@example</span></span></div>
             """, head: StylesheetTag, forcedColors: ForcedColors.Active);

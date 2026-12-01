@@ -34,7 +34,7 @@
         --fg-soft:         CanvasText;
         --muted:           GrayText;
         --border:          CanvasText;
-        --field-border:    CanvasText;
+        --code-divider:    CanvasText;
         --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;

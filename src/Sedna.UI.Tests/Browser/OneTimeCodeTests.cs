@@ -217,7 +217,7 @@ public class OneTimeCodeEdgeTests : ScriptTestBase
     [InlineData(ColorScheme.Light, false, true)]
     public async Task The_dividers_show_in_light_dark_high_contrast_and_forced_colours(ColorScheme scheme, bool contrast, bool forced)
     {
-        if (NoBrowser) return;
+        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Field, head: StylesheetTag, colorScheme: scheme, forcedColors: forced ? ForcedColors.Active : null);
         if (contrast) await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-contrast', 'more'); return true; }");
         await AssertDividersShow(page, "f");
@@ -226,7 +226,7 @@ public class OneTimeCodeEdgeTests : ScriptTestBase
     [Fact]
     public async Task A_disabled_codes_dividers_still_show_in_forced_colours()
     {
-        if (NoBrowser) return;
+        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Field, head: StylesheetTag, forcedColors: ForcedColors.Active);
         await AssertDividersShow(page, "d");
     }

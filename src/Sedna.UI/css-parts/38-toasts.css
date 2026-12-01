@@ -170,6 +170,8 @@
    Opened, the stack is a column again, and `align-items` goes back to `normal`: in the
    grid it places a toast at the bottom of the cell, in a column it would push every
    toast to the inline end of whatever box the stack fills. */
+/* The pile's motion is declared outside the hover rules, where the reduced-motion part finds it. */
+.toast-stack--pile > .toast { transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease; }
 /* Only where there is a hover to open it. With none (a phone) the stack stays the plain column
    it is without `.toast-stack--pile`: a pile that opened on hover or focus alone could not be
    opened by touch. */
@@ -183,7 +185,6 @@
         position: relative;
         grid-area: 1 / 1;
         transform-origin: 50% 0;
-        transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease;
     }
     .toast-stack--pile > .toast:not(:last-child) {
         height: 0;
