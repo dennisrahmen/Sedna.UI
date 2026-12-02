@@ -136,7 +136,9 @@
         --skeleton-bg: Canvas;
         --skeleton-sheen: Canvas;
         --progress-track: GrayText;
-        --viz-previous: GrayText;
+        /* The track is GrayText, so the hatch in front of it is the ink: it is the pattern that
+           says "previous", and a hatch in the track's own colour would vanish into it. */
+        --viz-previous: CanvasText;
         /* A heatmap's steps are its data, so they stay steps: the user's own ink mixed
            into the user's own canvas, from none to all of it. */
         --heat-0: Canvas;
@@ -271,10 +273,11 @@
     .workflow:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .editor .ql-editor :is(img, video)[data-editor-selected] { outline: 2px solid CanvasText; outline-offset: 2px; }
     /* Inside the box that clips what is drawn past its edge, as each draws it without the mode:
-       a header cell, a strip that scrolls, a list of rows in a card, the sidebar's scroller, the
+       a header cell, a strip that scrolls, a button in the head of a tabbed card (the tab sets its height), a list of rows in a card, the sidebar's scroller, the
        bar's row of controls, an accordion that rounds its corners, a calendar's events at the edge
        of their week. A ring outside any of these is cut to a bar. */
     .col-resize:focus-visible,
+    .card-head--tabs .btn:focus-visible,
     .tab:focus-visible,
     .topbar-nav-link:focus-visible,
     .topbar-btn:focus-visible,
@@ -453,7 +456,7 @@
        paints every one of them Canvas, on a Canvas track, and the chart is blank. The
        previous value behind a bar is a hatch, which the mode removes outright. Each
        opts out, and each reads its colour from a token remapped above — the brand to
-       Highlight, the semantic families to CanvasText, --viz-previous to GrayText — so
+       Highlight, the semantic families to CanvasText, --viz-previous to CanvasText — so
        what is painted is still the user's own palette. */
     .bar-list-fill,
     .stack-bar-segment,

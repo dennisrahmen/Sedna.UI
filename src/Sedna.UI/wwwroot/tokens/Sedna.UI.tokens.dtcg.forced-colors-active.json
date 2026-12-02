@@ -184,7 +184,7 @@
         "tip-bg": "Canvas",
         "tip-border": "CanvasText",
         "tip-fg": "CanvasText",
-        "viz-previous": "GrayText",
+        "viz-previous": "CanvasText",
         "warn-active": "CanvasText",
         "warn-bg": "Canvas",
         "warn-bg-active": "Canvas",

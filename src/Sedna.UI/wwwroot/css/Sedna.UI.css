@@ -16819,7 +16819,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --skeleton-bg: Canvas;
         --skeleton-sheen: Canvas;
         --progress-track: GrayText;
-        --viz-previous: GrayText;
+        --viz-previous: CanvasText;
         --heat-0: Canvas;
         --heat-1: color-mix(in srgb, CanvasText 25%, Canvas);
         --heat-2: color-mix(in srgb, CanvasText 50%, Canvas);
@@ -16937,6 +16937,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .workflow:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .editor .ql-editor :is(img, video)[data-editor-selected] { outline: 2px solid CanvasText; outline-offset: 2px; }
     .col-resize:focus-visible,
+    .card-head--tabs .btn:focus-visible,
     .tab:focus-visible,
     .topbar-nav-link:focus-visible,
     .topbar-btn:focus-visible,

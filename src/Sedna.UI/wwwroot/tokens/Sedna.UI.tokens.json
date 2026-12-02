@@ -1209,7 +1209,7 @@
         "--skeleton-bg": "Canvas",
         "--skeleton-sheen": "Canvas",
         "--progress-track": "GrayText",
-        "--viz-previous": "GrayText",
+        "--viz-previous": "CanvasText",
         "--heat-0": "Canvas",
         "--heat-1": "color-mix(in srgb, CanvasText 25%, Canvas)",
         "--heat-2": "color-mix(in srgb, CanvasText 50%, Canvas)",
