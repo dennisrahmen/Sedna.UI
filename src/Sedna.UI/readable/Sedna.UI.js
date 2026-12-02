@@ -291,6 +291,10 @@ window.sednaUi = window.sednaUi || {};
        slide. A field whose caret cannot be read (a number, a slider, a list) is its own. */
     function keyIdle(el, k) {
         if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
+        // On Apple platforms Home and End are not caret keys in a field (Cmd+Arrow is): they scroll the
+        // nearest scroller, so in a field with a caret to read or edit they do nothing there, at any caret.
+        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
+            && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
         var start, end;
         try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
         if (start === null || start === undefined || start !== end) return false;

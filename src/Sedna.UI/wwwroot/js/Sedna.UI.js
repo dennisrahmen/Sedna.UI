@@ -91,6 +91,8 @@ window.sednaUi = window.sednaUi || {};
     }
     function keyIdle(el, k) {
         if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
+        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
+            && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
         var start, end;
         try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
         if (start === null || start === undefined || start !== end) return false;
