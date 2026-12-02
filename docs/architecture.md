@@ -60,7 +60,7 @@ if the app names a class the stylesheet does not define or one the page does not
 
 `.page` is the only scroll container; do not wrap it in another. `.collapsed` on `.sidebar` gives the
 56px rail and changes nothing else, because the rail is pure CSS. The one exception is opt-in and
-phone-only: `.layout--flow` hands the scrolling to the document below 560px, because Safari collapses
+phone-only: `.layout--flow` hands the scrolling to the document below 35rem (560px at the default text size), because Safari collapses
 its toolbar only while the document scrolls; the topbar, a sidebar and a bottom bar then stick.
 
 A nav that has outgrown one list has other arrangements, all on the catalogue's *Nav
@@ -313,7 +313,7 @@ and everything behind it is inert, so the script does nothing and does not cance
   | `--control-border` | `--field-border` | the edge of a checkbox, a radio and a switch's track — held to 3:1 |
   | `--control-on` | `--brand` | a checked checkbox and radio, an on switch, a slider's filled track and thumb |
   | `--rating-on`, `--rating-off` | `--field-border-warn`, `--control-border` | a `.rating`'s lit stars and the outline of the rest — both held to 3:1 |
-  | `--topbar-height` | `44px` | `.topbar`, its `.topbar-btn` squares, and the sidebar's `.brand` and `.nav-area-title`, which line up with it |
+  | `--topbar-height` | `2.75rem` (44px) | `.topbar`, its `.topbar-btn` squares, and the sidebar's `.brand` and `.nav-area-title`, which line up with it |
   | `--modal-head-bg`, `--modal-foot-bg`, `--card-head-bg` | `transparent` | `.modal-header`, `.modal-footer` and `.card-head` as bars of their own |
   | `--disabled-fg`, `--disabled-bg`, `--disabled-border` | `--muted`, `--surface-soft`, `--border` | every disabled control with a label: `.btn`, `.btn-bare`, `.tab`, `.menu-item`, `button.list-row`, `.page-link`, a segmented option, a disabled field and a check's or switch's label. The label is held to 4.5:1 |
   | `--disabled-opacity` | `0.4` | the graphics of a disabled control that carry no text: the check mark, the radio dot, the switch, the colour swatch, the range, a disabled editor's toolbar |
@@ -380,7 +380,7 @@ type in the files loaded with it.
 
 ### One control height
 
-`--control-height-sm`, `--control-height` and `--control-height-lg` (28, 36 and 44px) are the height of
+`--control-height-sm`, `--control-height` and `--control-height-lg` (1.75, 2.25 and 2.75rem: 28, 36 and 44px at the default text size) are the height of
 everything that can sit in a row with another control: `.btn`, `.btn--icon` (which is also its width),
 `.form-input`, `.form-select`, `.form-value-display`, `.input-group`, `.stepper`, `.search-input` and
 `.chip`. Each has an `-sm` and an `-lg` variant taking the matching token. A badge does not: it is a
@@ -504,8 +504,19 @@ rhythm and padding (`--page-rhythm`, `--page-pad`) and the three control heights
 the same tokens; page-specific components with other spacing are the app's to tighten.
 
 On a coarse pointer every text field — `input` of a typed kind, `select`, `textarea`, the library's and
-an app's own — is set at 16px, whatever the density, because Safari on iOS and iPadOS zooms the page
-when a smaller field takes focus.
+an app's own — is set at `max(16px, 1rem)`, whatever the density, because Safari on iOS and iPadOS zooms the page
+when a smaller field takes focus: it is never under 16 CSS pixels and grows with a larger root size.
+
+### Units
+
+Every size takes the unit that suits what it holds; the table is in `css-parts/CLAUDE.md`. Type sizes
+(`--text-1` to `--text-11`), widths that hold text, the control heights and the minimum heights of
+anything that holds text are `rem`, so an app that sets `html { font-size }` — or a reader who sets the
+browser's — changes all of the text, and everything that holds it, together. Spacing, corners, borders,
+shadows and drawn graphics stay in pixels. Layout breakpoints that depend on how much text fits are `rem`
+too; in a media query a `rem` is the browser's default size, so an app's own `html` size moves the
+container queries and every width but not the media queries. `font-size-adjust` keeps inline code at the
+x-height of the text around it.
 
 ## Branding
 

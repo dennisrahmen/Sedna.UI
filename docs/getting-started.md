@@ -242,6 +242,15 @@ If you override it, set the same value in both places or the theme is not found 
 <script>sednaUi.configure({ storagePrefix: 'app-a.' });</script>
 ```
 
+## Text size
+
+Every size that holds text is in `rem`: the type scale, the widths of fields, menus, dialogs and columns,
+and the heights of controls. An app that sets its own root size, for example `html { font-size: 112.5%; }`
+or `html { font-size: 18px; }`, gets all the text at that size and every box that holds it with it. A
+reader who sets a larger default size in the browser gets the same, and the layout's breakpoints move
+with it. Leave `html` alone to keep the browser's size, 16px unless the reader changed it. Spacing,
+corners, borders and shadows stay in pixels.
+
 ## Branding
 
 Create `wwwroot/css/brand.css` and redefine the brand tokens:
