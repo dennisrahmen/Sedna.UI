@@ -23,7 +23,7 @@
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "dde1e720270966f5",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7e4be8f03393ba04",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "8443e3c2b50a6d6f",
-    "src/Sedna.UI/js-parts/22-scroll-edge.js": "38b1b81819d49341"
+    "src/Sedna.UI/js-parts/22-scroll-edge.js": "9e8fff326ca04313"
   },
   "/utility-spacing": {
     "src/Sedna.UI.Catalogue/Components/Pages/UtilitySpacing.razor": "1846a42f17cabe69",
@@ -40,7 +40,7 @@
     "src/Sedna.UI/css-parts/46-form-layout.css": "7e4be8f03393ba04",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "8443e3c2b50a6d6f",
     "src/Sedna.UI/css-parts/80-utilities.css": "3eb7ba91d2ef01d6",
-    "src/Sedna.UI/js-parts/28-clamp.js": "d4a12e5d61a39fdc"
+    "src/Sedna.UI/js-parts/28-clamp.js": "d08f5ffffa9b6072"
   },
   "/utility-visibility": {
     "src/Sedna.UI.Catalogue/Components/Pages/UtilityVisibility.razor": "16828c55f309e6fb",

@@ -28,6 +28,7 @@
     "src/Sedna.UI.Catalogue/Examples/Card/TableCard.razor": "e3f751072e943ed0",
     "src/Sedna.UI.Catalogue/Examples/Card/Widgets.razor": "6910d36cf1c8d0e5",
     "src/Sedna.UI.Catalogue/Examples/Interop/CardFoldFromCsharp.razor": "04069a7d1f54d740",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "beecf338b89a6c8b",
     "src/Sedna.UI/css-parts/13-frame-topbar.css": "3a62bca3c1b93df3",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "dde1e720270966f5",
     "src/Sedna.UI/css-parts/30-cards.css": "9d7a2036e90f9a3a",
@@ -45,7 +46,7 @@
     "src/Sedna.UI/js-parts/10-settings.js": "5c1043f4791514b2",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-menu.js": "4382915b5378d7ef",
-    "src/Sedna.UI/js-parts/26-drag.js": "867fd358feeeb35d",
+    "src/Sedna.UI/js-parts/26-drag.js": "ca8d04bf0d7b51ac",
     "src/Sedna.UI/js-parts/26-resize.js": "b78c7863bfdfbd96"
   },
   "/collections": {
@@ -110,9 +111,10 @@
     "src/Sedna.UI.Catalogue/Examples/PageNavigation/CurrentSection.razor": "376f32b8ad285f5a",
     "src/Sedna.UI.Catalogue/Examples/PageNavigation/LongContents.razor": "dfad786cf16c4590",
     "src/Sedna.UI.Catalogue/Examples/PageNavigation/Rail.razor": "7fcc417e4897b927",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "beecf338b89a6c8b",
     "src/Sedna.UI/css-parts/43-content-grids.css": "1d53dce209161b60",
     "src/Sedna.UI/css-parts/57-navigation-aids.css": "e33037ad65126c18",
-    "src/Sedna.UI/js-parts/29-spy.js": "00f66707cf5c61d3"
+    "src/Sedna.UI/js-parts/29-spy.js": "06dcba5f86c7dca6"
   },
   "/panel-grid": {
     "src/Sedna.UI.Catalogue/Components/Pages/PanelGrid.razor": "d09cf2dcbc855749",
@@ -124,7 +126,7 @@
     "src/Sedna.UI/css-parts/30-cards.css": "9d7a2036e90f9a3a",
     "src/Sedna.UI/css-parts/43-content-grids.css": "1d53dce209161b60",
     "src/Sedna.UI/css-parts/63-drag.css": "722ae017dc30d76f",
-    "src/Sedna.UI/js-parts/26-drag.js": "867fd358feeeb35d",
+    "src/Sedna.UI/js-parts/26-drag.js": "ca8d04bf0d7b51ac",
     "src/Sedna.UI/js-parts/26-panels.js": "600c60b25bbbd10e"
   },
   "/structure": {
@@ -145,7 +147,7 @@
     "src/Sedna.UI/css-parts/55-actions-fold.css": "d0cb5ef6aff7f429",
     "src/Sedna.UI/css-parts/55-page-structure.css": "12c29eaf31a50775",
     "src/Sedna.UI/css-parts/56-page-head-hero.css": "046165cb3243a753",
-    "src/Sedna.UI/css-parts/69-tone.css": "a8a0439f70904e51",
+    "src/Sedna.UI/css-parts/69-tone.css": "51f94fb552bda42d",
     "src/Sedna.UI/graph-parts/70-graph.js": "a126adda623ade1e",
     "src/Sedna.UI/js-parts/10-settings.js": "5c1043f4791514b2",
     "src/Sedna.UI/orb-parts/50-orb.js": "9be3ac57146ab7ae",
@@ -158,18 +160,18 @@
     "src/Sedna.UI.Catalogue/Examples/Tabs/FillNarrow.razor": "e6d3119573ff8390",
     "src/Sedna.UI.Catalogue/Examples/Tabs/FillWithMenu.razor": "0940dc1e92c80566",
     "src/Sedna.UI.Catalogue/Examples/Tabs/LinkStrip.razor": "49852deb0e4109e6",
-    "src/Sedna.UI.Catalogue/Examples/Tabs/Tabs.razor": "acb2e3caa3775f71",
+    "src/Sedna.UI.Catalogue/Examples/Tabs/Tabs.razor": "93c822cb9663e521",
     "src/Sedna.UI.Catalogue/Examples/Tabs/TabsInACard.razor": "8ea1652a8c83019d",
     "src/Sedna.UI/css-parts/13-frame-topbar.css": "3a62bca3c1b93df3",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "dde1e720270966f5",
     "src/Sedna.UI/css-parts/30-cards.css": "9d7a2036e90f9a3a",
-    "src/Sedna.UI/css-parts/50-tabs.css": "02a59f494e68ca40",
+    "src/Sedna.UI/css-parts/50-tabs.css": "a8dd800824afc4fc",
     "src/Sedna.UI/css-parts/51-segmented.css": "68b5405181556485",
     "src/Sedna.UI/css-parts/54-stat.css": "b19d974b3466780b",
     "src/Sedna.UI/css-parts/58-menu.css": "1b298cba79c67e6f",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-menu.js": "4382915b5378d7ef",
-    "src/Sedna.UI/js-parts/23-tabs.js": "d08879203121ae90"
+    "src/Sedna.UI/js-parts/23-tabs.js": "a6c8381da44651c3"
   },
   "/timeline": {
     "src/Sedna.UI.Catalogue/Components/Pages/Timeline.razor": "0ca202dd4c0d5f57",
@@ -184,7 +186,7 @@
     "src/Sedna.UI/css-parts/52-avatar.css": "69026648d6c78a08",
     "src/Sedna.UI/css-parts/60-lists.css": "57a180af764bf1a6",
     "src/Sedna.UI/css-parts/69-timeline.css": "867859065970662a",
-    "src/Sedna.UI/css-parts/69-tone.css": "a8a0439f70904e51",
+    "src/Sedna.UI/css-parts/69-tone.css": "51f94fb552bda42d",
     "src/Sedna.UI/js-parts/27-workflow.js": "63763826fdc679ba"
   },
   "/tree": {
@@ -197,14 +199,15 @@
     "src/Sedna.UI.Catalogue/Examples/Tree/Multi.razor": "6b1a422a01e111ea",
     "src/Sedna.UI.Catalogue/Examples/Tree/Teams.razor": "19ecc8edc3c0de43",
     "src/Sedna.UI/chart-parts/10-model.js": "e9aacbec218ac9cc",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "beecf338b89a6c8b",
     "src/Sedna.UI/css-parts/34-forms.css": "fa19a8041f01b447",
     "src/Sedna.UI/css-parts/60-tree.css": "b2b65f67e4e6e5d9",
     "src/Sedna.UI/js-parts/21-transfer.js": "7e111d379a809ccb",
     "src/Sedna.UI/js-parts/22-grid.js": "767a21f15bac85f7",
-    "src/Sedna.UI/js-parts/22-listbox.js": "2790c21b54465252",
-    "src/Sedna.UI/js-parts/22-tree.js": "d762f3ca7ed790d1",
-    "src/Sedna.UI/js-parts/23-combo.js": "b4cc8729679767bb",
-    "src/Sedna.UI/js-parts/26-drag.js": "867fd358feeeb35d",
+    "src/Sedna.UI/js-parts/22-listbox.js": "4e57ca9e0de6a531",
+    "src/Sedna.UI/js-parts/22-tree.js": "0a9333e6eb06f5c7",
+    "src/Sedna.UI/js-parts/23-combo.js": "a8f1d4f90967e071",
+    "src/Sedna.UI/js-parts/26-drag.js": "ca8d04bf0d7b51ac",
     "src/Sedna.UI/js-parts/26-panels.js": "600c60b25bbbd10e",
     "src/Sedna.UI/js-parts/26-resize.js": "b78c7863bfdfbd96"
   }
