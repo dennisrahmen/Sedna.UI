@@ -35,6 +35,8 @@
     text-decoration: none;
 }
 .topbar-btn:hover { background: var(--topbar-hover); color: var(--topbar-fg); text-decoration: none; }
+/* Inside the button: the bar clips the row, and a button fills its height. */
+.topbar-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .topbar-btn--start { border-inline-start: none; border-inline-end: 1px solid var(--topbar-border); }
 
 

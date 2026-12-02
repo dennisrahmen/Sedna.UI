@@ -98,7 +98,7 @@ internal static class Assets
     /// a normal rule, not a token block.
     /// </summary>
     private static readonly Regex TokenBlockPattern = new(
-        @"(?<selector>:root(?:\[[^\]]*\])*)\s*\{(?<body>[^{}]*)\}",
+        @"(?<selector>:root(?:\[[^\]]*\]|:not\(\[[^\]]*\]\))*)\s*\{(?<body>[^{}]*)\}",
         RegexOptions.Compiled);
 
     public static IEnumerable<(string Selector, string Body)> TokenBlocks(string css) =>

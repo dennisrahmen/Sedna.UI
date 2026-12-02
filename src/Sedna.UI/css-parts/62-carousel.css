@@ -62,7 +62,6 @@
     scrollbar-width: none;
     border-radius: var(--radius-surface);
 }
-.carousel-track::-webkit-scrollbar { display: none; }
 .carousel-track:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* A slide's width is the track's, less the peek and the gaps between the slides in

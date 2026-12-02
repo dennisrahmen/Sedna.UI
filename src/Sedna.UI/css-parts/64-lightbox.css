@@ -23,7 +23,7 @@
    Which picture is in it is the app's state — one dialog whose stage the app
    re-renders, or one dialog per attachment — and so are the arrow keys: the buttons
    are there for the pointer and the keyboard tabs to them. The chrome is drawn in
-   `--on-solid` over the backdrop, which is dark in both variants.
+   `--on-media` over the backdrop, which is dark in both variants.
    ─────────────────────────────────────────────────────────────────────────── */
 dialog.lightbox {
     --lightbox-bar: 56px;   /* the head's and the caption's height, which the stage keeps clear */
@@ -36,7 +36,7 @@ dialog.lightbox {
     padding: 0;
     border: none;
     background: transparent;
-    color: var(--on-solid);
+    color: var(--on-media);
     overflow: hidden;
 }
 dialog.lightbox::backdrop {
@@ -111,9 +111,9 @@ dialog.lightbox::before {
 /* The library's ghost buttons, in the chrome's own ink: on the backdrop a ghost's
    text colour is the page's, which is the wrong one in the light variant. */
 .lightbox-actions > .btn,
-.lightbox-actions > form > .btn { color: var(--on-solid); }
+.lightbox-actions > form > .btn { color: var(--on-media); }
 .lightbox-actions > .btn:hover,
-.lightbox-actions > form > .btn:hover { color: var(--on-solid); background: var(--backdrop); border-color: transparent; }
+.lightbox-actions > form > .btn:hover { color: var(--on-media); background: var(--backdrop); border-color: transparent; }
 
 /* The way to the neighbours: round, on the sides, over the stage's padding. */
 .lightbox-prev,
@@ -130,7 +130,7 @@ dialog.lightbox::before {
     border: none;
     border-radius: 50%;
     background: var(--backdrop);
-    color: var(--on-solid);
+    color: var(--on-media);
     font-size: var(--text-8);
     cursor: pointer;
 }
@@ -171,4 +171,4 @@ dialog.lightbox::before {
 /* A bare picture loses its baseline gap. A `.media-frame` keeps its own display: it
    centres what it holds, a picture that does not fill it or a `.file-icon` alike. */
 .media-open > img { display: block; }
-.media-open:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+.media-open:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }

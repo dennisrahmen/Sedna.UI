@@ -150,7 +150,7 @@
     background: var(--go-solid);
     border: 1px solid var(--go-solid);
     border-radius: var(--radius-surface);
-    color: var(--on-solid);
+    color: var(--go-on-solid);
     text-align: center;
     overflow-wrap: anywhere;
     print-color-adjust: exact;

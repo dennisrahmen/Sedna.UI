@@ -217,6 +217,11 @@ window.sednaUi = window.sednaUi || {};
         var list = ((tag && tag.getAttribute('data-app-attrs')) || '').split(/\s+/);
         return list.filter(function (name) { return /^[a-z][a-z0-9-]*$/.test(name); });
     }
+    function storedContrast(stored) {
+        if (stored === 'more' || stored === 'off' || stored === 'system') return stored;
+        var attr = document.documentElement.getAttribute('data-contrast');
+        return (attr === 'more' || attr === 'off') ? attr : 'system';
+    }
     var listeners = [];
     function notify() {
         var current = ui.settings.load();
@@ -233,6 +238,7 @@ window.sednaUi = window.sednaUi || {};
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
                 cvd:     g('cvd') === '1',
+                contrast: storedContrast(g('contrast')),
                 density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
                 dir:     g('dir') === 'rtl' ? 'rtl' : (g('dir') === 'ltr' ? 'ltr'
                              : (document.documentElement.dir || 'ltr'))
@@ -259,6 +265,9 @@ window.sednaUi = window.sednaUi || {};
                 mode === 'system' ? (systemPrefersLight() ? 'light' : 'dark') : mode);
             if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
             else root.removeAttribute('data-cvd');
+            var contrast = g('contrast');
+            if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
+            else if (contrast === 'system') root.removeAttribute('data-contrast');
             var density = g('density');
             if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
             else root.removeAttribute('data-density');

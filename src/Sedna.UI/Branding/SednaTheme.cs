@@ -37,8 +37,10 @@ public sealed class SednaTheme
     /// </summary>
     /// <remarks>
     /// A value is a ramp step, <c>var(--&lt;ramp&gt;-&lt;step&gt;)</c>, or a hex colour. They are
-    /// written after the stylesheet's own blocks and outrank them, except in high contrast
-    /// (<c>data-contrast="more"</c>), whose roles stay the library's. A role moved here still has
+    /// written after the stylesheet's own blocks and outrank them, except where the reader's own
+    /// settings decide: in forced colours, and in high contrast — <c>data-contrast="more"</c>, or the
+    /// system's <c>prefers-contrast: more</c> unless the app sets <c>data-contrast="off"</c> — whose
+    /// roles stay the library's. A role moved here still has
     /// to clear the contrast its text or edge needs; the library measures only its own.
     /// </remarks>
     /// <exception cref="ArgumentException">A name is not a custom property, or a value is neither form.</exception>

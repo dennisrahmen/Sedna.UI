@@ -124,6 +124,47 @@ public class TokenTierTests
             + "docs/BRANDING.md §7.1.");
     }
 
+    /// <summary>
+    /// The initials on each avatar's series fill clear AA in every palette: the first series is the
+    /// brand and carries the solid ink, the second its own, and the rest the series ink.
+    /// </summary>
+    [Theory]
+    [InlineData("--on-solid", "--viz-1")]
+    [InlineData("--on-viz-2", "--viz-2")]
+    [InlineData("--on-viz", "--viz-3")]
+    [InlineData("--on-viz", "--viz-4")]
+    [InlineData("--on-viz", "--viz-5")]
+    [InlineData("--on-viz", "--viz-6")]
+    public void An_avatars_initials_clear_AA_on_its_series_in_every_palette(string ink, string fill)
+    {
+        var failures = Tokens.Palettes
+            .Select(p => (Palette: p, Ratio: Tokens.Contrast(Tokens.Resolved(p), ink, fill)))
+            .Where(m => m.Ratio < 4.5)
+            .Select(m => $"{m.Palette}: {m.Ratio:0.00}:1")
+            .ToList();
+
+        Assert.True(failures.Count == 0, $"{ink} on {fill} is under 4.5:1 in {string.Join(", ", failures)}.");
+    }
+
+    /// <summary>
+    /// A field's edge is the strongest of the library's edges in a contrast mode, as it is the one
+    /// that says a box takes input: at least the card's edge and 4.5:1 against the page and a card.
+    /// </summary>
+    [Theory]
+    [InlineData(Tokens.DarkContrast)]
+    [InlineData(Tokens.LightContrast)]
+    public void A_fields_edge_firms_up_in_a_contrast_mode(string palette)
+    {
+        var tokens = Tokens.Resolved(palette);
+        foreach (var surface in new[] { "--bg", "--card-bg" })
+        {
+            var field = Tokens.Contrast(tokens, "--field-border", surface);
+            var card = Tokens.Contrast(tokens, "--border", surface);
+            Assert.True(field >= 4.5, $"{palette}: --field-border on {surface} is {field:0.00}:1.");
+            Assert.True(field >= card, $"{palette}: --field-border ({field:0.00}:1) is weaker than --border ({card:0.00}:1) on {surface}.");
+        }
+    }
+
     // ── plumbing ─────────────────────────────────────────────────────────────
 
     private static IEnumerable<(string Name, string Value)> Declarations(string css) =>

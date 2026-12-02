@@ -21,6 +21,9 @@
     },
     "active": {
       "family": "active",
+      "pseudoClasses": [
+        ":focus-visible"
+      ],
       "combinedWith": [
         "bottombar-item",
         "nav-area",
@@ -4030,14 +4033,11 @@
     "md-input": {
       "family": "md-input",
       "pseudoClasses": [
-        ":hover"
+        ":focus"
       ]
     },
     "md-preview": {
-      "family": "md-preview",
-      "pseudoClasses": [
-        ":hover"
-      ]
+      "family": "md-preview"
     },
     "md-tool": {
       "family": "md-tool",
@@ -4407,6 +4407,7 @@
         "[data-nav-miss]"
       ],
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -6300,7 +6301,10 @@
       "family": "selection-toolbar-sep"
     },
     "series-1": {
-      "family": "series-1"
+      "family": "series-1",
+      "combinedWith": [
+        "workflow-node-icon"
+      ]
     },
     "series-2": {
       "family": "series-2"
@@ -6318,19 +6322,31 @@
       "family": "series-6"
     },
     "series-danger": {
-      "family": "series-danger"
+      "family": "series-danger",
+      "combinedWith": [
+        "workflow-node-icon"
+      ]
     },
     "series-go": {
-      "family": "series-go"
+      "family": "series-go",
+      "combinedWith": [
+        "workflow-node-icon"
+      ]
     },
     "series-info": {
-      "family": "series-info"
+      "family": "series-info",
+      "combinedWith": [
+        "workflow-node-icon"
+      ]
     },
     "series-muted": {
       "family": "series-muted"
     },
     "series-warn": {
-      "family": "series-warn"
+      "family": "series-warn",
+      "combinedWith": [
+        "workflow-node-icon"
+      ]
     },
     "sheet": {
       "family": "sheet",
@@ -7107,6 +7123,7 @@
     "th-filter--active": {
       "family": "th-filter",
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ]
     },
@@ -7268,6 +7285,7 @@
         "topbar-btn--start"
       ],
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ]
     },
@@ -7423,6 +7441,7 @@
     "tree-row": {
       "family": "tree-row",
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ]
     },
@@ -7445,12 +7464,14 @@
       "family": "user-signout",
       "pseudoClasses": [
         ":focus",
+        ":focus-visible",
         ":hover"
       ]
     },
     "user-trigger": {
       "family": "user-trigger",
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ]
     },
@@ -7661,6 +7682,13 @@
       "family": "workflow-node-icon",
       "variants": [
         "workflow-node-icon--agent"
+      ],
+      "combinedWith": [
+        "series-1",
+        "series-danger",
+        "series-go",
+        "series-info",
+        "series-warn"
       ]
     },
     "workflow-node-icon--agent": {

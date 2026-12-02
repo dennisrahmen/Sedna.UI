@@ -124,6 +124,7 @@
 }
 .citation:hover,
 .citation:focus-visible { background: var(--agent-tint); color: var(--accent); outline: none; }
+.citation:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
 .source-card {
     display: grid;
@@ -164,7 +165,7 @@
     background: var(--surface-raised-2);
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--brand-glow); }
+.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .chat-composer--prompt .chat-composer-row > .form-input,
 .chat-composer--prompt .chat-composer-row > .form-input:focus,
 .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input,

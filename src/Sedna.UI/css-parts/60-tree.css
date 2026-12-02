@@ -64,6 +64,8 @@
 }
 .tree-row:hover { background: var(--bg-hover); color: var(--fg); text-decoration: none; }
 .tree [role="treeitem"]:focus-visible > .tree-row { box-shadow: 0 0 0 2px var(--focus-ring); }
+/* A row that is itself the link: the tree scrolls, so the ring is inside it. */
+.tree a.tree-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* Inside a combo field the keyboard stays in the input, and the item it is on is
    `data-active` — the same tint an option takes there. */
 .tree [role="treeitem"][data-active] > .tree-row { background: var(--bg-hover); color: var(--fg); }

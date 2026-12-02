@@ -247,24 +247,31 @@ If you override it, set the same value in both places or the theme is not found 
 Create `wwwroot/css/brand.css` and redefine the brand tokens:
 
 ```css
-:root,
-:root :where([data-variant="dark"]) {
-    --brand:          #d62828;
-    --brand-hover:    #b81f1f;
-    --brand-active:   #8f1818;
-    --brand-soft:     #ff7a70;
-    --brand-text:     #ff9b93;
-    --accent:         #ff7a70;
-    --sidebar-active: #d62828;
-}
+@media (forced-colors: none) {
+    :root,
+    :root :where([data-variant="dark"]) {
+        --brand:          #d62828;
+        --brand-hover:    #b81f1f;
+        --brand-active:   #8f1818;
+        --brand-soft:     #ff7a70;
+        --brand-text:     #ff9b93;
+        --accent:         #ff7a70;
+        --sidebar-active: #d62828;
+    }
 
-:root[data-variant="light"],
-:root [data-variant="light"] {
-    --brand-soft: #d62828;
-    --brand-text: #b81f1f;
-    --accent:     #b81f1f;
+    :root[data-variant="light"],
+    :root [data-variant="light"] {
+        --brand-soft: #d62828;
+        --brand-text: #b81f1f;
+        --accent:     #b81f1f;
+    }
 }
 ```
+
+The `@media (forced-colors: none)` wrapper is part of the block. When a reader's system forces its own
+colours, the library maps every token to them, and an unlayered token of yours would take that back: a
+solid button would lose its fill and a switch that is on would look off. Keep every token you redefine
+inside it.
 
 Each block names a subtree that carries its own `data-variant` as well as the page: such a subtree
 redeclares every token that differs by variant, so a value written for `:root` alone is replaced by the

@@ -69,6 +69,9 @@ public class BusyStateTests
         "back-to-top",                          // scrolls the page it is in; nothing runs
         "sheet-handle",                         // moves its sheet between heights; nothing of its own runs
         "carousel-track",                       // a scroller the arrow keys move; nothing of its own runs
+        "user-trigger", "user-signout",         // open the user's menu, and sign out; nothing of their own runs
+        "breadcrumb-item", "citation",          // a link in a trail, and a source marker: they go somewhere
+        "sedna-scroll-x", "page", "card-body", "code-block", // a scroller the keyboard reaches: it is read, not run
     };
 
     [Fact]

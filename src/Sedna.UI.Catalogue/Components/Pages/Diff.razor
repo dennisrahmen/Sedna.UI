@@ -15,7 +15,8 @@
         a row mark it added or removed; a context row carries neither. Every changed line draws a + or −
         before its text, so the change never rests on its tint, and neither the marker nor the numbers are
         copied with the code. Inside a line, <code>&lt;ins&gt;</code> and <code>&lt;del&gt;</code> mark the
-        words that changed.
+        words that changed, with a stronger tint of the row's, and in high contrast with an edge of
+        <code>--diff-word-edge</code> as well.
     </p>
     <p>
         <code>.diff-fold</code> is a row for lines left out, with your own button that loads them — the

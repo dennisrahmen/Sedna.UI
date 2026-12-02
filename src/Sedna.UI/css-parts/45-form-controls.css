@@ -170,6 +170,7 @@
     border-radius: 50%;
     transition: transform var(--motion-fast) ease;
 }
+.switch input[type="checkbox"]:not(:checked)::after { background: var(--switch-knob-off); }
 .switch input[type="checkbox"]:hover { border-color: var(--border-hover); }
 .switch input[type="checkbox"]:checked {
     background: var(--control-on);
@@ -223,7 +224,7 @@
 .form-color.form-input--sm { inline-size: var(--control-height-sm); block-size: var(--control-height-sm); }
 .form-color.form-input--lg { inline-size: var(--control-height-lg); block-size: var(--control-height-lg); }
 .form-color:hover { border-color: var(--border-hover); }
-.form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--brand-glow); }
+.form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .form-color:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
 .form-color::-webkit-color-swatch-wrapper { padding: 0; }
 .form-color::-webkit-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
@@ -253,6 +254,6 @@
     cursor: pointer;
 }
 .swatch:hover { border-color: var(--border-hover); }
-.swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--brand-glow); }
+.swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
 .swatch[aria-pressed="true"]:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand-soft); }

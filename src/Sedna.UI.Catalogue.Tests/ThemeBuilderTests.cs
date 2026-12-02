@@ -167,7 +167,7 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         var bg = Build(dark: Set(("--bg", "#101010")));
         Assert.Equal([new("--bg", "#101010")], bg.Root);
         Assert.Equal([new("--bg", "var(--slate-50)")], bg.Light);
-        Assert.Contains(":root[data-variant=\"light\"],\n:root [data-variant=\"light\"] {\n    --bg: var(--slate-50);", bg.Css, StringComparison.Ordinal);
+        Assert.Contains("    :root[data-variant=\"light\"],\n    :root [data-variant=\"light\"] {\n        --bg: var(--slate-50);", bg.Css, StringComparison.Ordinal);
         Assert.Equal("#f8fafc", bg.LightColours["--bg"].Hex);
 
         // --brand has none, so light follows the dark value and no light block is written.
@@ -185,11 +185,11 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         var result = Build(dark: Set(("--brand-text", "#ff9b93"), ("--radius-control", "10px")));
 
         Assert.True(Library.Sensitive.Contains("--brand-text"));
-        Assert.Contains(":root,\n:root :where([data-variant=\"dark\"]) {\n    --brand-text: #ff9b93;\n}", result.Css, StringComparison.Ordinal);
+        Assert.Contains("    :root,\n    :root :where([data-variant=\"dark\"]) {\n        --brand-text: #ff9b93;\n    }", result.Css, StringComparison.Ordinal);
 
         // A token that is the same in both variants is inherited, and needs only :root.
         Assert.False(Library.Sensitive.Contains("--radius-control"));
-        Assert.Contains(":root {\n    --radius-control: 10px;\n}", result.Css, StringComparison.Ordinal);
+        Assert.Contains("    :root {\n        --radius-control: 10px;\n    }", result.Css, StringComparison.Ordinal);
         Assert.DoesNotContain("--radius-control", result.Css[result.Css.IndexOf(":root :where", StringComparison.Ordinal)..], StringComparison.Ordinal);
     }
 
@@ -219,6 +219,17 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         var missing = Library.Sensitive.Where(n => Library.DarkDefaults.ContainsKey(n) && !declared.Contains(n)).ToList();
         Assert.True(extra.Count == 0, "In the scoped block, not sensitive: " + string.Join(", ", extra));
         Assert.True(missing.Count == 0, "Sensitive, not in the scoped block: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void Everything_it_writes_stands_aside_in_forced_colours()
+    {
+        var css = Build(dark: Set(("--brand-text", "#ff9b93")), light: Set(("--accent", "#004466"))).Css;
+        var body = css[css.IndexOf("@media (forced-colors: none) {", StringComparison.Ordinal)..];
+
+        Assert.True(css.IndexOf(":root", StringComparison.Ordinal) > css.IndexOf("@media", StringComparison.Ordinal), "A rule is outside the wrapper.");
+        Assert.StartsWith("@media (forced-colors: none) {", body, StringComparison.Ordinal);
+        Assert.EndsWith("}\n", body, StringComparison.Ordinal);
     }
 
     [Fact]

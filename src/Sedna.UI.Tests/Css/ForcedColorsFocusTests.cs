@@ -32,8 +32,11 @@ public class ForcedColorsFocusTests
             .ToHashSet(StringComparer.Ordinal);
 
         var rings = Rule.Matches(Tokens.WithoutMediaBlocks(css))
-            .Where(m => m.Groups["body"].Value.Contains("var(--focus-ring)", StringComparison.Ordinal))
+            .Where(m => m.Groups["body"].Value.Contains("var(--focus-ring)", StringComparison.Ordinal)
+                        || m.Groups["body"].Value.Contains("var(--field-ring)", StringComparison.Ordinal))
             .SelectMany(m => SplitSelectors(m.Groups["selector"].Value))
+            // A token that names the ring (--field-ring) is a role, not a ring drawn on anything.
+            .Where(s => !s.StartsWith(":root", StringComparison.Ordinal))
             .Select(s => (Selector: s, Key: Normalise(s)))
             .ToList();
         Assert.NotEmpty(rings);
@@ -48,6 +51,41 @@ public class ForcedColorsFocusTests
             "These focus rings are box-shadows with no outline in @media (forced-colors: active), so "
             + "forced colours show no focus on them. Add each to the focus list in 71-forced-colors.css:\n  "
             + string.Join("\n  ", missing));
+    }
+
+    /// <summary>
+    /// A ring the sheet draws inside its control is restated inside it. A control that fills its
+    /// box — a tab, a row, a link in a scroller — has its ring inside because the box clips what is
+    /// drawn past its edge, and the forced outline at the default offset would be drawn past it.
+    /// </summary>
+    [Fact]
+    public void A_ring_drawn_inside_is_restated_inside()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var forced = Rule.Matches(ForcedBlocks(css))
+            .Where(m => Regex.IsMatch(m.Groups["body"].Value, @"(?<![-\w])outline\s*:\s*(?!none)"))
+            .SelectMany(m => SplitSelectors(m.Groups["selector"].Value)
+                .Select(sel => (Key: Normalise(sel), Inside: Regex.IsMatch(m.Groups["body"].Value, @"outline-offset\s*:\s*-"))))
+            .ToList();
+
+        var inside = Rule.Matches(Tokens.WithoutMediaBlocks(css))
+            .Where(m => Regex.IsMatch(m.Groups["body"].Value, @"box-shadow\s*:\s*inset 0 0 0 \d+px var\(--focus-ring\)"))
+            .SelectMany(m => SplitSelectors(m.Groups["selector"].Value))
+            .Where(sel => sel.Contains(":focus", StringComparison.Ordinal))
+            .Select(sel => (Selector: sel, Key: Normalise(sel)))
+            .ToList();
+        Assert.NotEmpty(inside);
+
+        var outside = inside
+            .Where(r => !forced.Any(f => f.Inside && (f.Key == r.Key || r.Key.EndsWith(" " + f.Key, StringComparison.Ordinal))))
+            .Select(r => r.Selector)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.True(outside.Count == 0,
+            "These rings are drawn inside their control and have no inside restatement (outline-offset: -2px) in "
+            + "@media (forced-colors: active), so the mode would draw them past the edge that clips them:\n  "
+            + string.Join("\n  ", outside));
     }
 
     /// <summary>

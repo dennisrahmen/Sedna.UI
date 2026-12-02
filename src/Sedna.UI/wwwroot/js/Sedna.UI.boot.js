@@ -9,7 +9,7 @@
 
    Two orthogonal attributes carry the theme: data-theme is WHICH theme (any name;
    data-theme-default absent anything stored) and data-variant is dark or light —
-   what a reader toggles. It also stamps data-cvd / data-density / dir / lang on
+   what a reader toggles. It also stamps data-cvd / data-contrast / data-density / dir / lang on
    <html> from localStorage. The main Sedna.UI.js (end of <body>) keeps them current
    afterwards, and both default to the same prefix and the same theme name, so
    neither needs configuring unless two apps share one origin or the app's own
@@ -119,6 +119,10 @@
         }
         root.setAttribute('data-variant', variant);
         if (get('cvd') === '1') root.setAttribute('data-cvd', '1');
+        // "more" or "off", as chosen. "system" and nothing stored write no attribute: the media
+        // query is the system's, and a host page that sets data-contrast itself keeps it.
+        var contrast = get('contrast');
+        if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
         var density = get('density');
         if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
 

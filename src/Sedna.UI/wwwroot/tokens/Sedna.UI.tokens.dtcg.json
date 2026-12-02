@@ -5,7 +5,7 @@
       "modes": [
         {
           "file": "Sedna.UI.tokens.dtcg.prefers-contrast-more.json",
-          "selector": ":root",
+          "selector": ":root:not([data-contrast])",
           "media": "(prefers-contrast: more)",
           "load": [
             "Sedna.UI.tokens.dtcg.json"
@@ -53,7 +53,7 @@
         },
         {
           "file": "Sedna.UI.tokens.dtcg.prefers-contrast-more.variant-light.json",
-          "selector": ":root[data-variant=\"light\"]",
+          "selector": ":root[data-variant=\"light\"]:not([data-contrast])",
           "media": "(prefers-contrast: more)",
           "load": [
             "Sedna.UI.tokens.dtcg.json",
@@ -120,6 +120,7 @@
         "safe-block-start": "env(safe-area-inset-top, 0px)",
         "safe-inline-end": "env(safe-area-inset-right, 0px)",
         "safe-inline-start": "env(safe-area-inset-left, 0px)",
+        "scrollbar-width": "auto",
         "state-motion": "paused"
       }
     }
@@ -1167,6 +1168,10 @@
       "$type": "color",
       "$value": "{danger.danger-fg}"
     },
+    "cal-solid-ink": {
+      "$type": "color",
+      "$value": "{card.card-bg}"
+    },
     "cal-weekend-bg": {
       "$type": "color",
       "$value": {
@@ -1792,6 +1797,10 @@
         }
       }
     },
+    "danger-on-solid": {
+      "$type": "color",
+      "$value": "{on.on-solid}"
+    },
     "danger-ring": {
       "$type": "color",
       "$value": {
@@ -1813,6 +1822,15 @@
     "danger-solid": {
       "$type": "color",
       "$value": "{crimson.crimson-700}"
+    }
+  },
+  "diff": {
+    "diff-word-edge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
     }
   },
   "disabled": {
@@ -1879,6 +1897,10 @@
     "field-border-warn": {
       "$type": "color",
       "$value": "{amber.amber-500}"
+    },
+    "field-ring": {
+      "$type": "color",
+      "$value": "{focus.focus-ring}"
     }
   },
   "flow": {
@@ -2005,6 +2027,10 @@
     "go-hover": {
       "$type": "color",
       "$value": "{green.green-800}"
+    },
+    "go-on-solid": {
+      "$type": "color",
+      "$value": "{on.on-solid}"
     },
     "go-ring": {
       "$type": "color",
@@ -3013,11 +3039,19 @@
     }
   },
   "on": {
+    "on-media": {
+      "$type": "color",
+      "$value": "{on.on-solid}"
+    },
     "on-solid": {
       "$type": "color",
       "$value": "{white.white}"
     },
     "on-viz": {
+      "$type": "color",
+      "$value": "{slate.slate-900}"
+    },
+    "on-viz-2": {
       "$type": "color",
       "$value": "{slate.slate-900}"
     }
@@ -3527,11 +3561,20 @@
   "scrollbar": {
     "scrollbar": {
       "$type": "color",
-      "$value": "{slate.slate-700}"
+      "$value": "{slate.slate-500}"
     },
-    "scrollbar-hover": {
+    "scrollbar-track": {
       "$type": "color",
-      "$value": "{slate.slate-600}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alpha": 0.0,
+        "hex": "#000000"
+      }
     }
   },
   "secret": {
@@ -4608,6 +4651,12 @@
       }
     }
   },
+  "switch": {
+    "switch-knob-off": {
+      "$type": "color",
+      "$value": "{on.on-solid}"
+    }
+  },
   "tab": {
     "tab-indicator": {
       "$type": "color",
@@ -5072,6 +5121,10 @@
     "warn-hover": {
       "$type": "color",
       "$value": "{amber.amber-800}"
+    },
+    "warn-on-solid": {
+      "$type": "color",
+      "$value": "{on.on-solid}"
     },
     "warn-ring": {
       "$type": "color",

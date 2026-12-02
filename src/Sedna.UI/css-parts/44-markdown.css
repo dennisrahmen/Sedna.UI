@@ -32,7 +32,7 @@
     --editor-max-height: 480px;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.editor:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--brand-glow); }
+.editor:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .editor-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -101,6 +101,8 @@
     width: 100%; display: block;
     font-family: var(--font-mono); font-size: var(--text-3); resize: vertical;
 }
+/* The editor's frame clips what is drawn past its edge, so the field rings inside it. */
+.md-editor .md-input:focus { box-shadow: inset 0 0 0 2px var(--field-ring); }
 .md-editor .md-preview {
     display: none; box-sizing: border-box;
     padding: var(--space-6) var(--space-7); min-height: 140px;
@@ -172,20 +174,8 @@
 }
 html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 
-/* Theme the scroll + resize chrome on both panes so the browser-default white
-   scrollbar corner and resizer grip don't show through. */
-.md-editor .md-input,
-.md-editor .md-preview { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
-.md-editor .md-input::-webkit-scrollbar,
-.md-editor .md-preview::-webkit-scrollbar { width: 10px; height: 10px; }
-.md-editor .md-input::-webkit-scrollbar-thumb,
-.md-editor .md-preview::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: var(--radius-pill); }
-.md-editor .md-input::-webkit-scrollbar-thumb:hover,
-.md-editor .md-preview::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
-.md-editor .md-input::-webkit-scrollbar-track,
-.md-editor .md-preview::-webkit-scrollbar-track,
-.md-editor .md-input::-webkit-scrollbar-corner,
-.md-editor .md-preview::-webkit-scrollbar-corner { background: transparent; }
+/* The resizer grip is the one piece of scroll chrome the scrollbar properties do not reach:
+   drawn in the thumb's colour, so the browser-default grip does not show through. */
 .md-editor .md-input::-webkit-resizer,
 .md-editor .md-preview::-webkit-resizer {
     background: linear-gradient(-45deg, transparent 0 4px, var(--scrollbar) 4px 5px,

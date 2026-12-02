@@ -189,8 +189,7 @@
     --tip-bg:        var(--white);
     --tip-border:    var(--slate-300);
     --tip-fg:        var(--slate-900);
-    --scrollbar:       var(--slate-300);
-    --scrollbar-hover: var(--slate-400);
+    --scrollbar:       var(--slate-500);
     --scroll-shade:    color-mix(in srgb, var(--slate-900) 16%, transparent);
 
     --shadow-topbar:    0 3px 8px color-mix(in srgb, var(--slate-900) 10%, transparent);

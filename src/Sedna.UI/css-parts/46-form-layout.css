@@ -137,7 +137,7 @@
 .input-group--lg .input-affix { font-size: var(--text-5); }
 .input-group:focus-within {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 /* `.form-select` is named alongside `.form-input` for the reason 34-forms.css gives
    for naming both in the shared shape rule: `.form-select` alone is a complete class

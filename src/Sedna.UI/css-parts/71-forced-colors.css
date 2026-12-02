@@ -32,7 +32,14 @@
         --bg-hover:        Highlight;
         --fg:              CanvasText;
         --fg-soft:         CanvasText;
-        --muted:           GrayText;
+        /* Secondary text is text. GrayText is the reader's colour for what is switched off,
+           and a muted line in it reads as disabled; the disabled ink and the placeholder
+           keep it, so each is still told from a typed value. */
+        --muted:           CanvasText;
+        --disabled-fg:     GrayText;
+        --placeholder:     GrayText;
+        --field-border:    CanvasText;
+        --control-border:  CanvasText;
         --border:          CanvasText;
         --code-divider:    CanvasText;
         --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
@@ -47,6 +54,20 @@
         --cal-holiday-bg:  Canvas;
         --on-solid:        HighlightText;
         --on-viz:          CanvasText;
+        --on-viz-2:        CanvasText;
+        /* A semantic solid collapses to CanvasText below, so its label is the reader's own
+           Canvas: the one pair of the palette every theme guarantees. HighlightText is
+           guaranteed against Highlight alone, and the brand is the only solid left there. */
+        --go-on-solid:     Canvas;
+        --warn-on-solid:   Canvas;
+        --danger-on-solid: Canvas;
+        --info-on-solid:   Canvas;
+        --cal-solid-ink:   Canvas;
+        --switch-knob-off: Canvas;
+        /* A picture has no palette to pair with, so what stands over one is a Canvas scrim with
+           the reader's text on it. */
+        --on-media:        CanvasText;
+        --media-scrim:     Canvas;
 
         --brand:           Highlight;
         --brand-hover:     Highlight;
@@ -54,22 +75,50 @@
         --brand-soft:      Highlight;
         --brand-text:      LinkText;
         --brand-tint:      Canvas;
+        --brand-tint-strong: Canvas;
         --accent:          LinkText;
 
         --sidebar-bg:      Canvas;
         --sidebar-border:   CanvasText;
         --sidebar-fg:      CanvasText;
         --sidebar-active:  Highlight;
+        --sidebar-hover:   Highlight;
+        --scrollbar:       CanvasText;
+        --scrollbar-track: Canvas;
 
         /* The semantic families collapse: the user's palette has no green or amber,
            and inventing one defeats the mode. What must survive is the *shape* — the
            leading rules, the icons and the text, all of which are borders and glyphs. */
         --go-solid: CanvasText;   --go-bg: Canvas;     --go-border: CanvasText;   --go-fg: CanvasText;
+        --go-hover: CanvasText;   --go-active: CanvasText; --go-bg-hover: Canvas;     --go-bg-active: Canvas;
+        --go-ring: CanvasText;
         --warn-solid: CanvasText; --warn-bg: Canvas;   --warn-border: CanvasText; --warn-fg: CanvasText;
+        --warn-hover: CanvasText; --warn-active: CanvasText; --warn-bg-hover: Canvas; --warn-bg-active: Canvas;
+        --warn-ring: CanvasText;  --warn-ring-solid: CanvasText;
         --danger-solid: CanvasText; --danger-bg: Canvas; --danger-fg: CanvasText;
+        --danger-hover: CanvasText; --danger-active: CanvasText;
+        --danger-bg-hover: Canvas;  --danger-bg-active: Canvas; --danger-ring: CanvasText;
         --danger-border: CanvasText; --danger-border-strong: CanvasText;
         --field-border-danger: CanvasText; --field-border-warn: CanvasText;
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
+        --info-solid: CanvasText; --info-hover: CanvasText; --info-active: CanvasText;
+        --info-bg-hover: Canvas;  --info-bg-active: Canvas;  --info-ring: CanvasText;
+        /* The categorical hues are labels and nothing else, so they collapse as the
+           semantic ones do. */
+        --badge-cyan-bg: Canvas;   --badge-cyan-border: CanvasText;   --badge-cyan-fg: CanvasText;
+        --badge-orange-bg: Canvas; --badge-orange-border: CanvasText; --badge-orange-fg: CanvasText;
+        --badge-teal-bg: Canvas;   --badge-teal-border: CanvasText;   --badge-teal-fg: CanvasText;
+        /* The severity ramp ranks by the fill, which the mode keeps for step 1 and takes
+           away from the rest; the rank is the label's, as the ramp's docs require. */
+        --sev-1-solid: CanvasText; --sev-1-bg: CanvasText; --sev-1-border: CanvasText; --sev-1-fg: Canvas;
+        --sev-2-solid: CanvasText; --sev-2-bg: Canvas;     --sev-2-border: CanvasText; --sev-2-fg: CanvasText;
+        --sev-3-solid: CanvasText; --sev-3-bg: Canvas;     --sev-3-border: CanvasText; --sev-3-fg: CanvasText;
+        --sev-4-solid: CanvasText; --sev-4-bg: Canvas;     --sev-4-border: CanvasText; --sev-4-fg: CanvasText;
+        --sev-5-solid: CanvasText; --sev-5-bg: Canvas;     --sev-5-border: CanvasText; --sev-5-fg: CanvasText;
+        --reconnect-warn-bg: Canvas; --reconnect-warn-border: CanvasText; --reconnect-warn-fg: CanvasText;
+        --reconnect-fail-bg: Canvas; --reconnect-fail-border: CanvasText; --reconnect-fail-fg: CanvasText;
+        --redacted: CanvasText;
+        --btn-active-bg: Highlight;
         /* Data on its way into the step at work is the other thing it points at. */
         --flow-light: Highlight; --flow-line: CanvasText; --flow-tint: Canvas; --flow-glow: Canvas;
         --presence-out-of-office: CanvasText;
@@ -86,8 +135,10 @@
         --table-head-bg: Canvas;
         --skeleton-bg: Canvas;
         --skeleton-sheen: Canvas;
-        --progress-track: Canvas;
-        --viz-previous: GrayText;
+        --progress-track: GrayText;
+        /* The track is GrayText, so the hatch in front of it is the ink: it is the pattern that
+           says "previous", and a hatch in the track's own colour would vanish into it. */
+        --viz-previous: CanvasText;
         /* A heatmap's steps are its data, so they stay steps: the user's own ink mixed
            into the user's own canvas, from none to all of it. */
         --heat-0: Canvas;
@@ -130,21 +181,18 @@
     .switch input[type="checkbox"]:focus-visible,
     .form-range:focus-visible,
     .input-group:focus-within,
-    .tab:focus-visible,
     .menu-item:focus-visible,
     .page-link:focus-visible,
-    .chip-dismiss:focus-visible,
-    .th-sort:focus-visible,
     .th-filter:focus-visible,
     .input-clear:focus-visible,
-    .accordion summary:focus-visible,
     .form-section--box > summary:focus-visible > .form-section-legend,
     .tree [role="treeitem"]:focus-visible > .tree-row,
     .skip-link:focus,
+    .citation:focus-visible,
+    .status-bar-action:focus-visible,
+    .status-bar-dismiss:focus-visible,
     .fab:focus-visible,
     .back-to-top:focus-visible,
-    .page-toc-link:focus-visible,
-    .page-toc-fold > .page-toc-title:focus-visible,
     button.sheet-handle:focus-visible,
     .form-color:focus-visible,
     .form-color-area:focus-visible,
@@ -152,17 +200,11 @@
     .editor:focus-within,
     a.file-item:focus-visible,
     .file-tile:has(.file-tile-open:focus-visible),
-    .media-transcript > summary:focus-visible,
     .media-transcript-time:focus-visible,
     .drag-item:focus-visible,
     .drag-handle:focus-visible,
-    :is(a, button).list-row:focus-visible,
     /* Every control below draws its ring as a box-shadow too; ForcedColorsFocusTests finds
        each rule that draws --focus-ring and fails until it is named here. */
-    .nav-group > summary:focus-visible,
-    .nav-area:focus-visible,
-    .topbar-nav-link:focus-visible,
-    .bottombar-item:focus-visible,
     .form-check input[type="checkbox"]:focus-visible,
     .form-check input[type="radio"]:focus-visible,
     .modal-close:focus-visible,
@@ -170,12 +212,18 @@
     .form-file:has(input:focus-visible) .btn,
     .dropzone:focus-within,
     .form-combo-box:has(> .form-combo-input):focus-within,
+    .form-combo-box:focus-within,
+    .nav-filter-input:focus,
+    .search-input:focus,
+    .listbox:focus,
+    .chat-composer--prompt:focus-within,
+    .beam--glow:focus,
+    .beam--glow:focus-within,
     .form-combo-btn:focus-visible,
     .form-combo-box > .chip[data-armed],
     .form-combo-group-action[data-active],
     .segmented-option:has(input:focus-visible),
     .segmented-option:has(input:checked:focus-visible),
-    .listbox:focus-visible [role="option"][data-active],
     button.chip:focus-visible,
     a.chip:focus-visible,
     a.stat:focus-visible,
@@ -185,35 +233,24 @@
     .code-block-expand:focus-visible,
     .carousel-track:focus-visible,
     .value-trigger:focus-visible,
-    .list--cards > li > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible,
-    .gallery > *:focus-visible .media-frame,
     .link-preview:focus-visible,
     .file-tile:focus-visible,
     .lightbox-prev:focus-visible,
     .lightbox-next:focus-visible,
-    .media-open:focus-visible,
     .reasoning > summary:focus-visible,
-    .agent-tool > summary:focus-visible,
-    button.cal-weeknum:focus-visible,
-    .cal-event:focus-visible,
-    .cal-block:focus-visible,
     button.cal-day:focus-visible,
     button.datepicker-title:focus-visible,
     .cal-pick:focus-visible,
     .chat-reaction:focus-visible,
     .chat-emoji:focus-visible,
-    .chat-pane > .chat:focus-visible,
     .chat-jump:focus-visible,
     .chat-launcher:focus-visible,
     .output-details > summary:focus-visible,
     .output-frames-fold > summary:focus-visible,
-    .card-resize:focus-visible,
     .choice-tile:has(> input:focus-visible),
     button.cal-mark:focus-visible,
-    .sticky-group-toggle:focus-visible,
     .choice-tile:has(> input:checked:focus-visible),
     .split-resize:focus-visible,
-    .cal-resize:focus-visible,
     button.cal-more:focus-visible,
     a.cal-agenda-title:focus-visible,
     :is(a, button).toast-body:focus-visible,
@@ -235,8 +272,46 @@
     .app-switcher-item:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
     .workflow:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .editor .ql-editor :is(img, video)[data-editor-selected] { outline: 2px solid CanvasText; outline-offset: 2px; }
-    /* Inside its header cell, which clips what is drawn past its edge. */
+    /* Inside the box that clips what is drawn past its edge, as each draws it without the mode:
+       a header cell, a strip that scrolls, a button in the head of a tabbed card (the tab sets its height), a list of rows in a card, the sidebar's scroller, the
+       bar's row of controls, an accordion that rounds its corners, a calendar's events at the edge
+       of their week. A ring outside any of these is cut to a bar. */
     .col-resize:focus-visible,
+    .card-head--tabs .btn:focus-visible,
+    .tab:focus-visible,
+    .topbar-nav-link:focus-visible,
+    .topbar-btn:focus-visible,
+    .user-trigger:focus-visible,
+    .user-signout:focus-visible,
+    .nav-link:focus-visible,
+    .nav-group > summary:focus-visible,
+    .nav-area:focus-visible,
+    .bottombar-item:focus-visible,
+    .page-toc-link:focus-visible,
+    .sticky-group-toggle:focus-visible,
+    .th-sort:focus-visible,
+    :is(a, button).list-row:focus-visible,
+    .list--cards > li > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible,
+    .accordion summary:focus-visible,
+    .media-transcript > summary:focus-visible,
+    .agent-tool > summary:focus-visible,
+    .chat-pane > .chat:focus-visible,
+    .input-group .btn:focus-visible,
+    button.cal-weeknum:focus-visible,
+    .cal-event:focus-visible,
+    .cal-block:focus-visible,
+    .cal-resize:focus-visible,
+    .card-resize:focus-visible,
+    .media-open:focus-visible,
+    .gallery > *:focus-visible .media-frame,
+    .chip-dismiss:focus-visible,
+    .listbox:focus-visible [role="option"][data-active],
+    .palette-input:focus,
+    .md-editor .md-input:focus,
+    .table tbody tr:focus-visible,
+    .tree a.tree-row:focus-visible,
+    .page-toc-fold > .page-toc-title:focus-visible,
+    :is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible,
     .breadcrumb-item > a:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
@@ -283,6 +358,33 @@
     .choice-tile:has(> input:checked),
     .form-check-list--cards > .form-check:has(> input:checked),
     .app-switcher-item[aria-current]:not([aria-current="false"]) { outline: 1px solid Highlight; }
+    /* A selected item the keyboard stands on is rung like any other: the selected outline
+       above is as specific as the focus ones, or more, and would otherwise be what shows. */
+    .menu-item[aria-current]:not([aria-current="false"]):focus-visible,
+    .page-link[aria-current="page"]:focus-visible,
+    .th-filter--active:focus-visible,
+    .chat-reaction[aria-pressed="true"]:focus-visible,
+    .swatch[aria-pressed="true"]:focus-visible,
+    .cal-day:is([aria-pressed="true"], [aria-selected="true"], [aria-current="date"]):focus-visible,
+    .cal-pick:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])):focus-visible,
+    .editor-toolbar [aria-pressed="true"]:focus-visible,
+    :is(a, button).workflow-node[aria-pressed="true"]:focus-visible,
+    .app-switcher-item[aria-current]:not([aria-current="false"]):focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
+    /* The same, for the items whose ring is inside: a link of the sidebar's scroller, a row in a
+       card, a contents link, a tab. */
+    .file-tile:has(.file-tile-check :checked):has(.file-tile-open:focus-visible),
+    .file-tile:has(.file-tile-check :checked):focus-visible,
+    .nav-link.active:focus-visible,
+    .list-row[aria-current="true"]:focus-visible,
+    .list-row[aria-selected="true"]:focus-visible,
+    .page-toc-link[aria-current="location"]:focus-visible,
+    .tab[aria-selected="true"]:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+    .tree [aria-selected="true"]:focus-visible > .tree-row,
+    .tree [aria-current]:not([aria-current="false"]):focus-visible > .tree-row,
+    .tree [aria-selected="true"] > a.tree-row:focus-visible,
+    .tree [aria-current]:not([aria-current="false"]) > a.tree-row:focus-visible,
+    .table :is(td, th)[data-editing] > .cell-editor:focus,
+    .table tr[data-editing] > :is(td, th) > .cell-editor:focus { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* A selected table row is a tint and an inset bar, and neither is painted here. Each
        cell is outlined inside its own box, so the row reads as one marked band. */
     .table tbody tr[aria-selected="true"] > td { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -354,7 +456,7 @@
        paints every one of them Canvas, on a Canvas track, and the chart is blank. The
        previous value behind a bar is a hatch, which the mode removes outright. Each
        opts out, and each reads its colour from a token remapped above — the brand to
-       Highlight, the semantic families to CanvasText, --viz-previous to GrayText — so
+       Highlight, the semantic families to CanvasText, --viz-previous to CanvasText — so
        what is painted is still the user's own palette. */
     .bar-list-fill,
     .stack-bar-segment,
@@ -405,4 +507,91 @@
     /* A QR code is read by a camera, not the reader: it keeps its dark ink on light paper,
        as an image does, or a dark palette would invert it into a code few cameras read. */
     .qr { forced-color-adjust: none; }
+    /* A solid fill and its label. A label on a fill is a pair, and forced colours paints the
+       two on separate terms: the label keeps the system colour it names while the fill is
+       taken for Canvas, so HighlightText lands on Canvas and the words are gone. Every rule
+       that reads an ink for a solid opts out, so the fill and the label both stay the user's
+       palette through the tokens above — the brand a Highlight with HighlightText on it, every
+       other solid a CanvasText with Canvas on it. ForcedColorsInkTests finds each rule that
+       reads one and fails until it is named here. */
+    .btn.btn--solid,
+    .fab,
+    .badge.badge--solid,
+    .badge--sev-1,
+    .alert.alert--solid,
+    .avatar--viz-1,
+    .nav-count,
+    .bottombar-count,
+    .chat-launcher,
+    .chat-launcher-count,
+    .status-bar-action,
+    .skip-link,
+    .confirmation-panel,
+    .file-tile-badge,
+    .file-tile-play,
+    dialog.lightbox,
+    .lightbox-actions > .btn,
+    .lightbox-actions > form > .btn,
+    .lightbox-prev,
+    .lightbox-next,
+    .cal-day[aria-current="date"] .cal-day-num,
+    .cal-month--mini .cal-day,
+    .cal-month--mini .cal-day--range-start,
+    .cal-month--mini .cal-day--range-end,
+    .cal-pick,
+    :is(.cal-event, .cal-block).cal-event--filled,
+    .btn-mic,
+    .steps > li[data-state="done"]::before,
+    .timeline-mark,
+    .agent-plan-mark,
+    .workflow-node-icon--agent,
+    .workflow-node::before,
+    .workflow-node::after,
+    .workflow-decision > [data-state="chosen"]::before,
+    .workflow-decision > [data-state="chosen"]::after,
+    .editor .ql-editor li[data-list="checked"] > .ql-ui,
+    [data-drag-count],
+    .sedna-mochi-check-mark,
+    .choice-tile:has(> input:checked)::after,
+    .switch input[type="checkbox"] { forced-color-adjust: none; }
+
+    /* A part that is its own paint and has no label to carry it. */
+    .progress,
+    .progress-ring,
+    .context-ring,
+    .graph-swatch,
+    .meter,
+    .stack-bar,
+    .bar-list-track,
+    .cal-day--marked::after,
+    .workflow-node-icon,
+    .form-range { forced-color-adjust: none; }
+
+    /* A busy button hides its words with a transparent fill, which the mode overrides, so
+       the label would show under the ring that says it is working. */
+    .btn[aria-busy="true"] { forced-color-adjust: none; }
+
+    /* An avatar is a disc of a colour, and the mode flattens the disc to the page, so its
+       initials would stand bare; an outline draws the disc the colour was. */
+    .avatar,
+    .agent-avatar { outline: 1px solid CanvasText; outline-offset: -1px; }
+    /* An avatar inside something that opts out — a filled event — is still a disc the mode
+       flattens, and its initials are the user's text on it. */
+    .avatar:not(.avatar--viz-1) { forced-color-adjust: auto; }
+
+    /* A tour step's hole is a box-shadow spread, which the mode does not paint: the hole and
+       its ring are an outline round the target. */
+    .spotlight-hole { outline: 2px solid Highlight; outline-offset: 2px; }
+
+    /* A mark on a row that hovers is drawn in the colour the hover fills the row with: a dot
+       Highlight on Highlight is nothing. A ring in the reader's Canvas stands it off the bar. */
+    .inbox-item--unread .inbox-item-time::before,
+    .nav-status-dot,
+    .chart-swatch,
+    .tree-toggle,
+    .cal-month--mini .cal-day--in-range { outline: 1px solid Canvas; outline-offset: 0; }
+
+    /* A press is the one state nothing else in this mode draws. */
+    .btn:active,
+    button.list-row:active { outline: 2px solid Highlight; outline-offset: -2px; }
 }

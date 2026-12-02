@@ -112,6 +112,8 @@
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
 .nav-link:hover { background: var(--sidebar-hover); text-decoration: none; }
+/* Inside the link: the nav scrolls and clips its sides, and a link fills its width. */
+.nav-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .nav-link:hover i { opacity: 1; }
 /* Tinted rather than a solid brand pill, so the count badge on the same row stays
    readable and any brand hue works underneath. */

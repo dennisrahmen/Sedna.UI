@@ -238,6 +238,9 @@ internal static class BrandCssBuilder
             return css.ToString();
         }
 
+        var header = css;
+        css = new StringBuilder();
+
         if (root.Count > 0)
         {
             // The palette first and the roles after it, a blank line apart: the ramps are what a
@@ -273,7 +276,14 @@ internal static class BrandCssBuilder
             css.Append("}\n");
         }
 
-        return css.ToString();
+        // Forced colours replaces every colour with the reader's own palette, and an unlayered
+        // token of the app's would take that back: the block stands aside while it is on.
+        header.Append("\n/* The reader's own colours, when the system forces them, are not the app's to change. */\n");
+        header.Append("@media (forced-colors: none) {\n");
+        foreach (var line in css.ToString().Trim('\n').Split('\n'))
+            header.Append(line.Length == 0 ? "" : "    " + line).Append('\n');
+        header.Append("}\n");
+        return header.ToString();
 
         void Declare(IEnumerable<KeyValuePair<string, string>> tokens)
         {

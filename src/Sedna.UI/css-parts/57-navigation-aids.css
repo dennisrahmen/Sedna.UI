@@ -327,7 +327,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         max-block-size: var(--page-toc-max);
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
         /* A link brought into view by Tab rests clear of the faded ends, with its ring. */
         scroll-padding-block: calc(var(--space-10) + var(--space-2));
         padding: var(--space-1);
@@ -436,7 +435,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
             border-radius: var(--radius-panel);
             box-shadow: var(--shadow-dropdown);
             mask-image: none;
-            scrollbar-width: thin;
         }
         .sedna-split > .sedna-split-aside:first-child > .page-toc--rail:is(:hover, :focus-within) {
             inset-inline-start: 0;

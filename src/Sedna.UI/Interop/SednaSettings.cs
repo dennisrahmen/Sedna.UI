@@ -113,6 +113,15 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
     public Task SetColourBlindAsync(bool colourBlind) =>
         _ui.SaveSettingAsync("cvd", colourBlind ? "1" : "0");
 
+    public Task SetContrastAsync(string contrast)
+    {
+        if (contrast is not ("system" or "more" or "off"))
+            throw new ArgumentException(
+                $"\"{contrast}\" is not a contrast. Use \"system\", \"more\" or \"off\".", nameof(contrast));
+
+        return _ui.SaveSettingAsync("contrast", contrast);
+    }
+
     public Task SetLanguageAsync(string language)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(language);
