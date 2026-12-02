@@ -27,7 +27,7 @@ public class DragReachTests : ScriptTestBase
         () => {
           window.seen = [];
           for (const t of ['sedna-dragstart', 'sedna-drop', 'sedna-dragend'])
-            document.addEventListener(t, e => window.seen.push(t + ':' + e.detail.item + ':' + e.detail.keyboard + ':' + (e.detail.index ?? '') + ':' + (e.detail.to ?? '')));
+            document.addEventListener(t, e => { window.seen.push(t + ':' + e.detail.item + ':' + e.detail.keyboard + ':' + (e.detail.index ?? '') + ':' + (e.detail.to ?? '')); (window.zones ??= []).push(e.detail.zone); });
         }
         """;
 
@@ -131,5 +131,59 @@ public class DragReachTests : ScriptTestBase
         await Js.Run(page, "() => { document.getElementById('later').innerHTML = '<ul data-drag-zone=\"z\" aria-label=\"Z\"><li data-drag-item=\"1\">One</li></ul>'; }");
         await page.WaitForFunctionAsync("() => window.__blocking.includes('z')");
         Assert.DoesNotContain("document", await page.EvaluateAsync<string[]>("() => window.__blocking"));
+    }
+
+    [Fact]
+    public async Task A_refused_script_move_says_nothing_and_one_that_lands_is_said_as_a_drop_is()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Queue);
+        var live = "() => document.querySelector('[data-drag-live]').textContent.trim()";
+        Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('a', 'done', 0)"));   // 'done' takes nothing from queue
+        Assert.Equal("", await page.EvaluateAsync<string>(live));
+        Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('a', 'queue', 0)"));  // already there
+        Assert.Equal("", await page.EvaluateAsync<string>(live));
+        Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('a', 'queue', 2)"));
+        Assert.Equal("Dropped A Alpha at 3 of 3 in Queue.", await page.EvaluateAsync<string>(live));
+    }
+
+    [Fact]
+    public async Task An_id_given_with_a_zone_is_the_one_inside_that_zone_and_without_one_the_first_in_the_document()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <ul data-drag-zone="one" id="one"><li data-drag-item="x" id="x1">One</li><li data-drag-item="y" id="y1">Why</li></ul>
+            <ul data-drag-zone="two" id="two"><li data-drag-item="x" id="x2">Two</li><li data-drag-item="y" id="y2">Why</li></ul>
+            """);
+        await Js.Run(page, Record);
+
+        Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('x', 'two', 1)"));
+        Assert.StartsWith("sedna-dragstart:x:false:0:", (await page.EvaluateAsync<string[]>("() => window.seen"))[0], StringComparison.Ordinal);
+        // The drag started on the item inside 'two' — its zone is the one it was lifted from — not the first x in the page.
+        Assert.Equal("two", await page.EvaluateAsync<string>("() => window.zones[0]"));
+
+        Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('y', 'one', 0)"));
+        Assert.Equal("one", await page.EvaluateAsync<string>("() => window.zones[3]"));
+    }
+
+    [Fact]
+    public async Task A_slot_takes_a_script_move_whole_and_says_so()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <p class="visually-hidden" aria-live="assertive" data-drag-live data-drag-drop="{item} moved to {zone}." data-drag-cancel="{item} stays."></p>
+            <div class="sedna-row">
+              <div id="s1" style="width:100px;height:40px" data-drag-zone="s1" data-drag-group="cal" data-drag-axis="slot" data-drag-label="Monday"><span data-drag-item="e1" data-drag-label="Stand-up" id="e1">Stand-up</span></div>
+              <div id="s2" style="width:100px;height:40px" data-drag-zone="s2" data-drag-group="cal" data-drag-axis="slot" data-drag-label="Tuesday"></div>
+            </div>
+            """);
+        await Js.Run(page, "() => { window.seen = []; for (const t of ['sedna-dragstart', 'sedna-drop', 'sedna-dragend']) document.addEventListener(t, e => window.seen.push(t + ':' + e.detail.item + ':' + e.detail.keyboard + ':' + (e.detail.to ?? ''))); }");
+        Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('e1', 's2')"));
+        Assert.Equal(["sedna-dragstart:e1:false:", "sedna-drop:e1:false:s2", "sedna-dragend:e1:false:"], await page.EvaluateAsync<string[]>("() => window.seen"));
+        Assert.Equal("Stand-up moved to Tuesday.", (await page.EvaluateAsync<string>("() => document.querySelector('[data-drag-live]').textContent")).Trim());
+        // Onto the slot it is in: nothing moves, and nothing is said.
+        await Js.Run(page, "() => { document.querySelector('[data-drag-live]').textContent = ''; window.seen = []; }");
+        Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('e1', 's1')"));
+        Assert.Equal("", (await page.EvaluateAsync<string>("() => document.querySelector('[data-drag-live]').textContent")).Trim());
     }
 }

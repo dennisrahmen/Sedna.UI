@@ -5456,6 +5456,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function announce(kind) {
         if (!drag || (drag.mode !== 'keyboard' && kind !== 'drop' && kind !== 'cancel')) return;
+        if (scripted && kind !== 'drop') return;
         var live = liveFor(drag.item);
         if (!live) return;
         var back = kind === 'cancel' || !drag.zone;
@@ -6110,27 +6111,38 @@ window.sednaUi = window.sednaUi || {};
         active: function () { return drag ? drag.detail.item : null; },
         move: function (item, to, index) {
             if (drag) return false;
-            var el = item;
-            if (typeof item === 'string') {
-                var all = document.querySelectorAll('[data-drag-item]');
-                el = null;
-                for (var i = 0; i < all.length && !el; i++) if (all[i].getAttribute('data-drag-item') === item) el = all[i];
-            }
-            var from = el instanceof Element ? zoneOf(el) : null;
-            if (!from || disabled(el) || disabled(from) || resting(from) || isCells(from)) return false;
-            var zone = from;
+            var zone = null;
             if (typeof to === 'string') {
-                zone = null;
                 var zones = document.querySelectorAll('[data-drag-zone]');
                 for (var j = 0; j < zones.length && !zone; j++) if (zones[j].getAttribute('data-drag-zone') === to) zone = zones[j];
             } else if (to) zone = to;
+            var el = item;
+            if (typeof item === 'string') {
+                var all = document.querySelectorAll('[data-drag-item]');
+                var inside = null, first = null;
+                for (var i = 0; i < all.length; i++) {
+                    if (all[i].getAttribute('data-drag-item') !== item) continue;
+                    if (!first) first = all[i];
+                    if (!inside && zone instanceof Element && zone.contains(all[i])) inside = all[i];
+                }
+                el = inside || first;
+            }
+            var from = el instanceof Element ? zoneOf(el) : null;
+            if (!from || disabled(el) || disabled(from) || resting(from)) return false;
+            if (!zone) zone = from;
             if (!isZone(zone)) return false;
+            if (isCells(from) && zone !== from) return false;
             scripted = true;
             try {
                 if (!begin(el, 'keyboard', 0, 0)) return false;
-                if (zone.getAttribute('data-drop-state') !== 'valid' || isSlot(zone)) { finish(false); return false; }
-                var n = others(zone).length;
-                var at = index === undefined || index === null ? n : Math.max(0, Math.min(n, Math.round(Number(index)) || 0));
+                if (zone.getAttribute('data-drop-state') !== 'valid') { finish(false); return false; }
+                var at;
+                if (isSlot(zone)) at = 0;
+                else if (drag.cells) at = index === undefined || index === null ? drag.start : Math.max(0, Math.round(Number(index)) || 0);
+                else {
+                    var n = others(zone).length;
+                    at = index === undefined || index === null ? n : Math.max(0, Math.min(n, Math.round(Number(index)) || 0));
+                }
                 target(zone, at);
                 return finish(true);
             } finally { scripted = false; }
