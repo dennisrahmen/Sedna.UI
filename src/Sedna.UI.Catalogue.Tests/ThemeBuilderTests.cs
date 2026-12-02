@@ -28,8 +28,11 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         Declared.Matches(Assets.StripComments(css)).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
     private static ThemeResult Build(
-        QuickStart? start = null, Dictionary<string, string>? dark = null, Dictionary<string, string>? light = null) =>
-        BrandCssBuilder.Build(Library, start ?? BrandCssBuilder.Ramps(BrandCssBuilder.SednaRed), dark ?? None, light ?? None);
+        MainColours? mains = null, Dictionary<string, string>? dark = null, Dictionary<string, string>? light = null) =>
+        BrandCssBuilder.Build(Library, mains ?? BrandCssBuilder.Choose(None), dark ?? None, light ?? None);
+
+    private static MainColours Mains(params (string Token, string Hex)[] given) =>
+        BrandCssBuilder.Choose(given.ToDictionary(g => g.Token, g => g.Hex, StringComparer.Ordinal));
 
     private static Dictionary<string, string> Set(params (string Name, string Value)[] values) =>
         values.ToDictionary(v => v.Name, v => v.Value, StringComparer.Ordinal);
@@ -95,7 +98,8 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     }
 
     [Theory]
-    [InlineData("--brand", "Colour", "Role")]
+    [InlineData("--brand-solid", "Colour", "Role")]
+    [InlineData("--brand", "Colour", "Palette")]
     [InlineData("--brand-tint", "Colour", "Role")]
     [InlineData("--coral-600", "Colour", "Palette")]
     [InlineData("--slate-900", "Colour", "Palette")]
@@ -115,16 +119,17 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     public void The_resolver_follows_the_stylesheets_own_forms()
     {
         // var() through the palette, and a color-mix with transparent keeps its alpha.
-        Assert.Equal("#d73f1a", Library.DarkColours["--brand"].Hex);
+        Assert.Equal("#d24409", Library.DarkColours["--brand-solid"].Hex);
+        Assert.Equal("#ff6b4a", Library.DarkColours["--brand"].Hex);
         Assert.Equal("#0f172a", Library.DarkColours["--bg"].Hex);
         Assert.Equal("#f8fafc", Library.LightColours["--bg"].Hex);
         var divider = Library.DarkColours["--divider"];
         Assert.InRange(divider.A, 0.059, 0.061);
 
-        var mixed = CssColour.Parse("color-mix(in srgb, #ff0000 50%, #0000ff)", _ => null)!.Value;
+        var mixed = CssColour.Resolve("color-mix(in srgb, #ff0000 50%, #0000ff)", new Dictionary<string, string>())!.Value;
         Assert.Equal("#800080", mixed.Hex);
-        Assert.Equal("#f4a6bc", CssColour.Parse("rgb(244, 166, 188)", _ => null)!.Value.Hex);
-        Assert.Null(CssColour.Parse("currentColor", _ => null));
+        Assert.Equal("#f4a6bc", CssColour.Resolve("rgb(244, 166, 188)", new Dictionary<string, string>())!.Value.Hex);
+        Assert.Null(CssColour.Resolve("currentColor", new Dictionary<string, string>()));
     }
 
     // ── What it generates ──────────────────────────────────────────────────
@@ -157,7 +162,7 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
 
         // The library's own value, however it is spaced, is no change.
         Assert.Empty(Names(Build(dark: Set(("--radius-control", " 5px "))).Css));
-        Assert.Empty(Names(Build(dark: Set(("--brand", "VAR(--coral-600)"))).Css));
+        Assert.Empty(Names(Build(dark: Set(("--brand-solid", "VAR(--coral-600)"))).Css));
     }
 
     [Fact]
@@ -170,10 +175,10 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         Assert.Contains("    :root[data-variant=\"light\"]:not([data-contrast=\"more\"]),\n    :root:not([data-contrast=\"more\"]) [data-variant=\"light\"] {\n        --bg: var(--slate-50);", bg.Css, StringComparison.Ordinal);
         Assert.Equal("#f8fafc", bg.LightColours["--bg"].Hex);
 
-        // --brand has none, so light follows the dark value and no light block is written.
-        var brand = Build(dark: Set(("--brand", "#123456")));
+        // --brand-solid has none, so light follows the dark value and no light block is written.
+        var brand = Build(dark: Set(("--brand-solid", "#123456")));
         Assert.Empty(brand.Light);
-        Assert.Equal("#123456", brand.LightColours["--brand"].Hex);
+        Assert.Equal("#123456", brand.LightColours["--brand-solid"].Hex);
         Assert.DoesNotContain("[data-variant=\"light\"]", brand.Css, StringComparison.Ordinal);
     }
 
@@ -193,13 +198,14 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public void A_palette_step_is_written_once_at_root_for_every_variant_and_subtree()
+    public void A_main_colour_is_written_once_at_root_for_every_variant_and_subtree()
     {
-        var result = Build(BrandCssBuilder.Ramps("#16a34a"));
+        var result = Build(Mains(("--brand", "#16a34a")));
         var scoped = result.Css.IndexOf(":root :where", StringComparison.Ordinal);
-        var palette = result.Css.IndexOf("--coral-600", StringComparison.Ordinal);
-        Assert.True(palette >= 0);
-        Assert.True(scoped < 0 || palette < scoped, "The palette is not variant-sensitive and belongs in the plain :root block.");
+        var main = result.Css.IndexOf("--brand: #16a34a", StringComparison.Ordinal);
+        Assert.True(main >= 0);
+        Assert.True(scoped < 0 || main < scoped, "A main colour is not variant-sensitive and belongs in the plain :root block.");
+        Assert.DoesNotContain("--coral-", result.Css, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -223,7 +229,7 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     [Fact]
     public void A_colour_stands_aside_in_forced_colours_and_in_high_contrast_and_a_value_that_is_no_colour_does_not()
     {
-        var css = Build(dark: Set(("--brand-text", "#ff9b93"), ("--radius-control", "10px")), light: Set(("--accent", "#004466"))).Css;
+        var css = Build(dark: Set(("--brand-text", "#ff9b93"), ("--radius-control", "10px")), light: Set(("--accent-text", "#004466"))).Css;
         var firstMedia = css.IndexOf("@media", StringComparison.Ordinal);
 
         // A radius is the app's whatever the reader's system does: outside every wrapper.
@@ -237,7 +243,7 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         Assert.True(notSystem >= 0 && system > notSystem, "The two wrappers are missing.");
         var first = css[notSystem..system];
         var second = css[system..];
-        foreach (var colour in new[] { "--brand-text: #ff9b93;", "--accent: #004466;" })
+        foreach (var colour in new[] { "--brand-text: #ff9b93;", "--accent-text: #004466;" })
         {
             Assert.Contains(colour, first, StringComparison.Ordinal);
             Assert.Contains(colour, second, StringComparison.Ordinal);
@@ -252,27 +258,29 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     [Fact]
     public void A_light_value_alone_is_written_for_light_alone()
     {
-        var result = Build(light: Set(("--accent", "#004466")));
+        var result = Build(light: Set(("--accent-text", "#004466")));
 
         Assert.Empty(result.Root);
-        Assert.Equal([new("--accent", "#004466")], result.Light);
-        Assert.Equal("#59c3ff", result.DarkColours["--accent"].Hex);
-        Assert.Equal("#004466", result.LightColours["--accent"].Hex);
+        Assert.Equal([new("--accent-text", "#004466")], result.Light);
+        Assert.Equal("#59c3ff", result.DarkColours["--accent-text"].Hex);
+        Assert.Equal("#004466", result.LightColours["--accent-text"].Hex);
 
         // The library's own light value is no change.
-        Assert.Empty(Build(light: Set(("--accent", "var(--orbit-700)"))).Light);
+        Assert.Empty(Build(light: Set(("--accent-text", "var(--orbit-700)"))).Light);
     }
 
     [Theory]
     [InlineData("#16a34a", null, null)]
     [InlineData("#2563eb", "#0ea5b7", null)]
     [InlineData("#7c3aed", "#f59e0b", "#18181b")]
-    [InlineData(BrandCssBuilder.SednaRed, BrandCssBuilder.OrbitBlue, BrandCssBuilder.DeepSpace)]
     public void The_generated_css_sets_only_tokens_the_library_declares(string brand, string? accent, string? canvas)
     {
         var dark = Set(("--radius-surface", "12px"), ("--fg", "#ffffff"));
         var light = Set(("--fg", "#000000"));
-        var generated = Names(Build(BrandCssBuilder.Ramps(brand, accent, canvas), dark, light).Css);
+        var mains = new List<(string, string)> { ("--brand", brand) };
+        if (accent is not null) mains.Add(("--accent", accent));
+        if (canvas is not null) mains.Add(("--base", canvas));
+        var generated = Names(Build(Mains([.. mains]), dark, light).Css);
         var library = Names(Assets.Css);
 
         Assert.NotEmpty(generated);
@@ -281,53 +289,104 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     }
 
     [Fact]
+    public void A_main_colour_is_all_the_css_holds_and_every_family_follows_it()
+    {
+        // Every family, set to a colour of its own: the CSS is the eight (and the sixth series)
+        // main colours and nothing else, and what the builder reads back follows each of them.
+        var chosen = new[]
+        {
+            ("--base", "#18181b"), ("--brand", "#16a34a"), ("--accent", "#0ea5b7"), ("--info", "#3b82f6"),
+            ("--go", "#0d9488"), ("--warn", "#eab308"), ("--danger", "#dc2626"), ("--secret", "#c026d3"),
+            ("--indigo", "#6366f1"),
+        };
+        var result = Build(Mains(chosen));
+
+        Assert.Equal(chosen.Select(c => c.Item1).Order(StringComparer.Ordinal), Names(result.Css).Order(StringComparer.Ordinal));
+        foreach (var (token, hex) in chosen)
+            Assert.Contains($"{token}: {hex};", result.Css, StringComparison.Ordinal);
+
+        // A family's roles moved with its colour.
+        Assert.NotEqual(Library.DarkColours["--go-fg"].Hex, result.DarkColours["--go-fg"].Hex);
+        Assert.NotEqual(Library.DarkColours["--warn-solid"].Hex, result.DarkColours["--warn-solid"].Hex);
+        Assert.NotEqual(Library.DarkColours["--danger-solid"].Hex, result.DarkColours["--danger-solid"].Hex);
+        Assert.NotEqual(Library.DarkColours["--info-fg"].Hex, result.DarkColours["--info-fg"].Hex);
+        Assert.NotEqual(Library.DarkColours["--secret-fg"].Hex, result.DarkColours["--secret-fg"].Hex);
+        Assert.NotEqual(Library.DarkColours["--accent-text"].Hex, result.DarkColours["--accent-text"].Hex);
+        Assert.NotEqual(Library.DarkColours["--bg"].Hex, result.DarkColours["--bg"].Hex);
+    }
+
+    [Fact]
+    public void Every_pair_it_shows_passes_in_both_variants_for_random_main_colours()
+    {
+        // The builder's own claim: whatever the eight colours are, the pairs it measures hold in the
+        // dark variant and in the light one. The hue checks are the person's to read, not a floor.
+        var random = new Random(20261202);
+        string Colour() => $"#{random.Next(0x1000000):x6}";
+        var tokens = BrandCssBuilder.Mains.Select(m => m.Token).ToList();
+
+        for (var i = 0; i < 60; i++)
+        {
+            var given = tokens.Select(token => (token, Colour())).ToArray();
+            var result = Build(Mains(given));
+            foreach (var check in result.Checks)
+            {
+                Assert.True(check.Dark.Ratio is not null && check.Light.Ratio is not null,
+                    $"{check.Title} was not measured for {string.Join(" ", given.Select(g => g.Item2))}.");
+                Assert.True(check.Passes,
+                    $"{check.Title}: {check.Dark.RatioText} dark, {check.Light.RatioText} light, needs {check.FloorText}, "
+                    + $"for {string.Join(" ", given.Select(g => g.token + " " + g.Item2))}.");
+            }
+        }
+    }
+
+    [Fact]
     public void A_different_brand_colour_gives_a_different_brand_css()
     {
-        var green = BrandCssBuilder.Ramps("#16a34a");
+        var green = Mains(("--brand", "#16a34a"));
         var result = Build(green);
 
         Assert.Null(green.Problem);
-        Assert.Contains("--coral-600", Names(result.Css));
+        Assert.Equal(["--brand"], Names(result.Css));
         Assert.Contains("brand #16a34a", result.Css, StringComparison.Ordinal);
-        // The step --brand points at carries white text, as the built-in themes' does.
-        Assert.True(Colour.Contrast("#ffffff", Token(green, "--coral-600")) >= 4.5);
-        Assert.Equal(Token(green, "--coral-600"), result.DarkColours["--brand"].Hex);
+        // The step the fill takes carries white text, as the built-in themes' does, and the brand
+        // colour itself is the one the person gave.
+        Assert.True(Colour.Contrast("#ffffff", result.DarkColours["--brand-solid"].Hex) >= 4.5);
+        Assert.Equal("#16a34a", result.DarkColours["--brand-soft"].Hex);
         // The accent and the base are left alone until they are asked for.
-        Assert.DoesNotContain("--orbit-", result.Css, StringComparison.Ordinal);
-        Assert.DoesNotContain("--slate-", result.Css, StringComparison.Ordinal);
-        Assert.Contains("--orbit-400", Build(BrandCssBuilder.Ramps("#16a34a", "#0ea5b7")).Css, StringComparison.Ordinal);
+        Assert.DoesNotContain("--accent", result.Css, StringComparison.Ordinal);
+        Assert.DoesNotContain("--base", result.Css, StringComparison.Ordinal);
+        Assert.Contains("--accent: #0ea5b7", Build(Mains(("--brand", "#16a34a"), ("--accent", "#0ea5b7"))).Css, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void A_canvas_colour_generates_the_base_ramp()
+    public void A_base_colour_works_out_the_neutral_ramp()
     {
-        var start = BrandCssBuilder.Ramps(BrandCssBuilder.SednaRed, canvas: "#18181b");
+        var start = Mains(("--base", "#18181b"));
         var result = Build(start);
 
         Assert.Null(start.Problem);
-        Assert.Contains("--slate-900", Names(result.Css));
-        Assert.DoesNotContain("--coral-", result.Css, StringComparison.Ordinal);
-        Assert.Equal(Token(start, "--slate-900"), result.DarkColours["--bg"].Hex);
+        Assert.Equal(["--base"], Names(result.Css));
+        Assert.Equal("#18181b", result.DarkColours["--bg"].Hex);
         // The light variant comes from the same ramp.
-        Assert.Equal(Token(start, "--slate-50"), result.LightColours["--bg"].Hex);
+        Assert.Equal(SednaRamp.Surface("#18181b")[50], result.LightColours["--bg"].Hex);
     }
 
     [Fact]
-    public void Sedna_red_gives_the_librarys_own_ramp_and_changes_nothing()
+    public void Sedna_red_and_orbit_blue_change_nothing()
     {
-        var sedna = BrandCssBuilder.Ramps(BrandCssBuilder.SednaRed, BrandCssBuilder.OrbitBlue, BrandCssBuilder.DeepSpace);
+        var sedna = Mains(("--brand", "#ff6b4a"), ("--accent", "#59c3ff"), ("--base", "#0f172a"));
 
-        Assert.Equal("#d73f1a", Token(sedna, "--coral-600"));
-        Assert.Equal("#ff6b4a", Token(sedna, "--coral-500"));
+        Assert.Empty(sedna.Chosen);
         Assert.Equal(0, Build(sedna).Changed);
+        Assert.Equal(SednaTheme.Sedna.Palette.Coral[600], Library.DarkColours["--coral-600"].Hex, ignoreCase: true);
     }
 
     [Fact]
     public void A_value_that_is_no_colour_is_refused_and_said_so()
     {
-        var result = BrandCssBuilder.Ramps("coral");
+        var result = Mains(("--brand", "coral"));
 
-        Assert.Equal(BrandCssBuilder.SednaRed, result.Brand);
+        Assert.Empty(result.Chosen);
         Assert.NotNull(result.Problem);
     }
 
@@ -345,7 +404,7 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     public void A_brand_that_lands_on_a_semantic_family_fails_the_hue_check()
     {
         // Crimson, the danger family's own hue: brand and danger would read as one.
-        var result = Build(BrandCssBuilder.Ramps("#c72268"));
+        var result = Build(Mains(("--brand", "#c72268")));
 
         Assert.Contains(result.HueChecks, c => !c.Passes && c.Family == "danger");
     }
@@ -364,10 +423,12 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public void A_light_brand_fails_the_label_on_the_filled_button()
+    public void A_light_fill_set_by_hand_fails_the_label_on_the_filled_button()
     {
-        // --brand at coral 500, the mistake docs/BRANDING.md §3.1 warns against: 2.82:1.
-        var result = Build(dark: Set(("--brand", "var(--coral-500)")));
+        // --brand-solid at coral 500, the mistake docs/BRANDING.md §3.1 warns against: white on it is
+        // 2.82:1, and the label no longer follows because the ink is worked out from the fill it is
+        // given — so the pair holds, and the fix is for the fill to be what the label is not.
+        var result = Build(dark: Set(("--brand-solid", "var(--coral-500)"), ("--on-solid", "var(--white)")));
         var label = result.Checks.Single(c => c.Title == "Label on a filled brand button");
 
         Assert.False(label.Passes);
@@ -399,8 +460,11 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         Assert.Contains("type=\"color\"", html, StringComparison.Ordinal);
 
         // The brand group is open, with a dark and a light field for --brand.
-        Assert.Contains("data-token=\"--brand\" data-token-variant=\"dark\"", html, StringComparison.Ordinal);
-        Assert.Contains("data-token=\"--brand\" data-token-variant=\"light\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-token=\"--brand-solid\" data-token-variant=\"dark\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-token=\"--brand-solid\" data-token-variant=\"light\"", html, StringComparison.Ordinal);
+        // Every main colour has a picker.
+        foreach (var main in BrandCssBuilder.Mains)
+            Assert.Contains($"id=\"theme-main-{main.Token[2..]}\"", html, StringComparison.Ordinal);
         // Every group is in the picker.
         foreach (var group in Library.Groups)
             Assert.Contains($"value=\"{group.Slug}\"", html, StringComparison.Ordinal);
@@ -409,7 +473,4 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         Assert.Contains("class=\"cat-pair-sample\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("tr--danger", html, StringComparison.Ordinal);
     }
-
-    private static string Token(QuickStart start, string name) =>
-        start.Tokens.Single(t => t.Key == name).Value;
 }

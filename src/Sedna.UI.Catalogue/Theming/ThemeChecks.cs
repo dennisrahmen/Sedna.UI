@@ -74,19 +74,21 @@ internal static class ThemeChecks
             "--disabled-fg", "--disabled-bg", Text, "Take --disabled-fg a step further from --disabled-bg.", Under: "--card-bg"),
         new("Brand-coloured text on the page", "Text in the brand colour, a link-like label or a selected tab's name: 4.5:1.",
             "--brand-text", "--bg", Text, "Take --brand-text a ramp step further from the canvas: lighter in dark, darker in light."),
+        new("Brand-coloured text on a card", "The same text on a card.",
+            "--brand-text", "--card-bg", Text, "Take --brand-text a ramp step further from the card: lighter in dark, darker in light."),
         new("Links on the page", "Links are drawn in the accent: 4.5:1 against the page.",
-            "--accent", "--bg", Text, "Choose a lighter accent for dark and a darker one for light."),
+            "--accent-text", "--bg", Text, "Choose a lighter accent for dark and a darker one for light."),
         new("Links on a card", "The same links on a card.",
-            "--accent", "--card-bg", Text, "Choose a lighter accent for dark and a darker one for light."),
+            "--accent-text", "--card-bg", Text, "Choose a lighter accent for dark and a darker one for light."),
 
         new("Label on a filled brand button", "The primary button's label sits on the brand colour itself: 4.5:1.",
-            "--on-solid", "--brand", Text, "Choose a darker or more saturated brand colour: --brand is the step white text has to read on."),
+            "--on-solid", "--brand-solid", Text, "Take --brand-solid a step darker: it is the fill the label has to read on."),
         new("Label on a filled go button", "A go (sends outward) button filled: its label on the fill, 4.5:1.",
-            "--on-solid", "--go-solid", Text, "Take --go-solid a step darker."),
+            "--go-on-solid", "--go-solid", Text, "Move --go-on-solid or --go-solid apart."),
         new("Label on a filled warn button", "A warn (control changes) button filled: its label on the fill, 4.5:1.",
-            "--on-solid", "--warn-solid", Text, "Take --warn-solid a step darker."),
+            "--warn-on-solid", "--warn-solid", Text, "Move --warn-on-solid or --warn-solid apart."),
         new("Label on a filled danger button", "A danger button filled, the confirm in a destructive modal: 4.5:1.",
-            "--on-solid", "--danger-solid", Text, "Take --danger-solid a step darker."),
+            "--danger-on-solid", "--danger-solid", Text, "Move --danger-on-solid or --danger-solid apart."),
         new("Label on a filled info badge", "The info family's solid has a label colour of its own: 4.5:1.",
             "--info-on-solid", "--info-solid", Text, "Move --info-on-solid or --info-solid apart."),
         new("Label on a filled secret badge", "Secret fills with its own text colour and labels it in the page colour: 4.5:1.",
@@ -102,12 +104,22 @@ internal static class ThemeChecks
             "--danger-fg", "--danger-bg", Text, "Take --danger-fg further from the canvas, or lower --danger-bg's alpha."),
         new("Info text on its tint", "An info badge, alert or row: its text on its tint over the page, 4.5:1.",
             "--info-fg", "--info-bg", Text, "Take --info-fg further from the canvas, or lower --info-bg's alpha."),
+        new("Go text on the page", "A go word or icon on the page, not on a tint: 4.5:1.",
+            "--go-fg", "--bg", Text, "Take --go-fg further from the canvas."),
+        new("Warn text on the page", "A warn word or icon on the page: 4.5:1.",
+            "--warn-fg", "--bg", Text, "Take --warn-fg further from the canvas."),
+        new("Danger text on the page", "A danger word or icon on the page: 4.5:1.",
+            "--danger-fg", "--bg", Text, "Take --danger-fg further from the canvas."),
+        new("Info text on the page", "An info word or icon on the page: 4.5:1.",
+            "--info-fg", "--bg", Text, "Take --info-fg further from the canvas."),
+        new("Secret text on the page", "A secret word or icon on the page: 4.5:1.",
+            "--secret-fg", "--bg", Text, "Take --secret-fg further from the canvas."),
         new("Secret text on its tint", "A secret badge or alert: its text on its tint over the page, 4.5:1.",
             "--secret-fg", "--secret-bg", Text, "Take --secret-fg further from the canvas, or lower --secret-bg's alpha."),
 
         new("A filled brand button's boundary on a card", "Not text, so 3:1 — but the button has to be seen as a button: its fill or its edge, whichever stands out more.",
             "--brand-edge", "--card-bg", Edge, "Point --brand-edge at a lighter brand step in dark, or a darker one in light.",
-            AlternativeForeground: "--brand"),
+            AlternativeForeground: "--brand-solid"),
         new("Focus ring on the page", "The ring a focused control draws is how a keyboard user knows where they are: 3:1.",
             "--focus-ring", "--bg", Edge, "Point --focus-ring at a brand step further from the canvas."),
         new("Focus ring on a card", "The same ring on a card.",
@@ -132,7 +144,7 @@ internal static class ThemeChecks
     public static List<HueCheck> Hue(IReadOnlyDictionary<string, Rgba> dark)
     {
         var checks = new List<HueCheck>();
-        if (!dark.TryGetValue("--brand", out var brand)) return checks;
+        if (!dark.TryGetValue("--brand-solid", out var brand)) return checks;
         var brandHue = Colour.Hue(brand);
 
         foreach (var (family, token) in Families)

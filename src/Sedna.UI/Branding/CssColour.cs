@@ -35,8 +35,11 @@ internal readonly record struct Rgba(double R, double G, double B, double A = 1)
             int.Parse(text.AsSpan(at, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
     }
 
+    // A channel that went through linear light and back can fall a hair under the byte it started
+    // as, so the rounding is taken from a hair above.
     private static string Byte(double channel) =>
-        ((int)Math.Round(Math.Clamp(channel, 0, 1) * 255)).ToString("x2", CultureInfo.InvariantCulture);
+        ((int)Math.Round(Math.Clamp(channel, 0, 1) * 255 + 1e-7, MidpointRounding.AwayFromZero))
+        .ToString("x2", CultureInfo.InvariantCulture);
 }
 
 /// <summary>

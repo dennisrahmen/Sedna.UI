@@ -78,7 +78,7 @@ public class SednaThemeTests
         // So: collect every palette token the semantic tier references in either variant, and
         // assert the theme declares all of them. Every built-in theme is checked, not just
         // Sedna's own — a theme built from generated ramps (forest, cobalt) is exactly the case
-        // that could quietly miss a step FromAnchor was never asked to generate.
+        // that could quietly miss a step the ramp was never asked to work out.
         var referenced = ReferencedPaletteTokens();
         Assert.NotEmpty(referenced);
 
