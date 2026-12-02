@@ -230,7 +230,7 @@ public class ExampleFormRulesTests
         var problems = new List<string>();
         foreach (var (path, source) in Examples())
         {
-            foreach (Match m in Regex.Matches(source, @"role=""search"""))
+            if (Regex.IsMatch(source, @"role=""search"""))
                 problems.Add($"{path}: role=\"search\" — use <search>");
             foreach (Match m in Regex.Matches(source, @"<search\b[^>]*>"))
             {

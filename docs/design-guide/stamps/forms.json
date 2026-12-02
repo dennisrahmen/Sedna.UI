@@ -304,7 +304,7 @@
     "src/Sedna.UI/css-parts/69-tone.css": "97ec973b87e69fa2",
     "src/Sedna.UI/css-parts/80-utilities.css": "dcd9399627a08f1a",
     "src/Sedna.UI/js-parts/21-dependent.js": "bbaec1ea170566c5",
-    "src/Sedna.UI/js-parts/21-reveal.js": "b6aca9e5af3e677a"
+    "src/Sedna.UI/js-parts/21-reveal.js": "963b3723c5c1d940"
   },
   "/form-textarea": {
     "src/Sedna.UI.Catalogue/Components/Pages/FormTextarea.razor": "88d0e1a451944310",

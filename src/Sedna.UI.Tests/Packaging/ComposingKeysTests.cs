@@ -99,8 +99,10 @@ public class ComposingKeysTests
             if (name is "00-core.js" or "10-markup.js" or "20-value.js") continue;
             var lines = File.ReadAllLines(file);
             for (var i = 0; i < lines.Length; i++)
+            {
                 if (Regex.IsMatch(lines[i], @"\.isComposing|\.keyCode\s*===?\s*229") && !lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal))
                     offenders.Add($"{name}:{i + 1}: {lines[i].Trim()}");
+            }
         }
         // An input event carries no key code: the one `input` handler that reads isComposing is the ghost text's.
         Assert.True(offenders.All(o => o.StartsWith("23-ghost.js", StringComparison.Ordinal)),

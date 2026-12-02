@@ -824,7 +824,7 @@ window.sednaUi = window.sednaUi || {};
         var fields = scope.querySelectorAll('input[data-sedna-revealed]');
         for (var i = 0; i < fields.length; i++) {
             var id = fields[i].id;
-            var button = id ? document.querySelector('[data-reveal][aria-controls~="' + id.replace(/"/g, '\\"') + '"]') : null;
+            var button = id ? document.querySelector('[data-reveal][aria-controls~="' + CSS.escape(id) + '"]') : null;
             show(fields[i], button, false);
         }
     }
