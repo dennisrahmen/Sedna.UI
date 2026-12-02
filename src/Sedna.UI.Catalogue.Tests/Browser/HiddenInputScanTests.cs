@@ -63,7 +63,8 @@ public class HiddenInputScanTests(CatalogueAppFixture app)
 
     private const string Edges = """
         () => {
-          const rgb = c => { const m = c.match(/[\d.]+/g); return m ? m.slice(0, 4).map(Number) : null; };
+          const painted = (() => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); return (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }; })();
+          const rgb = c => { if (!c || c === 'transparent') return null; const v = painted(c); return v[3] === 1 ? v.slice(0, 3) : v; };
           const opaque = c => { const v = rgb(c); return v && (v.length < 4 || v[3] > 0.99); };
           const lum = ([r, g, b]) => {
             const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
