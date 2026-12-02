@@ -6876,7 +6876,10 @@
       "family": "tab-count"
     },
     "tab-panel": {
-      "family": "tab-panel"
+      "family": "tab-panel",
+      "attributes": [
+        "[hidden]"
+      ]
     },
     "table": {
       "family": "table",

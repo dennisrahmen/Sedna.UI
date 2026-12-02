@@ -53,11 +53,13 @@ public static class SednaTabs
     /// <param name="key">This panel's key — the same as its tab's.</param>
     /// <param name="selected">The app's selected key.</param>
     /// <param name="prefix">The same prefix its tab was given.</param>
+    /// <param name="focusable">A panel of text only is a tab stop while it is shown (<c>tabindex</c> 0, and -1 when hidden), so the keyboard reaches its text.</param>
     /// <returns>The attributes, for <c>@attributes</c>.</returns>
-    public static IReadOnlyDictionary<string, object> Panel(string key, string? selected, string prefix = "tabs")
+    public static IReadOnlyDictionary<string, object> Panel(string key, string? selected, string prefix = "tabs", bool focusable = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        return new Dictionary<string, object>(StringComparer.Ordinal)
+        var shown = string.Equals(key, selected, StringComparison.Ordinal);
+        var attributes = new Dictionary<string, object>(StringComparer.Ordinal)
         {
             ["role"] = "tabpanel",
             ["id"] = $"{prefix}-panel-{key}",
@@ -66,7 +68,10 @@ public static class SednaTabs
             // and shows it on a match, which selects its tab. An engine without that value
             // hides it as plain `hidden`. Selected: a false bool, which Blazor leaves out
             // entirely, where the string "false" would still hide the panel.
-            ["hidden"] = string.Equals(key, selected, StringComparison.Ordinal) ? false : "until-found",
+            ["hidden"] = shown ? false : "until-found",
         };
+        // Hidden by `until-found`, a panel is still laid out and focusable: it is no tab stop then.
+        if (focusable) attributes["tabindex"] = shown ? "0" : "-1";
+        return attributes;
     }
 }

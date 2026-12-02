@@ -4751,6 +4751,20 @@ window.sednaUi = window.sednaUi || {};
             if (panel) {
                 if (isIt) panel.hidden = false;
                 else panel.setAttribute('hidden', 'until-found');
+                stop(panel);
+            }
+        }
+    }
+    function stop(panel) {
+        if (panel.hasAttribute('tabindex')) panel.tabIndex = panel.hidden ? -1 : 0;
+    }
+    function syncPanels(scope) {
+        var lists = (scope && scope.querySelectorAll ? scope : document).querySelectorAll('[data-tabs]:not([data-tabs="managed"])');
+        for (var i = 0; i < lists.length; i++) {
+            var tabs = lists[i].querySelectorAll('[role="tab"]');
+            for (var j = 0; j < tabs.length; j++) {
+                var panel = document.getElementById(tabs[j].getAttribute('aria-controls') || '');
+                if (panel) stop(panel);
             }
         }
     }
@@ -4800,10 +4814,11 @@ window.sednaUi = window.sednaUi || {};
     }
     function watch() {
         showCurrent();
+        syncPanels();
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 for (var j = 0; j < records[i].addedNodes.length; j++) {
-                    if (records[i].addedNodes[j].nodeType === 1) showCurrent(records[i].addedNodes[j]);
+                    if (records[i].addedNodes[j].nodeType === 1) { showCurrent(records[i].addedNodes[j]); syncPanels(records[i].addedNodes[j]); }
                 }
             }
         }).observe(document.documentElement, { childList: true, subtree: true });

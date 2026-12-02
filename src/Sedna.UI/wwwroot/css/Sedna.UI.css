@@ -6487,6 +6487,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .tab--active .tab-count,
 .tab[aria-selected="true"] .tab-count { background: var(--brand-tint); color: var(--brand-text); }
 .tab-panel { padding-top: var(--space-7); }
+.tab-panel[hidden] { padding: 0; border: 0; margin: 0; }
 .tabs.tabs--fill {
     display: grid;
     grid-auto-flow: column;

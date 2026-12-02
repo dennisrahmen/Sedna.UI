@@ -17,7 +17,8 @@
    The panels a tab hides are `hidden="until-found"`, so the browser's find-in-page
    still searches them and, on a match, shows that panel: `beforematch` selects its tab
    — a click, in a managed list. An engine without the value hides them as `hidden`
-   does. A text-only panel takes tabindex="0", so the keyboard can reach its text.
+   does. A text-only panel takes tabindex="0", so the keyboard can reach its text; the script holds that stop to the shown
+   panel (a hidden one takes -1), and a panel the tabs hide has no padding, border or margin.
 
    The arrows follow the tablist's `aria-orientation`: Left and Right in a horizontal
    one (swapped in a right-to-left page), Up and Down in a vertical one. Home and End
@@ -69,6 +70,24 @@
             if (panel) {
                 if (isIt) panel.hidden = false;
                 else panel.setAttribute('hidden', 'until-found');
+                stop(panel);
+            }
+        }
+    }
+
+    /* A panel written with a tab stop (a text-only one, so the keyboard can reach its text) has it
+       only while it is shown: a hidden panel is laid out, and would otherwise be reachable. */
+    function stop(panel) {
+        if (panel.hasAttribute('tabindex')) panel.tabIndex = panel.hidden ? -1 : 0;
+    }
+
+    function syncPanels(scope) {
+        var lists = (scope && scope.querySelectorAll ? scope : document).querySelectorAll('[data-tabs]:not([data-tabs="managed"])');
+        for (var i = 0; i < lists.length; i++) {
+            var tabs = lists[i].querySelectorAll('[role="tab"]');
+            for (var j = 0; j < tabs.length; j++) {
+                var panel = document.getElementById(tabs[j].getAttribute('aria-controls') || '');
+                if (panel) stop(panel);
             }
         }
     }
@@ -131,11 +150,12 @@
 
     function watch() {
         showCurrent();
+        syncPanels();
         // Childlist only: what is written back is a scroll position, not a node.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 for (var j = 0; j < records[i].addedNodes.length; j++) {
-                    if (records[i].addedNodes[j].nodeType === 1) showCurrent(records[i].addedNodes[j]);
+                    if (records[i].addedNodes[j].nodeType === 1) { showCurrent(records[i].addedNodes[j]); syncPanels(records[i].addedNodes[j]); }
                 }
             }
         }).observe(document.documentElement, { childList: true, subtree: true });
