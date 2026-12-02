@@ -244,7 +244,10 @@
         // Shut with the key, or waiting behind the row whose submenu is still held for the pointer.
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
         var waiting = !!menu && menu.hasAttribute('data-sub-waiting') && !anchor.hasAttribute('data-closing') && !anchor.hasAttribute('data-open');
-        open = open && !anchor.hasAttribute('data-closed') && !waiting;
+        // A menu that is closed holds no submenu open: WebKit reports the pointer leaving an item
+        // some frames after the pick hid it, while :hover still names the anchor.
+        var shut = !!menu && (menu.hasAttribute('hidden') || (menu.hasAttribute('popover') && !menu.matches(':popover-open')));
+        open = open && !shut && !anchor.hasAttribute('data-closed') && !waiting;
         raise(sub, open);
         var opener = anchor.querySelector(':scope > [data-menu-sub]');
         if (opener) opener.setAttribute('aria-expanded', String(open));

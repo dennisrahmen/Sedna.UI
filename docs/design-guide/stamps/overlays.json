@@ -16,7 +16,7 @@
     "src/Sedna.UI/css-parts/36-modal.css": "709419c0b2db2c5b",
     "src/Sedna.UI/css-parts/40-skeleton.css": "ab10b278a6dcc7ac",
     "src/Sedna.UI/css-parts/60-lists.css": "5978c8885aeb5603",
-    "src/Sedna.UI/css-parts/63-drawer.css": "f8fb728e901be2f4",
+    "src/Sedna.UI/css-parts/63-drawer.css": "b296d436b8a8f634",
     "src/Sedna.UI/js-parts/29-sheet.js": "7541544331abf014",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "310ae414a1921b0a",
     "src/Sedna.UI/js-parts/42-modal.js": "13ef1c4a8aabe869"
@@ -39,7 +39,7 @@
     "src/Sedna.UI.Catalogue/Examples/Modal/ScrollingBody.razor": "81bd58fea2f7f1d6",
     "src/Sedna.UI.Catalogue/Examples/Modal/Widths.razor": "eb301c8a7abc370f",
     "src/Sedna.UI/css-parts/36-modal.css": "709419c0b2db2c5b",
-    "src/Sedna.UI/css-parts/63-drawer.css": "f8fb728e901be2f4",
+    "src/Sedna.UI/css-parts/63-drawer.css": "b296d436b8a8f634",
     "src/Sedna.UI/js-parts/29-sheet.js": "7541544331abf014",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "310ae414a1921b0a",
     "src/Sedna.UI/js-parts/42-modal.js": "13ef1c4a8aabe869"

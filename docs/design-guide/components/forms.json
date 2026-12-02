@@ -121,7 +121,7 @@
       { "text": "One line of text", "instead": "/form-text" }
     ],
     "goals": [ "write-a-longer-text", "mention-someone", "suggest-the-rest" ],
-    "stamp": "0ca4bf6e34028ab7"
+    "stamp": "fc3487d4e2817992"
   },
   {
     "page": "/form-datetime",
@@ -175,7 +175,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-and-pick-one", "pick-several-as-chips", "enter-several-addresses", "search-a-server-list", "pick-from-a-tree", "pick-from-a-hierarchy", "tick-whole-branches", "choose-a-model", "open-a-panel-upward" ],
-    "stamp": "387ebf0d534b74fa"
+    "stamp": "a6e02282bde5479f"
   },
   {
     "page": "/form-choice",

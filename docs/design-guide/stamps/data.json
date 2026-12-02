@@ -20,7 +20,7 @@
     "src/Sedna.UI/css-parts/54-data-viz.css": "5693602ac6fd2d54",
     "src/Sedna.UI/css-parts/54-stat.css": "b19d974b3466780b",
     "src/Sedna.UI/css-parts/68-workflow.css": "0f4b9df2d62c011d",
-    "src/Sedna.UI/js-parts/20-tips.js": "faefe93a38347bb0"
+    "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e"
   },
   "/calendar": {
     "src/Sedna.UI.Catalogue/Components/Pages/Calendar.razor": "b92e388228307ed8",
@@ -49,7 +49,7 @@
     "src/Sedna.UI/css-parts/59-table-extensions.css": "22dadeba9e93796c",
     "src/Sedna.UI/css-parts/66-calendar-agenda.css": "589026f3d49df597",
     "src/Sedna.UI/css-parts/66-calendar.css": "321003ec91fa16dc",
-    "src/Sedna.UI/js-parts/20-tips.js": "faefe93a38347bb0",
+    "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/22-popover.js": "06e4cef76b8bd47d",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "72880d6c21ac76e2"
   },
@@ -127,7 +127,7 @@
     "src/Sedna.UI/css-parts/69-tone.css": "51f94fb552bda42d",
     "src/Sedna.UI/js-parts/21-readonly.js": "5b20258743ff7fbd",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
-    "src/Sedna.UI/js-parts/22-menu.js": "714f4dbd8959d0ef",
+    "src/Sedna.UI/js-parts/22-menu.js": "b1405f557c685c96",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62"
   },
   "/graph": {
@@ -166,9 +166,9 @@
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
     "src/Sedna.UI/graph-parts/56-edge-tools.js": "f9d3478cbdf0c1d5",
     "src/Sedna.UI/graph-parts/70-graph.js": "a126adda623ade1e",
-    "src/Sedna.UI/js-parts/20-tips.js": "faefe93a38347bb0",
+    "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/22-listbox.js": "4e57ca9e0de6a531",
-    "src/Sedna.UI/js-parts/22-menu.js": "714f4dbd8959d0ef",
+    "src/Sedna.UI/js-parts/22-menu.js": "b1405f557c685c96",
     "src/Sedna.UI/js-parts/22-tree.js": "0a9333e6eb06f5c7",
     "src/Sedna.UI/js-parts/23-combo.js": "a8f1d4f90967e071",
     "src/Sedna.UI/js-parts/23-mention.js": "49b14c88b5ba8dcb",
@@ -233,9 +233,9 @@
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
     "src/Sedna.UI/graph-parts/56-edge-tools.js": "f9d3478cbdf0c1d5",
     "src/Sedna.UI/graph-parts/70-graph.js": "a126adda623ade1e",
-    "src/Sedna.UI/js-parts/20-tips.js": "faefe93a38347bb0",
+    "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
-    "src/Sedna.UI/js-parts/22-menu.js": "714f4dbd8959d0ef",
+    "src/Sedna.UI/js-parts/22-menu.js": "b1405f557c685c96",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/43-graph.js": "4975e3a7312c8122",
     "src/Sedna.UI/js-parts/51-toast.js": "4bdaebad019e0ca7"
@@ -376,7 +376,7 @@
     "src/Sedna.UI/editor-parts/45-slash.js": "6ba2788f362aa07e",
     "src/Sedna.UI/editor-parts/65-mention.js": "cb53435e8a3eb5e9",
     "src/Sedna.UI/js-parts/22-listbox.js": "4e57ca9e0de6a531",
-    "src/Sedna.UI/js-parts/22-menu.js": "714f4dbd8959d0ef",
+    "src/Sedna.UI/js-parts/22-menu.js": "b1405f557c685c96",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "72880d6c21ac76e2",
     "src/Sedna.UI/js-parts/22-tree.js": "0a9333e6eb06f5c7",
     "src/Sedna.UI/js-parts/23-combo.js": "a8f1d4f90967e071",
@@ -405,7 +405,7 @@
     "src/Sedna.UI/js-parts/21-dependent.js": "ca4d24aecec59ca0",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
     "src/Sedna.UI/js-parts/22-listbox.js": "4e57ca9e0de6a531",
-    "src/Sedna.UI/js-parts/22-menu.js": "714f4dbd8959d0ef",
+    "src/Sedna.UI/js-parts/22-menu.js": "b1405f557c685c96",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "72880d6c21ac76e2",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/22-tree.js": "0a9333e6eb06f5c7",
@@ -459,7 +459,7 @@
     "src/Sedna.UI/css-parts/46-form-layout.css": "2d504e657d637e9c",
     "src/Sedna.UI/css-parts/54-data-viz.css": "5693602ac6fd2d54",
     "src/Sedna.UI/css-parts/54-heatmap.css": "3479b74e5cb53a1f",
-    "src/Sedna.UI/js-parts/20-tips.js": "faefe93a38347bb0"
+    "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e"
   },
   "/workflow": {
     "src/Sedna.UI.Catalogue/Components/Pages/Workflow.razor": "9a96599a0b23bb17",

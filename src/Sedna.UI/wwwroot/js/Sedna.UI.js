@@ -375,7 +375,7 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     ui.tips = (function () {
-        var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, linked = null, described = null;
+        var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
@@ -2113,7 +2113,8 @@ window.sednaUi = window.sednaUi || {};
         var open = inside || anchor.hasAttribute('data-open') || anchor.hasAttribute('data-hover') || anchor.matches(':hover, :focus-within');
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
         var waiting = !!menu && menu.hasAttribute('data-sub-waiting') && !anchor.hasAttribute('data-closing') && !anchor.hasAttribute('data-open');
-        open = open && !anchor.hasAttribute('data-closed') && !waiting;
+        var shut = !!menu && (menu.hasAttribute('hidden') || (menu.hasAttribute('popover') && !menu.matches(':popover-open')));
+        open = open && !shut && !anchor.hasAttribute('data-closed') && !waiting;
         raise(sub, open);
         var opener = anchor.querySelector(':scope > [data-menu-sub]');
         if (opener) opener.setAttribute('aria-expanded', String(open));

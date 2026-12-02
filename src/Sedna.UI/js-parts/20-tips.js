@@ -26,7 +26,7 @@
 (function (ui) {
 
     ui.tips = (function () {
-        var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, linked = null, described = null;
+        var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down

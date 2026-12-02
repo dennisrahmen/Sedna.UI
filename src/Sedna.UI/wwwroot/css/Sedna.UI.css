@@ -11120,7 +11120,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     display: flex;
     flex-direction: column;
     --drawer-width: 420px;
-    width: min(var(--drawer-width), 100vw);
+    width: min(var(--drawer-width), 100%);
     padding-block-end: var(--safe-block-end);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -11142,7 +11142,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     inset-block: auto 0;
     inset-inline: 0;
     --drawer-width: 480px;
-    width: min(var(--drawer-width), 100vw);
+    width: min(var(--drawer-width), 100%);
     margin-inline: auto;
     max-height: 85dvh;
     border: 1px solid var(--border);
