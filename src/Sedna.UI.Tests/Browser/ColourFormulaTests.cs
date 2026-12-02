@@ -226,4 +226,30 @@ public class ColourFormulaTests : ScriptTestBase
         foreach (var name in names)
             Assert.Equal(plain.GetProperty("tokens").GetProperty(name).ToString(), red.GetProperty("tokens").GetProperty(name).ToString());
     }
+
+    /// <summary>
+    /// The ramps are worked out at :root, so the main colours are set there: a main set on a descendant moves
+    /// nothing, and a subtree that names its own variant still follows the ones set on :root.
+    /// </summary>
+    [Fact]
+    public async Task Main_colours_are_set_on_root_and_a_variant_subtree_follows_them()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""<section id="below"><i id="probe"></i></section><section data-variant="light" id="band"><i id="inner"></i></section>""");
+        var read = """
+            () => {
+              const c = (id, n) => { const p = document.getElementById(id); p.style.color = ''; p.style.color = 'var(' + n + ')'; return getComputedStyle(p).color; };
+              return [c('probe', '--coral-600'), c('inner', '--coral-600'), c('inner', '--brand-text')];
+            }
+            """;
+        var before = await page.EvaluateAsync<string[]>(read);
+
+        await page.EvaluateAsync<object?>("() => document.getElementById('below').style.setProperty('--brand', '#16a34a')");
+        Assert.Equal(before, await page.EvaluateAsync<string[]>(read));   // below :root, nothing moves
+
+        await page.EvaluateAsync<object?>("() => document.documentElement.style.setProperty('--brand', '#16a34a')");
+        var after = await page.EvaluateAsync<string[]>(read);
+        Assert.NotEqual(before[1], after[1]);                              // the light band follows the root's
+        Assert.NotEqual(before[2], after[2]);
+    }
 }

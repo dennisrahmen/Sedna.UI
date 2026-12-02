@@ -10,7 +10,7 @@ public static class SednaUiBrand
 {
     /// <summary>
     /// The palette CSS for every theme in <paramref name="options"/> — <c>:root { … }</c> for
-    /// <see cref="SednaUiOptions.Default"/>, then <c>[data-theme="&lt;name&gt;"] { … }</c> for
+    /// <see cref="SednaUiOptions.Default"/>, then <c>:root[data-theme="&lt;name&gt;"] { … }</c> for
     /// each other registered theme.
     /// </summary>
     /// <remarks>
@@ -62,7 +62,7 @@ public static class SednaUiBrand
         {
             if (theme.Name == options.Default) continue;
 
-            css.Append("[data-theme=\"").Append(theme.Name).Append("\"]{");
+            css.Append(":root[data-theme=\"").Append(theme.Name).Append("\"]{");
             AppendColours(css, theme.Colours);
             css.Append('}');
         }
