@@ -110,7 +110,7 @@ public class FillModifierTests : ScriptTestBase
         {
             Assert.True(css.Contains($".{block}--fill-narrow > .menu-anchor", StringComparison.Ordinal),
                 $".{block}--fill has no .{block}--fill-narrow twin that treats a .menu-anchor as an item.");
-            Assert.Matches(new Regex(@"@media \(max-width: 560px\)\s*\{[^@]*\." + Regex.Escape(block) + @"\." + Regex.Escape(block) + "--fill-narrow"), css);
+            Assert.Matches(new Regex(@"@media \(max-width: 35rem\)\s*\{[^@]*\." + Regex.Escape(block) + @"\." + Regex.Escape(block) + "--fill-narrow"), css);
         }
     }
 

@@ -34,22 +34,22 @@
     "control-height": {
       "$type": "dimension",
       "$value": {
-        "value": 30,
-        "unit": "px"
+        "value": 1.875,
+        "unit": "rem"
       }
     },
     "control-height-lg": {
       "$type": "dimension",
       "$value": {
-        "value": 38,
-        "unit": "px"
+        "value": 2.375,
+        "unit": "rem"
       }
     },
     "control-height-sm": {
       "$type": "dimension",
       "$value": {
-        "value": 24,
-        "unit": "px"
+        "value": 1.5,
+        "unit": "rem"
       }
     }
   },

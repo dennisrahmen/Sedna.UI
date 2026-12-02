@@ -5,7 +5,7 @@
     "src/Sedna.UI.Catalogue/Examples/Audio/Player.razor": "35b0ca45276d0cc2",
     "src/Sedna.UI.Catalogue/Examples/Audio/Playlist.razor": "0ce58232bef568a9",
     "src/Sedna.UI.Catalogue/Examples/Audio/Recordings.razor": "81e21ccdbf149bfc",
-    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "d18261967553a4c9",
+    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "404659009c3fc2d2",
     "src/Sedna.UI/css-parts/60-lists.css": "a3d880f345617501",
     "src/Sedna.UI/css-parts/64-files.css": "a71cd5be8790ea5a",
     "src/Sedna.UI/css-parts/64-media-player.css": "39e51f851ac6d0da"
@@ -40,7 +40,7 @@
     "src/Sedna.UI.Catalogue/Examples/Chat/Thread.razor": "2a6de75a41451609",
     "src/Sedna.UI/css-parts/06-base-elements.css": "bc48cfc7c5b70ae1",
     "src/Sedna.UI/css-parts/13-frame-topbar.css": "d6b0ea0a726d3144",
-    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "d18261967553a4c9",
+    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "404659009c3fc2d2",
     "src/Sedna.UI/css-parts/34-forms.css": "fa19a8041f01b447",
     "src/Sedna.UI/css-parts/40-skeleton.css": "ab10b278a6dcc7ac",
     "src/Sedna.UI/css-parts/41-progress.css": "a8381d6e886bd899",
@@ -70,7 +70,7 @@
     "src/Sedna.UI.Catalogue/Examples/CodeBlocks/ClampedCodeBlock.razor": "17c3df9385ae86d7",
     "src/Sedna.UI.Catalogue/Examples/CodeBlocks/CodeBlocks.razor": "8b6415c19cb6d563",
     "src/Sedna.UI.Catalogue/Examples/CodeBlocks/FilesInACard.razor": "1e1182d5552f893f",
-    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "d18261967553a4c9",
+    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "404659009c3fc2d2",
     "src/Sedna.UI/css-parts/56-code-block.css": "b5ffd85a456f9ae1",
     "src/Sedna.UI/js-parts/28-code-block.js": "4bcd34687d4d7dca"
   },
@@ -253,7 +253,7 @@
     "src/Sedna.UI.Catalogue/Components/Pages/Video.razor": "788c16117657fe25",
     "src/Sedna.UI.Catalogue/Examples/Video/Grid.razor": "0c35130bdb3539c8",
     "src/Sedna.UI.Catalogue/Examples/Video/Player.razor": "77e3c4bd39f0cc59",
-    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "d18261967553a4c9",
+    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "404659009c3fc2d2",
     "src/Sedna.UI/css-parts/47-form-file.css": "68a3db415bf6bcea",
     "src/Sedna.UI/css-parts/64-files.css": "a71cd5be8790ea5a",
     "src/Sedna.UI/css-parts/64-media-player.css": "39e51f851ac6d0da"

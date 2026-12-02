@@ -16,6 +16,10 @@ public class TouchTargetTests
     /// <summary>A control: a name that says it is pressed — a close, a dismiss, a clear, a reveal.</summary>
     private static readonly Regex Control = new(@"\.(?<name>[a-z]+(?:-[a-z]+)*-(?:close|dismiss|clear|filter|reveal))(?![-\w])", RegexOptions.Compiled);
 
+    /// <summary>A length at the browser's default text size, 16 pixels to the rem.</summary>
+    internal static double Pixels(string number, string unit) =>
+        double.Parse(number, System.Globalization.CultureInfo.InvariantCulture) * (unit == "rem" ? 16 : 1);
+
     [Fact]
     public void Every_small_control_grows_its_hit_area_on_a_coarse_pointer()
     {
@@ -23,8 +27,8 @@ public class TouchTargetTests
         var small = new SortedSet<string>(StringComparer.Ordinal);
         foreach (Match rule in Rule.Matches(Tokens.WithoutMediaBlocks(css)))
         {
-            var size = Regex.Match(rule.Groups["body"].Value, @"(?<![-\w])(?:width|height)\s*:\s*(?<px>\d+)px");
-            if (!size.Success || int.Parse(size.Groups["px"].Value) >= Target) continue;
+            var size = Regex.Match(rule.Groups["body"].Value, @"(?<![-\w])(?:width|height)\s*:\s*(?<n>\d+(?:\.\d+)?)(?<unit>px|rem)");
+            if (!size.Success || Pixels(size.Groups["n"].Value, size.Groups["unit"].Value) >= Target) continue;
             foreach (Match name in Control.Matches(rule.Groups["selector"].Value))
                 small.Add(name.Groups["name"].Value);
         }
@@ -83,7 +87,8 @@ public class TouchTargetTests
         var box = Regex.Match(css, @"\.form-code\s*\{(?<body>[^{}]*)\}");
         Assert.True(box.Success);
         Assert.Matches(@"--code-cell\s*:\s*var\(--control-height\)", box.Groups["body"].Value);
-        var normal = int.Parse(Regex.Match(css, @"--control-height\s*:\s*(\d+)px").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var height = Regex.Match(css, @"--control-height\s*:\s*(\d+(?:\.\d+)?)(px|rem)");
+        var normal = Pixels(height.Groups[1].Value, height.Groups[2].Value);
         Assert.True(normal >= Target, $"--control-height is {normal}px, under the {Target}px touch target.");
     }
 }

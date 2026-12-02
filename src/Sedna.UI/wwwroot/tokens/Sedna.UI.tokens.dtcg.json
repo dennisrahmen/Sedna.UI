@@ -121,7 +121,8 @@
         "safe-inline-end": "env(safe-area-inset-right, 0px)",
         "safe-inline-start": "env(safe-area-inset-left, 0px)",
         "scrollbar-width": "auto",
-        "state-motion": "paused"
+        "state-motion": "paused",
+        "text-field-touch": "max(16px, 1rem)"
       }
     }
   },
@@ -1308,8 +1309,8 @@
     "code-clamp": {
       "$type": "dimension",
       "$value": {
-        "value": 360,
-        "unit": "px"
+        "value": 22.5,
+        "unit": "rem"
       }
     },
     "code-divider": {
@@ -1329,22 +1330,22 @@
     "control-height": {
       "$type": "dimension",
       "$value": {
-        "value": 36,
-        "unit": "px"
+        "value": 2.25,
+        "unit": "rem"
       }
     },
     "control-height-lg": {
       "$type": "dimension",
       "$value": {
-        "value": 44,
-        "unit": "px"
+        "value": 2.75,
+        "unit": "rem"
       }
     },
     "control-height-sm": {
       "$type": "dimension",
       "$value": {
-        "value": 28,
-        "unit": "px"
+        "value": 1.75,
+        "unit": "rem"
       }
     },
     "control-on": {
@@ -3316,8 +3317,8 @@
     "page-max": {
       "$type": "dimension",
       "$value": {
-        "value": 1800,
-        "unit": "px"
+        "value": 112.5,
+        "unit": "rem"
       }
     },
     "page-pad": {
@@ -4785,85 +4786,78 @@
     "text-1": {
       "$type": "dimension",
       "$value": {
-        "value": 10,
-        "unit": "px"
+        "value": 0.625,
+        "unit": "rem"
       }
     },
     "text-10": {
       "$type": "dimension",
       "$value": {
-        "value": 26,
-        "unit": "px"
+        "value": 1.625,
+        "unit": "rem"
       }
     },
     "text-11": {
       "$type": "dimension",
       "$value": {
-        "value": 40,
-        "unit": "px"
+        "value": 2.5,
+        "unit": "rem"
       }
     },
     "text-2": {
       "$type": "dimension",
       "$value": {
-        "value": 11,
-        "unit": "px"
+        "value": 0.6875,
+        "unit": "rem"
       }
     },
     "text-3": {
       "$type": "dimension",
       "$value": {
-        "value": 12,
-        "unit": "px"
+        "value": 0.75,
+        "unit": "rem"
       }
     },
     "text-4": {
       "$type": "dimension",
       "$value": {
-        "value": 13,
-        "unit": "px"
+        "value": 0.8125,
+        "unit": "rem"
       }
     },
     "text-5": {
       "$type": "dimension",
       "$value": {
-        "value": 14,
-        "unit": "px"
+        "value": 0.875,
+        "unit": "rem"
       }
     },
     "text-6": {
       "$type": "dimension",
       "$value": {
-        "value": 15,
-        "unit": "px"
+        "value": 0.9375,
+        "unit": "rem"
       }
     },
     "text-7": {
       "$type": "dimension",
       "$value": {
-        "value": 16,
-        "unit": "px"
+        "value": 1,
+        "unit": "rem"
       }
     },
     "text-8": {
       "$type": "dimension",
       "$value": {
-        "value": 18,
-        "unit": "px"
+        "value": 1.125,
+        "unit": "rem"
       }
     },
     "text-9": {
       "$type": "dimension",
       "$value": {
-        "value": 22,
-        "unit": "px"
-      }
-    },
-    "text-field-touch": {
-      "$type": "dimension",
-      "$value": {
-        "value": 16,
-        "unit": "px"
+        "value": 1.375,
+        "unit": "rem"
       }
     }
   },
@@ -4897,8 +4891,8 @@
     "topbar-height": {
       "$type": "dimension",
       "$value": {
-        "value": 44,
-        "unit": "px"
+        "value": 2.75,
+        "unit": "rem"
       }
     },
     "topbar-hover": {

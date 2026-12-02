@@ -80,7 +80,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "3a47e92055762d1b"
+    "stamp": "1ff61566006c646e"
   },
   {
     "page": "/utility-safe-area",
