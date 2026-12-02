@@ -70,7 +70,7 @@
       { "page": "/bottombar#menu-first", "role": "part" },
       { "page": "/drawer", "role": "part" }
     ],
-    "how": "A .bottombar as the last child of .content, its items the few places used most and the current one aria-current. .layout--bottombar shows it in the sidebar's place below 560px, and a --start cell opens every page in a sheet.",
+    "how": "A .bottombar as the last child of .content, its items the few places used most and the current one aria-current. .layout--bottombar shows it in the sidebar's place below 35rem, and a --start cell opens every page in a sheet.",
     "avoid": "Filling the bar with every page: it holds the places used most, and the sheet it opens holds the rest."
   },
   {
@@ -253,7 +253,7 @@
       { "page": "/bottombar#on-a-phone-only", "role": "part" },
       { "page": "/nav#collapsed-rail", "role": "part" }
     ],
-    "how": ".layout--responsive forces the sidebar to its rail below 900px, or at 560px or 1200px with a modifier; .layout--flow lets the document scroll on a phone, and .layout--bottombar trades the sidebar for the bottom bar there.",
+    "how": ".layout--responsive forces the sidebar to its rail below 56.25rem, or at 35rem or 75rem with a modifier; .layout--flow lets the document scroll on a phone, and .layout--bottombar trades the sidebar for the bottom bar there.",
     "avoid": "Hiding parts of the frame with breakpoints of the app's own instead of .sidebar-wide and .topbar-wide."
   },
   {
@@ -264,7 +264,7 @@
       { "page": "/topbar#on-a-phone", "role": "primary" },
       { "page": "/frame#narrow-screens", "role": "part" }
     ],
-    "how": "A .topbar--responsive, or a topbar inside .layout--responsive, hides .topbar-wide under 560px: put it on what the reader can do without there, a hint, a line of state, a shortcut the menu covers. Whatever is left, the user widget and the leading button keep their place and the middle of the bar gives way.",
+    "how": "A .topbar--responsive, or a topbar inside .layout--responsive, hides .topbar-wide under 35rem: put it on what the reader can do without there, a hint, a line of state, a shortcut the menu covers. Whatever is left, the user widget and the leading button keep their place and the middle of the bar gives way.",
     "avoid": "Putting .topbar-wide on a button that is only in the header, or on the user widget: what the reader acts on has to stay reachable."
   },
   {

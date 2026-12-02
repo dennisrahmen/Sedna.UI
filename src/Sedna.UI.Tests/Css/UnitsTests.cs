@@ -22,7 +22,7 @@ public class UnitsTests
             var text = buffer.ToString().Trim();
             buffer.Clear();
             if (stack.Count == 0 || stack.Peek().StartsWith('@')) return;
-            var colon = text.IndexOf(':');
+            var colon = text.IndexOf(':', StringComparison.Ordinal);
             if (colon > 0) found.Add((Regex.Replace(stack.Peek(), @"\s+", " "), text[..colon].Trim(), text[(colon + 1)..].Trim()));
         }
         foreach (var c in css)

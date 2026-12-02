@@ -71,7 +71,7 @@ between them changes the container and not the links.
 
 On a phone, `.bottombar` is the last child of `.content`: in the flow, so `.page` ends where it
 begins. Its treatments are the default line, `--tint`, `--card` and `--icons`, over one markup, and
-`.layout--bottombar` shows it below 560px while hiding the sidebar there. It needs no z-index.
+`.layout--bottombar` shows it below 35rem while hiding the sidebar there. It needs no z-index.
 
 ### The C# surface
 
@@ -119,7 +119,7 @@ backdrop, no focus trap and nothing behind it made inert, so the page stays usab
 its `CancellationToken` and its result are unchanged, and Escape with the focus inside it closes it
 through `requestClose()`, so `data-close-guard` still asks. The option is the dialog's attribute, so
 `ISednaOverlays.ShowAsync` honours it the same way. A `.drawer--dock` that is a direct child of `.layout`
-is a column of the frame from 900px wide: open, the content beside it narrows instead of being covered.
+is a column of the frame from 56.25rem wide: open, the content beside it narrows instead of being covered.
 A control carrying `aria-controls` that names a dialog and an `aria-expanded` has its `aria-expanded`
 set from the dialog's `open` whenever that changes, however the dialog opened or closed.
 `ISednaOverlays.ShowAsync<TComponent, TResult>` builds on it: `SednaOverlayHost` renders the component,
@@ -135,9 +135,9 @@ dependency list is exactly that one name.
 
 ## Responsive frame
 
-`.layout--responsive` on `.layout` turns the sidebar into the icon rail below 900px and trims the user
-widget's text at 900px and 560px. `.layout--compact-at-sm` moves the rail's width to 560px and
-`.layout--compact-at-lg` to 1200px. **Opt-in**: applying it automatically would change how every
+`.layout--responsive` on `.layout` turns the sidebar into the icon rail below 56.25rem and trims the user
+widget's text at 56.25rem and 35rem. `.layout--compact-at-sm` moves the rail's width to 35rem and
+`.layout--compact-at-lg` to 75rem. **Opt-in**: applying it automatically would change how every
 released app looks on a narrow screen with no app edit.
 
 The rail is written once, in `19-frame-responsive.css`, inside `@container style(--sedna-rail: forced)`.
