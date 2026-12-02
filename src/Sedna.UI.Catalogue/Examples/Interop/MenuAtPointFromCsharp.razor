@@ -1,7 +1,7 @@
 @using Microsoft.AspNetCore.Components.Web
 @inject ISednaUi Ui
 
-<div class="sedna-grid sedna-grid--sm sedna-grid--fit" style="max-width:560px; padding-bottom:160px">
+<div class="sedna-grid sedna-grid--sm sedna-grid--fit" style="max-width:35rem; padding-bottom:10rem">
     @foreach (var tile in _tiles)
     {
         <div class="card" id="@($"tile-{tile.Name}")" tabindex="0"

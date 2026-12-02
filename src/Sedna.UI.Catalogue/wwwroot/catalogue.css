@@ -20,7 +20,7 @@
     align-items: center;
     gap: 8px;
     padding: 0 4px 0 12px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--fg);
     white-space: nowrap;
@@ -44,7 +44,7 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 1100px;
+    max-width: 68.75rem;
     margin-inline: auto;
 }
 /* The split fills the column so the footer sits at the bottom; inside it the page and its
@@ -52,10 +52,10 @@
 .cat-body { flex: 1; }
 .cat-main { padding-bottom: 64px; }
 /* A page with contents beside it is given their width as well, so its examples keep theirs. */
-.cat-column:has(.cat-toc) { max-width: calc(1100px + 14rem + var(--space-9)); }
+.cat-column:has(.cat-toc) { max-width: calc(68.75rem + 14rem + var(--space-9)); }
 /* Below the split's stacking width the contents would sit above the page and push it down;
    the reader has the page itself to scroll, and the search to jump. */
-@container sedna-split (width < 900px) {
+@container sedna-split (width < 56.25rem) {
     .cat-toc { display: none; }
 }
 /* A page that is nothing but a page-level empty state — the 404 — wraps it in
@@ -74,7 +74,7 @@
 .cat-tier {
     flex-shrink: 0;
     margin-top: 4px;
-    font-size: 11px;
+    font-size: 0.6875rem;
     /* Its capitals in its middle, the library's own way: a whole, even line, trimmed, and
        the leading back in padding — an inherited 16.5px line starts the text between pixels. */
     line-height: round(1.5em, 2px);
@@ -105,14 +105,14 @@
     scroll-margin-top: 16px;
 }
 .cat-main > h2:first-child { margin-top: 8px; }
-.cat-main > h3 { margin: 26px 0 10px; font-size: 14px; }
+.cat-main > h3 { margin: 26px 0 10px; font-size: 0.875rem; }
 /* A page's lede card followed straight by an example: the example takes the gap, since the
    card may not. */
 .cat-main > .card + .cat-ex { margin-top: 38px; }
 
 .cat-anchor {
     margin-left: 8px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--muted);
     opacity: 0;
     transition: opacity 0.12s;
@@ -131,10 +131,10 @@
     padding-top: 40px;
     border-top: 1px solid var(--border);
 }
-.cat-group > h2 { margin: 0 0 14px; font-size: 20px; scroll-margin-top: 16px; }
-.cat-group > h3 { margin: 38px 0 10px; font-size: 16px; scroll-margin-top: 16px; }
+.cat-group > h2 { margin: 0 0 14px; font-size: 1.25rem; scroll-margin-top: 16px; }
+.cat-group > h3 { margin: 38px 0 10px; font-size: 1rem; scroll-margin-top: 16px; }
 .cat-group > h3:first-child { margin-top: 0; }
-.cat-group > h4 { margin: 24px 0 8px; font-size: 14px; }
+.cat-group > h4 { margin: 24px 0 8px; font-size: 0.875rem; }
 /* A table in a card among a principle's paragraphs: the card may not carry a margin here, so the
    text after it does. */
 .cat-group > .card + p,
@@ -155,11 +155,11 @@
    had a field of its own to round and to lift. A transparent mark has neither, and a
    drop shadow on one casts off the artwork's bounding box rather than off the mark. */
 .cat-hero-logo { width: 76px; height: 76px; flex-shrink: 0; }
-.cat-hero-text { flex: 1; min-width: 260px; }
-.cat-hero-text h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.cat-hero-text { flex: 1; min-width: 16.25rem; }
+.cat-hero-text h1 { font-size: 1.875rem; margin: 0 0 6px; letter-spacing: -0.01em; }
 .cat-hero-text p {
     margin: 0;
-    font-size: 15px;
+    font-size: 0.9375rem;
     color: var(--muted);
     line-height: 1.6;
 }
@@ -177,7 +177,7 @@
 .cat-pitch { margin: 30px 0 8px; }
 .cat-pitch-lede {
     margin: 0 0 16px;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.65;
 }
 /* Two by two, never three and one; a single column once two would be cramped. */
@@ -198,7 +198,7 @@
 }
 .cat-point-text { min-width: 0; line-height: 1.5; }
 .cat-point-text > strong { display: block; margin-bottom: 3px; }
-.cat-point-text > span { font-size: 13px; color: var(--muted); }
+.cat-point-text > span { font-size: 0.8125rem; color: var(--muted); }
 
 /* Between the pitch and the tiles: full width, where the hero's rule is a short accent. */
 .cat-divider {
@@ -211,7 +211,7 @@
 /* ── Overview tiles ───────────────────────────────────────────────────────── */
 .cat-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
     gap: 12px;
     margin-bottom: 26px;
 }
@@ -241,19 +241,19 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
+    font-size: 1.1875rem;
     background: var(--brand-tint);
     color: var(--brand-text);
 }
 /* The text takes the room the icon and the arrow leave, so the arrow sits at the tile's end
    however short the text is. */
 .cat-tile-text { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
-.cat-tile-text strong { font-size: 14px; color: var(--fg); }
-.cat-tile-text span { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.cat-tile-text strong { font-size: 0.875rem; color: var(--fg); }
+.cat-tile-text span { font-size: 0.7812rem; color: var(--muted); line-height: 1.55; }
 .cat-tile-go {
     flex-shrink: 0;
     align-self: center;
-    font-size: 17px;
+    font-size: 1.0625rem;
     color: var(--muted);
     transition: transform 0.12s, color 0.12s;
 }
@@ -317,14 +317,14 @@
    own rule, and two rules one above the other read as a gap. */
 .cat-ex:not(:has(~ .cat-ex)) { margin-bottom: 16px; padding-bottom: 0; border-bottom: 0; }
 .cat-ex > h2,
-.cat-ex > h3 { margin: 0 0 6px; font-size: 16px; scroll-margin-top: 16px; }
+.cat-ex > h3 { margin: 0 0 6px; font-size: 1rem; scroll-margin-top: 16px; }
 /* No measure cap. A `ch` cap looks like a reading measure and is not one here: the
    prose is 13px, so 84ch resolved to under 600px inside an 1100px column and every
    paragraph stopped half way across while the demo, the code block and the note beside
    it ran the full width. The content column is the measure. */
 .cat-ex > p {
     margin: 0 0 12px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--muted);
     line-height: 1.65;
 }
@@ -369,7 +369,7 @@
 /* ── Token swatches ──────────────────────────────────────────────────────── */
 .cat-swatches {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(14.375rem, 1fr));
     gap: 10px;
     margin-bottom: 26px;
 }
@@ -381,7 +381,7 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--card-bg);
-    font-size: 12px;
+    font-size: 0.75rem;
     min-width: 0;
 }
 .cat-chip {
@@ -391,7 +391,7 @@
     border: 1px solid var(--border);
 }
 .cat-swatch-text { min-width: 0; }
-.cat-swatch-name { font-family: var(--font-mono); font-size: 11.5px; word-break: break-all; }
+.cat-swatch-name { font-family: var(--font-mono); font-size: 0.7188rem; word-break: break-all; }
 /* overflow-wrap: anywhere, not word-break: break-all — a token's VALUE is prose-ish
    (`color-mix(in srgb, #2563eb 14%, transparent)`, a whole font stack) and should
    break at its spaces and commas first, and only mid-word when a single run is
@@ -399,7 +399,7 @@
    Without either, the long values overflowed the grid cell and put a horizontal
    scrollbar on the entire page. */
 .cat-swatch-value {
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: var(--muted);
     overflow-wrap: anywhere;
 }
@@ -417,7 +417,7 @@
 }
 .cat-pair-sample {
     display: inline-block;
-    min-width: 34px;
+    min-width: 2.125rem;
     padding: 1px 6px;
     border-radius: 4px;
     border: 1px solid var(--border);
@@ -430,14 +430,14 @@
     margin-top: 48px;
     padding-top: 18px;
     border-top: 1px solid var(--border);
-    font-size: 12.5px;
+    font-size: 0.7812rem;
     color: var(--muted);
     line-height: 1.7;
 }
 .cat-footer p { margin: 0 0 4px; }
 
 /* ── Mobile ──────────────────────────────────────────────────────────────── */
-@media (max-width: 900px) {
+@media (max-width: 56.25rem) {
     .cat-burger { display: inline-flex; }
     .cat-collapse { display: none; }
     .cat-topbrand { display: flex; }
@@ -477,7 +477,7 @@
     }
 
     .cat-hero-logo, .cat-mark--hero { width: 60px; height: 60px; }
-    .cat-hero-text h1 { font-size: 24px; }
+    .cat-hero-text h1 { font-size: 1.5rem; }
     .cat-hero-text { min-width: 0; }
     .cat-tiles, .cat-points { grid-template-columns: 1fr; }
     .cat-main { padding-bottom: 48px; }
@@ -490,7 +490,7 @@
 .cat-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .cat-guide-head > h2 { margin: 0; }
 .cat-guide-use { margin: 6px 0 18px; color: var(--muted); }
-.cat-guide > h3 { margin: 8px 0 12px; font-size: 14px; }
+.cat-guide > h3 { margin: 8px 0 12px; font-size: 0.875rem; }
 .cat-guide .cat-tiles { margin-bottom: 20px; }
 .cat-tile-ic--quiet { background: var(--bg-elevated); color: var(--muted); }
 .cat-guide-goals { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -500,7 +500,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-control);
     color: var(--fg);
-    font-size: 13px;
+    font-size: 0.8125rem;
 }
 .cat-guide-goals > li > a:hover { border-color: var(--brand); color: var(--brand-text); text-decoration: none; }
 /* The design guide's goals: one area at a time, a card per goal, two or three across. The card
@@ -509,15 +509,15 @@
 .cat-goals { margin-top: 16px; align-items: start; min-height: 100dvh; }
 .cat-goal { scroll-margin-top: 16px; }
 .cat-goal:target { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
-.cat-goal > .card-body > h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
-.cat-goal > .card-body > p { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--fg-soft); }
+.cat-goal > .card-body > h3 { margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.4; }
+.cat-goal > .card-body > p { margin: 0 0 8px; font-size: 0.8125rem; line-height: 1.6; color: var(--fg-soft); }
 .cat-goal > .card-body > p:last-child { margin-bottom: 0; }
 .cat-goal > .card-body > .cat-goal-avoid { color: var(--muted); }
 /* A link inside a sentence is told from the sentence by more than its colour. */
 .cat-goal a { text-decoration: underline; text-underline-offset: 2px; }
 
 
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .cat-head { flex-direction: column; gap: 6px; }
     .cat-tier { margin-top: 0; }
 }
