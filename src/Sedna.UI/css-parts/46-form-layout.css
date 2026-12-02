@@ -389,6 +389,16 @@
     background: var(--surface-here, var(--bg));
     border-top: 1px solid var(--border);
 }
+/* What the row covers, from the scroller's bottom edge: the contents of its parent are
+   kept clear of it (16-frame-page-scroll.css). The row's height is measured by
+   29-sticky.js and written on the parent as `--form-actions-measured`, which `--form-actions-height` is; without the script
+   it is one control and the row's padding. The save bar covers only while it shows. */
+:has(> .form-actions--sticky),
+:is([data-dirty], [data-dirty] *):has(> .form-actions--save-bar) {
+    --form-actions-measured: calc(var(--control-height) + 2 * var(--space-5) + 1px);
+    --form-actions-height: var(--form-actions-measured);
+    --sticky-reach-end: calc(var(--page-sticky-bottom, 0px) + var(--form-actions-height));
+}
 /* A sticky box stops at its scroller's padding, and the page pads its bottom edge,
    so the row in a page reaches through that padding to the edge itself — otherwise
    the fields show through the gap under it. The pairs below follow the page's own

@@ -677,6 +677,12 @@
       ]
     },
     "bottombar-accessory": {
+      "family": "bottombar-accessory",
+      "variants": [
+        "bottombar-accessory--wrap"
+      ]
+    },
+    "bottombar-accessory--wrap": {
       "family": "bottombar-accessory"
     },
     "bottombar-accessory-text": {
@@ -6033,10 +6039,15 @@
     "sedna-scroll--sm": {
       "family": "sedna-scroll"
     },
+    "sedna-scroll-fit": {
+      "family": "sedna-scroll-fit",
+      "attributes": [
+        "[data-scroll-fit]"
+      ]
+    },
     "sedna-scroll-x": {
       "family": "sedna-scroll-x",
       "attributes": [
-        "[data-scroll-end]",
         "[data-scroll-start]"
       ]
     },
@@ -7213,7 +7224,14 @@
     "toolbar": {
       "family": "toolbar",
       "variants": [
+        "toolbar--compact",
         "toolbar--sticky"
+      ]
+    },
+    "toolbar--compact": {
+      "family": "toolbar",
+      "attributes": [
+        "[data-stuck]"
       ]
     },
     "toolbar--sticky": {
@@ -7249,6 +7267,9 @@
     },
     "toolbar-input--wide": {
       "family": "toolbar-input"
+    },
+    "toolbar-keep": {
+      "family": "toolbar-keep"
     },
     "topbar": {
       "family": "topbar",
@@ -7297,6 +7318,12 @@
       ]
     },
     "topbar-section": {
+      "family": "topbar-section",
+      "variants": [
+        "topbar-section--wrap"
+      ]
+    },
+    "topbar-section--wrap": {
       "family": "topbar-section"
     },
     "topbar-spacer": {

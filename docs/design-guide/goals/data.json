@@ -121,13 +121,14 @@
   {
     "id": "expand-a-hierarchy-in-a-table",
     "goal": "Let the user open and close a hierarchy inside a table",
-    "phrases": [ "tree grid", "tree table", "nested rows", "expandable hierarchy", "treegrid" ],
+    "phrases": [ "tree grid", "tree table", "nested rows", "expandable hierarchy", "treegrid", "rows that expand into child rows", "child rows", "sub-rows", "expandable rows", "parent and child rows", "hierarchical table", "tree grid with pinned column", "indented rows with columns" ],
     "answer": [
       { "page": "/table-large#tree-grid", "role": "primary" },
+      { "page": "/table-large#pinned-tree-grid", "role": "part" },
       { "page": "/table-large#tree-grid-from-blazor", "role": "part" },
       { "page": "/tree", "role": "part" }
     ],
-    "how": "role=\"treegrid\" on the table, aria-level on each row and aria-expanded on each branch, a .tree-toggle in the tree column. The rows stay flat in the tbody and the script shows a row while every branch above it is open.",
+    "how": "role=\"treegrid\" on the table, aria-level on each row and aria-expanded on each branch, a .tree-toggle in the tree column. The rows stay flat in the tbody and the script shows a row while every branch above it is open. With .table--sticky and .table--pin-start in a scroller with a height, the head and the tree column stay in view.",
     "avoid": "Nesting tables inside rows to show children, which breaks the columns and the keyboard."
   },
   {

@@ -71,7 +71,7 @@ public class BusyStateTests
         "carousel-track",                       // a scroller the arrow keys move; nothing of its own runs
         "user-trigger", "user-signout",         // open the user's menu, and sign out; nothing of their own runs
         "breadcrumb-item", "citation",          // a link in a trail, and a source marker: they go somewhere
-        "sedna-scroll-x", "page", "card-body", "code-block", // a scroller the keyboard reaches: it is read, not run
+        "sedna-scroll-x", "sedna-scroll-fit", "page", "card-body", "code-block", // a scroller the keyboard reaches: it is read, not run
     };
 
     [Fact]

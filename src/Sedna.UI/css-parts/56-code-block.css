@@ -107,20 +107,24 @@
 
    The pane keeps `tabindex="0"` in both states: a scroll container that a keyboard
    cannot reach is a part of the page a keyboard cannot read. */
+.code-block--clamped { --code-lip: 4.25rem; }
+/* The pane is padded at its end by the lip, which lies over its last `--code-lip`, so at
+   the end of the scroll the last line stands above the lip and is read in full. */
 .code-block--clamped pre {
     max-height: var(--code-clamp);
     overflow-y: auto;
+    padding-block-end: calc(var(--space-6) + var(--code-lip));
 }
-/* The lip. `sticky` inside the scroller, so it sits over the last visible line at
-   whatever scroll position rather than at the bottom of the content. */
+/* The lip. A sibling of the pane that lies over its foot, whatever the scroll position,
+   and always the same height. */
 .code-block--clamped .code-block-lip {
     position: sticky;
     bottom: 0;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    height: 4.25rem;
-    margin-top: -4.25rem;
+    height: var(--code-lip);
+    margin-top: calc(-1 * var(--code-lip));
     padding-bottom: var(--space-4);
     background: linear-gradient(transparent, var(--bg) 70%);
     pointer-events: none;

@@ -52,7 +52,7 @@
      29-fullscreen.js
      29-sheet.js
      29-spy.js
-     29-sticky-toolbar.js
+     29-sticky.js
      29-time.js
      29-viewport.js
      30-markdown.js
@@ -4020,7 +4020,8 @@ window.sednaUi = window.sednaUi || {};
    query on `.sedna-scroll-x`, which WebKit does not have — so on an iPad a table
    that fits still drew the shadow, as though there were something to scroll to.
 
-   This writes the same two facts as attributes on every `.sedna-scroll-x`:
+   This writes the same two facts as attributes on every `.sedna-scroll-x` and
+   `.sedna-scroll-fit`:
 
      data-scroll-start   the scroller is at its inline start (or does not scroll)
      data-scroll-end     the scroller is at its inline end (or does not scroll)
@@ -4033,21 +4034,29 @@ window.sednaUi = window.sednaUi || {};
    that narrows, rows that arrive into one that is already there — so the marks never
    describe a size the scroller no longer has. Nothing here is a public member: the
    attributes are the whole contract.
+
+   A `.sedna-scroll-fit` is a scroller only while its content is wider than it: this also
+   writes `data-scroll-fit` on it then, and takes it off when the content fits again
+   (80-utilities.css). The width is measured while the frame does not scroll, where the
+   content overflows its box instead.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
+
+    var SELECTOR = '.sedna-scroll-x, .sedna-scroll-fit';
 
     // Watches the scroller and what it holds: the container narrowing and the content
     // growing both change whether it scrolls.
     var sizes = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             var t = entries[i].target;
-            var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
+            var el = t.matches(SELECTOR) ? t : t.closest(SELECTOR);
             if (el) mark(el);
         }
     });
 
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
+        if (el.classList.contains('sedna-scroll-fit')) el.toggleAttribute('data-scroll-fit', max > 1);
         // RTL scrolls into negative values in every current engine; the distance
         // from the start is the magnitude either way.
         var pos = Math.abs(el.scrollLeft);
@@ -4062,18 +4071,18 @@ window.sednaUi = window.sednaUi || {};
 
     function markAll(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        var all = scope.querySelectorAll('.sedna-scroll-x');
+        var all = scope.querySelectorAll(SELECTOR);
         for (var i = 0; i < all.length; i++) { mark(all[i]); track(all[i]); }
-        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) { mark(scope); track(scope); }
+        if (scope !== document && scope.classList && scope.matches(SELECTOR)) { mark(scope); track(scope); }
         // Rows added into a scroller that is already there change what it holds.
-        var holder = scope !== document && scope.closest ? scope.closest('.sedna-scroll-x') : null;
+        var holder = scope !== document && scope.closest ? scope.closest(SELECTOR) : null;
         if (holder) { mark(holder); track(holder); }
     }
 
     /* Capture, because `scroll` does not bubble. */
     document.addEventListener('scroll', function (e) {
         var el = e.target;
-        if (el && el.classList && el.classList.contains('sedna-scroll-x')) mark(el);
+        if (el && el.classList && el.matches(SELECTOR)) mark(el);
     }, true);
 
     window.addEventListener('resize', function () { markAll(); });
@@ -12311,75 +12320,189 @@ window.sednaUi = window.sednaUi || {};
 
 })(window.sednaUi);
 
-/* ── 29-sticky-toolbar.js ──────────────────────────────────────────────── */
-/* ── The height of a sticky toolbar ──────────────────────────────────────────
-   A `.table--sticky` head pins under a `.toolbar--sticky` that shares its parent, at
-   `--toolbar-sticky-reach` (35-toolbar.css). The reach needs the toolbar's height, which
-   changes as the toolbar wraps — onto two lines on a phone, onto one again when the
-   window widens — and CSS cannot read it. This measures each sticky toolbar and writes
-   its border-box height on its parent:
+/* ── 29-sticky.js ──────────────────────────────────────────────── */
+/* ── The sizes of sticky parts ───────────────────────────────────────────────
+   A part that sticks to an edge covers what scrolls under it, and the stylesheet needs
+   how much: the head of a `.table--sticky` pins under a `.toolbar--sticky`, a pinned
+   group row under the head, and every one of them states how far it reaches so that
+   focus and a link to a heading stop short of it (`--sticky-reach-start` and `-end`,
+   16-frame-page-scroll.css). The sizes change as parts wrap — a toolbar onto two lines
+   on a phone, a head cell onto two, a row of actions — and CSS cannot read them. This
+   measures each part and writes its border-box size on the element whose contents it
+   covers, its host, as a `-measured` property the stylesheet's own token is made of
+   (`--table-head-height` is `--table-head-measured`), so a height an app sets itself on
+   the host is not replaced by the measurement:
 
-     <div class="page" style="--toolbar-sticky-height: 86px">
+     <div class="page" style="--toolbar-sticky-measured: 86px">
        <div class="toolbar toolbar--sticky">…</div>
        <div class="card"><table class="table table--sticky">…</table></div>
      </div>
 
-   Measured when the page loads, when content arrives, and whenever a toolbar changes
-   size. A value already there is not written again, so a re-render that put the parent's
-   `style` back is answered once and the observer below does not loop. When a toolbar
-   leaves, the height goes from its parent with it. Without the script the stylesheet
-   assumes one line. Nothing here is a public member: the property is the whole contract.
+     part                                   written on         property
+     .toolbar--sticky                       its parent         --toolbar-sticky-measured
+     .form-actions--sticky, --save-bar      its parent         --form-actions-measured
+     .table--sticky thead                   the table          --table-head-measured, --table-filter-measured
+     .table--sticky .tr-group > th          the table          --table-group-measured
+     .table--sticky-foot tfoot              the table          --table-foot-measured
+     .sticky-group-head                     its parent         --group-head-measured
+     .cal-agenda-head                       its parent         --cal-agenda-head-measured
+     .chat-day                              its parent         --chat-day-measured
+
+   The head's height is the `<thead>` less its filter row, which is written apart; the
+   group heads' is the foot of the lowest one, from the scroller's edge. A save bar counts
+   only while its form is marked `data-dirty`. Where several parts share a host the
+   tallest counts.
+
+   Measured when the page loads, when content arrives, and whenever a part changes size.
+   A value already there is not written again, so a re-render that put a host's `style`
+   back is answered once and the observer below does not loop. When a part leaves, its
+   value goes from its host with it. Without the script the stylesheet assumes one line of
+   each. Nothing here is a public member: the properties are the whole contract.
+
+   It also writes `data-stuck` on a `.toolbar--sticky` while it stands at its edge, which
+   35-toolbar.css reads for a compact toolbar: the toolbar's top is where its `top` puts
+   it, from the edge of what scrolls, and not before it (the rows are still scrolling
+   towards it) or past it (its parent is leaving). A compact toolbar that is shrunk is
+   not measured, so the height written is the one it has when it is whole.
+
+   Focus is the one other thing it does. The stylesheet keeps what the keyboard reaches
+   clear of a sticky part with `scroll-margin`, which Chromium honours when it scrolls a
+   focused element into view and WebKit does not: Safari leaves a field it finds partly in
+   view where it is, under the part. So after the keyboard moves focus, a focused element that
+   a sticky or fixed box is over, inside the margin its own `scroll-margin-block` states, is
+   scrolled out of it, in every scroller round it. Nothing moves for a click or a tap, where
+   the browser has kept the element clear already, or for an element taller than the room
+   between the parts.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var PROP = '--toolbar-sticky-height';
-    var SELECTOR = '.toolbar--sticky';
+    var SELECTOR = '.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .table--sticky, '
+        + '.sticky-group-head, .cal-agenda-head, .chat-day';
 
-    // [toolbar, parent] for every toolbar measured, so a parent whose toolbar left is
-    // cleared and a toolbar that moved is cleared from the parent it left.
-    var held = [];
+    // host -> { property: value } as last written, so what has gone can be taken off.
+    var written = new Map();
     var sizes = new ResizeObserver(function () { schedule(); });
     var styles = new MutationObserver(function () { schedule(); });
     var pending = false;
 
-    function hasToolbar(parent) {
-        for (var c = parent.firstElementChild; c; c = c.nextElementSibling) {
-            if (c.matches(SELECTOR) && c.isConnected) return true;
-        }
-        return false;
+    // Hundredths: exact enough for a head to meet the band, short enough to compare as text.
+    // Rounded up, so a row that pins under a part is never a hair above its foot.
+    function px(height) {
+        return Math.ceil(Math.round(height * 1e4) / 100) / 100 + 'px';
     }
 
-    function write(parent, value) {
-        if (parent.style.getPropertyValue(PROP) === value) return;
-        parent.style.setProperty(PROP, value);
+    function height(el) {
+        return el.getBoundingClientRect().height;
     }
+
+    function note(want, host, prop, value) {
+        var props = want.get(host);
+        if (!props) want.set(host, props = {});
+        // The tallest of several parts on one host; `value` is a number of pixels.
+        if (props[prop] === undefined || value > props[prop]) props[prop] = value;
+    }
+
+    function collect(parts, want, watched) {
+        for (var i = 0; i < parts.length; i++) {
+            var part = parts[i], host = part.parentElement;
+            if (!host) continue;
+
+            if (part.matches('.toolbar--sticky')) {
+                watched.push(part);
+                var held = written.get(host);
+                if (part.hasAttribute('data-stuck') && part.matches('.toolbar--compact') && held && held['--toolbar-sticky-measured']) {
+                    note(want, host, '--toolbar-sticky-measured', parseFloat(held['--toolbar-sticky-measured']));
+                    continue;
+                }
+                note(want, host, '--toolbar-sticky-measured', height(part));
+            } else if (part.matches('.form-actions--sticky, .form-actions--save-bar')) {
+                if (part.matches('.form-actions--save-bar') && !part.closest('[data-dirty]')) continue;
+                watched.push(part);
+                note(want, host, '--form-actions-measured', height(part));
+            } else if (part.matches('.sticky-group-head')) {
+                watched.push(part);
+                // Its own offset and its height: the foot of this head in the stack.
+                note(want, host, '--group-head-measured', (parseFloat(getComputedStyle(part).top) || 0) + height(part));
+            } else if (part.matches('.cal-agenda-head')) {
+                watched.push(part);
+                note(want, host, '--cal-agenda-head-measured', height(part));
+            } else if (part.matches('.chat-day')) {
+                watched.push(part);
+                note(want, host, '--chat-day-measured', height(part));
+            } else if (part.matches('.table--sticky')) {
+                collectTable(part, want, watched);
+            }
+        }
+    }
+
+    function collectTable(table, want, watched) {
+        var head = table.tHead;
+        if (head) {
+            watched.push(head);
+            var filter = head.querySelector(':scope > .tr-filter');
+            var filterHeight = 0;
+            if (filter) { watched.push(filter); filterHeight = height(filter); }
+            note(want, table, '--table-head-measured', Math.max(0, height(head) - filterHeight));
+            note(want, table, '--table-filter-measured', filterHeight);
+        }
+        var groups = table.querySelectorAll(':scope > tbody > .tr-group > th');
+        for (var g = 0; g < groups.length; g++) {
+            watched.push(groups[g]);
+            note(want, table, '--table-group-measured', height(groups[g]));
+        }
+        if (table.classList.contains('table--sticky-foot') && table.tFoot) {
+            watched.push(table.tFoot);
+            note(want, table, '--table-foot-measured', height(table.tFoot));
+        }
+    }
+
+    // The parts whose size is observed and the hosts whose style is, so a pass observes only
+    // what is new: observing a part again would report its size again, and every report is a pass.
+    var observed = new Set(), styled = new Set();
 
     function refresh() {
-        var kept = [];
-        for (var i = 0; i < held.length; i++) {
-            var toolbar = held[i][0], parent = held[i][1];
-            if (toolbar.isConnected && toolbar.parentElement === parent) { kept.push(held[i]); continue; }
-            sizes.unobserve(toolbar);
-            if (parent.style.getPropertyValue(PROP) && !hasToolbar(parent)) parent.style.removeProperty(PROP);
-        }
-        held = kept;
+        var want = new Map(), watched = [];
+        collect(document.querySelectorAll(SELECTOR), want, watched);
 
-        var all = document.querySelectorAll(SELECTOR);
-        for (var j = 0; j < all.length; j++) {
-            var bar = all[j], host = bar.parentElement;
-            if (!host) continue;
-            var known = false;
-            for (var k = 0; k < held.length; k++) if (held[k][0] === bar) { known = true; break; }
-            if (!known) {
-                held.push([bar, host]);
-                sizes.observe(bar);
-                styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+        // What has gone: a host that lost a part, or a part that lost its host.
+        written.forEach(function (props, host) {
+            var now = want.get(host);
+            for (var prop in props) {
+                if (now && now[prop] !== undefined) continue;
+                if (host.isConnected) host.style.removeProperty(prop);
+                delete props[prop];
             }
-            // Hundredths: exact enough for the head to meet the band, short enough to
-            // compare as text.
-            write(host, Math.floor(bar.getBoundingClientRect().height * 100) / 100 + 'px');
-        }
-        return all.length;
+            if (!host.isConnected) written.delete(host);
+        });
+
+        want.forEach(function (props, host) {
+            var held = written.get(host);
+            if (!held) written.set(host, held = {});
+            for (var prop in props) {
+                var value = px(props[prop]);
+                held[prop] = value;
+                if (host.style.getPropertyValue(prop) !== value) host.style.setProperty(prop, value);
+            }
+        });
+
+        var now = new Set(watched);
+        observed.forEach(function (part) {
+            if (!now.has(part)) { sizes.unobserve(part); observed.delete(part); }
+        });
+        now.forEach(function (part) {
+            if (!observed.has(part)) { sizes.observe(part); observed.add(part); }
+        });
+
+        // A host that has gone cannot be unobserved one by one: start again, which is rare.
+        var gone = false;
+        styled.forEach(function (host) { if (!written.has(host)) gone = true; });
+        if (gone) { styles.disconnect(); styled.clear(); }
+        written.forEach(function (props, host) {
+            if (styled.has(host)) return;
+            styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+            styled.add(host);
+        });
+        scheduleStuck();
     }
 
     function schedule() {
@@ -12390,11 +12513,94 @@ window.sednaUi = window.sednaUi || {};
 
     function watch() {
         refresh();
-        window.addEventListener('resize', schedule);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
-        // Content only: the height is a style, and the parents' styles are watched above.
-        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+        stuck();
+        window.addEventListener('resize', function () { schedule(); scheduleStuck(); });
+        document.fonts.ready.then(schedule, function () {});
+        // Content, and a save bar showing: the sizes are styles, and the hosts' styles are watched above.
+        new MutationObserver(schedule).observe(document.documentElement, {
+            childList: true, subtree: true, attributes: true, attributeFilter: ['data-dirty']
+        });
     }
+
+    function stuck() {
+        var bars = document.querySelectorAll('.toolbar--sticky');
+        for (var i = 0; i < bars.length; i++) {
+            var bar = bars[i], scroller = ui._.scrollerOf(bar), edge = 0, pad = 0;
+            if (scroller) {
+                var box = scroller.getBoundingClientRect();
+                edge = box.top + scroller.clientTop;
+                pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+            }
+            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0);
+            bar.toggleAttribute('data-stuck', Math.abs(bar.getBoundingClientRect().top - at) <= 0.5);
+        }
+    }
+
+    var stuckPending = false;
+    function scheduleStuck() {
+        if (stuckPending) return;
+        stuckPending = true;
+        requestAnimationFrame(function () { stuckPending = false; stuck(); });
+    }
+    // `scroll` does not bubble: capture, from every scroller and the document.
+    document.addEventListener('scroll', scheduleStuck, { capture: true, passive: true });
+
+    // The scrollers round an element, nearest first, ending with the document (null).
+    function scrollersOf(el) {
+        var list = [];
+        for (var s = ui._.scrollerOf(el); s; s = ui._.scrollerOf(s)) list.push(s);
+        list.push(null);
+        return list;
+    }
+
+    // Whether a box that sticks or is fixed, and does not hold `el`, is painted over the point.
+    function coveredAt(el, x, y) {
+        var hit = document.elementFromPoint(x, y);
+        for (var p = hit; p && p !== document.documentElement; p = p.parentElement) {
+            var position = getComputedStyle(p).position;
+            if (position === 'sticky' || position === 'fixed') return !p.contains(el);
+        }
+        return false;
+    }
+
+    // The keyboard's focus, and only when a box that sticks is over the element and there is room
+    // between the parts for it: a click, a tap and an element taller than the free band are left
+    // where they are.
+    function clear(el) {
+        if (!el.isConnected || !el.matches(':focus-visible')) return;
+        var style = getComputedStyle(el);
+        var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
+        if (!top && !bottom) return;
+        var scrollers = scrollersOf(el);
+        for (var i = 0; i < scrollers.length; i++) {
+            var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+            if (scroller) {
+                var box = scroller.getBoundingClientRect();
+                edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+            } else {
+                edge = { top: 0, bottom: document.documentElement.clientHeight };
+            }
+            if (rect.height > edge.bottom - edge.top - top - bottom) continue;
+            var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+            var by = 0;
+            // A pixel of play: a sub-pixel overlap of a fractional layout is not worth a scroll.
+            if (rect.top < edge.top + top - 1) {
+                if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+            } else if (rect.bottom > edge.bottom - bottom + 1) {
+                if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+            }
+            if (!by) continue;
+            if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+            else window.scrollBy({ top: by, behavior: 'instant' });
+        }
+    }
+
+    document.addEventListener('focusin', function (e) {
+        var el = e.target;
+        if (!(el instanceof Element)) return;
+        // After the browser's own scroll, which follows the event, and a field's scroll to its caret after that.
+        requestAnimationFrame(function () { requestAnimationFrame(function () { clear(el); }); });
+    });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();

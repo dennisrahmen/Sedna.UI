@@ -195,6 +195,17 @@
 }
 .bottombar-accessory > i { color: var(--brand-text); font-size: var(--text-6); }
 .bottombar-accessory-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* `--wrap` is for a sentence rather than a label: it takes a second line, and ends in an
+   ellipsis after that. The accessory's height is a minimum, so it grows with the text. */
+.bottombar-accessory--wrap .bottombar-accessory-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: round(1.3em, 2px);
+}
 /* A fixed-width slot for a .progress, which fills whatever holds it. A column, so the
    bar inside is a block with a height whatever element it was written as. */
 .bottombar-meter { flex: 0 0 48px; display: flex; flex-direction: column; }
@@ -332,4 +343,7 @@
     .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(50px + var(--space-5)); }
     .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 2.375rem; }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(38px + var(--space-3)); }
+    /* Two lines of text take more than 38px where the text is large. */
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
+    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
 }

@@ -25,6 +25,19 @@
     </p>
 </CatExample>
 
+<CatExample TExample="Examples.UtilityScroll.Fit" Title="Only when it overflows" Demo="ex-demo--block">
+    <p>
+        <strong>Narrow the window until the table is wider than its box.</strong>
+        <code>.sedna-scroll-fit</code> is a scroller only while its content is wider than it. While the
+        table fits, the frame scrolls nothing and a <code>.table--sticky</code> head sticks to the page, under
+        a <a href="/toolbar#toolbar-that-stays-in-view">sticky toolbar</a> if there is one; once it
+        overflows, the frame scrolls both ways, <code>--scroll-fit-max</code> high &mdash; a screenful by
+        default, set to 18rem here &mdash; and the head sticks inside it. 22-scroll-edge.js writes
+        <code>data-scroll-fit</code> on the frame while it overflows. Give it <code>tabindex="0"</code> and
+        a name like any scroller.
+    </p>
+</CatExample>
+
 <CatExample TExample="Examples.UtilityScroll.Horizontal" Title="Horizontal" Demo="ex-demo--block">
     <p>
         <code>.sedna-scroll-x</code> is the wrapper a wide table goes in, so the table scrolls sideways

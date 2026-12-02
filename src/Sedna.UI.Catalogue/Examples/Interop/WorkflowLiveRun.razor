@@ -329,7 +329,7 @@
                         {
                             <li data-state="@(_decided ? (option.Chosen ? "chosen" : "rejected") : null)">
                                 <span class="workflow-decision-option">@option.Name</span>
-                                <span class="meter"><span class="meter-fill" style="--value: @(option.Score)%"></span></span>
+                                <span class="meter" aria-hidden="true"><span class="meter-fill" style="--value: @(option.Score)%"></span></span>
                                 <span class="workflow-decision-score">@((option.Score / 100.0).ToString("0.00"))</span>
                                 @if (_decided)
                                 {

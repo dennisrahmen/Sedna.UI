@@ -43,7 +43,7 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
         await page.WaitForFunctionAsync("""
             () => {
               const bar = document.querySelector('.toolbar--sticky');
-              const written = parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-height'));
+              const written = parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-measured'));
               return Math.abs(written - bar.getBoundingClientRect().height) < 0.02;
             }
             """);
@@ -60,7 +60,7 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
                 toolbarTop: r(bar).top, toolbarBottom: r(bar).bottom, toolbarHeight: r(bar).height,
                 pad: parseFloat(getComputedStyle(bar).getPropertyValue('--toolbar-sticky-pad')),
                 theadTop: r(thead).top, theadBottom: r(thead).bottom,
-                measured: parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-height')),
+                measured: parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-measured')),
                 control, scrollTop: scroller.scrollTop, overflow: getComputedStyle(scroller).overflowY + ' ' + scroller.scrollHeight + '/' + scroller.clientHeight,
               });
             }
@@ -96,5 +96,26 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
         Assert.Equal(further.ToolbarBottom + further.Pad, further.TheadTop, 1);
 
         await page.Context.CloseAsync();
+    }
+
+    [Theory]
+    [InlineData(1280, 700)]
+    [InlineData(390, 700)]
+    public async Task The_keyboard_leaves_every_row_wholly_clear_of_the_toolbar_and_the_head(int width, int height)
+    {
+        if (app.NoBrowser) return;
+        var page = await OpenAt(width, height);
+        await page.EvaluateAsync<string>("() => { document.querySelector('.toolbar--sticky input').scrollIntoView({ block: 'center' }); return ''; }");
+        await page.FocusAsync(".toolbar--sticky input");
+        var problems = new List<string>();
+        foreach (var key in new[] { Keys.Tab, Keys.ShiftTab })
+            for (var i = 0; i < 24; i++)
+            {
+                await page.Keyboard.PressAsync(key);
+                await Js.Frames(page, 2);
+                var c = await page.EvaluateAsync<string>(Sedna.UI.Tests.TestSupport.FocusReach.Covered);
+                if (c.Length > 0) problems.Add($"{key} {i}: {c}");
+            }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 }

@@ -244,6 +244,27 @@
    hidden behind it. */
 .sedna-scroll-x { overflow-x: auto; overflow-y: hidden; container-type: scroll-state; }
 
+/* ── A frame that scrolls only when it has to ───────────────────────────────
+   `.sedna-scroll-fit` is for a table, or anything as wide as its data. While the content
+   fits the frame is not a scroller, and a `.table--sticky` head inside it sticks to the
+   page like any other; once the content is wider than the room, 22-scroll-edge.js writes
+   `data-scroll-fit` on the frame and it becomes a scroller on both axes, held to
+   `--scroll-fit-max` high so its head has a frame of its own to stick in:
+
+     <div class="sedna-scroll-fit" tabindex="0" role="group" aria-label="Open orders">
+       <table class="table table--sticky">…</table>
+     </div>
+
+   `--scroll-fit-max` is what a viewport leaves under the topbar and the page's padding, and
+   no less than a screenful of rows. Without the script the frame never scrolls. A pinned
+   column reads the frame's edges as it does a `.sedna-scroll-x`'s. */
+.sedna-scroll-fit { --scroll-fit-max: max(20rem, calc(100dvh - var(--topbar-height) - 2 * var(--page-pad))); }
+.sedna-scroll-fit[data-scroll-fit] {
+    overflow: auto;
+    max-height: var(--scroll-fit-max);
+    container-type: scroll-state;
+}
+
 /* And the block axis. `.sedna-scroll` supplied the scrollbar and the edge fade (in
    16-frame-page-scroll.css) but neither of the two declarations that make it a
    scroller at all, so every use of it was the class plus
@@ -265,7 +286,7 @@
 .sedna-scroll--lg { --scroll-max: 32rem; }
 /* A scroller the keyboard can reach rings inside itself: it is clipped by the card or the frame it
    sits in, and its own overflow cuts a ring drawn outside it. */
-:is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+:is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
 /* ── State ──────────────────────────────────────────────────────────────────
    The `hidden` attribute hides, whatever class the element carries. The browser hides
