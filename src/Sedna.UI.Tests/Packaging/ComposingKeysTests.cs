@@ -22,6 +22,7 @@ public class ComposingKeysTests
     /// <summary>File, registration text and the first line of the handler, with why no text field's composition reaches it. A handler is told from another of the same text by that line.</summary>
     private static readonly Dictionary<string, string> NotText = new()
     {
+        ["00-core.js::document.addEventListener('keydown', function () { guards.forEach(function (g) { g.cancel(); }); }, true); >> document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);"] = "only disarms a click guard",
         ["20-tips.js::document.addEventListener('keydown', function (e) { >> if (e.key !== 'Escape' || !tipEl || !tipEl.classList.contains('sedna-tip--visible')) return;"] = "hides a hint on Escape and edits nothing",
         ["21-readonly.js::document.addEventListener('keydown', function (e) { >> var t = e.target;"] = "a read-only field has no composition",
         ["22-listbox.js::document.addEventListener('keydown', function (e) { >> var box = e.target && e.target.matches && e.target.matches('.listbox[role=\"listbox\"]') ? e.target : null;"] = "the target is a listbox, which is not a text field",

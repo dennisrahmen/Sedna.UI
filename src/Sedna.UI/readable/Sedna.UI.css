@@ -1179,6 +1179,7 @@
     --flow-duration:     1.6s;   /* a .workflow streak, one spacing along its way */
     --roll-duration:     1.2s;   /* a .stat-value--roll counting up to its figure */
     --stagger-step:      30ms;
+    --menu-sub-close-delay: 250ms;  /* a submenu stays after the pointer leaves its row, so a diagonal move can reach it; 0 closes at once */
     --hover-delay:       400ms;  /* before a hover card opens under a resting pointer */   /* between two rows arriving in .table--stagger, .list--stagger */
 
     /* ── Corner rounding ────────────────────────────────────────────────────
@@ -2630,38 +2631,6 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .sidebar.collapsed.sidebar--areas > .nav { display: none; transition: display var(--motion-mid) allow-discrete, min-width var(--snap); }
 .sidebar.collapsed.sidebar--areas .nav-areas { border-inline-end: none; transition: border-inline-end var(--snap); }
 
-/* Rail-only hover flyout. The JS tip engine skips .sidebar precisely so this
-   pure-CSS variant owns the collapsed rail (no double tooltip).
-
-   ANCHOR-POSITIONED, and it has to be. The rail scrolls: .nav-scroll keeps its
-   `overflow-y: auto` when collapsed, and a scroll container clips both axes —
-   there is no combination of overflow values that scrolls vertically and lets a
-   child out sideways. So the flyout is `position: fixed`, which takes the
-   viewport as its containing block and is therefore not clipped by any of it.
-
-   That leaves the question of where to put it, and `position-area` answers it
-   without a measurement: `inline-end` is the column beside the anchor,
-   `align-self: anchor-center` lines it up with the anchor's middle. Both are
-   logical, so this mirrors under dir="rtl" with no rule in 70-rtl.css.
-
-   The name has to be scoped. Every rail item declares the SAME anchor-name, and
-   without `anchor-scope` the last one in tree order would win for all of them —
-   every flyout would appear beside the bottom item. `anchor-scope` confines each
-   name to its own element's subtree, which is where its ::after lives. */
-.sidebar.collapsed [data-tip] { anchor-name: --sedna-rail-tip; anchor-scope: --sedna-rail-tip; }
-.sidebar.collapsed [data-tip]:hover::after {
-    content: attr(data-tip);
-    position: fixed;
-    position-anchor: --sedna-rail-tip;
-    position-area: inline-end;
-    align-self: anchor-center;
-    margin-inline-start: var(--space-5);
-    background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
-    padding: var(--space-2) var(--space-4); border-radius: var(--radius-surface); font-size: var(--text-3); font-weight: 500;
-    white-space: nowrap; z-index: 400; box-shadow: var(--shadow-flyout);
-    pointer-events: none;
-}
-
 }
 
 /* ── 13-frame-topbar.css → @layer sedna.frame ──────────────────────────────────────────────── */
@@ -3262,17 +3231,20 @@ a.topbar-version--pre:hover {
     font-weight: 500;
     line-height: 1.45;
     box-shadow: var(--shadow-tip);
-    pointer-events: none;      /* never intercept the hover it describes */
+    pointer-events: none;      /* a hidden bubble is out of the pointer's way */
     opacity: 0;
     transform: translateY(2px);
     transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease;
 }
-.sedna-tip--visible { opacity: 1; transform: none; }
+.sedna-tip--visible { opacity: 1; transform: none; pointer-events: auto; }   /* hoverable while shown (WCAG 1.4.13) */
 .btn[data-tip] { cursor: pointer; }
 /* Press and hold shows the hint on touch, so the platform's own long-press
    behaviour on a trigger — the link preview, the text-selection loupe — would
-   fight it. Off on triggers only. */
-[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+   fight it. Off on triggers only, and only where a finger is the pointer: a hint
+   that restores a truncated cell's text must leave that text selectable for a mouse. */
+@media (hover: none) and (pointer: coarse) {
+    [data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 
 }
 
@@ -3768,25 +3740,6 @@ a.topbar-version--pre:hover {
     .layout--responsive .sidebar .nav-filter { display: none; }
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
     .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
-
-    /* The rail's own flyout, which is what carries the label once the text is
-       gone. Anchor-positioned for the reason spelled out in
-       12-frame-collapsed-rail.css: the rail scrolls, and a scroll container
-       clips both axes. Every value here is geometry; the surface comes from the
-       tokens the expanded flyout already uses. */
-    .layout--responsive .sidebar [data-tip] { anchor-name: --sedna-rail-tip; anchor-scope: --sedna-rail-tip; }
-    .layout--responsive .sidebar [data-tip]:hover::after {
-        content: attr(data-tip);
-        position: fixed;
-        position-anchor: --sedna-rail-tip;
-        position-area: inline-end;
-        align-self: anchor-center;
-        margin-inline-start: var(--space-5);
-        background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
-        padding: var(--space-2) var(--space-4); border-radius: var(--radius-surface); font-size: var(--text-3); font-weight: 500;
-        white-space: nowrap; z-index: 400; box-shadow: var(--shadow-flyout);
-        pointer-events: none;
-    }
 
     /* The user widget's second line is the first thing to go: it is the longest
        string in the header and the least load-bearing.
@@ -4938,13 +4891,13 @@ a.card.card--fill { display: flex; }
     min-block-size: var(--card-head-control);
     padding-block: 0;
 }
-/* The same three declarations `.modal-header h3` and `.drawer-header h3` make, for the
+/* The same three declarations the modal and drawer headers make for every heading level, for the
    same reason: a bare <h3> in a head otherwise keeps the UA stylesheet's 1em block
    margin and 1.17em size, so the head measures half again as tall as one holding a
    <strong> and the heading is bigger than the card it titles. Any level, because the
    level is the page outline's — a card that is a top-level section of its page is
    titled by an <h2>, a sign-in card by the page's <h1> — and the look is the card's. */
-.card-head :is(h1, h2, h3, h4) { margin: 0; font-size: var(--text-6); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.card-head :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .card-head-right { display: flex; align-items: center; gap: var(--space-4); }
 /* A leading slot — a drag grip, an icon, a fold toggle — before the title. The title
    then takes the room between it and the trailing actions. */
@@ -6334,7 +6287,19 @@ dialog.modal {
     padding: 0;
     color: var(--fg);
     --dialog-backdrop: var(--backdrop);
-    animation: sedna-modal-in var(--motion-fast) ease;
+    /* Closed is where the panel rests before and after, and `[open]` is the one place it is
+       shown, so a resting appearance never depends on an animation having run. The same
+       transition runs both ways: `display` and `overlay` keep a closing dialog displayed and in
+       the top layer for the fade out. An engine without `overlay` takes it away at once, and
+       42-modal-exit.js holds it for the same exit. */
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease,
+        display var(--motion-fast) allow-discrete, overlay var(--motion-fast) allow-discrete;
+}
+dialog.modal[open] { opacity: 1; transform: none; }
+@starting-style {
+    dialog.modal[open] { opacity: 0; transform: translateY(-10px) scale(0.97); }
 }
 /* `.modal`'s own `display: flex` is gated on nothing, so on a <dialog> it applies
    while the dialog is CLOSED as well — and an author rule outranks the UA's
@@ -6350,9 +6315,47 @@ dialog.modal {
    class; this is the modal's. */
 dialog.modal:not([open]) { display: none; }
 dialog.modal::backdrop {
-    background: var(--dialog-backdrop);
+    background-color: transparent;
     backdrop-filter: blur(2px);
+    transition: background-color var(--motion-fast) ease, display var(--motion-fast) allow-discrete, overlay var(--motion-fast) allow-discrete;
 }
+dialog.modal[open]::backdrop { background-color: var(--dialog-backdrop); }
+@starting-style {
+    dialog.modal[open]::backdrop { background-color: transparent; }
+}
+/* An engine without `overlay` holds the closing dialog displayed (42-modal-exit.js) and the page's
+   dimming is a shadow spread over the viewport that fades with it, as for a drawer. */
+dialog.modal {
+    --sedna-exit-duration: var(--motion-fast);
+    --sedna-exit-easing: ease;
+}
+/* Held displayed by 42-modal-exit.js, the closing dialog is no longer in the top layer, so the UA's
+   `position: absolute` would put it at its place in the document, with the page's height before it.
+   It is placed as an open modal is: fixed, centred in the viewport, on the modal rung. */
+dialog.modal[data-sedna-closing] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 500;
+}
+.modal[data-sedna-closing="modal"] {
+    box-shadow: var(--shadow-modal), 0 0 0 100vmax var(--dialog-backdrop);
+    animation: sedna-dim-out var(--sedna-exit-duration) var(--sedna-exit-easing) forwards;
+}
+/* A scroll that runs out inside a modal, or that starts on its backdrop, does not carry on to the
+   page behind: every modal dialog — a modal, a drawer, a sheet, the palette, a lightbox — and the
+   div forms of the same panels contain it, and so do the parts that scroll inside them. */
+/* WebKit chains a wheel that starts on a modal dialog or its backdrop to the page behind, and
+   `overscroll-behavior` is not honoured where nothing under the pointer scrolls. So the document
+   does not scroll while a modal is open: its position is kept, and the page is out of reach.
+   A document that scrolls shows a classic scrollbar's width again when it is hidden, so a flowing
+   page widens by it while a modal is open; no gutter is kept, because an app shell never scrolls
+   the document and would be narrowed by it every time. Overlay scrollbars (macOS, phones) have no
+   width and are unaffected. */
+html:has(dialog:modal) { overflow: hidden; }
+:is(dialog:modal, .modal-backdrop, .drawer-scrim) { overscroll-behavior: contain; }
+dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
+:is(.modal-body, .drawer-body, .palette-list) { overscroll-behavior: contain; }
 /* The usual modal markup wraps header, body and footer in a <form> — a
    `method="dialog"` one on a <dialog>, an ordinary one in a backdrop div — so the
    panel's flex column has to reach THROUGH the form, or it has exactly one flex
@@ -6365,10 +6368,6 @@ dialog.modal::backdrop {
    render whatever this says about the form. */
 .modal > form { display: contents; }
 
-@keyframes sedna-modal-in {
-    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
-    to   { opacity: 1; transform: none; }
-}
 /* The header and the footer keep their height whatever happens; only the body
    between them gives way. Without this a flex column shrinks all three, and the
    footer's padding is the first thing to go. */
@@ -6383,7 +6382,7 @@ dialog.modal::backdrop {
     border-start-start-radius: calc(var(--radius-panel) - 1px);
     border-start-end-radius: calc(var(--radius-panel) - 1px);
 }
-.modal-header h3 { margin: 0; font-size: var(--text-6); font-weight: 600; }
+.modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 .modal-close {
     display: flex;
     align-items: center;
@@ -16312,10 +16311,17 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 
 /* ── A submenu ──────────────────────────────────────────────────────────────
    An item that opens a further menu beside it: `.menu-sub-anchor` holds the item, which
-   carries `data-menu-sub` and `aria-haspopup="menu"`, and the `.menu.menu-sub` it opens.
+   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens.
    It opens under the pointer and while the focus is inside — Right enters it and Left
    leaves it, in 22-menu.js — beside the item, and flips to the other side where there
    is no room. Anchored and fixed for the reason the dropdown is: a menu scrolls. */
+/* Registered as a time, so the engine resolves what is written — `1.5s`, `calc(1s + 500ms)` — and
+   22-menu.js reads the result, rather than a string it would have to parse. */
+@property --menu-sub-close-delay {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 250ms;
+}
 .menu-sub-anchor { position: relative; anchor-name: --sedna-submenu; anchor-scope: --sedna-submenu; }
 .menu-sub-anchor > .menu-sub {
     display: none;
@@ -16326,8 +16332,17 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     margin-block-start: calc(var(--space-2) * -1);
     z-index: 550;
 }
-.menu-sub-anchor:is(:hover, :focus-within, [data-open]) > .menu-sub { display: block; }
+.menu-sub-anchor:is(:hover, :focus-within, [data-open], [data-hover]):not([data-closed]) > .menu-sub { display: block; }
+/* While a row keeps its submenu for the close delay (22-menu.js), a neighbouring row's waits,
+   so the submenu the pointer is heading for stays on top. */
+.menu[data-sub-waiting] > .menu-sub-anchor:not([data-closing], [data-open]) > .menu-sub { display: none; }
 .menu-sub-anchor > .menu-item[data-menu-sub] > :last-child { margin-inline-start: auto; }
+
+/* The hold that opens a menu at the pointer (22-menu.js) would fight the platform's own touch
+   callout and loupe, as a hint's does. */
+@media (hover: none) and (pointer: coarse) {
+    [data-menu-context] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 
 /* ── A menu at the pointer ──────────────────────────────────────────────────
    `.menu` with the `popover` attribute, opened by `data-menu-context` where the
@@ -16345,11 +16360,12 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     inset: auto;
     margin: 0;
     position: fixed;
-    position-anchor: --sedna-menu-point;
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     z-index: 550;
 }
+
+.menu[popover][data-menu-at-point]:not([data-menu-raised]) { position-anchor: --sedna-menu-point; }
 
 /* ── Value trigger ──────────────────────────────────────────────────────────
    A control that shows the CURRENT value of something and opens a menu to change it —
@@ -19860,7 +19876,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     /* The knob for a drawer that needs more room than a form — a record with a
        picture in it, a wide table. Set it on the drawer; the viewport still caps it. */
     --drawer-width: 420px;
-    width: min(var(--drawer-width), 100vw);
+    width: min(var(--drawer-width), 100%);
     /* The panel reaches the bottom edge in both forms — a side drawer spans the
        block axis, a sheet sits on it — so the home indicator would cross the footer's
        buttons on a phone. Padding rather than an offset, so the inset is filled with
@@ -19908,7 +19924,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     inset-block: auto 0;
     inset-inline: 0;
     --drawer-width: 480px;
-    width: min(var(--drawer-width), 100vw);
+    width: min(var(--drawer-width), 100%);
     margin-inline: auto;
     max-height: 85dvh;
     border: 1px solid var(--border);
@@ -20048,7 +20064,7 @@ dialog.drawer[open] { visibility: visible; transform: none; }
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
 }
-.drawer-header h3 { margin: 0; font-size: var(--text-6); font-weight: 600; }
+.drawer-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 /* The only scrolling part, so the header and footer stay put. */
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-7) var(--space-8); }
 /* The block that starts or ends the body adds no margin to its padding, as in a card. */
@@ -21116,7 +21132,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     color: var(--fg-soft);
     font-size: var(--text-4);
 }
-.spotlight-tip-title { display: block; color: var(--fg); font-weight: 600; margin-bottom: var(--space-2); }
+.spotlight-tip-title { display: block; color: var(--fg); font-size: inherit; font-weight: 600; margin: 0 0 var(--space-2); }   /* a span or a heading of any level */
 .spotlight-tip-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
 .spotlight-step { color: var(--muted); font-size: var(--text-2); font-variant-numeric: tabular-nums; }
 
@@ -21386,7 +21402,7 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
    THE `popover` ATTRIBUTE IS REQUIRED, and so is opening it from a control: a
    `popovertarget` button, or — for a trigger that cannot be a button, a count in a
    link, an avatar, a cell — any element with `data-popover="<id>"`, which
-   22-popover.js anchors with `anchor-name` and `position-anchor`. The platform
+   22-popover.js opens with the trigger as its invoker (`showPopover({ source })`). The platform
    supplies the rest — the top layer, light dismiss, Escape, focus handling, and
    `:popover-open`. 22-anchored.js closes an open popover when a scroll moves its
    trigger, because an anchored panel's offset is computed at reveal and never
@@ -30246,7 +30262,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-trigger::after { transition: none; }   /* 46 */
     .form-section--box > summary > .form-section-legend::before { transition: none; }   /* 46 — the boxed section's caret */
     .dropzone         { transition: none; }   /* 47 */
-    dialog.modal      { animation: none; }    /* 36 */
+    dialog.modal,
+    dialog.modal::backdrop { transition: none; }    /* 36 — it is there, and gone, at once */
     .modal-close      { transition: none; }   /* 36 */
     /* 36 — the slide arrives instead of rising into place, and the dot marking
        the current one changes width in one step. The dots still say where the
@@ -30319,7 +30336,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .drawer           { transition: none; }
     dialog.drawer     { transition: none; }
     dialog.drawer::backdrop { transition: none; }
-    .drawer[data-sedna-closing="modal"] { animation: none; }   /* the dim of a held, closing one */
+    .drawer[data-sedna-closing="modal"],
+    .modal[data-sedna-closing="modal"] { animation: none; }   /* the dim of a held, closing one */
     button.badge-ai   { transition: none; }   /* 66 — the AI label's hover edge */
     .fab-dial > .fab i { transition: none; }   /* 61 — the speed dial's icon turns at once */
 

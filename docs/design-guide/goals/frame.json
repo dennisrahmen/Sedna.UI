@@ -33,7 +33,7 @@
       { "page": "/topbar", "role": "part" },
       { "page": "/frame#narrow-screens", "role": "part" }
     ],
-    "how": ".collapsed on the .sidebar, toggled by a .topbar-btn--start in the header: the labels drop, the counts ride the icons and each link's data-tip becomes a flyout. .layout--responsive forces the rail on a narrow screen.",
+    "how": ".collapsed on the .sidebar, toggled by a .topbar-btn--start in the header: the labels drop, the counts ride the icons and each link's data-tip becomes its hover-hint label. .layout--responsive forces the rail on a narrow screen.",
     "avoid": "Hiding the sidebar altogether on a wide screen, which takes away the way to every other page."
   },
   {
@@ -207,7 +207,7 @@
       { "page": "/hover-hints#which-side", "role": "part" },
       { "page": "/button#icon-only", "role": "part" }
     ],
-    "how": "data-tip on the control, saying what it acts on and what changes; one bubble serves the whole document, on hover, on focus and on a press and hold. An icon button keeps its name in aria-label and its consequence in the hint.",
+    "how": "data-tip on the control, saying what it acts on and what changes; one bubble serves the whole document, on hover, on keyboard focus and on a press and hold; the pointer can move onto it, and the control is described by it while it shows. An icon button keeps its name in aria-label and its consequence in the hint.",
     "avoid": "Repeating the label in the hint, or making the hint the only label, which a screen reader does not take as a name."
   },
   {

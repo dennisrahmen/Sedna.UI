@@ -42,9 +42,9 @@
         </div>
 
         <div id="follow-hole" class="spotlight-hole spotlight-ring"></div>
-        <div id="follow-tip" class="spotlight-tip">
+        <div id="follow-tip" class="spotlight-tip" role="dialog" aria-labelledby="follow-tip-title">
             <div class="spotlight-tip-head">
-                <span class="spotlight-tip-title">@Steps[_step].Title</span>
+                <h3 class="spotlight-tip-title" id="follow-tip-title">@Steps[_step].Title</h3>
                 <button class="spotlight-tip-exit" type="button" @onclick="Restart">Start over</button>
             </div>
             <div class="spotlight-tip-body">@Steps[_step].Body</div>

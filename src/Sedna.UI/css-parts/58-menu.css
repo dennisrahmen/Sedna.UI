@@ -218,10 +218,17 @@
 
 /* ── A submenu ──────────────────────────────────────────────────────────────
    An item that opens a further menu beside it: `.menu-sub-anchor` holds the item, which
-   carries `data-menu-sub` and `aria-haspopup="menu"`, and the `.menu.menu-sub` it opens.
+   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens.
    It opens under the pointer and while the focus is inside — Right enters it and Left
    leaves it, in 22-menu.js — beside the item, and flips to the other side where there
    is no room. Anchored and fixed for the reason the dropdown is: a menu scrolls. */
+/* Registered as a time, so the engine resolves what is written — `1.5s`, `calc(1s + 500ms)` — and
+   22-menu.js reads the result, rather than a string it would have to parse. */
+@property --menu-sub-close-delay {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 250ms;
+}
 .menu-sub-anchor { position: relative; anchor-name: --sedna-submenu; anchor-scope: --sedna-submenu; }
 .menu-sub-anchor > .menu-sub {
     display: none;
@@ -232,8 +239,17 @@
     margin-block-start: calc(var(--space-2) * -1);
     z-index: 550;
 }
-.menu-sub-anchor:is(:hover, :focus-within, [data-open]) > .menu-sub { display: block; }
+.menu-sub-anchor:is(:hover, :focus-within, [data-open], [data-hover]):not([data-closed]) > .menu-sub { display: block; }
+/* While a row keeps its submenu for the close delay (22-menu.js), a neighbouring row's waits,
+   so the submenu the pointer is heading for stays on top. */
+.menu[data-sub-waiting] > .menu-sub-anchor:not([data-closing], [data-open]) > .menu-sub { display: none; }
 .menu-sub-anchor > .menu-item[data-menu-sub] > :last-child { margin-inline-start: auto; }
+
+/* The hold that opens a menu at the pointer (22-menu.js) would fight the platform's own touch
+   callout and loupe, as a hint's does. */
+@media (hover: none) and (pointer: coarse) {
+    [data-menu-context] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 
 /* ── A menu at the pointer ──────────────────────────────────────────────────
    `.menu` with the `popover` attribute, opened by `data-menu-context` where the
@@ -251,11 +267,12 @@
     inset: auto;
     margin: 0;
     position: fixed;
-    position-anchor: --sedna-menu-point;
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     z-index: 550;
 }
+
+.menu[popover][data-menu-at-point]:not([data-menu-raised]) { position-anchor: --sedna-menu-point; }
 
 /* ── Value trigger ──────────────────────────────────────────────────────────
    A control that shows the CURRENT value of something and opens a menu to change it —

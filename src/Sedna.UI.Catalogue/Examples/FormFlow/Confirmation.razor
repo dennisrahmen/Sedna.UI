@@ -4,7 +4,7 @@
         <p>Your reference number</p>
         <p class="confirmation-panel-ref">
             <span>TRD-7Q4K2M</span>
-            <button class="btn-bare" type="button" data-copy="TRD-7Q4K2M" aria-label="Copy the reference number"><i class="ri-file-copy-line"></i></button>
+            <button class="btn-bare" type="button" data-copy="TRD-7Q4K2M" aria-label="Copy the reference number" data-copy-live="#copy-say-confirmation"><i class="ri-file-copy-line" data-copied-hide></i><i class="ri-check-line" data-copied-show="ok"></i></button>
         </p>
     </div>
     <p>We have sent a confirmation to <strong>alex.fischer@example.com</strong>.</p>
@@ -13,3 +13,4 @@
     <p>Once the account is open you can order straight away. Payment terms apply from the first invoice.</p>
     <p><a href="#">What did you think of this service?</a> (takes 30 seconds)</p>
 </div>
+<span class="visually-hidden" id="copy-say-confirmation" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>

@@ -225,9 +225,9 @@ one to check by hand.
 
 Consequences visible in the CSS:
 
-- **CSS anchor positioning is used, and load-bearing.** The collapsed rail's hover flyout, `.popover`,
+- **CSS anchor positioning is used, and load-bearing.** `.popover`,
   `.menu` and `.form-combo-panel` depend on it, and both engines ship it. In an engine without it they
-  do not degrade — the flyout lands at its static position and the popover centres itself in the
+  do not degrade — the panel lands at its static position and the popover centres itself in the
   viewport.
 - **The select is a customizable select where the engine has one.** `.form-select` sets
   `appearance: base-select`, so the drop-down is a panel in the page rather than a platform widget, and

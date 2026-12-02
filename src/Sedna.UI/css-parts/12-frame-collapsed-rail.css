@@ -75,35 +75,3 @@
 .sidebar.collapsed.sidebar--areas > .nav { display: none; transition: display var(--motion-mid) allow-discrete, min-width var(--snap); }
 .sidebar.collapsed.sidebar--areas .nav-areas { border-inline-end: none; transition: border-inline-end var(--snap); }
 
-/* Rail-only hover flyout. The JS tip engine skips .sidebar precisely so this
-   pure-CSS variant owns the collapsed rail (no double tooltip).
-
-   ANCHOR-POSITIONED, and it has to be. The rail scrolls: .nav-scroll keeps its
-   `overflow-y: auto` when collapsed, and a scroll container clips both axes —
-   there is no combination of overflow values that scrolls vertically and lets a
-   child out sideways. So the flyout is `position: fixed`, which takes the
-   viewport as its containing block and is therefore not clipped by any of it.
-
-   That leaves the question of where to put it, and `position-area` answers it
-   without a measurement: `inline-end` is the column beside the anchor,
-   `align-self: anchor-center` lines it up with the anchor's middle. Both are
-   logical, so this mirrors under dir="rtl" with no rule in 70-rtl.css.
-
-   The name has to be scoped. Every rail item declares the SAME anchor-name, and
-   without `anchor-scope` the last one in tree order would win for all of them —
-   every flyout would appear beside the bottom item. `anchor-scope` confines each
-   name to its own element's subtree, which is where its ::after lives. */
-.sidebar.collapsed [data-tip] { anchor-name: --sedna-rail-tip; anchor-scope: --sedna-rail-tip; }
-.sidebar.collapsed [data-tip]:hover::after {
-    content: attr(data-tip);
-    position: fixed;
-    position-anchor: --sedna-rail-tip;
-    position-area: inline-end;
-    align-self: anchor-center;
-    margin-inline-start: var(--space-5);
-    background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
-    padding: var(--space-2) var(--space-4); border-radius: var(--radius-surface); font-size: var(--text-3); font-weight: 500;
-    white-space: nowrap; z-index: 400; box-shadow: var(--shadow-flyout);
-    pointer-events: none;
-}
-

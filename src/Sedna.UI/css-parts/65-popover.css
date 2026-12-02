@@ -18,7 +18,7 @@
    THE `popover` ATTRIBUTE IS REQUIRED, and so is opening it from a control: a
    `popovertarget` button, or — for a trigger that cannot be a button, a count in a
    link, an avatar, a cell — any element with `data-popover="<id>"`, which
-   22-popover.js anchors with `anchor-name` and `position-anchor`. The platform
+   22-popover.js opens with the trigger as its invoker (`showPopover({ source })`). The platform
    supplies the rest — the top layer, light dismiss, Escape, focus handling, and
    `:popover-open`. 22-anchored.js closes an open popover when a scroll moves its
    trigger, because an anchored panel's offset is computed at reveal and never

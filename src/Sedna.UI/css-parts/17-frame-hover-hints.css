@@ -22,15 +22,18 @@
     font-weight: 500;
     line-height: 1.45;
     box-shadow: var(--shadow-tip);
-    pointer-events: none;      /* never intercept the hover it describes */
+    pointer-events: none;      /* a hidden bubble is out of the pointer's way */
     opacity: 0;
     transform: translateY(2px);
     transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease;
 }
-.sedna-tip--visible { opacity: 1; transform: none; }
+.sedna-tip--visible { opacity: 1; transform: none; pointer-events: auto; }   /* hoverable while shown (WCAG 1.4.13) */
 .btn[data-tip] { cursor: pointer; }
 /* Press and hold shows the hint on touch, so the platform's own long-press
    behaviour on a trigger — the link preview, the text-selection loupe — would
-   fight it. Off on triggers only. */
-[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+   fight it. Off on triggers only, and only where a finger is the pointer: a hint
+   that restores a truncated cell's text must leave that text selectable for a mouse. */
+@media (hover: none) and (pointer: coarse) {
+    [data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 

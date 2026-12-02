@@ -9,14 +9,17 @@
      <div class="popover" id="outbox-detail" popover>…</div>
 
    `data-popover="<id>"` on any element opens and closes that popover from it, by click,
-   Enter or Space, and anchors it there: the trigger gets an `anchor-name`, the panel the
-   matching `position-anchor`, and 65-popover.css places it exactly as it places one
+   Enter or Space, and anchors it there: the trigger is the panel's invoker
+   (`showPopover({ source })`), and 65-popover.css places it exactly as it places one
    opened by a button. `sednaUi.popover.show(panel, trigger)` does the same from the
    app's own code. Nothing is measured and no coordinate is written. The click on a
    trigger inside a link is taken, so the link does not follow it.
 
-   The trigger gets aria-expanded and aria-controls; it needs a role and a tabindex of
-   the app's own when it is not focusable already, as any control does.
+   A trigger that is a button, a link or `role="button"` gets aria-expanded and aria-controls;
+   it needs a role and a tabindex of the app's own when it is not focusable already, as any
+   control does, and it writes `aria-expanded="false"` itself so it says so before it is first
+   opened. A row, a cell or a hover-only trigger gets neither: `aria-expanded` is not allowed
+   on a plain row, and a hover-only card is a glance.
 
    ONE PANEL, MANY TRIGGERS. Any number of triggers may name the same popover. Open at one
    and asked to open at another, it closes and opens again there — an anchored panel is
@@ -45,34 +48,19 @@
 
     var triggers = new WeakMap();
     var pinned = new WeakSet();   // hover cards a click has pinned open
-    var count = 0;
 
     function isOpen(panel) {
         try { return panel.matches(':popover-open'); } catch (err) { return false; }
     }
 
-    // Whether showPopover() takes a `source`, which makes the trigger the panel's invoker and
-    // so the popover around the trigger its ancestor. Read from the dictionary itself: the
-    // argument is converted, and its getter run, before the call fails on <html>, which is
-    // no popover — so nothing is shown and nothing is made.
-    var takesSource = false;
-    try {
-        document.documentElement.showPopover({ get source() { takesSource = true; return null; } });
-    } catch (err) { /* not a popover: thrown after the argument was read */ }
-
-    // The open auto popover a trigger sits in, which opening a panel from it must not close.
-    function around(trigger) {
-        var host = trigger.parentElement ? trigger.parentElement.closest('[popover]') : null;
-        return host && isOpen(host) ? host : null;
-    }
-
-    function anchor(panel, trigger) {
-        var name = trigger.style.getPropertyValue('anchor-name');
-        if (!name) {
-            name = '--sedna-popover-' + (++count);
-            trigger.style.setProperty('anchor-name', name);
-        }
-        panel.style.setProperty('position-anchor', name);
+    /* Whether the trigger is a control that opens a panel and can say so: a button, a link or
+       a role of button. A row or a cell that only carries `data-popover` is not allowed
+       `aria-expanded`, and a hover-only trigger's own action is something else: the card is
+       a glance there, not what the control opens. */
+    function expandable(trigger) {
+        if (trigger.getAttribute('data-popover-hover') === 'only') return false;
+        return trigger.tagName === 'BUTTON' || (trigger.tagName === 'A' && trigger.hasAttribute('href'))
+            || trigger.getAttribute('role') === 'button';
     }
 
     function show(panel, trigger) {
@@ -80,16 +68,17 @@
         var was = triggers.get(panel);
         if (trigger) {
             triggers.set(panel, trigger);
-            anchor(panel, trigger);
-            if (panel.id) trigger.setAttribute('aria-controls', panel.id);
+            if (panel.id && expandable(trigger)) trigger.setAttribute('aria-controls', panel.id);
         }
         // Open at another trigger: closed and opened again, which places it at this one.
         if (trigger && was && was !== trigger && isOpen(panel)) {
-            if (was.hasAttribute('data-popover')) was.setAttribute('aria-expanded', 'false');
+            if (was.hasAttribute('data-popover') && expandable(was)) was.setAttribute('aria-expanded', 'false');
             hide(panel);
         }
+        // The trigger is the panel's invoker: the platform anchors the panel to it, and a
+        // trigger inside another open popover makes that one its ancestor, which stays open.
         try {
-            if (trigger && takesSource && around(trigger)) panel.showPopover({ source: trigger });
+            if (trigger) panel.showPopover({ source: trigger });
             else panel.showPopover();
         } catch (err) { /* already open, or not a popover */ }
     }
@@ -134,6 +123,13 @@
 
     function request(panel, trigger, pin) {
         cancelFill();
+        // A trigger inside the trigger the card is open at, such as a details button in a
+        // hovered row, is already engaged: the card stays where it is, and a click only pins it.
+        var at = triggers.get(panel);
+        if (at && at !== trigger && at.contains(trigger) && isOpen(panel)) {
+            if (pin) pinned.add(panel);
+            return;
+        }
         var go = function () {
             if (pin) pinned.add(panel);
             show(panel, trigger);
@@ -170,7 +166,7 @@
         for (var i = 0; i < open.length; i++) {
             var p = open[i];
             if (p === panel || p.contains(panel)) continue;
-            if (takesSource && p.contains(trigger)) continue;
+            if (p.contains(trigger)) continue;
             var kind = (p.getAttribute('popover') || '').toLowerCase();
             if (kind !== '' && kind !== 'auto') continue;
             var t = triggers.get(p);
@@ -338,7 +334,8 @@
        until the next press or key: that is where the reader dismisses it. */
     var LONG_PRESS = 500, SLOP = 10;
     var press = null;     // { trigger, panel, id, x, y, timer, fired } while a finger is down
-    var pressed = null;   // the trigger whose long press opened its card, until its click
+    var pressed = ui._.clickGuard();   // armed by a long press that opened its card, until its click
+    var pressedOn = null;              // that trigger
     var held = null;      // { trigger, panel } of that card, until the next press or key
 
     function cancelPress() {
@@ -348,7 +345,7 @@
 
     document.addEventListener('pointerdown', function (e) {
         cancelPress();
-        pressed = null;
+        pressedOn = null;
         held = null;
         if (e.pointerType !== 'touch') return;
         var trigger = e.target instanceof Element ? e.target.closest('[data-popover][data-popover-hover]') : null;
@@ -357,7 +354,8 @@
         var p = press = { trigger: trigger, panel: panel, id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
         p.timer = setTimeout(function () {
             p.fired = true;
-            pressed = trigger;
+            pressed.arm();
+            pressedOn = trigger;
             held = { trigger: trigger, panel: panel };
             clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null;
             request(panel, trigger, true);
@@ -381,14 +379,14 @@
 
     // Before the trigger's own click handlers, and before the pin above: the press has acted.
     document.addEventListener('click', function (e) {
-        if (!pressed || !(e.target instanceof Node) || !pressed.contains(e.target)) return;
-        pressed = null;
+        if (!pressedOn || !(e.target instanceof Node) || !pressedOn.contains(e.target) || !pressed.take()) return;
+        pressedOn = null;
         e.preventDefault();
         e.stopImmediatePropagation();
     }, true);
 
     document.addEventListener('contextmenu', function (e) {
-        if ((press && press.trigger.contains(e.target)) || (pressed && pressed.contains(e.target))) e.preventDefault();
+        if ((press && press.trigger.contains(e.target)) || (pressedOn && pressedOn.contains(e.target))) e.preventDefault();
     }, true);
     document.addEventListener('keydown', function () { held = null; }, true);
 
@@ -407,7 +405,7 @@
             return;
         }
         var trigger = triggers.get(panel);
-        if (!trigger || !trigger.hasAttribute('data-popover')) return;
+        if (!trigger || !trigger.hasAttribute('data-popover') || !expandable(trigger)) return;
         trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     }, true);
 

@@ -182,7 +182,7 @@ public sealed class SednaUi : ISednaUi
         => _js.InvokeVoidAsync("sednaUi.tabs.select", tabOrPanelId).AsTask();
 
     /// <inheritdoc />
-    public Task OpenTabAsync(string url) => _js.InvokeVoidAsync("sednaUi.openTab", url).AsTask();
+    public Task<bool> OpenTabAsync(string url) => _js.InvokeAsync<bool>("sednaUi.openTab", url).AsTask();
 
     /// <inheritdoc />
     public async Task<string?> ShowModalAsync(string elementId, CancellationToken cancellationToken = default)

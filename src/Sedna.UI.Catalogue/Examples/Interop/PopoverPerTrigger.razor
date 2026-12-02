@@ -6,7 +6,7 @@
             {
                 <tr @key="order.Id">
                     <td><span class="text-mono" id="@($"order-{order.Id}")" data-popover="order-card" data-popover-hover
-                              tabindex="0" role="button">@order.Id</span></td>
+                              tabindex="0" role="button" aria-expanded="false">@order.Id</span></td>
                     <td>@order.Customer</td>
                     <td>@order.Due</td>
                 </tr>

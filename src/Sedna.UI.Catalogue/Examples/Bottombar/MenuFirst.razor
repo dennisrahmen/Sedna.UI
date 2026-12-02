@@ -67,7 +67,7 @@
 
     <nav class="bottombar bottombar--tint" aria-label="Main">
         <div class="bottombar-items">
-            <button class="bottombar-item bottombar-item--start" type="button" onclick="document.getElementById('dispatch-all-pages').showModal()">
+            <button class="bottombar-item bottombar-item--start" type="button" command="show-modal" commandfor="dispatch-all-pages">
                 <span class="bottombar-icon"><i class="ri-menu-line"></i></span>
                 <span class="bottombar-label">All pages</span>
             </button>
@@ -101,7 +101,7 @@
                 <div class="nav-scroll">
                     <div class="nav-section">
                         <span class="nav-section-label">Orders</span>
-                        <a class="nav-link active" href="#" aria-current="page"><i class="ri-inbox-line"></i><span>Queue</span><span class="nav-count">3</span></a>
+                        <a autofocus class="nav-link active" href="#" aria-current="page"><i class="ri-inbox-line"></i><span>Queue</span><span class="nav-count">3</span></a>
                         <a class="nav-link" href="#"><i class="ri-pause-circle-line"></i><span>On hold</span></a>
                         <a class="nav-link" href="#"><i class="ri-arrow-go-back-line"></i><span>Returns</span></a>
                     </div>

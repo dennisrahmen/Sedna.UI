@@ -1,4 +1,4 @@
-<button class="btn" type="button" onclick="document.getElementById('order-detail').showModal()">
+<button class="btn" type="button" command="show-modal" commandfor="order-detail">
     <i class="ri-side-bar-line"></i> <span>Open ORD-4209</span>
 </button>
 
@@ -37,7 +37,7 @@
     </div>
     <div class="drawer-footer">
         <button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button>
-        <button class="btn btn--go btn--solid" type="button" onclick="this.closest('dialog').close()">
+        <button autofocus class="btn btn--go btn--solid" type="button" onclick="this.closest('dialog').close()">
             <i class="ri-check-line"></i> <span>Dispatch what is reserved</span>
         </button>
     </div>

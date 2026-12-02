@@ -568,8 +568,8 @@ in `docs/architecture.md`, and the rules for crossing into .NET are **The intero
 - `search`'s index is client-side and registered up front. Searching a database is the app's own job —
   it renders `.search-panel` with the library's classes and leaves `data-search` off the input.
 
-- The hover-hint engine skips elements inside `.sidebar`; the collapsed rail has a CSS flyout, and both
-  firing produces a double tooltip.
+- The collapsed rail's labels are the hover hint: a rail link's `data-tip` is placed on the inline end
+  of the icon, on hover, keyboard focus and a long press, with no second path beside it.
 - An app suppresses hints by setting `sednaUi.tips.gate = el => …`. The library has no knowledge of
   what is suppressing them.
 - Settings are stored under the `sedna.` prefix, which apps do not need to configure — `localStorage` is
@@ -580,7 +580,7 @@ in `docs/architecture.md`, and the rules for crossing into .NET are **The intero
 
 ## Z-order
 
-topbar 60 < user widget 200 < collapsed-rail flyout 400 < drawer scrim 480 < drawer panel 490 < modal
+topbar 60 < user widget 200 < drawer scrim 480 < drawer panel 490 < modal
 backdrop 500 < spotlight 510 < popover and dropdown 550 < toast 600 < hover hints and reconnect banner
 1000. Use one of these values for a new overlay; 0, 1, 2 and 3 are for local stacking inside a
 component and are not part of the scale — a sticky table uses 1, 2 and 3, and `docs/architecture.md`
@@ -592,13 +592,14 @@ layer is added to the table in `docs/architecture.md` first.
 
 **The browser floor is the current release of two engines: Chromium (Chrome, Edge) and WebKit as
 Safari on iOS and iPadOS.** Every browser test runs in both. CSS anchor positioning is available in
-both, and these use it: `.popover`; the collapsed rail's hover flyout, which has no other
-option because `.nav-scroll` scrolls and a scroll container clips both axes; `.form-combo-panel`; and
+both, and these use it: `.popover`; `.form-combo-panel`; and
 `.menu`, for the same reason — an absolutely positioned panel is laid out inside the nearest scroll container and counts
 towards its scrollable overflow, so a menu opened in a toolbar or a scrolling table both grew that
 container a scrollbar and got clipped at its edge. Use anchor positioning where the alternative is
-measuring in JavaScript, not as a default. The one panel placed by measuring is the selection toolbar (`22-selection.js`): a text
-selection is not an element, so nothing can anchor to it.
+measuring in JavaScript, not as a default. What is placed by measuring: the selection toolbar
+(`22-selection.js`), because a text selection is not an element, and the bubbles of the hover hint
+(`20-tips.js`) and the spotlight (`41-spotlight.js`), which are placed against a rectangle that may be a
+graph record on a canvas.
 
 **It does not survive a scroll, and that is why `.menu` and `.popover` close on one.** Chromium
 computes an anchored `position: fixed` panel's offset when the panel becomes visible and never
@@ -606,8 +607,7 @@ recomputes it while the anchor scrolls, so the gap grows by exactly the scroll d
 wrong — measured at 4px → 154px after a 150px scroll, overshooting to −146px on the way back.
 `22-anchored.js` closes an open panel when a scroll moves its trigger, which is what a platform menu
 does anyway; nothing there measures or writes a coordinate, so the CSS is still the whole positioning
-model. The collapsed rail's flyout has the same fault and no fix, being a hover state with nothing to
-close — the pointer has to stay on the item for it to exist, which is what makes it the mild case.
+model.
 `AnchoredPanelTests` pins all of it.
 
 The drawer sits **below** the modal backdrop on purpose, so a modal opened from inside a drawer still

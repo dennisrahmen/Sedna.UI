@@ -15,11 +15,11 @@
                     <span>1 / 2</span>
                     <button class="btn btn--sm btn--ghost btn--icon" type="button" aria-label="Next version"><i class="ri-arrow-right-s-line"></i></button>
                 </span>
-                <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy-target="#art-doc-text" aria-label="Copy the summary">
-                    <i class="ri-file-copy-line"></i>
+                <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy-target="#art-doc-text" aria-label="Copy the summary" data-copy-live="#copy-say-artifactdrawer">
+                    <i class="ri-file-copy-line" data-copied-hide></i><i class="ri-check-line" data-copied-show="ok"></i>
                 </button>
                 <a class="btn btn--sm btn--ghost btn--icon" href="#" download="incident-summary.md" aria-label="Download the summary"><i class="ri-download-2-line"></i></a>
-                <button class="btn btn--sm btn--ghost btn--icon" type="button" aria-label="Close the summary"
+                <button autofocus class="btn btn--sm btn--ghost btn--icon" type="button" aria-label="Close the summary"
                         onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
             </div>
         </header>
@@ -35,3 +35,4 @@
         </div>
     </section>
 </dialog>
+<span class="visually-hidden" id="copy-say-artifactdrawer" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>
