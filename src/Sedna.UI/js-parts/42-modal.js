@@ -303,13 +303,11 @@
             if (toggles[i].getAttribute('aria-expanded') !== value) toggles[i].setAttribute('aria-expanded', value);
         }
     }
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            for (var i = 0; i < records.length; i++) {
-                if (records[i].target.tagName === 'DIALOG') syncToggles(records[i].target);
-            }
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
-    }
+    new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+            if (records[i].target.tagName === 'DIALOG') syncToggles(records[i].target);
+        }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
 
     // `cancel` does not bubble, so it is caught on the way down.
     document.addEventListener('cancel', function (e) {

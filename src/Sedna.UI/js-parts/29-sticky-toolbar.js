@@ -24,8 +24,8 @@
     // [toolbar, parent] for every toolbar measured, so a parent whose toolbar left is
     // cleared and a toolbar that moved is cleared from the parent it left.
     var held = [];
-    var sizes = 'ResizeObserver' in window ? new ResizeObserver(function () { schedule(); }) : null;
-    var styles = 'MutationObserver' in window ? new MutationObserver(function () { schedule(); }) : null;
+    var sizes = new ResizeObserver(function () { schedule(); });
+    var styles = new MutationObserver(function () { schedule(); });
     var pending = false;
 
     function hasToolbar(parent) {
@@ -45,7 +45,7 @@
         for (var i = 0; i < held.length; i++) {
             var toolbar = held[i][0], parent = held[i][1];
             if (toolbar.isConnected && toolbar.parentElement === parent) { kept.push(held[i]); continue; }
-            if (sizes) sizes.unobserve(toolbar);
+            sizes.unobserve(toolbar);
             if (parent.style.getPropertyValue(PROP) && !hasToolbar(parent)) parent.style.removeProperty(PROP);
         }
         held = kept;
@@ -58,8 +58,8 @@
             for (var k = 0; k < held.length; k++) if (held[k][0] === bar) { known = true; break; }
             if (!known) {
                 held.push([bar, host]);
-                if (sizes) sizes.observe(bar);
-                if (styles) styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+                sizes.observe(bar);
+                styles.observe(host, { attributes: true, attributeFilter: ['style'] });
             }
             // Hundredths: exact enough for the head to meet the band, short enough to
             // compare as text.
@@ -78,7 +78,6 @@
         refresh();
         window.addEventListener('resize', schedule);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
-        if (!('MutationObserver' in window)) return;
         // Content only: the height is a style, and the parents' styles are watched above.
         new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
     }

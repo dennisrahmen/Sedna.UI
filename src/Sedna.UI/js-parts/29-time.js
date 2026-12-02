@@ -218,7 +218,6 @@
 
     function watch() {
         update();
-        if (!('MutationObserver' in window)) return;
         var names = ['datetime', 'data-relative', 'data-countdown', 'lang'];
         for (var i = 0; i < UNITS.length; i++) {
             names.push('data-' + UNITS[i].name);

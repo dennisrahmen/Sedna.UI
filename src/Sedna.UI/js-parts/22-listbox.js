@@ -40,8 +40,8 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var typed = typeof WeakMap === 'function' ? new WeakMap() : null;
-    var anchors = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var typed = new WeakMap();
+    var anchors = new WeakMap();
     var counter = 0;
 
     function toArray(list) { return Array.prototype.slice.call(list); }
@@ -112,8 +112,8 @@
         return all.slice(Math.min(i, j), Math.max(i, j) + 1);
     }
 
-    function anchorOf(box) { return (anchors && anchors.get(box)) || activeOf(box); }
-    function setAnchor(box, o) { if (anchors) anchors.set(box, o); }
+    function anchorOf(box) { return anchors.get(box) || activeOf(box); }
+    function setAnchor(box, o) { anchors.set(box, o); }
 
     /* A move of the keyboard to `target`: in a single-answer listbox it chooses it; with Shift in a
        multiselectable one it extends from the anchor; otherwise it only moves. */
@@ -141,10 +141,10 @@
 
     function typeahead(box, key) {
         var now = Date.now();
-        var st = (typed && typed.get(box)) || { text: '', at: 0 };
+        var st = typed.get(box) || { text: '', at: 0 };
         st.text = (now - st.at > 700 ? '' : st.text) + key.toLowerCase();
         st.at = now;
-        if (typed) typed.set(box, st);
+        typed.set(box, st);
         var all = reachable(box);
         var from = all.indexOf(activeOf(box));
         var same = st.text.length > 1 && st.text.split('').every(function (c) { return c === st.text[0]; });

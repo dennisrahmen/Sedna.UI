@@ -67,7 +67,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var typed = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var typed = new WeakMap();
     var loading = [];
 
     function toArray(list) { return Array.prototype.slice.call(list); }
@@ -432,8 +432,8 @@
                 return;
             default:
                 if (key.length !== 1) return;
-                var state = typed ? typed.get(tree) : null;
-                if (!state) { state = {}; if (typed) typed.set(tree, state); }
+                var state = typed.get(tree);
+                if (!state) { state = {}; typed.set(tree, state); }
                 to = ui._.typeahead(state, key, rows, item, labelOf);
                 if (!to) return;
         }
@@ -455,16 +455,14 @@
         settleLoading();
     }
 
-    if (typeof MutationObserver === 'function') {
-        var queued = false;
-        new MutationObserver(function () {
-            if (queued) return;
-            queued = true;
-            Promise.resolve().then(function () { queued = false; sweep(); });
-        }).observe(document.documentElement, {
-            childList: true, subtree: true, attributes: true, attributeFilter: ['data-tree-lazy']
-        });
-    }
+    var queued = false;
+    new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        Promise.resolve().then(function () { queued = false; sweep(); });
+    }).observe(document.documentElement, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ['data-tree-lazy']
+    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweep);
     else sweep();
 

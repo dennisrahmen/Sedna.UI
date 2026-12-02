@@ -169,7 +169,7 @@ window.sednaUi = window.sednaUi || {};
         gone.forEach(function (w) { try { w.fn(); } catch (e) { /* the next one still runs */ } });
     }
     function whenGone(el, fn) {
-        if (!el || typeof MutationObserver !== 'function') return function () { };
+        if (!el) return function () { };
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {
@@ -598,18 +598,16 @@ window.sednaUi = window.sednaUi || {};
     function init() {
         refresh(document);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(function (records) {
-                var added = false;
-                for (var i = 0; i < records.length; i++) {
-                    var r = records[i];
-                    if (r.type === 'attributes') {
-                        if (r.target instanceof HTMLInputElement && r.target.type === 'checkbox') mirror(r.target);
-                    } else if (r.addedNodes.length || r.removedNodes.length) added = true;
-                }
-                if (added) soon();
-            }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
-        }
+        new MutationObserver(function (records) {
+            var added = false;
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'attributes') {
+                    if (r.target instanceof HTMLInputElement && r.target.type === 'checkbox') mirror(r.target);
+                } else if (r.addedNodes.length || r.removedNodes.length) added = true;
+            }
+            if (added) soon();
+        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
@@ -696,9 +694,7 @@ window.sednaUi = window.sednaUi || {};
         syncAll(document);
         document.addEventListener('change', soon, true);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
-        }
+        new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
@@ -788,9 +784,7 @@ window.sednaUi = window.sednaUi || {};
         syncAll();
         document.addEventListener('input', onInput, true);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
-        }
+        new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
@@ -1731,8 +1725,8 @@ window.sednaUi = window.sednaUi || {};
     else watch();
 })(window.sednaUi);
 (function (ui) {
-    var typed = typeof WeakMap === 'function' ? new WeakMap() : null;
-    var anchors = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var typed = new WeakMap();
+    var anchors = new WeakMap();
     var counter = 0;
     function toArray(list) { return Array.prototype.slice.call(list); }
     function listboxOf(el) { return el && el.closest ? el.closest('.listbox[role="listbox"]') : null; }
@@ -1792,8 +1786,8 @@ window.sednaUi = window.sednaUi || {};
         if (i < 0 || j < 0) return b ? [b] : [];
         return all.slice(Math.min(i, j), Math.max(i, j) + 1);
     }
-    function anchorOf(box) { return (anchors && anchors.get(box)) || activeOf(box); }
-    function setAnchor(box, o) { if (anchors) anchors.set(box, o); }
+    function anchorOf(box) { return anchors.get(box) || activeOf(box); }
+    function setAnchor(box, o) { anchors.set(box, o); }
     function moveTo(box, target, extend) {
         if (!target) return;
         activate(box, target);
@@ -1815,10 +1809,10 @@ window.sednaUi = window.sednaUi || {};
     }
     function typeahead(box, key) {
         var now = Date.now();
-        var st = (typed && typed.get(box)) || { text: '', at: 0 };
+        var st = typed.get(box) || { text: '', at: 0 };
         st.text = (now - st.at > 700 ? '' : st.text) + key.toLowerCase();
         st.at = now;
-        if (typed) typed.set(box, st);
+        typed.set(box, st);
         var all = reachable(box);
         var from = all.indexOf(activeOf(box));
         var same = st.text.length > 1 && st.text.split('').every(function (c) { return c === st.text[0]; });
@@ -2296,7 +2290,6 @@ window.sednaUi = window.sednaUi || {};
             detail: { trigger: name, popover: panel.id || null }
         }));
         if (panel.getAttribute('data-popover-for') === name) { go(); return; }
-        if (typeof MutationObserver !== 'function') { go(); return; }
         var p = pending = { panel: panel, trigger: trigger };
         p.observer = new MutationObserver(function () {
             if (pending !== p || panel.getAttribute('data-popover-for') !== name) return;
@@ -2519,7 +2512,6 @@ window.sednaUi = window.sednaUi || {};
     window.addEventListener('resize', function () { markAll(); });
     function watch() {
         markAll();
-        if (!('MutationObserver' in window)) return;
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var added = records[i].addedNodes;
@@ -2843,7 +2835,7 @@ window.sednaUi = window.sednaUi || {};
     else start();
 })(window.sednaUi);
 (function (ui) {
-    var typed = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var typed = new WeakMap();
     var loading = [];
     function toArray(list) { return Array.prototype.slice.call(list); }
     function isItem(el) { return !!el && el.nodeType === 1 && el.getAttribute('role') === 'treeitem'; }
@@ -3138,8 +3130,8 @@ window.sednaUi = window.sednaUi || {};
                 return;
             default:
                 if (key.length !== 1) return;
-                var state = typed ? typed.get(tree) : null;
-                if (!state) { state = {}; if (typed) typed.set(tree, state); }
+                var state = typed.get(tree);
+                if (!state) { state = {}; typed.set(tree, state); }
                 to = ui._.typeahead(state, key, rows, item, labelOf);
                 if (!to) return;
         }
@@ -3154,22 +3146,20 @@ window.sednaUi = window.sednaUi || {};
         toArray(document.querySelectorAll('[role="tree"]')).forEach(settleStop);
         settleLoading();
     }
-    if (typeof MutationObserver === 'function') {
-        var queued = false;
-        new MutationObserver(function () {
-            if (queued) return;
-            queued = true;
-            Promise.resolve().then(function () { queued = false; sweep(); });
-        }).observe(document.documentElement, {
-            childList: true, subtree: true, attributes: true, attributeFilter: ['data-tree-lazy']
-        });
-    }
+    var queued = false;
+    new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        Promise.resolve().then(function () { queued = false; sweep(); });
+    }).observe(document.documentElement, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ['data-tree-lazy']
+    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweep);
     else sweep();
 })(window.sednaUi);
 (function (ui) {
     var PICKER = '[data-color-picker]';
-    var states = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var states = new WeakMap();
     var writing = false;
     var drag = null;
     function clamp(n, lo, hi) { return n < lo ? lo : n > hi ? hi : n; }
@@ -3240,7 +3230,7 @@ window.sednaUi = window.sednaUi || {};
         return out;
     }
     function stateOf(picker) {
-        var st = states ? states.get(picker) : picker.__sednaColour;
+        var st = states.get(picker);
         if (st) return st;
         st = { h: 0, s: 1, v: 1, a: 1 };
         var fields = own(picker, '[data-color-value]');
@@ -3248,7 +3238,7 @@ window.sednaUi = window.sednaUi || {};
             var c = parse(fields[i].value);
             if (c) { set(st, c); break; }
         }
-        if (states) states.set(picker, st); else picker.__sednaColour = st;
+        states.set(picker, st);
         return st;
     }
     function set(st, c) {
@@ -3422,14 +3412,14 @@ window.sednaUi = window.sednaUi || {};
     function syncAll() {
         var pickers = document.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
-            var known = states ? states.has(pickers[i]) : !!pickers[i].__sednaColour;
+            var known = states.has(pickers[i]);
             if (!known || !pickers[i].style.getPropertyValue('--picker-hue')) render(pickers[i]);
         }
     }
     function resync(form) {
         var pickers = form.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
-            if (states) states.delete(pickers[i]); else pickers[i].__sednaColour = null;
+            states.delete(pickers[i]);
             render(pickers[i]);
         }
     }
@@ -3452,9 +3442,7 @@ window.sednaUi = window.sednaUi || {};
             var form = e.target;
             setTimeout(function () { if (form && form.querySelectorAll) resync(form); }, 0);
         }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
-        }
+        new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
@@ -3601,7 +3589,6 @@ window.sednaUi = window.sednaUi || {};
         nothing(host);
     }
     function nothing(host) {
-        if (!empty) return;
         var q = query(host);
         var none = !!q && !fromServer(host) && options(host).every(function (o) { return o.hidden; });
         if (empty.get(host) === none) return;
@@ -3739,8 +3726,8 @@ window.sednaUi = window.sednaUi || {};
         live.textContent = live.textContent === said ? said + ' ' : said;
         return said;
     }
-    var refused = typeof WeakMap === 'function' ? new WeakMap() : null;
-    var empty = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var refused = new WeakMap();
+    var empty = new WeakMap();
     function addChip(host, value, label) {
         var template = host.querySelector('template[data-combo-chip]');
         var input = inputOf(host);
@@ -3782,7 +3769,7 @@ window.sednaUi = window.sednaUi || {};
             if (bad && text) error.textContent = text;
             error.hidden = !(bad && text);
         }
-        if (refused && refused.get(host) !== labels) {
+        if (refused.get(host) !== labels) {
             refused.set(host, labels);
             if (bad) say(host, 'invalid', { label: labels, labels: labels });
         }
@@ -4120,28 +4107,26 @@ window.sednaUi = window.sednaUi || {};
         var host = hostOf(list);
         if (host) requestMore(host);
     }, true);
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            var focused = document.activeElement;
-            if (isComboInput(focused)) {
-                var own = hostOf(focused);
-                if (modeOf(own) === 'free' && !isOpen(own) && focused.value.trim() && listOf(own)) open(own);
-            }
-            var openInputs = document.querySelectorAll('[data-combo] .form-combo-input[aria-expanded="true"]');
-            for (var i = 0; i < openInputs.length; i++) {
-                var host = hostOf(openInputs[i]);
-                var mine = records.filter(function (r) { return host.contains(r.target); });
-                if (!mine.length) continue;
-                if (mine.every(function (r) { return r.type === 'attributes'; })) { mark(host); continue; }
-                filter(host);
-                settle(host);
-                requestMore(host);
-            }
-        }).observe(document.documentElement, {
-            childList: true, subtree: true, characterData: true,
-            attributes: true, attributeFilter: ['aria-selected']
-        });
-    }
+    new MutationObserver(function (records) {
+        var focused = document.activeElement;
+        if (isComboInput(focused)) {
+            var own = hostOf(focused);
+            if (modeOf(own) === 'free' && !isOpen(own) && focused.value.trim() && listOf(own)) open(own);
+        }
+        var openInputs = document.querySelectorAll('[data-combo] .form-combo-input[aria-expanded="true"]');
+        for (var i = 0; i < openInputs.length; i++) {
+            var host = hostOf(openInputs[i]);
+            var mine = records.filter(function (r) { return host.contains(r.target); });
+            if (!mine.length) continue;
+            if (mine.every(function (r) { return r.type === 'attributes'; })) { mark(host); continue; }
+            filter(host);
+            settle(host);
+            requestMore(host);
+        }
+    }).observe(document.documentElement, {
+        childList: true, subtree: true, characterData: true,
+        attributes: true, attributeFilter: ['aria-selected']
+    });
     function markAll() {
         toArray(document.querySelectorAll('[data-combo]')).forEach(function (host) {
             if (host.querySelector('.form-combo-group-action')) mark(host);
@@ -4240,10 +4225,8 @@ window.sednaUi = window.sednaUi || {};
     }
     function start() {
         init();
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement,
-                { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'disabled'] });
-        }
+        new MutationObserver(soon).observe(document.documentElement,
+            { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'disabled'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
@@ -4255,7 +4238,7 @@ window.sednaUi = window.sednaUi || {};
         'tabSize', 'direction', 'textAlign', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
         'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'
     ];
-    var dismissed = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var dismissed = new WeakMap();
     function field(el) {
         return el && el.nodeType === 1 && el.matches('textarea[data-suggestion]') ? el : null;
     }
@@ -4271,11 +4254,11 @@ window.sednaUi = window.sednaUi || {};
         var host = mirror.closest('.ghost-field');
         return host ? host.querySelector('textarea[data-suggestion]') : null;
     }
-    var said = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var said = new WeakMap();
     function announce(area) {
         var live = liveOf(area);
         var suggestion = area.getAttribute('data-suggestion') || '';
-        if (!live || !said || said.get(area) === suggestion) return;
+        if (!live || said.get(area) === suggestion) return;
         said.set(area, suggestion);
         var sentence = live.getAttribute('data-ghost-said');
         live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, function () { return suggestion; }) : suggestion;
@@ -4287,13 +4270,13 @@ window.sednaUi = window.sednaUi || {};
         var area = areaOf(mirror);
         var live = area ? liveOf(area) : null;
         if (live) live.textContent = '';
-        if (said && area) said.delete(area);
+        if (area) said.delete(area);
     }
     function rest(area) {
         var suggestion = area.getAttribute('data-suggestion') || '';
         var value = area.value;
         if (!suggestion || suggestion.length <= value.length) return '';
-        if (dismissed && dismissed.get(area) === suggestion) return '';
+        if (dismissed.get(area) === suggestion) return '';
         if (suggestion.slice(0, value.length).toLowerCase() !== value.toLowerCase()) return '';
         return suggestion.slice(value.length);
     }
@@ -4338,7 +4321,7 @@ window.sednaUi = window.sednaUi || {};
         return true;
     }
     function dismiss(area) {
-        if (dismissed) dismissed.set(area, area.getAttribute('data-suggestion') || '');
+        dismissed.set(area, area.getAttribute('data-suggestion') || '');
         clear(mirrorOf(area));
     }
     document.addEventListener('input', function (e) {
@@ -4382,15 +4365,13 @@ window.sednaUi = window.sednaUi || {};
         if (mirror) mirror.scrollTop = area.scrollTop;
     }, true);
     window.addEventListener('resize', follow);
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            for (var i = 0; i < records.length; i++) {
-                var area = field(records[i].target);
-                if (area && area === document.activeElement) refresh(area);
-                else if (area) clear(mirrorOf(area));
-            }
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-suggestion'], subtree: true });
-    }
+    new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+            var area = field(records[i].target);
+            if (area && area === document.activeElement) refresh(area);
+            else if (area) clear(mirrorOf(area));
+        }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-suggestion'], subtree: true });
     ui.ghost = {
         refresh: function (area) { area = field(area); if (area) refresh(area); },
         accept: function (area) { area = field(area); return area ? accept(area) : false; },
@@ -4401,7 +4382,7 @@ window.sednaUi = window.sednaUi || {};
     var TRIGGER = /(^|\s)@([^\s@]{0,40})$/;
     var ids = 0;
     var open = null;    // { field, list, start, end } while a list is open
-    var dismissed = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var dismissed = new WeakMap();
     function fieldOf(el) {
         return el && el.nodeType === 1 && el.matches('textarea[data-mention], input[data-mention]') ? el : null;
     }
@@ -4452,11 +4433,11 @@ window.sednaUi = window.sednaUi || {};
         var at = triggerIn(field);
         var list = listOf(field);
         if (!at || !list) {
-            if (dismissed) dismissed.delete(field);
+            dismissed.delete(field);
             if (open && open.field === field) close();
             return;
         }
-        if (dismissed && dismissed.get(field) === at.start) return;
+        if (dismissed.get(field) === at.start) return;
         if (!typed && !(open && open.field === field)) return;
         var all = itemsOf(list), any = false;
         for (var i = 0; i < all.length; i++) {
@@ -4523,7 +4504,7 @@ window.sednaUi = window.sednaUi || {};
         else if ((e.key === 'Enter' || e.key === 'Tab') && plain) {
             choose(shown(open.list).filter(function (it) { return it.hasAttribute('data-active'); })[0]);
         } else if (e.key === 'Escape') {
-            if (dismissed) dismissed.set(open.field, open.start);
+            dismissed.set(open.field, open.start);
             close();
         } else return;
         e.preventDefault();
@@ -7148,8 +7129,8 @@ window.sednaUi = window.sednaUi || {};
         if (open) { button.removeAttribute(FITS); return; }
         button.toggleAttribute(FITS, block.scrollHeight <= block.clientHeight + 1);
     }
-    var sizes = 'ResizeObserver' in window ? new ResizeObserver(function () { schedule(); }) : null;
-    var watched = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var sizes = new ResizeObserver(function () { schedule(); });
+    var watched = new WeakSet();
     var pending = false;
     function refresh(root) {
         var scope = root && root.querySelectorAll ? root : document;
@@ -7157,7 +7138,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < all.length; i++) {
             measure(all[i]);
             var block = blockOf(all[i]);
-            if (sizes && block && watched && !watched.has(block)) {
+            if (block && !watched.has(block)) {
                 watched.add(block);
                 sizes.observe(block);
             }
@@ -7192,7 +7173,6 @@ window.sednaUi = window.sednaUi || {};
         refresh();
         window.addEventListener('resize', schedule);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
-        if (!('MutationObserver' in window)) return;
         new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
@@ -7233,8 +7213,8 @@ window.sednaUi = window.sednaUi || {};
     });
 })(window.sednaUi);
 (function (ui) {
-    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    var said = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var said = new WeakMap();
     var heading = new WeakMap();
     function rootOf(el) {
         if (typeof el === 'string') el = document.getElementById(el);
@@ -7301,7 +7281,6 @@ window.sednaUi = window.sednaUi || {};
         var prev = c.querySelectorAll('[data-carousel-prev]'), next = c.querySelectorAll('[data-carousel-next]');
         for (var p = 0; p < prev.length; p++) setFlag(prev[p], 'aria-disabled', end.start, 'true');
         for (var n = 0; n < next.length; n++) setFlag(next[n], 'aria-disabled', end.end, 'true');
-        if (!said) return;
         if (!said.has(c)) { said.set(c, index); return; }
         if (!speak || said.get(c) === index) return;
         said.set(c, index);
@@ -7320,7 +7299,7 @@ window.sednaUi = window.sednaUi || {};
         var max = track.scrollWidth - track.clientWidth;
         var left = track.scrollLeft + (back ? -by : by);
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
-        var smooth = !(reduce && reduce.matches);
+        var smooth = !reduce.matches;
         heading.delete(c);
         if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
         track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'instant' });
@@ -7397,7 +7376,6 @@ window.sednaUi = window.sednaUi || {};
     function watch() {
         markAll();
         window.addEventListener('resize', function () { markAll(); });
-        if (!('MutationObserver' in window)) return;
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var added = records[i].addedNodes;
@@ -7567,11 +7545,9 @@ window.sednaUi = window.sednaUi || {};
         var s = sheet.matches && sheet.matches('dialog.sheet[data-sheet-snap]') && sheet.open ? snaps(sheet) : null;
         if (s) rest(sheet, s.first);
     }
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            records.forEach(function (r) { opened(r.target); });
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
-    }
+    new MutationObserver(function (records) {
+        records.forEach(function (r) { opened(r.target); });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
     document.querySelectorAll('dialog.sheet[data-sheet-snap][open]').forEach(opened);
     var dragged = false;   // the last press moved the sheet, so its click is not a step
     document.addEventListener('click', function (e) {
@@ -7658,9 +7634,8 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointercancel', finish);
 })(window.sednaUi);
 (function (ui) {
-    if (!('IntersectionObserver' in window)) return;
     var spies = new Map();
-    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     function idOf(link) {
         var href = link.getAttribute('href') || '';
         if (href.length < 2 || href.charAt(0) !== '#') return null;
@@ -7708,7 +7683,7 @@ window.sednaUi = window.sednaUi || {};
         var edge = Math.min(b.height / 4, 48);
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
         var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
-        var smooth = !always && !(reduce && reduce.matches);
+        var smooth = !always && !reduce.matches;
         try {
             box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
         } catch (e) {
@@ -7772,10 +7747,8 @@ window.sednaUi = window.sednaUi || {};
             update(spy);
         }, { root: spy.root, rootMargin: '0px 0px -60% 0px', threshold: 0 });
         for (var i = 0; i < spy.targets.length; i++) spy.io.observe(spy.targets[i]);
-        if ('ResizeObserver' in window) {
-            spy.ro = new ResizeObserver(function () { follow(spy, true); });
-            spy.ro.observe(nav);
-        }
+        spy.ro = new ResizeObserver(function () { follow(spy, true); });
+        spy.ro.observe(nav);
         spies.set(nav, spy);
         update(spy);
     }
@@ -7831,7 +7804,6 @@ window.sednaUi = window.sednaUi || {};
     }
     function watch() {
         sweep();
-        if (!('MutationObserver' in window)) return;
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 if (records[i].type === 'attributes' || records[i].addedNodes.length || records[i].removedNodes.length) {
@@ -7848,8 +7820,8 @@ window.sednaUi = window.sednaUi || {};
     var PROP = '--toolbar-sticky-height';
     var SELECTOR = '.toolbar--sticky';
     var held = [];
-    var sizes = 'ResizeObserver' in window ? new ResizeObserver(function () { schedule(); }) : null;
-    var styles = 'MutationObserver' in window ? new MutationObserver(function () { schedule(); }) : null;
+    var sizes = new ResizeObserver(function () { schedule(); });
+    var styles = new MutationObserver(function () { schedule(); });
     var pending = false;
     function hasToolbar(parent) {
         for (var c = parent.firstElementChild; c; c = c.nextElementSibling) {
@@ -7866,7 +7838,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < held.length; i++) {
             var toolbar = held[i][0], parent = held[i][1];
             if (toolbar.isConnected && toolbar.parentElement === parent) { kept.push(held[i]); continue; }
-            if (sizes) sizes.unobserve(toolbar);
+            sizes.unobserve(toolbar);
             if (parent.style.getPropertyValue(PROP) && !hasToolbar(parent)) parent.style.removeProperty(PROP);
         }
         held = kept;
@@ -7878,8 +7850,8 @@ window.sednaUi = window.sednaUi || {};
             for (var k = 0; k < held.length; k++) if (held[k][0] === bar) { known = true; break; }
             if (!known) {
                 held.push([bar, host]);
-                if (sizes) sizes.observe(bar);
-                if (styles) styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+                sizes.observe(bar);
+                styles.observe(host, { attributes: true, attributeFilter: ['style'] });
             }
             write(host, Math.floor(bar.getBoundingClientRect().height * 100) / 100 + 'px');
         }
@@ -7894,7 +7866,6 @@ window.sednaUi = window.sednaUi || {};
         refresh();
         window.addEventListener('resize', schedule);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
-        if (!('MutationObserver' in window)) return;
         new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
@@ -8040,7 +8011,6 @@ window.sednaUi = window.sednaUi || {};
     }
     function watch() {
         update();
-        if (!('MutationObserver' in window)) return;
         var names = ['datetime', 'data-relative', 'data-countdown', 'lang'];
         for (var i = 0; i < UNITS.length; i++) {
             names.push('data-' + UNITS[i].name);
@@ -9643,10 +9613,8 @@ window.sednaUi = window.sednaUi || {};
         var d = record.target;
         if (d.tagName === 'DIALOG' && d.open) seen(d);
     }
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) { records.forEach(watch); })
-            .observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
-    }
+    new MutationObserver(function (records) { records.forEach(watch); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
     document.querySelectorAll('dialog[open]').forEach(seen);
     function seconds(value) {
         var n = parseFloat(value);
@@ -9859,13 +9827,11 @@ window.sednaUi = window.sednaUi || {};
             if (toggles[i].getAttribute('aria-expanded') !== value) toggles[i].setAttribute('aria-expanded', value);
         }
     }
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            for (var i = 0; i < records.length; i++) {
-                if (records[i].target.tagName === 'DIALOG') syncToggles(records[i].target);
-            }
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
-    }
+    new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+            if (records[i].target.tagName === 'DIALOG') syncToggles(records[i].target);
+        }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
     document.addEventListener('cancel', function (e) {
         var d = e.target;
         if (d instanceof Element && d.tagName === 'DIALOG' && d.hasAttribute('data-close-guard')) {
@@ -9923,7 +9889,6 @@ window.sednaUi = window.sednaUi || {};
             holdTimer = setTimeout(release, 4000);
         }
         surfaces.forEach(function (s) { s.scan(document); });
-        if (typeof MutationObserver !== 'function') return;
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var added = records[i].addedNodes;
@@ -9953,16 +9918,14 @@ window.sednaUi = window.sednaUi || {};
             }
             return loading;
         }
-        var watching = typeof IntersectionObserver === 'function'
-            ? new IntersectionObserver(function (entries) {
+        var watching = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
                     if (entry.isIntersecting) {
                         watching.unobserve(entry.target);
                         start(entry.target).catch(report);
                     }
                 });
-            }, { rootMargin: '100% 0px' })
-            : null;
+            }, { rootMargin: '100% 0px' });
         function start(el) {
             el[started] = true;
             return load().then(function (m) { return m.attach(el); });
@@ -9989,12 +9952,11 @@ window.sednaUi = window.sednaUi || {};
                 found.forEach(function (el) {
                     if (el[seen]) return;
                     el[seen] = true;
-                    if (watching && !(spec.eager && el.hasAttribute(spec.eager))) watching.observe(el);
+                    if (!(spec.eager && el.hasAttribute(spec.eager))) watching.observe(el);
                     else start(el).catch(report);
                 });
             },
             forget: function (root) {
-                if (!watching) return;
                 within(root).forEach(function (el) {
                     if (el[started]) return;
                     watching.unobserve(el);
@@ -10015,7 +9977,7 @@ window.sednaUi = window.sednaUi || {};
                     return Promise.reject(new Error('No ' + spec.selector + ' element: ' + target));
                 }
                 el[seen] = true;
-                if (watching) watching.unobserve(el);
+                watching.unobserve(el);
                 return start(el);
             },
             init: function (root) {
@@ -10169,7 +10131,6 @@ window.sednaUi = window.sednaUi || {};
     });
 })(window.sednaUi);
 (function (ui) {
-    if (typeof IntersectionObserver !== 'function') return;
     var seen = new IntersectionObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             entries[i].target.toggleAttribute('data-mochi-away', !entries[i].isIntersecting);
@@ -10193,7 +10154,6 @@ window.sednaUi = window.sednaUi || {};
     }
     function start() {
         within(document, watch);
-        if (typeof MutationObserver !== 'function') return;
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var added = records[i].addedNodes, removed = records[i].removedNodes;

@@ -55,7 +55,10 @@ public class VariantOverrideTeachingTests
         {
             foreach (Match rule in Rule.Matches(Assets.StripComments(css)))
             {
-                var members = rule.Groups["selector"].Value.Split(',').Select(m => Assets.Squash(m)).ToList();
+                // The contrast wrappers of brand.css qualify every selector the same way; the subtree rule is what is judged.
+                var members = rule.Groups["selector"].Value.Split(',')
+                    .Select(m => Assets.Squash(m).Replace(":not([data-contrast=\"more\"])", "", StringComparison.Ordinal).Replace("[data-contrast=\"off\"]", "", StringComparison.Ordinal))
+                    .ToList();
                 var names = Declared.Matches(rule.Groups["body"].Value).Select(m => m.Groups["n"].Value).ToList();
 
                 if (members.Contains(":root[data-variant=\"light\"]"))

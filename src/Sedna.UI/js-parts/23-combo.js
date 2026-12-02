@@ -257,7 +257,6 @@
 
     /* The filter left no option: said once, and again after something matched in between. */
     function nothing(host) {
-        if (!empty) return;
         var q = query(host);
         var none = !!q && !fromServer(host) && options(host).every(function (o) { return o.hidden; });
         if (empty.get(host) === none) return;
@@ -433,8 +432,8 @@
         return said;
     }
 
-    var refused = typeof WeakMap === 'function' ? new WeakMap() : null;
-    var empty = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var refused = new WeakMap();
+    var empty = new WeakMap();
 
     function addChip(host, value, label) {
         var template = host.querySelector('template[data-combo-chip]');
@@ -483,7 +482,7 @@
             if (bad && text) error.textContent = text;
             error.hidden = !(bad && text);
         }
-        if (refused && refused.get(host) !== labels) {
+        if (refused.get(host) !== labels) {
             refused.set(host, labels);
             if (bad) say(host, 'invalid', { label: labels, labels: labels });
         }
@@ -945,29 +944,27 @@
     /* A heading's data-all-selected follows its rows' aria-selected, which an app's
        render changes without adding or removing a node — so that one attribute is
        observed too, and a batch that changed nothing else only re-marks the field. */
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            var focused = document.activeElement;
-            if (isComboInput(focused)) {
-                var own = hostOf(focused);
-                if (modeOf(own) === 'free' && !isOpen(own) && focused.value.trim() && listOf(own)) open(own);
-            }
+    new MutationObserver(function (records) {
+        var focused = document.activeElement;
+        if (isComboInput(focused)) {
+            var own = hostOf(focused);
+            if (modeOf(own) === 'free' && !isOpen(own) && focused.value.trim() && listOf(own)) open(own);
+        }
 
-            var openInputs = document.querySelectorAll('[data-combo] .form-combo-input[aria-expanded="true"]');
-            for (var i = 0; i < openInputs.length; i++) {
-                var host = hostOf(openInputs[i]);
-                var mine = records.filter(function (r) { return host.contains(r.target); });
-                if (!mine.length) continue;
-                if (mine.every(function (r) { return r.type === 'attributes'; })) { mark(host); continue; }
-                filter(host);
-                settle(host);
-                requestMore(host);
-            }
-        }).observe(document.documentElement, {
-            childList: true, subtree: true, characterData: true,
-            attributes: true, attributeFilter: ['aria-selected']
-        });
-    }
+        var openInputs = document.querySelectorAll('[data-combo] .form-combo-input[aria-expanded="true"]');
+        for (var i = 0; i < openInputs.length; i++) {
+            var host = hostOf(openInputs[i]);
+            var mine = records.filter(function (r) { return host.contains(r.target); });
+            if (!mine.length) continue;
+            if (mine.every(function (r) { return r.type === 'attributes'; })) { mark(host); continue; }
+            filter(host);
+            settle(host);
+            requestMore(host);
+        }
+    }).observe(document.documentElement, {
+        childList: true, subtree: true, characterData: true,
+        attributes: true, attributeFilter: ['aria-selected']
+    });
 
     /* A list that is open from the start — `.form-combo--inline` — shows its group
        actions' labels before anything has been opened or rendered. */

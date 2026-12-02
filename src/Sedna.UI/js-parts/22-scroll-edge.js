@@ -67,7 +67,6 @@
        themselves are attribute changes, and watching those would loop. */
     function watch() {
         markAll();
-        if (!('MutationObserver' in window)) return;
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var added = records[i].addedNodes;

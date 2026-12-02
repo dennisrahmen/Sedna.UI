@@ -50,7 +50,7 @@ public class ForcedColorsMarksTests : ScriptTestBase
         if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Fixture, head: StylesheetTag, forcedColors: ForcedColors.Active);
         await page.FocusAsync("#row");
-        await page.Keyboard.PressAsync("Shift+Tab");
+        await page.Keyboard.PressAsync(Keys.ShiftTab);
         await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal("row", await page.EvaluateAsync<string>("() => document.activeElement.id"));
         var ring = await Outline(page, "row");

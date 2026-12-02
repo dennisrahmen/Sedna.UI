@@ -41,10 +41,8 @@
         var d = record.target;
         if (d.tagName === 'DIALOG' && d.open) seen(d);
     }
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) { records.forEach(watch); })
-            .observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
-    }
+    new MutationObserver(function (records) { records.forEach(watch); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
     document.querySelectorAll('dialog[open]').forEach(seen);
 
     function seconds(value) {

@@ -7281,9 +7281,6 @@
     "topbar--sticky": {
       "family": "topbar"
     },
-    "topbar-brand": {
-      "family": "topbar-brand"
-    },
     "topbar-btn": {
       "family": "topbar-btn",
       "variants": [

@@ -1033,14 +1033,7 @@ body {
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-a:not(:is(
-    .btn, .btn-bare, .tab, .page-link, .page-toc-link, .nav-link, .nav-link-tool, .nav-area, .nav-status-card,
-    .topbar-nav-link, .topbar-btn, .topbar-version, .topbar-brand, .bottombar-item, .list-row, .card, .stat, .chip,
-    .cal-event, .cal-block, .cal-agenda-title, .file-tile, .file-tile-open, .file-item, .file-cell,
-    .app-switcher-item, .menu-item, .tree-row, .source-card, .link-preview, .search-item, .inbox-item-title,
-    .toast-body, .skip-link, .back-link, .back-to-top, .breadcrumb-item, .form-section-action, .user-signout,
-    .workflow-node, .chat-mention, .chat-replies, .output-frame-loc, .media-open, .gallery, .th-sort, .brand
-)) {
+a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.nav-link):not(.nav-link-tool):not(.nav-area):not(.nav-status-card):not(.topbar-nav-link):not(.topbar-btn):not(.topbar-version):not(.bottombar-item):not(.list-row):not(.card):not(.stat):not(.chip):not(.cal-event):not(.cal-block):not(.cal-agenda-title):not(.file-tile):not(.file-tile-open):not(.file-item):not(.file-cell):not(.app-switcher-item):not(.menu-item):not(.tree-row):not(.source-card):not(.link-preview):not(.search-item):not(.inbox-item-title):not(.toast-body):not(.skip-link):not(.back-link):not(.back-to-top):not(.breadcrumb-item):not(.form-section-action):not(.user-signout):not(.workflow-node):not(.chat-mention):not(.chat-replies):not(.output-frame-loc):not(.media-open):not(.gallery):not(.th-sort):not(.brand) {
     text-decoration: underline;
     text-decoration-thickness: from-font;
     text-underline-offset: 0.14em;

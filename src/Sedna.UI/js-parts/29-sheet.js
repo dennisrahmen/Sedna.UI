@@ -143,11 +143,9 @@
         var s = sheet.matches && sheet.matches('dialog.sheet[data-sheet-snap]') && sheet.open ? snaps(sheet) : null;
         if (s) rest(sheet, s.first);
     }
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            records.forEach(function (r) { opened(r.target); });
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
-    }
+    new MutationObserver(function (records) {
+        records.forEach(function (r) { opened(r.target); });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
     document.querySelectorAll('dialog.sheet[data-sheet-snap][open]').forEach(opened);
 
     var dragged = false;   // the last press moved the sheet, so its click is not a step

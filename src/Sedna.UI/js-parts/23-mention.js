@@ -40,7 +40,7 @@
     var TRIGGER = /(^|\s)@([^\s@]{0,40})$/;
     var ids = 0;
     var open = null;    // { field, list, start, end } while a list is open
-    var dismissed = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var dismissed = new WeakMap();
 
     function fieldOf(el) {
         return el && el.nodeType === 1 && el.matches('textarea[data-mention], input[data-mention]') ? el : null;
@@ -101,11 +101,11 @@
         var at = triggerIn(field);
         var list = listOf(field);
         if (!at || !list) {
-            if (dismissed) dismissed.delete(field);
+            dismissed.delete(field);
             if (open && open.field === field) close();
             return;
         }
-        if (dismissed && dismissed.get(field) === at.start) return;
+        if (dismissed.get(field) === at.start) return;
         if (!typed && !(open && open.field === field)) return;
 
         var all = itemsOf(list), any = false;
@@ -185,7 +185,7 @@
         else if ((e.key === 'Enter' || e.key === 'Tab') && plain) {
             choose(shown(open.list).filter(function (it) { return it.hasAttribute('data-active'); })[0]);
         } else if (e.key === 'Escape') {
-            if (dismissed) dismissed.set(open.field, open.start);
+            dismissed.set(open.field, open.start);
             close();
         } else return;
         e.preventDefault();

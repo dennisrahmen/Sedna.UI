@@ -24,7 +24,7 @@ public class LinkUnderlineExamplesTests
     public void Every_family_an_example_puts_on_a_link_is_in_the_list_of_link_like_families_or_is_not_one()
     {
         var css = Assets.StripComments(Assets.Css);
-        var rule = Regex.Match(css, @"a:not\(:is\((?<list>[^{}]*)\)\)\s*\{");
+        var rule = Regex.Match(css, @"(?<list>a(?:\s*:not\(\.[a-z0-9-]+\))+)\s*\{");
         Assert.True(rule.Success, "The running-text link rule is gone.");
         var listed = Regex.Matches(rule.Groups["list"].Value, @"\.([a-z][a-z0-9-]*)").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 

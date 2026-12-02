@@ -43,8 +43,8 @@
         button.toggleAttribute(FITS, block.scrollHeight <= block.clientHeight + 1);
     }
 
-    var sizes = 'ResizeObserver' in window ? new ResizeObserver(function () { schedule(); }) : null;
-    var watched = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var sizes = new ResizeObserver(function () { schedule(); });
+    var watched = new WeakSet();
     var pending = false;
 
     function refresh(root) {
@@ -53,7 +53,7 @@
         for (var i = 0; i < all.length; i++) {
             measure(all[i]);
             var block = blockOf(all[i]);
-            if (sizes && block && watched && !watched.has(block)) {
+            if (block && !watched.has(block)) {
                 watched.add(block);
                 sizes.observe(block);
             }
@@ -99,7 +99,6 @@
         refresh();
         window.addEventListener('resize', schedule);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
-        if (!('MutationObserver' in window)) return;
         // Content only: the marks are attributes, and watching those would loop.
         new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     }

@@ -85,9 +85,7 @@
         syncAll(document);
         document.addEventListener('change', soon, true);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
-        }
+        new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
