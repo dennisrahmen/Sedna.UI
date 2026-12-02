@@ -59,8 +59,15 @@ public class ColourFormulaTests : ScriptTestBase
         return (hi + 0.05) / (lo + 0.05);
     }
 
+    /// <summary>Colours that are not a plain sRGB hex: outside the gamut, wide-gamut, grey, black and white.</summary>
+    private static readonly string[] Extremes =
+    [
+        "color(srgb 1.2 -0.1 0.3)", "oklch(0.7 0.4 30)", "oklch(0.95 0.3 110)", "color(display-p3 0 1 0)",
+        "#bcbcbc", "#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "rgb(300 -20 40)",
+    ];
+
     private static Dictionary<string, string> RandomMains(Random random) =>
-        Families.ToDictionary(f => f, _ => $"#{random.Next(0x1000000):x6}", StringComparer.Ordinal);
+        Families.ToDictionary(f => f, _ => random.Next(4) == 0 ? Extremes[random.Next(Extremes.Length)] : $"#{random.Next(0x1000000):x6}", StringComparer.Ordinal);
 
     private static SednaColours ColoursOf(Dictionary<string, string> m) => new()
     {
@@ -85,7 +92,7 @@ public class ColourFormulaTests : ScriptTestBase
 
         for (var i = 0; i < 40; i++)
         {
-            var mains = RandomMains(random);
+            var mains = Families.ToDictionary(f => f, _ => $"#{random.Next(0x1000000):x6}", StringComparer.Ordinal);
             var palette = new SednaPalette(ColoursOf(mains));
             var names = Ramps.SelectMany(r => SednaRamp.StandardSteps.Where(s => r.Key != "slate" || SednaRamp.SurfaceSteps.Contains(s))
                 .Select(s => $"--{r.Key}-{s}")).Concat(["--slate-750", "--slate-850", "--slate-925"]).ToArray();

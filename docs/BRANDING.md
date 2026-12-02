@@ -199,8 +199,8 @@ The only change that is forced rather than chosen. The old `--danger-solid` `#DC
 in OKLCH; the brand coral sits at 34°. Seven degrees apart at similar lightness, they are effectively
 the same colour — "Delete" and "Save" would be indistinguishable at a glance.
 
-Danger therefore moves to **crimson** at hue 2°, and slightly darker than the brand, so the two
-separate on two axes at once:
+Sedna's danger main colour is therefore **crimson** at hue 2°, and its filled step slightly darker than the
+brand's, so the two separate on two axes at once:
 
 The Theme builder's hue check measures `--brand-solid` against each family's fill for any colours; for
 Sedna, brand and danger sit well over 15° apart and the rejected `#DC2626` sat 7° from the brand.
@@ -253,6 +253,10 @@ A theme therefore sets **main colours**, not roles. An app that sets a role by h
   and the brand's edges, outlines, rings and progress fill — read `--brand-soft`, held to 3:1 on the variant's
   surfaces, where they read the filled step. The tick on a control and the initials on the first series take
   `--on-control` and `--on-viz-1`, worked out from the fill.
+- The family marks — a dot, a bar, a ring or a series of go, warn, danger, info and secret — read `--go-mark` and the
+  others (new), held to 3:1 on the surfaces and on a progress track, where they read the filled step; the filled step is
+  drawn only under its label. A main colour outside the sRGB gamut is clamped into it first (`--brand-in` and the
+  others, new). The labels `--on-solid` and its kin are registered colours.
 - `--on-solid` and the family labels are worked out from their fills, no longer white; `--switch-knob-off` and
   `--on-media` are `--white`.
 - Light variant: `--secret-fg` is step 800 (was 700), `--viz-4` is teal 800, `--viz-5` violet 900, `--viz-6` indigo 700 in
@@ -455,7 +459,7 @@ affordance.
 navy field that is the mark's exact relationship.
 
 **Focus.** Every focusable control shows a ring built from the `--brand-ring-*` family. Because those
-are mixed from `--brand`, the ring follows the brand automatically. Never remove it.
+are mixed from `--brand-solid`, the ring follows the main colour `--brand` automatically. Never remove it.
 
 **Tables.** Header takes `--table-head-bg`. Numeric columns are mono and right-aligned. Status is a
 badge, never a coloured cell background.
@@ -473,7 +477,7 @@ family apart so "retrying" and "gave up" are not the same colour:
 | attempting | amber 900 | amber 600 | amber 200 |
 | failed | crimson 900 | crimson 700 | crimson 400 |
 
-The failed state deliberately lands on the same steps as `--danger-solid` and `--danger-fg`: a dead
+The failed state deliberately lands on the danger family's own steps, a step darker than `--danger-solid` and the same as `--danger-fg`: a dead
 circuit *is* danger-shaped, and borrowing the family rather than inventing one keeps a theme from
 having to answer for it separately.
 

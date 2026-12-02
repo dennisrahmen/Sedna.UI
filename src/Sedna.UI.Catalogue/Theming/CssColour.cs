@@ -178,9 +178,9 @@ internal static class CssColour
     private readonly record struct Lin(double R, double G, double B, double A)
     {
         public static Lin FromEncoded(Rgba c) =>
-            new(Oklch.Decode(c.R), Oklch.Decode(c.G), Oklch.Decode(c.B), c.A);
+            new(Srgb.Decode(c.R), Srgb.Decode(c.G), Srgb.Decode(c.B), c.A);
 
-        public Rgba ToRgba() => new(Oklch.Encode(R), Oklch.Encode(G), Oklch.Encode(B), Math.Clamp(A, 0, 1));
+        public Rgba ToRgba() => new(Srgb.Encode(R), Srgb.Encode(G), Srgb.Encode(B), Math.Clamp(A, 0, 1));
     }
 
     private static Lin? Parse(string value)
@@ -307,7 +307,7 @@ internal static class CssColour
         if (origin is { } o)
         {
             if (linear) { channels["r"] = o.R; channels["g"] = o.G; channels["b"] = o.B; }
-            else { channels["r"] = Oklch.Encode(o.R); channels["g"] = Oklch.Encode(o.G); channels["b"] = Oklch.Encode(o.B); }
+            else { channels["r"] = Srgb.Encode(o.R); channels["g"] = Srgb.Encode(o.G); channels["b"] = Srgb.Encode(o.B); }
             alphaIn = o.A;
             channels["alpha"] = alphaIn;
         }
@@ -319,7 +319,7 @@ internal static class CssColour
 
         return linear
             ? new Lin(r, g, b, alpha)
-            : new Lin(Oklch.Decode(r), Oklch.Decode(g), Oklch.Decode(b), alpha);
+            : new Lin(Srgb.Decode(r), Srgb.Decode(g), Srgb.Decode(b), alpha);
     }
 
     // oklch(l c h [/ a]) and oklch(from <origin> l c h [/ a]).
@@ -335,7 +335,7 @@ internal static class CssColour
         {
             var origin = Parse(words[1]);
             if (origin is not { } o) return null;
-            var (l0, c0, h0) = Oklch.FromLinear(o.R, o.G, o.B);
+            var (l0, c0, h0) = Srgb.OklchOf(o.R, o.G, o.B);
             channels["l"] = l0;
             channels["c"] = c0;
             channels["h"] = c0 < 1e-4 ? 0 : h0;
@@ -348,7 +348,7 @@ internal static class CssColour
         var h = Number(words[at + 2], channels);
         var alpha = words.Count > at + 4 && words[at + 3] == "/" ? Number(words[at + 4], channels) : alphaIn;
 
-        var (r, g, b) = Oklch.OklchToLinear(l, Math.Max(0, c), h);
+        var (r, g, b) = Srgb.LinearOf(l, Math.Max(0, c), h);
         return new Lin(r, g, b, alpha);
     }
 
@@ -460,5 +460,45 @@ internal static class CssColour
             "round" when a.Count == 2 => Math.Round(a[0] / a[1], MidpointRounding.ToPositiveInfinity) * a[1],
             _ => throw new FormatException($"Unknown function {name}."),
         };
+    }
+}
+
+/// <summary>The colour-space arithmetic the interpreter needs: sRGB and OKLCH against linear light.</summary>
+internal static class Srgb
+{
+    public static double Decode(double channel) =>
+        channel <= 0.04045 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+
+    public static double Encode(double linear)
+    {
+        var c = Math.Clamp(linear, 0, 1);
+        return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.Pow(c, 1 / 2.4) - 0.055;
+    }
+
+    public static (double L, double C, double H) OklchOf(double rl, double gl, double bl)
+    {
+        var l = Math.Cbrt(0.4122214708 * rl + 0.5363325363 * gl + 0.0514459929 * bl);
+        var m = Math.Cbrt(0.2119034982 * rl + 0.6806995451 * gl + 0.1073969566 * bl);
+        var s = Math.Cbrt(0.0883024619 * rl + 0.2817188376 * gl + 0.6299787005 * bl);
+        var a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+        var b = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+        var h = Math.Atan2(b, a) * (180 / Math.PI);
+        return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, Math.Sqrt(a * a + b * b), h < 0 ? h + 360 : h);
+    }
+
+    public static (double R, double G, double B) LinearOf(double l, double c, double h)
+    {
+        var hRad = h * (Math.PI / 180);
+        var a = c * Math.Cos(hRad);
+        var b = c * Math.Sin(hRad);
+        var l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+        var m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+        var s_ = l - 0.0894841775 * a - 1.2914855480 * b;
+        var lc = l_ * l_ * l_;
+        var mc = m_ * m_ * m_;
+        var sc = s_ * s_ * s_;
+        return (4.0767416621 * lc - 3.3077115913 * mc + 0.2309699292 * sc,
+                -1.2684380046 * lc + 2.6097574011 * mc - 0.3413193965 * sc,
+                -0.0041960863 * lc - 0.7034186147 * mc + 1.7076147010 * sc);
     }
 }

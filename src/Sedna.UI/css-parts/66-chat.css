@@ -557,7 +557,7 @@
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--danger-solid);
-    color: var(--on-solid);
+    color: var(--danger-on-solid);
     font-size: var(--text-2);
     font-weight: 600;
     line-height: 20px;

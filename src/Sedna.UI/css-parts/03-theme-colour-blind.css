@@ -10,6 +10,7 @@
    unavailable (docs/BRANDING.md §9.2). */
 :root[data-cvd="1"] :where([data-variant]),
 :root[data-cvd="1"] {
+    --go-mark:   var(--navy-400);
     --go-solid:  var(--navy-800);
     --go-hover:  var(--navy-900);
     --go-active: var(--navy-950);
@@ -46,6 +47,7 @@
 }
 :root[data-cvd="1"] [data-variant="light"],
 :root[data-variant="light"][data-cvd="1"] {
+    --go-mark:   var(--navy-800);
     --go-bg:     color-mix(in srgb, var(--navy-400) 8%, transparent);
     --go-border: var(--navy-300);
     --go-fg:     var(--navy-800);

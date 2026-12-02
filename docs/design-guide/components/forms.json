@@ -53,7 +53,7 @@
       { "text": "Views of one record the reader switches between", "instead": "/tabs" }
     ],
     "goals": [ "answer-one-question-at-a-time", "finish-parts-in-any-order", "check-answers-before-sending", "confirm-a-submission", "do-a-task-in-steps", "see-the-step-they-are-on" ],
-    "stamp": "048153a8bc5ab1bd"
+    "stamp": "023f4f5ed5ad7f56"
   },
   {
     "page": "/form-saving",
@@ -88,7 +88,7 @@
       { "text": "A number adjusted one step at a time", "instead": "/form-numeric#plus-and-minus-buttons" }
     ],
     "goals": [ "enter-a-short-text", "ask-for-personal-details", "enter-a-formatted-value", "show-a-password", "add-a-unit-to-a-field", "show-a-read-only-value", "sign-by-hand" ],
-    "stamp": "9e8fc6937a3c3f36"
+    "stamp": "735a3bd2ae374b4c"
   },
   {
     "page": "/form-code",
@@ -104,7 +104,7 @@
       { "text": "A long number with a format, such as an IBAN or a card number", "instead": "/form-text#entering-a-format" }
     ],
     "goals": [ "enter-a-one-time-code", "show-a-code-to-read-out" ],
-    "stamp": "082d88529de6bd52"
+    "stamp": "f522e57e3978d204"
   },
   {
     "page": "/form-textarea",
@@ -258,7 +258,7 @@
       { "text": "Reordering items by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads" ],
-    "stamp": "8fdf7264c39e5381"
+    "stamp": "344825105998d58e"
   },
   {
     "page": "/form-numeric",

@@ -6,6 +6,9 @@
    result; unregistered, each reader substitutes the formula's text and works it out again, which made
    style recalculation two to three times slower. A registered property does not change what a step is
    or who may set it.
+
+   The labels worked out from a fill (--on-solid and its kin) are registered the same way: each is a
+   formula over its fill, and every button, badge and control reads it.
    ─────────────────────────────────────────────────────────────────────────── */
 
 @property --slate-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
@@ -110,3 +113,13 @@
 @property --indigo-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --indigo-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --indigo-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+@property --on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --go-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --warn-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --danger-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --info-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --on-control { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --on-viz-1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --on-selected { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sev-1-fg { syntax: '<color>'; inherits: true; initial-value: transparent; }

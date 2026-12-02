@@ -371,6 +371,13 @@
     --go-solid:   var(--green-600);
     --go-hover:   var(--green-700);
     --go-active:  var(--green-800);
+    /* What a family draws as a mark — a dot, a bar, a ring, a series: step 500, held to 3:1 on the dark
+       surfaces and on a progress track, where the fill carries the label and may be darker than that. */
+    --go-mark:    var(--green-500);
+    --warn-mark:  var(--amber-500);
+    --danger-mark: var(--crimson-500);
+    --info-mark:  var(--sky-500);
+    --secret-mark: var(--violet-500);
     --go-bg:      color-mix(in srgb, var(--green-500) 12%, transparent);
     --go-border:  var(--green-800);
     --go-fg:      var(--green-400);

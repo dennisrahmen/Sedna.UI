@@ -80,6 +80,10 @@
     "go-fg": {
       "$type": "color",
       "$value": "{navy.navy-800}"
+    },
+    "go-mark": {
+      "$type": "color",
+      "$value": "{navy.navy-800}"
     }
   },
   "sev": {

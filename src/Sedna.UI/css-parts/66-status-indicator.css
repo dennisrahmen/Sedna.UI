@@ -32,17 +32,17 @@
 }
 
 .health-badge--live       { color: var(--go-fg); }
-.health-badge--live       .health-dot { background: var(--go-solid); box-shadow: 0 0 6px var(--go-ring); }
+.health-badge--live       .health-dot { background: var(--go-mark); box-shadow: 0 0 6px var(--go-ring); }
 .health-badge--streaming  { color: var(--info-fg); }
-.health-badge--streaming  .health-dot { background: var(--info-solid); box-shadow: 0 0 6px var(--info-ring); }
+.health-badge--streaming  .health-dot { background: var(--info-mark); box-shadow: 0 0 6px var(--info-ring); }
 .health-badge--connecting { color: var(--warn-fg); }
-.health-badge--connecting .health-dot { background: var(--warn-solid); }
+.health-badge--connecting .health-dot { background: var(--warn-mark); }
 .health-badge--idle       { color: var(--muted); }
 .health-badge--idle       .health-dot { background: var(--border-hover); }
 .health-badge--degraded   { color: var(--warn-fg); }
-.health-badge--degraded   .health-dot { background: var(--warn-solid); }
+.health-badge--degraded   .health-dot { background: var(--warn-mark); }
 .health-badge--down       { color: var(--danger-fg); }
-.health-badge--down       .health-dot { background: var(--danger-solid); }
+.health-badge--down       .health-dot { background: var(--danger-mark); }
 
 /* The active states. One animation, three selectors, so the rhythm is identical
    across a page showing several connections at once. */
@@ -54,7 +54,7 @@
    `--live` in new markup. */
 .health-badge--healthy { color: var(--go-fg); }
 .health-badge--healthy .health-dot {
-    background: var(--go-solid);
+    background: var(--go-mark);
     box-shadow: 0 0 6px var(--go-ring);
     animation: sedna-pulse var(--pulse-duration) ease-in-out infinite;
 }

@@ -105,6 +105,7 @@
         --field-border-danger: CanvasText; --field-border-warn: CanvasText;
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
         --info-solid: CanvasText; --info-hover: CanvasText; --info-active: CanvasText;
+        --go-mark: CanvasText; --warn-mark: CanvasText; --danger-mark: CanvasText; --info-mark: CanvasText; --secret-mark: CanvasText;
         --info-bg-hover: Canvas;  --info-bg-active: Canvas;  --info-ring: CanvasText;
         /* The categorical hues are labels and nothing else, so they collapse as the
            semantic ones do. */

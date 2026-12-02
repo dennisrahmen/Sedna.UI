@@ -721,6 +721,10 @@
       "$type": "color",
       "$value": "{crimson.crimson-800}"
     },
+    "danger-mark": {
+      "$type": "color",
+      "$value": "{crimson.crimson-600}"
+    },
     "danger-ring": {
       "$type": "color",
       "$value": {
@@ -846,6 +850,10 @@
     "go-fg": {
       "$type": "color",
       "$value": "{green.green-800}"
+    },
+    "go-mark": {
+      "$type": "color",
+      "$value": "{green.green-600}"
     }
   },
   "heat": {
@@ -967,6 +975,10 @@
     "info-fg": {
       "$type": "color",
       "$value": "{sky.sky-800}"
+    },
+    "info-mark": {
+      "$type": "color",
+      "$value": "{sky.sky-600}"
     },
     "info-ring": {
       "$type": "color",
@@ -1230,6 +1242,10 @@
           "css": "color-mix(in srgb, var(--secret-fg), var(--secret-bg) 15%)"
         }
       }
+    },
+    "secret-mark": {
+      "$type": "color",
+      "$value": "{violet.violet-600}"
     }
   },
   "sev": {
@@ -2022,6 +2038,10 @@
     "warn-fg": {
       "$type": "color",
       "$value": "{amber.amber-800}"
+    },
+    "warn-mark": {
+      "$type": "color",
+      "$value": "{amber.amber-600}"
     }
   }
 }

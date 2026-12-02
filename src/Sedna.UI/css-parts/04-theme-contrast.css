@@ -66,6 +66,11 @@
 
     --brand-soft:      var(--coral-400);
     --brand-text:      var(--coral-300);
+    --go-mark: var(--green-400);
+    --warn-mark: var(--amber-400);
+    --danger-mark: var(--crimson-400);
+    --info-mark: var(--sky-400);
+    --secret-mark: var(--violet-400);
     --brand-tint:      var(--coral-950);
     --brand-tint-strong: var(--coral-900);
     --accent-text:          var(--orbit-300);
@@ -176,6 +181,11 @@
        to be more contrast than the variant it composes with, not the same value
        restated — and a token that stopped moving here would look deliberate. */
     --brand-text:      var(--coral-900);
+    --go-mark: var(--green-700);
+    --warn-mark: var(--amber-700);
+    --danger-mark: var(--crimson-700);
+    --info-mark: var(--sky-700);
+    --secret-mark: var(--violet-700);
     --brand-tint:      var(--coral-200);
     --brand-tint-strong: var(--coral-300);
     --accent-text:          var(--orbit-800);
@@ -285,6 +295,11 @@
         --surface-strong:  var(--slate-800);
         --brand-soft:      var(--coral-400);
         --brand-text:      var(--coral-300);
+        --go-mark: var(--green-400);
+        --warn-mark: var(--amber-400);
+        --danger-mark: var(--crimson-400);
+        --info-mark: var(--sky-400);
+        --secret-mark: var(--violet-400);
         --brand-tint:      var(--coral-950);
         --brand-tint-strong: var(--coral-900);
         --accent-text:          var(--orbit-300);
@@ -374,6 +389,11 @@
         --surface-strong:  var(--slate-200);
         --brand-soft:      var(--coral-700);
         --brand-text:      var(--coral-900);
+        --go-mark: var(--green-700);
+        --warn-mark: var(--amber-700);
+        --danger-mark: var(--crimson-700);
+        --info-mark: var(--sky-700);
+        --secret-mark: var(--violet-700);
         --brand-tint:      var(--coral-200);
         --brand-tint-strong: var(--coral-300);
         --accent-text:          var(--orbit-800);

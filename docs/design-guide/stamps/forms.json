@@ -80,7 +80,7 @@
     "src/Sedna.UI.Catalogue/Examples/FormCode/Sizes.razor": "e64463289a08f0cd",
     "src/Sedna.UI/css-parts/34-forms.css": "4b910d44f8a1ae47",
     "src/Sedna.UI/css-parts/48-form-code.css": "76fdb85e6a84f4b0",
-    "src/Sedna.UI/css-parts/59-table-extensions.css": "4cbd5ebb60942b89"
+    "src/Sedna.UI/css-parts/59-table-extensions.css": "a3885991a46a89cb"
   },
   "/form-color": {
     "src/Sedna.UI.Catalogue/Components/Pages/FormColor.razor": "591601f55ab4ced1",
@@ -173,7 +173,7 @@
     "src/Sedna.UI/css-parts/33-buttons.css": "a6d6e86ee580150a",
     "src/Sedna.UI/css-parts/34-forms.css": "4b910d44f8a1ae47",
     "src/Sedna.UI/css-parts/46-form-layout.css": "2d504e657d637e9c",
-    "src/Sedna.UI/css-parts/47-form-file.css": "68a3db415bf6bcea",
+    "src/Sedna.UI/css-parts/47-form-file.css": "5a29e4cbc41f9a9d",
     "src/Sedna.UI/js-parts/21-dependent.js": "ca4d24aecec59ca0",
     "src/Sedna.UI/js-parts/26-dropzone.js": "64167d767990ce48"
   },
@@ -192,8 +192,8 @@
     "src/Sedna.UI/css-parts/46-form-layout.css": "2d504e657d637e9c",
     "src/Sedna.UI/css-parts/55-actions-fold.css": "d0cb5ef6aff7f429",
     "src/Sedna.UI/css-parts/55-page-structure.css": "626f397cd0429bab",
-    "src/Sedna.UI/css-parts/59-table-extensions.css": "4cbd5ebb60942b89",
-    "src/Sedna.UI/css-parts/60-lists.css": "1a9edcd976bbde61",
+    "src/Sedna.UI/css-parts/59-table-extensions.css": "a3885991a46a89cb",
+    "src/Sedna.UI/css-parts/60-lists.css": "de2af965dca0bd90",
     "src/Sedna.UI/js-parts/21-copy.js": "aea50bb40b6b5197"
   },
   "/form-numeric": {
@@ -304,8 +304,8 @@
     "src/Sedna.UI/css-parts/34-forms.css": "4b910d44f8a1ae47",
     "src/Sedna.UI/css-parts/43-content-grids.css": "7d131676b6fa1107",
     "src/Sedna.UI/css-parts/46-form-layout.css": "2d504e657d637e9c",
-    "src/Sedna.UI/css-parts/54-data-viz.css": "5693602ac6fd2d54",
-    "src/Sedna.UI/css-parts/68-workflow.css": "0f4b9df2d62c011d",
+    "src/Sedna.UI/css-parts/54-data-viz.css": "c6afbfb788fb19c4",
+    "src/Sedna.UI/css-parts/68-workflow.css": "5468acbc4bb241c7",
     "src/Sedna.UI/css-parts/69-tone.css": "dce149ae48fc976d",
     "src/Sedna.UI/css-parts/80-utilities.css": "dec6cfb53f592f33",
     "src/Sedna.UI/js-parts/21-dependent.js": "ca4d24aecec59ca0",

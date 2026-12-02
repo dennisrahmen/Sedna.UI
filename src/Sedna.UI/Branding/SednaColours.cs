@@ -58,19 +58,13 @@ public sealed class SednaColours
     /// <summary>Sedna's own colours.</summary>
     public static SednaColours Sedna { get; } = new();
 
-    /// <summary>The families' tokens and their colours, in the order the stylesheet declares them.</summary>
-    internal IEnumerable<(string Token, string Hex)> Mains()
-    {
-        yield return ("--base", Base);
-        yield return ("--brand", Brand);
-        yield return ("--accent", Accent);
-        yield return ("--info", Info);
-        yield return ("--go", Go);
-        yield return ("--warn", Warn);
-        yield return ("--danger", Danger);
-        yield return ("--secret", Secret);
-        yield return ("--indigo", Indigo);
-    }
+    /// <summary>The tokens an app sets for these colours and their values, in the order the stylesheet declares them.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> Mains() =>
+    [
+        new("--base", Base), new("--brand", Brand), new("--accent", Accent), new("--info", Info),
+        new("--go", Go), new("--warn", Warn), new("--danger", Danger), new("--secret", Secret),
+        new("--indigo", Indigo),
+    ];
 
     private static string Checked(string? value, string name)
     {

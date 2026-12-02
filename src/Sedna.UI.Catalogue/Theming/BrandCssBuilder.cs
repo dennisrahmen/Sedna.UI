@@ -68,17 +68,17 @@ internal static class BrandCssBuilder
     /// </summary>
     public static IReadOnlyList<MainColour> Mains { get; } =
     [
-        .. SednaColours.Sedna.Mains().Select(m => m.Token switch
+        .. SednaColours.Sedna.Mains().Select(m => m.Key switch
         {
-            "--base" => new MainColour(m.Token, "Base", "The dark canvas. The cards, borders, grey text and the whole light variant follow from it; a lighter colour is darkened until text reads on it.", m.Hex),
-            "--brand" => new MainColour(m.Token, "Brand", "The colour your brand is seen in. Its filled step, hover, text, tint and ring follow; the fill is this colour darkened only as far as white text needs.", m.Hex),
-            "--accent" => new MainColour(m.Token, "Accent", "Links and decorative icons.", m.Hex),
-            "--info" => new MainColour(m.Token, "Information", "The info family: banners, badges and the filled info mark.", m.Hex),
-            "--go" => new MainColour(m.Token, "Go", "The action that sends something outward: approve, apply, send.", m.Hex),
-            "--warn" => new MainColour(m.Token, "Warn", "The action that changes who is in control.", m.Hex),
-            "--danger" => new MainColour(m.Token, "Danger", "Destructive and failed.", m.Hex),
-            "--secret" => new MainColour(m.Token, "Secret", "Sensitive values.", m.Hex),
-            _ => new MainColour(m.Token, "Sixth series", "The sixth chart series and inline code: the one categorical hue to move when the brand's hue lands on it.", m.Hex),
+            "--base" => new MainColour(m.Key, "Base", "The dark canvas. The cards, borders, grey text and the whole light variant follow from it; a lighter colour is darkened until text reads on it.", m.Value),
+            "--brand" => new MainColour(m.Key, "Brand", "The colour your brand is seen in. Its filled step, hover, text, tint and ring follow; the fill is this colour darkened only as far as white text needs.", m.Value),
+            "--accent" => new MainColour(m.Key, "Accent", "Links and decorative icons.", m.Value),
+            "--info" => new MainColour(m.Key, "Information", "The info family: banners, badges and the filled info mark.", m.Value),
+            "--go" => new MainColour(m.Key, "Go", "The action that sends something outward: approve, apply, send.", m.Value),
+            "--warn" => new MainColour(m.Key, "Warn", "The action that changes who is in control.", m.Value),
+            "--danger" => new MainColour(m.Key, "Danger", "Destructive and failed.", m.Value),
+            "--secret" => new MainColour(m.Key, "Secret", "Sensitive values.", m.Value),
+            _ => new MainColour(m.Key, "Sixth series", "The sixth chart series and inline code: the one categorical hue to move when the brand's hue lands on it.", m.Value),
         }),
     ];
 

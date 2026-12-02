@@ -99,6 +99,10 @@
       "$type": "color",
       "$value": "{navy.navy-900}"
     },
+    "go-mark": {
+      "$type": "color",
+      "$value": "{navy.navy-400}"
+    },
     "go-ring": {
       "$type": "color",
       "$value": {

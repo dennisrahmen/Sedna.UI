@@ -108,23 +108,23 @@ internal static class TokenGroups
         new("Controls and chrome", "Panel bars", ["--modal-head-bg", "--modal-foot-bg", "--card-head-bg"]),
 
         new("Status", "Go (sends outward)", [
-            "--go-solid", "--go-on-solid", "--go-hover", "--go-active", "--go-bg", "--go-bg-hover", "--go-bg-active",
+            "--go-solid", "--go-on-solid", "--go-mark", "--go-hover", "--go-active", "--go-bg", "--go-bg-hover", "--go-bg-active",
             "--go-border", "--go-fg", "--go-ring",
         ]),
 
         new("Status", "Warn (control changes)", [
-            "--warn-solid", "--warn-on-solid", "--warn-hover", "--warn-active", "--warn-bg", "--warn-bg-hover",
+            "--warn-solid", "--warn-on-solid", "--warn-mark", "--warn-hover", "--warn-active", "--warn-bg", "--warn-bg-hover",
             "--warn-bg-active", "--warn-border", "--warn-fg", "--warn-ring", "--warn-ring-solid",
         ]),
 
         new("Status", "Danger", [
-            "--danger-solid", "--danger-on-solid", "--danger-hover", "--danger-active", "--danger-bg", "--danger-bg-hover", "--danger-bg-active",
+            "--danger-solid", "--danger-on-solid", "--danger-mark", "--danger-hover", "--danger-active", "--danger-bg", "--danger-bg-hover", "--danger-bg-active",
             "--danger-border", "--danger-border-strong", "--danger-fg", "--danger-ring",
         ]),
 
         new("Status", "Info and secret", [
             "--info-bg", "--info-bg-hover", "--info-bg-active", "--info-border", "--info-fg",
-            "--info-solid", "--info-on-solid", "--info-hover", "--info-active", "--info-ring",
+            "--info-solid", "--info-on-solid", "--info-mark", "--secret-mark", "--info-hover", "--info-active", "--info-ring",
             "--secret-bg", "--secret-bg-hover", "--secret-bg-active", "--secret-border", "--secret-fg",
             "--secret-hover", "--secret-active",
         ]),
@@ -309,7 +309,7 @@ internal static class TokenGroups
         // The pieces of the ramps' formulas, held as text. They mean something only inside a relative
         // colour, and an app does not set them.
         new("Palette", "How the ramps are worked out", [
-            "--lum", "--lift-50", "--lift-100", "--lift-200", "--lift-300", "--lift-400", "--lift-500",
+            "--base-in", "--brand-in", "--accent-in", "--info-in", "--go-in", "--warn-in", "--danger-in", "--secret-in", "--indigo-in", "--lum", "--lift-50", "--lift-100", "--lift-200", "--lift-300", "--lift-400", "--lift-500",
             "--sink-base", "--sink-600", "--sink-700", "--sink-800", "--sink-900", "--sink-950",
             "--vivid-600", "--vivid-700", "--vivid-800", "--vivid-900", "--vivid-950", "--ink"
         ], Swatch: false, Note: "Not for an app to set: each holds a piece of the formula that works a ramp out of a main colour."),

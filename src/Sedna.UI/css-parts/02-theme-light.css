@@ -68,6 +68,12 @@
        hover has to go darker; the dark theme's value goes lighter. */
     --sidebar-hover:  var(--slate-100);
 
+    /* In light the filled step already clears 3:1 on a white card and on a track. */
+    --go-mark:    var(--green-600);
+    --warn-mark:  var(--amber-600);
+    --danger-mark: var(--crimson-600);
+    --info-mark:  var(--sky-600);
+    --secret-mark: var(--violet-600);
     --go-bg:     color-mix(in srgb, var(--green-500) 10%, transparent);
     --go-border: var(--green-300);
     --go-fg:     var(--green-800);

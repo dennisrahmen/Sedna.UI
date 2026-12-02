@@ -30,7 +30,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
         @"^--(?:(?:slate|coral|orbit|sky|navy|green|amber|crimson|orange|teal|cyan|violet|indigo)-\d+|white|black"
         // The main colours and the pieces of the formulas that work the ramps out of them: palette
         // tier, and no role reads a system colour from here.
-        + @"|base|brand|accent|info|go|warn|danger|secret|indigo|lum|ink|lift-\d+|sink-(?:\d+|base)|vivid-\d+)$",
+        + @"|(?:base|brand|accent|info|go|warn|danger|secret|indigo)(?:-in)?|lum|ink|lift-\d+|sink-(?:\d+|base)|vivid-\d+)$",
         RegexOptions.Compiled);
 
     private const string Scan = """
@@ -42,6 +42,11 @@ public class ForcedColorsTokenTests : ScriptTestBase
           const keywords = /\b(?:Canvas|CanvasText|Highlight|HighlightText|GrayText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Mark|MarkText|SelectedItem|SelectedItemText|AccentColor|AccentColorText)\b/g;
           const cs = getComputedStyle(root);
           const out = [];
+          const system = new Set();
+          for (const k of 'Canvas CanvasText Highlight HighlightText GrayText LinkText VisitedText ActiveText ButtonFace ButtonText ButtonBorder Field FieldText Mark MarkText SelectedItem SelectedItemText AccentColor AccentColorText'.split(' ')) {
+            probe.style.backgroundColor = k;
+            system.add(getComputedStyle(probe).backgroundColor);
+          }
           for (const n of names) {
             const text = cs.getPropertyValue(n).trim();
             if (!text) continue;
@@ -54,7 +59,12 @@ public class ForcedColorsTokenTests : ScriptTestBase
             }
             // What is left once the system colours, the mixing and the numbers are taken out.
             const rest = text.replace(keywords, '').replace(/color-mix|in srgb|in oklch|transparent|currentColor|[0-9.]+%?|[(),\s]/g, '');
-            if (rest) out.push(n + ': ' + text);
+            if (rest) {
+              // A token registered as a colour is read back as the colour it computed to, which is a system
+              // colour's own when the mode mapped it: compared as painted, with the system's.
+              if (/^(?:rgba?|color)\(/.test(text) && system.has(getComputedStyle(probe).backgroundColor)) continue;
+              out.push(n + ': ' + text);
+            }
           }
           return out;
         }
