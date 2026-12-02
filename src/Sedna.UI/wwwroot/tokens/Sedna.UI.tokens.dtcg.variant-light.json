@@ -588,12 +588,12 @@
           0.2647,
           0.0351
         ],
-        "alpha": 0.2,
+        "alpha": 0.16,
         "hex": "#d24409"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand-solid) 20%, transparent)"
+          "css": "color-mix(in srgb, var(--brand-solid) 16%, transparent)"
         }
       }
     }

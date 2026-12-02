@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.Playwright;
+using Sedna.UI.Catalogue.Theming;
 using Sedna.UI.Tests.TestSupport;
 
 namespace Sedna.UI.Tests;
@@ -127,7 +128,7 @@ public class ColourFormulaTests : ScriptTestBase
         var wanted = pairs.Select(p => new[] { p.Foreground, p.Background, p.Under }).ToArray();
         var failures = new List<string>();
 
-        for (var i = 0; i < 40; i++)
+        for (var i = 0; i < 150; i++)
         {
             var mains = RandomMains(random);
             var read = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
@@ -140,7 +141,7 @@ public class ColourFormulaTests : ScriptTestBase
                 var ink = results[p].GetProperty("ink").EnumerateArray().Select(e => e.GetInt32()).ToArray();
                 var ratio = Contrast(ink, ground);
 
-                if (pairs[p].Alternative is { } alternative)
+                if (pairs[p].AlternativeForeground is { } alternative)
                 {
                     var other = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
                         { mains, new { variant, cvd, contrast }, new[] { new[] { alternative, pairs[p].Background, pairs[p].Under } }, Array.Empty<string>() });
@@ -193,7 +194,7 @@ public class ColourFormulaTests : ScriptTestBase
                     var ground = results[p].GetProperty("ground").EnumerateArray().Select(e => e.GetInt32()).ToArray();
                     var ink = results[p].GetProperty("ink").EnumerateArray().Select(e => e.GetInt32()).ToArray();
                     var ratio = Contrast(ink, ground);
-                    if (pairs[p].Alternative is { } alternative)
+                    if (pairs[p].AlternativeForeground is { } alternative)
                     {
                         var other = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
                             { mains, state, new[] { new[] { alternative, pairs[p].Background, pairs[p].Under } }, Array.Empty<string>() });

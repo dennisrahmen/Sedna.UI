@@ -60,7 +60,7 @@
     /* Lower than the dark variant's 24%: a tint darkens a light canvas, so the text on
        it — --brand-text — loses contrast as this rises. The strong tint is bounded by
        that pairing in either variant; BrandTextContrastTests is the measurement. */
-    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 20%, transparent);
+    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 16%, transparent);
     /* The fill already clears 3:1 against a white card — it is solved for white text —
        so the edge is the fill and nothing changes here. */
     --brand-edge: var(--brand-solid);
