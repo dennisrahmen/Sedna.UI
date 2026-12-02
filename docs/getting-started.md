@@ -247,9 +247,17 @@ If you override it, set the same value in both places or the theme is not found 
 Create `wwwroot/css/brand.css` and redefine the brand tokens:
 
 ```css
-@media (forced-colors: none) {
-    :root,
-    :root :where([data-variant="dark"]) {
+/* Not colours — a radius, a width, a font, a duration — hold in every mode. */
+:root {
+    --radius-control: 10px;
+}
+
+/* Colours stand aside for the reader's own (forced colours) and for high contrast, whose roles the
+   library has measured: the app's setting (data-contrast="more"), the system's, and unless
+   data-contrast="off". */
+@media (forced-colors: none) and (not (prefers-contrast: more)) {
+    :root:not([data-contrast="more"]),
+    :root:not([data-contrast="more"]) :where([data-variant="dark"]) {
         --brand:          #d62828;
         --brand-hover:    #b81f1f;
         --brand-active:   #8f1818;
@@ -259,8 +267,28 @@ Create `wwwroot/css/brand.css` and redefine the brand tokens:
         --sidebar-active: #d62828;
     }
 
-    :root[data-variant="light"],
-    :root [data-variant="light"] {
+    :root[data-variant="light"]:not([data-contrast="more"]),
+    :root:not([data-contrast="more"]) [data-variant="light"] {
+        --brand-soft: #d62828;
+        --brand-text: #b81f1f;
+        --accent:     #b81f1f;
+    }
+}
+
+@media (forced-colors: none) and (prefers-contrast: more) {
+    :root[data-contrast="off"],
+    :root[data-contrast="off"] :where([data-variant="dark"]) {
+        --brand:          #d62828;
+        --brand-hover:    #b81f1f;
+        --brand-active:   #8f1818;
+        --brand-soft:     #ff7a70;
+        --brand-text:     #ff9b93;
+        --accent:         #ff7a70;
+        --sidebar-active: #d62828;
+    }
+
+    :root[data-variant="light"][data-contrast="off"],
+    :root[data-contrast="off"] [data-variant="light"] {
         --brand-soft: #d62828;
         --brand-text: #b81f1f;
         --accent:     #b81f1f;
@@ -268,10 +296,14 @@ Create `wwwroot/css/brand.css` and redefine the brand tokens:
 }
 ```
 
-The `@media (forced-colors: none)` wrapper is part of the block. When a reader's system forces its own
-colours, the library maps every token to them, and an unlayered token of yours would take that back: a
-solid button would lose its fill and a switch that is on would look off. Keep every token you redefine
-inside it.
+The two `@media` blocks are part of the colours' block, and only colours go in them. When a reader's
+system forces its own colours, or asks for more contrast, the library maps every colour token to its own
+measured or system value, and an unlayered token of yours would take that back: a solid button would lose
+its fill, a switch that is on would look off, and a brand text colour would sit under the contrast the
+library solved for. The first block is everything but the system's high contrast, and the second is
+the system's, which applies only when the app has set `data-contrast="off"`. A radius, a width or a font
+goes outside them, because a Windows contrast theme does not change it. The theme builder writes exactly
+this.
 
 Each block names a subtree that carries its own `data-variant` as well as the page: such a subtree
 redeclares every token that differs by variant, so a value written for `:root` alone is replaced by the

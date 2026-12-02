@@ -84,7 +84,7 @@ The guards, and what each is for:
 | Every focus ring is restated for forced colours, inside where it is drawn inside | Forced colours paint no shadow, and an outline at the default offset is cut by the box that clips it (`ForcedColorsFocusTests`) |
 | Every example keeps its words and marks in forced colours, and every control rings whole | Measured from screenshots in a dark and a light palette (`ForcedColorsScanTests`, `FocusRingScanTests`) |
 | The system's contrast setting remaps the tokens the attribute does | The two lists are copies of one; a token in one only gives a reader half the mode (`ThemeRemapTests`, `ContrastModeTests`) |
-| The documented `brand.css` block is inside `@media (forced-colors: none)` | An unlayered token of the app's replaces the reader's palette (`HostPageTests`) |
+| The documented `brand.css` colours are inside the two `@media (forced-colors: none) and …` blocks, and only colours | An unlayered token of the app's replaces the reader's palette or the high-contrast roles; a radius inside would be lost (`HostPageTests`) |
 | Layout media queries only change geometry | A colour set inside a breakpoint is invisible to a rebrand and to a theme remap. Token-valued properties are allowed |
 | The responsive rail mirrors the collapsed rail | CSS cannot alias a selector, so the two are duplicated; this catches the drift |
 | Every class a component emits exists in the stylesheet | A misspelt class name renders unstyled with no error |

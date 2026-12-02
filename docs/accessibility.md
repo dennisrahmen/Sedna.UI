@@ -43,8 +43,10 @@ something, it is listed below and repeated in the class's own comment.
     colour token under forced colours, in both variants, the colour-blind palette and high contrast, and
     fails on one that still ends at a colour of the library's. Data colours — a series, the colour
     picker's spectrum, an agent's hues — are the named exception.
-  - **Your own `brand.css` goes inside `@media (forced-colors: none)`**, and so do the roles a theme
-    sets: a token of yours outside it is unlayered and replaces the reader's palette.
+  - **The colours of your own `brand.css` go inside the two `@media (forced-colors: none) and …` blocks**,
+    and so do the roles a theme sets: a colour of yours outside them is unlayered and replaces the reader's
+    palette, or the library's measured high-contrast roles. Only colours go in them: a radius or a font stays
+    outside, so a Windows contrast theme does not change it.
   - **`ForcedColorsScanTests` measures every example** in a dark and a light forced palette, from
     screenshots: text that was legible and no longer is, and a mark that vanishes. `FocusRingScanTests`
     focuses every control and checks that something rings in forced colours and that no ring is cut by the

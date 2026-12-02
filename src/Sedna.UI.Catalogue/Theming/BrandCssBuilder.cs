@@ -239,56 +239,82 @@ internal static class BrandCssBuilder
         }
 
         var header = css;
-        css = new StringBuilder();
+        bool IsColour(KeyValuePair<string, string> t) => library.ByName.GetValueOrDefault(t.Key)?.Kind == TokenKind.Colour;
 
-        if (root.Count > 0)
+        // What is not a colour — a radius, a width, a font, a duration — has nothing to do with the
+        // reader's colours and stays as written. A colour stands aside: for the reader's own palette
+        // (forced colours) and for the library's measured high-contrast roles, which an unlayered
+        // token of the app's would otherwise replace — the setting inside the app (data-contrast="more")
+        // and the system's (prefers-contrast: more), unless the app has set data-contrast="off".
+        var values = new StringBuilder();
+        Emit(values, root.Where(t => !IsColour(t)).ToList(), light.Where(t => !IsColour(t)).ToList(), "", "");
+
+        var colours = new StringBuilder();
+        var colourRoot = root.Where(IsColour).ToList();
+        var colourLight = light.Where(IsColour).ToList();
+        if (colourRoot.Count > 0 || colourLight.Count > 0)
         {
-            // The palette first and the roles after it, a blank line apart: the ramps are what a
-            // reader regenerates, the roles what they chose one at a time. A role that differs by
-            // variant — or reads one that does — is also written for a subtree that names the dark
-            // variant, which redeclares it; the rest is inherited and needs only :root.
-            var palette = root.Where(t => library.ByName.GetValueOrDefault(t.Key)?.Tier == TokenTier.Palette).ToList();
-            var roles = root.Except(palette).ToList();
-            var scoped = roles.Where(t => library.Sensitive.Contains(t.Key)).ToList();
-            var plain = roles.Except(scoped).ToList();
-            css.Append("\n:root {\n");
-            Declare(palette);
-            if (palette.Count > 0 && plain.Count > 0) css.Append('\n');
-            Declare(plain);
-            css.Append("}\n");
+            var again = new StringBuilder();
+            Emit(again, colourRoot, colourLight, ":not([data-contrast=\"more\"])", "    ");
+            colours.Append("@media (forced-colors: none) and (not (prefers-contrast: more)) {\n").Append(again).Append("}\n");
+            again.Clear();
+            Emit(again, colourRoot, colourLight, "[data-contrast=\"off\"]", "    ");
+            colours.Append("@media (forced-colors: none) and (prefers-contrast: more) {\n").Append(again).Append("}\n");
+        }
 
-            if (scoped.Count > 0)
+        if (values.Length > 0) header.Append("\n/* Not colours: they hold in every mode. */").Append(values);
+        if (colours.Length > 0)
+        {
+            header.Append("\n/* Colours stand aside for the reader's own (forced colours) and for high contrast, whose roles the\n");
+            header.Append("   library has measured: in the app's setting, in the system's, and unless data-contrast=\"off\". */\n");
+            header.Append(colours);
+        }
+        void Emit(StringBuilder sb, List<KeyValuePair<string, string>> rootTokens, List<KeyValuePair<string, string>> lightTokens, string state, string indent)
+        {
+            void Line(string text) { foreach (var l in text.Split('\n')) sb.Append(l.Length == 0 ? "" : indent + l).Append('\n'); }
+            void Declare(IEnumerable<KeyValuePair<string, string>> tokens)
             {
-                css.Append("\n/* These differ by variant, so they are written for a subtree that names the dark\n");
-                css.Append("   variant (data-variant=\"dark\") as well as for the page. */\n");
-                css.Append(ThemeTokens.DarkScopedSelector).Append(" {\n");
-                Declare(scoped);
-                css.Append("}\n");
+                foreach (var (name, value) in tokens)
+                    sb.Append(indent).Append("    ").Append(name).Append(": ").Append(value).Append(";\n");
+            }
+
+            if (rootTokens.Count > 0)
+            {
+                // The palette first and the roles after it, a blank line apart: the ramps are what a
+                // reader regenerates, the roles what they chose one at a time. A role that differs by
+                // variant — or reads one that does — is also written for a subtree that names the dark
+                // variant, which redeclares it; the rest is inherited and needs only :root.
+                var palette = rootTokens.Where(t => library.ByName.GetValueOrDefault(t.Key)?.Tier == TokenTier.Palette).ToList();
+                var roles = rootTokens.Except(palette).ToList();
+                var scoped = roles.Where(t => library.Sensitive.Contains(t.Key)).ToList();
+                var plain = roles.Except(scoped).ToList();
+                sb.Append('\n'); Line(":root" + state + " {");
+                Declare(palette);
+                if (palette.Count > 0 && plain.Count > 0) sb.Append('\n');
+                Declare(plain);
+                Line("}");
+
+                if (scoped.Count > 0)
+                {
+                    sb.Append('\n');
+                    Line("/* These differ by variant, so they are written for a subtree that names the dark\n   variant (data-variant=\"dark\") as well as for the page. */");
+                    Line(":root" + state + ",\n:root" + state + " :where([data-variant=\"dark\"]) {");
+                    Declare(scoped);
+                    Line("}");
+                }
+            }
+
+            if (lightTokens.Count > 0)
+            {
+                sb.Append('\n');
+                Line("/* The light variant, for the page and for a subtree that names it. A token set on :root above also wins in light"
+                    + (restated.Count > 0 ? ",\n   so the library's own light value is restated where it has one. */" : ". */"));
+                Line(":root[data-variant=\"light\"]" + state + ",\n:root" + state + " [data-variant=\"light\"] {");
+                Declare(lightTokens);
+                Line("}");
             }
         }
-
-        if (light.Count > 0)
-        {
-            css.Append("\n/* The light variant, for the page and for a subtree that names it. A token set on :root above also wins in light");
-            css.Append(restated.Count > 0 ? ",\n   so the library's own light value is restated where it has one. */\n" : ". */\n");
-            css.Append(ThemeTokens.LightScopedSelector).Append(" {\n");
-            Declare(light);
-            css.Append("}\n");
-        }
-
-        // Forced colours replaces every colour with the reader's own palette, and an unlayered
-        // token of the app's would take that back: the block stands aside while it is on.
-        header.Append("\n/* The reader's own colours, when the system forces them, are not the app's to change. */\n");
-        header.Append("@media (forced-colors: none) {\n");
-        foreach (var line in css.ToString().Trim('\n').Split('\n'))
-            header.Append(line.Length == 0 ? "" : "    " + line).Append('\n');
-        header.Append("}\n");
         return header.ToString();
 
-        void Declare(IEnumerable<KeyValuePair<string, string>> tokens)
-        {
-            foreach (var (name, value) in tokens)
-                css.Append("    ").Append(name).Append(": ").Append(value).Append(";\n");
-        }
     }
 }
