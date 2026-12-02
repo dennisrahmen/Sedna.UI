@@ -55,6 +55,7 @@
         --on-solid:        HighlightText;
         --on-control:      HighlightText;
         --on-viz-1:        HighlightText;
+        --on-selected:     HighlightText;
         --on-viz:          CanvasText;
         --on-viz-2:        CanvasText;
         /* A semantic solid collapses to CanvasText below, so its label is the reader's own
@@ -131,7 +132,7 @@
            resolves to one of these. */
         --surface-raised-2: Canvas;
         --surface-raised-3: Canvas;
-        --secret-bg: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
+        --secret-bg: Canvas; --secret-bg-hover: Canvas; --secret-bg-active: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
 
         --badge-bg: Canvas;
         --table-head-bg: Canvas;

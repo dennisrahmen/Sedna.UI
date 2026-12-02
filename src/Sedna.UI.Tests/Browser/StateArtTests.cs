@@ -56,7 +56,7 @@ public class StateArtTests : ScriptTestBase
                 <svg class="state-art state-art--lg" id="brand" aria-hidden="true"><use href="#session-expired" /></svg>
                 <svg class="state-art state-art--lg state-art--danger" id="danger" aria-hidden="true"><use href="#session-expired" /></svg>
             </div>
-            <span id="probe-brand" style="color: var(--brand-solid)"></span>
+            <span id="probe-brand" style="color: var(--state-accent)"></span>
             <span id="probe-danger" style="color: var(--danger-fg)"></span>
             """);
 

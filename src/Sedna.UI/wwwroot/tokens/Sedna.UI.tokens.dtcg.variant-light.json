@@ -1015,6 +1015,23 @@
         }
       }
     },
+    "on-selected": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--selected) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
+    },
     "on-viz": {
       "$type": "color",
       "$value": "{white.white}"

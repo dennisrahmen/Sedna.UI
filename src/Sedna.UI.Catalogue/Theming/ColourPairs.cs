@@ -145,6 +145,8 @@ internal static class ColourPairs
             "--control-on", "--card-bg", Edge, "Move --control-on or --card-bg further apart in lightness."),
         new("The tick on a checked control", "The tick on a checked control: its two colours, one on the other, held to 4.5:1, WCAG AA text.",
             "--on-control", "--control-on", Text, "Move --on-control or --control-on further apart in lightness."),
+        new("The mark on a chosen tile", "The tick on a chosen tile: its two colours, one on the other, held to 4.5:1, WCAG AA text.",
+            "--on-selected", "--selected", Text, "Move --on-selected or --selected further apart in lightness."),
         new("The first series, on a card", "The first series, on a card: its two colours, one on the other, held to 3:1, the floor for an edge, a ring or a mark.",
             "--viz-1", "--card-bg", Edge, "Move --viz-1 or --card-bg further apart in lightness."),
         new("The initials on the first series", "The initials on the first series: its two colours, one on the other, held to 4.5:1, WCAG AA text.",

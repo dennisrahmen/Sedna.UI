@@ -55,7 +55,7 @@ internal static class TokenGroups
         new("Colour roles", "Surfaces, text, lines", [
             "--bg", "--bg-elevated", "--bg-hover", "--fg", "--fg-soft", "--muted", "--placeholder",
             "--border", "--border-strong", "--border-hover", "--divider", "--card-bg",
-            "--surface-soft", "--surface-strong", "--on-solid", "--on-control", "--on-viz-1", "--on-media", "--on-viz", "--on-viz-2", "--redacted",
+            "--surface-soft", "--surface-strong", "--on-solid", "--on-control", "--on-viz-1", "--on-selected", "--on-media", "--on-viz", "--on-viz-2", "--redacted",
         ]),
 
         new("Colour roles", "Named surfaces and elevation", [

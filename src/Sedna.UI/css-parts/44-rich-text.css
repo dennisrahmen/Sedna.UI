@@ -155,9 +155,9 @@
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand-soft);
-    background: var(--brand-solid);
-    color: var(--on-solid);
+    border-color: var(--control-on);
+    background: var(--control-on);
+    color: var(--on-control);
 }
 .editor .ql-editor li[data-list="checked"] { color: var(--muted); text-decoration: line-through; }
 .editor .ql-container:not(.ql-disabled) li:is([data-list="checked"], [data-list="unchecked"]) > .ql-ui { cursor: pointer; }

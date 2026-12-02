@@ -3610,6 +3610,23 @@
       "$type": "color",
       "$value": "{white.white}"
     },
+    "on-selected": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--selected) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
+    },
     "on-solid": {
       "$type": "color",
       "$value": {

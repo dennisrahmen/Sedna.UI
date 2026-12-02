@@ -160,7 +160,7 @@ textarea.form-input::-webkit-resizer {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--on-solid);
+    background: var(--on-control);
     mask-image:
         linear-gradient(45deg, transparent calc(50% - 4.5px), currentColor calc(50% - 3.5px),
             currentColor calc(50% + 5.5px), transparent calc(50% + 6.5px)),

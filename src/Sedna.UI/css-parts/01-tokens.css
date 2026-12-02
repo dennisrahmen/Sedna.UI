@@ -124,6 +124,7 @@
        they are on, which is the display strength of the brand and so can be light. */
     --on-control:      color(from var(--control-on) srgb-linear var(--ink) var(--ink) var(--ink));
     --on-viz-1:        color(from var(--viz-1) srgb-linear var(--ink) var(--ink) var(--ink));
+    --on-selected:     color(from var(--selected) srgb-linear var(--ink) var(--ink) var(--ink));
     --go-on-solid:     color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --warn-on-solid:   color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --danger-on-solid: color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink));

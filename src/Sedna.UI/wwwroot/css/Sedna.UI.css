@@ -313,6 +313,7 @@
     --on-solid:        color(from var(--brand-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --on-control:      color(from var(--control-on) srgb-linear var(--ink) var(--ink) var(--ink));
     --on-viz-1:        color(from var(--viz-1) srgb-linear var(--ink) var(--ink) var(--ink));
+    --on-selected:     color(from var(--selected) srgb-linear var(--ink) var(--ink) var(--ink));
     --go-on-solid:     color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --warn-on-solid:   color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --danger-on-solid: color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink));
@@ -3305,7 +3306,7 @@ textarea.form-input::-webkit-resizer {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--on-solid);
+    background: var(--on-control);
     mask-image:
         linear-gradient(45deg, transparent calc(50% - 4.5px), currentColor calc(50% - 3.5px),
             currentColor calc(50% + 5.5px), transparent calc(50% + 6.5px)),
@@ -4601,9 +4602,9 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand-soft);
-    background: var(--brand-solid);
-    color: var(--on-solid);
+    border-color: var(--control-on);
+    background: var(--control-on);
+    color: var(--on-control);
 }
 .editor .ql-editor li[data-list="checked"] { color: var(--muted); text-decoration: line-through; }
 .editor .ql-container:not(.ql-disabled) li:is([data-list="checked"], [data-list="unchecked"]) > .ql-ui { cursor: pointer; }
@@ -6428,11 +6429,11 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     border-radius: var(--radius-small);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::before {
-    background: var(--brand-solid);
-    border-color: var(--brand-soft);
+    background: var(--control-on);
+    border-color: var(--control-on);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::after {
-    background: var(--on-solid);
+    background: var(--on-control);
 }
 .form-combo-option-text { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .form-combo-option-meta {
@@ -6866,7 +6867,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     block-size: 18px;
     border-radius: 50%;
     background: var(--selected);
-    color: var(--on-solid);
+    color: var(--on-selected);
     font-size: var(--text-2);
     font-weight: 700;
     line-height: 1;
@@ -10553,8 +10554,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-radius: var(--radius-small);
 }
 .tree :is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row > .tree-check {
-    background: var(--brand-solid);
-    border-color: var(--brand-soft);
+    background: var(--control-on);
+    border-color: var(--control-on);
 }
 .tree [aria-checked="mixed"] > .tree-row > .tree-check::after {
     content: '';
@@ -14946,7 +14947,7 @@ button.inbox-item-title {
 .btn-mic[data-state="listening"],
 .btn-mic[data-state="listening"]:hover {
     background: var(--brand-solid);
-    border-color: var(--brand-soft);
+    border-color: var(--brand-solid);
     color: var(--on-solid);
     box-shadow: 0 0 0 calc(2px + var(--level, 0) * 8px) var(--brand-tint-strong);
 }
@@ -17076,6 +17077,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --on-solid:        HighlightText;
         --on-control:      HighlightText;
         --on-viz-1:        HighlightText;
+        --on-selected:     HighlightText;
         --on-viz:          CanvasText;
         --on-viz-2:        CanvasText;
         --go-on-solid:     Canvas;
@@ -17132,7 +17134,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --strip-fade-on: 0;
         --surface-raised-2: Canvas;
         --surface-raised-3: Canvas;
-        --secret-bg: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
+        --secret-bg: Canvas; --secret-bg-hover: Canvas; --secret-bg-active: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
         --badge-bg: Canvas;
         --table-head-bg: Canvas;
         --skeleton-bg: Canvas;

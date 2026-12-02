@@ -298,7 +298,7 @@ public class GraphTests : GraphTestBase
                 return { label: d.label, kind: d.kind, tone: d.tone, tones: d.tones, shape: n.style('shape'), icon: d.icon,
                          image: String(n.style('background-image')), group: d.group, cluster: d.cluster, root: d.root,
                          weight: n.width(), fontWeight: n.style('font-weight'), href: d.href, meta: d.meta, tags: d.tags,
-                         fields: d.fields, border: flat(n.style('border-color')), brand: paintOf('var(--brand-solid)') };
+                         fields: d.fields, border: flat(n.style('border-color')), brand: paintOf('var(--selected)') };
             }
             """);
         Assert.Equal("Orders API", api.GetProperty("label").GetString());
@@ -310,7 +310,7 @@ public class GraphTests : GraphTestBase
         Assert.StartsWith("data:image/png", api.GetProperty("image").GetString(), StringComparison.Ordinal);
         Assert.Equal("orders", api.GetProperty("group").GetString());
         Assert.Equal("shop", api.GetProperty("cluster").GetString());
-        // The root is ringed in the brand colour, and a hub is named in bold.
+        // The root is ringed in the selection colour, and a hub is named in bold.
         Assert.True(api.GetProperty("root").GetBoolean());
         Assert.Equal(api.GetProperty("brand").GetString(), api.GetProperty("border").GetString());
         Assert.Equal("600", api.GetProperty("fontWeight").GetString());
