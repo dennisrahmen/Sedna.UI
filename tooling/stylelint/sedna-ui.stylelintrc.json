@@ -1671,6 +1671,7 @@
         "/\\.topbar(?![\\w-])/",
         "/\\.topbar--responsive(?![\\w-])/",
         "/\\.topbar--sticky(?![\\w-])/",
+        "/\\.topbar-brand(?![\\w-])/",
         "/\\.topbar-btn(?![\\w-])/",
         "/\\.topbar-btn--search(?![\\w-])/",
         "/\\.topbar-btn--start(?![\\w-])/",

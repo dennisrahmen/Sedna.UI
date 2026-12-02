@@ -1,0 +1,30 @@
+using Sedna.UI.Tests.TestSupport;
+
+namespace Sedna.UI.Tests;
+
+/// <summary>
+/// A link in running text is underlined whatever else its class says — no class, an empty one, a text utility, a
+/// NavLink's <c>active</c> — and a link that is one of the library's link-like families stays plain.
+/// </summary>
+public class LinkUnderlineTests : ScriptTestBase
+{
+    private static readonly string[] Running = ["", "class=\"\"", "class=\"text-sm\"", "class=\"sedna-mt-12\"", "class=\"active\"", "class=\"sedna-push text-sm\""];
+    private static readonly string[] Linklike = ["btn", "btn btn--sm", "tab", "nav-link", "nav-link active", "list-row", "card", "chip", "cal-event", "page-link", "menu-item", "page-toc-link", "bottombar-item", "back-link"];
+
+    [Fact]
+    public async Task Running_text_links_are_underlined_whatever_their_class_and_link_like_families_are_not()
+    {
+        if (NoBrowser) return;
+        var body = "<p>" + string.Concat(Running.Select((a, i) => $"<a href=\"#\" id=\"r{i}\" {a}>link</a> "))
+            + string.Concat(Linklike.Select((c, i) => $"<a href=\"#\" id=\"k{i}\" class=\"{c}\">x</a> ")) + "</p>";
+        var (page, errors) = await OpenStyled(body);
+        var lines = await page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('a')].map(a => a.id + ':' + getComputedStyle(a).textDecorationLine)
+            """);
+        var running = lines.Where(l => l.StartsWith('r')).ToList();
+        var plain = lines.Where(l => l.StartsWith('k')).ToList();
+        Assert.All(running, l => Assert.EndsWith(":underline", l, StringComparison.Ordinal));
+        Assert.All(plain, l => Assert.DoesNotContain("underline", l, StringComparison.Ordinal));
+        Assert.Empty(errors);
+    }
+}
