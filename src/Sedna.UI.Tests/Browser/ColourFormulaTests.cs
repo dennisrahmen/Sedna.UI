@@ -157,4 +157,55 @@ public class ColourFormulaTests : ScriptTestBase
             $"[{Engine}] {variant}{(cvd ? ", colour-blind" : "")}{(contrast ? ", contrast" : "")}: {failures.Count} pairs under their floor for random main colours:\n  "
             + string.Join("\n  ", failures.Take(40)));
     }
+
+    /// <summary>
+    /// High contrast keeps an app's main colours, from the app's setting (data-contrast="more") and from the
+    /// system's (prefers-contrast: more): its roles are worked out from them, so changing a main colour moves
+    /// them, and every documented pair still holds.
+    /// </summary>
+    [Theory]
+    [InlineData("attribute")]
+    [InlineData("system")]
+    public async Task High_contrast_follows_the_main_colours_and_every_pair_holds(string trigger)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
+        if (trigger == "system") await page.EmulateMediaAsync(new() { Contrast = Microsoft.Playwright.Contrast.More });
+        var random = new Random(4242);
+        var pairs = ColourPairs.All;
+        var wanted = pairs.Select(p => new[] { p.Foreground, p.Background, p.Under }).ToArray();
+        var failures = new List<string>();
+
+        foreach (var variant in new[] { "dark", "light" })
+        {
+            var seen = new HashSet<string>();
+            for (var i = 0; i < 25; i++)
+            {
+                var mains = RandomMains(random);
+                var state = new { variant, cvd = false, contrast = trigger == "attribute" };
+                var read = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
+                    { mains, state, wanted, new[] { "--brand-text", "--brand-soft", "--go-fg", "--info-fg" } });
+                seen.Add(read.GetProperty("tokens").GetProperty("--brand-text").ToString());
+
+                var results = read.GetProperty("pairs").EnumerateArray().ToList();
+                for (var p = 0; p < pairs.Count; p++)
+                {
+                    var ground = results[p].GetProperty("ground").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                    var ink = results[p].GetProperty("ink").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                    var ratio = Contrast(ink, ground);
+                    if (pairs[p].Alternative is { } alternative)
+                    {
+                        var other = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
+                            { mains, state, new[] { new[] { alternative, pairs[p].Background, pairs[p].Under } }, Array.Empty<string>() });
+                        ratio = Math.Max(ratio, Contrast(other.GetProperty("pairs")[0].GetProperty("ink").EnumerateArray().Select(e => e.GetInt32()).ToArray(), ground));
+                    }
+                    if (ratio < pairs[p].Floor) failures.Add($"{variant} {pairs[p].Title}: {ratio:0.00}:1");
+                }
+            }
+
+            Assert.True(seen.Count > 10, $"[{Engine}] {trigger}, {variant}: the main colours did not move high contrast's brand text.");
+        }
+
+        Assert.True(failures.Count == 0, $"[{Engine}] high contrast ({trigger}): {failures.Count} pairs under their floor:\n  " + string.Join("\n  ", failures.Take(20)));
+    }
 }

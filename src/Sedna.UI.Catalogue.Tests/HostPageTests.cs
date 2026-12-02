@@ -247,31 +247,28 @@ public class HostPageTests(CatalogueAppFixture app)
     /// to a Windows contrast theme.
     /// </summary>
     [Fact]
-    public void The_documented_brand_block_has_colours_inside_both_wrappers_and_nothing_else_inside_them()
+    public void The_documented_brand_block_has_the_main_colours_inside_the_forced_colours_wrapper_and_nothing_else_inside_it()
     {
         var block = DocumentedBrandBlock();
-        var wrappers = Regex.Matches(block, @"@media \(forced-colors: none\) and (?<q>\(not \(prefers-contrast: more\)\)|\(prefers-contrast: more\)) \{(?<body>(?:[^{}]|\{[^{}]*\})*)\}");
-        Assert.Equal(2, wrappers.Count);
-        Assert.Contains("(not (prefers-contrast: more))", wrappers[0].Groups["q"].Value, StringComparison.Ordinal);
-        Assert.Contains(":not([data-contrast=\"more\"])", wrappers[0].Groups["body"].Value, StringComparison.Ordinal);
-        Assert.Contains("[data-contrast=\"off\"]", wrappers[1].Groups["body"].Value, StringComparison.Ordinal);
+        var wrappers = Regex.Matches(block, @"@media \(forced-colors: none\) \{(?<body>(?:[^{}]|\{[^{}]*\})*)\}");
+        Assert.Single(wrappers);
+        // High contrast is not a reason to stand aside: its roles are worked out from the main colours.
+        Assert.DoesNotContain("prefers-contrast", block.Replace("high contrast", "", StringComparison.Ordinal).Split("*/").Last(), StringComparison.Ordinal);
+        Assert.DoesNotContain("data-contrast", Regex.Replace(block, @"/\*.*?\*/", "", RegexOptions.Singleline), StringComparison.Ordinal);
 
         var outside = Regex.Replace(block, @"@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "");
         Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b", outside);      // no colour outside
-        foreach (Match w in wrappers)
-        {
-            var colours = Regex.Replace(w.Groups["body"].Value, @"/\*.*?\*/", "", RegexOptions.Singleline);
-            Assert.DoesNotMatch(@"--(radius|font|text|space|motion)", colours);   // nothing but colours inside
-            Assert.Matches(@"--brand:\s*#", colours);
-        }
+        var colours = Regex.Replace(wrappers[0].Groups["body"].Value, @"/\*.*?\*/", "", RegexOptions.Singleline);
+        Assert.DoesNotMatch(@"--(radius|font|text|space|motion)", colours);   // nothing but colours inside
+        Assert.Matches(@"--brand:\s*#", colours);
 
         // The snippet the catalogue prints beside it is the same block.
         Assert.Equal(block, File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css")).Trim());
     }
 
     /// <summary>
-    /// The documented block on a page: a radius survives a Windows contrast theme, and the app's brand colours stand
-    /// aside in high contrast — the setting inside the app — and apply again when the app says data-contrast="off".
+    /// The documented block on a page: a radius survives a Windows contrast theme, and the app's main colours stay
+    /// in high contrast and stand aside only for the reader's own palette.
     /// </summary>
     [Fact]
     public async Task The_documented_brand_block_keeps_a_radius_in_forced_colours_and_gives_way_in_high_contrast()
@@ -305,9 +302,8 @@ public class HostPageTests(CatalogueAppFixture app)
 
             await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-contrast', 'more'); return true; }");
             var more = await page.EvaluateAsync<string[]>(read);
-            Assert.Equal("10px", more[0]);
-            Assert.NotEqual("#d62828", more[1]);
-            Assert.NotEqual("#ff7a70", more[2]);
+            // High contrast keeps the app's main colours; the library works its roles out from them.
+            Assert.Equal(["10px", "#d62828", "#ff7a70"], more);
 
             // Not set at all: the app's own brand, as before.
             await page.EvaluateAsync<bool>("() => { document.documentElement.removeAttribute('data-contrast'); return true; }");

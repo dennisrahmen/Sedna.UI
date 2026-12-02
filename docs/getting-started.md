@@ -252,18 +252,11 @@ Create `wwwroot/css/brand.css` and redefine the brand tokens:
     --radius-control: 10px;
 }
 
-/* The main colours stand aside for the reader's own (forced colours) and for high contrast, whose roles
-   the library has measured: the app's setting (data-contrast="more"), the system's, and unless
-   data-contrast="off". Every shade, hover, text colour, tint and ring follows them. */
-@media (forced-colors: none) and (not (prefers-contrast: more)) {
-    :root:not([data-contrast="more"]) {
-        --brand:  #d62828;
-        --accent: #ff7a70;
-    }
-}
-
-@media (forced-colors: none) and (prefers-contrast: more) {
-    :root[data-contrast="off"] {
+/* The main colours stand aside for the reader's own (forced colours) and nothing else: high contrast
+   works its roles out from them and keeps them readable. Every shade, hover, text colour, tint and
+   ring follows them. */
+@media (forced-colors: none) {
+    :root {
         --brand:  #d62828;
         --accent: #ff7a70;
     }
@@ -278,8 +271,8 @@ wherever it already reads. Leave a family out and it keeps Sedna's. `--brand` is
 seen in; the filled step buttons take, `--brand-solid`, is that colour darkened only as far as its label
 needs, and the label (`--on-solid`) is white or black, whichever reads on it.
 
-A role you set yourself still wins over the one worked out: set `--brand-text` or `--go-fg` by hand, in the
-same two `@media` blocks, for the variant it differs in. A subtree that carries its own `data-variant`
+A role you set yourself still wins over the one worked out: set `--brand-text` or `--go-fg` by hand, in those
+two `@media` blocks, for the variant it differs in. A subtree that carries its own `data-variant`
 redeclares the roles that differ by variant, so the selector names it:
 
 ```css
@@ -298,12 +291,13 @@ redeclares the roles that differ by variant, so the selector names it:
 
 The main colours themselves are the same in both variants and need only `:root`.
 
-The two `@media` blocks are part of the colours' block, and only colours go in them. When a reader's
-system forces its own colours, or asks for more contrast, the library maps every colour token to its own
-measured or system value, and an unlayered token of yours would take that back. The first block is
-everything but the system's high contrast, and the second is the system's, which applies only when the
-app has set `data-contrast="off"`. A radius, a width or a font goes outside them, because a Windows contrast
-theme does not change it. The theme builder writes exactly this.
+The main colours go inside `@media (forced-colors: none)`: when a reader's system forces its own colours,
+the library maps every colour token to the reader's palette. They apply in high contrast too, because the
+high-contrast roles are worked out from them and stay readable. A role you set by hand takes the two
+blocks `@media (forced-colors: none) and (not (prefers-contrast: more))` and
+`@media (forced-colors: none) and (prefers-contrast: more)` (the second with `[data-contrast="off"]`), since
+the library has measured the high-contrast roles. A radius, a width or a font goes outside them. The theme
+builder writes exactly this.
 
 Redefine only tokens the library already declares. **Never declare a new `--` name the library does not
 define** — a future version may introduce that name with a different meaning and your app breaks on

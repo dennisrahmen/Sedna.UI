@@ -3,18 +3,11 @@
     --radius-control: 10px;
 }
 
-/* The main colours stand aside for the reader's own (forced colours) and for high contrast, whose roles
-   the library has measured: the app's setting (data-contrast="more"), the system's, and unless
-   data-contrast="off". Every shade, hover, text colour, tint and ring follows them. */
-@media (forced-colors: none) and (not (prefers-contrast: more)) {
-    :root:not([data-contrast="more"]) {
-        --brand:  #d62828;
-        --accent: #ff7a70;
-    }
-}
-
-@media (forced-colors: none) and (prefers-contrast: more) {
-    :root[data-contrast="off"] {
+/* The main colours stand aside for the reader's own (forced colours) and nothing else: high contrast
+   works its roles out from them and keeps them readable. Every shade, hover, text colour, tint and
+   ring follows them. */
+@media (forced-colors: none) {
+    :root {
         --brand:  #d62828;
         --accent: #ff7a70;
     }
