@@ -132,7 +132,7 @@ public class TokenTierTests
     /// brand and carries the solid ink, the second its own, and the rest the series ink.
     /// </summary>
     [Theory]
-    [InlineData("--on-solid", "--viz-1")]
+    [InlineData("--on-viz-1", "--viz-1")]
     [InlineData("--on-viz-2", "--viz-2")]
     [InlineData("--on-viz", "--viz-3")]
     [InlineData("--on-viz", "--viz-4")]

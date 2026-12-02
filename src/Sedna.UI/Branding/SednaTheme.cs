@@ -106,9 +106,17 @@ public sealed class SednaTheme
         Accent = "#0ea5b7",
         Info = "#0ea5b7",
         Indigo = "#d36dea",
-    }) {
-        // A blue brand is within a series' reach of the cyan, violet and indigo around it, so
-        // the sixth series steps one shade darker in the light variant to stay apart from them.
+    })
+    {
+        // A blue brand is within a series' reach of the cyan, violet and indigo around it, so the series
+        // that meet it take other steps: the first a lighter blue on a dark surface, the fifth and sixth
+        // their own, and the sixth one step darker in the light variant.
+        DarkRoles = new Dictionary<string, string>
+        {
+            ["--viz-1"] = "var(--coral-300)",
+            ["--viz-5"] = "var(--violet-600)",
+            ["--viz-6"] = "var(--indigo-500)",
+        },
         LightRoles = new Dictionary<string, string> { ["--viz-6"] = "var(--indigo-700)" },
     };
 

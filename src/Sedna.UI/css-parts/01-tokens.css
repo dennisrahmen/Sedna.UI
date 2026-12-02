@@ -223,7 +223,7 @@
        theme; take a step it accepts, not one by eye. */
     --viz-1: var(--brand-soft);
     --viz-2: var(--cyan-600);
-    --viz-3: var(--orange-400);
+    --viz-3: var(--orange-300);
     --viz-4: var(--teal-400);
     --viz-5: var(--violet-500);
     --viz-6: var(--indigo-300);

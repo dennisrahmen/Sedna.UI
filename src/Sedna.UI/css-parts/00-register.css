@@ -1,0 +1,112 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   The ramp steps, registered as colours.
+   ───────────────────────────────────────────────────────────────────────────
+   A ramp step is a long relative-colour formula over its main colour. Registered as a <color> that
+   inherits, the browser works each one out once, where it is declared, and every element below reads the
+   result; unregistered, each reader substitutes the formula's text and works it out again, which made
+   style recalculation two to three times slower. A registered property does not change what a step is
+   or who may set it.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+@property --slate-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-750 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-850 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-925 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
