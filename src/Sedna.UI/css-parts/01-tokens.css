@@ -110,12 +110,9 @@
     --surface-raised-1: var(--card-bg);
     --surface-raised-2: var(--slate-750);
     --surface-raised-3: var(--slate-700);
-    /* Pure white, deliberately, and not the slate ramp's lightest step — that
-       is Ice White (#f8fafc), which is measurably darker. This token is the
-       "white" in "white on --brand" (4.55:1), one of the six pairs sitting
-       within 0.3 of the AA floor in docs/BRANDING.md §7.1, and it is shared by
-       every filled control. Ice White here would lower all six ratios at once,
-       which is why --white exists in the palette as an absolute. */
+    /* White is not the slate ramp's lightest step either: Ice White (#f8fafc) is measurably darker,
+       and a label that is white is held at 4.5:1 on the filled step, which is worked out for pure
+       white. --white is in the palette as an absolute for that reason. */
     /* The label on the brand's filled step: white where white reads on it at 4.5:1, black
        where it does not. Worked out from the fill itself, so a fill an app sets by hand, or a
        contrast mode puts in its place, gets the label that reads on it (--ink, 00-palette.css). */
@@ -170,32 +167,30 @@
     --on-viz-2:        var(--slate-900);
     --redacted:        var(--crimson-400);
 
-    /* ── Brand — THE app override point ─────────────────────────────────────
-       An app redefines this family (and --accent / --sidebar-active) in its own
-       override file, or supplies a whole theme; nothing else needs touching.
-       The four ring tokens are separate because the alphas differ per control.
+    /* ── Brand — worked out from the main colour --brand ────────────────────
+       An app sets --brand (00-palette.css) and every role below follows; it sets a role here only
+       when the one worked out is not wanted. The four ring tokens are separate because the alphas
+       differ per control.
 
-       --brand is NOT Sedna Red (coral-500) — Sedna Red is a display colour.
-       White text on coral-500 is 2.82:1, far under the 4.5:1 a .btn label
-       needs. coral-600 is the darkest-chroma point on the Sedna Red hue that
-       still carries white text at AA (4.55:1): solved for maximum chroma at
-       the contrast boundary, not "coral, darkened" — a naive darkening goes
-       brick and dull. Sedna Red itself survives everywhere it can be seen at
-       full strength: --brand-soft, tints, glows, the sidebar indicator. See
-       docs/BRANDING.md §4.1. */
+       --brand is the colour the brand is seen in, Sedna Red by default, and is a display colour:
+       white on it can be under the 4.5:1 a .btn label needs. --brand-solid is the filled step,
+       ramp step 600, held to a luminance that carries white at 4.6:1 for any hue
+       (docs/BRANDING.md §2.1, §3.1). The mark roles (--brand-soft, --selected, --control-on,
+       --sidebar-active, --viz-1, --state-accent) read a step solved for 3:1 against the surface. */
     --brand-solid:            var(--coral-600);
     --brand-hover:      var(--coral-700);
     --brand-active:     var(--coral-800);
-    /* --brand-soft is a DISPLAY role, never a text one: icons, spinners and focus
-       borders, where 3:1 is the requirement. Its light value is the step solved for
-       white text on it, which says nothing about reading it as text on the canvas —
+    /* --brand-soft is a DISPLAY role, never a text one: icons, spinners, focus
+       borders and the marks of what is chosen, where 3:1 is the requirement: step 500, held to
+       3:1 on the dark surfaces, in dark, and the filled step in light — which says nothing
+       about reading it as text on the canvas —
        so text in brand colour takes --brand-text, the role measured against the
        surface it renders on. BrandTextContrastTests measures every brand-coloured
        rule in the sheet, in both variants, for every built-in and generated theme. */
     --brand-soft:       var(--coral-500);         /* icons/spinners/focus borders — Sedna Red at full strength */
     --brand-text:       var(--coral-400);         /* readable brand text on the theme bg */
     --qr-brand-ink:     color-mix(in srgb, var(--brand-solid) 45%, var(--black));   /* the QR code's ink in the brand, dark on every theme */
-    /* Mixed from --brand rather than restated as literals, so redefining --brand
+    /* Mixed from --brand-solid rather than restated as literals, so setting --brand
        alone carries the tint and every focus ring with it. An app may still pin any
        of them.
 
@@ -258,8 +253,8 @@
     --brand-ring-soft:  color-mix(in srgb, var(--brand-solid) 40%, transparent);  /* neutral button / card focus */
     --brand-ring-check: color-mix(in srgb, var(--brand-solid) 35%, transparent);  /* checkbox focus */
     --brand-glow:       color-mix(in srgb, var(--brand-solid) 18%, transparent);  /* text-input focus glow */
-    /* The edge of a brand-filled control — .btn--brand.btn--solid's border. --brand is solved for
-       white text on it, which puts it at 2.9:1 against the dark card: under the 3:1 a
+    /* The edge of a brand-filled control — .btn--brand.btn--solid's border. --brand-solid carries
+       white text and can sit under 3:1 against the dark card, the floor a
        control's boundary needs. The edge takes the display strength instead, so the
        button's outline clears 3:1 while its fill still carries the label. In the light
        variant the fill itself clears 3:1 against white and the edge is the fill.
@@ -369,11 +364,9 @@
        "info", "secret" — informational and sensitive-value surfaces
        [data-cvd="1"] swaps ONLY the go family to blue, so go-vs-danger reads as
        blue-vs-red for deuteranopia/protanopia. Amber and brand keep their roles. */
-    /* The go and warn solids are one ramp step darker than the palette's own mid
-       tone, because --on-solid is white: the 500/600 mid tones do not clear AA for
-       the 13px/500 label a .btn renders, while step 700 does. White on every solid:
-       go 4.83 · warn 5.31 (docs/BRANDING.md §6). Do not lighten them without
-       re-running the contrast audit in docs/accessibility.md. */
+    /* Every family's solid is ramp step 600, held to a luminance that carries white at 4.6:1 for
+       any hue, with hover at 700 and active at 800 so a label holds on them too; the label itself is
+       worked out from the fill (--go-on-solid and the others), so it follows a fill that is not white. */
     --go-solid:   var(--green-600);
     --go-hover:   var(--green-700);
     --go-active:  var(--green-800);
@@ -385,11 +378,9 @@
     --warn-bg:         color-mix(in srgb, var(--amber-500) 12%, transparent);
     --warn-border:     var(--amber-800);
     --warn-fg:         var(--amber-300);
-    /* crimson-700, not the old #dc2626: that red sits 7° from the Sedna Red brand
-       in OKLCH — a Delete button and a Save button would read as the same colour
-       at a glance. crimson-700 is 32° away and slightly darker, so the two separate
-       on hue AND lightness (docs/BRANDING.md §4.3 — this one is forced, not
-       cosmetic). It still carries white text at AA: 4.61:1, both themes. */
+    /* Danger is its own main colour, crimson by default and not red: red sits 7° from the Sedna Red
+       brand in OKLCH, so a Delete button and a Save button would read as the same colour at a glance
+       (docs/BRANDING.md §3.3). Its solid carries white text at AA, in both themes. */
     --danger-solid:         var(--crimson-600);
     --danger-bg:            color-mix(in srgb, var(--crimson-900) 15%, transparent);
     --danger-bg-hover:      color-mix(in srgb, var(--crimson-800) 25%, transparent);
@@ -584,19 +575,16 @@
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: "SF Mono", Menlo, Consolas, monospace;
 
-    /* ── Brand — THE app override point ─────────────────────────────────────
-       An app redefines this family (and --accent / --sidebar-active) in its own
-       override file, or supplies a whole theme; nothing else needs touching.
-       The four ring tokens are separate because the alphas differ per control.
+    /* ── Brand — worked out from the main colour --brand ────────────────────
+       An app sets --brand (00-palette.css) and every role below follows; it sets a role here only
+       when the one worked out is not wanted. The four ring tokens are separate because the alphas
+       differ per control.
 
-       --brand is NOT Sedna Red (coral-500) — Sedna Red is a display colour.
-       White text on coral-500 is 2.82:1, far under the 4.5:1 a .btn label
-       needs. coral-600 is the darkest-chroma point on the Sedna Red hue that
-       still carries white text at AA (4.55:1): solved for maximum chroma at
-       the contrast boundary, not "coral, darkened" — a naive darkening goes
-       brick and dull. Sedna Red itself survives everywhere it can be seen at
-       full strength: --brand-soft, tints, glows, the sidebar indicator. See
-       docs/BRANDING.md §4.1. */
+       --brand is the colour the brand is seen in, Sedna Red by default, and is a display colour:
+       white on it can be under the 4.5:1 a .btn label needs. --brand-solid is the filled step,
+       ramp step 600, held to a luminance that carries white at 4.6:1 for any hue
+       (docs/BRANDING.md §2.1, §3.1). The mark roles (--brand-soft, --selected, --control-on,
+       --sidebar-active, --viz-1, --state-accent) read a step solved for 3:1 against the surface. */
     /* Whether a drawing's moving part moves. `paused` here, `running` from
        .state-art--live or .empty-state--pending; the sprite's motion classes read it as
        their play state, and the reduced-motion block removes the animations outright. */

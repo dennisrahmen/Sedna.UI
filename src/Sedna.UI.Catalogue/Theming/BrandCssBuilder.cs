@@ -42,16 +42,14 @@ internal sealed record ThemeResult(
 }
 
 /// <summary>
-/// Builds a <c>brand.css</c>: a quick start that generates the brand, accent and base ramps
-/// the way the built-in themes generate theirs (<c>docs/BRANDING.md</c> §4), and any other
-/// token an app may redefine, per variant — written out only where it differs from the library.
+/// Builds a <c>brand.css</c>: the main colours of every family (<c>docs/BRANDING.md</c> §2), and any
+/// other token an app may redefine, per variant — written out only where it differs from the library.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The quick start is palette tokens only. The semantic tier already points at the palette in
-/// both variants, so a redefined ramp re-themes every role, tint, ring and glow, in dark and
-/// light alike. Sedna Red, Orbit Blue and Deep Space give Sedna's own hand-tuned ramps rather
-/// than a generated copy, and so change nothing.
+/// The main colours are written plain at <c>:root</c>. The stylesheet works every ramp step and role out of
+/// them in both variants, so a main colour re-themes every role, tint, ring and glow, in dark and light alike.
+/// Sedna Red, Orbit Blue and Deep Space are Sedna's own and so change nothing.
 /// </para>
 /// <para>
 /// A token set at bare <c>:root</c> in an app's unlayered stylesheet also beats the library's
@@ -258,8 +256,8 @@ internal static class BrandCssBuilder
 
             if (rootTokens.Count > 0)
             {
-                // The palette first and the roles after it, a blank line apart: the ramps are what a
-                // reader regenerates, the roles what they chose one at a time. A role that differs by
+                // The palette first and the roles after it, a blank line apart: the main colours are what a
+                // reader chooses first, the roles what they change one at a time. A role that differs by
                 // variant — or reads one that does — is also written for a subtree that names the dark
                 // variant, which redeclares it; the rest is inherited and needs only :root.
                 var palette = rootTokens.Where(t => library.ByName.GetValueOrDefault(t.Key)?.Tier == TokenTier.Palette).ToList();

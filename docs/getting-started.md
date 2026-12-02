@@ -268,21 +268,26 @@ wherever it already reads. Leave a family out and it keeps Sedna's. `--brand` is
 seen in; the filled step buttons take, `--brand-solid`, is that colour darkened only as far as its label
 needs, and the label (`--on-solid`) is white or black, whichever reads on it.
 
-A role you set yourself still wins over the one worked out: set `--brand-text` or `--go-fg` by hand, in those
-two `@media` blocks, for the variant it differs in. A subtree that carries its own `data-variant`
-redeclares the roles that differ by variant, so the selector names it:
+A role you set yourself still wins over the one worked out: set `--brand-text` or `--go-fg` by hand. A role is a
+colour the library has measured in high contrast and in the reader's own palette, so it stands aside for both: it goes
+inside `@media (forced-colors: none) and (not (prefers-contrast: more))` (the first block below), and again inside
+`@media (forced-colors: none) and (prefers-contrast: more)` with `[data-contrast="off"]` in place of
+`:not([data-contrast="more"])`, which applies only when the app has set `data-contrast="off"`. A subtree that carries
+its own `data-variant` redeclares the roles that differ by variant, so the selector names it:
 
 ```css
-:root:not([data-contrast="more"]),
-:root:not([data-contrast="more"]) :where([data-variant="dark"]) {
-    --brand-text: #ff9b93;
-    --go-fg:      #7ee2a8;
-}
+@media (forced-colors: none) and (not (prefers-contrast: more)) {
+    :root:not([data-contrast="more"]),
+    :root:not([data-contrast="more"]) :where([data-variant="dark"]) {
+        --brand-text: #ff9b93;
+        --go-fg:      #7ee2a8;
+    }
 
-:root[data-variant="light"]:not([data-contrast="more"]),
-:root:not([data-contrast="more"]) [data-variant="light"] {
-    --brand-text: #b81f1f;
-    --go-fg:      #0b6b3a;
+    :root[data-variant="light"]:not([data-contrast="more"]),
+    :root:not([data-contrast="more"]) [data-variant="light"] {
+        --brand-text: #b81f1f;
+        --go-fg:      #0b6b3a;
+    }
 }
 ```
 
@@ -290,11 +295,8 @@ The main colours themselves are the same in both variants and need only `:root`.
 
 The main colours are written plain, at `:root`: forced colours map every colour role to the reader's own
 palette and never read them, and in high contrast the library's roles are worked out from them and stay
-readable. A role you set by hand takes the two blocks the library has measured the high-contrast roles for,
-`@media (forced-colors: none) and (not (prefers-contrast: more))` and
-`@media (forced-colors: none) and (prefers-contrast: more)` (the second with `[data-contrast="off"]`);
-a radius, a width or a font goes outside them. The theme builder writes exactly this. Set the main colours
-on `:root` (or `<html>`), not on a descendant: the ramps are worked out at `:root`.
+readable. A radius, a width or a font goes outside any wrapper. The theme builder writes exactly this. Set the main
+colours on `:root` (or `<html>`), not on a descendant: the ramps are worked out at `:root`.
 
 The main colours themselves are the same in both variants and need only `:root`.
 

@@ -5,9 +5,9 @@ heights, motion durations and shadow geometry are carried over **unchanged**. Wh
 the neutral ramp moves from warm grey to navy-tinted slate, and the brand moves from a generic blue
 to Sedna Red.
 
-This document is the brand *and* how the library implements it. Colour values here were generated in
-OKLCH with a fixed hue and a shared lightness curve, and every contrast ratio quoted was measured
-against the surface the token actually renders on.
+This document is the brand *and* how the library implements it. An app sets eight main colours and
+every shade, text colour, edge, tint and ring is worked out from them with the contrast it needs (§2).
+Sedna's own colours are those main colours; the contrast floors are held by tests, not tabled here (§7.1).
 
 ---
 
@@ -169,24 +169,24 @@ holds for every theme, not just Sedna.
 
 ### 3.1 Sedna Red cannot be a button
 
-`--on-solid` is `#ffffff` and is shared by every filled control. White on Sedna Red `#FF6B4A`
+The label on a filled control is white wherever white reads on the fill (`--on-solid`, worked out from the
+fill; §2.1). White on Sedna Red `#FF6B4A`
 measures **2.82:1** — far below the 4.5:1 AA requires for the 13px/500 label a `.btn` renders. Sedna
 Red is a display colour, not an action colour.
 
-The library already solved this for its semantic families: the filled ones sit one ramp step darker
-than the palette's mid tone, because `--on-solid` is white. The brand follows the same rule.
+Every family's filled step is step 600 for the same reason, so the rule is one rule for all of them.
 
 **The relationship:** `--brand-solid` takes ramp step **600**, held to a relative luminance of at most
 0.1783 so white reads on it at 4.6:1 for any hue. The darkening keeps the channels apart, which is why
 it stays vivid where a naive darkening goes brick.
 
 Sedna Red survives everywhere it can be seen at full strength: the mark, `--brand-soft` on dark,
-tints, focus glows, the sidebar indicator. **The brand you see is step 500; the brand you click is
-step 600.**
+tints, focus glows, the sidebar indicator. **The brand you see is the main colour, `--brand`; the brand
+you click is step 600, `--brand-solid`.**
 
 ### 3.2 The accent goes to Orbit Blue
 
-`--accent` drives links and decorative icons. Giving it Orbit Blue rather than a second coral keeps
+`--accent` is the main colour of the links and decorative icons (`--accent-text` is the link colour). Giving it Orbit Blue rather than a second coral keeps
 links visually distinct from primary actions — a reader should never have to guess whether coral text
 is a link or a button — and gives the second brand colour real work.
 
@@ -236,9 +236,35 @@ step:
 
 A theme therefore sets **main colours**, not roles. An app that sets a role by hand keeps it.
 
-**Break from earlier releases.** `--brand` is now the main colour, and the filled step is `--brand-solid`;
-`--accent` is the main colour, and the link colour is `--accent-text`. `--info` has a ramp of its own,
-`--sky-*`, where it shared Orbit's.
+**Breaks from earlier releases**, all of them:
+
+- `--brand` is the main colour, and the filled step is `--brand-solid`; `--accent` is the main colour, and the link
+  colour is `--accent-text`. `--info` has a ramp of its own, `--sky-*`, where it shared Orbit's. New main colours
+  `--base`, `--go`, `--warn`, `--danger`, `--secret`, `--indigo`, and helper tokens (`--lum`, `--lift-*`, `--sink-*`,
+  `--vivid-*`, `--ink`) the ramps are worked out with; every ramp has steps 50 to 950.
+- The ramps are formulas, so Sedna's default shades moved slightly (the brand fill `#d73f1a` is now `#d24409`) while
+  Sedna Red, Orbit Blue and Deep Space stay exact. The ramps are registered `<color>` properties.
+- Main colours are set on `:root` (or `<html>`); a main set on a descendant moves nothing, because the ramps are worked
+  out at `:root`. A registered theme is `:root[data-theme="…"]`, so a nested `[data-theme]` no longer works. A subtree
+  that names its own `data-variant` follows the mains set on `:root`.
+- Filled steps: go, warn, danger and info solids are step 600 (they were 700), with hover at 700 and active at 800;
+  danger and info hover and active are steps, not mixes with the text colour.
+- The mark roles — `--selected`, `--tab-indicator`, `--control-on`, `--sidebar-active`, `--viz-1`, `--state-accent`,
+  and the brand's edges, outlines, rings and progress fill — read `--brand-soft`, held to 3:1 on the variant's
+  surfaces, where they read the filled step. The tick on a control and the initials on the first series take
+  `--on-control` and `--on-viz-1`, worked out from the fill.
+- `--on-solid` and the family labels are worked out from their fills, no longer white; `--switch-knob-off` and
+  `--on-media` are `--white`.
+- Light variant: `--secret-fg` is step 800 (was 700), `--viz-4` is teal 800, `--viz-5` violet 900, `--viz-6` indigo 700 in
+  Cobalt and 600 elsewhere; dark `--viz-3` is orange 300. The heat scale is mixes of one colour over the card. The pressed
+  tints of go, warn, danger, info and secret, and `--brand-tint-strong`, are weaker in light. Colour-blind go is navy, not
+  Orbit, so an app's accent cannot turn it red beside danger.
+- The Theme builder's output is the main colours, written plain at `:root`; roles an app sets by hand keep the two
+  forced-colours / high-contrast wrappers. The DTCG export holds colours, evaluated from the formulas, with the CSS in
+  `$extensions`.
+- C#: `SednaTheme(name, SednaColours)`; `SednaPalette` is derived and read-only and has `Sky`. Removed:
+  `SednaRamp.FromAnchor`, `WithStep`, `exactAnchor`, `ContrastSolvedStep`, and the twelve-ramp `SednaPalette`
+  constructor. Added: `SednaColours`, `SednaRamp.FromMain`, `SednaRamp.Surface(base)`.
 
 ### 4.2 Theme and variant
 
@@ -251,8 +277,8 @@ Two orthogonal attributes on `<html>`:
 <html data-theme="sedna" data-variant="dark">
 ```
 
-**Every theme must define both variants.** A user who switches to light must never land on a theme
-without one, so it is enforced twice: the C# type makes both non-optional, and a guard checks the
+**Every theme has both variants.** A theme is its main colours, and the stylesheet works both variants
+out of them, so a user who switches to light never lands on a theme without one; a guard checks the
 emitted CSS covers each theme × variant pair.
 
 Dark is the default. `data-variant` is resolved **before first paint**, from a stored choice or from
@@ -418,11 +444,11 @@ mark's logic work. The orbit has one focus.
 **Colour is never the only signal.** Every status carries an icon and a label as well as a hue.
 Badges pair tint with text. Table rows use tint plus a left border.
 
-**Buttons.** Primary is filled `--brand`, edged in `--brand-edge`. Neutral is `--bg-elevated` with `--border`. Destructive is
+**Buttons.** Primary is filled `--brand-solid`, edged in `--brand-edge`. Neutral is `--bg-elevated` with `--border`. Destructive is
 outlined by default; only a modal's confirm may be filled. Never a filled primary beside a filled
 destructive (§3.3).
 
-**Links.** `--accent`. Underlined in prose, unstyled in navigation chrome where position carries the
+**Links.** `--accent-text`. Underlined in prose, unstyled in navigation chrome where position carries the
 affordance.
 
 **Sidebar.** The active item takes a coral left indicator plus `--brand-tint` as a background. On the

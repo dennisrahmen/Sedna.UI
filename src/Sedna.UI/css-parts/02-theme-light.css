@@ -47,14 +47,9 @@
     --brand-soft: var(--coral-600);
     /* Step 800, not 700. Brand text in this variant is read on the canvas — and on a
        brand tint over it, which is where it is dimmest — so the step has to clear AA
-       there rather than against white. 700 does that for Sedna's own coral, whose
-       steps were solved by hand, and for a GENERATED ramp it does not: the shared
-       lightness curve puts step 700 at one lightness for every hue, and WCAG luminance
-       weights hues differently, so a green brand measured 4.03:1 and a blue one 4.47:1
-       on the tint. 800 clears it for both, and for the library's own brand. The same
-       reasoning as --brand taking step 600 against white (docs/BRANDING.md §3.1), one
-       step further along because the surface underneath is a tinted canvas rather
-       than plain white. */
+       there rather than against white. Step 800 is held to a luminance (docs/BRANDING.md §2.1)
+       that does, for every hue: one step further along than the filled step, because the
+       surface underneath is a tinted canvas rather than plain white. */
     --brand-text: var(--coral-800);
     --brand-tint: color-mix(in srgb, var(--brand-solid) 10%, transparent);
     /* Lower than the dark variant's 24%: a tint darkens a light canvas, so the text on
@@ -145,8 +140,7 @@
     /* The severity ramp, on a light canvas. The ladder is the same shape — an
        opaque step 1, then tints weakening 0.22 → 0.18 → 0.14 → 0.10 — carried
        at higher alphas because a tint has less room to read against white.
-       Step 1 takes crimson-700 for the same reason --danger-solid does: 4.61:1
-       for white in both variants. Each step's text is one step darker than its
+       Step 1 takes crimson-700, darker than --danger-solid, so its white label has room. Each step's text is one step darker than its
        solid, because it is read on its own tint, not on the canvas —
        BadgeContrastTests measures it there. */
     --sev-1-solid:  var(--crimson-700);

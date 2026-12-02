@@ -41,9 +41,8 @@ internal sealed record HueCheck(string Family, string FamilyToken, Rgba Brand, R
 /// The pairs a theme can break, measured on what the generated <c>brand.css</c> produces.
 /// </summary>
 /// <remarks>
-/// Each one is a pair the library's own tests hold its default theme to — <c>TokenTierTests</c>,
-/// <c>SolidToneContrastTests</c>, <c>TintedTextContrastTests</c>, <c>ButtonEdgeContrastTests</c>,
-/// <c>StateContrastTests</c>, <c>SurfaceTokenTests</c> — so every check passes until an edit
+/// The pairs are <see cref="ColourPairs"/> itself, the list the property tests drive random main colours
+/// through in both engines, so every check passes for any main colours until a role set by hand
 /// breaks it. The contrast arithmetic is <see cref="Colour.Contrast(Rgba, Rgba)"/>, the one this
 /// project has.
 /// </remarks>
