@@ -365,14 +365,14 @@
 /* The same two facts as attributes, written by 22-scroll-edge.js, for the engine
    without scroll-state() — WebKit, where a table that fit still drew the end
    shadow. Where the query works the two agree. */
-.sedna-scroll-x[data-scroll-start] .table--pin-start thead th:first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end thead th:last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead th:first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead th:last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 
 /* ── Group rows ─────────────────────────────────────────────────────────────
    A row that heads the rows after it — a state, a day, a customer — written as
@@ -396,7 +396,8 @@
    the far end. */
 .tr-group > th,
 .tr-group > td {
-    background: var(--surface-soft);
+    background-color: var(--surface-here, var(--bg));
+    background-image: linear-gradient(var(--surface-soft), var(--surface-soft));
     padding-block: var(--space-3);
     font-size: var(--text-3);
     font-weight: 600;
@@ -416,15 +417,43 @@
     font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
-/* Under a sticky header the group row is a header too, and pins beneath it. The
-   header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px. It pins
-   under the head wherever the head pins, `--table-sticky-top`.
+/* Under a sticky header the group row is a header too, and pins beneath it, wherever the
+   head pins, `--table-sticky-top`. How far down is the head's own height, which a head
+   that wraps changes and CSS cannot read: 29-sticky.js measures it and writes the table's
+   `--table-head-measured` (every row of the `<thead>` but the filter row) and
+   `--table-filter-measured`, which `--table-head-height` and `--table-filter-height` are.
+   Without the script they are one line of head, 35px, and the filter row's 37px. Set either
+   height on the table, in a rule or a style of the app's own, to give it a number the
+   measurement does not replace.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
-   and a pixel too low was a strip of rows showing through. */
-.table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
+   and a pixel too low shows a strip of rows through.
+
+   The row is opaque where it pins — the surface under it, with its own tint laid over —
+   because rows scroll under it, and a second group row pinning at the same place would
+   show through the first.
+
+   What the head, the group row and the foot cover is `--sticky-reach-start` and `-end` on
+   the table, from the scroller's edge (16-frame-page-scroll.css): the head's foot is
+   `--table-head-reach`, and a row of a group is kept clear of the group row too, whose
+   height 29-sticky.js writes as `--table-group-measured`, which `--table-group-height` is. A pinned group row's own
+   contents are kept clear of the head alone. */
+.table--sticky {
+    --table-head-measured: 35px;
+    --table-filter-measured: 0px;
+    --table-group-measured: var(--control-height);
+    --table-foot-measured: calc(var(--control-height) + 2 * var(--space-3));
+    --table-head-height: var(--table-head-measured);
+    --table-filter-height: var(--table-filter-measured);
+    --table-group-height: var(--table-group-measured);
+    --table-foot-height: var(--table-foot-measured);
+    --table-head-reach: calc(var(--table-sticky-top) + var(--page-sticky-gap, 0px) + var(--table-head-height) + var(--table-filter-height));
+    --sticky-reach-start: var(--table-head-reach);
+}
+.table--sticky:has(.tr-group) { --sticky-reach-start: calc(var(--table-head-reach) + var(--table-group-height) - 1px); }
+.table--sticky .tr-group { --sticky-reach-start: var(--table-head-reach); }
+.table--sticky-foot { --sticky-reach-end: calc(var(--page-sticky-bottom, 0px) + var(--table-foot-height)); }
 .table--sticky .tr-group > th {
     position: sticky;
     top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
@@ -459,7 +488,7 @@
     color: var(--fg);
 }
 .tr-filter :is(.form-input, .form-select) { width: 100%; min-width: 0; }
-.table--sticky:has(.tr-filter) { --table-filter-height: 37px; }
+.table--sticky:has(.tr-filter) { --table-filter-measured: 37px; }
 
 /* One filter per type of column, each built from a control that already exists and
    each at the SMALL tier, which is what keeps the row one height — 37px is the

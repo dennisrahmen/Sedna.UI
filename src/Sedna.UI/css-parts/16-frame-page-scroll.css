@@ -32,16 +32,92 @@
        reaches back through `--page-pad`; `.page-head--collapse`, `.toolbar--sticky` and
        `.table--sticky`'s head all stick there. */
     --page-sticky-top: calc(-1 * var(--page-pad));
+    /* The padding that offset reaches back through, so a sum from the scroller's own edge
+       is `--page-sticky-top` plus this, and 0 where the box has none. */
+    --page-sticky-gap: var(--page-pad);
+    /* The same for what sticks to the bottom edge: how far above the edge it stands. */
+    --page-sticky-bottom: 0px;
 }
 /* A scroller inside the page is the edge for what sticks inside it, and it has no padding
    of its own to reach through. Give a scroller of the app's own `.sedna-scroll`, which is
    how this knows it is one. */
-.page :is(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --page-sticky-top: 0px; }
+.page :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) {
+    --page-sticky-top: 0px;
+    --page-sticky-gap: 0px;
+    --page-sticky-bottom: 0px;
+}
 /* A flowing page on a phone is not a scroller: the document is, and what sticks stands
-   under the topbar that sticks to it. */
+   under the topbar that sticks to it and over the bottom bar that does. Both bars cover
+   what is inside the page, so the page states how far they reach. */
 @media (max-width: 560px) {
-    .layout--flow > .content > .page { --page-sticky-top: var(--safe-block-start); }
-    .layout--flow:has(> .content > .topbar) > .content > .page { --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height)); }
+    .layout--flow > .content > .page {
+        --page-sticky-top: var(--safe-block-start);
+        --page-sticky-gap: 0px;
+        --page-sticky-bottom: var(--safe-block-end);
+        --page-reach-start: var(--page-sticky-top);
+        --page-reach-end: var(--page-sticky-bottom);
+    }
+    .layout--flow:has(> .content > .topbar) > .content > .page {
+        --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height));
+    }
+    .layout--flow:has(> .content > .bottombar) > .content > .page { --page-sticky-bottom: var(--bottombar-reach); }
+}
+
+/* ── How far sticky parts reach ─────────────────────────────────────────────
+   A box that sticks to an edge of what scrolls covers whatever scrolls under it, and
+   the browser does not know: Tab to a field that is already on screen but under the bar
+   and nothing scrolls, so the reader has focus on something they cannot see — and a link
+   to a heading puts the heading under the toolbar. Two tokens state it, and every part
+   that sticks sets them, on the element whose contents it covers — its parent:
+
+     --sticky-reach-start   how far, from the edge of the scroller at its start, the parts
+                            stuck there reach
+     --sticky-reach-end     the same at its end
+
+   Each is the foot of the lowest part stuck at that edge, from the scroller's edge, and
+   already includes the parts above it: a table's head under a toolbar under the
+   frame's topbar. They are lengths and inherit, so what is inside the parent — and only
+   what is inside it, which is exactly what the part covers while it is stuck — is kept
+   clear of both. The sizes a part cannot know are measured by 29-sticky.js. Set where:
+
+     .toolbar--sticky, .page-head--collapse, .table--sticky (its head, a pinned record,
+     a group row and its foot), .form-actions--sticky and --save-bar, .sticky-group-head,
+     .topbar--sticky, a flowing page's own bars, .cal-agenda-head and .chat-day
+
+   Used as `scroll-margin` on what the keyboard reaches and what a link names, rather
+   than `scroll-padding` on each scroller, because a part's parent is rarely the scroller
+   and padding there could not know the part is in it. A part's own contents are kept at 0 —
+   a field in the toolbar is stuck where it is and has nothing to clear — and so is a
+   dialog, a popover and a panel over the page, and a scroller of its own: the parts round it
+   do not reach into it.
+
+   The bars of a flowing page cover the document, and so everything in it, including what
+   sits in a scroller of its own with parts that stick there; the page states them as
+   `--page-reach-start` and `--page-reach-end`, which a part's tokens never replace: what
+   is kept clear is the larger of the two.
+
+   In an app's own sticky part, set the two on its parent in the same way. */
+:is(a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id]) {
+    scroll-margin-block:
+        max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
+        max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
+}
+:where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention) {
+    --page-reach-start: 0px;
+    --page-reach-end: 0px;
+}
+/* A scroller of its own, and a panel over the page, is the edge for what is in it: the parts
+   that stick to what scrolls round it do not reach into it. `:where()`, so a part that sticks
+   in the scroller itself states its own reach over this. A flowing page's bars cover the
+   document and so what is in a scroller on it; only a panel over the page is clear of them. */
+:where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention,
+    .sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
+    .nav-scroll, .nav-areas-list, .md-preview, .ql-editor, .editor-body, .form-check-list--scroll, .tree, .page-toc, .drag-board,
+    .media-transcript > ol, .cal-week-body, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
+    .toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .page-head--collapse,
+    .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .chat-day) {
+    --sticky-reach-start: 0px;
+    --sticky-reach-end: 0px;
 }
 
 /* ── The rhythm between page sections ───────────────────────────────────────

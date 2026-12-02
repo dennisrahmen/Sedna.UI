@@ -434,6 +434,14 @@
 .chat-pane > .chat:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* Sticks to the top of the thread on its own ground, so it is readable over what
    scrolls under it. */
+/* What it covers, from the scroller's edge: the messages under it are kept clear of it
+   (16-frame-page-scroll.css). 29-sticky.js writes its height on its parent as
+   `--chat-day-measured`, which `--chat-day-height` is; without the script it is one control. */
+:has(> .chat-day) {
+    --chat-day-measured: var(--control-height);
+    --chat-day-height: var(--chat-day-measured);
+    --sticky-reach-start: var(--chat-day-height);
+}
 .chat-pane .chat-day {
     position: sticky;
     top: 0;

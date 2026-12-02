@@ -38,7 +38,7 @@
     text-transform: none;
     letter-spacing: normal;
 }
-.tr-clickable { cursor: pointer; user-select: none; }
+.tr-clickable { cursor: pointer; }
 /* A row the keyboard can reach — a context menu's target, a row that opens — rings inside itself: the
    table's frame clips what is drawn past the first and last cell. */
 .table tbody tr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }

@@ -7,19 +7,19 @@
         <ol class="workflow-decision" aria-label="Options the agent weighed">
             <li data-state="chosen">
                 <span class="workflow-decision-option">Page the on-call engineer <span class="visually-hidden">(chosen)</span></span>
-                <span class="meter"><span class="meter-fill" style="--value: 86%"></span></span>
+                <span class="meter" aria-hidden="true"><span class="meter-fill" style="--value: 86%"></span></span>
                 <span class="workflow-decision-score">0.86</span>
                 <span class="workflow-decision-why">3 stores in 1 region within 15 minutes, out of hours: an outage, not a fault.</span>
             </li>
             <li data-state="rejected">
                 <span class="workflow-decision-option">Queue for the network team</span>
-                <span class="meter"><span class="meter-fill" style="--value: 31%"></span></span>
+                <span class="meter" aria-hidden="true"><span class="meter-fill" style="--value: 31%"></span></span>
                 <span class="workflow-decision-score">0.31</span>
                 <span class="workflow-decision-why">The team starts at 07:00; the tills would be down for 9 hours.</span>
             </li>
             <li data-state="rejected">
                 <span class="workflow-decision-option">Close as a known issue</span>
-                <span class="meter"><span class="meter-fill" style="--value: 8%"></span></span>
+                <span class="meter" aria-hidden="true"><span class="meter-fill" style="--value: 8%"></span></span>
                 <span class="workflow-decision-score">0.08</span>
             </li>
         </ol>

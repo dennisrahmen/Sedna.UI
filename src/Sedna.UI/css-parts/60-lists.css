@@ -331,6 +331,14 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
+/* What the pinned heads cover, from the scroller's edge: the rows under them are kept
+   clear of the stack (16-frame-page-scroll.css). 29-sticky.js writes the foot of the lowest
+   head as `--group-head-measured`, which `--group-head-reach` is, on the heads' parent; without the script it is one head. */
+:has(> .sticky-group-head) {
+    --group-head-measured: 32px;
+    --group-head-reach: var(--group-head-measured);
+    --sticky-reach-start: calc(var(--page-sticky-gap, 0px) + var(--group-head-reach));
+}
 /* Inside a card the header meets the card's edges, like `.list-row` does. */
 .card > .list > .sticky-group-head,
 .card > .sticky-group-head { padding-inline: var(--card-pad-inline); }
