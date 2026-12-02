@@ -4116,8 +4116,10 @@
       ],
       "attributes": [
         ":not([data-menu-raised])",
+        "[data-menu-at-point]",
         "[data-menu-empty]",
         "[data-menu-raised]",
+        "[data-sub-waiting]",
         "[popover]"
       ]
     },
@@ -4176,7 +4178,10 @@
       "family": "menu-sub"
     },
     "menu-sub-anchor": {
-      "family": "menu-sub-anchor"
+      "family": "menu-sub-anchor",
+      "attributes": [
+        ":not([data-closed])"
+      ]
     },
     "meter": {
       "family": "meter",
@@ -4306,7 +4311,10 @@
         "modal--xl"
       ],
       "attributes": [
-        ":not([open])"
+        ":not([open])",
+        "[data-sedna-closing=\"modal\"]",
+        "[data-sedna-closing]",
+        "[open]"
       ]
     },
     "modal--full": {

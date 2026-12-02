@@ -23,6 +23,15 @@
 
    Rewriting the button's content was drawing markup in the app's own element — in
    English, and in a subtree a framework owns and can revert mid-flash.
+
+   A screen reader hears the outcome from a live region the app writes, named by
+   `data-copy-live="#id"` on the button:
+
+     <span id="copy-say" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>
+
+   The script puts the region's own word for the outcome into it, and empties it with the
+   flash. A second copy that says the same thing is told apart with a no-break space, so a
+   repeated "Copied" is announced again.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -46,10 +55,22 @@
         clearTimeout(+btn.dataset.copyTimer || 0);
         btn.setAttribute('data-copied', ok ? 'ok' : 'failed');
 
+        var live = liveOf(btn);
+        if (live) {
+            var word = live.getAttribute(ok ? 'data-copy-say-ok' : 'data-copy-say-failed') || '';
+            live.textContent = live.textContent === word ? word + '\u00a0' : word;
+        }
+
         btn.dataset.copyTimer = setTimeout(function () {
             btn.removeAttribute('data-copied');
             delete btn.dataset.copyTimer;
+            if (live) live.textContent = '';
         }, RESTORE_MS);
+    }
+
+    function liveOf(btn) {
+        var sel = btn.getAttribute('data-copy-live');
+        return sel ? document.querySelector(sel) : null;
     }
 
     document.addEventListener('click', function (e) {

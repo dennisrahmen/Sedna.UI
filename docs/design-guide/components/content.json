@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "09f0255bd31268da"
+    "stamp": "40504b1960893fd2"
   },
   {
     "page": "/carousel",
@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "2796a9305cf7b1d6"
+    "stamp": "7ae4ebda77362c7a"
   },
   {
     "page": "/files",
@@ -113,7 +113,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "23453d986b86cfb8"
+    "stamp": "65ae16daa6af8572"
   },
   {
     "page": "/diff",
@@ -132,7 +132,7 @@
   },
   {
     "page": "/code-blocks",
-    "useFor": "A block of code or output the reader copies: one file, several files as tabs in a card, or a long one clamped until opened.",
+    "useFor": "A block of code or output the reader copies: one file, several files as tabs in a card, or a long one clamped until opened. The copy button says copied or failed in the app's words, shown on the button and announced through a status region the app writes.",
     "combineWith": [
       { "page": "/tabs#in-a-card-head", "how": "Several files in a card with tabs, one .code-block--flush per panel." },
       { "page": "/card", "how": "A block inside a card's body, or flush to its edges as the card's only content." },
@@ -144,7 +144,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "6dd135b9afc4d7e1"
+    "stamp": "aea3ca9755e59b8e"
   },
   {
     "page": "/pdf",
@@ -173,7 +173,7 @@
       { "text": "A code that has to scan with every reader, in a colour pair of the app's own choosing", "instead": "/qr#contrast-that-scans" }
     ],
     "goals": [ "show-a-qr-code", "download-a-qr-code" ],
-    "stamp": "7656d122ac5a6d89"
+    "stamp": "27f3636e32625ff9"
   },
   {
     "page": "/editor",
@@ -192,7 +192,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "b3b8290bf16e9474"
+    "stamp": "a4f3ea7ac6d830e2"
   },
   {
     "page": "/chat",
@@ -211,6 +211,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "4e56e5e7a33a35eb"
+    "stamp": "324da0bff12c9792"
   }
 ]

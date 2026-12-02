@@ -94,7 +94,9 @@
             works with nothing wired. The outcome is <code>data-copied="ok"</code> or
             <code>"failed"</code> on the button for 1.4 seconds, and the script never rewrites it: mark
             what shows at rest with <code>data-copied-hide</code> and what replaces it with
-            <code>data-copied-show="ok"</code> or <code>"failed"</code>, in your own words.
+            <code>data-copied-show="ok"</code> or <code>"failed"</code>, in your own words. A screen reader hears the
+            outcome from a status region you write: <code>data-copy-live="#id"</code> on the button names it, and
+            its <code>data-copy-say-ok</code> and <code>data-copy-say-failed</code> are the words put into it.
         </p>
     </CatExample>
 </CatGroup>
@@ -259,7 +261,9 @@
         <p>
             <code>SelectTabAsync</code> selects a <code>data-tabs</code> tab by its own id or the id of the panel it controls, as a
             click would; in a <code>data-tabs="managed"</code> tablist it clicks the tab, and the app's handler
-            answers. <code>OpenTabAsync</code> opens an address in a new tab with <code>noopener</code>.
+            answers. <code>OpenTabAsync</code> opens an address in a new tab with <code>noopener</code>: a web address (a relative one resolves against the document's base) or a
+            <code>blob:</code> address, and nothing else; it answers <code>false</code> for a refused or empty address. <code>CopyTextAsync</code> works on https and localhost
+            only, and answers <code>false</code> anywhere else.
         </p>
     </CatExample>
 

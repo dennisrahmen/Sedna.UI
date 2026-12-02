@@ -1,5 +1,4 @@
-<button class="btn" type="button" data-popover="hosting-summary" data-popover-hover="only"
-        onclick="document.getElementById('hosting-costs').showModal()">
+<button class="btn" type="button" data-popover="hosting-summary" data-popover-hover="only" aria-describedby="hosting-summary" command="show-modal" commandfor="hosting-costs">
     <i class="ri-server-line"></i> <span>Hosting costs</span>
 </button>
 <div class="popover" id="hosting-summary" popover>
@@ -18,7 +17,7 @@
             <p>orders-console-01 and build-runner-04, billed daily. The full breakdown by service is in the invoice.</p>
         </div>
         <div class="modal-footer">
-            <button class="btn" value="close">Close</button>
+            <button class="btn" value="close" autofocus>Close</button>
         </div>
     </form>
 </dialog>

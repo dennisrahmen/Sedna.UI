@@ -27,8 +27,8 @@
                     <span>2 / 3</span>
                     <button class="btn btn--sm btn--ghost btn--icon" type="button" aria-label="Next version"><i class="ri-arrow-right-s-line"></i></button>
                 </span>
-                <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy-target="#art-sql-code" aria-label="Copy the query">
-                    <i class="ri-file-copy-line"></i>
+                <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy-target="#art-sql-code" aria-label="Copy the query" data-copy-live="#copy-say-artifactbeside">
+                    <i class="ri-file-copy-line" data-copied-hide></i><i class="ri-check-line" data-copied-show="ok"></i>
                 </button>
                 <a class="btn btn--sm btn--ghost btn--icon" href="#" download="release_old_holds.sql" aria-label="Download the query"><i class="ri-download-2-line"></i></a>
                 <a class="btn btn--sm btn--ghost btn--icon" href="#" target="_blank" aria-label="Open the query in a new tab"><i class="ri-external-link-line"></i></a>
@@ -49,3 +49,4 @@
         </div>
     </section>
 </div>
+<span class="visually-hidden" id="copy-say-artifactbeside" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>

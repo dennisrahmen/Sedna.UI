@@ -111,12 +111,13 @@ public class OverlayLayoutTests : ScriptTestBase
         var box = await Box(page, "sheet");
 
         var width = box[1] - box[0];
-        Assert.Equal(expected, width, 1);
+        // The viewport caps it: the layout viewport, which a classic scrollbar narrows.
+        Assert.Equal(Math.Min(expected, box[4]), width, 1);
         // Centred, which on the narrow case is the same statement as flush to both
         // edges — the arithmetic covers both without a branch. Measured against the
         // initial containing block rather than `innerWidth`, which counts a classic
         // scrollbar the fixed-position box is not laid out over.
-        var icb = await page.EvaluateAsync<double>("() => document.documentElement.clientWidth");
+        var icb = await page.EvaluateAsync<double>(ContainingBlockWidth);
         Assert.Equal((icb - width) / 2, box[0], 1);
 
         Assert.Equal(box[5], box[3], 1);                  // on the bottom edge
@@ -391,10 +392,18 @@ public class OverlayLayoutTests : ScriptTestBase
         await Js.Run(page, "() => document.getElementById('wide').showModal()");
         var box = await Box(page, "wide");
 
-        Assert.Equal(expected, box[1] - box[0], 1);
+        Assert.Equal(Math.Min(expected, box[4]), box[1] - box[0], 1);
         Assert.Equal(box[4], box[1], 1);          // still on its edge
         Assert.Empty(errors);
     }
+
+    /// <summary>
+    /// The width a fixed-position box is laid out in. `innerWidth` counts a classic scrollbar and
+    /// `clientWidth` can differ from it, so a fixed box measures it.
+    /// </summary>
+    internal const string ContainingBlockWidth =
+        "() => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;inset:0;visibility:hidden'; "
+        + "document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w; }";
 
     private static async Task<double[]> Box(Microsoft.Playwright.IPage page, string id)
     {
@@ -403,6 +412,6 @@ public class OverlayLayoutTests : ScriptTestBase
 
         return await page.EvaluateAsync<double[]>(
             $"() => {{ const r = document.getElementById('{id}').getBoundingClientRect(); "
-            + "return [r.left, r.right, r.top, r.bottom, innerWidth, innerHeight]; }");
+            + "return [r.left, r.right, r.top, r.bottom, (" + ContainingBlockWidth + ")(), innerHeight]; }");
     }
 }

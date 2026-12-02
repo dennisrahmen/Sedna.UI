@@ -81,7 +81,19 @@ dialog.modal {
     padding: 0;
     color: var(--fg);
     --dialog-backdrop: var(--backdrop);
-    animation: sedna-modal-in var(--motion-fast) ease;
+    /* Closed is where the panel rests before and after, and `[open]` is the one place it is
+       shown, so a resting appearance never depends on an animation having run. The same
+       transition runs both ways: `display` and `overlay` keep a closing dialog displayed and in
+       the top layer for the fade out. An engine without `overlay` takes it away at once, and
+       42-modal-exit.js holds it for the same exit. */
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease,
+        display var(--motion-fast) allow-discrete, overlay var(--motion-fast) allow-discrete;
+}
+dialog.modal[open] { opacity: 1; transform: none; }
+@starting-style {
+    dialog.modal[open] { opacity: 0; transform: translateY(-10px) scale(0.97); }
 }
 /* `.modal`'s own `display: flex` is gated on nothing, so on a <dialog> it applies
    while the dialog is CLOSED as well — and an author rule outranks the UA's
@@ -97,9 +109,47 @@ dialog.modal {
    class; this is the modal's. */
 dialog.modal:not([open]) { display: none; }
 dialog.modal::backdrop {
-    background: var(--dialog-backdrop);
+    background-color: transparent;
     backdrop-filter: blur(2px);
+    transition: background-color var(--motion-fast) ease, display var(--motion-fast) allow-discrete, overlay var(--motion-fast) allow-discrete;
 }
+dialog.modal[open]::backdrop { background-color: var(--dialog-backdrop); }
+@starting-style {
+    dialog.modal[open]::backdrop { background-color: transparent; }
+}
+/* An engine without `overlay` holds the closing dialog displayed (42-modal-exit.js) and the page's
+   dimming is a shadow spread over the viewport that fades with it, as for a drawer. */
+dialog.modal {
+    --sedna-exit-duration: var(--motion-fast);
+    --sedna-exit-easing: ease;
+}
+/* Held displayed by 42-modal-exit.js, the closing dialog is no longer in the top layer, so the UA's
+   `position: absolute` would put it at its place in the document, with the page's height before it.
+   It is placed as an open modal is: fixed, centred in the viewport, on the modal rung. */
+dialog.modal[data-sedna-closing] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 500;
+}
+.modal[data-sedna-closing="modal"] {
+    box-shadow: var(--shadow-modal), 0 0 0 100vmax var(--dialog-backdrop);
+    animation: sedna-dim-out var(--sedna-exit-duration) var(--sedna-exit-easing) forwards;
+}
+/* A scroll that runs out inside a modal, or that starts on its backdrop, does not carry on to the
+   page behind: every modal dialog — a modal, a drawer, a sheet, the palette, a lightbox — and the
+   div forms of the same panels contain it, and so do the parts that scroll inside them. */
+/* WebKit chains a wheel that starts on a modal dialog or its backdrop to the page behind, and
+   `overscroll-behavior` is not honoured where nothing under the pointer scrolls. So the document
+   does not scroll while a modal is open: its position is kept, and the page is out of reach.
+   A document that scrolls shows a classic scrollbar's width again when it is hidden, so a flowing
+   page widens by it while a modal is open; no gutter is kept, because an app shell never scrolls
+   the document and would be narrowed by it every time. Overlay scrollbars (macOS, phones) have no
+   width and are unaffected. */
+html:has(dialog:modal) { overflow: hidden; }
+:is(dialog:modal, .modal-backdrop, .drawer-scrim) { overscroll-behavior: contain; }
+dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
+:is(.modal-body, .drawer-body, .palette-list) { overscroll-behavior: contain; }
 /* The usual modal markup wraps header, body and footer in a <form> — a
    `method="dialog"` one on a <dialog>, an ordinary one in a backdrop div — so the
    panel's flex column has to reach THROUGH the form, or it has exactly one flex
@@ -112,10 +162,6 @@ dialog.modal::backdrop {
    render whatever this says about the form. */
 .modal > form { display: contents; }
 
-@keyframes sedna-modal-in {
-    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
-    to   { opacity: 1; transform: none; }
-}
 /* The header and the footer keep their height whatever happens; only the body
    between them gives way. Without this a flex column shrinks all three, and the
    footer's padding is the first thing to go. */
@@ -130,7 +176,7 @@ dialog.modal::backdrop {
     border-start-start-radius: calc(var(--radius-panel) - 1px);
     border-start-end-radius: calc(var(--radius-panel) - 1px);
 }
-.modal-header h3 { margin: 0; font-size: var(--text-6); font-weight: 600; }
+.modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 .modal-close {
     display: flex;
     align-items: center;

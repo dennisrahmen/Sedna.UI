@@ -71,7 +71,7 @@
 
 <CatExample TExample="Examples.Menu.AtThePointer" Title="At the pointer, with a submenu" Demo="ex-demo--block">
     <p>
-        <strong>Live — right-click a row.</strong> <code>data-menu-context="&lt;id&gt;"</code> on
+        <strong>Live — right-click a row, or press its button.</strong> A menu that only a right-click opens has no route for a pointer without a secondary button, so each row also has a visible button with <code>popovertarget</code> naming the same menu, which places it against the button. A finger held on a row opens the menu when it lifts, so touch has the route on iOS as well as Android. <code>data-menu-context="&lt;id&gt;"</code> on
         any element opens the <code>.menu</code> with that id and the <code>popover</code> attribute
         where the reader right-clicked, or below the element for the <kbd>ContextMenu</kbd> key and
         <kbd>Shift</kbd> <kbd>F10</kbd>; the script places an invisible <code>.menu-point</code>
@@ -80,7 +80,12 @@
         <code>.menu-sub-anchor</code> holds an item with <code>data-menu-sub</code> and the
         <code>.menu.menu-sub</code> it opens beside it. In every menu, <kbd>↑</kbd> <kbd>↓</kbd>
         <kbd>Home</kbd> <kbd>End</kbd> move between items and <kbd>→</kbd> <kbd>←</kbd> enter and
-        leave a submenu.
+        leave a submenu; <kbd>Esc</kbd> in a submenu closes that submenu and no more. On the button that
+        opens a menu, <kbd>↓</kbd> and <kbd>↑</kbd> open it and enter it at its first or last item, while
+        <kbd>Enter</kbd> opens it with the focus where it was. A submenu stays open for
+        <code>--menu-sub-close-delay</code> after the pointer leaves its row, so a diagonal move to it
+        crosses the rows beside it; the delay takes ms or s, is cancelled when the pointer returns to the row or reaches
+        the submenu, and <code>0</code> closes at once.
     </p>
     <p>
         For a menu your own code decides to open, call

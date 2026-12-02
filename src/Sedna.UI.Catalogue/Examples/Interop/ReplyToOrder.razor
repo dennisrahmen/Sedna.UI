@@ -14,7 +14,7 @@
     <div class="modal-body">
         <div class="form-field">
             <label class="form-label" for="@($"{Overlay.Id}-message")">Message to Alex Fischer</label>
-            <textarea class="form-input" id="@($"{Overlay.Id}-message")" rows="4"
+            <textarea autofocus class="form-input" id="@($"{Overlay.Id}-message")" rows="4"
                       @bind="_message" @bind:event="oninput"></textarea>
         </div>
     </div>
@@ -38,7 +38,7 @@
             <p>It has not been sent, and what you wrote is lost.</p>
         </div>
         <div class="modal-footer">
-            <button class="btn" value="keep">Keep writing</button>
+            <button class="btn" value="keep" autofocus>Keep writing</button>
             <button class="btn btn--danger btn--solid" value="discard">Discard reply</button>
         </div>
     </form>

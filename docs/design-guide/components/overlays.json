@@ -1,7 +1,7 @@
 [
   {
     "page": "/modal",
-    "useFor": "A question the reader has to answer before anything else happens: a confirmation, a short prompt, an edit that must be saved or cancelled, a first-run welcome. A click on the backdrop closes it like Escape; a form with something typed into it says closedby=\"closerequest\" so a stray click does not lose the work.",
+    "useFor": "A question the reader has to answer before anything else happens: a confirmation, a short prompt, an edit that must be saved or cancelled, a first-run welcome. A click on the backdrop closes it like Escape; a form with something typed into it says closedby=\"closerequest\" so a stray click does not lose the work. A button on the page opens it with command=\"show-modal\" and commandfor, and the safe or main button in it carries autofocus. It fades as it opens and as it closes.",
     "combineWith": [
       { "page": "/button#in-a-footer-row", "how": "The answer in .modal-footer: Cancel first in the source, the confirming button last and the only filled one." },
       { "page": "/form#fields", "how": "A prompt's fields in .modal-body, the whole panel in one form so Enter submits it." },
@@ -17,7 +17,7 @@
       { "text": "Looking at one picture large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large" ],
-    "stamp": "aef928cd3bbcd0b2"
+    "stamp": "790fca369d06c4e4"
   },
   {
     "page": "/drawer",
@@ -37,7 +37,7 @@
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
     "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant" ],
-    "stamp": "03a3e549e50f671b"
+    "stamp": "a17bcaf83776bb4d"
   },
   {
     "page": "/palette",
@@ -52,11 +52,11 @@
       { "text": "Moving between the app's pages with a pointer", "instead": "/nav" }
     ],
     "goals": [ "run-a-command-by-name" ],
-    "stamp": "1e78b5b495a193e4"
+    "stamp": "4c4493ea47f73660"
   },
   {
     "page": "/spotlight",
-    "useFor": "Pointing the reader at one control on a page they already have open: a step of a guided tour, or a hint the first time they see something.",
+    "useFor": "Pointing the reader at one control on a page they already have open: a step of a guided tour, or a hint the first time they see something. The bubble is a role=\"dialog\" with a name and a heading, and a step the reader has to follow asks for the focus with focus: true.",
     "combineWith": [
       { "page": "/modal#slides-with-progress-dots", "how": "The welcome before the reader has seen a page, the tour once they have; a step can point into an open modal." },
       { "page": "/toolbar", "how": "The control a step points at is usually in a toolbar or the page head." },
@@ -68,6 +68,6 @@
       { "text": "Detail about a control the reader asked for", "instead": "/popover" }
     ],
     "goals": [ "take-a-guided-tour", "point-out-something-new", "welcome-a-new-user" ],
-    "stamp": "2ff312b552a15e0a"
+    "stamp": "31b64902ccb3910f"
   }
 ]

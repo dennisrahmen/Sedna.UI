@@ -19,7 +19,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "e2986655139eb098"
+    "stamp": "390f425871f37e3b"
   },
   {
     "page": "/table-editing",
@@ -69,7 +69,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "82334d917e706ea9"
+    "stamp": "eea09bfc99b5de88"
   },
   {
     "page": "/filtering",
@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "7f376d2e952e36b8"
+    "stamp": "cf9fbb5e2f9e1a05"
   },
   {
     "page": "/stat",
@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "e35bab7e039c0fd0"
+    "stamp": "095d2e98621235c6"
   },
   {
     "page": "/sparkline",
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "f61026a545d19a38"
+    "stamp": "221d826a885d1f49"
   },
   {
     "page": "/calendar",
@@ -161,7 +161,7 @@
     "combineWith": [
       { "page": "/calendar-agenda", "how": "The agenda is the same events as a list, and business hours, background events and dragging are added there." },
       { "page": "/popover", "how": "A day's markers and its +N more open a popover listing every event." },
-      { "page": "/hover-hints", "how": "A pill too short for its title, a marker or a holiday carries its name in a data-tip." },
+      { "page": "/hover-hints", "how": "A pill too short for its title, a marker or a holiday carries its name in a data-tip, written again as visually hidden text on the cell." },
       { "page": "/form-datetime#date-or-range", "how": "A date picker is a popover holding this month grid, small, with the days as buttons." },
       { "page": "/card", "how": "A month, a week or a timeline straight in a card takes its --flush modifier, so the card draws the only frame." }
     ],
@@ -172,7 +172,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "bdb04a65e918f887"
+    "stamp": "c3e69ac36b0415bf"
   },
   {
     "page": "/calendar-agenda",
@@ -189,7 +189,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "c8763f4a59713a3f"
+    "stamp": "28694c0715d53aab"
   },
   {
     "page": "/pager",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "d3eb9ec6e400ddf5"
+    "stamp": "8d415e328c0deb5e"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "b9c450f396a0b436"
+    "stamp": "c9e99284424cd6a4"
   },
   {
     "page": "/graph-plugins",
@@ -318,7 +318,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "5c34c9eea3b8abab"
+    "stamp": "7ba16c3452ed6ee9"
   },
   {
     "page": "/workflow",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "0c3a23804abde61e"
+    "stamp": "dd14238c81e08a77"
   }
 ]

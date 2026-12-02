@@ -14,6 +14,8 @@
    server-rendered one, an example of the markup on a documentation page — append into
    it wherever it sits, overwrite its aria-live, and remove it with the last toast.
 
+   The stack is `aria-atomic="false"`, so a new toast is read alone.
+
    Announced through aria-live on the stack rather than by moving focus: stealing
    focus to say "saved" interrupts whatever the user is typing. `polite` for the
    ordinary kinds and `assertive` for danger, because a failure is worth cutting in
@@ -123,6 +125,9 @@
             // The region is a status log, not a landmark to navigate to.
             host.setAttribute('role', 'status');
             host.setAttribute('aria-live', 'polite');
+            // `status` implies atomic, which reads the whole stack again for each toast added;
+            // false makes a new toast read alone.
+            host.setAttribute('aria-atomic', 'false');
             host.setAttribute('popover', 'manual');
             watchStack(host);
         }
@@ -134,17 +139,39 @@
     /* The pointer or the focus on a pile opens it out (the CSS), and an open pile is
        being read: every toast in it holds its timer until both have left. */
     var onStack = { hover: false, focus: false };
+    var comeFrom = null;   // the element the focus was on before it entered the stack
     function watchStack(el) {
         onStack.hover = onStack.focus = false;
         el.addEventListener('mouseenter', function () { onStack.hover = true; syncAll(); });
         el.addEventListener('mouseleave', function () { onStack.hover = false; syncAll(); });
-        el.addEventListener('focusin', function () { onStack.focus = true; syncAll(); });
+        el.addEventListener('focusin', function (e) {
+            onStack.focus = true;
+            // Where the focus came from, for it to go back to when the last toast under it goes.
+            if (e.relatedTarget instanceof Element && !el.contains(e.relatedTarget)) comeFrom = e.relatedTarget;
+            syncAll();
+        });
         el.addEventListener('focusout', function (e) {
             if (!el.contains(e.relatedTarget)) { onStack.focus = false; syncAll(); }
         });
     }
 
+    /* The control a toast's focus moves to when the toast goes: the next toast's, else the
+       previous one's, else where the focus came from. Focus left on a removed node falls to
+       <body>, and a reader who dismissed a toast with the keyboard starts again from the top. */
+    function reach(toast) {
+        return toast && toast.querySelector ? toast.querySelector('button, a[href], [tabindex]') : null;
+    }
+
+    // Where the focus goes from a toast that holds it and is about to have no control: a neighbour's,
+    // else where it came from.
+    function elsewhere(el) {
+        var to = reach(el.nextElementSibling) || reach(el.previousElementSibling);
+        return to || (comeFrom && comeFrom.isConnected ? comeFrom : null);
+    }
+
     function drop(el) {
+        var focused = el.contains(document.activeElement);
+        var to = focused ? (reach(el.nextElementSibling) || reach(el.previousElementSibling)) : null;
         if (el.parentNode) el.parentNode.removeChild(el);
         if (host && !host.children.length) {
             if (unwatch) { unwatch(); unwatch = null; }
@@ -152,6 +179,10 @@
             host = null;
         }
         limit();
+        if (focused) {
+            to = to || (comeFrom && comeFrom.isConnected ? comeFrom : null);
+            if (to) to.focus({ preventScroll: true });
+        }
     }
 
     function entryOf(el) {
@@ -208,8 +239,7 @@
         });
         // A press that became a swipe is not a click on what it started on.
         el.addEventListener('click', function (e) {
-            if (!entry.swallow) return;
-            entry.swallow = false;
+            if (!swiped.take()) return;
             e.preventDefault();
             // Immediate: on a click whose target is the toast itself, this and the handler
             // above run on the same node.
@@ -223,6 +253,7 @@
        enough, or quick enough, and it is gone as its close button would take it. The
        script writes two custom properties and the CSS does the moving: `--toast-swipe`,
        the distance, and `--toast-swipe-progress`, how far to gone from 0 to 1. */
+    var swiped = ui._.clickGuard();   // a swipe is not a click on what it started on
     var SLOP = 8;           // px a press travels before it is a swipe and not a click
     var FLICK = 32;         // px a quick swipe has to travel
     var FLICK_SPEED = 0.5;  // px per ms
@@ -236,7 +267,7 @@
             var was = s;
             s = null;
             if (!was.swiping) return;
-            entry.swallow = true;
+            if (e.type === 'pointerup') swiped.arm(500);   // a cancelled press sends no click
             var speed = was.toward / Math.max(1, e.timeStamp - was.t);
             if (e.type === 'pointerup' && (was.toward >= Math.min(FAR, el.offsetWidth / 3) || (was.toward >= FLICK && speed >= FLICK_SPEED))) {
                 entry.remove(null);
@@ -248,7 +279,6 @@
         }
 
         el.addEventListener('pointerdown', function (e) {
-            entry.swallow = false;
             if (e.button !== 0 || !e.isPrimary || !el.querySelector('.toast-close')) return;
             s = {
                 id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, toward: 0, swiping: false,
@@ -306,6 +336,9 @@
     function paint(entry, message, opts) {
         opts = opts || {};
         var el = entry.el;
+        // A replaced toast is rebuilt, and the focus its control holds goes to the new one: read
+        // before anything is swapped.
+        var hadFocus = el.contains(document.activeElement);
         var kind = ICONS[opts.kind] ? opts.kind : 'info';
         stack();
 
@@ -352,6 +385,11 @@
             close.appendChild(x);
             close.addEventListener('click', function () { entry.remove(null); });
             el.appendChild(close);
+            if (hadFocus) close.focus({ preventScroll: true });
+        } else if (hadFocus) {
+            // Replaced by a toast with no control: the focus goes on as it does when one closes.
+            var next = elsewhere(el);
+            if (next) next.focus({ preventScroll: true });
         }
 
         timeOut(entry, opts);
@@ -388,7 +426,7 @@
         var id = nextId++;
         var entry = {
             id: id, el: document.createElement('div'), timer: 0, held: false, left: 0, started: 0, waiters: [], template: false,
-            hover: false, focus: false, queued: false, swallow: false
+            hover: false, focus: false, queued: false
         };
         wire(entry, entry.el);
 
@@ -489,9 +527,13 @@
         var entry = opts.replace ? live[opts.replace] : null;
         var fresh = !host || !host.isConnected;
         if (entry) {
+            var hadFocus = entry.el.contains(document.activeElement);
             wire(entry, node);
             entry.el.replaceWith(node);
             entry.el = node;
+            // The control that had the focus is gone with the old card: the new one's first takes it.
+            var first = hadFocus ? (reach(node) || elsewhere(node)) : null;
+            if (first) first.focus({ preventScroll: true });
         } else {
             entry = create();
             entry.el = node;

@@ -156,12 +156,14 @@ public class ScriptContractTests
     }
 
     [Fact]
-    public void The_tip_engine_leaves_the_sidebar_to_its_own_css_flyout()
+    public void The_rail_has_one_label_path_which_is_the_tip_engine()
     {
-        // Both firing produces a double tooltip on the collapsed rail. The CSS
-        // side is `.sidebar.collapsed [data-tip]:hover::after`; this is the other
-        // half of that contract.
+        // The collapsed rail's labels are the hover hint: no CSS flyout draws a second
+        // one, and the engine does not skip the sidebar.
         var js = File.ReadAllText(Assets.JsPath);
-        Assert.Contains("closest('.sidebar')", js, StringComparison.Ordinal);
+        Assert.DoesNotContain("el.closest('.sidebar')) return null", js, StringComparison.Ordinal);
+        var css = File.ReadAllText(Assets.CssPath);
+        Assert.DoesNotContain("attr(data-tip)", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("--sedna-rail-tip", css, StringComparison.Ordinal);
     }
 }

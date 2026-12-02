@@ -16,11 +16,11 @@
       { "text": "A question that must be answered before anything else happens", "instead": "/modal" }
     ],
     "goals": [ "explain-a-page-condition", "summarise-form-errors", "show-field-errors", "confirm-before-it-happens" ],
-    "stamp": "f48a07de8b5c896d"
+    "stamp": "5ae883e9bac82538"
   },
   {
     "page": "/toast",
-    "useFor": "A receipt for something the reader just did, which goes on its own and would change nothing if it were missed.",
+    "useFor": "A receipt for something the reader just did, which goes on its own and would change nothing if it were missed. Each toast is read alone, and the focus moves to a neighbour when the one it was in is dismissed.",
     "combineWith": [
       { "page": "/alert", "how": "Whatever stays true, or still needs the reader, goes in an alert in the page; the toast only reports that something happened." },
       { "page": "/notifications#arrives", "how": "A notification that arrives is added to the inbox and may also be presented as a toast the app writes, never only as one." },
@@ -34,7 +34,7 @@
       { "text": "An action that ended on another page, after a redirect", "instead": "/banner#after-a-redirect" }
     ],
     "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect" ],
-    "stamp": "a13d7388c177f0af"
+    "stamp": "5f8cc562612ca599"
   },
   {
     "page": "/notifications",
@@ -54,7 +54,7 @@
       { "text": "The history of one record, told as events", "instead": "/timeline" }
     ],
     "goals": [ "catch-up-on-notifications", "announce-something-that-arrived" ],
-    "stamp": "2dadd81dac07da0b"
+    "stamp": "ab102121d35da5f2"
   },
   {
     "page": "/progress",
@@ -92,7 +92,7 @@
       { "text": "A view that has loaded and holds nothing", "instead": "/empty-state#empty" }
     ],
     "goals": [ "show-content-loading", "show-route-progress", "search-a-server-list" ],
-    "stamp": "1aa5fb2d715fe6ce"
+    "stamp": "dab40e98ab6d6e7c"
   },
   {
     "page": "/empty-state",
@@ -112,7 +112,7 @@
       { "text": "A whole page that is an error or a refusal", "instead": "/common-pages" }
     ],
     "goals": [ "explain-an-empty-view", "recover-from-a-failed-load", "keep-working-through-an-outage", "illustrate-a-state", "keep-a-footer-at-the-bottom", "explain-access-denied", "recover-from-a-server-error" ],
-    "stamp": "fcf5ceabf0d86bdd"
+    "stamp": "8cbb33c5e9272da5"
   },
   {
     "page": "/state-art",
@@ -148,7 +148,7 @@
       { "text": "A share done with no output to show", "instead": "/progress#determinate-and-indeterminate" }
     ],
     "goals": [ "show-how-long-ago", "count-down-to-a-deadline", "list-running-jobs", "keep-working-through-an-outage", "follow-live-output", "warn-before-the-session-ends" ],
-    "stamp": "22feac15fd14a964"
+    "stamp": "f05f330b18e248db"
   },
   {
     "page": "/logs",
@@ -169,6 +169,6 @@
       { "text": "Code shown for the reader to copy", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "follow-live-output", "read-an-application-log", "show-a-terminal-session", "read-a-stack-trace", "show-test-results", "show-environment-variables" ],
-    "stamp": "9ca15745c8c97848"
+    "stamp": "36cf9259d0c03825"
   }
 ]

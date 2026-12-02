@@ -106,7 +106,28 @@ window.sednaUi = window.sednaUi || {};
     function composing(e) {
         return !!e && (e.isComposing === true || e.keyCode === 229);
     }
-    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
+    var CLICK_WINDOW = 500;
+    var guards = [];
+    function clickGuard() {
+        var until = 0;
+        var guard = {
+            arm: function (ms) { until = ms === undefined ? Infinity : performance.now() + ms; },
+            lift: function () { if (until === Infinity) until = performance.now() + CLICK_WINDOW; },
+            cancel: function () { until = 0; },
+            take: function () {
+                var live = until > performance.now();
+                until = 0;
+                return live;
+            }
+        };
+        guards.push(guard);
+        return guard;
+    }
+    document.addEventListener('pointerdown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+    document.addEventListener('keydown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+    document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
+    document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -354,8 +375,10 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     ui.tips = (function () {
-        var tipEl = null, showTimer = null, current = null;
+        var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
+        var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
+        var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
         var unwatch = null;
         function ensureEl() {
             if (!tipEl) {
@@ -363,14 +386,22 @@ window.sednaUi = window.sednaUi || {};
                 tipEl.className = 'sedna-tip';
                 tipEl.setAttribute('role', 'tooltip');
                 tipEl.setAttribute('popover', 'manual');
+                tipEl.id = 'sedna-tip';
+                tipEl.addEventListener('mouseover', function () { clearTimeout(leaveTimer); });
+                tipEl.addEventListener('mouseout', function (e) {
+                    if (e.relatedTarget && (tipEl.contains(e.relatedTarget) || (current && current.contains(e.relatedTarget)))) return;
+                    leaveSoon();
+                });
             }
+            clearTimeout(clearTimer);
+            tipEl.inert = false;
             ui._.layer.raise(tipEl);
             return tipEl;
         }
         function trigger(t) {
             if (!t || !t.closest) return null;
             var el = t.closest('[data-tip]');
-            if (!el || el.closest('.sidebar')) return null;
+            if (!el) return null;
             if (typeof api.gate === 'function' && !api.gate(el)) return null;
             if (api.enabled === false) return null;
             return el;
@@ -388,9 +419,33 @@ window.sednaUi = window.sednaUi || {};
             if (!tip) return hide();
             var vis = (el.innerText || '').trim();
             if (vis && vis.indexOf(tip) !== -1 && !clipped(el)) return hide();
-            put(tip, el.getBoundingClientRect(), el.getAttribute('data-tip-pos'));
+            put(tip, el.getBoundingClientRect(), side(el));
+            link(el, tip);
             if (unwatch) unwatch();
             unwatch = ui._.layer.whenGone(el, function () { unwatch = null; if (current === el || held === el) { held = null; hide(); } });
+        }
+        function side(el) {
+            var pos = el.getAttribute('data-tip-pos') || (el.closest('.sidebar') ? 'inline-end' : null);
+            if (pos !== 'inline-start' && pos !== 'inline-end') return pos;
+            var rtl = getComputedStyle(el).direction === 'rtl';
+            return (pos === 'inline-end') !== rtl ? 'right' : 'left';
+        }
+        function link(el, tip) {
+            unlink();
+            var name = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ');
+            if (name === tip.trim().replace(/\s+/g, ' ')) return;
+            var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (ids.indexOf(tipEl.id) >= 0) return;
+            ids.push(tipEl.id);
+            el.setAttribute('aria-describedby', ids.join(' '));
+            described = el;
+        }
+        function unlink() {
+            if (!described) return;
+            var ids = (described.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) { return id && id !== 'sedna-tip'; });
+            if (ids.length) described.setAttribute('aria-describedby', ids.join(' '));
+            else described.removeAttribute('aria-describedby');
+            described = null;
         }
         function put(text, r, preferred) {
             var box = ensureEl();
@@ -422,8 +477,22 @@ window.sednaUi = window.sednaUi || {};
         function hide() {
             current = null;
             clearTimeout(showTimer);
+            clearTimeout(leaveTimer);
             if (unwatch) { unwatch(); unwatch = null; }
-            if (tipEl) tipEl.classList.remove('sedna-tip--visible');
+            unlink();
+            if (!tipEl || !tipEl.classList.contains('sedna-tip--visible')) return;
+            tipEl.classList.remove('sedna-tip--visible');
+            tipEl.inert = true;
+            clearTimeout(clearTimer);
+            clearTimer = setTimeout(function () {
+                if (tipEl.classList.contains('sedna-tip--visible')) return;
+                tipEl.textContent = '';
+                if (tipEl.matches(':popover-open')) tipEl.hidePopover();
+            }, FADE);
+        }
+        function leaveSoon() {
+            clearTimeout(leaveTimer);
+            leaveTimer = setTimeout(hide, LEAVE_GRACE);
         }
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape' || !tipEl || !tipEl.classList.contains('sedna-tip--visible')) return;
@@ -436,24 +505,25 @@ window.sednaUi = window.sednaUi || {};
         }, true);
         document.addEventListener('mouseover', function (e) {
             var el = trigger(e.target);
-            if (el) show(el);
+            if (el) { clearTimeout(leaveTimer); show(el); }
         });
         document.addEventListener('mouseout', function (e) {
             var el = trigger(e.target);
             if (!el || el !== current) return;
-            if (e.relatedTarget && el.contains(e.relatedTarget)) return;
-            hide();
+            if (e.relatedTarget && (el.contains(e.relatedTarget) || (tipEl && tipEl.contains(e.relatedTarget)))) return;
+            leaveSoon();
         });
         document.addEventListener('focusin', function (e) {
             var el = trigger(e.target);
-            if (el) { current = el; place(el); }   // no delay for keyboard focus
+            if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
         });
         document.addEventListener('focusout', hide);
-        document.addEventListener('mousedown', function () {
+        document.addEventListener('mousedown', function (e) {
+            if (tipEl && e.target instanceof Node && tipEl.contains(e.target)) return;   // selecting the hint's text
             if (!held) hide();   // a click dismisses its own hint; a long press is showing it
         });
         var HOLD = ui._.hold, LINGER = 1500;
-        var holdTimer = null, held = null, lingerTimer = null, swallow = false;
+        var holdTimer = null, held = null, lingerTimer = null, pressGuard = ui._.clickGuard();
         function release() {
             clearTimeout(holdTimer);
             holdTimer = null;
@@ -470,7 +540,7 @@ window.sednaUi = window.sednaUi || {};
             clearTimeout(holdTimer);
             holdTimer = setTimeout(function () {
                 held = el;
-                swallow = true;
+                pressGuard.arm();
                 current = el;
                 place(el);
             }, HOLD);
@@ -481,8 +551,7 @@ window.sednaUi = window.sednaUi || {};
             if (e.pointerType === 'touch' && holdTimer && !held) { clearTimeout(holdTimer); holdTimer = null; }
         }, true);
         document.addEventListener('click', function (e) {
-            if (!swallow) return;
-            swallow = false;
+            if (!pressGuard.take()) return;
             e.preventDefault();
             e.stopPropagation();
         }, true);
@@ -498,6 +567,7 @@ window.sednaUi = window.sednaUi || {};
             at: function (rect, text, pos) {
                 if (!text || !rect || api.enabled === false) return hide();
                 current = null;
+                unlink();
                 clearTimeout(showTimer);
                 put(String(text), rect, pos);
             },
@@ -627,10 +697,20 @@ window.sednaUi = window.sednaUi || {};
     function flash(btn, ok) {
         clearTimeout(+btn.dataset.copyTimer || 0);
         btn.setAttribute('data-copied', ok ? 'ok' : 'failed');
+        var live = liveOf(btn);
+        if (live) {
+            var word = live.getAttribute(ok ? 'data-copy-say-ok' : 'data-copy-say-failed') || '';
+            live.textContent = live.textContent === word ? word + '\u00a0' : word;
+        }
         btn.dataset.copyTimer = setTimeout(function () {
             btn.removeAttribute('data-copied');
             delete btn.dataset.copyTimer;
+            if (live) live.textContent = '';
         }, RESTORE_MS);
+    }
+    function liveOf(btn) {
+        var sel = btn.getAttribute('data-copy-live');
+        return sel ? document.querySelector(sel) : null;
     }
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-copy], [data-copy-target]');
@@ -1910,6 +1990,18 @@ window.sednaUi = window.sednaUi || {};
         var subs = panel.querySelectorAll('.menu-sub[data-menu-raised]');
         for (var i = 0; i < subs.length; i++) raise(subs[i], false);
         raise(panel, false);
+        resetSubs(panel);
+    }
+    function resetSubs(panel) {
+        var anchors = panel.querySelectorAll('.menu-sub-anchor');
+        for (var i = 0; i < anchors.length; i++) {
+            settle(anchors[i]);
+            anchors[i].removeAttribute('data-hover');
+            anchors[i].removeAttribute('data-open');
+            anchors[i].removeAttribute('data-closed');
+            syncSub(anchors[i]);
+        }
+        panel.removeAttribute('data-sub-waiting');
     }
     function setOpen(toggle, panel, open) {
         if (!open) lower(panel);
@@ -1949,13 +2041,33 @@ window.sednaUi = window.sednaUi || {};
         }
         var item = e.target.closest('.menu-item');
         if (item && item.hasAttribute('data-menu-sub')) return;
-        if (item) { closeAll(null); return; }
+        if (item) {
+            var home = item.closest('.menu-anchor');
+            var back = home ? home.querySelector('[data-menu-toggle]') : null;
+            closeAll(null);
+            if (back) setTimeout(function () {
+                var at = document.activeElement;
+                if (!at || at === document.body || !at.isConnected || at.closest('[hidden]')) {
+                    back.focus({ preventScroll: true });
+                }
+            }, 0);
+            return;
+        }
         var menu = e.target.closest('.menu');
         if (menu && !(e.target === menu && outside(menu, e))) return;
         closeAll(null);
     });
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' || ui._.composing(e)) return;
+        var sub = e.target instanceof Element ? e.target.closest('.menu-sub') : null;
+        var opener = sub && sub.parentElement ? sub.parentElement.querySelector(':scope > [data-menu-sub]') : null;
+        if (!opener) return;
+        e.preventDefault();
+        closeSub(opener);
+        opener.focus();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         e.preventDefault();
@@ -1995,20 +2107,44 @@ window.sednaUi = window.sednaUi || {};
         var anchor = item.closest('.menu-sub-anchor');
         return anchor ? anchor.querySelector(':scope > .menu-sub') : null;
     }
-    function syncSub(anchor) {
+    function syncSub(anchor, inside) {
         var sub = anchor.querySelector(':scope > .menu-sub');
         if (!sub) return;
-        var open = anchor.hasAttribute('data-open');
-        try { open = open || anchor.matches(':hover, :focus-within'); } catch (err) { /* no :hover here */ }
+        var open = inside || anchor.hasAttribute('data-open') || anchor.hasAttribute('data-hover') || anchor.matches(':hover, :focus-within');
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        var waiting = !!menu && menu.hasAttribute('data-sub-waiting') && !anchor.hasAttribute('data-closing') && !anchor.hasAttribute('data-open');
+        var shut = !!menu && (menu.hasAttribute('hidden') || (menu.hasAttribute('popover') && !menu.matches(':popover-open')));
+        open = open && !shut && !anchor.hasAttribute('data-closed') && !waiting;
         raise(sub, open);
+        var opener = anchor.querySelector(':scope > [data-menu-sub]');
+        if (opener) opener.setAttribute('aria-expanded', String(open));
     }
     function setSub(item, open) {
         var anchor = item.closest('.menu-sub-anchor');
         if (!anchor) return;
-        if (open) anchor.setAttribute('data-open', ''); else anchor.removeAttribute('data-open');
-        item.setAttribute('aria-expanded', String(open));
+        if (open) { anchor.setAttribute('data-open', ''); anchor.removeAttribute('data-closed'); }
+        else anchor.removeAttribute('data-open');
         syncSub(anchor);
     }
+    function closeSub(item) {
+        var anchor = item.closest('.menu-sub-anchor');
+        if (!anchor) return;
+        anchor.setAttribute('data-closed', '');
+        setSub(item, false);
+    }
+    document.addEventListener('keydown', function (e) {
+        if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
+        var btn = e.target instanceof Element ? e.target.closest('[data-menu-toggle], [popovertarget]') : null;
+        if (!btn || btn !== e.target) return;
+        var panel = btn.hasAttribute('data-menu-toggle') ? panelOf(btn) : document.getElementById(btn.getAttribute('popovertarget'));
+        if (!panel || !panel.classList.contains('menu')) return;
+        var shown = btn.hasAttribute('data-menu-toggle') ? btn.getAttribute('aria-expanded') === 'true' : panel.matches(':popover-open');
+        e.preventDefault();
+        if (!shown) btn.click();
+        var list = items(panel);
+        var to = e.key === 'ArrowDown' ? list[0] : list[list.length - 1];
+        if (!filterOf(panel) && to) to.focus();
+    });
     document.addEventListener('keydown', function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         var item = e.target instanceof Element ? e.target.closest('.menu-item') : null;
@@ -2025,7 +2161,7 @@ window.sednaUi = window.sednaUi || {};
             if (sub) { setSub(item, true); next = items(sub)[0]; }
         } else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft') && menu.classList.contains('menu-sub')) {
             var opener = menu.parentElement && menu.parentElement.querySelector(':scope > [data-menu-sub]');
-            if (opener) { setSub(opener, false); next = opener; }
+            if (opener) { closeSub(opener); next = opener; }
         } else if (e.key.length === 1 && e.key !== ' ') {
             if (!typed.has(menu)) typed.set(menu, {});
             next = ui._.typeahead(typed.get(menu), e.key, list, item, labelOf);
@@ -2100,27 +2236,58 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('focusout', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor || anchor.contains(e.relatedTarget)) return;
+        anchor.removeAttribute('data-closed');
         var opener = anchor.querySelector(':scope > [data-menu-sub]');
         if (opener) setSub(opener, false);
     });
     document.addEventListener('focusin', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
-        if (anchor) syncSub(anchor);
+        if (anchor) syncSub(anchor, true);
     });
+    var closing = new WeakMap();   // an anchor -> its timer
+    function delayOf(anchor) {
+        var value = getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay').trim();
+        var n = parseFloat(value);
+        if (isNaN(n)) return 0;
+        return /ms$/.test(value) ? n : /s$/.test(value) ? n * 1000 : n;
+    }
+    function settle(anchor) {
+        clearTimeout(closing.get(anchor));
+        closing.delete(anchor);
+        anchor.removeAttribute('data-closing');
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        if (menu && !menu.querySelector('.menu-sub-anchor[data-closing]')) menu.removeAttribute('data-sub-waiting');
+    }
     document.addEventListener('pointerover', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor) return;
-        var opener = anchor.querySelector(':scope > [data-menu-sub]');
-        if (opener && opener.contains(e.target)) opener.setAttribute('aria-expanded', 'true');
-        syncSub(anchor);
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        settle(anchor);   // back on a held row, or on its submenu: the delay is over
+        anchor.removeAttribute('data-closed');
+        if (menu && menu.hasAttribute('data-sub-waiting')) { syncSub(anchor); return; }
+        anchor.setAttribute('data-hover', '');
+        syncSub(anchor, true);
     });
     document.addEventListener('pointerout', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor || anchor.contains(e.relatedTarget)) return;
-        setTimeout(function () { syncSub(anchor); }, 0);
-        if (anchor.hasAttribute('data-open')) return;
-        var opener = anchor.querySelector(':scope > [data-menu-sub]');
-        if (opener) opener.setAttribute('aria-expanded', 'false');
+        var wait = anchor.hasAttribute('data-open') || anchor.hasAttribute('data-closed') ? 0 : delayOf(anchor);
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        if (wait > 0 && menu && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+            anchor.setAttribute('data-closing', '');
+            menu.setAttribute('data-sub-waiting', '');
+            closing.set(anchor, setTimeout(function () {
+                settle(anchor);
+                anchor.removeAttribute('data-hover');
+                Array.prototype.forEach.call(menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
+                    if (a.matches(':hover')) a.setAttribute('data-hover', '');
+                    syncSub(a);
+                });
+            }, wait));
+            return;
+        }
+        anchor.removeAttribute('data-hover');
+        syncSub(anchor);
     });
     var point = null;
     var origins = new WeakMap();   // a menu opened at a point -> the element it is about, or null
@@ -2140,12 +2307,14 @@ window.sednaUi = window.sednaUi || {};
         panel = byId(panel);
         on = byId(on) || null;
         if (!panel || typeof panel.showPopover !== 'function') return false;
-        if (secondaryDown) {
-            document.addEventListener('pointerup', function once(ev) {
-                if (ev.button !== 2) return;
-                document.removeEventListener('pointerup', once, true);
+        if (down.size) {
+            var wake = function () {
+                document.removeEventListener('pointerup', wake, true);
+                document.removeEventListener('pointercancel', wake, true);
                 setTimeout(function () { show(panel, x, y, on); }, 0);
-            }, true);
+            };
+            document.addEventListener('pointerup', wake, true);
+            document.addEventListener('pointercancel', wake, true);
             return true;
         }
         show(panel, x, y, on);
@@ -2158,25 +2327,58 @@ window.sednaUi = window.sednaUi || {};
         if (was) was.removeAttribute('data-menu-context-target');
         if (on) on.setAttribute('data-menu-context-target', '');
         try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* closed */ }
-        try { panel.showPopover(); } catch (err2) { return; }
+        panel.setAttribute('data-menu-at-point', '');
+        try { panel.showPopover(); } catch (err2) { panel.removeAttribute('data-menu-at-point'); return; }
         if (startFilter(panel)) return;
         var first = items(panel)[0];
         if (first) first.focus();
     }
     ui.menu.openAt = openAt;
     ui._.menuOrigin = function (panel) { return origins.has(panel) ? origins.get(panel) : undefined; };
-    var secondaryDown = false;
-    document.addEventListener('pointerdown', function (e) { if (e.button === 2) secondaryDown = true; }, true);
-    document.addEventListener('pointerup', function (e) { if (e.button === 2) secondaryDown = false; }, true);
+    var down = new Set();   // the pointers that are down
+    document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
+    document.addEventListener('pointerup', function (e) { down.delete(e.pointerId); }, true);
+    document.addEventListener('pointercancel', function (e) { down.delete(e.pointerId); }, true);
     document.addEventListener('mousedown', function (e) {
         if (e.button !== 2 && !(e.button === 0 && e.ctrlKey)) return;
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on || !document.getElementById(on.getAttribute('data-menu-context'))) return;
         e.preventDefault();
     });
+    var holding = null;   // { id, x, y, timer, fired } while a finger is down on such an element
+    var holdGuard = ui._.clickGuard();
+    function cancelHold() {
+        if (holding && !holding.fired) clearTimeout(holding.timer);
+        if (holding && !holding.fired) holding = null;
+    }
+    document.addEventListener('pointerdown', function (e) {
+        holding = null;
+        if (e.pointerType !== 'touch') return;
+        var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
+        var panel = on ? document.getElementById(on.getAttribute('data-menu-context')) : null;
+        if (!panel) return;
+        var h = holding = { id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
+        h.timer = setTimeout(function () {
+            h.fired = true;
+            holdGuard.arm();
+            openAt(panel, h.x, h.y, on);
+        }, ui._.hold);
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+        if (!holding || holding.fired || e.pointerId !== holding.id) return;
+        if (Math.abs(e.clientX - holding.x) > 10 || Math.abs(e.clientY - holding.y) > 10) cancelHold();
+    }, true);
+    document.addEventListener('pointerup', cancelHold, true);
+    document.addEventListener('pointercancel', cancelHold, true);
+    document.addEventListener('click', function (e) {
+        if (!holdGuard.take()) return;
+        e.preventDefault();
+        e.stopPropagation();
+    }, true);
     document.addEventListener('contextmenu', function (e) {
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on) return;
+        if (holding && holding.fired) { e.preventDefault(); return; }
         var panel = document.getElementById(on.getAttribute('data-menu-context'));
         if (!panel) return;
         e.preventDefault();
@@ -2198,6 +2400,8 @@ window.sednaUi = window.sednaUi || {};
         if (e.newState !== 'closed' || !panel || !panel.matches || !panel.matches('.menu[popover]:not([data-menu-raised])')) return;
         var on = origins.get(panel);
         origins.delete(panel);
+        panel.removeAttribute('data-menu-at-point');
+        resetSubs(panel);
         if (on && on.hasAttribute('data-menu-context-target')) on.removeAttribute('data-menu-context-target');
     }, true);
     document.addEventListener('click', function (e) {
@@ -2210,40 +2414,27 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var triggers = new WeakMap();
     var pinned = new WeakSet();   // hover cards a click has pinned open
-    var count = 0;
     function isOpen(panel) {
         try { return panel.matches(':popover-open'); } catch (err) { return false; }
     }
-    var takesSource = false;
-    try {
-        document.documentElement.showPopover({ get source() { takesSource = true; return null; } });
-    } catch (err) { /* not a popover: thrown after the argument was read */ }
-    function around(trigger) {
-        var host = trigger.parentElement ? trigger.parentElement.closest('[popover]') : null;
-        return host && isOpen(host) ? host : null;
-    }
-    function anchor(panel, trigger) {
-        var name = trigger.style.getPropertyValue('anchor-name');
-        if (!name) {
-            name = '--sedna-popover-' + (++count);
-            trigger.style.setProperty('anchor-name', name);
-        }
-        panel.style.setProperty('position-anchor', name);
+    function expandable(trigger) {
+        if (trigger.getAttribute('data-popover-hover') === 'only') return false;
+        return trigger.tagName === 'BUTTON' || (trigger.tagName === 'A' && trigger.hasAttribute('href'))
+            || trigger.getAttribute('role') === 'button';
     }
     function show(panel, trigger) {
         if (!panel || typeof panel.showPopover !== 'function') return;
         var was = triggers.get(panel);
         if (trigger) {
             triggers.set(panel, trigger);
-            anchor(panel, trigger);
-            if (panel.id) trigger.setAttribute('aria-controls', panel.id);
+            if (panel.id && expandable(trigger)) trigger.setAttribute('aria-controls', panel.id);
         }
         if (trigger && was && was !== trigger && isOpen(panel)) {
-            if (was.hasAttribute('data-popover')) was.setAttribute('aria-expanded', 'false');
+            if (was.hasAttribute('data-popover') && expandable(was)) was.setAttribute('aria-expanded', 'false');
             hide(panel);
         }
         try {
-            if (trigger && takesSource && around(trigger)) panel.showPopover({ source: trigger });
+            if (trigger) panel.showPopover({ source: trigger });
             else panel.showPopover();
         } catch (err) { /* already open, or not a popover */ }
     }
@@ -2276,6 +2467,11 @@ window.sednaUi = window.sednaUi || {};
     }
     function request(panel, trigger, pin) {
         cancelFill();
+        var at = triggers.get(panel);
+        if (at && at !== trigger && at.contains(trigger) && isOpen(panel)) {
+            if (pin) pinned.add(panel);
+            return;
+        }
         var go = function () {
             if (pin) pinned.add(panel);
             show(panel, trigger);
@@ -2306,7 +2502,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < open.length; i++) {
             var p = open[i];
             if (p === panel || p.contains(panel)) continue;
-            if (takesSource && p.contains(trigger)) continue;
+            if (p.contains(trigger)) continue;
             var kind = (p.getAttribute('popover') || '').toLowerCase();
             if (kind !== '' && kind !== 'auto') continue;
             var t = triggers.get(p);
@@ -2421,7 +2617,8 @@ window.sednaUi = window.sednaUi || {};
     });
     var LONG_PRESS = 500, SLOP = 10;
     var press = null;     // { trigger, panel, id, x, y, timer, fired } while a finger is down
-    var pressed = null;   // the trigger whose long press opened its card, until its click
+    var pressed = ui._.clickGuard();   // armed by a long press that opened its card, until its click
+    var pressedOn = null;              // that trigger
     var held = null;      // { trigger, panel } of that card, until the next press or key
     function cancelPress() {
         if (press) clearTimeout(press.timer);
@@ -2429,7 +2626,7 @@ window.sednaUi = window.sednaUi || {};
     }
     document.addEventListener('pointerdown', function (e) {
         cancelPress();
-        pressed = null;
+        pressedOn = null;
         held = null;
         if (e.pointerType !== 'touch') return;
         var trigger = e.target instanceof Element ? e.target.closest('[data-popover][data-popover-hover]') : null;
@@ -2438,7 +2635,8 @@ window.sednaUi = window.sednaUi || {};
         var p = press = { trigger: trigger, panel: panel, id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
         p.timer = setTimeout(function () {
             p.fired = true;
-            pressed = trigger;
+            pressed.arm();
+            pressedOn = trigger;
             held = { trigger: trigger, panel: panel };
             clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null;
             request(panel, trigger, true);
@@ -2457,13 +2655,13 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', lift, true);
     document.addEventListener('pointercancel', lift, true);
     document.addEventListener('click', function (e) {
-        if (!pressed || !(e.target instanceof Node) || !pressed.contains(e.target)) return;
-        pressed = null;
+        if (!pressedOn || !(e.target instanceof Node) || !pressedOn.contains(e.target) || !pressed.take()) return;
+        pressedOn = null;
         e.preventDefault();
         e.stopImmediatePropagation();
     }, true);
     document.addEventListener('contextmenu', function (e) {
-        if ((press && press.trigger.contains(e.target)) || (pressed && pressed.contains(e.target))) e.preventDefault();
+        if ((press && press.trigger.contains(e.target)) || (pressedOn && pressedOn.contains(e.target))) e.preventDefault();
     }, true);
     document.addEventListener('keydown', function () { held = null; }, true);
     document.addEventListener('toggle', function (e) {
@@ -2477,7 +2675,7 @@ window.sednaUi = window.sednaUi || {};
             return;
         }
         var trigger = triggers.get(panel);
-        if (!trigger || !trigger.hasAttribute('data-popover')) return;
+        if (!trigger || !trigger.hasAttribute('data-popover') || !expandable(trigger)) return;
         trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     }, true);
 })(window.sednaUi);
@@ -9319,7 +9517,13 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var readRaw = ui._.readRaw;
     ui.openTab = function (url) {
-        try { window.open(url, '_blank', 'noopener'); } catch (e) { /* ignore */ }
+        var address = String(url == null ? '' : url).trim();
+        if (!address) return false;
+        var parsed;
+        try { parsed = new URL(address, document.baseURI); } catch (e) { return false; }   // `new URL` throws on an address that cannot be parsed
+        if (!/^(https?|blob):$/.test(parsed.protocol)) return false;
+        window.open(parsed.href, '_blank', 'noopener');
+        return true;
     };
     ui.copyText = async function (text) {
         try {
@@ -9327,18 +9531,8 @@ window.sednaUi = window.sednaUi || {};
                 await navigator.clipboard.writeText(text);
                 return true;
             }
-        } catch (e) { /* fall through to the legacy path */ }
-        try {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus(); ta.select();
-            var ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        } catch (e) { return false; }
+        } catch (e) { /* refused */ }
+        return false;
     };
     ui.viewportWidth = function () {
         return window.innerWidth || document.documentElement.clientWidth || 0;
@@ -9643,7 +9837,7 @@ window.sednaUi = window.sednaUi || {};
             var opts = options || {};
             var lockOpts = opts.lock === true ? {} : (opts.lock || null);
             var root = one(opts.root) || document.body;
-            var raf = 0, stopped = false, observer = null, scrolled = false;
+            var raf = 0, stopped = false, observer = null, scrolled = false, back = null;
             function place() {
                 if (stopped) return null;
                 var box = one(hole);
@@ -9687,6 +9881,11 @@ window.sednaUi = window.sednaUi || {};
                     lowerOne(one(opts.tip));
                     if (box) box.style.display = 'none';
                     handle.side = null;
+                    var tip = one(opts.tip);
+                    if (back && back.isConnected && (!document.activeElement || document.activeElement === document.body || (tip && tip.contains(document.activeElement)))) {
+                        back.focus({ preventScroll: true });
+                    }
+                    back = null;
                 }
             };
             if (lockOpts) ui.spotlight.lock(lockOpts);
@@ -9699,6 +9898,12 @@ window.sednaUi = window.sednaUi || {};
             observer = new MutationObserver(schedule);
             observer.observe(root, { childList: true, subtree: true });
             place();
+            var bubble = opts.focus ? one(opts.tip) : null;
+            if (bubble) {
+                back = document.activeElement;
+                if (!bubble.hasAttribute('tabindex')) bubble.setAttribute('tabindex', '-1');
+                bubble.focus({ preventScroll: true });
+            }
             return handle;
         },
         lock: function (options) {
@@ -9736,9 +9941,7 @@ window.sednaUi = window.sednaUi || {};
     };
 })(window.sednaUi);
 (function (ui) {
-    var supported = false;
-    try { supported = !!(window.CSS && CSS.supports('overlay', 'auto')); } catch (e) { /* no CSS.supports */ }
-    if (supported) return;
+    if (CSS.supports('overlay', 'auto')) return;
     var HELD = 'data-sedna-closing';
     var opened = new WeakSet();
     var modal = new WeakSet();
@@ -9789,7 +9992,7 @@ window.sednaUi = window.sednaUi || {};
     function slideOut(d) {
         if (!d || d.tagName !== 'DIALOG' || d.open || !opened.has(d)) return;
         opened.delete(d);
-        if (d.hasAttribute(HELD) || !d.matches('.drawer')) return;
+        if (d.hasAttribute(HELD) || !d.matches('.drawer, .modal')) return;
         var t = timing(getComputedStyle(d));
         if (!t) return;
         d.setAttribute(HELD, modal.has(d) ? 'modal' : '');
@@ -9799,10 +10002,11 @@ window.sednaUi = window.sednaUi || {};
         var style = getComputedStyle(d);
         var to = style.transform;
         var from = openTransform(d, style);
+        var fromOpacity = '1';   // an open dialog is opaque; a modal fades to what the stylesheet puts closed
         var run;
         try {
             run = d.animate(
-                [{ transform: from, visibility: 'visible' }, { transform: to, visibility: 'visible' }],
+                [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
                 { duration: t.duration, easing: t.easing });
         } catch (err) {
             release(d);
@@ -10431,6 +10635,7 @@ window.sednaUi = window.sednaUi || {};
             host.setAttribute('data-sedna-toasts', '');
             host.setAttribute('role', 'status');
             host.setAttribute('aria-live', 'polite');
+            host.setAttribute('aria-atomic', 'false');
             host.setAttribute('popover', 'manual');
             watchStack(host);
         }
@@ -10439,16 +10644,30 @@ window.sednaUi = window.sednaUi || {};
         return host;
     }
     var onStack = { hover: false, focus: false };
+    var comeFrom = null;   // the element the focus was on before it entered the stack
     function watchStack(el) {
         onStack.hover = onStack.focus = false;
         el.addEventListener('mouseenter', function () { onStack.hover = true; syncAll(); });
         el.addEventListener('mouseleave', function () { onStack.hover = false; syncAll(); });
-        el.addEventListener('focusin', function () { onStack.focus = true; syncAll(); });
+        el.addEventListener('focusin', function (e) {
+            onStack.focus = true;
+            if (e.relatedTarget instanceof Element && !el.contains(e.relatedTarget)) comeFrom = e.relatedTarget;
+            syncAll();
+        });
         el.addEventListener('focusout', function (e) {
             if (!el.contains(e.relatedTarget)) { onStack.focus = false; syncAll(); }
         });
     }
+    function reach(toast) {
+        return toast && toast.querySelector ? toast.querySelector('button, a[href], [tabindex]') : null;
+    }
+    function elsewhere(el) {
+        var to = reach(el.nextElementSibling) || reach(el.previousElementSibling);
+        return to || (comeFrom && comeFrom.isConnected ? comeFrom : null);
+    }
     function drop(el) {
+        var focused = el.contains(document.activeElement);
+        var to = focused ? (reach(el.nextElementSibling) || reach(el.previousElementSibling)) : null;
         if (el.parentNode) el.parentNode.removeChild(el);
         if (host && !host.children.length) {
             if (unwatch) { unwatch(); unwatch = null; }
@@ -10456,6 +10675,10 @@ window.sednaUi = window.sednaUi || {};
             host = null;
         }
         limit();
+        if (focused) {
+            to = to || (comeFrom && comeFrom.isConnected ? comeFrom : null);
+            if (to) to.focus({ preventScroll: true });
+        }
     }
     function entryOf(el) {
         for (var id in live) if (live[id].el === el) return live[id];
@@ -10497,12 +10720,12 @@ window.sednaUi = window.sednaUi || {};
             entry.remove(t.hasAttribute('data-toast-value') ? t.getAttribute('data-toast-value') : null, true);
         });
         el.addEventListener('click', function (e) {
-            if (!entry.swallow) return;
-            entry.swallow = false;
+            if (!swiped.take()) return;
             e.preventDefault();
             e.stopImmediatePropagation();
         }, true);
     }
+    var swiped = ui._.clickGuard();   // a swipe is not a click on what it started on
     var SLOP = 8;           // px a press travels before it is a swipe and not a click
     var FLICK = 32;         // px a quick swipe has to travel
     var FLICK_SPEED = 0.5;  // px per ms
@@ -10514,7 +10737,7 @@ window.sednaUi = window.sednaUi || {};
             var was = s;
             s = null;
             if (!was.swiping) return;
-            entry.swallow = true;
+            if (e.type === 'pointerup') swiped.arm(500);   // a cancelled press sends no click
             var speed = was.toward / Math.max(1, e.timeStamp - was.t);
             if (e.type === 'pointerup' && (was.toward >= Math.min(FAR, el.offsetWidth / 3) || (was.toward >= FLICK && speed >= FLICK_SPEED))) {
                 entry.remove(null);
@@ -10525,7 +10748,6 @@ window.sednaUi = window.sednaUi || {};
             el.style.removeProperty('--toast-swipe-progress');
         }
         el.addEventListener('pointerdown', function (e) {
-            entry.swallow = false;
             if (e.button !== 0 || !e.isPrimary || !el.querySelector('.toast-close')) return;
             s = {
                 id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, toward: 0, swiping: false,
@@ -10572,6 +10794,7 @@ window.sednaUi = window.sednaUi || {};
     function paint(entry, message, opts) {
         opts = opts || {};
         var el = entry.el;
+        var hadFocus = el.contains(document.activeElement);
         var kind = ICONS[opts.kind] ? opts.kind : 'info';
         stack();
         host.setAttribute('aria-live', kind === 'danger' ? 'assertive' : 'polite');
@@ -10608,6 +10831,10 @@ window.sednaUi = window.sednaUi || {};
             close.appendChild(x);
             close.addEventListener('click', function () { entry.remove(null); });
             el.appendChild(close);
+            if (hadFocus) close.focus({ preventScroll: true });
+        } else if (hadFocus) {
+            var next = elsewhere(el);
+            if (next) next.focus({ preventScroll: true });
         }
         timeOut(entry, opts);
     }
@@ -10632,7 +10859,7 @@ window.sednaUi = window.sednaUi || {};
         var id = nextId++;
         var entry = {
             id: id, el: document.createElement('div'), timer: 0, held: false, left: 0, started: 0, waiters: [], template: false,
-            hover: false, focus: false, queued: false, swallow: false
+            hover: false, focus: false, queued: false
         };
         wire(entry, entry.el);
         entry.remove = function (value, later) {
@@ -10708,9 +10935,12 @@ window.sednaUi = window.sednaUi || {};
         var entry = opts.replace ? live[opts.replace] : null;
         var fresh = !host || !host.isConnected;
         if (entry) {
+            var hadFocus = entry.el.contains(document.activeElement);
             wire(entry, node);
             entry.el.replaceWith(node);
             entry.el = node;
+            var first = hadFocus ? (reach(node) || elsewhere(node)) : null;
+            if (first) first.focus({ preventScroll: true });
         } else {
             entry = create();
             entry.el = node;

@@ -20,7 +20,7 @@
       { "page": "/media#gallery-of-attachments", "role": "part" },
       { "page": "/modal", "role": "part" }
     ],
-    "how": "A .lightbox dialog opened with showModal(), the picture as large as the viewport allows in its stage, the title, meta and actions in its head and the previous and next buttons beside it. closedby=\"any\" closes it on a click beside the picture.",
+    "how": "A .lightbox dialog opened with showModal() or a button's command=\"show-modal\", the picture as large as the viewport allows in its stage, the title, meta and actions in its head and the previous and next buttons beside it. closedby=\"any\" closes it on a click beside the picture.",
     "avoid": "Building the overlay out of a div, which loses the focus trap, Escape and the inert page the dialog gives for nothing."
   },
   {
@@ -394,7 +394,7 @@
       { "page": "/code-blocks#clamped-long-block", "role": "part" },
       { "page": "/code-blocks#several-files-in-a-card", "role": "part" }
     ],
-    "how": "A .code-block around a pre, a .code-block-copy button with data-copy-target, and a .code-block-head naming the file when there is one. A long block is --clamped with a button that shows the rest; several files are tabs in a card.",
+    "how": "A .code-block around a pre, a .code-block-copy button with data-copy-target, and a .code-block-head naming the file when there is one. The outcome is announced through a status region named by data-copy-live on the button. A long block is --clamped with a button that shows the rest; several files are tabs in a card.",
     "avoid": "Wrapping long lines: the block scrolls sideways so a command copies, and reads, exactly as it runs."
   }
 ]

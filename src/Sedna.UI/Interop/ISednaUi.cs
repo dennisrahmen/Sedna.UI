@@ -183,6 +183,10 @@ public interface ISednaUi
     Task SetTipsEnabledAsync(bool enabled);
 
     /// <summary>Copies text to the clipboard.</summary>
+    /// <remarks>
+    /// Uses the asynchronous Clipboard API, which needs a secure context: https or localhost.
+    /// Elsewhere, or when the page is not focused or the reader refused, the answer is false.
+    /// </remarks>
     /// <param name="text">The text to copy.</param>
     /// <returns><see langword="true"/> if the browser allowed it.</returns>
     Task<bool> CopyTextAsync(string text);
@@ -421,9 +425,14 @@ public interface ISednaUi
     Task SelectTabAsync(string tabOrPanelId);
 
     /// <summary>Opens a URL in a new tab, with <c>noopener</c>.</summary>
+    /// <remarks>
+    /// A web address (http, https or relative) or a <c>blob:</c> address, which is how a file the
+    /// page generated is opened. Any other scheme, <c>javascript:</c> above all, and an empty
+    /// address are refused and no tab is opened. A relative address resolves against the document's base.
+    /// </remarks>
     /// <param name="url">Where to go.</param>
-    /// <returns>A task that completes once the tab is requested.</returns>
-    Task OpenTabAsync(string url);
+    /// <returns><see langword="true"/> if a tab was asked for, <see langword="false"/> if the address was refused.</returns>
+    Task<bool> OpenTabAsync(string url);
 
     /// <summary>Reads the viewport width in CSS pixels.</summary>
     /// <returns>The width.</returns>

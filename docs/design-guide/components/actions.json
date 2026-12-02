@@ -18,7 +18,7 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "0d4ce1d247f4389b"
+    "stamp": "c36e6b12858edf04"
   },
   {
     "page": "/button-group",
@@ -34,7 +34,7 @@
       { "text": "Paging through a list of results", "instead": "/pager#numbered-pages" }
     ],
     "goals": [ "join-related-actions", "offer-variants-of-an-action" ],
-    "stamp": "a1903aa6c5f816ed"
+    "stamp": "ffbd9b7b6b53f6ae"
   },
   {
     "page": "/toolbar",
@@ -55,11 +55,11 @@
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
     "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "7489569c61f507c2"
+    "stamp": "565688b75dee1c6a"
   },
   {
     "page": "/menu",
-    "useFor": "A short list of actions opened from a button, from a right-click, or from a value trigger that changes what it shows, with labels, separators, submenus, a filter and its current item marked, opening on the side of the trigger the app chooses.",
+    "useFor": "A short list of actions opened from a button, from a right-click, or from a value trigger that changes what it shows, with labels, separators, submenus that wait --menu-sub-close-delay for a pointer heading towards them, a filter and its current item marked, opening on the side of the trigger the app chooses. The arrow keys on the button open the menu and enter it, and the focus returns to the button after a choice.",
     "combineWith": [
       { "page": "/button-group#split-button-with-a-menu", "how": "The caret of a split button opens the action's variants." },
       { "page": "/toolbar#with-a-selection", "how": "The selection's further actions at the end of the toolbar, the destructive one last naming how many it acts on." },
@@ -77,11 +77,11 @@
       { "text": "Searching every command in the app", "instead": "/palette" }
     ],
     "goals": [ "save-a-view", "choose-table-columns", "offer-variants-of-an-action", "act-on-a-selection", "fold-actions-into-a-menu", "open-a-menu-of-actions", "open-a-context-menu", "find-an-action-in-a-long-menu", "change-a-value-in-place", "catch-up-on-notifications", "mention-someone", "see-who-is-signed-in", "write-a-prompt", "insert-blocks-with-a-slash", "open-a-panel-upward" ],
-    "stamp": "29018bbf24111636"
+    "stamp": "135fcf4509d98a14"
   },
   {
     "page": "/popover",
-    "useFor": "A small amount of content anchored to what opened it — why a row is pending, what a figure means, a glance at a record — opened by a click or by resting on it, below its invoker or on the side the app chooses.",
+    "useFor": "A small amount of content anchored to what opened it — why a row is pending, what a figure means, a glance at a record — opened by a click or by resting on it, below its invoker or on the side the app chooses. A trigger that is a button, a link or role=button writes aria-expanded=\"false\"; a row or a hover-only trigger writes none.",
     "combineWith": [
       { "page": "/card#key-value-rows", "how": "A record's detail in the panel is .kv rows, whose gap keeps key and value apart in the shrink-to-fit box." },
       { "page": "/table#headers-and-muted-columns", "how": "A small table in .popover--flush reaches the panel's rounded corners." },
@@ -96,7 +96,7 @@
       { "text": "A record's whole detail beside the list", "instead": "/drawer#record-detail" }
     ],
     "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "open-a-panel-upward" ],
-    "stamp": "f7b793c274971756"
+    "stamp": "72109ac28e73ee6d"
   },
   {
     "page": "/drag-drop",
@@ -115,6 +115,6 @@
       { "text": "Choosing several rows to act on", "instead": "/toolbar#with-a-selection" }
     ],
     "goals": [ "reschedule-by-dragging", "reorder-by-dragging", "move-cards-between-columns", "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "5166587d12135ac8"
+    "stamp": "3e81148dd1c166ef"
   }
 ]
