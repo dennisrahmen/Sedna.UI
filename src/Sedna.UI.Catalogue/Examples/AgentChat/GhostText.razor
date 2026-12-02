@@ -1,9 +1,11 @@
 <form class="chat-composer chat-composer--prompt" style="max-width: 640px">
     <div class="chat-composer-row">
         <div class="ghost-field">
-            <textarea class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message" aria-describedby="ghost-hint"
+            <textarea enterkeyhint="send" class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message" aria-describedby="ghost-hint"
                       data-suggestion="Why did the nightly sync stop at 02:14 on src-db-14?"></textarea>
             <div class="ghost-text" aria-hidden="true"></div>
+            <p class="visually-hidden" aria-live="polite" data-ghost-live
+               data-ghost-said="Suggestion: {suggestion}. Press Tab to accept it."></p>
         </div>
     </div>
     <div class="chat-composer-tools">

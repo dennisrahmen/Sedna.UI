@@ -188,7 +188,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (!open || e.defaultPrevented) return;
+        if (!open || e.defaultPrevented || ui._.composing(e)) return;
         var bar = open.bar;
 
         if (e.key === 'Escape') {

@@ -244,8 +244,8 @@
       { "page": "/agent-chat#suggested-completion", "role": "primary" },
       { "page": "/form-textarea", "role": "part" }
     ],
-    "how": "The textarea and an empty .ghost-text in a .ghost-field, the suggestion in the textarea's data-suggestion; the rest shows after the caret, Tab writes it into the value and Escape dismisses it.",
-    "avoid": "Not saying that Tab accepts: the ghost is not read out, so a hint the field names has to say it."
+    "how": "The textarea, an empty .ghost-text and an empty [data-ghost-live] region with a data-ghost-said sentence in a .ghost-field, the suggestion in the textarea's data-suggestion; the rest shows after the caret and the region says it, Tab writes it into the value and Escape dismisses it.",
+    "avoid": "No live region: the ghost is not read out, so a reader who cannot see it would press Tab and get unheard text inserted. A hint the field names should say that Tab accepts."
   },
   {
     "id": "act-on-selected-text",

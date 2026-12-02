@@ -2,10 +2,14 @@
    The free-text box that sits at the start of the topbar, and the result panel
    that drops out of it.
 
-     <div class="search">
+     <search class="search">
        <i class="ri-search-line search-icon"></i>
        <input class="search-input" type="search" data-search placeholder="Search…">
-     </div>
+     </search>
+
+   `<search>` is the landmark, and it is for the header search and a page of search results
+   only: a filter over a table or a list is not a landmark, and a page full of them would be
+   a page of regions to tell apart.
 
    The clear button and the whole panel are built by sednaUi.search — see
    js-parts/25-search.js — so the classes below the input have no markup an app

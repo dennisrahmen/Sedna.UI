@@ -385,7 +385,7 @@
 
     document.addEventListener('keydown', function (e) {
         var item = e.target;
-        if (!isItem(item) || e.isComposing || e.altKey) return;
+        if (!isItem(item) || ui._.composing(e) || e.altKey) return;
         var tree = treeOf(item);
         if (!tree || inCombo(tree)) return;
         if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;

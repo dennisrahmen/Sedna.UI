@@ -177,7 +177,7 @@
 
     document.addEventListener('keydown', function (e) {
         var input = e.target.closest && e.target.closest('[data-nav-filter]');
-        if (!input) return;
+        if (!input || ui._.composing(e)) return;
 
         if (e.key === 'Escape' && input.value) {
             e.preventDefault();
@@ -296,7 +296,7 @@
     }
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'F6' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key !== 'F6' || e.defaultPrevented || ui._.composing(e) || e.ctrlKey || e.altKey || e.metaKey) return;
         if (moveRegion(e.shiftKey ? -1 : 1)) e.preventDefault();
     });
 

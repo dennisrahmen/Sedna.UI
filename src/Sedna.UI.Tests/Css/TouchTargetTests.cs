@@ -75,14 +75,14 @@ public class TouchTargetTests
         Assert.True(target * k / 2 >= 24, $"Half a star is {target * k / 2}px on a coarse pointer, under the 24px floor.");
     }
 
-    /// <summary>A one-time code's boxes are fields, as tall and as wide as the control height.</summary>
+    /// <summary>A one-time code's cells are as wide as the control height, which is the target.</summary>
     [Fact]
-    public void A_one_time_codes_boxes_are_control_sized()
+    public void A_one_time_codes_cells_are_control_sized()
     {
         var css = Assets.StripComments(Assets.Css);
-        var box = Regex.Match(css, @"\.form-code\s*>\s*\.form-input\s*\{(?<body>[^{}]*)\}");
+        var box = Regex.Match(css, @"\.form-input\.form-code\s*\{(?<body>[^{}]*)\}");
         Assert.True(box.Success);
-        Assert.Matches(@"(?<![-\w])width\s*:\s*var\(--control-height\)", box.Groups["body"].Value);
+        Assert.Matches(@"--code-cell\s*:\s*var\(--control-height\)", box.Groups["body"].Value);
         var normal = int.Parse(Regex.Match(css, @"--control-height\s*:\s*(\d+)px").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.True(normal >= Target, $"--control-height is {normal}px, under the {Target}px touch target.");
     }

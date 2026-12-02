@@ -50,6 +50,8 @@
         needs attention. It does not replace the per-field messages: each control keeps
         <code>aria-invalid</code> and an <code>aria-describedby</code> pointing at its own
         <a href="/form-validation"><code>.form-error</code></a>, because that is what is read when focus
-        arrives.
+        arrives. The alert carries <code>tabindex="-1"</code>, and after a failed submit the app moves
+        focus to it (or to the first rejected field): an alert that is rendered with the page rather than
+        changed is not reliably announced, and focus is.
     </p>
 </CatExample>

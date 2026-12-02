@@ -470,7 +470,7 @@
             end(grid, cell, false);
             return;
         }
-        if (e.key === 'Enter' && !e.isComposing && (e.target.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) {
+        if (e.key === 'Enter' && (e.target.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) {
             e.preventDefault();
             end(grid, cell, true);
             return;
@@ -488,7 +488,7 @@
         var row = cell.parentElement;
         var button = null;
         if (e.key === 'Escape') button = row.querySelector('[data-row-cancel]');
-        else if (e.key === 'Enter' && !e.isComposing && e.target.classList.contains('cell-editor') && e.target.tagName !== 'TEXTAREA') button = row.querySelector('[data-row-save]');
+        else if (e.key === 'Enter' && e.target.classList.contains('cell-editor') && e.target.tagName !== 'TEXTAREA') button = row.querySelector('[data-row-save]');
         if (!button || button.disabled) return;
         e.preventDefault();
         button.click();
@@ -631,7 +631,7 @@
     /* ── Events ─────────────────────────────────────────────────────────────── */
 
     document.addEventListener('keydown', function (e) {
-        if (e.defaultPrevented || !(e.target instanceof Element)) return;
+        if (e.defaultPrevented || !(e.target instanceof Element) || ui._.composing(e)) return;
         // While a header cell is carried from the keyboard, the arrows move it.
         if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;
         var cell = cellOf(e.target);

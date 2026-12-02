@@ -228,7 +228,7 @@
 
     // Bubbling, so a combo or a drag that handles its own Escape has cancelled it first.
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
 
         var d = guardedTarget(e.target);
@@ -241,7 +241,7 @@
     /* Escape inside a dialog opened without a modal closes it, as it closes a modal one:
        a close request, so a guarded one asks first. */
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         var d = e.target instanceof Element ? e.target.closest('dialog[data-modeless][open]') : null;
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;

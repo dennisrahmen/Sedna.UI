@@ -66,7 +66,7 @@
     }
 
     // Both routes out close the dialog through CloseModalAsync, and the form is a
-    // plain <form> rather than <form method="dialog">.
+    // plain <form method="post"> rather than <form method="dialog">.
     //
     // The platform's own dialog-method submit does not survive a Blazor handler:
     // closing the dialog and setting returnValue is the DEFAULT ACTION of the submit

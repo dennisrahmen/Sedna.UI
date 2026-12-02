@@ -128,7 +128,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.defaultPrevented || ui._.composing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
         if (!(e.target instanceof Element)) return;
         var bar = e.target.closest(BAR);
         if (!bar || owned(bar)) return;

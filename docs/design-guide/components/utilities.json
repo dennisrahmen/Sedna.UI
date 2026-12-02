@@ -46,7 +46,7 @@
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
     "goals": [ "read-long-text-in-part" ],
-    "stamp": "219b27e8787ce83f"
+    "stamp": "d439cf8243bf08d0"
   },
   {
     "page": "/utility-visibility",
@@ -79,7 +79,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region" ],
-    "stamp": "015399a03223e09a"
+    "stamp": "da9f5ca74dfc1af1"
   },
   {
     "page": "/utility-safe-area",

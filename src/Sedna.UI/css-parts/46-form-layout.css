@@ -417,8 +417,32 @@
     }
 }
 
-.form-actions--save-bar { display: none; }
-[data-dirty] .form-actions--save-bar { display: flex; }
+/* While the form is clean the bar is not there for the eye, and it is not `display: none`: its
+   status stays rendered, empty, so that when the work becomes unsaved the sentence appears
+   inside a status region that already exists, which is what makes a screen reader say it. The bar
+   is clipped to nothing and out of the layout, its buttons and the status's content are
+   `visibility: hidden` (no tab stop, nothing to read), and `data-dirty` gives all of it back. */
+.form-actions--save-bar {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+}
+.form-actions--save-bar > :not(.form-actions-status),
+.form-actions--save-bar .form-actions-status > * { visibility: hidden; }
+[data-dirty] .form-actions--save-bar {
+    position: sticky;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    pointer-events: auto;
+    display: flex;
+}
+[data-dirty] .form-actions--save-bar > :not(.form-actions-status),
+[data-dirty] .form-actions--save-bar .form-actions-status > * { visibility: visible; }
 
 .form-actions-status {
     display: flex;

@@ -199,4 +199,28 @@ public class RangeTests : ScriptTestBase
         var along = m[3] / 2 + ratio * (m[2] - m[1] - m[3]);
         return (m[0], rtl ? m[2] - along : m[1] + along);
     }
+
+    [Fact]
+    public async Task A_range_is_worth_its_readout_in_words_for_a_screen_reader_unit_included()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <div style="padding:24px">
+              <input class="form-range" id="solo" type="range" min="0" max="100" value="85" aria-label="Confidence">
+              <output class="form-range-value" for="solo" aria-live="off"><span data-range-value>85</span>%</output>
+              <div class="form-range-box" id="box">
+                <output class="form-range-bubble" for="hi" id="bhi" aria-live="off"><span data-range-value>800</span> EUR</output>
+                <input class="form-range" id="hi" type="range" min="0" max="1000" step="50" value="800" aria-label="Highest">
+              </div>
+            </div>
+            """);
+        Assert.Equal("85%", await page.GetAttributeAsync("#solo", "aria-valuetext"));
+        Assert.Equal("800 EUR", await page.GetAttributeAsync("#hi", "aria-valuetext"));
+
+        await Drag(page, "solo", 40);
+        await Drag(page, "hi", 650);
+        Assert.Equal("40%", await page.GetAttributeAsync("#solo", "aria-valuetext"));
+        Assert.Equal("650 EUR", await page.GetAttributeAsync("#hi", "aria-valuetext"));
+        Assert.Empty(errors);
+    }
 }

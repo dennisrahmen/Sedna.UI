@@ -58,6 +58,7 @@ namespace Sedna.UI;
 [EventHandler("onsedna-countdown-end", typeof(SednaCountdownEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-selection", typeof(SednaSelectionEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-listbox-select", typeof(SednaListboxEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-transfer", typeof(SednaTransferEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("onsedna-popover-fill", typeof(SednaPopoverEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-md-file", typeof(SednaMarkdownFileEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("onsedna-qr-download", typeof(SednaQrDownloadEventArgs), enableStopPropagation: true, enablePreventDefault: false)]

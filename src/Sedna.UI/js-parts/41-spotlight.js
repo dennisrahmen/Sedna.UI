@@ -292,7 +292,7 @@
         // Only keyboard activation is blocked. Space where it types a character, and
         // space on the page body where it scrolls, both stay free — a lock that
         // swallowed every key would break both.
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if ((e.key !== 'Enter' && e.key !== ' ') || ui._.composing(e)) return;
         var t = e.target;
         if (!(t instanceof Element)) return;
         if (e.key === ' ' && typing(t)) return;

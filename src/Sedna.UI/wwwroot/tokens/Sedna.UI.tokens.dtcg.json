@@ -1307,6 +1307,10 @@
         "unit": "px"
       }
     },
+    "code-divider": {
+      "$type": "color",
+      "$value": "{field.field-border}"
+    },
     "code-fg": {
       "$type": "color",
       "$value": "{indigo.indigo-300}"

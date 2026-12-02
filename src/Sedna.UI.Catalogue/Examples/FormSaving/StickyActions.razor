@@ -2,15 +2,15 @@
     <div class="card">
         <div class="card-head"><strong>Release notes for 4.12</strong></div>
         <div class="card-body">
-            <form>
+            <form method="post">
                 <div class="form-section-body">
                     <div class="form-field">
                         <label class="form-label" for="sa-title">Title</label>
-                        <input class="form-input" id="sa-title" type="text" value="Faster picking lists" />
+                        <input name="title" class="form-input" id="sa-title" type="text" value="Faster picking lists" />
                     </div>
                     <div class="form-field">
                         <label class="form-label" for="sa-body">Body</label>
-                        <textarea class="form-input" id="sa-body" rows="12">Picking lists now open in under a second, even for a wave of 200 orders.
+                        <textarea name="body" class="form-input" id="sa-body" rows="12">Picking lists now open in under a second, even for a wave of 200 orders.
 
 The list is sorted by aisle, so a picker walks the depot once. Lines that are short in stock show at the top, with the quantity that is missing.
 
@@ -18,7 +18,7 @@ Printing a list no longer opens a second window. Use the print button above the 
                     </div>
                     <div class="form-field">
                         <label class="form-label" for="sa-audience">Shown to</label>
-                        <select class="form-select" id="sa-audience">
+                        <select name="audience" class="form-select" id="sa-audience">
                             <option>Every user</option>
                             <option>Depot staff</option>
                             <option>Administrators</option>
