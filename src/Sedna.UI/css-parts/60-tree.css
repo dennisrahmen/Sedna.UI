@@ -59,8 +59,6 @@
     line-height: round(1.4em, 2px);
     text-decoration: none;
     cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
 }
 .tree-row:hover { background: var(--bg-hover); color: var(--fg); text-decoration: none; }
 .tree [role="treeitem"]:focus-visible > .tree-row { box-shadow: 0 0 0 2px var(--focus-ring); }

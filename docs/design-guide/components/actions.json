@@ -18,7 +18,7 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "a3e990ee69eda796"
+    "stamp": "0d4ce1d247f4389b"
   },
   {
     "page": "/button-group",
@@ -34,18 +34,19 @@
       { "text": "Paging through a list of results", "instead": "/pager#numbered-pages" }
     ],
     "goals": [ "join-related-actions", "offer-variants-of-an-action" ],
-    "stamp": "35e81c5690688d8e"
+    "stamp": "a1903aa6c5f816ed"
   },
   {
     "page": "/toolbar",
-    "useFor": "The bar above a list or table: the search and filters on the leading side, the count and the list's actions on the trailing side, and the actions on a selection while there is one.",
+    "useFor": "The bar above a list or table: the search and filters on the leading side, the count and the list's actions on the trailing side, and the actions on a selection while there is one, held in view while a long list scrolls and shrinking to its search on a phone.",
     "combineWith": [
       { "page": "/table#toolbar-in-a-card", "how": "Straight above the card that holds the table, outside it." },
       { "page": "/structure#title-and-actions", "how": "Under the page head on a list page; the page's own actions stay in the head." },
       { "page": "/chip#applied-filters", "how": "The filters in force as removable chips in a row under the toolbar." },
       { "page": "/form-text#input-groups", "how": "A search with a leading icon is an .input-group, and .toolbar-input goes on the group." },
       { "page": "/segmented#in-a-toolbar", "how": "A view or a setting switched in place, among the filters." },
-      { "page": "/menu#anchored-under-a-trigger", "how": "The trailing actions that do not fit, behind one button at the end, the destructive one last." }
+      { "page": "/menu#anchored-under-a-trigger", "how": "The trailing actions that do not fit, behind one button at the end, the destructive one last." },
+      { "page": "/utility-scroll#only-when-it-overflows", "how": "A table wider than the room in a .sedna-scroll-fit keeps the page's sticky head under the toolbar while it fits." }
     ],
     "notFor": [
       { "text": "Facets in a side panel with counts", "instead": "/filtering#filter-side-panel" },
@@ -54,7 +55,7 @@
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
     "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "f10c9b7a3978700f"
+    "stamp": "7489569c61f507c2"
   },
   {
     "page": "/menu",
@@ -76,7 +77,7 @@
       { "text": "Searching every command in the app", "instead": "/palette" }
     ],
     "goals": [ "save-a-view", "choose-table-columns", "offer-variants-of-an-action", "act-on-a-selection", "fold-actions-into-a-menu", "open-a-menu-of-actions", "open-a-context-menu", "find-an-action-in-a-long-menu", "change-a-value-in-place", "catch-up-on-notifications", "mention-someone", "see-who-is-signed-in", "write-a-prompt", "insert-blocks-with-a-slash", "open-a-panel-upward" ],
-    "stamp": "2df448f7d66b5077"
+    "stamp": "29018bbf24111636"
   },
   {
     "page": "/popover",
@@ -95,7 +96,7 @@
       { "text": "A record's whole detail beside the list", "instead": "/drawer#record-detail" }
     ],
     "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "open-a-panel-upward" ],
-    "stamp": "68f776c7d633ab55"
+    "stamp": "f7b793c274971756"
   },
   {
     "page": "/drag-drop",
@@ -114,6 +115,6 @@
       { "text": "Choosing several rows to act on", "instead": "/toolbar#with-a-selection" }
     ],
     "goals": [ "reschedule-by-dragging", "reorder-by-dragging", "move-cards-between-columns", "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "920c7c675e9d1d43"
+    "stamp": "5166587d12135ac8"
   }
 ]

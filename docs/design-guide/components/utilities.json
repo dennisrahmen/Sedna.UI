@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [],
-    "stamp": "6205d025b382457b"
+    "stamp": "c3bbf1369afa96bd"
   },
   {
     "page": "/utility-spacing",
@@ -30,7 +30,7 @@
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
     "goals": [],
-    "stamp": "635412dd9cb7cf01"
+    "stamp": "1bea1c61551c59c2"
   },
   {
     "page": "/utility-text",
@@ -46,7 +46,7 @@
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
     "goals": [ "read-long-text-in-part" ],
-    "stamp": "e29cd41e48189d66"
+    "stamp": "a878025759c0e40f"
   },
   {
     "page": "/utility-visibility",
@@ -62,24 +62,25 @@
       { "text": "A link that jumps past the navigation", "instead": "/frame#skip-link" }
     ],
     "goals": [ "print-a-page" ],
-    "stamp": "02307948b398a88d"
+    "stamp": "52a2e6570724bd05"
   },
   {
     "page": "/utility-scroll",
-    "useFor": "A block that scrolls on its own instead of growing the page, down or sideways, with the cut edge faded.",
+    "useFor": "A block that scrolls on its own instead of growing the page, down or sideways, with the cut edge faded, or a frame that scrolls only while its content is wider than it.",
     "combineWith": [
       { "page": "/table#sticky-header", "how": "A scroller with a height around a .table--sticky keeps the headings in view while the rows scroll." },
       { "page": "/code-blocks#copyable-block", "how": "A log in a .code-block takes .sedna-scroll and its own --scroll-max." },
       { "page": "/calendar-agenda#in-a-narrow-panel", "how": "An agenda in a scroller with a height keeps each day's heading pinned." },
-      { "page": "/drag-drop#scroll-while-dragging", "how": "A row held near the edge of a scroller scrolls it while it is dragged." }
+      { "page": "/drag-drop#scroll-while-dragging", "how": "A row held near the edge of a scroller scrolls it while it is dragged." },
+      { "page": "/toolbar#compact-while-stuck", "how": "A toolbar stuck over a table in a fit frame shrinks to the search on a phone." }
     ],
     "notFor": [
       { "text": "A table wide because of its many columns", "instead": "/table#pinned-column" },
       { "text": "A table on a narrow screen", "instead": "/table#stacked-on-a-narrow-screen" },
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
-    "goals": [ "scroll-inside-a-region" ],
-    "stamp": "455c3870c48f9cd3"
+    "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
+    "stamp": "08899f04c68c64c9"
   },
   {
     "page": "/utility-safe-area",
@@ -93,6 +94,6 @@
       { "text": "The app's own frame", "instead": "/frame#full-shell" }
     ],
     "goals": [ "keep-a-bar-clear-of-the-notch" ],
-    "stamp": "3358a92998598800"
+    "stamp": "fd8e31dec02e74f7"
   }
 ]

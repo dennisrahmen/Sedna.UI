@@ -76,6 +76,11 @@
         animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
             var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
+    /* What the folded head covers, from the scroller's edge: its title row and the padding
+       it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
+    :has(> .page-head--collapse) {
+        --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
+    }
     /* The title is at least as tall as the actions beside it, so folding the line under
        it takes exactly that line off the head. */
     .page-head--collapse .page-head-text > :is(h1, h2, h3) {
