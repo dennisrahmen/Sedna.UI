@@ -38,7 +38,7 @@ public class TokenValuesTests(CatalogueAppFixture app)
     {
         if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/branding");
-        await page.WaitForTimeoutAsync(500);
+        await page.WaitForFunctionAsync("() => /#[0-9a-f]{6}/.test(document.querySelector('main').innerText)");
         Assert.DoesNotContain("color(", await page.Locator("main").InnerTextAsync(), StringComparison.Ordinal);
         await page.CloseAsync();
     }

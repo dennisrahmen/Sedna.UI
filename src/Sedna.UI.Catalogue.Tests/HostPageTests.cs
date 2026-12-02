@@ -247,7 +247,8 @@ public class HostPageTests(CatalogueAppFixture app)
     [Fact]
     public void The_documented_brand_block_is_the_main_colours_and_the_values_that_are_no_colour_and_nothing_else()
     {
-        var block = Regex.Replace(DocumentedBrandBlock(), @"/\*.*?\*/", "", RegexOptions.Singleline);
+        var documented = DocumentedBrandBlock();
+        var block = Regex.Replace(documented, @"/\*.*?\*/", "", RegexOptions.Singleline);
         // The main colours are not remapped by a mode, so nothing in the block is conditional.
         Assert.DoesNotContain("@media", block, StringComparison.Ordinal);
         Assert.DoesNotContain("data-contrast", block, StringComparison.Ordinal);
@@ -257,7 +258,7 @@ public class HostPageTests(CatalogueAppFixture app)
         Assert.Matches(@"--brand:\s*#", block);
 
         // The snippet the catalogue prints beside it is the same block.
-        Assert.Equal(block, File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css")).Trim());
+        Assert.Equal(documented, File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css")).Trim());
     }
 
     /// <summary>
