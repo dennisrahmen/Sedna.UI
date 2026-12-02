@@ -7,7 +7,7 @@ namespace Sedna.UI.Catalogue.Tests;
 
 /// <summary>
 /// Nothing an example draws is lost when the system forces its own colours: every word and every
-/// icon is still legible against what is behind it, and every mark that stood on its own is still
+/// icon (measured by its own pixels, at 3:1) is still legible against what is behind it, and every mark that stood on its own is still
 /// painted, in a dark palette and a light one.
 /// </summary>
 /// <remarks>
@@ -61,9 +61,10 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
           }
           for (const el of root.querySelectorAll('.ex-demo *')) {
             if (el.childElementCount > 0 || el.textContent.trim() !== '' || skip(el) || !vis(el) || opacity(el) < 1) continue;
-            if (el.tagName === 'I') continue;
             const r = el.getBoundingClientRect();
             if (r.width < 6 || r.height < 6) continue;
+            // An icon is a glyph its pseudo-element draws: measured as a mark, by its own pixels against its surroundings.
+            if (el.tagName === 'I') { nodes.push({ kind: 'icon', node: null, el }); continue; }
             const c = getComputedStyle(el);
             const alpha = v => { const m = v.match(/rgba?\(([^)]+)\)/); if (!m) return v && v !== 'transparent' ? 1 : 0; const q = m[1].split(/[ ,\/]+/); return q.length > 3 ? parseFloat(q[3]) : 1; };
             const paints = alpha(c.backgroundColor) > 0 || c.backgroundImage !== 'none'
@@ -114,6 +115,8 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                 mine.push([x0, y0, x1 - x0, y1 - y0]);
                 if (mine.length >= 5) break;
               }
+            } else if (x.kind === 'icon') {
+              mine.push([er.left + er.width * 0.15, er.top + er.height * 0.15, er.width * 0.7, er.height * 0.7]);
             } else {
               mine.push([er.left - 2, er.top - 2, er.width + 4, er.height + 4]);
             }
@@ -189,6 +192,12 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                             var floor = large ? 3.0 : 4.5;
                             if (before.Ratio >= floor && after.Ratio < floor)
                                 scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground})");
+                        }
+                        else if (item.Kind == "icon")
+                        {
+                            // A graphic needs 3:1 against what it stands on.
+                            if (before.Ratio >= 3.0 && after.Ratio < 3.0)
+                                scan.Add($"{item.Label}: an icon at {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground})");
                         }
                         else if (before.Ratio >= 1.25 && after.Ratio < 1.1)
                             scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours");
