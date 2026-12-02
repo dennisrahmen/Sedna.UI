@@ -29,6 +29,7 @@ public class PlaceholderContrastTests
     [
         ".form-input::placeholder",
         ".form-combo-input::placeholder",
+        ".form-code-input::placeholder",
         ".palette-input::placeholder",
         ".search-input::placeholder",
         ".nav-filter-input::placeholder",

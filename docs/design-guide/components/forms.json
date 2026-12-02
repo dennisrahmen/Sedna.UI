@@ -104,7 +104,7 @@
       { "text": "A long number with a format, such as an IBAN or a card number", "instead": "/form-text#entering-a-format" }
     ],
     "goals": [ "enter-a-one-time-code", "show-a-code-to-read-out" ],
-    "stamp": "0e67cf1a34132ff0"
+    "stamp": "750c1fcb3edf2bc3"
   },
   {
     "page": "/form-textarea",

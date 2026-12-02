@@ -1,7 +1,5 @@
 <div class="form-field">
     <label class="form-label form-label--required" for="oc-signin">Sign-in code</label>
-    <input class="form-input form-code" id="oc-signin" name="code" style="--code-length: 6"
-           inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required
-           aria-describedby="oc-signin-hint" />
+    <span class="form-code" style="--code-length: 6"><input class="form-code-input" id="oc-signin" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required aria-describedby="oc-signin-hint" /></span>
     <p class="form-hint" id="oc-signin-hint">Sent by text message to the number ending 042. It expires in 10 minutes.</p>
 </div>

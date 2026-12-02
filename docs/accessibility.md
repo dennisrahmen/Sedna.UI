@@ -96,7 +96,7 @@ something, it is listed below and repeated in the class's own comment.
 | `.cal-month`, `.cal-week`, `.cal-timeline`, `.cal-year`, `.cal-agenda` | `role="group"` and a name that says what it shows ("September 2026"): a view of events is a group of links and buttons, and its name is what tells two of them apart |
 | `.datepicker` | `role="dialog"` and a name on the popover; the button that opens it named by the field's label and its value together (`aria-labelledby`), because a date alone does not say which date it is. The grid of days is one tab stop and the arrow keys move between days — the library does it |
 | `.rating` | shown: `role="img"` and an `aria-label` that says the score in words. Taken: `role="radiogroup"` with a name, one `name` shared by every radio, and an `aria-label` on each radio that says its score |
-| `.form-code` | a name for the one input (`<label>` or `aria-labelledby`), `autocomplete="one-time-code"`, `maxlength` equal to `--code-length`, and `pattern` and `required`; a rejected code is `aria-invalid` on that input |
+| `.form-code` | a `span.form-code` around one `input.form-code-input`, which has a name (`<label>` or `aria-labelledby`), `autocomplete="one-time-code"`, `maxlength` equal to `--code-length`, and `pattern` and `required`; a rejected code is `aria-invalid` on that input |
 | `.text-code` | the visible groups `aria-hidden="true"` and a `.visually-hidden` sibling that spells the digits one by one ("4 8 2 9 1 3") |
 | `.input-reveal` | `aria-label="Show password"`, unchanged when pressed, and `aria-pressed="false"` to start; `aria-controls` naming the field |
 | `.avatar` | the person's name in text, an `alt`, or a `.visually-hidden` span. Initials are not a name. |
