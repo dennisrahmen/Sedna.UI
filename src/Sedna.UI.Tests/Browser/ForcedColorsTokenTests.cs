@@ -27,7 +27,10 @@ public class ForcedColorsTokenTests : ScriptTestBase
     ];
 
     private static readonly Regex Palette = new(
-        @"^--(?:(?:slate|coral|orbit|navy|green|amber|crimson|orange|teal|cyan|violet|indigo)-\d+|white|black)$",
+        @"^--(?:(?:slate|coral|orbit|sky|navy|green|amber|crimson|orange|teal|cyan|violet|indigo)-\d+|white|black"
+        // The main colours and the pieces of the formulas that work the ramps out of them: palette
+        // tier, and no role reads a system colour from here.
+        + @"|base|brand|accent|info|go|warn|danger|secret|indigo|lum|ink|lift-\d+|sink-(?:\d+|base)|vivid-\d+)$",
         RegexOptions.Compiled);
 
     private const string Scan = """
@@ -89,6 +92,45 @@ public class ForcedColorsTokenTests : ScriptTestBase
             $"In forced colours ({variant}{(colourBlind ? ", colour-blind" : "")}{(contrast.Length > 0 ? ", contrast" : "")}) "
             + "these role tokens still end at a colour of the library's own. Remap each in 71-forced-colors.css:\n  "
             + string.Join("\n  ", left));
+    }
+
+    /// <summary>
+    /// The main colours are the palette tier's: under forced colours an app's own main colours reach
+    /// no role, so what is painted stays the reader's, whatever the app set.
+    /// </summary>
+    [Theory]
+    [InlineData("dark", "")]
+    [InlineData("light", "")]
+    [InlineData("dark", "more")]
+    public async Task A_main_colour_the_app_sets_does_not_reach_the_readers_palette(string variant, string contrast)
+    {
+        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
+        var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
+        await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
+        const string Read = """
+            ([v, c, set]) => {
+              const r = document.documentElement;
+              r.setAttribute('data-variant', v);
+              if (c) r.setAttribute('data-contrast', c);
+              for (const [n, value] of Object.entries(set)) r.style.setProperty(n, value);
+              const probe = document.getElementById('probe');
+              probe.style.forcedColorAdjust = 'none';
+              return ['--bg', '--fg', '--brand-solid', '--on-solid', '--brand-text', '--accent-text', '--go-solid', '--go-on-solid',
+                      '--warn-solid', '--danger-solid', '--info-solid', '--info-on-solid', '--secret-fg', '--focus-ring', '--field-border', '--sev-1-fg']
+                .map(n => { probe.style.color = ''; probe.style.color = 'var(' + n + ')'; return n + ' ' + getComputedStyle(probe).color; });
+            }
+            """;
+        var none = new Dictionary<string, string>();
+        var set = new Dictionary<string, string>
+        {
+            ["--base"] = "#3a1c71", ["--brand"] = "#0b8a3e", ["--accent"] = "#d4a017", ["--info"] = "#c2185b",
+            ["--go"] = "#1565c0", ["--warn"] = "#6a1b9a", ["--danger"] = "#00897b", ["--secret"] = "#ef6c00", ["--indigo"] = "#9e9d24",
+        };
+
+        var before = await page.EvaluateAsync<string[]>(Read, new object[] { variant, contrast, none });
+        var after = await page.EvaluateAsync<string[]>(Read, new object[] { variant, contrast, set });
+
+        Assert.Equal(before, after);
     }
 
     [Fact]

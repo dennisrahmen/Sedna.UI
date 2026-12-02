@@ -1,0 +1,160 @@
+using System.Globalization;
+using Microsoft.Playwright;
+using Sedna.UI.Tests.TestSupport;
+
+namespace Sedna.UI.Tests;
+
+/// <summary>
+/// An app sets one main colour per family and every shade, text colour, edge, tint and ring follows,
+/// readable, in every theme variant, colour-vision setting and contrast mode. The browser works the
+/// stylesheet's relative-colour formulas out for random main colours, and what it paints is held to
+/// the C# solver and to every documented pair's floor.
+/// </summary>
+public class ColourFormulaTests : ScriptTestBase
+{
+    private static readonly string[] Families =
+        ["--base", "--brand", "--accent", "--info", "--go", "--warn", "--danger", "--secret", "--indigo"];
+
+    /// <summary>What the browser paints for a token, over an opaque ground, in 8-bit sRGB.</summary>
+    private const string Paint = """
+        ([mains, state, pairs, tokens]) => {
+          const root = document.documentElement;
+          for (const [n, v] of Object.entries(mains)) root.style.setProperty(n, v);
+          root.setAttribute('data-variant', state.variant);
+          if (state.cvd) root.setAttribute('data-cvd', '1'); else root.removeAttribute('data-cvd');
+          if (state.contrast) root.setAttribute('data-contrast', 'more'); else root.removeAttribute('data-contrast');
+
+          const probe = document.getElementById('probe');
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 1;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const colour = n => { probe.style.color = ''; probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
+          const lay = (css) => { ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+          const clear = () => { ctx.fillStyle = '#000'; ctx.globalCompositeOperation = 'copy'; ctx.fillRect(0, 0, 1, 1); ctx.globalCompositeOperation = 'source-over'; };
+
+          const pair = (fg, bg, under) => {
+            clear(); lay(colour(under));
+            const ground = lay(colour(bg));
+            const ink = lay(colour(fg));
+            return { ground, ink };
+          };
+          const out = { pairs: pairs.map(p => pair(p[0], p[1], p[2])), tokens: {} };
+          for (const n of tokens) { clear(); out.tokens[n] = lay(colour(n)); }
+          return out;
+        }
+        """;
+
+    private static double Linear(int channel)
+    {
+        var c = channel / 255.0;
+        return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    private static double Luminance(int[] rgb) => 0.2126 * Linear(rgb[0]) + 0.7152 * Linear(rgb[1]) + 0.0722 * Linear(rgb[2]);
+
+    private static double Contrast(int[] a, int[] b)
+    {
+        var (hi, lo) = Luminance(a) > Luminance(b) ? (Luminance(a), Luminance(b)) : (Luminance(b), Luminance(a));
+        return (hi + 0.05) / (lo + 0.05);
+    }
+
+    private static Dictionary<string, string> RandomMains(Random random) =>
+        Families.ToDictionary(f => f, _ => $"#{random.Next(0x1000000):x6}", StringComparer.Ordinal);
+
+    private static SednaColours ColoursOf(Dictionary<string, string> m) => new()
+    {
+        Base = m["--base"], Brand = m["--brand"], Accent = m["--accent"], Info = m["--info"], Go = m["--go"],
+        Warn = m["--warn"], Danger = m["--danger"], Secret = m["--secret"], Indigo = m["--indigo"],
+    };
+
+    private static readonly Dictionary<string, Func<SednaPalette, SednaRamp>> Ramps = new()
+    {
+        ["slate"] = p => p.Slate, ["coral"] = p => p.Coral, ["orbit"] = p => p.Orbit, ["sky"] = p => p.Sky,
+        ["green"] = p => p.Green, ["amber"] = p => p.Amber, ["crimson"] = p => p.Crimson,
+        ["violet"] = p => p.Violet, ["indigo"] = p => p.Indigo,
+    };
+
+    [Fact]
+    public async Task The_browser_works_every_ramp_out_as_the_C_sharp_solver_does()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
+        var random = new Random(20261202);
+        var failures = new List<string>();
+
+        for (var i = 0; i < 40; i++)
+        {
+            var mains = RandomMains(random);
+            var palette = new SednaPalette(ColoursOf(mains));
+            var names = Ramps.SelectMany(r => SednaRamp.StandardSteps.Where(s => r.Key != "slate" || SednaRamp.SurfaceSteps.Contains(s))
+                .Select(s => $"--{r.Key}-{s}")).Concat(["--slate-750", "--slate-850", "--slate-925"]).ToArray();
+            var read = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
+                { mains, new { variant = "dark", cvd = false, contrast = false }, Array.Empty<string[]>(), names });
+
+            foreach (var name in names)
+            {
+                var parts = name[2..].Split('-');
+                var expected = Ramps[parts[0]](palette)[int.Parse(parts[1], CultureInfo.InvariantCulture)];
+                var rgb = read.GetProperty("tokens").GetProperty(name).EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                var want = new[]
+                {
+                    Convert.ToInt32(expected[1..3], 16), Convert.ToInt32(expected[3..5], 16), Convert.ToInt32(expected[5..7], 16),
+                };
+                if (rgb.Zip(want).Any(p => Math.Abs(p.First - p.Second) > 2))
+                    failures.Add($"{name} for {string.Join(" ", mains.Select(m => m.Key + m.Value))}: browser #{rgb[0]:x2}{rgb[1]:x2}{rgb[2]:x2}, solver {expected}");
+            }
+        }
+
+        Assert.True(failures.Count == 0,
+            $"[{Engine}] the stylesheet's formulas and SednaRamp work a ramp out differently in {failures.Count} places:\n  "
+            + string.Join("\n  ", failures.Take(30)));
+    }
+
+    public static IEnumerable<object[]> States() =>
+        from variant in new[] { "dark", "light" }
+        from cvd in new[] { false, true }
+        from contrast in new[] { false, true }
+        select new object[] { variant, cvd, contrast };
+
+    [Theory]
+    [MemberData(nameof(States))]
+    public async Task Every_documented_pair_holds_for_random_main_colours(string variant, bool cvd, bool contrast)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
+        var random = new Random(20261202 + (variant == "dark" ? 0 : 1) + (cvd ? 10 : 0) + (contrast ? 100 : 0));
+        var pairs = ColourPairs.All;
+        var wanted = pairs.Select(p => new[] { p.Foreground, p.Background, p.Under }).ToArray();
+        var failures = new List<string>();
+
+        for (var i = 0; i < 40; i++)
+        {
+            var mains = RandomMains(random);
+            var read = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
+                { mains, new { variant, cvd, contrast }, wanted, Array.Empty<string>() });
+
+            var results = read.GetProperty("pairs").EnumerateArray().ToList();
+            for (var p = 0; p < pairs.Count; p++)
+            {
+                var ground = results[p].GetProperty("ground").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                var ink = results[p].GetProperty("ink").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                var ratio = Contrast(ink, ground);
+
+                if (pairs[p].Alternative is { } alternative)
+                {
+                    var other = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
+                        { mains, new { variant, cvd, contrast }, new[] { new[] { alternative, pairs[p].Background, pairs[p].Under } }, Array.Empty<string>() });
+                    var alt = other.GetProperty("pairs")[0].GetProperty("ink").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                    ratio = Math.Max(ratio, Contrast(alt, ground));
+                }
+
+                if (ratio < pairs[p].Floor)
+                    failures.Add($"{pairs[p].Title}: {ratio:0.00}:1, needs {pairs[p].Floor:0.0} — {string.Join(" ", mains.Select(m => m.Key[2..] + m.Value))}");
+            }
+        }
+
+        Assert.True(failures.Count == 0,
+            $"[{Engine}] {variant}{(cvd ? ", colour-blind" : "")}{(contrast ? ", contrast" : "")}: {failures.Count} pairs under their floor for random main colours:\n  "
+            + string.Join("\n  ", failures.Take(40)));
+    }
+}
