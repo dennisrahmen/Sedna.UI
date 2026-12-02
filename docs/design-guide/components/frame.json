@@ -156,7 +156,7 @@
       { "text": "A label on the collapsed rail's links", "instead": "/nav#collapsed-rail" }
     ],
     "goals": [ "show-status-history", "explain-a-control", "act-with-an-icon-button", "explain-a-disabled-action" ],
-    "stamp": "3bf7e9481d23e927"
+    "stamp": "9858d11e993f83d0"
   },
   {
     "page": "/common-pages",
