@@ -61,7 +61,7 @@
    unreadable, and white fails on the dark theme's light steps. */
 /* The first series colour is the brand, whose measured ink is white (4.55:1);
    the dark ink lands under the floor on it. */
-.avatar--viz-1 { background: var(--viz-1); color: var(--on-solid); }
+.avatar--viz-1 { background: var(--viz-1); color: var(--on-viz-1); }
 .avatar--viz-2 { background: var(--viz-2); color: var(--on-viz-2); }
 .avatar--viz-3 { background: var(--viz-3); color: var(--on-viz); }
 .avatar--viz-4 { background: var(--viz-4); color: var(--on-viz); }
@@ -89,7 +89,7 @@
    which is drawn for a plain avatar; ring a single avatar or an `.avatar-pair`. */
 .avatar--ring,
 .avatar--ring-warn {
-    --avatar-ring: var(--brand-solid);
+    --avatar-ring: var(--brand-soft);
     --avatar-ring-width: 2px;
     --avatar-ring-offset: 2px;
     outline: var(--avatar-ring-width) solid var(--avatar-ring);

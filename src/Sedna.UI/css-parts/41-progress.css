@@ -117,7 +117,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: conic-gradient(var(--brand-solid) var(--progress), var(--progress-track) 0);
+    background: conic-gradient(var(--brand-soft) var(--progress), var(--progress-track) 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--progress-ring-width)), currentColor calc(100% - var(--progress-ring-width) + 0.5px));
 }
 .progress-ring--sm { --progress-ring-size: 24px; --progress-ring-width: 3px; font-size: var(--text-1); }
@@ -131,7 +131,7 @@
     background:
         radial-gradient(circle at 50% calc(var(--progress-ring-width) / 2),
             var(--brand-solid) calc(var(--progress-ring-width) / 2 - 0.5px), transparent calc(var(--progress-ring-width) / 2)),
-        conic-gradient(var(--brand-solid) var(--progress), var(--progress-track) 0);
+        conic-gradient(var(--brand-soft) var(--progress), var(--progress-track) 0);
 }
 .progress-ring--round::after {
     --progress-ring-turn: calc(progress(var(--progress), 0%, 100%) * 360deg);

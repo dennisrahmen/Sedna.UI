@@ -408,7 +408,7 @@
     content: "";
     grid-column: calc(var(--panel-drop-x) + 1) / span var(--panel-drop-w);
     grid-row: calc(var(--panel-drop-y) + 1 + var(--panel-row-offset)) / span var(--panel-drop-h);
-    border: 2px dashed var(--brand-solid);
+    border: 2px dashed var(--brand-soft);
     border-radius: var(--radius-surface);
     background: var(--brand-tint);
     pointer-events: none;

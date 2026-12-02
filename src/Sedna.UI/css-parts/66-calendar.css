@@ -166,7 +166,7 @@ button.cal-weeknum:focus-visible { outline: none; box-shadow: inset 0 0 0 2px va
 .cal-event,
 .cal-block {
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand-solid);
+    --cal-accent: var(--brand-soft);
     --cal-solid: var(--brand-text);
     /* A tint is lighter or darker than the cell behind it, and the rounding of its corners shows
        the cell as a wedge in the colour the fill is not. Two pixels keeps the pill and leaves a
@@ -738,7 +738,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     line-height: 1;
 }
 .cal-month--mini .cal-day--weekend { background: none; color: var(--fg-soft); }
-.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand-solid); color: var(--brand-text); font-weight: 600; }
+.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand-soft); color: var(--brand-text); font-weight: 600; }
 .cal-month--mini .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day--marked::after {
     content: '';
@@ -1007,7 +1007,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 .cal-pick--outside { color: var(--muted); }
 /* `:where()` keeps "now" at one class of weight, so "chosen" below outranks it when a
    pick is both, and this month chosen is on-solid text on the fill, not brand on brand. */
-.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand-solid); color: var(--brand-text); font-weight: 600; }
+.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand-soft); color: var(--brand-text); font-weight: 600; }
 .cal-pick[aria-pressed="true"],
 .cal-pick[aria-pressed="true"]:hover { background: var(--brand-solid); color: var(--on-solid); }
 .cal-pick:disabled,
@@ -1239,7 +1239,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    the one under the event, and the zones the events come from stay as they are. */
 :is(.cal-day, .cal-slot)[data-drop-state] { outline: none; }
 :is(.cal-day, .cal-slot)[data-drop-state="valid"][data-drop-over] {
-    outline: 2px solid var(--brand-solid);
+    outline: 2px solid var(--brand-soft);
     outline-offset: -2px;
     background-color: var(--brand-tint);
 }

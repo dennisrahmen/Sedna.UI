@@ -207,7 +207,7 @@
 }
 .tree :is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row > .tree-check {
     background: var(--brand-solid);
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
 }
 /* The tick is drawn with the one in 34-forms.css, over the box's padding box. */
 .tree [aria-checked="mixed"] > .tree-row > .tree-check::after {
@@ -216,6 +216,6 @@
     inset-inline: 3px;
     top: calc(50% - 1px);
     height: 2px;
-    background: var(--on-solid);
+    background: var(--on-control);
 }
 .tree [aria-disabled="true"] > .tree-row > .tree-check { opacity: 0.5; }

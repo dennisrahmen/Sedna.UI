@@ -60,7 +60,7 @@
     background: var(--divider);
 }
 .chat-unread { color: var(--brand-text); }
-.chat-unread::before, .chat-unread::after { background: var(--brand-solid); opacity: 0.5; }
+.chat-unread::before, .chat-unread::after { background: var(--brand-soft); opacity: 0.5; }
 
 /* Something the app did, told in the thread: joined, renamed, pinned. */
 .chat-system {
@@ -361,7 +361,7 @@
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
-    border-inline-start: 2px solid var(--brand-solid);
+    border-inline-start: 2px solid var(--brand-soft);
     background: var(--surface-soft);
     border-radius: var(--radius-inner);
     font-size: var(--text-3);

@@ -123,6 +123,10 @@
     /* The label on each semantic family's own solid, as --info-on-solid is the info family's:
        a family whose fill moves — a theme, a contrast mode, the reader's own forced palette —
        moves its label with it. Each is worked out from its own fill, as --on-solid is from the brand's. */
+    /* The mark a control draws on --control-on, and the initials on the first series: worked out from the fill
+       they are on, which is the display strength of the brand and so can be light. */
+    --on-control:      color(from var(--control-on) srgb-linear var(--ink) var(--ink) var(--ink));
+    --on-viz-1:        color(from var(--viz-1) srgb-linear var(--ink) var(--ink) var(--ink));
     --go-on-solid:     color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --warn-on-solid:   color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --danger-on-solid: color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink));
@@ -145,14 +149,14 @@
     --badge-teal-bg-active: color-mix(in srgb, var(--badge-teal-bg), var(--badge-teal-fg) 18%);
     --badge-teal-bg-hover: color-mix(in srgb, var(--badge-teal-bg), var(--badge-teal-fg) 10%);
     --badge-teal-hover: color-mix(in srgb, var(--badge-teal-fg), var(--badge-teal-bg) 15%);
-    --danger-active: color-mix(in srgb, var(--danger-solid), var(--danger-fg) 25%);
-    --danger-hover: color-mix(in srgb, var(--danger-solid), var(--danger-fg) 15%);
+    --danger-active: var(--crimson-800);
+    --danger-hover: var(--crimson-700);
     --go-bg-active: color-mix(in srgb, var(--go-bg), var(--go-solid) 20%);
     --go-bg-hover: color-mix(in srgb, var(--go-bg), var(--go-solid) 12%);
-    --info-active: color-mix(in srgb, var(--info-solid), var(--info-fg) 25%);
+    --info-active: var(--sky-800);
     --info-bg-active: color-mix(in srgb, var(--info-bg), var(--info-solid) 20%);
     --info-bg-hover: color-mix(in srgb, var(--info-bg), var(--info-solid) 12%);
-    --info-hover: color-mix(in srgb, var(--info-solid), var(--info-fg) 15%);
+    --info-hover: var(--sky-700);
     --secret-active: color-mix(in srgb, var(--secret-fg), var(--secret-bg) 25%);
     --secret-bg-active: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 18%);
     --secret-bg-hover: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 10%);
@@ -203,7 +207,7 @@
        --brand, because the block the drawing sits in re-points it — .empty-state--failed
        moves it into the danger ramp — and the sprite reads it through the <use> shadow
        tree without knowing which state it is drawing. */
-    --state-accent:     var(--brand-solid);
+    --state-accent:     var(--brand-soft);
 
     /* ── Data visualisation ────────────────────────────────────────────────
        Six series colours for parts of a chart that are merely different from each
@@ -217,7 +221,7 @@
        and violet sit deeper than teal and indigo; the light block has its own order.
        SeriesSeparationTests measures every pair, in both variants and every built-in
        theme; take a step it accepts, not one by eye. */
-    --viz-1: var(--brand-solid);
+    --viz-1: var(--brand-soft);
     --viz-2: var(--cyan-600);
     --viz-3: var(--orange-400);
     --viz-4: var(--teal-400);
@@ -276,7 +280,7 @@
        --tab-indicator is the line under the current tab, the current area in the
        topbar and the current item in the bottom bar — where you are, rather than what
        you picked. It follows --selected unless an app separates the two. */
-    --selected:         var(--brand-solid);
+    --selected:         var(--brand-soft);
     --tab-indicator:    var(--selected);
 
     /* ── Fields ─────────────────────────────────────────────────────────────
@@ -302,7 +306,7 @@
        dark card — a rejected field lost its outline. StateContrastTests holds both. */
     --field-border-danger: var(--crimson-500);
     --field-border-warn:   var(--amber-500);
-    --control-on:         var(--brand-solid);
+    --control-on:         var(--brand-soft);
     /* A rating's lit stars and the outline of the rest (51-rating.css). Both are the
        graphic a reader reads the score from, so both hold 3:1: the lit star rides the
        unusual field's amber, which every theme already keeps at that, and the outline
@@ -327,7 +331,7 @@
        a tool link. An alias of --muted, so nothing moves until an app gives the sidebar a
        colour of its own and sets this beside --sidebar-fg. */
     --sidebar-muted:   var(--muted);
-    --sidebar-active:  var(--brand-solid);
+    --sidebar-active:  var(--brand-soft);
     /* The nav's hover surface has to be its own token rather than --bg-elevated,
        which is what it used to be. Elevation runs the other way in the light
        theme: there --sidebar-bg and --bg-elevated are both true white, so the

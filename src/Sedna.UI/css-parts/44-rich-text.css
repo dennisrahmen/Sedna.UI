@@ -155,7 +155,7 @@
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     background: var(--brand-solid);
     color: var(--on-solid);
 }

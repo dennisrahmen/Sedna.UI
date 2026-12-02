@@ -207,6 +207,8 @@
     --surface-raised-2: var(--slate-750);
     --surface-raised-3: var(--slate-700);
     --on-solid:        color(from var(--brand-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --on-control:      color(from var(--control-on) srgb-linear var(--ink) var(--ink) var(--ink));
+    --on-viz-1:        color(from var(--viz-1) srgb-linear var(--ink) var(--ink) var(--ink));
     --go-on-solid:     color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --warn-on-solid:   color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     --danger-on-solid: color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink));
@@ -224,14 +226,14 @@
     --badge-teal-bg-active: color-mix(in srgb, var(--badge-teal-bg), var(--badge-teal-fg) 18%);
     --badge-teal-bg-hover: color-mix(in srgb, var(--badge-teal-bg), var(--badge-teal-fg) 10%);
     --badge-teal-hover: color-mix(in srgb, var(--badge-teal-fg), var(--badge-teal-bg) 15%);
-    --danger-active: color-mix(in srgb, var(--danger-solid), var(--danger-fg) 25%);
-    --danger-hover: color-mix(in srgb, var(--danger-solid), var(--danger-fg) 15%);
+    --danger-active: var(--crimson-800);
+    --danger-hover: var(--crimson-700);
     --go-bg-active: color-mix(in srgb, var(--go-bg), var(--go-solid) 20%);
     --go-bg-hover: color-mix(in srgb, var(--go-bg), var(--go-solid) 12%);
-    --info-active: color-mix(in srgb, var(--info-solid), var(--info-fg) 25%);
+    --info-active: var(--sky-800);
     --info-bg-active: color-mix(in srgb, var(--info-bg), var(--info-solid) 20%);
     --info-bg-hover: color-mix(in srgb, var(--info-bg), var(--info-solid) 12%);
-    --info-hover: color-mix(in srgb, var(--info-solid), var(--info-fg) 15%);
+    --info-hover: var(--sky-700);
     --secret-active: color-mix(in srgb, var(--secret-fg), var(--secret-bg) 25%);
     --secret-bg-active: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 18%);
     --secret-bg-hover: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 10%);
@@ -245,8 +247,8 @@
     --brand-soft:       var(--coral-500);
     --brand-text:       var(--coral-400);
     --qr-brand-ink:     color-mix(in srgb, var(--brand-solid) 45%, var(--black));
-    --state-accent:     var(--brand-solid);
-    --viz-1: var(--brand-solid);
+    --state-accent:     var(--brand-soft);
+    --viz-1: var(--brand-soft);
     --viz-2: var(--cyan-600);
     --viz-3: var(--orange-400);
     --viz-4: var(--teal-400);
@@ -267,14 +269,14 @@
     --brand-glow:       color-mix(in srgb, var(--brand-solid) 18%, transparent);
     --brand-edge:       var(--brand-soft);
     --accent-text:      var(--orbit-400);
-    --selected:         var(--brand-solid);
+    --selected:         var(--brand-soft);
     --tab-indicator:    var(--selected);
     --field-border-focus: var(--brand-soft);
     --field-ring:         var(--focus-ring);
     --diff-word-edge:     0px;
     --field-border-danger: var(--crimson-500);
     --field-border-warn:   var(--amber-500);
-    --control-on:         var(--brand-solid);
+    --control-on:         var(--brand-soft);
     --rating-on:          var(--field-border-warn);
     --rating-off:         var(--control-border);
     --disabled-fg:     var(--muted);
@@ -284,7 +286,7 @@
     --sidebar-border:  var(--slate-800);
     --sidebar-fg:      var(--slate-200);
     --sidebar-muted:   var(--muted);
-    --sidebar-active:  var(--brand-solid);
+    --sidebar-active:  var(--brand-soft);
     --sidebar-hover:   var(--slate-800);
     --topbar-bg:       var(--bg-elevated);
     --topbar-fg:       var(--fg);
@@ -600,8 +602,8 @@
     --warn-fg:     var(--amber-800);
     --danger-solid: var(--crimson-700);
     --danger-bg:            color-mix(in srgb, var(--crimson-700) 8%, transparent);
-    --danger-bg-hover:      color-mix(in srgb, var(--crimson-700) 14%, transparent);
-    --danger-bg-active:     color-mix(in srgb, var(--crimson-700) 20%, transparent);
+    --danger-bg-hover:      color-mix(in srgb, var(--crimson-700) 11%, transparent);
+    --danger-bg-active:     color-mix(in srgb, var(--crimson-700) 14%, transparent);
     --danger-border:        var(--crimson-300);
     --danger-border-strong: var(--crimson-700);
     --field-border-danger:  var(--crimson-700);
@@ -613,6 +615,14 @@
     --info-fg:     var(--sky-800);
     --info-solid:  var(--sky-600);
     --info-ring:   color-mix(in srgb, var(--sky-400) 40%, transparent);
+    --info-bg-hover:   color-mix(in srgb, var(--sky-400) 11%, transparent);
+    --info-bg-active:  color-mix(in srgb, var(--sky-400) 14%, transparent);
+    --go-bg-hover:     color-mix(in srgb, var(--green-500) 11%, transparent);
+    --go-bg-active:    color-mix(in srgb, var(--green-500) 14%, transparent);
+    --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 11%, transparent);
+    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 14%, transparent);
+    --secret-bg-hover:  color-mix(in srgb, var(--violet-600) 11%, transparent);
+    --secret-bg-active: color-mix(in srgb, var(--violet-600) 14%, transparent);
     --secret-bg:     color-mix(in srgb, var(--violet-600) 8%, transparent);
     --secret-border: var(--violet-300);
     --secret-fg:     var(--violet-800);
@@ -679,14 +689,16 @@
 @layer sedna.tokens {
 :root[data-cvd="1"] :where([data-variant]),
 :root[data-cvd="1"] {
-    --go-solid:  var(--orbit-600);
-    --go-hover:  var(--orbit-700);
-    --go-active: var(--orbit-800);
-    --go-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
-    --go-border: var(--orbit-800);
-    --go-fg:     var(--orbit-300);
-    --go-ring:   color-mix(in srgb, var(--orbit-400) 50%, transparent);
+    --go-solid:  var(--navy-800);
+    --go-hover:  var(--navy-900);
+    --go-active: var(--navy-950);
+    --go-bg:     color-mix(in srgb, var(--navy-400) 14%, transparent);
+    --go-border: var(--navy-800);
+    --go-fg:     var(--navy-300);
+    --go-ring:   color-mix(in srgb, var(--navy-400) 50%, transparent);
     --danger-solid: var(--crimson-700);
+    --danger-hover:  var(--crimson-800);
+    --danger-active: var(--crimson-900);
     --danger-fg:    var(--crimson-300);
     --sev-1-solid:  var(--crimson-900);
     --sev-1-bg:     var(--crimson-900);
@@ -698,9 +710,9 @@
 }
 :root[data-cvd="1"] [data-variant="light"],
 :root[data-variant="light"][data-cvd="1"] {
-    --go-bg:     color-mix(in srgb, var(--orbit-400) 8%, transparent);
-    --go-border: var(--orbit-300);
-    --go-fg:     var(--orbit-800);
+    --go-bg:     color-mix(in srgb, var(--navy-400) 8%, transparent);
+    --go-border: var(--navy-300);
+    --go-fg:     var(--navy-800);
     --danger-fg: var(--crimson-800);
     --sev-2-bg:     color-mix(in srgb, var(--violet-700) 22%, transparent);
     --sev-2-border: var(--violet-300);
@@ -750,9 +762,13 @@
     --info-border: var(--sky-300);
     --info-fg:     var(--sky-200);
     --info-solid:  var(--sky-300);
+    --info-hover:  var(--sky-200);
+    --info-active: var(--sky-100);
     --secret-bg:     var(--violet-900);
     --secret-border: var(--violet-300);
     --secret-fg:     var(--violet-200);
+    --secret-bg-hover:  var(--violet-800);
+    --secret-bg-active: var(--violet-800);
     --sev-1-solid:  var(--crimson-800);
     --sev-1-bg:     var(--crimson-800);
     --sev-1-border: var(--crimson-300);
@@ -834,9 +850,13 @@
     --info-border: var(--sky-800);
     --info-fg:     var(--sky-900);
     --info-solid:  var(--sky-900);
+    --info-hover:  var(--sky-950);
+    --info-active: var(--sky-950);
     --secret-bg:     var(--violet-200);
     --secret-border: var(--violet-800);
     --secret-fg:     var(--violet-900);
+    --secret-bg-hover:  var(--violet-300);
+    --secret-bg-active: var(--violet-300);
     --sev-1-solid:  var(--crimson-800);
     --sev-1-bg:     var(--crimson-800);
     --sev-1-border: var(--crimson-900);
@@ -924,9 +944,13 @@
         --info-border: var(--sky-300);
         --info-fg:     var(--sky-200);
         --info-solid:  var(--sky-300);
+        --info-hover:  var(--sky-200);
+        --info-active: var(--sky-100);
         --secret-bg:     var(--violet-900);
         --secret-border: var(--violet-300);
         --secret-fg:     var(--violet-200);
+        --secret-bg-hover:  var(--violet-800);
+        --secret-bg-active: var(--violet-800);
         --sev-1-solid:  var(--crimson-800);
         --sev-1-bg:     var(--crimson-800);
         --sev-1-border: var(--crimson-300);
@@ -1008,9 +1032,13 @@
         --info-border: var(--sky-800);
         --info-fg:     var(--sky-900);
         --info-solid:  var(--sky-900);
+        --info-hover:  var(--sky-950);
+        --info-active: var(--sky-950);
         --secret-bg:     var(--violet-200);
         --secret-border: var(--violet-800);
         --secret-fg:     var(--violet-900);
+        --secret-bg-hover:  var(--violet-300);
+        --secret-bg-active: var(--violet-300);
         --sev-1-solid:  var(--crimson-800);
         --sev-1-bg:     var(--crimson-800);
         --sev-1-border: var(--crimson-900);
@@ -3190,7 +3218,7 @@ textarea.form-input::-webkit-resizer {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--on-solid);
+    background: var(--on-control);
     mask-image: linear-gradient(currentColor, currentColor);
     mask-size: 7px 2px;
     mask-position: 50% 50%;
@@ -3400,7 +3428,7 @@ dialog.modal::backdrop {
     transition: background var(--motion-fast), width var(--motion-fast);
 }
 .deck-dot--active,
-.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand-solid); }
+.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand-soft); }
 button.deck-dot {
     position: relative;
     padding: 0;
@@ -3416,7 +3444,7 @@ button.deck-dot::before {
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
-button.deck-dot[aria-current]:hover { background: var(--brand-solid); }
+button.deck-dot[aria-current]:hover { background: var(--brand-soft); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
 }
 @layer sedna.paint {
@@ -3759,7 +3787,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: conic-gradient(var(--brand-solid) var(--progress), var(--progress-track) 0);
+    background: conic-gradient(var(--brand-soft) var(--progress), var(--progress-track) 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--progress-ring-width)), currentColor calc(100% - var(--progress-ring-width) + 0.5px));
 }
 .progress-ring--sm { --progress-ring-size: 24px; --progress-ring-width: 3px; font-size: var(--text-1); }
@@ -3768,7 +3796,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     background:
         radial-gradient(circle at 50% calc(var(--progress-ring-width) / 2),
             var(--brand-solid) calc(var(--progress-ring-width) / 2 - 0.5px), transparent calc(var(--progress-ring-width) / 2)),
-        conic-gradient(var(--brand-solid) var(--progress), var(--progress-track) 0);
+        conic-gradient(var(--brand-soft) var(--progress), var(--progress-track) 0);
 }
 .progress-ring--round::after {
     --progress-ring-turn: calc(progress(var(--progress), 0%, 100%) * 360deg);
@@ -4144,7 +4172,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     content: "";
     grid-column: calc(var(--panel-drop-x) + 1) / span var(--panel-drop-w);
     grid-row: calc(var(--panel-drop-y) + 1 + var(--panel-row-offset)) / span var(--panel-drop-h);
-    border: 2px dashed var(--brand-solid);
+    border: 2px dashed var(--brand-soft);
     border-radius: var(--radius-surface);
     background: var(--brand-tint);
     pointer-events: none;
@@ -4469,7 +4497,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     background: var(--brand-solid);
     color: var(--on-solid);
 }
@@ -4800,7 +4828,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     inset-inline-start: 2px;
     width: 13px;
     height: 13px;
-    background: var(--on-solid);
+    background: var(--on-control);
     border-radius: 50%;
     transition: transform var(--motion-fast) ease;
 }
@@ -6105,7 +6133,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-combo-busy { margin-inline: var(--space-3); }
 .form-combo:not(:has(.form-combo-list[aria-busy="true"])) .form-combo-busy { display: none; }
 .form-combo-box > .chip[data-armed] {
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     box-shadow: 0 0 0 2px var(--focus-ring);
     color: var(--fg);
 }
@@ -6297,7 +6325,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::before {
     background: var(--brand-solid);
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::after {
     background: var(--on-solid);
@@ -6946,7 +6974,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .avatar--lg { --avatar-size: 40px; --avatar-overlap: 11px; font-size: var(--text-6); }
 .avatar--lg i { font-size: var(--text-9); }
 .avatar--muted { background: var(--surface-strong); color: var(--muted); }
-.avatar--viz-1 { background: var(--viz-1); color: var(--on-solid); }
+.avatar--viz-1 { background: var(--viz-1); color: var(--on-viz-1); }
 .avatar--viz-2 { background: var(--viz-2); color: var(--on-viz-2); }
 .avatar--viz-3 { background: var(--viz-3); color: var(--on-viz); }
 .avatar--viz-4 { background: var(--viz-4); color: var(--on-viz); }
@@ -6954,7 +6982,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .avatar--viz-6 { background: var(--viz-6); color: var(--on-viz); }
 .avatar--ring,
 .avatar--ring-warn {
-    --avatar-ring: var(--brand-solid);
+    --avatar-ring: var(--brand-soft);
     --avatar-ring-width: 2px;
     --avatar-ring-offset: 2px;
     outline: var(--avatar-ring-width) solid var(--avatar-ring);
@@ -8937,7 +8965,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .page-toc-link:hover { color: var(--fg); text-decoration: none; }
 .page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
 .page-toc-link[aria-current="location"] {
-    border-inline-start-color: var(--brand-solid);
+    border-inline-start-color: var(--brand-soft);
     color: var(--brand-text);
 }
 .page-toc-list > li:has(> .page-toc-list .page-toc-link[aria-current="location"]) > .page-toc-link { color: var(--fg); }
@@ -9022,7 +9050,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
             border-block-start: 3px solid var(--border-strong);
             border-radius: 2px;
         }
-        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand-solid); }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand-soft); }
         .sedna-split-aside:has(> .page-toc--rail:is(:hover, :focus-within)) { z-index: 550; }
         .page-toc--rail:is(:hover, :focus-within) {
             position: absolute;
@@ -9655,9 +9683,9 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .tr-filter .form-input::-webkit-inner-spin-button,
 .tr-filter .form-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .table th.col-filtered { color: var(--brand-text); }
-.table thead tr:not(.tr-filter) > th.col-filtered { box-shadow: inset 0 -2px 0 var(--brand-solid); }
+.table thead tr:not(.tr-filter) > th.col-filtered { box-shadow: inset 0 -2px 0 var(--brand-soft); }
 .table--sticky thead tr:not(.tr-filter) > th.col-filtered {
-    box-shadow: inset 0 -2px 0 var(--brand-solid), 0 -1px 0 var(--bg-elevated);
+    box-shadow: inset 0 -2px 0 var(--brand-soft), 0 -1px 0 var(--bg-elevated);
 }
 .tr-filter > th.col-filtered :is(.form-input, .form-select, .input-group, .segmented) {
     border-color: var(--brand-soft);
@@ -9894,7 +9922,7 @@ tr[data-drag-zone] > [data-drop-edge]::before {
     width: 0;
     height: auto;
     border-top: 0;
-    border-inline-start: 3px solid var(--brand-solid);
+    border-inline-start: 3px solid var(--brand-soft);
 }
 tr[data-drag-zone] > [data-drop-edge="before"]::before { inset-inline-start: 0; }
 tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
@@ -10181,7 +10209,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-solid); }
 .steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
 .steps > li[data-state="current"]::before {
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
@@ -10422,7 +10450,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 .tree :is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row > .tree-check {
     background: var(--brand-solid);
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
 }
 .tree [aria-checked="mixed"] > .tree-row > .tree-check::after {
     content: '';
@@ -10430,7 +10458,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     inset-inline: 3px;
     top: calc(50% - 1px);
     height: 2px;
-    background: var(--on-solid);
+    background: var(--on-control);
 }
 .tree [aria-disabled="true"] > .tree-row > .tree-check { opacity: 0.5; }
 }
@@ -10813,7 +10841,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .qr--go     { --qr-ink: var(--green-900); }
 .qr--warn   { --qr-ink: var(--amber-900); }
 .qr--danger { --qr-ink: var(--crimson-900); }
-.qr--info   { --qr-ink: var(--orbit-900); }
+.qr--info   { --qr-ink: var(--sky-900); }
 .qr--secret { --qr-ink: var(--violet-900); }
 .qr--cyan   { --qr-ink: var(--cyan-900); }
 .qr--orange { --qr-ink: var(--orange-900); }
@@ -10994,7 +11022,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 [data-drag-zone]:has(> [data-drag-item]) > .drag-empty { display: none; }
 [data-drop-state="valid"][data-drop-over] > .drag-empty {
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     color: var(--brand-text);
 }
 [data-dragging="pointer"] {
@@ -11028,7 +11056,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     overflow: visible;
 }
 [data-dragging="keyboard"] {
-    outline: 2px solid var(--brand-solid);
+    outline: 2px solid var(--brand-soft);
     outline-offset: 2px;
     box-shadow: var(--shadow-dropdown);
 }
@@ -11056,7 +11084,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     pointer-events: none;
 }
 [data-drag-copy] {
-    outline: 2px dashed var(--brand-solid);
+    outline: 2px dashed var(--brand-soft);
     outline-offset: 2px;
 }
 [data-drag-carried][data-drag-copy] { opacity: 1; }
@@ -11078,7 +11106,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     padding: var(--space-2) var(--space-4);
     overflow: hidden;
     background: var(--card-bg);
-    border: 1px solid var(--brand-solid);
+    border: 1px solid var(--brand-soft);
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     color: var(--fg);
@@ -11099,7 +11127,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 [data-drop-state="valid"][data-drop-over] {
     outline-style: solid;
-    outline-color: var(--brand-solid);
+    outline-color: var(--brand-soft);
     background-color: var(--brand-tint);
 }
 [data-drop-state="invalid"] {
@@ -11117,7 +11145,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     position: absolute;
     inset-inline: 0;
     height: 0;
-    border-top: 3px solid var(--brand-solid);
+    border-top: 3px solid var(--brand-soft);
     border-radius: var(--radius-pill);
     pointer-events: none;
 }
@@ -11129,7 +11157,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     width: 0;
     height: auto;
     border-top: 0;
-    border-inline-start: 3px solid var(--brand-solid);
+    border-inline-start: 3px solid var(--brand-soft);
 }
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge="before"]::before {
     top: 0;
@@ -11806,7 +11834,7 @@ dialog.lightbox::before {
     background: var(--muted);
     opacity: 0.6;
 }
-.audio-wave-bars > .audio-wave-heard { background: var(--brand-solid); opacity: 1; }
+.audio-wave-bars > .audio-wave-heard { background: var(--brand-soft); opacity: 1; }
 .audio-wave-time {
     flex-shrink: 0;
     white-space: nowrap;
@@ -12652,7 +12680,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .cal-agenda {
     --cal-agenda-time: 8.5rem;
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand-solid);
+    --cal-accent: var(--brand-soft);
     --cal-solid: var(--brand-text);
     container: cal-agenda / inline-size;
     border: 1px solid var(--border);
@@ -12701,7 +12729,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     border-inline-start: 3px solid transparent;
 }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head { color: var(--brand-text); }
-.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand-solid); }
+.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand-soft); }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head > .cal-agenda-date { color: var(--brand-text); }
 .cal-agenda-events {
     margin: 0;
@@ -12862,7 +12890,7 @@ button.cal-weeknum:focus-visible { outline: none; box-shadow: inset 0 0 0 2px va
 .cal-event,
 .cal-block {
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand-solid);
+    --cal-accent: var(--brand-soft);
     --cal-solid: var(--brand-text);
     --cal-event-radius: 2px;
 }
@@ -13250,7 +13278,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     line-height: 1;
 }
 .cal-month--mini .cal-day--weekend { background: none; color: var(--fg-soft); }
-.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand-solid); color: var(--brand-text); font-weight: 600; }
+.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand-soft); color: var(--brand-text); font-weight: 600; }
 .cal-month--mini .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day--marked::after {
     content: '';
@@ -13411,7 +13439,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 .cal-pick:hover { background: var(--bg-hover); }
 .cal-pick:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .cal-pick--outside { color: var(--muted); }
-.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand-solid); color: var(--brand-text); font-weight: 600; }
+.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand-soft); color: var(--brand-text); font-weight: 600; }
 .cal-pick[aria-pressed="true"],
 .cal-pick[aria-pressed="true"]:hover { background: var(--brand-solid); color: var(--on-solid); }
 .cal-pick:disabled,
@@ -13529,7 +13557,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .cal-slot { min-width: 0; }
 :is(.cal-day, .cal-slot)[data-drop-state] { outline: none; }
 :is(.cal-day, .cal-slot)[data-drop-state="valid"][data-drop-over] {
-    outline: 2px solid var(--brand-solid);
+    outline: 2px solid var(--brand-soft);
     outline-offset: -2px;
     background-color: var(--brand-tint);
 }
@@ -13599,7 +13627,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     background: var(--divider);
 }
 .chat-unread { color: var(--brand-text); }
-.chat-unread::before, .chat-unread::after { background: var(--brand-solid); opacity: 0.5; }
+.chat-unread::before, .chat-unread::after { background: var(--brand-soft); opacity: 0.5; }
 .chat-system {
     align-self: center;
     font-size: var(--text-3);
@@ -13827,7 +13855,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
-    border-inline-start: 2px solid var(--brand-solid);
+    border-inline-start: 2px solid var(--brand-soft);
     background: var(--surface-soft);
     border-radius: var(--radius-inner);
     font-size: var(--text-3);
@@ -14814,7 +14842,7 @@ button.inbox-item-title {
 .btn-mic[data-state="listening"],
 .btn-mic[data-state="listening"]:hover {
     background: var(--brand-solid);
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     color: var(--on-solid);
     box-shadow: 0 0 0 calc(2px + var(--level, 0) * 8px) var(--brand-tint-strong);
 }
@@ -16503,7 +16531,7 @@ button.inbox-item-title {
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
 .timeline > li[data-state="current"] > .timeline-mark {
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
@@ -16615,7 +16643,7 @@ button.inbox-item-title {
     --tone-bg-hover: var(--brand-tint-strong);
     --tone-bg-active: var(--brand-tint-strong);
     --tone-border: var(--brand-soft);
-    --tone-border-strong: var(--brand-solid);
+    --tone-border-strong: var(--brand-soft);
     --tone-solid: var(--brand-solid);
     --tone-solid-hover: var(--brand-hover);
     --tone-solid-active: var(--brand-active);
@@ -16942,6 +16970,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --cal-weekend-bg:  Canvas;
         --cal-holiday-bg:  Canvas;
         --on-solid:        HighlightText;
+        --on-control:      HighlightText;
+        --on-viz-1:        HighlightText;
         --on-viz:          CanvasText;
         --on-viz-2:        CanvasText;
         --go-on-solid:     Canvas;

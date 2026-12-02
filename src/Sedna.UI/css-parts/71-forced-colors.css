@@ -53,6 +53,8 @@
         --cal-weekend-bg:  Canvas;
         --cal-holiday-bg:  Canvas;
         --on-solid:        HighlightText;
+        --on-control:      HighlightText;
+        --on-viz-1:        HighlightText;
         --on-viz:          CanvasText;
         --on-viz-2:        CanvasText;
         /* A semantic solid collapses to CanvasText below, so its label is the reader's own

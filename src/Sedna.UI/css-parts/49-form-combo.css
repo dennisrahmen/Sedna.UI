@@ -167,7 +167,7 @@
    and clicks its dismiss button on the second, so holding Backspace to fix a typo
    never eats the picks in front of it. */
 .form-combo-box > .chip[data-armed] {
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
     box-shadow: 0 0 0 2px var(--focus-ring);
     color: var(--fg);
 }
@@ -440,7 +440,7 @@
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::before {
     background: var(--brand-solid);
-    border-color: var(--brand-solid);
+    border-color: var(--brand-soft);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::after {
     background: var(--on-solid);

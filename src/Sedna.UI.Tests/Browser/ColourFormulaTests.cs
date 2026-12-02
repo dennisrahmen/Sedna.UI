@@ -208,4 +208,22 @@ public class ColourFormulaTests : ScriptTestBase
 
         Assert.True(failures.Count == 0, $"[{Engine}] high contrast ({trigger}): {failures.Count} pairs under their floor:\n  " + string.Join("\n  ", failures.Take(20)));
     }
+
+    /// <summary>
+    /// The colour-blind palette's go is blue so go and danger separate; it is not an app family, so an app's
+    /// red accent cannot turn it red beside danger.
+    /// </summary>
+    [Fact]
+    public async Task The_colour_blind_go_does_not_follow_the_apps_accent()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
+        var state = new { variant = "dark", cvd = true, contrast = false };
+        var names = new[] { "--go-solid", "--go-fg", "--go-hover" };
+        var plain = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[] { new Dictionary<string, string>(), state, Array.Empty<string[]>(), names });
+        var red = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[] { new Dictionary<string, string> { ["--accent"] = "#e11d2f", ["--danger"] = "#e11d2f" }, state, Array.Empty<string[]>(), names });
+
+        foreach (var name in names)
+            Assert.Equal(plain.GetProperty("tokens").GetProperty(name).ToString(), red.GetProperty("tokens").GetProperty(name).ToString());
+    }
 }

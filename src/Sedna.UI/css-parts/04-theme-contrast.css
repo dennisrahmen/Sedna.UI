@@ -94,9 +94,13 @@
     --info-border: var(--sky-300);
     --info-fg:     var(--sky-200);
     --info-solid:  var(--sky-300);
+    --info-hover:  var(--sky-200);
+    --info-active: var(--sky-100);
     --secret-bg:     var(--violet-900);
     --secret-border: var(--violet-300);
     --secret-fg:     var(--violet-200);
+    --secret-bg-hover:  var(--violet-800);
+    --secret-bg-active: var(--violet-800);
 
     /* The severity ramp loses its ordering channel here, and that is the trade
        this mode makes everywhere: a tint whose strength carried the order has an
@@ -197,9 +201,13 @@
     --info-border: var(--sky-800);
     --info-fg:     var(--sky-900);
     --info-solid:  var(--sky-900);
+    --info-hover:  var(--sky-950);
+    --info-active: var(--sky-950);
     --secret-bg:     var(--violet-200);
     --secret-border: var(--violet-800);
     --secret-fg:     var(--violet-900);
+    --secret-bg-hover:  var(--violet-300);
+    --secret-bg-active: var(--violet-300);
 
     --sev-1-solid:  var(--crimson-800);
     --sev-1-bg:     var(--crimson-800);
@@ -300,9 +308,13 @@
         --info-border: var(--sky-300);
         --info-fg:     var(--sky-200);
         --info-solid:  var(--sky-300);
+        --info-hover:  var(--sky-200);
+        --info-active: var(--sky-100);
         --secret-bg:     var(--violet-900);
         --secret-border: var(--violet-300);
         --secret-fg:     var(--violet-200);
+        --secret-bg-hover:  var(--violet-800);
+        --secret-bg-active: var(--violet-800);
         --sev-1-solid:  var(--crimson-800);
         --sev-1-bg:     var(--crimson-800);
         --sev-1-border: var(--crimson-300);
@@ -385,9 +397,13 @@
         --info-border: var(--sky-800);
         --info-fg:     var(--sky-900);
         --info-solid:  var(--sky-900);
+        --info-hover:  var(--sky-950);
+        --info-active: var(--sky-950);
         --secret-bg:     var(--violet-200);
         --secret-border: var(--violet-800);
         --secret-fg:     var(--violet-900);
+        --secret-bg-hover:  var(--violet-300);
+        --secret-bg-active: var(--violet-300);
         --sev-1-solid:  var(--crimson-800);
         --sev-1-bg:     var(--crimson-800);
         --sev-1-border: var(--crimson-900);

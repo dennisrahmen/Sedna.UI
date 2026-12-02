@@ -218,7 +218,7 @@
     background: var(--muted);
     opacity: 0.6;
 }
-.audio-wave-bars > .audio-wave-heard { background: var(--brand-solid); opacity: 1; }
+.audio-wave-bars > .audio-wave-heard { background: var(--brand-soft); opacity: 1; }
 .audio-wave-time {
     flex-shrink: 0;
     white-space: nowrap;

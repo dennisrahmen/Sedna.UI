@@ -104,8 +104,8 @@
        remapped without its hover pair jumps between two unrelated reds. */
     --danger-solid: var(--crimson-700);
     --danger-bg:            color-mix(in srgb, var(--crimson-700) 8%, transparent);
-    --danger-bg-hover:      color-mix(in srgb, var(--crimson-700) 14%, transparent);
-    --danger-bg-active:     color-mix(in srgb, var(--crimson-700) 20%, transparent);
+    --danger-bg-hover:      color-mix(in srgb, var(--crimson-700) 11%, transparent);
+    --danger-bg-active:     color-mix(in srgb, var(--crimson-700) 14%, transparent);
     --danger-border:        var(--crimson-300);
     --danger-border-strong: var(--crimson-700);
     --field-border-danger:  var(--crimson-700);
@@ -118,6 +118,15 @@
     --info-fg:     var(--sky-800);
     --info-solid:  var(--sky-600);
     --info-ring:   color-mix(in srgb, var(--sky-400) 40%, transparent);
+    /* The pressed tints stay light enough for their text: the strength of a tint lowers the contrast of what is on it. */
+    --info-bg-hover:   color-mix(in srgb, var(--sky-400) 11%, transparent);
+    --info-bg-active:  color-mix(in srgb, var(--sky-400) 14%, transparent);
+    --go-bg-hover:     color-mix(in srgb, var(--green-500) 11%, transparent);
+    --go-bg-active:    color-mix(in srgb, var(--green-500) 14%, transparent);
+    --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 11%, transparent);
+    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 14%, transparent);
+    --secret-bg-hover:  color-mix(in srgb, var(--violet-600) 11%, transparent);
+    --secret-bg-active: color-mix(in srgb, var(--violet-600) 14%, transparent);
 
     --secret-bg:     color-mix(in srgb, var(--violet-600) 8%, transparent);
     --secret-border: var(--violet-300);

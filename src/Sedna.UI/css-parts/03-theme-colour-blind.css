@@ -10,16 +10,18 @@
    unavailable (docs/BRANDING.md §9.2). */
 :root[data-cvd="1"] :where([data-variant]),
 :root[data-cvd="1"] {
-    --go-solid:  var(--orbit-600);
-    --go-hover:  var(--orbit-700);
-    --go-active: var(--orbit-800);
-    --go-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
-    --go-border: var(--orbit-800);
-    --go-fg:     var(--orbit-300);
-    --go-ring:   color-mix(in srgb, var(--orbit-400) 50%, transparent);
+    --go-solid:  var(--navy-800);
+    --go-hover:  var(--navy-900);
+    --go-active: var(--navy-950);
+    --go-bg:     color-mix(in srgb, var(--navy-400) 14%, transparent);
+    --go-border: var(--navy-800);
+    --go-fg:     var(--navy-300);
+    --go-ring:   color-mix(in srgb, var(--navy-400) 50%, transparent);
 
     /* Added for SednaUI: separate danger from the coral brand by lightness. */
     --danger-solid: var(--crimson-700);
+    --danger-hover:  var(--crimson-800);
+    --danger-active: var(--crimson-900);
     --danger-fg:    var(--crimson-300);
 
     /* The severity ramp needs no rescue for its ORDER — that is carried by the
@@ -44,9 +46,9 @@
 }
 :root[data-cvd="1"] [data-variant="light"],
 :root[data-variant="light"][data-cvd="1"] {
-    --go-bg:     color-mix(in srgb, var(--orbit-400) 8%, transparent);
-    --go-border: var(--orbit-300);
-    --go-fg:     var(--orbit-800);
+    --go-bg:     color-mix(in srgb, var(--navy-400) 8%, transparent);
+    --go-border: var(--navy-300);
+    --go-fg:     var(--navy-800);
     --danger-fg: var(--crimson-800);
 
     --sev-2-bg:     color-mix(in srgb, var(--violet-700) 22%, transparent);
