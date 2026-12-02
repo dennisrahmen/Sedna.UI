@@ -31,7 +31,39 @@ something, it is listed below and repeated in the class's own comment.
   does not paint `box-shadow` at all** — so each one is restated as an `outline`, which it does paint.
   Without that the library would be unusable by keyboard for exactly the people most likely to be in
   that mode. Selected and current states are restated as outlines for the same reason: they are
-  backgrounds, and backgrounds are flattened away.
+  backgrounds, and backgrounds are flattened away, and a selected item the keyboard stands on is rung
+  like any other. A ring drawn inside its control is restated inside it (`outline-offset: -2px`).
+  - **A solid fill and its label stay a pair.** The mode keeps the system colour a label names and takes
+    the fill for Canvas, so every rule that sets the label of a solid opts out
+    (`forced-color-adjust: none`) and paints its tokens: the brand a Highlight with HighlightText on it,
+    every other solid a CanvasText with Canvas on it (`--go-on-solid`, `--warn-on-solid`,
+    `--danger-on-solid`, `--info-on-solid`). Over a picture the ink is `--on-media` on a Canvas scrim.
+    A coloured bar of your own writes `forced-color-adjust: none` on the element that sets its tokens.
+  - **Every colour role is the reader's palette.** The mapping is complete: a test resolves every
+    colour token under forced colours, in both variants, the colour-blind palette and high contrast, and
+    fails on one that still ends at a colour of the library's. Data colours — a series, the colour
+    picker's spectrum, an agent's hues — are the named exception.
+  - **Your own `brand.css` goes inside `@media (forced-colors: none)`**, and so do the roles a theme
+    sets: a token of yours outside it is unlayered and replaces the reader's palette.
+  - **`ForcedColorsScanTests` measures every example** in a dark and a light forced palette, from
+    screenshots: text that was legible and no longer is, and a mark that vanishes. `FocusRingScanTests`
+    focuses every control and checks that something rings in forced colours and that no ring is cut by the
+    strip, row or scroller it fills.
+- **High contrast has three states.** `data-contrast="more"` is the palette, `data-contrast="off"` is the
+  normal one whatever the system says, and with no attribute the system's `prefers-contrast: more` gives
+  the same tokens: the stylesheet repeats the attribute's blocks under the media query, and a test holds the
+  two equal. A theme's own roles stand aside in high contrast, so the measured pairs hold. A field's edge
+  is the strongest edge there, and a word that changed inside a diff gets an edge of its own.
+- **A link in running text is underlined.** The accent against body text is under 3:1 in the dark variant,
+  so colour alone does not tell a link from its words. A link with no class is underlined; a link that is a
+  control, a row, a tile or a tab names its family and keeps its frame.
+- **The scrollbar is a token on every scroller.** `--scrollbar` (the thumb, 3:1 against the page, a card
+  and a raised surface in every palette), `--scrollbar-track` and `--scrollbar-width` (`auto`, or `thin`
+  for an app that wants it) are read by every element that scrolls. The standard properties are all it
+  uses; the prefixed pseudo-elements are not styled.
+- **A field's ring is the focus ring.** `--field-ring` is `--focus-ring` and is read by every field
+  family, so a field's ring is as strong as a button's.
+- **A chosen tile carries a tick**, a combo's match is underlined, and a chosen thing is never only a colour.
 - **Reduced motion is honoured in one place.** `95-reduced-motion.css` switches off every animation and
   transition in the library, and `ReducedMotionTests` fails on any that has no off switch. Nothing there
   removes information: the spinner still reads as busy while static, and the indeterminate progress bar
@@ -70,7 +102,7 @@ something, it is listed below and repeated in the class's own comment.
 | `.avatar` | the person's name in text, an `alt`, or a `.visually-hidden` span. Initials are not a name. |
 | `.chip-dismiss` | `aria-label="Remove <the value>"`. `×` alone is announced as "times". |
 | `.pagination` | `<nav aria-label="Pagination">`, `aria-current="page"`, and a real `href` per page |
-| `.breadcrumb` | `aria-current="page"` on the last item, which stays a `<span>` |
+| `.breadcrumb` | `<nav aria-label="Breadcrumb">` around an `<ol class="breadcrumb">` of `<li class="breadcrumb-item">`, a link in each but the last; `aria-current="page"` on the last item, which stays text. The separator carries empty alternative text, so it is not part of a link's name. A long trail never scrolls: the ancestors shrink with an ellipsis and the current page stays whole. |
 | `.table` sorting | `aria-sort` on the `<th>` — the arrow is drawn from it, so they cannot disagree |
 | `.table` selection | `aria-selected` on the `<tr>` |
 | `.table[role="grid"]` | an `aria-label`; `aria-multiselectable="true"` only where a range of cells may be selected; an `aria-label` on every `.cell-editor` naming the column and the row; `aria-invalid="true"` on a rejected cell **and** its editor; and the meaning of `data-dirty` and of a rejection in words, in the cell — the corner mark is colour and shape only. The script writes the roving `tabindex`, the cells' `aria-selected` and `data-editing`. Use a grid only where the reader works in the cells: a screen reader stops reading it as a table. |
@@ -79,9 +111,11 @@ something, it is listed below and repeated in the class's own comment.
 | `.stat-delta` | an arrow icon. The colour is not the direction. |
 | `.skip-link` | `href="#main"`, and `tabindex="-1"` on `<main id="main">` so the jump moves focus rather than only scrolling. Under `<base href="/">` the jump needs `Sedna.UI.js` — see [getting started](getting-started.md#base-href) |
 | any icon-only button | `aria-label`, plus `data-tip` when the purpose is not obvious — and `.btn--icon`, which squares it to the shared control height instead of leaving a wide box around one glyph |
+| `data-drag-zone`, `[data-resize]` | Dragging is never the only way. A person who cannot drag — a tap, a switch, a voice command — needs the same change another way, and most apps already have one (an edit button, a menu). An app whose only way to reorder, move or resize something is to drag it writes a second way: a button or a menu item that calls `sednaUi.drag.move(item, zone, index)` or `sednaUi.resize.step(handle, steps)`, in C# `ISednaUi.MoveDragItemAsync` and `ResizeByStepsAsync`, which send the events a drag does. The library builds no handle or move control into a component. The same holds for a graph whose links are drawn by dragging from one record to another: the app also offers a form or a menu that adds a link ([graph](graph.md)). |
 | `data-drag-zone` | `tabindex="0"` on a whole item, or a real `<button>` as its `data-drag-handle`, with an `aria-label` naming what it moves; a `[data-drag-live]` region carrying the sentences a keyboard drag is announced in, and on a zone that takes one thing — a slot, a button — sentences of its own without `{position}`; and `aria-disabled="true"` on an item that cannot move. |
 | `.graph` | an `aria-label` naming what the graph shows; the `.graph-data` list written as sentences a screen reader reads out ("Orders API reads the orders database"), with `data-label` for the short word the canvas writes; a `[data-graph-live]` polite region carrying the sentences a keyboard move is announced in; `aria-label` and `data-tip` on every icon-only tool; and colour never the only carrier — a kind gets a shape, a link a line style and a label. `aria-roledescription="graph"` is yours to add in your own language. See **The graph** below. |
 | `.col-resize` | `role="separator"`, `aria-orientation="vertical"`, an `aria-label` naming the column, the starting `aria-valuenow`, and `tabindex="0"` — a keyboard grid takes it out of the tab order and Alt+Shift with ← or → on the header cell resizes instead. A reordered header row needs a `[data-drag-live]` region and a header cell the keyboard reaches: `tabindex="0"`, or a keyboard grid's own tab stop. |
+| `role="toolbar"` | an `aria-label`, and controls that are buttons, links or fields; the script makes it one tab stop with the arrow keys (← → Home End, ↑ ↓ with `aria-orientation="vertical"`), mirrored right to left, so a toolbar written later behaves the same with no work of its own. A rich-text editor's toolbar is the editor's. A row of buttons that is not a toolbar is a `role="group"` and keeps every button in the tab order. |
 | `.carousel` | `aria-roledescription="carousel"` and a name on the `.carousel`; `role="group"`, `aria-roledescription="slide"` and an `aria-label` giving its position ("2 of 5") on every slide; `tabindex="0"` and a name on the `.carousel-track`; an `aria-label` on the previous, next and dot buttons; and a `.visually-hidden` `aria-live="polite"` `[data-carousel-live]` region, left empty, for the position the script says. Nothing may move on a timer. |
 | `data-clamp-toggle` | `aria-controls` naming the clamped block, `aria-expanded="false"` to start, and both labels as `.text-clamp-more` and `.text-clamp-less` |
 | `.rule-group` | `role="group"` and a name on every group; an `aria-label` on each field of a `.rule-group-row` ("Field", "Operator", "Value"); an `aria-label` on each remove button naming the condition or the group it removes; and the group's AND/OR `.segmented` as `role="radiogroup"` with a name and one `name` shared by its two radios |

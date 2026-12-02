@@ -2622,17 +2622,19 @@ function minimap(g, canvas) {
     };
 
     const onDown = e => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || !e.isPrimary) return;
         dirty = true;
         draw();
-        dragging = true;
+        // The pointer that pressed is the only one that moves the view.
+        dragging = e.pointerId;
         canvas.setPointerCapture?.(e.pointerId);
         g.touched = true;
         centreOn(e);
         e.preventDefault();
     };
-    const onMove = e => { if (dragging) centreOn(e); };
+    const onMove = e => { if (dragging !== false && e.pointerId === dragging) centreOn(e); };
     const onUp = e => {
+        if (dragging === false || e.pointerId !== dragging) return;
         dragging = false;
         canvas.releasePointerCapture?.(e.pointerId);
         settle(g);
@@ -3093,7 +3095,8 @@ function menus(g) {
     }
 
     function onKey(e) {
-        if (menu.hidden) return;
+        // A chord with Alt, Ctrl or Meta is the browser's, as in every list of this library.
+        if (menu.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
         const list = items();
         const at = list.indexOf(document.activeElement);
         if (e.key === 'Escape') { close(true); e.preventDefault(); e.stopPropagation(); }

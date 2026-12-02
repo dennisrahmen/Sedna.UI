@@ -90,7 +90,7 @@ values of its own. Theming and rebranding are in [BRANDING](../BRANDING.md).
 | Family | Means | Use it on |
 |---|---|---|
 | `brand` | The app itself, and the neutral primary action | the one filled button of a region that is neither sending nor destroying |
-| `accent` | A link or a decorative icon | never on an action — a link is told from a button by its colour |
+| `accent` | A link or a decorative icon | never on an action — a link is told from a button by its colour, and in running text by its underline |
 | `go` | Sends something outward: approve, apply, send | the primary action that does that, a state that succeeded |
 | `warn` | Changes who is in control, or will fail soon | taking over, a soft limit crossed, something degraded |
 | `danger` | Destructive, or failed | delete, a hard limit crossed, something broken now |

@@ -99,6 +99,19 @@ public class InteropTests : BunitContext
     }
 
     [Fact]
+    public async Task Moving_an_item_and_resizing_by_steps_call_the_script_members_a_drag_and_a_resize_share()
+    {
+        JSInterop.Setup<bool>("sednaUi.drag.move", _ => true).SetResult(true);
+        JSInterop.Setup<bool>("sednaUi.resize.step", _ => true).SetResult(true);
+
+        Assert.True(await Wrapper().MoveDragItemAsync("ORD-4209", "queue", 2));
+        Assert.True(await Wrapper().ResizeByStepsAsync(default, -3));
+
+        Assert.Equal(["ORD-4209", "queue", 2], Only("sednaUi.drag.move").Arguments);
+        Assert.Equal(-3.0, Only("sednaUi.resize.step").Arguments[1]);
+    }
+
+    [Fact]
     public async Task A_toast_handle_dismisses_and_replaces_the_toast_it_names()
     {
         JSInterop.Setup<int>("sednaUi.toast.show", _ => true).SetResult(3);
@@ -380,6 +393,37 @@ public class InteropTests : BunitContext
         var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
 
         await Assert.ThrowsAsync<ArgumentException>(() => settings.SetDensityAsync(density));
+        Assert.Empty(JSInterop.Invocations["sednaUi.settings.save"]);
+    }
+
+    [Theory]
+    [InlineData("system")]
+    [InlineData("more")]
+    [InlineData("off")]
+    public async Task A_contrast_is_saved_as_the_word_the_script_reads(string contrast)
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var options = new SednaUiOptions();
+        var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+
+        await settings.SetContrastAsync(contrast);
+
+        var call = Only("sednaUi.settings.save");
+        Assert.Equal("contrast", call.Arguments[0]);
+        Assert.Equal(contrast, call.Arguments[1]);
+    }
+
+    [Theory]
+    [InlineData("More")]
+    [InlineData("high")]
+    [InlineData("")]
+    public async Task An_unknown_contrast_is_rejected_rather_than_coerced(string contrast)
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var options = new SednaUiOptions();
+        var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => settings.SetContrastAsync(contrast));
         Assert.Empty(JSInterop.Invocations["sednaUi.settings.save"]);
     }
 

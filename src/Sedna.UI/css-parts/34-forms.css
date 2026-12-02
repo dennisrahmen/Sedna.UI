@@ -47,7 +47,7 @@
 .form-select:focus {
     outline: none;
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 .form-input::placeholder { color: var(--placeholder); }
 /* A field the browser has filled keeps the tint the browser gives it, which is a colour and

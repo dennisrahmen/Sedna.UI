@@ -6,18 +6,26 @@ html, body { margin: 0; height: 100%; }
 /* On <html>, not :root — the selectors are equivalent, but a :root block in this
    library is a token block and may hold custom properties only.
 
-   `scrollbar-width` and `scrollbar-color` are inherited properties, so declaring them
-   here reaches every scroll container in the document: a modal body, a drawer, the
-   palette list, a code block, a table wrapper, and an app's own scrollers. Declare
-   them here rather than on a list of the containers the library creates: that list is
-   never complete, and one unthemed OS scrollbar inside a modal is what a gap in it
-   looks like. Anything that wants a different bar overrides these two on itself,
-   which is what `.breadcrumb` does to hide its own. */
+   `scrollbar-color` is inherited, so declaring it here reaches every scroll container in
+   the document: a modal body, a drawer, the palette list, a code block, a table wrapper,
+   and an app's own scrollers. `scrollbar-width` is not, and the page itself rarely scrolls
+   — the shell's content does — so the rule after this one sets it on every element, from
+   the same token for all of them. Both are declared here rather than on a list of the
+   containers the library creates: that list is never complete, and one unthemed OS
+   scrollbar inside a modal is what a gap in it looks like. Anything that wants a
+   different bar overrides these on itself, which is what a strip that hides its own, `.tabs`, does. */
 html {
     color-scheme: var(--color-scheme);
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar) transparent;
+    scrollbar-color: var(--scrollbar) var(--scrollbar-track);
+    /* A phone turned to landscape does not enlarge text on its own: sizes are the page's. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
+* { scrollbar-width: var(--scrollbar-width); }
+/* A control is pressed, not zoomed: two quick taps on one — a stepper, a pager, a carousel's
+   button — press twice and do not double-tap to zoom the page, and a tap is not held back
+   waiting to see whether a second follows. Panning and pinching stay. */
+:where(a[href], button, summary, label, [role="button"], input, select) { touch-action: manipulation; }
 
 /* A subtree that names its own variant — `<section data-variant="dark">` — is a page of its
    own inside the page. Its tokens are redeclared by the token blocks (01-tokens.css); this is
@@ -28,7 +36,7 @@ html {
 :root [data-variant] {
     color-scheme: var(--color-scheme);
     color: var(--fg);
-    scrollbar-color: var(--scrollbar) transparent;
+    scrollbar-color: var(--scrollbar) var(--scrollbar-track);
 }
 
 body {
@@ -45,6 +53,15 @@ body {
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* A link in running text is told from the words round it by more than its colour: the accent
+   against body text is under 3:1 in the dark variant (WCAG 1.4.1). It is the link with no
+   class — a link that is a control, a row, a tile or a tab names its family and is told from
+   text by its frame, and keeps `none` above. */
+a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.14em;
+}
 
 /* overflow-wrap: anywhere, because what goes in an inline <code> is exactly the kind
    of string that has no spaces to break at — an asset path, a class list, a token

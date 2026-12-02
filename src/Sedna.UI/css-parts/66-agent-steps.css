@@ -166,7 +166,7 @@
     line-height: 1;
 }
 .agent-plan > li[data-state="done"] { color: var(--muted); }
-.agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--on-solid); box-shadow: none; }
+.agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--go-on-solid); box-shadow: none; }
 .agent-plan > li[data-state="current"] { color: var(--fg); font-weight: 600; }
 .agent-plan > li[data-state="current"] .agent-plan-mark { box-shadow: none; }
 .agent-plan > li[data-state="skipped"] { color: var(--muted); }

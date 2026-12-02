@@ -59,7 +59,7 @@
 .form-combo-box:hover { border-color: var(--border-hover); }
 .form-combo-box:focus-within {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 /* Disabled is the INPUT's attribute, which is where a screen reader reads it, and the
    box follows. So do the field states, in 46-form-layout.css. */
@@ -533,6 +533,9 @@
 ::highlight(sedna-combo-match) {
     background-color: var(--brand-tint-strong);
     color: var(--fg);
+    /* The tint is under 1.2:1 against its row in the dark variant and says nothing to a reader who
+       cannot see it, so the match is underlined as well. */
+    text-decoration: underline;
 }
 
 /* ── States inside the panel ──────────────────────────────────────────────── */

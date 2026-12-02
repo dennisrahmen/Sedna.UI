@@ -430,6 +430,12 @@
 :is(a, button).workflow-node:hover { border-color: var(--border-hover); }
 :is(a, button).workflow-node:focus-visible { outline: none; --workflow-ring: 0 0 0 2px var(--focus-ring); }
 .workflow-node[aria-pressed="true"] { --workflow-ring: 0 0 0 2px var(--selected); }
+/* Pressed and focused: the focus ring stands outside the selected one with a gap of the surface
+   between, as a swatch's does — where --selected and --focus-ring are one colour, two rings of it
+   side by side are one thicker ring and say nothing about focus. */
+:is(a, button).workflow-node[aria-pressed="true"]:focus-visible {
+    --workflow-ring: 0 0 0 2px var(--selected), 0 0 0 4px var(--surface-here), 0 0 0 6px var(--focus-ring);
+}
 
 .workflow-node-head {
     display: grid;
@@ -495,6 +501,13 @@
 /* Neutral until a `.series-*` on the tile names its colour — at no weight, so the
    series class wins wherever it sits in the stylesheet. */
 :where(.workflow-node-icon) { color: var(--fg-soft); }
+/* The glyph stands on a tint of its own colour, so a family's colour here is its text step: the
+   fill step a series paints a bar in is under 3:1 against its own tint on a dark card. */
+.workflow-node-icon.series-1 { color: var(--brand-text); }
+.workflow-node-icon.series-go { color: var(--go-fg); }
+.workflow-node-icon.series-warn { color: var(--warn-fg); }
+.workflow-node-icon.series-danger { color: var(--danger-fg); }
+.workflow-node-icon.series-info { color: var(--info-fg); }
 /* An agent's step, in the agent's colours. */
 .workflow-node-icon--agent {
     background: linear-gradient(135deg, var(--agent-from), var(--agent-to));
@@ -561,16 +574,16 @@
 /* Two bars: paused, not stopped. */
 .workflow-step[data-state="waiting"] > .workflow-node::after {
     background:
-        linear-gradient(var(--on-solid), var(--on-solid)) calc(50% - 2px) 50% / 2px 40% no-repeat,
-        linear-gradient(var(--on-solid), var(--on-solid)) calc(50% + 2px) 50% / 2px 40% no-repeat;
+        linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% - 2px) 50% / 2px 40% no-repeat,
+        linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% + 2px) 50% / 2px 40% no-repeat;
 }
 .workflow-step[data-state="done"] > .workflow-node::before { border-color: var(--go-solid); background: var(--go-solid); }
 .workflow-step[data-state="failed"] > .workflow-node::before { border-color: var(--danger-solid); background: var(--danger-solid); }
 /* The cross: two bars, turned. */
 .workflow-step[data-state="failed"] > .workflow-node::after {
     background:
-        linear-gradient(var(--on-solid), var(--on-solid)) 50% 50% / 2px 50% no-repeat,
-        linear-gradient(var(--on-solid), var(--on-solid)) 50% 50% / 50% 2px no-repeat;
+        linear-gradient(var(--danger-on-solid), var(--danger-on-solid)) 50% 50% / 2px 50% no-repeat,
+        linear-gradient(var(--danger-on-solid), var(--danger-on-solid)) 50% 50% / 50% 2px no-repeat;
     rotate: 45deg;
 }
 .workflow-step[data-state="skipped"] > .workflow-node::before,
@@ -589,8 +602,8 @@
     block-size: calc(var(--workflow-mark) * 0.5);
     border-radius: 0;
     /* rtl-ok: a tick is not directional, so its two strokes stay physical. */
-    border-right: 2px solid var(--on-solid);
-    border-bottom: 2px solid var(--on-solid);
+    border-right: 2px solid var(--go-on-solid);
+    border-bottom: 2px solid var(--go-on-solid);
     rotate: 45deg;
 }
 .workflow-step[data-state="done"] > .workflow-node::after {

@@ -57,6 +57,7 @@ public class BusyStateTests
         "output-frames-fold", "test-suite",     // fold what is already there; nothing of their own runs
         "editor",                               // a field: read-only, not busy — the form it sits in is
         "input-reveal",                         // shows the field's text; nothing of its own runs
+        "breadcrumb-item",                      // a link to a level above, as nav-link is
         "rating-star", "rating-half",           // a choice, as a radio is
         "inbox-item",                           // its ring is its title's, a link; nothing of its own runs
         "page-banner-dismiss",                  // removes the banner; nothing of its own runs
@@ -68,6 +69,9 @@ public class BusyStateTests
         "back-to-top",                          // scrolls the page it is in; nothing runs
         "sheet-handle",                         // moves its sheet between heights; nothing of its own runs
         "carousel-track",                       // a scroller the arrow keys move; nothing of its own runs
+        "user-trigger", "user-signout",         // open the user's menu, and sign out; nothing of their own runs
+        "breadcrumb-item", "citation",          // a link in a trail, and a source marker: they go somewhere
+        "sedna-scroll-x", "page", "card-body", "code-block", // a scroller the keyboard reaches: it is read, not run
     };
 
     [Fact]

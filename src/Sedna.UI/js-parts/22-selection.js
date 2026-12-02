@@ -20,8 +20,8 @@
    keyboard selection changed — and closes when the selection collapses or leaves
    the element, on Escape, on a scroll, and when focus leaves it; a resize places it
    again.
-   Alt+F10 moves focus into an open toolbar, ← → Home End move inside it, mirrored
-   right to left, and Escape gives focus back.
+   Alt+F10 moves focus into an open toolbar, ← → Home End move inside it as in every
+   toolbar (22-toolbar.js), and Escape gives focus back.
 
    ── Measured in JavaScript, by decision ──
    Everywhere else in the library a floating panel is placed by CSS anchor
@@ -154,16 +154,7 @@
         if (open && !open.bar.contains(document.activeElement)) close(false);
     }
 
-    function controls(bar) {
-        var all = bar.querySelectorAll('button, [href], input, select, textarea, [tabindex]');
-        var list = [];
-        for (var i = 0; i < all.length; i++) {
-            var c = all[i];
-            if (c.disabled || c.getAttribute('tabindex') === '-1' || !c.getClientRects().length) continue;
-            list.push(c);
-        }
-        return list;
-    }
+    function controls(bar) { return ui._.toolbar.items(bar); }
 
     document.addEventListener('pointerdown', function (e) {
         if (open && open.bar.contains(e.target)) return;
@@ -214,21 +205,7 @@
             try { first.focus({ preventScroll: true }); } catch (err) { /* refused */ }
             return;
         }
-        if (!bar.contains(e.target)) return;
-
-        var list = controls(bar);
-        var at = list.indexOf(document.activeElement);
-        if (at < 0) return;
-        var rtl = getComputedStyle(bar).direction === 'rtl';
-        var next = -1;
-        if (e.key === 'ArrowRight') next = at + (rtl ? -1 : 1);
-        else if (e.key === 'ArrowLeft') next = at + (rtl ? 1 : -1);
-        else if (e.key === 'Home') next = 0;
-        else if (e.key === 'End') next = list.length - 1;
-        else return;
-        e.preventDefault();
-        next = (next + list.length) % list.length;
-        list[next].focus({ preventScroll: true });
+        // The arrows, Home and End inside it are the toolbar part's (22-toolbar.js).
     }, true);
 
     document.addEventListener('focusout', function (e) {

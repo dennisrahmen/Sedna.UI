@@ -478,6 +478,15 @@
       }
     }
   },
+  "diff": {
+    "diff-word-edge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    }
+  },
   "divider": {
     "divider": {
       "$type": "color",
@@ -495,6 +504,10 @@
     }
   },
   "field": {
+    "field-border": {
+      "$type": "color",
+      "$value": "{slate.slate-700}"
+    },
     "field-border-danger": {
       "$type": "color",
       "$value": "{crimson.crimson-900}"
@@ -702,10 +715,6 @@
     "scrollbar": {
       "$type": "color",
       "$value": "{slate.slate-500}"
-    },
-    "scrollbar-hover": {
-      "$type": "color",
-      "$value": "{slate.slate-700}"
     }
   },
   "secret": {

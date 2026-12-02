@@ -176,4 +176,32 @@ public class SettingsChangeTests : ScriptTestBase
 
         Assert.Equal(1, calls);
     }
+
+    [Fact]
+    public async Task A_setting_saved_in_another_tab_is_applied_here_and_heard()
+    {
+        if (NoBrowser) return;
+        var page = await Open("<div></div>");
+
+        // What another tab's save looks like here: the stored value has changed and a storage
+        // event, which never fires in the tab that wrote it, announces it.
+        var seen = await page.EvaluateAsync<string[]>("""
+            () => {
+                const seen = [];
+                window.sednaUi.settings.onChange(s => seen.push(s.variant + ':' + s.density));
+                const fire = (key, value) => {
+                    localStorage.setItem(key, value);
+                    window.dispatchEvent(new StorageEvent('storage', { key, newValue: value, storageArea: localStorage }));
+                };
+                fire('sedna.variant', 'light');
+                fire('sedna.density', 'compact');
+                fire('someone-elses.key', 'x');
+                seen.push(document.documentElement.getAttribute('data-variant') + ':' + document.documentElement.getAttribute('data-density'));
+                return seen;
+            }
+            """);
+
+        // Two settings heard, a key that is not ours is not, and the attributes followed.
+        Assert.Equal(["light:comfortable", "light:compact", "light:compact"], seen);
+    }
 }

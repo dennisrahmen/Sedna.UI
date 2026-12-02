@@ -17,8 +17,8 @@
 
    What is NOT switched off: nothing here removes information. The spinner still
    reads as busy while static, the skeleton still reads as a placeholder, and the
-   indeterminate progress bar is filled rather than blanked so it still says "in
-   progress, no estimate".
+   indeterminate progress bar is striped across its track rather than blanked so it still
+   says "in progress, no estimate" and does not look finished.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
 
@@ -100,9 +100,17 @@
     [dir="rtl"] .skeleton { animation: none; background-image: none; }   /* 70 — the mirrored sweep */
     .progress-bar     { transition: none; }   /* 41 */
     .progress-ring    { transition: none; }   /* 41 — the arc lands on its value */
-    .progress--indeterminate .progress-bar { animation: none; width: 100%; }
+    /* The bar spans the track and is cut into diagonal stripes, in its own colour whatever the
+       tone: a full track says "no estimate", where a solid bar would say "finished". */
+    .progress--indeterminate .progress-bar {
+        animation: none;
+        width: 100%;
+        mask-image: repeating-linear-gradient(-45deg, currentColor 0 var(--space-3), transparent var(--space-3) var(--space-5));
+    }
     .progress--route  { animation: none; }    /* 41 — there at once, filled, still saying "loading" */
     .tab              { transition: none; }   /* 50 */
+    /* 57 — a strip that scrolls has no fade at its ends. */
+    .tabs, .topbar-nav { animation: none; }
     /* 55 — the head stays as written and scrolls away with the page: no fold, and
        nothing pinned that the page then slides under. */
     .page-head--collapse { animation: none; position: static; }

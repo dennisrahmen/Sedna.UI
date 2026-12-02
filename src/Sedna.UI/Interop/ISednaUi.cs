@@ -366,6 +366,45 @@ public interface ISednaUi
     /// </remarks>
     Task<bool> OpenMenuAtAsync(string menuId, double clientX, double clientY, string? targetId = null);
 
+    /// <summary>
+    /// Moves a draggable item to a place in a zone the way a drop would, for a button the app
+    /// writes where dragging is not the only way to reorder.
+    /// </summary>
+    /// <param name="item">The item's <c>data-drag-item</c>.</param>
+    /// <param name="zone">The <c>data-drag-zone</c> it goes to; the zone it is in to reorder.</param>
+    /// <param name="index">
+    /// Where it goes in <paramref name="zone"/> once it has left the zone it is in, as
+    /// <c>index</c> in <c>sedna-drop</c>; null for the end.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the item moved; <see langword="false"/> when it did not —
+    /// the item or the zone is not there, the zone does not take it, a
+    /// <c>sedna-dragstart</c> handler cancelled it, or it is already in that place.
+    /// </returns>
+    /// <remarks>
+    /// The same <c>sedna-dragstart</c>, <c>sedna-drop</c> and <c>sedna-dragend</c> a drag sends
+    /// arrive, with <c>keyboard</c> false, and the app moves the item in its own list as it
+    /// does for a drag. The script moves no node. A panel grid is arranged by dragging or by
+    /// its own keys and is not moved this way.
+    /// </remarks>
+    Task<bool> MoveDragItemAsync(string item, string zone, int? index = null);
+
+    /// <summary>
+    /// Grows or shrinks what a <c>[data-resize]</c> handle resizes by steps, as a button the app
+    /// writes would, where dragging is not the only way to resize.
+    /// </summary>
+    /// <param name="handle">The handle's element.</param>
+    /// <param name="steps">
+    /// Steps of the handle's <c>data-resize-step</c> — cells on a panel grid — to grow it by;
+    /// negative to shrink it.
+    /// </param>
+    /// <returns><see langword="true"/> when the handle could move.</returns>
+    /// <remarks>
+    /// Within the handle's bounds, and the same <c>sedna-resize</c> a drag that ended there
+    /// sends, folding included where the handle folds.
+    /// </remarks>
+    Task<bool> ResizeByStepsAsync(ElementReference handle, double steps);
+
     /// <summary>Scrolls the frame's page column back to the top.</summary>
     /// <returns>A task that completes once it is scrolled.</returns>
     /// <remarks>

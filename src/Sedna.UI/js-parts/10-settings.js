@@ -1,5 +1,5 @@
 /* ── Theme / accessibility settings ──────────────────────────────────────────
-   localStorage is the source of truth; the data-theme / data-variant / data-cvd /
+   localStorage is the source of truth; the data-theme / data-variant / data-cvd / data-contrast /
    data-density attributes and the dir attribute on <html> drive the CSS. The boot
    script applies them before first paint; save() keeps them applied.
 
@@ -29,6 +29,8 @@
    <html data-app-<name>> — or removes the attribute when nothing is stored — so a
    save('mochi', 'off') moves the attribute the boot script stamped before first
    paint. The list is read off the boot script's own tag, so it is written once.
+
+   A setting changed in another tab of the origin is applied here too, as it arrives.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -76,6 +78,13 @@
         return list.filter(function (name) { return /^[a-z][a-z0-9-]*$/.test(name); });
     }
 
+    // "more", "off" or "system": the stored choice, else the document's own attribute.
+    function storedContrast(stored) {
+        if (stored === 'more' || stored === 'off' || stored === 'system') return stored;
+        var attr = document.documentElement.getAttribute('data-contrast');
+        return (attr === 'more' || attr === 'off') ? attr : 'system';
+    }
+
     // Who wants to know when the applied settings change. Plain functions, so this
     // part stays framework-agnostic; the Blazor bridge is in 40-interop.js.
     var listeners = [];
@@ -102,6 +111,9 @@
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
                 cvd:     g('cvd') === '1',
+                // A stored choice, else what the document already says: the attribute is the
+                // app's own until the reader chooses, and "system" is no attribute at all.
+                contrast: storedContrast(g('contrast')),
                 density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
                 // The document's own direction when nothing is stored, for the same
                 // reason as lang above: the host page is the authority until the
@@ -133,6 +145,11 @@
 
             if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
             else root.removeAttribute('data-cvd');
+            // Only a stored choice writes the attribute, as dir does: with nothing stored the
+            // host page's own data-contrast stands. "system" is stored as itself and removes it.
+            var contrast = g('contrast');
+            if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
+            else if (contrast === 'system') root.removeAttribute('data-contrast');
             var density = g('density');
             if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
             else root.removeAttribute('data-density');
@@ -164,6 +181,18 @@
             };
         }
     };
+
+    // A setting saved in another tab of the same origin arrives as a `storage` event in this
+    // one: the attributes follow without a reload, and listeners are told. The event never
+    // fires in the tab that wrote it, so a save does not apply twice. A cleared store has no
+    // key. The language is the page's own words and is not carried across.
+    window.addEventListener('storage', function (e) {
+        try {
+            if (e.storageArea !== localStorage) return;
+            if (e.key !== null && e.key.indexOf(key('')) !== 0) return;
+        } catch (x) { return; }
+        ui.settings.apply();
+    });
 
     // Live tracking: while the mode is "system" — stored, or the boot default with
     // nothing stored — the variant follows the OS without a reload. A stored "dark"

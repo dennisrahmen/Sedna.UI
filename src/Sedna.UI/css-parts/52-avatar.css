@@ -57,12 +57,12 @@
 .avatar--muted { background: var(--surface-strong); color: var(--muted); }
 /* One person one colour, from the series tokens, so four people in a thread are
    four hues and none of them is a semantic one. The initials take `--on-viz`, the
-   ink measured against the series fills in each theme: the brand text on one was
+   ink measured against the series fills in each theme (`--on-viz-2` for the second, whose fill is cyan-600 in both variants): the brand text on one was
    unreadable, and white fails on the dark theme's light steps. */
 /* The first series colour is the brand, whose measured ink is white (4.55:1);
    the dark ink lands under the floor on it. */
 .avatar--viz-1 { background: var(--viz-1); color: var(--on-solid); }
-.avatar--viz-2 { background: var(--viz-2); color: var(--on-viz); }
+.avatar--viz-2 { background: var(--viz-2); color: var(--on-viz-2); }
 .avatar--viz-3 { background: var(--viz-3); color: var(--on-viz); }
 .avatar--viz-4 { background: var(--viz-4); color: var(--on-viz); }
 .avatar--viz-5 { background: var(--viz-5); color: var(--on-viz); }

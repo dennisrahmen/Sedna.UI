@@ -101,6 +101,15 @@ public interface ISednaSettings
     /// <summary>Turns the colour-vision-deficiency palette on or off.</summary>
     Task SetColourBlindAsync(bool colourBlind);
 
+    /// <summary>Sets the contrast: the system's setting, always high, or never high.</summary>
+    /// <param name="contrast">
+    /// <c>"system"</c> follows the reader's <c>prefers-contrast</c> setting, <c>"more"</c> is the
+    /// high-contrast palette whatever the system says, and <c>"off"</c> is the normal palette
+    /// whatever the system says. Each is stored as itself.
+    /// </param>
+    /// <exception cref="ArgumentException"><paramref name="contrast"/> is none of the three.</exception>
+    Task SetContrastAsync(string contrast);
+
     /// <summary>Sets the document language, e.g. <c>"de"</c>.</summary>
     /// <remarks>
     /// Also written as a cookie when <see cref="SednaUiOptions.LangCookie"/> is set, which is how

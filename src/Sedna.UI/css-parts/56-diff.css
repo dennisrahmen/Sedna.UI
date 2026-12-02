@@ -141,8 +141,8 @@ td.diff-gap { background: var(--surface-soft); }
     color: inherit;
     text-decoration-line: none;
 }
-.diff-code ins { background: var(--go-bg-active); }
-.diff-code del { background: var(--danger-bg-active); }
+.diff-code ins { background: var(--go-bg-active); box-shadow: inset 0 0 0 var(--diff-word-edge) var(--go-border); }
+.diff-code del { background: var(--danger-bg-active); box-shadow: inset 0 0 0 var(--diff-word-edge) var(--danger-border-strong); }
 
 /* Lines left out, or a hunk's header. */
 .diff-fold > td {

@@ -379,6 +379,11 @@
         var back = rtl(grid);
         var right = back ? -1 : 1;
         var primary = e.ctrlKey || e.metaKey;
+        // Alt, Ctrl and Meta with an arrow or a page key are the browser's — Back and Forward
+        // on a Mac, a tab switch — and move nothing here. Ctrl or Meta with Home or End is the
+        // grid's own first and last cell; Alt with either is the browser's.
+        if ((e.altKey || primary) && /^(Arrow|Page)/.test(e.key)) return null;
+        if (e.altKey && (e.key === 'Home' || e.key === 'End')) return null;
         switch (e.key) {
             case 'ArrowRight': return { cell: cells[Math.max(0, Math.min(cells.length - 1, i + right))] };
             case 'ArrowLeft': return { cell: cells[Math.max(0, Math.min(cells.length - 1, i - right))] };
@@ -397,6 +402,9 @@
     function move(e, grid, cell) {
         var to = target(e, grid, cell);
         if (!to || !to.cell) return false;
+        // An arrow or page key at the edge of the grid goes nowhere, and is left to the page,
+        // which may scroll with it.
+        if (to.cell === cell && /^(Arrow|Page)/.test(e.key)) return false;
         e.preventDefault();
         var s = stateOf(grid);
         if (e.shiftKey && multi(grid)) {

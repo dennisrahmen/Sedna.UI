@@ -404,7 +404,7 @@
             return;
         }
 
-        if (!panel || panel.hidden || !rows().length) return;
+        if (!panel || panel.hidden || !rows().length || e.altKey || e.ctrlKey || e.metaKey) return;
 
         if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }

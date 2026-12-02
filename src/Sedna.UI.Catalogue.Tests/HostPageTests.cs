@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Playwright;
 using Sedna.UI.Catalogue.Health;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 using Sedna.UI.Tests.TestSupport;
@@ -224,5 +225,79 @@ public class HostPageTests(CatalogueAppFixture app)
             Assert.True(at > previous, $"\"{needle}\" is out of order.");
             previous = at;
         }
+    }
+
+    // ── Branding in the reader's own colours ──────────────────────────────────
+
+    /// <summary>The css fence under "Branding" in the documented getting-started page: the block every app copies.</summary>
+    private static string DocumentedBrandBlock()
+    {
+        var documented = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "getting-started.md"));
+        var from = documented.IndexOf("Create `wwwroot/css/brand.css`", StringComparison.Ordinal);
+        Assert.True(from >= 0, "getting-started.md no longer documents brand.css.");
+        var open = documented.IndexOf("```css", from, StringComparison.Ordinal);
+        var close = documented.IndexOf("```", open + 6, StringComparison.Ordinal);
+        return documented[(open + 6)..close].Trim();
+    }
+
+    /// <summary>
+    /// Every token the block redefines is inside <c>@media (forced-colors: none)</c>: an unlayered
+    /// token of the app's outranks the library's layered remap, so a block outside it gives the
+    /// reader's own palette back to the app's brand.
+    /// </summary>
+    [Fact]
+    public void The_documented_brand_block_stands_aside_in_forced_colours()
+    {
+        var block = DocumentedBrandBlock();
+        Assert.StartsWith("@media (forced-colors: none) {", block, StringComparison.Ordinal);
+
+        var outside = Regex.Replace(block, @"@media \(forced-colors: none\) \{(?:[^{}]|\{[^{}]*\})*\}", "").Trim();
+        Assert.True(outside.Length == 0, "The brand block has rules outside the forced-colours wrapper: " + outside);
+
+        // The snippet the catalogue prints beside it says the same.
+        var snippet = File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css"));
+        Assert.StartsWith("@media (forced-colors: none) {", snippet, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The block the documentation shows, run on a page with forced colours on: the brand is still
+    /// the reader's Highlight, and a solid button and a switch that is on still read as filled.
+    /// </summary>
+    [Fact]
+    public async Task The_documented_brand_block_leaves_the_readers_palette_in_forced_colours()
+    {
+        if (app.NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
+        var context = await app.Browser!.NewContextAsync(new() { ForcedColors = ForcedColors.Active });
+        try
+        {
+            var page = await context.NewPageAsync();
+            await page.GotoAsync(app.BaseAddress.ToString(), new() { WaitUntil = WaitUntilState.Load });
+            await page.AddStyleTagAsync(new() { Content = DocumentedBrandBlock() });
+
+            var painted = await page.EvaluateAsync<string[]>("""
+                () => {
+                  const probe = (css) => {
+                    const p = document.createElement('i');
+                    p.style.cssText = 'forced-color-adjust:none;' + css;
+                    document.body.append(p);
+                    const v = getComputedStyle(p).backgroundColor;
+                    p.remove();
+                    return v;
+                  };
+                  const brand = probe('background-color:var(--brand)');
+                  const highlight = probe('background-color:Highlight');
+                  const solid = document.createElement('button');
+                  solid.className = 'btn btn--brand btn--solid';
+                  document.body.append(solid);
+                  const fill = getComputedStyle(solid).backgroundColor;
+                  solid.remove();
+                  return [brand, highlight, fill];
+                }
+                """);
+
+            Assert.Equal(painted[1], painted[0]);
+            Assert.Equal(painted[1], painted[2]);
+        }
+        finally { await context.CloseAsync(); }
     }
 }

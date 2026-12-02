@@ -320,7 +320,7 @@
         input.addEventListener('input', function () { render(input.value); });
 
         input.addEventListener('keydown', function (e) {
-            if (ui._.composing(e)) return;
+            if (ui._.composing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }
             else if (e.key === 'Home') { e.preventDefault(); highlight(0); }

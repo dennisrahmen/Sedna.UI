@@ -207,22 +207,22 @@
 .timeline > li[data-kind="go"] > .timeline-mark {
     background: var(--go-solid);
     border-color: var(--go-solid);
-    color: var(--on-solid);
+    color: var(--go-on-solid);
 }
 .timeline > li[data-kind="warn"] > .timeline-mark {
     background: var(--warn-solid);
     border-color: var(--warn-solid);
-    color: var(--on-solid);
+    color: var(--warn-on-solid);
 }
 .timeline > li[data-kind="danger"] > .timeline-mark {
     background: var(--danger-solid);
     border-color: var(--danger-solid);
-    color: var(--on-solid);
+    color: var(--danger-on-solid);
 }
 .timeline > li[data-kind="info"] > .timeline-mark {
     background: var(--info-solid);
     border-color: var(--info-solid);
-    color: var(--on-solid);
+    color: var(--info-on-solid);
 }
 
 /* ── A marker that is a face ────────────────────────────────────────────────

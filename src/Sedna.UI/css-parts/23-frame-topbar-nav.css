@@ -32,7 +32,6 @@
     overflow-y: hidden;
     scrollbar-width: none;
 }
-.topbar-nav::-webkit-scrollbar { display: none; }
 
 .topbar-nav-link {
     display: flex;

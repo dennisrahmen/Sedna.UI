@@ -1107,11 +1107,7 @@
   "scrollbar": {
     "scrollbar": {
       "$type": "color",
-      "$value": "{slate.slate-300}"
-    },
-    "scrollbar-hover": {
-      "$type": "color",
-      "$value": "{slate.slate-400}"
+      "$value": "{slate.slate-500}"
     }
   },
   "secret": {

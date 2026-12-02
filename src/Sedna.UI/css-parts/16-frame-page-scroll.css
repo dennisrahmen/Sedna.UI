@@ -108,21 +108,6 @@
 }
 .back-link:hover { color: var(--fg); }
 
-/* The scrollbar's SHAPE. Its colour and width are inherited from <html> in
-   06-base-elements.css; these pseudo-elements are not inheritable, so the selector is
-   the universal one for the same reason — every scroll container in the document, not
-   a list of the ones the library creates.
-
-   Thin, track-less thumb with breathing room from a transparent, clipped border. */
-*::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb {
-    background: var(--scrollbar); border-radius: var(--radius-pill);
-    border: 2px solid transparent; background-clip: padding-box;
-}
-*::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
-*::-webkit-scrollbar-corner { background: transparent; }
-
 /* Soft top/bottom scroll shadows so the scroll edge fades instead of cutting
    hard. The two solid cover gradients (background-attachment: local) ride the
    content and hide the shadow at the very top/bottom; the two edge shadows

@@ -26,6 +26,17 @@
             }
         </div>
 
+        <div class="segmented" role="radiogroup" aria-label="Contrast: follow the system, always high or always normal">
+            @foreach (var contrast in Contrasts)
+            {
+                <label class="segmented-option">
+                    <input type="radio" name="ex-contrast" checked="@(Settings.Current.Contrast == contrast.Value)"
+                           @onchange="@(() => Settings.SetContrastAsync(contrast.Value))" />
+                    <span>@contrast.Label</span>
+                </label>
+            }
+        </div>
+
         <label class="switch">
             <input type="checkbox" checked="@Settings.Current.ColourBlind"
                    @onchange="@(e => Settings.SetColourBlindAsync(e.Value is true))" />
@@ -68,6 +79,9 @@
     private static readonly (string Value, string Label)[] Densities =
         [("comfortable", "Comfortable"), ("compact", "Compact"), ("touch", "Touch")];
 
+    private static readonly (string Value, string Label)[] Contrasts =
+        [("system", "Auto"), ("more", "High"), ("off", "Normal")];
+
     private string? _report;
 
     protected override void OnInitialized() => Settings.Changed += Refresh;
@@ -95,6 +109,7 @@
         await Ui.SaveSettingAsync("variant", "dark");
         await Ui.SaveSettingAsync("density", "comfortable");
         await Ui.SaveSettingAsync("cvd", "0");
+        await Ui.SaveSettingAsync("contrast", "system");
     }
 
     public void Dispose() => Settings.Changed -= Refresh;

@@ -134,7 +134,7 @@
    the selectors weigh. A control that belongs to the frame is a frame class —
    `.topbar-btn` and `.user-signout` already are.
 
-   The fill is the semantic solid, which carries `--on-solid` at AA in every
+   The fill is the semantic solid, which carries its family's own ink at AA in every
    theme (white on warn 5.31, on danger 4.61 — docs/BRANDING.md §6). Hover is a
    ring in `currentColor` rather than a darker fill: the token set has no
    `--danger-hover`, because `.btn--danger` hovers on its tint, and a ring works
@@ -159,13 +159,13 @@
 }
 .status-bar-action i { font-size: var(--text-4); }
 .status-bar-action:hover { border-color: currentColor; text-decoration: none; }
-.status-bar-action:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--on-solid); }
+.status-bar-action:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
 .status-bar--reconnecting .status-bar-action,
-.status-bar--paused .status-bar-action { background: var(--warn-solid); }
+.status-bar--paused .status-bar-action { background: var(--warn-solid); color: var(--warn-on-solid); }
 .status-bar--failed .status-bar-action,
 .status-bar--resume-failed .status-bar-action,
 .status-bar--expired .status-bar-action,
-.status-bar--error .status-bar-action { background: var(--danger-solid); }
+.status-bar--error .status-bar-action { background: var(--danger-solid); color: var(--danger-on-solid); }
 
 /* The dismiss, on the error bar. A <button> rather than the project template's
    <span>: it is a control, so it has to be focusable and announced as one, and a
@@ -192,7 +192,7 @@
 }
 .status-bar-action ~ .status-bar-dismiss { margin-inline-start: var(--space-3); }
 .status-bar-dismiss:hover { opacity: 1; }
-.status-bar-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--on-solid); }
+.status-bar-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
 
 /* Inside the reconnect modal, one row at a time. The id carries the specificity,
    so there is no !important here and nothing for an app to fight. */

@@ -52,6 +52,11 @@
     -webkit-touch-callout: none;
 }
 
+/* Every grip a script drags by pointer is claimed outright, whatever class the app gave it: a
+   resize handle and the graph's minimap. A finger on one drags at once rather than
+   scrolling, and the browser does not cancel the pointer to pan the page. */
+:where([data-resize], [data-graph-minimap]) { touch-action: none; }
+
 /* A handle is claimed outright: a finger on it drags at once rather than scrolling. */
 :where([data-drag-handle]) {
     cursor: grab;
