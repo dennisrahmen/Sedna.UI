@@ -252,14 +252,11 @@ Create `wwwroot/css/brand.css` and redefine the brand tokens:
     --radius-control: 10px;
 }
 
-/* The main colours stand aside for the reader's own (forced colours) and nothing else: high contrast
-   works its roles out from them and keeps them readable. Every shade, hover, text colour, tint and
-   ring follows them. */
-@media (forced-colors: none) {
-    :root {
-        --brand:  #d62828;
-        --accent: #ff7a70;
-    }
+/* The main colours. Every shade, hover, text colour, tint and ring follows them, in both variants and in
+   high contrast; forced colours ignore them. */
+:root {
+    --brand:  #d62828;
+    --accent: #ff7a70;
 }
 ```
 
@@ -288,6 +285,16 @@ redeclares the roles that differ by variant, so the selector names it:
     --go-fg:      #0b6b3a;
 }
 ```
+
+The main colours themselves are the same in both variants and need only `:root`.
+
+The main colours are written plain, at `:root`: forced colours map every colour role to the reader's own
+palette and never read them, and in high contrast the library's roles are worked out from them and stay
+readable. A role you set by hand takes the two blocks the library has measured the high-contrast roles for,
+`@media (forced-colors: none) and (not (prefers-contrast: more))` and
+`@media (forced-colors: none) and (prefers-contrast: more)` (the second with `[data-contrast="off"]`);
+a radius, a width or a font goes outside them. The theme builder writes exactly this. Set the main colours
+on `:root` (or `<html>`), not on a descendant: the ramps are worked out at `:root`.
 
 The main colours themselves are the same in both variants and need only `:root`.
 

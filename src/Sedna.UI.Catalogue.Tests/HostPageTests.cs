@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Playwright;
 using Sedna.UI.Catalogue.Health;
+using Sedna.UI.Catalogue.Theming;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 using Sedna.UI.Tests.TestSupport;
 
@@ -241,26 +242,19 @@ public class HostPageTests(CatalogueAppFixture app)
     }
 
     /// <summary>
-    /// Every colour the block redefines is inside the two high-contrast wrappers and nothing else is: an unlayered
-    /// token of the app's outranks the library's layered remap, so a colour outside them gives the reader's own palette
-    /// and the library's measured high-contrast roles back to the app's brand, and a radius inside them would be lost
-    /// to a Windows contrast theme.
+    /// The documented block holds the main colours, which apply in every mode, and values that are no colour.
     /// </summary>
     [Fact]
-    public void The_documented_brand_block_has_the_main_colours_inside_the_forced_colours_wrapper_and_nothing_else_inside_it()
+    public void The_documented_brand_block_is_the_main_colours_and_the_values_that_are_no_colour_and_nothing_else()
     {
-        var block = DocumentedBrandBlock();
-        var wrappers = Regex.Matches(block, @"@media \(forced-colors: none\) \{(?<body>(?:[^{}]|\{[^{}]*\})*)\}");
-        Assert.Single(wrappers);
-        // High contrast is not a reason to stand aside: its roles are worked out from the main colours.
-        Assert.DoesNotContain("prefers-contrast", block.Replace("high contrast", "", StringComparison.Ordinal).Split("*/").Last(), StringComparison.Ordinal);
-        Assert.DoesNotContain("data-contrast", Regex.Replace(block, @"/\*.*?\*/", "", RegexOptions.Singleline), StringComparison.Ordinal);
-
-        var outside = Regex.Replace(block, @"@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "");
-        Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b", outside);      // no colour outside
-        var colours = Regex.Replace(wrappers[0].Groups["body"].Value, @"/\*.*?\*/", "", RegexOptions.Singleline);
-        Assert.DoesNotMatch(@"--(radius|font|text|space|motion)", colours);   // nothing but colours inside
-        Assert.Matches(@"--brand:\s*#", colours);
+        var block = Regex.Replace(DocumentedBrandBlock(), @"/\*.*?\*/", "", RegexOptions.Singleline);
+        // The main colours are not remapped by a mode, so nothing in the block is conditional.
+        Assert.DoesNotContain("@media", block, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-contrast", block, StringComparison.Ordinal);
+        foreach (Match d in Regex.Matches(block, @"(?<name>--[a-z-]+):\s*(?<value>[^;]+);"))
+            if (Regex.IsMatch(d.Groups["value"].Value, @"#[0-9a-fA-F]{3,8}\b"))
+                Assert.Contains(d.Groups["name"].Value, BrandCssBuilder.Mains.Select(m => m.Token));
+        Assert.Matches(@"--brand:\s*#", block);
 
         // The snippet the catalogue prints beside it is the same block.
         Assert.Equal(block, File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css")).Trim());
@@ -285,7 +279,7 @@ public class HostPageTests(CatalogueAppFixture app)
             {
                 var forced = await page.EvaluateAsync<string[]>(read);
                 Assert.Equal("10px", forced[0]);                 // a radius is the app's
-                Assert.NotEqual("#d62828", forced[1]);           // a colour is the reader's
+                Assert.Equal("#d62828", forced[1]);              // the main colour is read, and reaches no role (next test)
             }
         }
         finally { await context.CloseAsync(); }

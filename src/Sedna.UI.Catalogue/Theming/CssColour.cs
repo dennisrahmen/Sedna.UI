@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Sedna.UI;
+namespace Sedna.UI.Catalogue.Theming;
 
 /// <summary>A colour as sRGB-encoded channels from 0 to 1, with its alpha.</summary>
 internal readonly record struct Rgba(double R, double G, double B, double A = 1)

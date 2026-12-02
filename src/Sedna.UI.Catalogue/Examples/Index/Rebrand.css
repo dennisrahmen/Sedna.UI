@@ -3,12 +3,9 @@
     --radius-control: 10px;
 }
 
-/* The main colours stand aside for the reader's own (forced colours) and nothing else: high contrast
-   works its roles out from them and keeps them readable. Every shade, hover, text colour, tint and
-   ring follows them. */
-@media (forced-colors: none) {
-    :root {
-        --brand:  #d62828;
-        --accent: #ff7a70;
-    }
+/* The main colours. Every shade, hover, text colour, tint and ring follows them, in both variants and in
+   high contrast; forced colours ignore them. */
+:root {
+    --brand:  #d62828;
+    --accent: #ff7a70;
 }

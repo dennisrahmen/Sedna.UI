@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Sedna.UI.Catalogue.Theming;
 
 namespace Sedna.UI.Tests.TestSupport;
 

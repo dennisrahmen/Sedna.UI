@@ -256,11 +256,11 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public void A_main_colour_stands_aside_only_for_forced_colours_and_stays_in_high_contrast()
+    public void A_main_colour_is_written_plain_so_it_applies_in_every_mode()
     {
         var css = Build(Mains(("--brand", "#16a34a")), dark: Set(("--brand-text", "#ff9b93"))).Css;
 
-        Assert.Contains("@media (forced-colors: none) {\n    :root {\n        --brand: #16a34a;", css, StringComparison.Ordinal);
+        Assert.Contains("\n:root {\n    --brand: #16a34a;\n}", css, StringComparison.Ordinal);
         // Written once: not again inside the wrappers that stand aside for high contrast.
         Assert.Single(Regex.Matches(css, @"--brand: #16a34a;"));
     }

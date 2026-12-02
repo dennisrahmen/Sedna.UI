@@ -38,6 +38,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The colour interpreter lives with the catalogue, which needs it at run time; the tests read the stylesheet through the same one. -->
+    <Compile Include="..\Sedna.UI.Catalogue\Theming\CssColour.cs" Link="TestSupport\CssColour.cs" />
     <ProjectReference Include="..\Sedna.UI\Sedna.UI.csproj" />
   </ItemGroup>
 

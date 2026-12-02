@@ -427,6 +427,81 @@ The named surface roles (`--surface-app`, `--surface-chrome`, `--surface-content
 (`--surface-raised-1/-2/-3`, applied automatically to a card inside a card) resolve through that
 ramp, so they follow a themed base with no rule changed.
 
+`boot.js` also writes two **cookies**, both opt-in and neither read by the library — they exist so a
+server-rendered app can get right on its first render what only the browser knows.
+`data-lang-cookie="true"` writes the stored language to `<prefix>lang`; `data-tz-cookie="<name>"`
+writes `Intl.DateTimeFormat().resolvedOptions().timeZone` to the cookie named, and only when it
+differs from the one already there. Both are written before first paint. The first request of a session
+carries neither, so an app needs a configured fallback and must **not** reload to obtain one: the next
+navigation already carries it.
+
+**`ISednaUi.GetTimeZoneAsync()` is the same zone from a circuit**, read from `Intl` at call time and
+stored nowhere. The cookie answers the first *server render*; this answers the first *session*, where
+there is no cookie yet and a Blazor Server navigation is not an HTTP request that could collect one.
+An app rendering UTC instants on the reader's clock wants both, and keeps its configured fallback for
+the render before either answers.
+
+`dir` and `lang` are the two that are written **only from a stored choice**. Both are attributes the host
+page declares about itself, so with nothing stored they are left exactly as the document wrote them — the
+library never infers a document's direction or language from the browser's. Never derive `lang` from
+`navigator.language`: it relabels an English page as German for anybody visiting with a German browser.
+
+**`data-theme` and `data-variant` are two orthogonal attributes**, both always present, never absent:
+
+- **`data-theme`** — *which* theme, by name; with nothing stored, the default theme.
+- **`data-variant`** — `dark` or `light` — *which variant* of it, what a reader toggles.
+
+The theme name with nothing stored is `SednaUiOptions.Default` — the theme `SednaUiBrand.ToCss`
+emits at bare `:root`. It reaches the browser twice, because the boot script runs before any interop
+can: `data-theme-default` on the boot script tag, and `themeDefault` from `ISednaUi.ConfigureAsync()`.
+Both fall back to `sedna`, so an app that changes neither behaves as before.
+
+Consuming apps select on `:root[data-variant="light"], :root [data-variant="light"]` to brand the light
+palette — the page, and a subtree that names the light variant — so that selector has to match whenever
+the light palette is in use. The dark values of tokens that differ by variant go in
+`:root, :root :where([data-variant="dark"])`. The two used to be one attribute (`data-theme` took
+`dark`/`light` directly), which is why there was nowhere to put a second theme; splitting them is a
+breaking change, permitted pre-1.0 (see [releasing](releasing.md)).
+
+`prefers-color-scheme` resolves into `data-variant` inside `boot.js`, never as a `@media` block —
+a media block would make the light palette reachable without the attribute, and every consuming app's
+light-theme branding would silently stop applying. `sedna.variant` in `localStorage` can hold a stored
+`"system"`, which is a real, user-selectable third mode rather than a value collapsed to `dark`/`light`
+on read: with it stored, the variant follows a live `matchMedia('(prefers-color-scheme: light)')`
+listener, and a stored `dark`/`light` still wins outright over both the listener and the boot script
+tag's own `data-variant-default`. With nothing stored, the main script reads `data-variant-default` and
+`data-theme-default` off the boot script's tag as well: `settings.load()` reports the default the page
+was drawn in and `settings.apply()`, which runs whenever any other setting changes, resolves it again —
+a `"system"` default keeps following the machine — and neither default is ever written to storage.
+
+**`data-variant` on any element scopes the variant to that subtree.** The attribute is the library's: an element that carries it for another purpose of the app's own is a subtree now, so name that attribute something else. `<section data-variant="dark">` on a
+light page reads as a dark page inside — text, controls, badges, native form controls and scrollbars — and
+`"light"` does the same on a dark one. The token blocks that remap by variant, colour-blind palette,
+contrast or forced colours each carry a second selector for the subtree, listed with the page's own form
+(`:root :where([data-variant])`, `:root [data-variant="light"]`), at the same specificity, so the cascade
+between them is the same inside the subtree as on the page. Only the **variant-sensitive tokens** are
+redeclared there — what those blocks remap, and every token that reads one, because a derived token resolves
+where it is declared. The rest of `:root` — spacing, type, motion, a family that is the same in both
+variants — is declared once and inherited, which is why a subtree keeps the page's density and an app's own
+override of such a token. `01-tokens.css` holds the two blocks and `ScopedVariantTests` keeps every token in
+the right one. The subtree sets `color` and `color-scheme` and paints no background. A theme's own roles
+(`SednaTheme.DarkRoles`, `LightRoles`) reach the subtree through the same selector lists. An app's own
+override of a token that differs by variant names the subtree in its selector, as
+[getting started](getting-started.md#your-own-css) shows.
+
+The colour-blind palette (`data-cvd="1"`) remaps only the `go` family to blue, so go and danger read as
+blue against red. Amber and the brand colour are unchanged.
+
+`data-density="compact"` and `data-density="touch"` are token remaps of spacing and control heights,
+on `<html>` for the page or on any element for the part inside it, as `data-variant` is; `data-density="comfortable"`
+on an element gives a part of a compact page the default back.
+Neither touches the type, which the reader sizes with the browser's zoom. Compact tightens and keeps the
+small control tier at 24px; touch loosens and puts the default control at 44px. Both move the page's
+rhythm and padding (`--page-rhythm`, `--page-pad`) and the three control heights
+(`--control-height-sm`, `--control-height`, `--control-height-lg`). Each tightens table cells through `--cell-pad-y` /
+`--cell-pad-x` — and the rows of a check-answers list, `.kv` rows beside a `.kv-action`, through `--cell-pad-y` too — and every card part — `.card-head`, `.card-body`, `.card-foot` — through `--card-pad-block` / `--card-pad-inline`, and every `.list-row` — in a card or not — through `--list-pad-block` / `--list-pad-inline`, with `--list-gap` between the cards of a `.list--cards`. An app's own component tightens with them by reading
+the same tokens; page-specific components with other spacing are the app's to tighten.
+
 On a coarse pointer every text field — `input` of a typed kind, `select`, `textarea`, the library's and
 an app's own — is set at 16px, whatever the density, because Safari on iOS and iPadOS zooms the page
 when a smaller field takes focus.

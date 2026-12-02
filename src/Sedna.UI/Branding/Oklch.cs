@@ -45,60 +45,6 @@ internal static class Oklch
         return (lab_L, c, h);
     }
 
-    /// <summary>Converts OKLCH back to a <c>#rrggbb</c> sRGB hex colour, clamped to gamut.</summary>
-    public static string ToHex(double l, double c, double h)
-    {
-        var (rl, gl, bl) = ToLinearSrgb(l, c, h);
-
-        // Out-of-gamut values are clamped rather than gamut-mapped: a generated ramp step
-        // that overshoots sRGB (most reachable near L=1, where the gamut narrows sharply)
-        // ends up at the nearest in-gamut colour instead of failing to render.
-        return FormatHex(ToSrgb(rl), ToSrgb(gl), ToSrgb(bl));
-    }
-
-    /// <summary>
-    /// The largest chroma at lightness <paramref name="l"/> and hue <paramref name="h"/> that
-    /// still round-trips inside the sRGB gamut, found by binary search against the pre-rounding
-    /// linear channels (not <see cref="ToHex"/>'s output, which is already clamped and so is
-    /// always "in gamut" whether or not the request was).
-    /// </summary>
-    /// <remarks>
-    /// This is what keeps a contrast-solved ramp step "as vivid as the boundary allows"
-    /// (<c>docs/BRANDING.md</c> §3.1): the caller picks a lightness and asks for the chroma
-    /// ceiling there, rather than carrying over a chroma value computed for a different
-    /// lightness, which is what a naive darkening does and why it goes dull.
-    /// </remarks>
-    public static double MaxChroma(double l, double h)
-    {
-        // 0 is always in gamut (it is the achromatic point at this lightness); double the
-        // upper bound until it is provably out, then bisect. OKLCH chroma for sRGB colours
-        // never approaches 2, so the doubling loop terminates in a handful of steps.
-        var hi = 0.5;
-        while (hi < 2 && InGamut(l, hi, h)) hi *= 2;
-
-        var lo = 0.0;
-        for (var i = 0; i < 60; i++)
-        {
-            var mid = (lo + hi) / 2;
-            if (InGamut(l, mid, h)) lo = mid; else hi = mid;
-        }
-
-        return lo;
-    }
-
-    private static bool InGamut(double l, double c, double h)
-    {
-        var (r, g, b) = ToLinearSrgb(l, c, h);
-
-        // Compared before sRGB companding, with a tolerance a few orders below a single 8-bit
-        // step, so a value that is only out of gamut by floating-point noise at the boundary
-        // (as the binary search deliberately produces on its last iterations) still counts as in.
-        const double epsilon = 1e-9;
-        return r is >= -epsilon and <= 1 + epsilon
-            && g is >= -epsilon and <= 1 + epsilon
-            && b is >= -epsilon and <= 1 + epsilon;
-    }
-
     private static (double R, double G, double B) ToLinearSrgb(double l, double c, double h)
     {
         var hRad = h * (Math.PI / 180);

@@ -212,8 +212,8 @@ internal static class BrandCssBuilder
         Emit(values, root.Where(t => !IsColour(t)).ToList(), light.Where(t => !IsColour(t)).ToList(), "", "");
 
         var colours = new StringBuilder();
-        // The main colours stay in high contrast: its roles are worked out from them and stay readable.
-        // Only the reader's own palette (forced colours) stands aside from them.
+        // The main colours are written plain: forced colours ignore them and high contrast works its roles
+        // out from them.
         var mainTokens = Mains.Select(m => m.Token).ToHashSet(StringComparer.Ordinal);
         var colourRoot = root.Where(t => IsColour(t) && !mainTokens.Contains(t.Key)).ToList();
         var colourLight = light.Where(IsColour).ToList();
@@ -221,9 +221,9 @@ internal static class BrandCssBuilder
         var mainRoot = root.Where(t => mainTokens.Contains(t.Key)).ToList();
         if (mainRoot.Count > 0)
         {
-            mainsBlock.Append("@media (forced-colors: none) {\n    :root {\n");
-            foreach (var (name, value) in mainRoot) mainsBlock.Append("        ").Append(name).Append(": ").Append(value).Append(";\n");
-            mainsBlock.Append("    }\n}\n");
+            mainsBlock.Append(":root {\n");
+            foreach (var (name, value) in mainRoot) mainsBlock.Append("    ").Append(name).Append(": ").Append(value).Append(";\n");
+            mainsBlock.Append("}\n");
         }
         if (colourRoot.Count > 0 || colourLight.Count > 0)
         {
@@ -238,8 +238,8 @@ internal static class BrandCssBuilder
         if (values.Length > 0) header.Append("\n/* Not colours: they hold in every mode. */").Append(values);
         if (mainsBlock.Length > 0)
         {
-            header.Append("\n/* The main colours stand aside for the reader's own (forced colours) and nothing else: high contrast\n");
-            header.Append("   works its roles out from them and keeps them readable. */\n").Append(mainsBlock);
+            header.Append("\n/* The main colours apply in every mode: forced colours ignore them, and high contrast works its roles\n");
+            header.Append("   out from them and keeps them readable. */\n").Append(mainsBlock);
         }
         if (colours.Length > 0)
         {
