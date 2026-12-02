@@ -30,7 +30,7 @@
 .chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); }
 /* A step under the default, for a chip inside a dense row or a table cell. */
 .chip--sm { min-height: calc(var(--control-height-sm) - 6px); font-size: var(--text-2); padding-block: 0; padding-inline-start: var(--space-4); }
-.chip--lg .chip-dismiss { width: 22px; height: 22px; }
+.chip--lg .chip-dismiss { width: 1.375rem; height: 1.375rem; }
 /* A chip with no dismiss button does not need the trailing room for one. */
 .chip:not(:has(.chip-dismiss)) { padding-inline-end: var(--space-5); }
 /* Child, not descendant. `.chip i` weighs the same as `.avatar i` in 52-avatar.css
@@ -48,7 +48,7 @@
 
    20px makes the clearance 4px, which does split. Scoped off .chip--lg, whose 36px box
    already has 7px and needs nothing. */
-.chip:not(.chip--lg) > .avatar { --avatar-size: 20px; }
+.chip:not(.chip--lg) > .avatar { --avatar-size: 1.25rem; }
 
 /* A status dot inside a chip, for a filter whose value carries a state. It takes the chip's
    own tone, or a colour from a semantic token in the markup; with neither it says nothing.
@@ -71,8 +71,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
+    width: 1.125rem;
+    height: 1.125rem;
     padding: 0;
     background: none;
     border: none;

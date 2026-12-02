@@ -18,7 +18,7 @@
         display: block;
         box-sizing: border-box;
         inline-size: 100%;
-        min-block-size: 160px;
+        min-block-size: 10rem;
         padding: var(--space-5) var(--space-6);
         border: none;
         background: transparent;
@@ -65,7 +65,7 @@
 .editor .ql-editor {
     flex: 1;
     box-sizing: border-box;
-    min-block-size: 160px;
+    min-block-size: 10rem;
     max-block-size: var(--editor-max-height);
     overflow-y: auto;
     padding: var(--space-5) var(--space-6);
@@ -342,6 +342,6 @@
     /* rtl-ok: the script measures its offset from the frame's left edge in either direction. */
     left: 0;
     z-index: 550;
-    max-block-size: min(18rem, 60vh);
+    max-block-size: min(18rem, 60dvh);
     overflow-y: auto;
 }

@@ -49,7 +49,7 @@
 @keyframes text-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 .agent-status {
-    --status-h: 32px;
+    --status-h: 2rem;
     --status-orb: 20px;
     display: inline-flex;
     align-items: center;
@@ -156,7 +156,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 
 /* Block flow, with no `display` of its own: on a `.popover`, a display would outrank the
    rule that keeps a closed popover hidden. */
-.context-usage { min-inline-size: min(240px, 100%); font-size: var(--text-3); }
+.context-usage { min-inline-size: min(15rem, 100%); font-size: var(--text-3); }
 .context-usage > * + * { margin-block-start: var(--space-5); }
 .context-usage-head,
 .context-usage-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }

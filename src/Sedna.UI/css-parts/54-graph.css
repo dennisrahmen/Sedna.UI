@@ -177,7 +177,7 @@
 .graph--sm .graph-minimap { width: 8rem; height: 5.5rem; }
 /* A graph too narrow for a map beside the drawing — on a phone, in a side panel —
    shows the drawing alone. */
-@container sedna-graph (width < 560px) {
+@container sedna-graph (width < 35rem) {
     .graph-minimap { display: none; }
 }
 

@@ -23,7 +23,7 @@
    giving the band its two square-cut ends. In forced colours shadows are not painted and the
    word keeps its own box. */
 .ribbon {
-    --ribbon-inset: 30px;
+    --ribbon-inset: 1.875rem;
     --ribbon-pad-block: var(--space-1);
     --ribbon-pad-inline: var(--space-3);
     --ribbon-bg: var(--brand);
@@ -35,7 +35,7 @@
     padding: calc(var(--ribbon-pad-block) + var(--cap-gap)) var(--ribbon-pad-inline);
     /* The shadow copies are 30px apart, so the box is never narrower, or a short word leaves
        a seam between two of them. */
-    min-width: 30px;
+    min-width: max(30px, 1.875rem);
     box-sizing: border-box;
     text-align: center;
     background: var(--ribbon-bg);
@@ -55,8 +55,8 @@
     /* The fill is what the word is read on, so a printout keeps it. */
     print-color-adjust: exact;
 }
-.ribbon--sm { --ribbon-inset: 22px; --ribbon-pad-block: 0px; --ribbon-pad-inline: var(--space-2); }
-.ribbon--lg { --ribbon-inset: 40px; --ribbon-pad-block: var(--space-2); --ribbon-pad-inline: var(--space-4); font-size: var(--text-2); }
+.ribbon--sm { --ribbon-inset: 1.375rem; --ribbon-pad-block: 0px; --ribbon-pad-inline: var(--space-2); }
+.ribbon--lg { --ribbon-inset: 2.5rem; --ribbon-pad-block: var(--space-2); --ribbon-pad-inline: var(--space-4); font-size: var(--text-2); }
 .ribbon--tab {
     --ribbon-pad-inline: var(--space-4);
     inset-block-start: 0;

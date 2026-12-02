@@ -120,6 +120,40 @@ Two consequences to keep in mind while writing a rule:
 - **Tier 2 is classes, never components.** If you are reaching for a wrapper component, stop and read
   **Markup belongs to the app** in `CLAUDE.md` in the repo root.
 
+## Units: the best one for each size
+
+An app that sets its own root font size, or a reader who sets one in the browser, changes every size
+that holds text. Each size takes the unit that makes it follow the text when it should and stay put
+when it should. The unit is decided by what the size holds, never by habit.
+
+| Kind of size | Unit | Why |
+|---|---|---|
+| A type size (`font-size`, the `--text-*` tokens) | `rem`; `em` for a size relative to its context | follows the root size; the app's own `font-size` on an ancestor still reaches an `em` |
+| The 16px floor of a text field on a coarse pointer | `max(1rem, …)` | Safari on iOS zooms the page under 16 CSS pixels, so the floor is absolute and the field never drops under it; above it the size follows the root |
+| A width that holds text: a field, dialog, menu, popover, panel, column, tile, toast, tooltip | `rem`; `ch` where a count of characters is meant; `%`, `fr` and `min()`/`max()` with a viewport length where it must fit the screen | the box keeps the same number of letters at any text size |
+| A viewport gutter inside `min()` or `calc()`, such as `100vw - 2rem` | `px` or `rem`; a margin that is only breathing room stays `px` | it is a margin, not text |
+| A height that holds text | `min-height` / `min-block-size` in `rem`, so text that wraps or grows is never clipped | a fixed height is a clip the moment the text grows |
+| A control height token (`--control-height*`, `--topbar-height`) | `rem` | one row of text; a sticky offset that adds it up stays exact because the text scales with the same root |
+| A box that holds a glyph or letters (an icon button, an avatar with initials, a count badge, a step number) | `rem`, or `em` where the glyph's own size sets it | the glyph is rem, so its box is rem |
+| A drawn graphic: a dot, a bar, a track, a swatch, a sparkline, a checkbox or switch, an image, an illustration, a hairline rule | `px` | its geometry is drawn in pixels and is not text; a fixed height here is allowed |
+| Spacing (`--space-*`, padding, margin, gap), corners, borders, outlines, shadows | `px` | a rhythm and a stroke, not text; a part whose spacing must follow its text says so and uses `em` |
+| Letter spacing, and the line height of a leaf component | `em`, `round(…em, 2px)` | proportional to the text it spaces |
+| A full-screen height | `dvh`, never `vh` | the visible viewport, not the largest one |
+| A media or container query decided by how much text fits (a column count, stacked or side by side, a label hidden) | `rem` | the layout collapses sooner when the text is larger |
+| A media query decided by the device (a phone's width, a kiosk's pixel count) and a container query decided by a fixed graphic | `px`, with a comment saying which where it is not obvious | text size does not change the device |
+
+A `rem` inside a **media query** is the browser's default font size, not the page's: an app that sets
+its own `html { font-size }` moves every `rem` in a rule and in a container query, and leaves the media
+queries where the reader's browser setting puts them. Both are right: the reader's setting is the one
+a media query should follow.
+
+`font-size-adjust` is set on code beside running text (`06-base-elements.css`), so a monospace span
+keeps the x-height of the text around it.
+
+A test (`UnitsTests`) fails on a `px` font size, on a fixed `height` on a part that holds text and on a
+`px` media query that is not on its list of device queries; `TextSizeScanTests` opens every catalogue
+page at four root sizes.
+
 ## Naming
 
 Semantic, lowercase-kebab, no app or vendor prefix. Library-owned utilities that need a namespace use

@@ -19,7 +19,7 @@
 .output {
     --output-level-width: 8ch;
     --output-source-width: 20ch;
-    --output-max-height: 320px;
+    --output-max-height: 20rem;
     display: block;
     max-height: var(--output-max-height);
     overflow-y: auto;

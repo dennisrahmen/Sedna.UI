@@ -73,7 +73,7 @@
        to a corner, where `100%` is the viewport and the first term binds; a toast
        rendered inside a narrower box takes the second and shrinks rather than
        overflowing it. */
-    width: 320px;
+    width: 20rem;
     max-width: min(calc(100vw - 40px), 100%);
     padding: var(--space-5) var(--space-6);
     --surface-here: var(--bg-elevated);

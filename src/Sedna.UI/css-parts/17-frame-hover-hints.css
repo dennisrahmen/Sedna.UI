@@ -12,7 +12,7 @@
     margin: 0;
     overflow: visible;
     z-index: 1000;
-    max-width: 280px;
+    max-width: 17.5rem;
     padding: var(--space-3) var(--space-5);
     background: var(--tip-bg);
     color: var(--tip-fg);

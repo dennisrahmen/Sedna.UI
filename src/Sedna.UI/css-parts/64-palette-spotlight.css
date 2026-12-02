@@ -33,7 +33,7 @@
     color: var(--fg);
 }
 dialog.palette {
-    width: min(560px, calc(100vw - 32px));
+    width: min(35rem, calc(100vw - 32px));
     max-height: 60dvh;
     margin: 12dvh auto auto;
     --dialog-backdrop: var(--backdrop);
@@ -178,7 +178,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
 .spotlight-tip {
     position: absolute;
     z-index: 510;
-    max-width: 300px;
+    max-width: 18.75rem;
     padding: var(--space-6) var(--space-7);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);

@@ -43,7 +43,7 @@
    the button beside it at every size.
    ─────────────────────────────────────────────────────────────────────────── */
 .rating {
-    --rating-size: 20px;
+    --rating-size: 1.25rem;
     /* The three drawings, as fractions of the star's own box. The outline is the star
        with a smaller one cut out of it (evenodd), inset by the same width on every edge. */
     --rating-shape: polygon(50% 2.4%, 61.8% 38.8%, 100% 38.8%, 69.1% 61.2%, 80.9% 97.6%, 50% 75.1%, 19.1% 97.6%, 30.9% 61.2%, 0% 38.8%, 38.2% 38.8%);
@@ -77,8 +77,8 @@
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
-.rating--sm { --rating-size: 16px; }
-.rating--lg { --rating-size: 28px; }
+.rating--sm { --rating-size: 1rem; }
+.rating--lg { --rating-size: 1.75rem; }
 .rating:has(input) { min-height: var(--control-height); }
 .rating--sm:has(input) { min-height: var(--control-height-sm); }
 .rating--lg:has(input) { min-height: var(--control-height-lg); }

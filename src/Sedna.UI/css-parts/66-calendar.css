@@ -52,8 +52,8 @@
    still keeps. */
 .cal-month {
     --cal-lanes: 3;
-    --cal-event-height: 20px;
-    --cal-day-head: 28px;
+    --cal-event-height: 1.25rem;
+    --cal-day-head: 1.75rem;
     --cal-weeknum-width: 40px;
     display: flex;
     flex-direction: column;
@@ -108,8 +108,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 24px;
-    block-size: 24px;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
     padding-inline: var(--space-2);
     border-radius: var(--radius-pill);
     font-size: var(--text-3);
@@ -135,7 +135,7 @@
     color: var(--muted);
     font-size: var(--text-2);
     font-variant-numeric: tabular-nums;
-    line-height: 24px;
+    line-height: 1.5rem;
     text-align: center;
 }
 button.cal-weeknum { background: none; border-block: none; border-inline-start: none; font-family: inherit; cursor: pointer; }
@@ -291,13 +291,13 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
 .cal-block :is(.cal-event-icon, .cal-event-dot) { margin-inline-end: var(--space-2); }
 
 .cal-event-avatars {
-    --avatar-size: 18px;
+    --avatar-size: 1.125rem;
     --avatar-overlap: 6px;
     --avatar-gap: 1px;
     flex-shrink: 0;
     margin-inline-start: auto;
 }
-.cal-event-avatars > .avatar { --avatar-size: 18px; --avatar-overlap: 6px; --avatar-gap: 1px; font-size: var(--text-1); letter-spacing: -0.04em; }
+.cal-event-avatars > .avatar { --avatar-size: 1.125rem; --avatar-overlap: 6px; --avatar-gap: 1px; font-size: var(--text-1); letter-spacing: -0.04em; }
 .cal-event-avatars > .avatar-more { padding-inline: var(--space-1) 0; font-size: var(--text-1); color: inherit; }
 .cal-block .cal-event-avatars { float: inline-end; margin-block-start: var(--space-1); margin-inline-start: var(--space-2); line-height: 1; }
 
@@ -377,10 +377,10 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .cal-week {
     --cal-days: 7;
     --cal-hours: 24;
-    --cal-hour-height: 48px;
-    --cal-gutter: 56px;
+    --cal-hour-height: 3rem;
+    --cal-gutter: 3.5rem;
     --cal-day-min: 0px;
-    --cal-week-max-height: 560px;
+    --cal-week-max-height: 35rem;
     display: flex;
     flex-direction: column;
     min-inline-size: calc(var(--cal-gutter) + var(--cal-days) * var(--cal-day-min));
@@ -562,9 +562,9 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .cal-timeline {
     --cal-columns: 7;
     --cal-lanes: 2;
-    --cal-event-height: 20px;
+    --cal-event-height: 1.25rem;
     --cal-label-width: 136px;
-    --cal-column-min: 32px;
+    --cal-column-min: 2rem;
     --cal-at: 0;
     --cal-label-edge: var(--shadow-edge-start);
     position: relative;
@@ -704,7 +704,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
    date picker below. */
 .cal-year {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr));
     gap: var(--space-7);
 }
 .cal-year-month { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -799,7 +799,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    block-size: 24px;
+    min-block-size: 1.5rem;
     color: var(--fg-soft);
     font-size: var(--text-2);
     line-height: round(1.5em, 2px);
@@ -810,7 +810,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
 .cal-holiday > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-4); }
 .cal-weekday > .cal-holiday { block-size: auto; }
 .cal-holiday-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@container cal-cell (max-width: 72px) {
+@container cal-cell (max-width: 4.5rem) {
     .cal-holiday-name { display: none; }
 }
 
@@ -859,7 +859,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    block-size: 20px;
+    min-block-size: 1.25rem;
     padding: 0 var(--space-2);
     border: none;
     border-radius: var(--radius-pill);
@@ -922,7 +922,7 @@ button.cal-mark[aria-expanded="true"] { background: var(--brand-tint); color: va
    on the days the app has worked out: `--range-start`, `--in-range` and `--range-end`.
    The band runs between them edge to edge; the ends are solid. Keys beyond Tab are the
    app's: the days are ordinary buttons. */
-.datepicker { inline-size: 288px; max-inline-size: calc(100vw - 32px); padding: var(--space-5); }
+.datepicker { inline-size: 18rem; max-inline-size: calc(100vw - 32px); padding: var(--space-5); }
 .datepicker-head {
     display: flex;
     align-items: center;
@@ -1070,7 +1070,7 @@ button.cal-more:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: var(--brand-text); }
 
 .cal-event-list {
-    --cal-event-height: 24px;
+    --cal-event-height: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -1138,7 +1138,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     /* Past the day number, which keeps the start of the head: its padding, then a
        head's height, which a number's pill is no wider than. */
     padding-inline: calc(var(--space-3) + var(--cal-day-head) + var(--space-1)) var(--space-3);
-    line-height: 24px;
+    line-height: 1.5rem;
 }
 .cal-row-events > .cal-event--background ~ :not(.cal-event--background) { position: relative; z-index: 1; }
 .cal-timeline-row > .cal-row-events > .cal-event--background {

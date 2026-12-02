@@ -94,7 +94,7 @@
 .media-player-text > audio::-webkit-media-controls-panel { background: transparent; }
 /* In a narrow player — on a phone, in a side panel — the actions go under the text
    rather than squeezing the title to nothing. */
-@container sedna-media-player (width < 560px) {
+@container sedna-media-player (width < 35rem) {
     .media-player-body { flex-wrap: wrap; }
     .media-player-body > .media-player-actions { margin-inline-start: auto; }
 }
@@ -172,7 +172,7 @@
    equalizer glyph in the brand. */
 .media-track-num {
     flex-shrink: 0;
-    width: 20px;
+    width: 1.25rem;
     color: var(--muted);
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;

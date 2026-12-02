@@ -119,8 +119,8 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    height: 68px;
-    margin-top: -68px;
+    height: 4.25rem;
+    margin-top: -4.25rem;
     padding-bottom: var(--space-4);
     background: linear-gradient(transparent, var(--bg) 70%);
     pointer-events: none;

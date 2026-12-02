@@ -135,17 +135,17 @@
    between the steps, so an overview of a few stages fits instead of scrolling.
    ─────────────────────────────────────────────────────────────────────────── */
 .workflow {
-    --workflow-node: 232px;
-    --workflow-head: 36px;
+    --workflow-node: 14.5rem;
+    --workflow-head: 2.25rem;
     --workflow-pad: var(--space-6);
     --workflow-wire: 2px;
     --workflow-gap: calc(var(--space-11) + var(--space-4));
     --workflow-lanes: var(--space-9);
     --workflow-curve: 10px;
-    --workflow-mark: 18px;
+    --workflow-mark: 1.125rem;
     --workflow-drop: var(--space-11);
-    --workflow-pill: 22px;
-    --workflow-end: 30px;
+    --workflow-pill: 1.375rem;
+    --workflow-end: 1.875rem;
     /* The centre of the head, from the top of the row: the node's 1px border, its
        padding, half its head. Every wire is hung on this line. */
     --workflow-port: calc(1px + var(--workflow-pad) + var(--workflow-head) / 2);
@@ -200,7 +200,7 @@
        every branch arrive there as one. */
     --workflow-flow-ahead: 135deg;
     --workflow-flow-up: 45deg;
-    --workflow-flow-spacing: 240px;
+    --workflow-flow-spacing: 15rem;
     --workflow-flow-comet: 40px;
     --workflow-flow-speed: 1;
     --workflow-flow-packets: 1;
@@ -259,38 +259,38 @@
 }
 
 .workflow--sm {
-    --workflow-node: 184px;
-    --workflow-head: 28px;
+    --workflow-node: 11.5rem;
+    --workflow-head: 1.75rem;
     --workflow-pad: var(--space-4);
     --workflow-gap: var(--space-10);
     --workflow-lanes: var(--space-7);
     --workflow-curve: 8px;
-    --workflow-mark: 14px;
+    --workflow-mark: 0.875rem;
     --workflow-drop: var(--space-10);
 }
 .workflow--xl {
-    --workflow-node: 360px;
-    --workflow-head: 64px;
+    --workflow-node: 22.5rem;
+    --workflow-head: 4rem;
     --workflow-pad: var(--space-9);
     --workflow-wire: 4px;
     --workflow-gap: calc(var(--space-11) * 2);
     --workflow-lanes: var(--space-11);
     --workflow-curve: 20px;
-    --workflow-mark: 30px;
+    --workflow-mark: 1.875rem;
     --workflow-drop: calc(var(--space-11) + var(--space-9));
-    --workflow-pill: 32px;
-    --workflow-end: 48px;
-    --workflow-flow-spacing: 400px;
+    --workflow-pill: 2rem;
+    --workflow-end: 3rem;
+    --workflow-flow-spacing: 25rem;
     --workflow-flow-comet: 72px;
 }
 .workflow--lg {
-    --workflow-node: 288px;
-    --workflow-head: 48px;
+    --workflow-node: 18rem;
+    --workflow-head: 3rem;
     --workflow-pad: var(--space-7);
     --workflow-gap: calc(var(--space-11) + var(--space-9));
     --workflow-lanes: var(--space-10);
     --workflow-curve: 14px;
-    --workflow-mark: 22px;
+    --workflow-mark: 1.375rem;
 }
 
 .workflow-path {
@@ -456,7 +456,7 @@
     color: var(--fg);
     font-size: var(--text-5);
     font-weight: 600;
-    line-height: 20px;
+    line-height: 1.25rem;
     /* A word is never cut without a hyphen — "Kategorisi|eren" in a squeezed strip. With
        a `lang` on the page the browser hyphenates; without one, a node is as wide as its
        longest word and the strip scrolls. */
@@ -472,7 +472,7 @@
     overflow-x: clip;
     color: var(--muted);
     font-size: var(--text-3);
-    line-height: 16px;
+    line-height: 1rem;
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1241,16 +1241,16 @@
 
 
 /* ── Sizes ────────────────────────────────────────────────────────────────── */
-.workflow--sm .workflow-node-title { font-size: var(--text-4); line-height: 16px; }
-.workflow--sm .workflow-node-meta { font-size: var(--text-2); line-height: 12px; }
+.workflow--sm .workflow-node-title { font-size: var(--text-4); line-height: 1rem; }
+.workflow--sm .workflow-node-meta { font-size: var(--text-2); line-height: 0.75rem; }
 .workflow--sm .workflow-node-icon { font-size: var(--text-6); }
 .workflow--sm .workflow-node { gap: var(--space-4); font-size: var(--text-3); }
-.workflow--lg .workflow-node-title { font-size: var(--text-7); line-height: 26px; }
-.workflow--lg .workflow-node-meta { font-size: var(--text-4); line-height: 22px; }
+.workflow--lg .workflow-node-title { font-size: var(--text-7); line-height: 1.625rem; }
+.workflow--lg .workflow-node-meta { font-size: var(--text-4); line-height: 1.375rem; }
 .workflow--lg .workflow-node-icon { font-size: var(--text-9); border-radius: var(--radius-panel); }
 .workflow--lg .workflow-node { gap: var(--space-6); font-size: var(--text-5); }
-.workflow--xl .workflow-node-title { font-size: var(--text-10); line-height: 36px; }
-.workflow--xl .workflow-node-meta { font-size: var(--text-7); line-height: 28px; }
+.workflow--xl .workflow-node-title { font-size: var(--text-10); line-height: 2.25rem; }
+.workflow--xl .workflow-node-meta { font-size: var(--text-7); line-height: 1.75rem; }
 .workflow--xl .workflow-node-icon { font-size: var(--text-10); border-radius: var(--radius-panel); }
 .workflow--xl .workflow-node { gap: var(--space-7); font-size: var(--text-7); }
 .workflow--xl .workflow-node-now { font-size: var(--text-6); }
@@ -1302,7 +1302,7 @@
     flex-direction: column;
     align-items: stretch;
 }
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
     .workflow--auto {
         --workflow-axis: down;
         --workflow-axis-x: 0;
@@ -1532,9 +1532,9 @@
    words too — the option's own text, or a `.visually-hidden` "chosen". Every option
    shares one set of columns, so the meters and the scores line up down the list. */
 .workflow-decision {
-    --workflow-mark: 16px;
+    --workflow-mark: 1rem;
     display: grid;
-    grid-template-columns: var(--workflow-mark) minmax(0, 1fr) minmax(48px, 28%) auto;
+    grid-template-columns: var(--workflow-mark) minmax(0, 1fr) minmax(3rem, 28%) auto;
     column-gap: var(--space-5);
     row-gap: var(--space-6);
     align-items: center;

@@ -379,7 +379,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
    As a column it does not slide — the content beside it would reflow on every frame —
    so it appears and goes at once. Its block-end safe-area inset is the drawer's own
    padding, at every width. */
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) {
     .layout > dialog.drawer.drawer--dock {
         position: relative;
         inset: auto;

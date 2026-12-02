@@ -34,7 +34,7 @@
    `--muted`. A count is filled by nature, so the tone alone gives the fill. */
 .count-host {
     --count-inset: 2px;
-    --count-size: 14px;
+    --count-size: 0.875rem;
     --count-dot: 8px;
     --count-text: var(--text-1);
     position: relative;
@@ -54,19 +54,19 @@
 .btn--sm.count-host,
 .count-host:not(.btn):has(> i),
 .count-host:has(> .avatar--sm),
-.count-badge--sm { --count-size: 12px; --count-dot: 6px; --count-text: var(--text-1); --count-pad: var(--space-1); }
+.count-badge--sm { --count-size: 0.75rem; --count-dot: 6px; --count-text: var(--text-1); --count-pad: var(--space-1); }
 .btn--lg.count-host,
 .count-host:has(> .avatar--lg),
-.count-badge--lg { --count-size: 16px; --count-dot: 10px; --count-text: var(--text-2); --count-pad: var(--space-2); }
+.count-badge--lg { --count-size: 1rem; --count-dot: 10px; --count-text: var(--text-2); --count-pad: var(--space-2); }
 
 .count-badge {
     position: absolute;
     inset-block-start: var(--count-inset);
-    inset-inline-start: calc(100% - var(--count-inset) - var(--count-size, 14px) / 2);
+    inset-inline-start: calc(100% - var(--count-inset) - var(--count-size, 0.875rem) / 2);
     translate: 0 -50%;
     box-sizing: border-box;
-    min-width: var(--count-size, 14px);
-    height: var(--count-size, 14px);
+    min-width: var(--count-size, 0.875rem);
+    min-height: var(--count-size, 0.875rem);
     padding: 0 var(--count-pad, var(--space-2));
     border-radius: var(--radius-pill);
     background: var(--brand);

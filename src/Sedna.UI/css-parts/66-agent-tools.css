@@ -56,7 +56,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    min-block-size: 40px;
+    min-block-size: 2.5rem;
     padding: var(--space-3) var(--space-5);
     cursor: pointer;
     list-style: none;
@@ -70,8 +70,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 24px;
-    block-size: 24px;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     border-radius: var(--radius-inner);
     background: var(--surface-strong);
     color: var(--muted);

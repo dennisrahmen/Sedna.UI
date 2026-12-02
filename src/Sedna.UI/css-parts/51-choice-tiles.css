@@ -17,7 +17,7 @@
    tint say which is chosen (--selected), and its focus ring says where the keyboard is.
    `--choice-min` is the narrowest a tile gets before the row wraps. */
 .choice-tiles {
-    --choice-min: 160px;
+    --choice-min: 10rem;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--choice-min), 100%), 1fr));
     gap: var(--space-5);

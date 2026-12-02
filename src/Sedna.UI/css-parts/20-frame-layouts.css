@@ -20,7 +20,7 @@
 .auth-brand img { width: 32px; height: 32px; border-radius: var(--radius-surface); }
 /* Capped rather than stretched: a sign-in form the width of a desktop screen has
    inputs nobody can aim at, and reads as an unfinished page. */
-.auth-card { width: 100%; max-width: 380px; }
+.auth-card { width: 100%; max-width: 23.75rem; }
 .auth-foot { color: var(--muted); font-size: var(--text-3); text-align: center; }
 
 /* Content that owns the whole area below the header — a map, a board, a diagram

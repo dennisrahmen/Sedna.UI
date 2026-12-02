@@ -535,8 +535,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 22px;
-    height: 22px;
+    width: 1.375rem;
+    height: 1.375rem;
     margin-block: -3px;
     margin-inline-start: auto;
     padding: 0;
@@ -1031,7 +1031,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
    Only geometry and a token-valued surface here — a layout query decides how much
    room there is, never what something looks like. A viewport query, because a table
    cannot be the container its own rows are measured against. */
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
     .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .table--stack tr::after { content: none; }
     .table--stack tr { display: block; margin-bottom: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }

@@ -39,7 +39,7 @@
 .page :is(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --page-sticky-top: 0px; }
 /* A flowing page on a phone is not a scroller: the document is, and what sticks stands
    under the topbar that sticks to it. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow > .content > .page { --page-sticky-top: var(--safe-block-start); }
     .layout--flow:has(> .content > .topbar) > .content > .page { --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height)); }
 }

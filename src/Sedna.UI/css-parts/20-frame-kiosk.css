@@ -33,6 +33,7 @@
     box-sizing: border-box;
     background: var(--bg);
 }
+/* Pixel queries on purpose: the zoom follows the display's pixel count, a device property that text size does not change. */
 @media (min-width: 1366px) { .kiosk { --kiosk-zoom: 1.067; } }
 @media (min-width: 1920px) { .kiosk { --kiosk-zoom: 1.5; } }
 @media (min-width: 2560px) { .kiosk { --kiosk-zoom: 2; } }

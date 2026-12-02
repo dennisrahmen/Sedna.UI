@@ -490,7 +490,7 @@
     position-try-fallbacks: flip-block;
     position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
-    min-inline-size: 220px;
+    min-inline-size: 13.75rem;
     max-block-size: 16rem;
     overflow-y: auto;
     z-index: 550;
@@ -548,6 +548,8 @@
    A dropdown is a sheet while its trigger says it is open — `aria-expanded="true"` on the
    anchor's own child or on its `data-menu-toggle` — so a panel shown open for another
    reason, a field's results under it, keeps its place under its anchor. */
+/* px on purpose: the phone and portrait tablet widths are a device class, and the sheet is
+   for a thumb, whatever the text size. */
 @media (max-width: 767px) {
     .menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]) > .menu,
     .menu[popover]:not([data-menu-raised]) {

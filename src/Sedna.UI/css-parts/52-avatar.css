@@ -24,7 +24,7 @@
        out: the next avatar's centre, measured from this one's own box. Past the
        right edge in LTR; 70-rtl.css mirrors it, because a radial-gradient position is
        physical and margin-inline-start is not. */
-    --avatar-size: 28px;
+    --avatar-size: 1.75rem;
     --avatar-overlap: 8px;
     --avatar-gap: 2px;
     --avatar-cut-x: calc(100% + var(--avatar-size) / 2 - var(--avatar-overlap));
@@ -44,11 +44,11 @@
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar i { font-size: var(--text-6); }
 
-.avatar--sm { --avatar-size: 22px; --avatar-overlap: 6px; font-size: var(--text-1); }
+.avatar--sm { --avatar-size: 1.375rem; --avatar-overlap: 6px; font-size: var(--text-1); }
 /* An even size in the 22px circle: an odd one sits on a half pixel and the glyph
    rounds off-centre. */
 .avatar--sm i { font-size: var(--text-5); }
-.avatar--lg { --avatar-size: 40px; --avatar-overlap: 11px; font-size: var(--text-6); }
+.avatar--lg { --avatar-size: 2.5rem; --avatar-overlap: 11px; font-size: var(--text-6); }
 .avatar--lg i { font-size: var(--text-9); }
 
 /* Neutral, for an actor with no brand meaning — a system account, an unknown
@@ -316,7 +316,7 @@
    logical and so mirror in RTL. The hole is a radial-gradient position and does not,
    which is why 70-rtl.css restates --avatar-cut-x for it. */
 .avatar-pair {
-    --avatar-pair-size: var(--avatar-size, 28px);
+    --avatar-pair-size: var(--avatar-size, 1.75rem);
     display: inline-grid;
     flex-shrink: 0;
     width: var(--avatar-pair-size);
