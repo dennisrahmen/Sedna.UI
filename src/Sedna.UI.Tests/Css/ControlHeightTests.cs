@@ -56,11 +56,9 @@ public class ControlHeightTests
         { ".chip", "min-height" },
         { ".chip--lg", "min-height" },
         // A one-time code's cells are as wide as the tier's height, and the field is as tall.
-        { ".form-input.form-code", "--code-cell" },
-        { ".form-input.form-code--sm", "--code-cell" },
-        { ".form-input.form-code--sm", "min-height" },
-        { ".form-input.form-code--lg", "--code-cell" },
-        { ".form-input.form-code--lg", "min-height" },
+        { ".form-code", "--code-cell" },
+        { ".form-code--sm", "--code-cell" },
+        { ".form-code--lg", "--code-cell" },
         // An editable rating is a row of radios, and lines up with the field beside it.
         { ".rating:has(input)", "min-height" },
         { ".rating--sm:has(input)", "min-height" },

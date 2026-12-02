@@ -5399,46 +5399,72 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-signature:has([data-signature-value][aria-invalid="true"]) .form-signature-pad { border-color: var(--field-border-danger); }
 }
 @layer sedna.paint {
-.form-input.form-code {
+.form-code {
     --code-cell: var(--control-height);
     --code-edge: var(--code-divider);
     --code-length: 6;
     --code-group: var(--code-length);
-    --code-inset: calc((var(--code-cell) - 1ch) / 2);
-    width: calc(var(--code-length) * var(--code-cell) + 2 * var(--code-inset) + 4px);
-    max-width: 100%;
-    padding-block: 0;
-    padding-inline: calc(2 * var(--code-inset)) 0;
+    display: inline-block;
+    position: relative;
+    box-sizing: border-box;
+    inline-size: calc(var(--code-length) * var(--code-cell));
+    block-size: var(--code-cell);
+    max-inline-size: 100%;
+    overflow: clip;
+    background-color: var(--bg);
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-control);
+    color: var(--fg);
     font-family: var(--font-mono);
     font-size: var(--text-8);
     font-variant-numeric: tabular-nums;
-    letter-spacing: calc(var(--code-cell) - 1ch);
-    text-align: start;
+    vertical-align: middle;
+    transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
     background-image:
         repeating-linear-gradient(to right, transparent 0 calc(var(--code-group) * var(--code-cell) - 3px), var(--code-edge) 0 calc(var(--code-group) * var(--code-cell))),
-        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell)),
-        linear-gradient(var(--code-edge), var(--code-edge));
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell));
     background-size:
         calc((var(--code-length) - 0.5) * var(--code-cell)) 100%,
-        calc(var(--code-length) * var(--code-cell)) 100%,
-        1px 100%;
-    background-position: var(--code-inset) 0;
+        calc((var(--code-length) - 1) * var(--code-cell) + 1px) 100%;
     background-repeat: no-repeat;
     background-origin: padding-box;
 }
-.form-input.form-code--sm {
-    --code-cell: var(--control-height-sm);
-    min-height: var(--control-height-sm);
-    font-size: var(--text-5);
+.form-code-input {
+    display: block;
+    box-sizing: border-box;
+    inline-size: calc((var(--code-length) + 1) * var(--code-cell));
+    block-size: 100%;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: calc((var(--code-cell) - 1ch) / 2 - 1px) 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: calc(var(--code-cell) - 1ch);
+    text-align: start;
+    line-height: round(1.4em, 2px);
 }
-.form-input.form-code--lg {
-    --code-cell: var(--control-height-lg);
-    min-height: var(--control-height-lg);
-    font-size: var(--text-9);
+.form-code--sm { --code-cell: var(--control-height-sm); font-size: var(--text-5); }
+.form-code--lg { --code-cell: var(--control-height-lg); font-size: var(--text-9); }
+.form-code:has(> .form-code-input:focus) {
+    border-color: var(--field-border-focus);
+    box-shadow: 0 0 0 2px var(--brand-glow);
 }
-.form-input.form-code:disabled { --code-edge: var(--disabled-border); }
-.form-input.form-code[aria-invalid="true"] { --code-edge: var(--field-border-danger); }
-.form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
+.form-code:has(> .form-code-input:disabled) {
+    --code-edge: var(--disabled-border);
+    background-color: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    color: var(--disabled-fg);
+    cursor: not-allowed;
+}
+.form-code:has(> .form-code-input[data-state="warn"]) { --code-edge: var(--field-border-warn); border-color: var(--field-border-warn); }
+.form-code:has(> .form-code-input[data-state="warn"]:focus) { box-shadow: 0 0 0 2px var(--focus-ring); }
+.form-code:has(> .form-code-input[aria-invalid="true"]) { --code-edge: var(--field-border-danger); border-color: var(--field-border-danger); }
+.form-code:has(> .form-code-input[aria-invalid="true"]:focus) { box-shadow: 0 0 0 2px var(--focus-ring); }
+.form-code-input::placeholder { color: var(--placeholder); }
 .text-code {
     --code-tracking: 0.12em;
     --code-group-gap: 0.6em;
@@ -16539,6 +16565,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     button.badge-more:focus-visible,
     .btn-bare:focus-visible,
     .form-input:focus,
+    .form-code:has(> .form-code-input:focus),
+    .form-code:has(> .form-code-input[aria-invalid="true"]:focus),
+    .form-code:has(> .form-code-input[data-state="warn"]:focus),
     .form-select:focus,
     .form-check input:focus-visible,
     .switch input[type="checkbox"]:focus-visible,
@@ -16653,7 +16682,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .graph:focus-visible:not([data-graph-pointer])::after { outline: 2px solid CanvasText; outline-offset: -2px; }
     .chart:focus-visible:not([data-chart-pointer])::after { outline: 2px solid CanvasText; outline-offset: -2px; }
     button.chart-key:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
-    .form-input.form-code { forced-color-adjust: none; }
+    .form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
     .nav-link.active,
@@ -17077,6 +17106,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .skip-link        { transition: none; }
     .btn              { transition: none; }
     .form-input,
+    .form-code,
     .form-select      { transition: none; }
     .form-check input[type="checkbox"] { transition: none; }
     .listbox          { transition: none; }

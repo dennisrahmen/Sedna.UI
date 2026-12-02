@@ -1,7 +1,7 @@
 @page "/form-code"
 
 <CatHead Title="One-time codes">
-    <code>.form-code</code> on one <code>.form-input</code> draws a short code &mdash; a sign-in code, a
+    A <code>span.form-code</code> around one <code>input.form-code-input</code> draws a short code &mdash; a sign-in code, a
     PIN &mdash; as a row of cells, one character to a cell. The input is the field: it posts its
     <code>name</code> with no script, and the browser validates its <code>required</code>,
     <code>pattern</code> and <code>maxlength</code>. <code>.text-code</code> is the read-only
@@ -12,7 +12,9 @@
     <CatExample TExample="Examples.FormCode.Code" Title="Sign-in code" Demo="ex-demo--block">
         <p>
             <code>--code-length</code> is the number of cells and equals <code>maxlength</code>; the
-            input is that many cells wide. <code>inputmode="numeric"</code> brings up the number pad,
+            box is that many cells wide, with nothing before the first or after the last, so a click anywhere in it
+            is a click in a cell and a full code does not scroll. The input is a cell wider than the box and the box
+            clips it. <code>inputmode="numeric"</code> brings up the number pad,
             <code>pattern</code> is what the browser checks on submit, and
             <code>autocomplete="one-time-code"</code> is where a phone offers the code it just received.
             Pasting and autofilling are the platform's own: a code longer than <code>maxlength</code> is
@@ -31,16 +33,16 @@
 
     <CatExample TExample="Examples.FormCode.Sizes" Title="Three sizes" Demo="ex-demo--block">
         <p>
-            <code>.form-code--sm</code> and <code>.form-code--lg</code> go beside <code>.form-code</code>,
-            as the field&rsquo;s own <code>.form-input--sm</code> and <code>--lg</code> do, and every cell is
+            <code>.form-code--sm</code> and <code>.form-code--lg</code> go beside <code>.form-code</code>
+            on the box, as the field&rsquo;s own <code>.form-input--sm</code> and <code>--lg</code> do, and every cell is
             square at that tier&rsquo;s <a href="/concepts">control height</a>.
         </p>
     </CatExample>
 
     <CatExample TExample="Examples.FormCode.Rejected" Title="Rejected code" Demo="ex-demo--block">
         <p>
-            It is a <code>.form-input</code>, so a rejected code is <code>aria-invalid="true"</code> on the
-            one input, pointing at the message with <code>aria-describedby</code>, exactly as on a
+            A rejected code is <code>aria-invalid="true"</code> on the one input, which the box reads for its
+            edge and ring, pointing at the message with <code>aria-describedby</code>, exactly as on a
             <a href="/form-validation">text field</a>; the dividers take the edge&rsquo;s colour.
         </p>
     </CatExample>

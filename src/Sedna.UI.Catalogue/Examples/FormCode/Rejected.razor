@@ -1,8 +1,6 @@
 <div class="form-field">
     <label class="form-label form-label--required" for="oc-wrong">Sign-in code</label>
-    <input class="form-input form-code" id="oc-wrong" name="code" value="482913" style="--code-length: 6"
-           inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required
-           aria-invalid="true" aria-describedby="oc-wrong-err" />
+    <span class="form-code" style="--code-length: 6"><input class="form-code-input" id="oc-wrong" name="code" value="482913" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required aria-invalid="true" aria-describedby="oc-wrong-err" /></span>
     <p class="form-error" id="oc-wrong-err">
         <i class="ri-error-warning-line"></i>
         <span>That code does not match. Check the latest message, or send a new code.</span>

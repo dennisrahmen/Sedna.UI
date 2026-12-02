@@ -61,6 +61,7 @@
     /* ── Tier 2 — the paint ─────────────────────────────────────────────── */
     .btn              { transition: none; }   /* 33 */
     .form-input,
+    .form-code,
     .form-select      { transition: none; }   /* 34 */
     .form-check input[type="checkbox"] { transition: none; }   /* 34 */
     .listbox          { transition: none; }   /* 60 */

@@ -120,6 +120,9 @@
        ring that is not painted leaves nothing whatsoever to say where the keyboard is. */
     .btn-bare:focus-visible,
     .form-input:focus,
+    .form-code:has(> .form-code-input:focus),
+    .form-code:has(> .form-code-input[aria-invalid="true"]:focus),
+    .form-code:has(> .form-code-input[data-state="warn"]:focus),
     /* The select declares its ring in the same rule .form-input does, so it needs
        the same restatement here — it was missing, and a focused dropdown in this
        mode had nothing on it at all. */
@@ -249,7 +252,7 @@
        the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
     /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
        they are drawn in the system colours the tokens above name. */
-    .form-input.form-code { forced-color-adjust: none; }
+    .form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
 

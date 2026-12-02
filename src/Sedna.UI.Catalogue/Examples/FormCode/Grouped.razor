@@ -1,7 +1,5 @@
 <div class="form-field">
     <label class="form-label form-label--required" for="oc-recovery">Recovery code</label>
-    <input class="form-input form-code" id="oc-recovery" name="recovery" style="--code-length: 8; --code-group: 4"
-           autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" pattern="[A-Za-z0-9]{8}" required
-           aria-describedby="oc-recovery-hint" />
+    <span class="form-code" style="--code-length: 8; --code-group: 4"><input class="form-code-input" id="oc-recovery" name="recovery" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" pattern="[A-Za-z0-9]{8}" required aria-describedby="oc-recovery-hint" /></span>
     <p class="form-hint" id="oc-recovery-hint">One of the 10 codes you saved when you turned on two-step sign-in.</p>
 </div>

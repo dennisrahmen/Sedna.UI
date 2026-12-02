@@ -68,18 +68,17 @@
     "src/Sedna.UI/js-parts/21-readonly.js": "5b20258743ff7fbd"
   },
   "/form-code": {
-    "src/Sedna.UI.Catalogue/Components/Pages/FormCode.razor": "674e30ceb82d9eda",
-    "src/Sedna.UI.Catalogue/Examples/FormCode/Code.razor": "43cbfa698b45e261",
-    "src/Sedna.UI.Catalogue/Examples/FormCode/Disabled.razor": "388fc6e15115efaa",
-    "src/Sedna.UI.Catalogue/Examples/FormCode/Grouped.razor": "05dd26b10af96855",
+    "src/Sedna.UI.Catalogue/Components/Pages/FormCode.razor": "84d169008ad33008",
+    "src/Sedna.UI.Catalogue/Examples/FormCode/Code.razor": "566cd7b9d4ddf388",
+    "src/Sedna.UI.Catalogue/Examples/FormCode/Disabled.razor": "613bc304ca2175c9",
+    "src/Sedna.UI.Catalogue/Examples/FormCode/Grouped.razor": "d425548f9778c3b3",
     "src/Sedna.UI.Catalogue/Examples/FormCode/ReadOut.razor": "6dfacefb7e99390c",
     "src/Sedna.UI.Catalogue/Examples/FormCode/ReadOutDialog.razor": "aff6667229b17b59",
     "src/Sedna.UI.Catalogue/Examples/FormCode/ReadOutSizes.razor": "7b5ef432bcb05d32",
-    "src/Sedna.UI.Catalogue/Examples/FormCode/Rejected.razor": "a9a056b9fcfbe394",
-    "src/Sedna.UI.Catalogue/Examples/FormCode/Sizes.razor": "356fa65b7a22e2de",
+    "src/Sedna.UI.Catalogue/Examples/FormCode/Rejected.razor": "a23b5b537a39a890",
+    "src/Sedna.UI.Catalogue/Examples/FormCode/Sizes.razor": "e64463289a08f0cd",
     "src/Sedna.UI/css-parts/34-forms.css": "b5726b418773c2ca",
-    "src/Sedna.UI/css-parts/46-form-layout.css": "b417a24502281184",
-    "src/Sedna.UI/css-parts/48-form-code.css": "158bf6b551738c33",
+    "src/Sedna.UI/css-parts/48-form-code.css": "165d5cd5cd8ac7c9",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "d3f08484ebaa71d4"
   },
   "/form-color": {
