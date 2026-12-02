@@ -56,7 +56,7 @@ public class StateArtTests : ScriptTestBase
                 <svg class="state-art state-art--lg" id="brand" aria-hidden="true"><use href="#session-expired" /></svg>
                 <svg class="state-art state-art--lg state-art--danger" id="danger" aria-hidden="true"><use href="#session-expired" /></svg>
             </div>
-            <span id="probe-brand" style="color: var(--brand)"></span>
+            <span id="probe-brand" style="color: var(--brand-solid)"></span>
             <span id="probe-danger" style="color: var(--danger-fg)"></span>
             """);
 
@@ -124,13 +124,15 @@ public class StateArtTests : ScriptTestBase
             """, new object[] { png, x, y });
     }
 
-    private static async Task<int[]> Rgb(IPage page, string expression)
-    {
-        var css = await page.EvaluateAsync<string>($"() => {expression}");
-        var parts = css.Replace("rgb(", "", StringComparison.Ordinal).Replace("rgba(", "", StringComparison.Ordinal)
-            .TrimEnd(')').Split(',');
-        return [int.Parse(parts[0].Trim()), int.Parse(parts[1].Trim()), int.Parse(parts[2].Trim())];
-    }
+    /// <summary>The colour an expression gives, as the 8-bit sRGB the browser paints: a colour worked out from a main colour is not serialised as rgb().</summary>
+    private static async Task<int[]> Rgb(IPage page, string expression) =>
+        await page.EvaluateAsync<int[]>($$"""
+            () => { const css = {{expression}};
+                    const k = document.createElement('canvas'); k.width = k.height = 1;
+                    const x = k.getContext('2d', { willReadFrequently: true });
+                    x.fillStyle = css; x.fillRect(0, 0, 1, 1);
+                    const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; }
+            """);
 
     private static int Distance(int[] a, int[] b) =>
         Math.Abs(a[0] - b[0]) + Math.Abs(a[1] - b[1]) + Math.Abs(a[2] - b[2]);

@@ -3,7 +3,7 @@ import cytoscape from '../lib/cytoscape/cytoscape.js';
 const TONE_TOKENS = {
     '1': '--viz-1', '2': '--viz-2', '3': '--viz-3', '4': '--viz-4', '5': '--viz-5', '6': '--viz-6',
     go: '--go-solid', warn: '--warn-solid', danger: '--danger-solid', info: '--info-solid',
-    muted: '--muted', brand: '--brand', accent: '--accent',
+    muted: '--muted', brand: '--brand-solid', accent: '--accent-text',
 };
 const SHAPES = {
     circle: 'ellipse', dot: 'ellipse', ellipse: 'ellipse',
@@ -309,9 +309,9 @@ function palette(colours) {
         muted: c('--muted', fg),
         line: c('--border-strong', fg),
         border: c('--border', fg),
-        brand: c('--brand', fg),
-        selected: c('--selected', c('--brand', fg)),
-        accent: c('--accent', fg),
+        brand: c('--brand-solid', fg),
+        selected: c('--selected', c('--brand-solid', fg)),
+        accent: c('--accent-text', fg),
         ring: c('--brand-ring', fg),
         raised: c('--surface-raised-2', c('--card-bg')),
         tint: c('--brand-tint', c('--card-bg')),

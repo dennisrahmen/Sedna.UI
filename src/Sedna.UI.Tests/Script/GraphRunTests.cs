@@ -153,7 +153,7 @@ public class GraphRunTests : GraphTestBase
             const out = {
                 tokens: {
                     go: paintOf('var(--go-solid)'), warn: paintOf('var(--warn-solid)'), danger: paintOf('var(--danger-solid)'),
-                    agent: paintOf('var(--agent-to)'), brand: paintOf('var(--brand)'), line: paintOf('var(--border-strong)'),
+                    agent: paintOf('var(--agent-to)'), brand: paintOf('var(--brand-solid)'), line: paintOf('var(--border-strong)'),
                     tone: paintOf('var(--viz-3)'),
                 },
             };

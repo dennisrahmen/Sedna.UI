@@ -708,7 +708,7 @@ public class WorkflowLayoutTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var page = await OpenRun($"""
-            <ol class="workflow" id="wf" style="--workflow-trail: var(--info-solid); --workflow-flow: var(--brand)">
+            <ol class="workflow" id="wf" style="--workflow-trail: var(--info-solid); --workflow-flow: var(--brand-solid)">
                 <li class="workflow-step" data-state="done">{Node("c1", "One")}</li>
                 <li class="workflow-step" id="c2" data-state="done">{Node("c2n", "Two")}</li>
                 <li class="workflow-step" id="c3" data-state="running">{Node("c3n", "Three")}</li>
@@ -718,7 +718,7 @@ public class WorkflowLayoutTests : ScriptTestBase
 
         Assert.Contains(await page.EvaluateAsync<string>("() => colour('--info-solid')"),
             await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('c2'), '::before').backgroundImage"), StringComparison.Ordinal);
-        Assert.Contains(await page.EvaluateAsync<string>("() => colour('--brand')"),
+        Assert.Contains(await page.EvaluateAsync<string>("() => colour('--brand-solid')"),
             await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('c3'), '::before').backgroundImage"), StringComparison.Ordinal);
     }
 

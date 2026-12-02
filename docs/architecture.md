@@ -420,88 +420,12 @@ Two consequences for a rule that sets a control's height:
   it exists for: a stored preference of `"system"` follows the OS while the page is open, and an app
   that only called `LoadSettingsAsync` once never hears about it.
 
-The **base** — canvas, chrome, cards, borders, muted text — is the `slate` ramp, so a theme changes
-it like any other ramp. `SednaRamp.Surface(anchor)` generates all fourteen surface steps from the
-colour the canvas should be, because `FromAnchor`'s curve is fit to brand hues and puts step 900 at
-more than half lightness. `SednaTheme.Graphite` is the shipped example. The named surface roles
-(`--surface-app`, `--surface-chrome`, `--surface-content`) and the elevation ladder
+The **base** — canvas, chrome, cards, borders, muted text — is the `slate` ramp, worked out from the
+`--base` colour. `SednaRamp.Surface(base)` works all fourteen surface steps out of it, because `FromMain`'s
+steps are indexed by luminance and lose chroma towards white. `SednaTheme.Graphite` is the shipped example.
+The named surface roles (`--surface-app`, `--surface-chrome`, `--surface-content`) and the elevation ladder
 (`--surface-raised-1/-2/-3`, applied automatically to a card inside a card) resolve through that
 ramp, so they follow a themed base with no rule changed.
-
-`boot.js` also writes two **cookies**, both opt-in and neither read by the library — they exist so a
-server-rendered app can get right on its first render what only the browser knows.
-`data-lang-cookie="true"` writes the stored language to `<prefix>lang`; `data-tz-cookie="<name>"`
-writes `Intl.DateTimeFormat().resolvedOptions().timeZone` to the cookie named, and only when it
-differs from the one already there. Both are written before first paint. The first request of a session
-carries neither, so an app needs a configured fallback and must **not** reload to obtain one: the next
-navigation already carries it.
-
-**`ISednaUi.GetTimeZoneAsync()` is the same zone from a circuit**, read from `Intl` at call time and
-stored nowhere. The cookie answers the first *server render*; this answers the first *session*, where
-there is no cookie yet and a Blazor Server navigation is not an HTTP request that could collect one.
-An app rendering UTC instants on the reader's clock wants both, and keeps its configured fallback for
-the render before either answers.
-
-`dir` and `lang` are the two that are written **only from a stored choice**. Both are attributes the host
-page declares about itself, so with nothing stored they are left exactly as the document wrote them — the
-library never infers a document's direction or language from the browser's. Never derive `lang` from
-`navigator.language`: it relabels an English page as German for anybody visiting with a German browser.
-
-**`data-theme` and `data-variant` are two orthogonal attributes**, both always present, never absent:
-
-- **`data-theme`** — *which* theme, by name; with nothing stored, the default theme.
-- **`data-variant`** — `dark` or `light` — *which variant* of it, what a reader toggles.
-
-The theme name with nothing stored is `SednaUiOptions.Default` — the theme `SednaUiBrand.ToCss`
-emits at bare `:root`. It reaches the browser twice, because the boot script runs before any interop
-can: `data-theme-default` on the boot script tag, and `themeDefault` from `ISednaUi.ConfigureAsync()`.
-Both fall back to `sedna`, so an app that changes neither behaves as before.
-
-Consuming apps select on `:root[data-variant="light"], :root [data-variant="light"]` to brand the light
-palette — the page, and a subtree that names the light variant — so that selector has to match whenever
-the light palette is in use. The dark values of tokens that differ by variant go in
-`:root, :root :where([data-variant="dark"])`. The two used to be one attribute (`data-theme` took
-`dark`/`light` directly), which is why there was nowhere to put a second theme; splitting them is a
-breaking change, permitted pre-1.0 (see [releasing](releasing.md)).
-
-`prefers-color-scheme` resolves into `data-variant` inside `boot.js`, never as a `@media` block —
-a media block would make the light palette reachable without the attribute, and every consuming app's
-light-theme branding would silently stop applying. `sedna.variant` in `localStorage` can hold a stored
-`"system"`, which is a real, user-selectable third mode rather than a value collapsed to `dark`/`light`
-on read: with it stored, the variant follows a live `matchMedia('(prefers-color-scheme: light)')`
-listener, and a stored `dark`/`light` still wins outright over both the listener and the boot script
-tag's own `data-variant-default`. With nothing stored, the main script reads `data-variant-default` and
-`data-theme-default` off the boot script's tag as well: `settings.load()` reports the default the page
-was drawn in and `settings.apply()`, which runs whenever any other setting changes, resolves it again —
-a `"system"` default keeps following the machine — and neither default is ever written to storage.
-
-**`data-variant` on any element scopes the variant to that subtree.** The attribute is the library's: an element that carries it for another purpose of the app's own is a subtree now, so name that attribute something else. `<section data-variant="dark">` on a
-light page reads as a dark page inside — text, controls, badges, native form controls and scrollbars — and
-`"light"` does the same on a dark one. The token blocks that remap by variant, colour-blind palette,
-contrast or forced colours each carry a second selector for the subtree, listed with the page's own form
-(`:root :where([data-variant])`, `:root [data-variant="light"]`), at the same specificity, so the cascade
-between them is the same inside the subtree as on the page. Only the **variant-sensitive tokens** are
-redeclared there — what those blocks remap, and every token that reads one, because a derived token resolves
-where it is declared. The rest of `:root` — spacing, type, motion, a family that is the same in both
-variants — is declared once and inherited, which is why a subtree keeps the page's density and an app's own
-override of such a token. `01-tokens.css` holds the two blocks and `ScopedVariantTests` keeps every token in
-the right one. The subtree sets `color` and `color-scheme` and paints no background. A theme's own roles
-(`SednaTheme.DarkRoles`, `LightRoles`) reach the subtree through the same selector lists. An app's own
-override of a token that differs by variant names the subtree in its selector, as
-[getting started](getting-started.md#your-own-css) shows.
-
-The colour-blind palette (`data-cvd="1"`) remaps only the `go` family to blue, so go and danger read as
-blue against red. Amber and the brand colour are unchanged.
-
-`data-density="compact"` and `data-density="touch"` are token remaps of spacing and control heights,
-on `<html>` for the page or on any element for the part inside it, as `data-variant` is; `data-density="comfortable"`
-on an element gives a part of a compact page the default back.
-Neither touches the type, which the reader sizes with the browser's zoom. Compact tightens and keeps the
-small control tier at 24px; touch loosens and puts the default control at 44px. Both move the page's
-rhythm and padding (`--page-rhythm`, `--page-pad`) and the three control heights
-(`--control-height-sm`, `--control-height`, `--control-height-lg`). Each tightens table cells through `--cell-pad-y` /
-`--cell-pad-x` — and the rows of a check-answers list, `.kv` rows beside a `.kv-action`, through `--cell-pad-y` too — and every card part — `.card-head`, `.card-body`, `.card-foot` — through `--card-pad-block` / `--card-pad-inline`, and every `.list-row` — in a card or not — through `--list-pad-block` / `--list-pad-inline`, with `--list-gap` between the cards of a `.list--cards`. An app's own component tightens with them by reading
-the same tokens; page-specific components with other spacing are the app's to tighten.
 
 On a coarse pointer every text field — `input` of a typed kind, `select`, `textarea`, the library's and
 an app's own — is set at 16px, whatever the density, because Safari on iOS and iPadOS zooms the page
@@ -509,53 +433,27 @@ when a smaller field takes focus.
 
 ## Branding
 
-A theme is data, not a stylesheet. `SednaTheme` names a palette for each of the two variants —
-`Dark` and `Light` — and both are required constructor arguments, so a one-variant theme cannot
-be constructed. `SednaTheme.Sedna` is the built-in, built from the literal values in
-`00-palette.css`; `SednaThemeTests` asserts the two never drift apart. For Sedna itself the two
-variants are the same palette object, because tier 1 is not remapped by variant (see
-[Theming](#theming) above) — a theme whose brand needs different anchors per variant supplies
-two different palettes instead.
+A theme is data, not a stylesheet: a name and a `SednaColours`, the eight main colours (`Base`, `Brand`,
+`Accent`, `Info`, `Go`, `Warn`, `Danger`, `Secret`) and a ninth categorical hue, `Indigo`. The stylesheet
+works every ramp step and role out of them, in both variants, so a theme names no step and both variants
+exist by construction. `SednaTheme.Sedna` is `SednaColours.Sedna`; `SednaThemeTests` asserts it matches
+the literals in `00-palette.css`.
 
-A `SednaPalette` holds the twelve ramps `00-palette.css` declares — `Slate`, `Coral`, `Orbit`,
-`Navy` and the eight support hues — each a `SednaRamp`. Build a `SednaRamp` from an
-already-designed set of steps, taken verbatim, or generate one from a single anchor colour:
+`SednaPalette(colours)` works the same ramps out in C#, for reading what a theme resolves to — in a test,
+a contrast tool, the theme builder. Each `SednaRamp` comes from one colour:
 
 ```csharp
-var ramp = SednaRamp.FromAnchor("#2f6fed", anchorStep: 500);
+var ramp = SednaRamp.FromMain("#2f6fed");
 ```
 
-`FromAnchor` follows `docs/BRANDING.md` §2.1 — a lightness curve shared across every generated
-ramp, and a chroma bell that peaks at the anchor step. It is implemented over a direct sRGB ⇄
-OKLCH conversion, not a package: the library takes no third-party dependency (see
-[the token contract](#the-token-contract) above).
+`FromMain` follows `docs/BRANDING.md` §2: step N has the same relative luminance for every hue, a main
+colour is kept wherever it already reads, and the algorithm is the stylesheet's own, held equal to it by
+`ColourFormulaTests` in both engines. It is implemented over a direct sRGB ⇄ OKLCH conversion, not a
+package: the library takes no third-party dependency (see [the token contract](#the-token-contract) above).
+`SednaRamp.Surface(base)` is the neutral spine. Neither pins a step: a colour the design mandates is the
+main colour itself, and is used as it is.
 
-**The anchor step is not the anchor colour.** The anchor supplies hue and chroma; its lightness
-comes from the shared curve like every other step's. For a brand colour that is mandated rather
-than chosen, pin it:
-
-```csharp
-var ramp = SednaRamp.FromAnchor("#D62828", anchorStep: 600, exactAnchor: true);
-```
-
-Only that step is pinned — the rest are still generated around it. The anchor has to fit where it is
-pinned, lighter than the step below and darker than the step above, or it is rejected naming the step
-it does fit: the semantic tier reads neighbouring steps as hover and active states of one another,
-and a reversed ramp ships a hover state lighter than its resting state. `exactAnchor` and
-`contrastSolvedStep` cannot claim the same step, because they decide it by opposite rules.
-
-`SednaRamp.Surface` works the same way: the anchor sets the base ramp's hue and chroma, each step's
-lightness comes from the measured surface profile, and `exactAnchor: true` pins a mandated grey —
-`SednaRamp.Surface("#7B7B7A", anchorStep: 500, exactAnchor: true)` — under the same fit rule.
-
-`exactAnchor` keeps the colour the ramp is generated from, so its hue and chroma reach every step.
-When the hue comes from one colour and an exact step from another — a neutral canvas and a logo grey
-with a trace of warmth — generate from the first and pin the second with `WithStep`, which replaces
-one step and nothing else, under the same fit rule:
-
-```csharp
-var slate = SednaRamp.Surface("#171717").WithStep(500, "#7B7B7A");
-```
+A role a ramp cannot express goes in `DarkRoles` and `LightRoles`, as before.
 
 Register themes and emit the palette CSS:
 
@@ -575,9 +473,9 @@ builder.Services.AddSednaUi(o =>
 ```
 
 `SednaBrandStyle` reads the registered themes from DI and renders one `<style>`: `:root { … }`
-for `Default`'s palette, then `[data-theme="<name>"] { … }` for every other registered theme —
-palette tokens only, never the semantic tier, which already ships in the stylesheet and already
-points at the palette. It renders as part of the server-rendered document rather than being
+for `Default`'s main colours, then `[data-theme="<name>"] { … }` for every other registered theme —
+the main colours only, never a ramp step or the semantic tier, which already ship in the stylesheet and are
+worked out from them. It renders as part of the server-rendered document rather than being
 injected by JavaScript, so no page flashes the wrong colours before the theme applies.
 `SednaUiBrand.ToCss(SednaUiOptions)` is the static method behind it, for an app that wants to
 emit the CSS itself — per-request multi-tenant branding, for instance.

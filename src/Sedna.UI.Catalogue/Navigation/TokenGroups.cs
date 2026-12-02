@@ -313,34 +313,34 @@ internal static class TokenGroups
             "--sink-base", "--sink-600", "--sink-700", "--sink-800", "--sink-900", "--sink-950",
             "--vivid-600", "--vivid-700", "--vivid-800", "--vivid-900", "--vivid-950", "--ink"
         ], Swatch: false, Note: "Not for an app to set: each holds a piece of the formula that works a ramp out of a main colour."),
-        new("Palette", "Slate (the neutral spine, from --base)", [
+        new("Palette", "Slate (the neutral spine)", [
             "--slate-50", "--slate-100", "--slate-200", "--slate-300", "--slate-400",
             "--slate-500", "--slate-600", "--slate-700", "--slate-750", "--slate-800",
             "--slate-850", "--slate-900", "--slate-925", "--slate-950"
         ]),
-        new("Palette", "Coral (the brand ramp, from --brand)", [
+        new("Palette", "Coral (the brand ramp)", [
             "--coral-50", "--coral-100", "--coral-200", "--coral-300", "--coral-400", "--coral-500", "--coral-600", "--coral-700", "--coral-800", "--coral-900", "--coral-950"
         ]),
-        new("Palette", "Orbit (accent, from --accent)", [
+        new("Palette", "Orbit (accent)", [
             "--orbit-50", "--orbit-100", "--orbit-200", "--orbit-300", "--orbit-400", "--orbit-500", "--orbit-600", "--orbit-700", "--orbit-800", "--orbit-900", "--orbit-950"
         ]),
-        new("Palette", "Sky (information, from --info)", [
+        new("Palette", "Sky (information)", [
             "--sky-50", "--sky-100", "--sky-200", "--sky-300", "--sky-400", "--sky-500", "--sky-600", "--sky-700", "--sky-800", "--sky-900", "--sky-950"
         ]),
         new("Palette", "Navy (mark and illustration only)", [
             "--navy-50", "--navy-100", "--navy-200", "--navy-300", "--navy-400", "--navy-500",
             "--navy-600", "--navy-700", "--navy-800", "--navy-900", "--navy-950"
         ]),
-        new("Palette", "Green (go, from --go)", [
+        new("Palette", "Green (go)", [
             "--green-50", "--green-100", "--green-200", "--green-300", "--green-400", "--green-500", "--green-600", "--green-700", "--green-800", "--green-900", "--green-950"
         ]),
-        new("Palette", "Amber (warn, from --warn)", [
+        new("Palette", "Amber (warn)", [
             "--amber-50", "--amber-100", "--amber-200", "--amber-300", "--amber-400", "--amber-500", "--amber-600", "--amber-700", "--amber-800", "--amber-900", "--amber-950"
         ]),
-        new("Palette", "Crimson (danger, from --danger)", [
+        new("Palette", "Crimson (danger)", [
             "--crimson-50", "--crimson-100", "--crimson-200", "--crimson-300", "--crimson-400", "--crimson-500", "--crimson-600", "--crimson-700", "--crimson-800", "--crimson-900", "--crimson-950"
         ]),
-        new("Palette", "Violet (secret, from --secret)", [
+        new("Palette", "Violet (secret)", [
             "--violet-50", "--violet-100", "--violet-200", "--violet-300", "--violet-400", "--violet-500", "--violet-600", "--violet-700", "--violet-800", "--violet-900", "--violet-950"
         ]),
         new("Palette", "Cyan", [
@@ -355,7 +355,7 @@ internal static class TokenGroups
             "--teal-200", "--teal-300", "--teal-400", "--teal-500", "--teal-600", "--teal-700",
             "--teal-800", "--teal-900"
         ]),
-        new("Palette", "Indigo (inline code, from --indigo)", [
+        new("Palette", "Indigo (inline code)", [
             "--indigo-50", "--indigo-100", "--indigo-200", "--indigo-300", "--indigo-400", "--indigo-500", "--indigo-600", "--indigo-700", "--indigo-800", "--indigo-900", "--indigo-950"
         ]),
     ];

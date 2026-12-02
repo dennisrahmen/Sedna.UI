@@ -35,7 +35,7 @@ public class FrameRowTextTests : ScriptTestBase
         </div>
         <aside class="sidebar" style="position: static; inline-size: 240px; display: flex; flex-direction: column">
           <div class="brand" id="brand">
-            <div class="brand-logo" style="background: var(--brand)"></div>
+            <div class="brand-logo" style="background: var(--brand-solid)"></div>
             <div class="brand-text"><strong>Dispatch Console for Regional Warehouses</strong><span class="brand-sub">Northwind Retail Distribution</span></div>
           </div>
           <div class="nav-area-title" id="title">Orders awaiting their first response today</div>

@@ -17,34 +17,33 @@ public class ThemeBuilderBrowserTests(CatalogueAppFixture app)
         if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/theme-builder");
 
-        const string Coral600 = "getComputedStyle(document.documentElement).getPropertyValue('--coral-600').trim()";
-        Assert.Equal("#d73f1a", await page.EvaluateAsync<string>("() => " + Coral600));
+        const string Brand = "getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()";
+        Assert.Equal("#ff6b4a", await page.EvaluateAsync<string>("() => " + Brand));
         var before = await page.Locator("#theme-css pre").InnerTextAsync();
 
-        await page.Locator("#theme-brand").FillAsync("#16a34a");
+        await page.Locator("#theme-main-brand").FillAsync("#16a34a");
 
-        await page.WaitForFunctionAsync($"() => {Coral600} !== '#d73f1a'");
-        var applied = await page.EvaluateAsync<string>("() => " + Coral600);
+        await page.WaitForFunctionAsync($"() => {Brand} === '#16a34a'");
         await page.WaitForFunctionAsync(
-            "v => document.querySelector('#theme-css pre').textContent.includes('--coral-600: ' + v + ';')", applied);
+            "() => document.querySelector('#theme-css pre').textContent.includes('--brand: #16a34a;')");
 
         var after = await page.Locator("#theme-css pre").InnerTextAsync();
         Assert.NotEqual(before, after);
         Assert.Contains("brand #16a34a", after, StringComparison.Ordinal);
-        Assert.Equal("#16a34a", await page.Locator("#theme-brand-hex").InputValueAsync());
+        Assert.Equal("#16a34a", await page.Locator("#theme-main-brand-hex").InputValueAsync());
 
-        // --brand follows its ramp step, on the library's own primary button. Waited on rather
+        // --brand-solid follows the main colour, on the library's own primary button. Waited on rather
         // than read once: the button transitions its background.
         await page.WaitForFunctionAsync("""
-            v => {
+            () => {
                 const probe = document.createElement('i');
-                probe.style.color = v;
+                probe.style.color = 'var(--brand-solid)';
                 document.body.append(probe);
                 const expected = getComputedStyle(probe).color;
                 probe.remove();
                 return getComputedStyle(document.querySelector('.btn--brand.btn--solid')).backgroundColor === expected;
             }
-            """, applied);
+            """);
 
         await page.CloseAsync();
     }

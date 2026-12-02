@@ -112,13 +112,13 @@ public class ContrastModeTests : ScriptTestBase
         if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var theme = new SednaTheme("pink", SednaColours.Sedna)
         {
-            DarkRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6", ["--brand"] = "#d62828" },
+            DarkRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6", ["--brand-solid"] = "#d62828" },
         };
         var (page, _) = await OpenStyled("""<div class="card" id="c">Card</div><i id="p"></i>""", extraHead: $"<style>{Css(theme)}</style>");
         await page.EvaluateAsync<object?>("() => document.documentElement.setAttribute('data-theme', 'pink')");
 
         async Task<string> Brand() => await page.EvaluateAsync<string>("""
-            () => { const p = document.getElementById('p'); p.style.cssText = 'forced-color-adjust:none;background-color:var(--brand)';
+            () => { const p = document.getElementById('p'); p.style.cssText = 'forced-color-adjust:none;background-color:var(--brand-solid)';
                     return getComputedStyle(p).backgroundColor; }
             """);
 

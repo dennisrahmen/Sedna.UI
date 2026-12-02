@@ -89,18 +89,43 @@ leaving illustration and the mark itself with no documented value.
 
 ## 2. The ramps
 
-### 2.1 How they were built
+### 2.1 How they are worked out
 
-Every ramp is generated in OKLCH with a fixed hue, a lightness curve shared across all families, and
-a chroma bell peaking at the anchor. Working perceptually rather than in HSL means step 600 of any
-two families carries the same visual weight — a green badge and a violet badge sit at the same
-optical level, which HSL cannot deliver.
+An app sets eight main colours and one categorical hue — `--base`, `--brand`, `--accent`, `--info`,
+`--go`, `--warn`, `--danger`, `--secret`, `--indigo` — and every ramp is worked out from its main colour
+in the stylesheet (`00-palette.css`), with relative colours. `SednaRamp.FromMain` is the same algorithm in
+C#, and `ColourFormulaTests` holds the two equal in Chromium and WebKit.
 
-Three rules govern the output:
+**Steps are indexed by luminance, not by OKLCH lightness.** Two hues at one OKLCH lightness sit far
+apart in WCAG relative luminance (§3.1), so a lightness curve cannot promise a contrast. Step N of
+every family has the relative luminance below whatever the hue, and a role reads a step by what it has
+to clear:
 
-1. **Brand anchors are exact.** They appear in the ramps at their published values, unrounded.
-2. **Hue never drifts more than ~1° per step.** A ramp stays recognisably one colour end to end.
-3. **Every value was contrast-checked** against the surface it actually renders on.
+| Step | Relative luminance | What it carries |
+|---|---|---|
+| 50 | at least 0.93 | tints |
+| 100 | at least 0.86 | tints |
+| 200 | at least 0.70 | tints, a pale border |
+| 300 | at least 0.56 | text on dark, a border |
+| 400 | at least 0.46 | text on a dark surface and on a tint over one |
+| 500 | at least 0.26 | an edge or a ring on a dark surface, 3:1 |
+| 600 | at most 0.1783 | the filled step: white on it at 4.6:1 |
+| 700 | at most 0.135 | hover |
+| 800 | at most 0.105 | active; text on a light surface and on a tint over one |
+| 900 | at most 0.062 | deep tints and borders |
+| 950 | at most 0.03 | deepest |
+
+Steps 50 to 500 lift the main colour towards white in linear light until it has the luminance, and leave
+it alone when it is already lighter. Steps 600 to 950 darken it to the luminance, push its channels apart
+by up to a quarter so it stays vivid, and darken again to hold the luminance; a colour already darker is
+left alone. **A main colour is therefore used as it is wherever it already reads**, and moved only as far
+as the text or edge on it needs. Contrast does not depend on the hue.
+
+The label on a filled colour is worked out from the fill (`--on-solid`, `--go-on-solid`, …): white where
+white reads on it at 4.5:1, black where it does not, so it holds for a fill an app sets by hand.
+
+The categorical ramps — navy, cyan, orange, teal — have no main colour and are literals. `--indigo` is the
+one an app moves, because a brand's hue can land on it (§3.3).
 
 ### 2.2 Slate — the neutral spine
 
@@ -128,76 +153,11 @@ standard spacing is too coarse there: 750 is the hover fill between 700 and 800,
 between 800 and 900, 925 a canvas below 900. `SednaRamp.SurfaceSteps` is that list, and
 `SednaRamp.Surface(anchor)` generates all fourteen — see §4.5.
 
-### 2.3 Coral — the brand ramp
+### 2.3 The coloured ramps
 
-| Step | Hex | White on it | On light | On dark |
-|---|---|---|---|---|
-| 50 | `#FFF4F1` | 1.08 | 1.03 | 16.55 |
-| 100 | `#FFE9E3` | 1.17 | 1.11 | 15.32 |
-| 200 | `#FFD1C5` | 1.38 | 1.32 | 12.90 |
-| 300 | `#FFB4A0` | 1.71 | 1.63 | 10.45 |
-| 400 | `#FF8F74` | 2.23 | 2.13 | 8.02 |
-| 500 | **`#FF6B4A`** | 2.82 | 2.69 | 6.34 |
-| 600 | `#D73F1A` | **4.55** | 4.35 | 3.92 |
-| 700 | `#BE2E06` | 5.86 | 5.60 | 3.05 |
-| 800 | `#A22000` | 7.66 | 7.32 | 2.33 |
-| 900 | `#7B1403` | 10.80 | 10.33 | 1.65 |
-| 950 | `#580000` | 14.84 | 14.19 | 1.20 |
-
-### 2.4 Orbit — accent and information
-
-| Step | Hex | White on it | On light | On dark |
-|---|---|---|---|---|
-| 50 | `#EFF8FF` | 1.07 | 1.03 | 16.61 |
-| 100 | `#E0F1FF` | 1.15 | 1.10 | 15.47 |
-| 200 | `#BDE3FF` | 1.35 | 1.29 | 13.26 |
-| 300 | `#90D2FF` | 1.63 | 1.56 | 10.92 |
-| 400 | **`#59C3FF`** | 1.97 | 1.88 | 9.07 |
-| 500 | `#3AA8E2` | 2.67 | 2.55 | 6.70 |
-| 600 | `#158FC6` | 3.64 | 3.47 | 4.91 |
-| 700 | `#0077A5` | **5.02** | 4.80 | 3.56 |
-| 800 | `#005E82` | 7.18 | 6.87 | 2.49 |
-| 900 | `#004661` | 10.25 | 9.80 | 1.74 |
-| 950 | `#002C3F` | 14.66 | 14.02 | 1.22 |
-
-### 2.5 Navy — mark and illustration only
-
-Not consumed by interface tokens. Documented so diagrams, spot illustration and the mark have a
-governed range.
-
-| Step | Hex | | Step | Hex |
-|---|---|---|---|---|
-| 50 | `#F4F7FC` | | 500 | `#809DD2` |
-| 100 | `#E9EFF9` | | 600 | `#6484C2` |
-| 200 | `#D4DEF0` | | 700 | `#4B6CAB` |
-| 300 | `#BACAE7` | | 800 | `#35548F` |
-| 400 | `#9DB4DD` | | 900 | **`#17346E`** |
-| | | | 950 | `#0E2450` |
-
-### 2.6 Support ramps
-
-Derived on the same lightness curve so they sit level with the primaries.
-
-| Family | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 |
-|---|---|---|---|---|---|---|---|---|
-| **Green** (go) | `#A2F4B6` | `#75E594` | `#44D272` | `#22C55E` | `#00A043` | `#008433` | `#006924` | `#004E16` |
-| **Amber** (warn) | `#FFD5A2` | `#FEBA61` | `#F09F24` | `#F59E0B` | `#B87300` | `#995E00` | `#7A4900` | `#5D3400` |
-| **Crimson** (danger) | `#FFCEDA` | `#FFAFC4` | `#FF87AB` | `#F44588` | `#D92B73` | `#C72268` | `#A60653` | `#80003D` |
-| **Violet** (secret) | `#DED7FF` | `#CBBFFF` | `#B6A2FF` | `#A283FF` | `#8E61F7` | `#754BD3` | `#5D37AD` | `#452685` |
-| **Cyan** (badge) | `#9CECFC` | `#6ADCF1` | `#22D3EE` | `#00B0C8` | `#0096AA` | `#007B8D` | `#00616F` | `#004853` |
-| **Orange** (badge) | `#FFD4AE` | `#FEB979` | `#F59E4B` | `#DA852E` | `#BF6E10` | `#A15800` | `#814400` | `#623000` |
-| **Teal** (badge) | `#A5EEE1` | `#79DFCF` | `#47CBB9` | `#14B8A6` | `#009A8B` | `#007F72` | `#00645A` | `#004B42` |
-| **Indigo** (code) | `#D4DBFF` | `#BBC5FF` | `#9FABFF` | `#8590FD` | `#6F79E0` | `#5A61BF` | `#464B9B` | `#323777` |
-
-**These eight run 200–900, not 50–950**, because those are the steps the token map
-consumes. One place notices: high contrast (§7.3) wants an ultra-pale tint and an ultra-dark opaque
-background, and reaches for a `100` and a `950` that do not exist. It takes the nearest available step
-instead — 200 and 900 — which is marginally less extreme than the mode would like.
-
-That is a deliberate limit rather than an oversight. Extending a ramp means generating two more steps
-per family on the same lightness curve, and a value invented by eye in the *one* mode whose entire
-purpose is guaranteed separation is worse than a measured step that is slightly conservative. Extend
-them properly when there is a reason to, and re-measure §7.1 afterwards.
+The coloured ramps are not tabled here: what a main colour works out to is on the catalogue's Theme builder
+page, step by step, for any colours. For Sedna's own: the brand you see is `--brand`, Sedna Red
+`#FF6B4A`, and `--coral-600` is the brand you click; Orbit Blue `#59C3FF` is `--accent`.
 
 ---
 
@@ -216,10 +176,9 @@ Red is a display colour, not an action colour.
 The library already solved this for its semantic families: the filled ones sit one ramp step darker
 than the palette's mid tone, because `--on-solid` is white. The brand follows the same rule.
 
-**The relationship:** `--brand` takes ramp step **600**, the darkest-chroma point on the hue that
-still carries white text at AA — `#D73F1A`, at 4.55:1. This is not "coral, darkened"; it is solved
-for maximum chroma at the contrast boundary, which is why it stays vivid where a naive darkening
-goes brick.
+**The relationship:** `--brand-solid` takes ramp step **600**, held to a relative luminance of at most
+0.1783 so white reads on it at 4.6:1 for any hue. The darkening keeps the channels apart, which is why
+it stays vivid where a naive darkening goes brick.
 
 Sedna Red survives everywhere it can be seen at full strength: the mark, `--brand-soft` on dark,
 tints, focus glows, the sidebar indicator. **The brand you see is step 500; the brand you click is
@@ -262,26 +221,27 @@ the outline or ghost variant, and only a modal's confirm is filled.
 
 Colour lives in two layers, and the split is the whole point:
 
-**Tier 1 — the palette.** The ramps in §2, as `--slate-500`, `--coral-600`, `--orbit-400` and so on.
-Palette tokens hold literals only, never a reference to another token. They are not remapped by
-variant, colour-vision or contrast — a ramp step is a colour, not a decision.
+**Tier 1 — the palette.** The main colours (`--brand`, `--base`, …) and the ramps worked out from them,
+as `--slate-500`, `--coral-600`, `--orbit-400` and so on. A palette token is a literal main colour or a
+formula over other palette tokens, never a role. They are not remapped by variant, colour-vision or
+contrast — a ramp step is a colour, not a decision.
 
 **Tier 2 — the semantic tokens.** The roles the stylesheet actually uses, each pointing at a palette
 step:
 
 ```css
---brand:        var(--coral-600);   /* §3.1 — the one that carries white text */
+--brand-solid:  var(--coral-600);   /* §3.1 — the one that carries white text */
 --brand-soft:   var(--coral-500);   /* Sedna Red at full strength             */
---danger-solid: var(--crimson-700); /* §3.3 — forced off red                  */
---accent:       var(--orbit-400);   /* §3.2                                   */
+--danger-solid: var(--crimson-600); /* §3.3 — forced off red                  */
+--accent-text:  var(--orbit-400);   /* §3.2                                   */
 --bg:           var(--slate-900);
 ```
 
-A theme therefore redefines **ramp anchors**, not every role. That is why this document no longer
-contains a table assigning a value to each of ~160 tokens: there is nothing left to assign by hand.
+A theme therefore sets **main colours**, not roles. An app that sets a role by hand keeps it.
 
-Names in tier 2 are unchanged from earlier releases, so an app that overrides `--brand` keeps
-working.
+**Break from earlier releases.** `--brand` is now the main colour, and the filled step is `--brand-solid`;
+`--accent` is the main colour, and the link colour is `--accent-text`. `--info` has a ramp of its own,
+`--sky-*`, where it shared Orbit's.
 
 ### 4.2 Theme and variant
 
@@ -316,7 +276,7 @@ builder.Services.AddSednaUi(o =>
 });
 ```
 
-Its palette is emitted into `<head>` by a component, so it is present before the first byte of body
+Its main colours are emitted into `<head>` by a component, so it is present before the first byte of body
 renders:
 
 ```razor
@@ -331,46 +291,36 @@ wrong colours on every load.
 
 ### 4.4 Minimum viable rebrand
 
-Redefining the coral anchor carries every brand-tinted surface and every focus ring with it, in both
-variants, because the tint, ring and glow tokens are `color-mix`ed from `--brand`. Do not pin them
-unless you mean to break that relationship.
+Set `--brand`. The filled step, hover, active, text, tint, ring, glow, sidebar mark, selection and first
+series colour all follow it, in both variants, high contrast included. Do not pin them unless you mean
+to break that relationship.
 
-If a theme's brand hue lands near a semantic family, §3.3's rule applies — move the family.
+If a theme's brand hue lands near a semantic family, §3.3's rule applies — move the family
+(`--danger`, `--go`, `--info`, `--accent`, `--secret`), and `--indigo` when the sixth series lands on it.
 
 ### 4.5 Changing the base
 
-The base — canvas, chrome, cards, borders, muted text — is the `slate` ramp. A theme replaces it
-like any other ramp, and one call generates it from the colour the canvas should be:
+The base — canvas, chrome, cards, borders, muted text — is the `slate` ramp, worked out from `--base`, the
+dark canvas (step 900):
 
 ```csharp
-var palette = new SednaPalette(
-    slate: SednaRamp.Surface("#18181b"),   // step 900: the dark variant's canvas
-    coral: sedna.Coral,                     // brand unchanged
-    …);
+var graphite = new SednaTheme("graphite", new SednaColours { Base = "#18181b" });
 ```
 
 `SednaTheme.Graphite` is exactly this — a neutral base under Sedna's own brand — and
-`SednaTheme.Forest` moves its base and its brand together, from `SednaRamp.Surface("#101b0d")`.
-Both are registered on the catalogue so the switch can be seen.
+`SednaTheme.Forest` moves its base and its brand together. Both are registered on the catalogue.
 
-A grey the design fixes at one step goes in with `WithStep`, which replaces that step and leaves
-the hue the ramp was generated from on every other — `SednaRamp.Surface("#171717").WithStep(500,
-"#7B7B7A")`. It is rejected, naming the step it does fit, when it would reverse the ramp.
-
-Three things to know:
-
-- **`Surface` is not `FromAnchor`.** `FromAnchor`'s lightness curve is fit to brand hues and puts
-  step 900 at more than half lightness, which renders a mid grey where a canvas belongs. `Surface`
-  uses Sedna's own slate lightness, chroma and hue drift, measured, and moves them to the anchor's
-  hue while scaling chroma by the anchor's own. A grey anchor gives a grey ramp.
-- **The anchor is step 900 by default**, i.e. `--bg` in the dark variant. The light variant is
-  derived from the same ramp by `02-theme-light.css`, so choosing a dark canvas also settles the
-  light one.
+- **`Surface` is not `FromMain`.** `FromMain` indexes steps by luminance and loses chroma towards
+  white, which would turn a tinted surface to plain grey. `Surface` uses Sedna's own slate lightness,
+  chroma and hue drift, measured, and moves them to the main colour's hue while scaling chroma by its own.
+  A grey main colour gives a grey ramp.
+- **The canvas is held dark.** `--base` is darkened to a relative luminance of at most 0.012 first and is
+  step 900 as it is when already that dark, so every text colour reads on it.
+- **The light variant follows.** It is derived from the same ramp by `02-theme-light.css`.
 - **The elevation ladder follows.** `--surface-raised-1/-2/-3` resolve through `--card-bg`,
   `--slate-750` and `--slate-700`, so a card inside a card inside a card is graphite under Graphite
-  and Deep Space under Sedna, with no rule changed. The ladder stops at three because the third
-  level is where `--muted` stops clearing AA — `30-cards.css` lifts it to `--fg-soft` there, and
-  `SurfaceTokenTests` measures both variants on every build.
+  and Deep Space under Sedna, with no rule changed. `30-cards.css` lifts `--muted` to `--fg-soft` at the
+  third level, and `SurfaceTokenTests` measures both variants on every build.
 
 ### Roles a ramp cannot express
 
@@ -379,7 +329,7 @@ ramps do not give it. `DarkRoles` and `LightRoles` set them per variant, by toke
 step or a hex colour:
 
 ```csharp
-var pink = new SednaTheme("pink", palette)
+var pink = new SednaTheme("pink", SednaColours.Sedna)
 {
     LightRoles = new Dictionary<string, string>
     {
@@ -603,14 +553,14 @@ side by side.
 
 Three things worth checking on a new theme, in this order:
 
-1. **White on `--brand`** clears 4.5:1. If it does not, the brand anchor is too light — take step 600
-   of a darker ramp, not a hand-darkened value.
-2. **`--brand` against `--danger-solid`** are more than ~15° apart in OKLCH hue. If not, move danger.
-3. **The six near-floor pairs in §7.1** still pass. A generated ramp can drift a step and quietly
-   take one below the line.
+1. **`--on-solid` on `--brand-solid`** clears 4.5:1. It does for every main colour; it can fail only for a
+   fill set by hand.
+2. **`--brand-solid` against `--danger-solid`** are more than ~15° apart in OKLCH hue. If not, move danger.
+3. **The near-floor pairs in §7.1** still pass. They hold for every main colour: `ColourFormulaTests`
+   drives random colours through them in both engines.
 
-The catalogue's **Theme builder** page generates the brand, accent and base ramps from one colour
-each, lets every other token an app may redefine be set for dark and light, and prints a `brand.css`
+The catalogue's **Theme builder** page takes the main colour of every family, shows what each works out to,
+lets every other token an app may redefine be set for dark and light, and prints a `brand.css`
 holding only what differs from the library. It measures the first two checks, and the text, label,
 tint, edge and focus-ring pairs a change can break, in both variants.
 

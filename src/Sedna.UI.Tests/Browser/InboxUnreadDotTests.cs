@@ -44,7 +44,7 @@ public class InboxUnreadDotTests : ScriptTestBase
                     probe.remove();
                     return c;
                 };
-                return [rgb('var(--brand)'), rgb(getComputedStyle(document.getElementById('t')).color)];
+                return [rgb('var(--brand-solid)'), rgb(getComputedStyle(document.getElementById('t')).color)];
             }
             """);
         var box = (await page.Locator("#t").BoundingBoxAsync())!;

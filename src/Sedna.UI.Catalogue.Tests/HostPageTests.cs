@@ -262,7 +262,7 @@ public class HostPageTests(CatalogueAppFixture app)
         {
             var colours = Regex.Replace(w.Groups["body"].Value, @"/\*.*?\*/", "", RegexOptions.Singleline);
             Assert.DoesNotMatch(@"--(radius|font|text|space|motion)", colours);   // nothing but colours inside
-            Assert.Matches(@"--brand-text:\s*#", colours);
+            Assert.Matches(@"--brand:\s*#", colours);
         }
 
         // The snippet the catalogue prints beside it is the same block.
@@ -277,7 +277,7 @@ public class HostPageTests(CatalogueAppFixture app)
     public async Task The_documented_brand_block_keeps_a_radius_in_forced_colours_and_gives_way_in_high_contrast()
     {
         if (app.NoBrowser) return;
-        var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand-text').trim(), c.getPropertyValue('--brand-soft').trim(), c.getPropertyValue('--accent').trim()]; }";
+        var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand').trim(), c.getPropertyValue('--accent').trim()]; }";
         var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active } : new());
         try
         {
@@ -288,7 +288,7 @@ public class HostPageTests(CatalogueAppFixture app)
             {
                 var forced = await page.EvaluateAsync<string[]>(read);
                 Assert.Equal("10px", forced[0]);                 // a radius is the app's
-                Assert.NotEqual("#ff9b93", forced[1]);           // a colour is the reader's
+                Assert.NotEqual("#d62828", forced[1]);           // a colour is the reader's
             }
         }
         finally { await context.CloseAsync(); }
@@ -301,18 +301,17 @@ public class HostPageTests(CatalogueAppFixture app)
             await page.AddStyleTagAsync(new() { Content = DocumentedBrandBlock() });
             await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-variant', 'dark'); document.documentElement.setAttribute('data-contrast', 'off'); return true; }");
             var off = await page.EvaluateAsync<string[]>(read);
-            Assert.Equal(["10px", "#ff9b93", "#ff7a70", "#ff7a70"], off);
+            Assert.Equal(["10px", "#d62828", "#ff7a70"], off);
 
             await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-contrast', 'more'); return true; }");
             var more = await page.EvaluateAsync<string[]>(read);
             Assert.Equal("10px", more[0]);
-            Assert.NotEqual("#ff9b93", more[1]);
+            Assert.NotEqual("#d62828", more[1]);
             Assert.NotEqual("#ff7a70", more[2]);
-            Assert.NotEqual("#ff7a70", more[3]);
 
             // Not set at all: the app's own brand, as before.
             await page.EvaluateAsync<bool>("() => { document.documentElement.removeAttribute('data-contrast'); return true; }");
-            Assert.Equal("#ff9b93", (await page.EvaluateAsync<string[]>(read))[1]);
+            Assert.Equal("#d62828", (await page.EvaluateAsync<string[]>(read))[1]);
         }
         finally { await plain.CloseAsync(); }
     }
@@ -342,7 +341,7 @@ public class HostPageTests(CatalogueAppFixture app)
                     p.remove();
                     return v;
                   };
-                  const brand = probe('background-color:var(--brand)');
+                  const brand = probe('background-color:var(--brand-solid)');
                   const highlight = probe('background-color:Highlight');
                   const solid = document.createElement('button');
                   solid.className = 'btn btn--brand btn--solid';

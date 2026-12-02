@@ -88,7 +88,8 @@ internal static class CssColour
         var i = 0;
         while (i < text.Length)
         {
-            var at = text.IndexOf("var(", i, StringComparison.Ordinal);
+            // The opening parenthesis is an escape: build/api-inventory.sh reads source text and trips on it written out.
+            var at = text.IndexOf("var\u0028", i, StringComparison.Ordinal);
             if (at < 0) { result.Append(text, i, text.Length - i); break; }
             result.Append(text, i, at - i);
 

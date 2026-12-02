@@ -298,7 +298,7 @@ public class GraphTests : GraphTestBase
                 return { label: d.label, kind: d.kind, tone: d.tone, tones: d.tones, shape: n.style('shape'), icon: d.icon,
                          image: String(n.style('background-image')), group: d.group, cluster: d.cluster, root: d.root,
                          weight: n.width(), fontWeight: n.style('font-weight'), href: d.href, meta: d.meta, tags: d.tags,
-                         fields: d.fields, border: flat(n.style('border-color')), brand: paintOf('var(--brand)') };
+                         fields: d.fields, border: flat(n.style('border-color')), brand: paintOf('var(--brand-solid)') };
             }
             """);
         Assert.Equal("Orders API", api.GetProperty("label").GetString());
@@ -615,7 +615,7 @@ public class GraphTests : GraphTestBase
         foreach (var pair in pairs) Assert.True(pair[1] == pair[2], $"Tone {pair[0]} was painted {pair[1]}, its swatch {pair[2]}.");
         var named = await Eval<string[]>(page, """
             () => ['brand', 'accent', 'none'].map(t => flat(cyOf('g').getElementById('r-' + t).style('background-color')))
-                .concat([paintOf('var(--brand)'), paintOf('var(--accent)'), paintOf(getComputedStyle(document.getElementById('s-1')).color)])
+                .concat([paintOf('var(--brand-solid)'), paintOf('var(--accent-text)'), paintOf(getComputedStyle(document.getElementById('s-1')).color)])
             """);
         Assert.Equal(named[3], named[0]);
         Assert.Equal(named[4], named[1]);
