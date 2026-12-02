@@ -7,19 +7,25 @@
       "load": [
         "Sedna.UI.tokens.dtcg.json"
       ],
-      "cssOnly": {
-        "danger-active": "var(--crimson-900)",
-        "danger-fg": "var(--crimson-300)",
-        "danger-hover": "var(--crimson-800)",
-        "danger-solid": "var(--crimson-700)",
-        "sev-1-bg": "var(--crimson-900)",
-        "sev-1-border": "var(--crimson-800)",
-        "sev-1-solid": "var(--crimson-900)",
-        "sev-2-bg": "color-mix(in srgb, var(--violet-500) 28%, transparent)",
-        "sev-2-border": "var(--violet-700)",
-        "sev-2-fg": "var(--violet-300)",
-        "sev-2-solid": "var(--violet-700)"
-      }
+      "cssOnly": {}
+    }
+  },
+  "danger": {
+    "danger-active": {
+      "$type": "color",
+      "$value": "{crimson.crimson-900}"
+    },
+    "danger-fg": {
+      "$type": "color",
+      "$value": "{crimson.crimson-300}"
+    },
+    "danger-hover": {
+      "$type": "color",
+      "$value": "{crimson.crimson-800}"
+    },
+    "danger-solid": {
+      "$type": "color",
+      "$value": "{crimson.crimson-700}"
     }
   },
   "go": {
@@ -114,6 +120,50 @@
     "go-solid": {
       "$type": "color",
       "$value": "{navy.navy-800}"
+    }
+  },
+  "sev": {
+    "sev-1-bg": {
+      "$type": "color",
+      "$value": "{crimson.crimson-900}"
+    },
+    "sev-1-border": {
+      "$type": "color",
+      "$value": "{crimson.crimson-800}"
+    },
+    "sev-1-solid": {
+      "$type": "color",
+      "$value": "{crimson.crimson-900}"
+    },
+    "sev-2-bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6353,
+          0.5137,
+          1.0
+        ],
+        "alpha": 0.28,
+        "hex": "#a283ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color-mix(in srgb, var(--violet-500) 28%, transparent)"
+        }
+      }
+    },
+    "sev-2-border": {
+      "$type": "color",
+      "$value": "{violet.violet-700}"
+    },
+    "sev-2-fg": {
+      "$type": "color",
+      "$value": "{violet.violet-300}"
+    },
+    "sev-2-solid": {
+      "$type": "color",
+      "$value": "{violet.violet-700}"
     }
   }
 }

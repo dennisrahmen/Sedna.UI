@@ -39,6 +39,7 @@ would have to hold it, which 2025.10 does with $root and today's tools do not re
 """
 import json
 import os
+import math
 import re
 import sys
 
@@ -132,6 +133,9 @@ def parse_color(expr, ctx, depth=0):
     m = re.match(r"^color-mix\((.*)\)$", expr)
     if m:
         return mix(m.group(1), ctx, depth)
+    if expr.startswith(("color(", "oklch(")):
+        expanded = expand_vars(expr, ctx)
+        return None if expanded is None else relative(expanded, ctx, depth)
     return None
 
 
@@ -187,6 +191,217 @@ def color_value(c):
         value["alpha"] = round(a, 4)
     value["hex"] = "#" + "".join(f"{round(x * 255):02x}" for x in (r, g, b))
     return value
+
+
+# ── Relative colours ──────────────────────────────────────────────────────────
+#
+# The ramps are formulas over the main colours: color(from <origin> srgb-linear <calc> <calc> <calc>) and
+# oklch(from <origin> <calc> <calc> <calc>), with var() as the text substitution it is. This is the same
+# interpreter as Sedna.UI.Catalogue/Theming/CssColour.cs, and ColourExportParityTests holds the two equal.
+
+
+def expand_vars(text, ctx, depth=0):
+    """Substitute every var(--x) with the token's value, as CSS does for a custom property."""
+    if depth > 30:
+        return None
+    out, i = [], 0
+    while True:
+        j = text.find("var(", i)
+        if j < 0:
+            out.append(text[i:])
+            return "".join(out)
+        out.append(text[i:j])
+        k, level = j + 3, 0
+        while k < len(text):
+            level += text[k] == "("
+            level -= text[k] == ")"
+            if level == 0:
+                break
+            k += 1
+        inner = text[j + 4:k]
+        parts = split_top(inner)
+        value = ctx.get(parts[0].strip())
+        if value is None and len(parts) > 1:
+            value = ",".join(parts[1:])
+        if value is None:
+            return None
+        value = expand_vars(value.strip(), ctx, depth + 1)
+        if value is None:
+            return None
+        out.append(value)
+        i = k + 1
+
+
+def words(text):
+    parts, level, start = [], 0, None
+    for i, ch in enumerate(text):
+        level += ch == "("
+        level -= ch == ")"
+        if (ch.isspace() or ch == "/") and level == 0:
+            if start is not None:
+                parts.append(text[start:i])
+                start = None
+            if ch == "/":
+                parts.append("/")
+        elif start is None:
+            start = i
+    if start is not None:
+        parts.append(text[start:])
+    return parts
+
+
+class Calc:
+    def __init__(self, text, names):
+        self.t, self.i, self.names = text, 0, names
+
+    def value(self):
+        v = self.sum()
+        self.skip()
+        if self.i != len(self.t):
+            raise ValueError(self.t)
+        return v
+
+    def skip(self):
+        while self.i < len(self.t) and self.t[self.i].isspace():
+            self.i += 1
+
+    def peek(self):
+        self.skip()
+        return self.t[self.i] if self.i < len(self.t) else ""
+
+    def sum(self):
+        v = self.product()
+        while self.peek() in ("+", "-"):
+            op = self.t[self.i]
+            self.i += 1
+            w = self.product()
+            v = v + w if op == "+" else v - w
+        return v
+
+    def product(self):
+        v = self.factor()
+        while self.peek() in ("*", "/"):
+            op = self.t[self.i]
+            self.i += 1
+            w = self.factor()
+            if op == "*":
+                v *= w
+            else:
+                v = v / w if w != 0 else (math.inf if v > 0 else -math.inf if v < 0 else math.nan)
+        return v
+
+    def factor(self):
+        c = self.peek()
+        if c == "-":
+            self.i += 1
+            return -self.factor()
+        if c == "+":
+            self.i += 1
+            return self.factor()
+        if c == "(":
+            self.i += 1
+            v = self.sum()
+            self.expect(")")
+            return v
+        if c.isdigit() or c == ".":
+            m = re.compile(r"\d*\.?\d+(?:[eE][-+]?\d+)?").match(self.t, self.i)
+            self.i = m.end()
+            return float(m.group(0))
+        m = re.compile(r"[A-Za-z-]+").match(self.t, self.i)
+        if not m:
+            raise ValueError(self.t)
+        name = m.group(0).lower()
+        self.i = m.end()
+        if self.peek() == "(":
+            self.i += 1
+            args = [self.sum()]
+            while self.peek() == ",":
+                self.i += 1
+                args.append(self.sum())
+            self.expect(")")
+            return self.call(name, args)
+        if name == "none":
+            return 0.0
+        return self.names[name]
+
+    def expect(self, ch):
+        if self.peek() != ch:
+            raise ValueError(self.t)
+        self.i += 1
+
+    @staticmethod
+    def call(name, a):
+        if name == "calc":
+            return a[0]
+        if name == "min":
+            return min(a)
+        if name == "max":
+            return max(a)
+        if name == "clamp":
+            return max(a[0], min(a[1], a[2]))
+        if name == "pow":
+            return a[0] ** a[1]
+        if name == "round":
+            step = a[1] if len(a) > 1 else 1.0
+            return math.floor(a[0] / step + 0.5) * step
+        raise ValueError(name)
+
+
+def to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def from_linear(c):
+    c = min(max(c, 0.0), 1.0)
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def oklch_of(r, g, b):
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
+    bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    h = math.degrees(math.atan2(bb, a)) % 360
+    return 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, math.hypot(a, bb), h
+
+
+def linear_of_oklch(L, C, H):
+    a, b = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    return (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+
+
+def relative(expr, ctx, depth):
+    """color(from …) and oklch(from …), as linear-light channels with alpha; None if it is neither."""
+    m = re.match(r"^(color|oklch)\((.*)\)$", expr, re.S)
+    if not m or not m.group(2).startswith("from "):
+        return None
+    ws = words(m.group(2))
+    kind, origin = m.group(1), parse_color(ws[1], ctx, depth + 1)
+    if origin is None:
+        return None
+    r, g, b, a = origin
+    lin = (to_linear(r), to_linear(g), to_linear(b))
+    if kind == "color":
+        if ws[2] != "srgb-linear":
+            return None
+        names, rest = {"r": lin[0], "g": lin[1], "b": lin[2], "alpha": a}, ws[3:]
+    else:
+        L, C, H = oklch_of(*lin)
+        names, rest = {"l": L, "c": C, "h": 0.0 if C < 1e-4 else H, "alpha": a}, ws[2:]
+    try:
+        v = [Calc(w, names).value() for w in rest[:3]]
+        alpha = Calc(rest[4], names).value() if len(rest) > 4 and rest[3] == "/" else a
+    except (ValueError, KeyError, ZeroDivisionError):
+        return None
+    if kind == "oklch":
+        v = linear_of_oklch(v[0], max(0.0, v[1]), v[2])
+    return (from_linear(v[0]), from_linear(v[1]), from_linear(v[2]), min(max(alpha, 0.0), 1.0))
 
 
 # ── Lengths ───────────────────────────────────────────────────────────────────
