@@ -727,7 +727,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     font-variant-numeric: tabular-nums;
 }
 .cal-month--mini .cal-day + .cal-day { border-inline-start: none; }
-.cal-month--mini { --cal-weeknum-width: 28px; }
+.cal-month--mini { --cal-weeknum-width: 1.75rem; }
 .cal-month--mini .cal-weeknum {
     display: flex;
     align-items: center;

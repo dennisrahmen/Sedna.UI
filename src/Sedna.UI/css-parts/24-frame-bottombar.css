@@ -205,7 +205,7 @@
 .bottombar[data-away] .bottombar-accessory { border-bottom-color: transparent; }
 
 /* ── B · Tint ── */
-.bottombar--tint { --bottombar-height: 52px; }
+.bottombar--tint { --bottombar-height: 3.25rem; }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
 .bottombar--tint .bottombar-item { border-width: 0; border-radius: max(var(--radius-control), calc(var(--bottombar-radius) - var(--space-3))); }
 .bottombar--tint .bottombar-item.active,
@@ -256,7 +256,7 @@
 .bottombar--card[data-away] .bottombar-items { padding-block: 0; border-width: 0; box-shadow: none; }
 
 /* ── D · Icons only ── */
-.bottombar--icons { --bottombar-height: 48px; }
+.bottombar--icons { --bottombar-height: 3rem; }
 .bottombar--icons .bottombar-item { border-width: 0; }
 .bottombar--icons .bottombar-item.active,
 .bottombar--icons .bottombar-item[aria-current="page"] { flex: 1 1 0; padding-inline: 0; }
@@ -330,6 +330,6 @@
     .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(52px + 1px); }
     .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(48px + 1px); }
     .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(50px + var(--space-5)); }
-    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 38px; }
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 2.375rem; }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(38px + var(--space-3)); }
 }

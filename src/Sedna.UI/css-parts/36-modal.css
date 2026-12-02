@@ -50,9 +50,9 @@
    height cap leaves above and below, and the safe-area insets clear: for an editor
    that wants the whole screen. 100% is the backdrop's width, or the viewport's for a
    <dialog>, so neither form runs under a scrollbar. */
-.modal--sm   { --modal-width: 360px; }
-.modal--lg   { --modal-width: 760px; }
-.modal--xl   { --modal-width: 1140px; }
+.modal--sm   { --modal-width: 22.5rem; }
+.modal--lg   { --modal-width: 47.5rem; }
+.modal--xl   { --modal-width: 71.25rem; }
 .modal--full { --modal-width: calc(100% - 2 * var(--space-8) - var(--safe-inline-start) - var(--safe-inline-end)); }
 
 /* ── As a <dialog> ──────────────────────────────────────────────────────────
@@ -219,7 +219,7 @@ dialog.modal::backdrop {
    dots' container — because a row of circles is not announced as a position by
    anything. Mark the current one with `aria-current="step"`; `.deck-dot--active`
    is then redundant on a button and is not needed. */
-.deck { --deck-height: 320px; }
+.deck { --deck-height: 20rem; }
 .deck-body {
     display: flex;
     height: var(--deck-height);

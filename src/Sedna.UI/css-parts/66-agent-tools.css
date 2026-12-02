@@ -139,4 +139,4 @@
     font-size: var(--text-4);
     font-weight: 600;
 }
-.agent-question > .choice-tiles { --choice-min: 140px; }
+.agent-question > .choice-tiles { --choice-min: 8.75rem; }

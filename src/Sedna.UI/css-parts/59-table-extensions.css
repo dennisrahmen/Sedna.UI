@@ -418,13 +418,13 @@
 }
 /* Under a sticky header the group row is a header too, and pins beneath it. The
    header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px. It pins
+   `--table-head-height` on the table where its header is not the default height (35px at the default text size). It pins
    under the head wherever the head pins, `--table-sticky-top`.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
    and a pixel too low was a strip of rows showing through. */
-.table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
+.table--sticky { --table-head-height: calc(2 * var(--cell-pad-y) + 1.5 * var(--text-3) + 1px); --table-filter-height: 0px; }
 .table--sticky .tr-group > th {
     position: sticky;
     top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
@@ -459,7 +459,7 @@
     color: var(--fg);
 }
 .tr-filter :is(.form-input, .form-select) { width: 100%; min-width: 0; }
-.table--sticky:has(.tr-filter) { --table-filter-height: 37px; }
+.table--sticky:has(.tr-filter) { --table-filter-height: calc(var(--control-height-sm) + var(--cell-pad-y) + 1px); }
 
 /* One filter per type of column, each built from a control that already exists and
    each at the SMALL tier, which is what keeps the row one height — 37px is the

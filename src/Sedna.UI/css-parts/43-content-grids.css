@@ -37,11 +37,14 @@
     --grid-track: max(var(--grid-min), (100% - (var(--grid-max) - 1) * var(--grid-gap)) / var(--grid-max));
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-track), 100%), 1fr));
+    /* WebKit sizes an auto row before its column has its final width, and a child whose text then
+       wraps once more is cut by its own card; max-content measures the row from the children. */
+    grid-auto-rows: max-content;
     gap: var(--grid-gap);
 }
 .sedna-grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-track), 100%), 1fr)); }
-.sedna-grid--sm  { --grid-min: 200px; }
-.sedna-grid--lg  { --grid-min: 340px; }
+.sedna-grid--sm  { --grid-min: 12.5rem; }
+.sedna-grid--lg  { --grid-min: 21.25rem; }
 
 /* ── .sedna-grid-24: panels placed on 24 columns ────────────────────────────
    A dashboard: a chart two-thirds wide beside a list, four tiles under it, a table

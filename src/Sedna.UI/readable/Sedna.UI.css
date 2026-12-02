@@ -4584,7 +4584,7 @@ a.topbar-version--pre:hover {
 .bottombar[data-away] .bottombar-accessory { border-bottom-color: transparent; }
 
 /* ── B · Tint ── */
-.bottombar--tint { --bottombar-height: 52px; }
+.bottombar--tint { --bottombar-height: 3.25rem; }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
 .bottombar--tint .bottombar-item { border-width: 0; border-radius: max(var(--radius-control), calc(var(--bottombar-radius) - var(--space-3))); }
 .bottombar--tint .bottombar-item.active,
@@ -4635,7 +4635,7 @@ a.topbar-version--pre:hover {
 .bottombar--card[data-away] .bottombar-items { padding-block: 0; border-width: 0; box-shadow: none; }
 
 /* ── D · Icons only ── */
-.bottombar--icons { --bottombar-height: 48px; }
+.bottombar--icons { --bottombar-height: 3rem; }
 .bottombar--icons .bottombar-item { border-width: 0; }
 .bottombar--icons .bottombar-item.active,
 .bottombar--icons .bottombar-item[aria-current="page"] { flex: 1 1 0; padding-inline: 0; }
@@ -4709,7 +4709,7 @@ a.topbar-version--pre:hover {
     .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(52px + 1px); }
     .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(48px + 1px); }
     .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(50px + var(--space-5)); }
-    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 38px; }
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 2.375rem; }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(38px + var(--space-3)); }
 }
 }
@@ -6036,8 +6036,8 @@ textarea.form-input::-webkit-resizer {
    thing in the bar wants the room that is there, and a fixed width cannot know how
    much that is. It keeps a floor, so it still reads as a box on a narrow window. */
 /* Never wider than the toolbar: on a phone a 280px step is wider than the row it is in. */
-.toolbar-input { --toolbar-input-width: 160px; width: var(--toolbar-input-width); max-inline-size: 100%; }
-.toolbar-input--wide { --toolbar-input-width: 280px; }
+.toolbar-input { --toolbar-input-width: 10rem; width: var(--toolbar-input-width); max-inline-size: 100%; }
+.toolbar-input--wide { --toolbar-input-width: 17.5rem; }
 .toolbar-input--grow { --toolbar-input-width: auto; flex: 1 1 12rem; min-width: 12rem; }
 /* A filter that carries a leading icon is an `.input-group`, which is `width: 100%`
    for a form row — and 46-form-layout.css is a later part, so at equal specificity
@@ -6148,9 +6148,9 @@ textarea.form-input::-webkit-resizer {
    height cap leaves above and below, and the safe-area insets clear: for an editor
    that wants the whole screen. 100% is the backdrop's width, or the viewport's for a
    <dialog>, so neither form runs under a scrollbar. */
-.modal--sm   { --modal-width: 360px; }
-.modal--lg   { --modal-width: 760px; }
-.modal--xl   { --modal-width: 1140px; }
+.modal--sm   { --modal-width: 22.5rem; }
+.modal--lg   { --modal-width: 47.5rem; }
+.modal--xl   { --modal-width: 71.25rem; }
 .modal--full { --modal-width: calc(100% - 2 * var(--space-8) - var(--safe-inline-start) - var(--safe-inline-end)); }
 
 /* ── As a <dialog> ──────────────────────────────────────────────────────────
@@ -6317,7 +6317,7 @@ dialog.modal::backdrop {
    dots' container — because a row of circles is not announced as a position by
    anything. Mark the current one with `aria-current="step"`; `.deck-dot--active`
    is then redundant on a button and is not needed. */
-.deck { --deck-height: 320px; }
+.deck { --deck-height: 20rem; }
 .deck-body {
     display: flex;
     height: var(--deck-height);
@@ -7395,11 +7395,14 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     --grid-track: max(var(--grid-min), (100% - (var(--grid-max) - 1) * var(--grid-gap)) / var(--grid-max));
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-track), 100%), 1fr));
+    /* WebKit sizes an auto row before its column has its final width, and a child whose text then
+       wraps once more is cut by its own card; max-content measures the row from the children. */
+    grid-auto-rows: max-content;
     gap: var(--grid-gap);
 }
 .sedna-grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-track), 100%), 1fr)); }
-.sedna-grid--sm  { --grid-min: 200px; }
-.sedna-grid--lg  { --grid-min: 340px; }
+.sedna-grid--sm  { --grid-min: 12.5rem; }
+.sedna-grid--lg  { --grid-min: 21.25rem; }
 
 /* ── .sedna-grid-24: panels placed on 24 columns ────────────────────────────
    A dashboard: a chart two-thirds wide beside a list, four tiles under it, a table
@@ -16942,13 +16945,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 /* Under a sticky header the group row is a header too, and pins beneath it. The
    header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px. It pins
+   `--table-head-height` on the table where its header is not the default height (35px at the default text size). It pins
    under the head wherever the head pins, `--table-sticky-top`.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
    and a pixel too low was a strip of rows showing through. */
-.table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
+.table--sticky { --table-head-height: calc(2 * var(--cell-pad-y) + 1.5 * var(--text-3) + 1px); --table-filter-height: 0px; }
 .table--sticky .tr-group > th {
     position: sticky;
     top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
@@ -16983,7 +16986,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     color: var(--fg);
 }
 .tr-filter :is(.form-input, .form-select) { width: 100%; min-width: 0; }
-.table--sticky:has(.tr-filter) { --table-filter-height: 37px; }
+.table--sticky:has(.tr-filter) { --table-filter-height: calc(var(--control-height-sm) + var(--cell-pad-y) + 1px); }
 
 /* One filter per type of column, each built from a control that already exists and
    each at the SMALL tier, which is what keeps the row one height — 37px is the
@@ -22037,7 +22040,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     font-size: var(--text-4);
     font-weight: 600;
 }
-.agent-question > .choice-tiles { --choice-min: 140px; }
+.agent-question > .choice-tiles { --choice-min: 8.75rem; }
 }
 
 /* ── 66-calendar-agenda.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -22948,7 +22951,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     font-variant-numeric: tabular-nums;
 }
 .cal-month--mini .cal-day + .cal-day { border-inline-start: none; }
-.cal-month--mini { --cal-weeknum-width: 28px; }
+.cal-month--mini { --cal-weeknum-width: 1.75rem; }
 .cal-month--mini .cal-weeknum {
     display: flex;
     align-items: center;
