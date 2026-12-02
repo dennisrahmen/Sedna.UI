@@ -224,7 +224,7 @@ dialog.drawer[open] { visibility: visible; transform: none; }
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
 }
-.drawer-header h3 { margin: 0; font-size: var(--text-6); font-weight: 600; }
+.drawer-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 /* The only scrolling part, so the header and footer stay put. */
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-7) var(--space-8); }
 /* The block that starts or ends the body adds no margin to its padding, as in a card. */

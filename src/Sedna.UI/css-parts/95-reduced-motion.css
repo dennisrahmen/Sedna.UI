@@ -83,7 +83,8 @@
     .form-trigger::after { transition: none; }   /* 46 */
     .form-section--box > summary > .form-section-legend::before { transition: none; }   /* 46 — the boxed section's caret */
     .dropzone         { transition: none; }   /* 47 */
-    dialog.modal      { animation: none; }    /* 36 */
+    dialog.modal,
+    dialog.modal::backdrop { transition: none; }    /* 36 — it is there, and gone, at once */
     .modal-close      { transition: none; }   /* 36 */
     /* 36 — the slide arrives instead of rising into place, and the dot marking
        the current one changes width in one step. The dots still say where the
@@ -156,7 +157,8 @@
     .drawer           { transition: none; }
     dialog.drawer     { transition: none; }
     dialog.drawer::backdrop { transition: none; }
-    .drawer[data-sedna-closing="modal"] { animation: none; }   /* the dim of a held, closing one */
+    .drawer[data-sedna-closing="modal"],
+    .modal[data-sedna-closing="modal"] { animation: none; }   /* the dim of a held, closing one */
     button.badge-ai   { transition: none; }   /* 66 — the AI label's hover edge */
     .fab-dial > .fab i { transition: none; }   /* 61 — the speed dial's icon turns at once */
 

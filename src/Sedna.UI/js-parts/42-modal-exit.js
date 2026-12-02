@@ -1,9 +1,10 @@
-/* ── A closing drawer slides out in every engine ────────────────────────────
+/* ── A closing drawer or modal leaves in every engine ───────────────────────
    `dialog.drawer` — a drawer or a sheet — slides in and out with a CSS transition
    that keeps the closing dialog displayed through `display` and `overlay`, both
    `allow-discrete`, and its backdrop fades with it (63-drawer.css). Safari has no
    `overlay` property and takes the dialog away the moment it closes, with its
-   backdrop, so the panel vanishes instead of leaving.
+   backdrop, so the panel vanishes instead of leaving. A `dialog.modal` fades and settles the same way, over its own
+   transition (36-modal.css).
 
    Where the engine lacks `overlay`, this plays the same exit after the fact: the
    closed dialog is held displayed for the length of its own transform transition and
@@ -20,9 +21,8 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var supported = false;
-    try { supported = !!(window.CSS && CSS.supports('overlay', 'auto')); } catch (e) { /* no CSS.supports */ }
-    if (supported) return;
+    // Chromium has `overlay` and keeps a closing dialog in the top layer; WebKit does not.
+    if (CSS.supports('overlay', 'auto')) return;
 
     var HELD = 'data-sedna-closing';
 
@@ -91,7 +91,7 @@
     function slideOut(d) {
         if (!d || d.tagName !== 'DIALOG' || d.open || !opened.has(d)) return;
         opened.delete(d);
-        if (d.hasAttribute(HELD) || !d.matches('.drawer')) return;
+        if (d.hasAttribute(HELD) || !d.matches('.drawer, .modal')) return;
         var t = timing(getComputedStyle(d));
         if (!t) return;
         // A closed dialog has no box, and a percentage translation has no matrix
@@ -103,10 +103,11 @@
         var style = getComputedStyle(d);
         var to = style.transform;
         var from = openTransform(d, style);
+        var fromOpacity = '1';   // an open dialog is opaque; a modal fades to what the stylesheet puts closed
         var run;
         try {
             run = d.animate(
-                [{ transform: from, visibility: 'visible' }, { transform: to, visibility: 'visible' }],
+                [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
                 { duration: t.duration, easing: t.easing });
         } catch (err) {
             release(d);

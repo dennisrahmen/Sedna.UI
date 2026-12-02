@@ -16,7 +16,7 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired" ],
-    "stamp": "1be7d7ce058d1249"
+    "stamp": "583766c7516582ce"
   },
   {
     "page": "/nav",
@@ -24,7 +24,7 @@
     "combineWith": [
       { "page": "/frame#full-shell", "how": "The .nav goes in the .sidebar under the brand, with .nav-tools at its foot: the status cards and tool links that stay in view while the links scroll." },
       { "page": "/topbar", "how": "A .topbar-btn--start at the start of the header collapses the sidebar to its rail and expands it again." },
-      { "page": "/hover-hints", "how": "On the collapsed rail a link's data-tip becomes a CSS flyout; the bubble itself is skipped inside .sidebar." },
+      { "page": "/hover-hints", "how": "On the collapsed rail a link's data-tip is its label: the hover hint shows it beside the icon on hover, focus and a long press." },
       { "page": "/nav-layouts", "how": "When one list holds too many pages, the same links go into accordion groups, a filtered nav or an area rail." }
     ],
     "notFor": [
@@ -34,7 +34,7 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "6543cfda1e00e192"
+    "stamp": "c7f6abfdc809ca36"
   },
   {
     "page": "/nav-layouts",
@@ -51,7 +51,7 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "4dbcaf4db05b9e0b"
+    "stamp": "2a2139d2448bfa68"
   },
   {
     "page": "/bottombar",
@@ -70,7 +70,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "c31aaa073e4e2e5d"
+    "stamp": "c09f514bf0a3f23a"
   },
   {
     "page": "/topbar",
@@ -91,7 +91,7 @@
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
     "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
-    "stamp": "445fd16dd3b0a5a0"
+    "stamp": "f9ec1e1f4d90c5e2"
   },
   {
     "page": "/search",
@@ -139,24 +139,24 @@
       { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
-    "stamp": "84b6b2d65cf779bb"
+    "stamp": "fc9a83a240fc81aa"
   },
   {
     "page": "/hover-hints",
-    "useFor": "Saying in one line what a control does, or what a mark or a cut-off text means, when the reader hovers, focuses or presses and holds it.",
+    "useFor": "Saying in one line what a control does, or what a mark or a cut-off text means, when the reader hovers, focuses or presses and holds it. The bubble can be reached with the pointer to read or select its text, and describes its control while it shows.",
     "combineWith": [
       { "page": "/button#icon-only", "how": "An icon button has its name in aria-label and its consequence in data-tip." },
       { "page": "/badge", "how": "A badge or a status chip says what its state means in its data-tip." },
+      { "page": "/nav#collapsed-rail", "how": "A rail link's data-tip is its label: the hint shows it beside the icon on hover, keyboard focus and a long press." },
       { "page": "/spotlight#three-step-tour", "how": "sednaUi.tips.gate turns the hints off while a guided tour owns the reader's attention." }
     ],
     "notFor": [
       { "text": "The only label of an icon button", "instead": "/button#name-read-but-not-shown" },
       { "text": "Anything the reader must know in order to act", "instead": "/structure#callouts" },
-      { "text": "Links or rich content on hover", "instead": "/popover#hover-and-long-press" },
-      { "text": "A label on the collapsed rail's links", "instead": "/nav#collapsed-rail" }
+      { "text": "Links or rich content on hover", "instead": "/popover#hover-and-long-press" }
     ],
     "goals": [ "show-status-history", "explain-a-control", "act-with-an-icon-button", "explain-a-disabled-action" ],
-    "stamp": "b03b6591c2e5ac13"
+    "stamp": "f45cee2d57bd1443"
   },
   {
     "page": "/common-pages",
@@ -177,7 +177,7 @@
       { "text": "Signing in", "instead": "/page-recipes#sign-in-page" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "explain-access-denied", "say-a-page-was-not-found", "recover-from-a-server-error", "sign-in-after-the-session-expired", "warn-before-the-session-ends", "say-when-maintenance-ends", "count-down-to-a-deadline" ],
-    "stamp": "92ada38687f8008c"
+    "stamp": "2daca3f32273ee04"
   },
   {
     "page": "/page-recipes",
@@ -198,6 +198,6 @@
       { "text": "A dashboard of panels the reader arranges", "instead": "/panel-grid#panels-the-reader-reorders" }
     ],
     "goals": [ "search-the-whole-app", "see-who-is-signed-in", "sign-in", "see-how-things-stand", "find-a-record-on-a-list-page", "read-a-record", "create-or-edit-a-record", "do-a-task-in-steps", "work-through-records", "search-everything", "change-settings", "manage-their-account", "ask-if-a-page-helped", "show-content-loading", "explain-an-empty-view", "group-settings-in-boxes", "answer-one-question-at-a-time", "jump-to-a-section", "see-the-step-they-are-on", "see-what-a-site-offers", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "1c003065b55d3523"
+    "stamp": "546de677f572a08d"
   }
 ]

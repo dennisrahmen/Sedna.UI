@@ -416,6 +416,7 @@
     --flow-duration:     1.6s;
     --roll-duration:     1.2s;
     --stagger-step:      30ms;
+    --menu-sub-close-delay: 250ms;
     --hover-delay:       400ms;
     --radius-control: 5px;
     --radius-surface: 6px;
@@ -1283,19 +1284,6 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .sidebar.collapsed .nav-filter { display: none; transition: display var(--motion-mid) allow-discrete; }
 .sidebar.collapsed.sidebar--areas > .nav { display: none; transition: display var(--motion-mid) allow-discrete, min-width var(--snap); }
 .sidebar.collapsed.sidebar--areas .nav-areas { border-inline-end: none; transition: border-inline-end var(--snap); }
-.sidebar.collapsed [data-tip] { anchor-name: --sedna-rail-tip; anchor-scope: --sedna-rail-tip; }
-.sidebar.collapsed [data-tip]:hover::after {
-    content: attr(data-tip);
-    position: fixed;
-    position-anchor: --sedna-rail-tip;
-    position-area: inline-end;
-    align-self: anchor-center;
-    margin-inline-start: var(--space-5);
-    background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
-    padding: var(--space-2) var(--space-4); border-radius: var(--radius-surface); font-size: var(--text-3); font-weight: 500;
-    white-space: nowrap; z-index: 400; box-shadow: var(--shadow-flyout);
-    pointer-events: none;
-}
 }
 @layer sedna.frame {
 .topbar {
@@ -1587,9 +1575,11 @@ a.topbar-version--pre:hover {
     transform: translateY(2px);
     transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease;
 }
-.sedna-tip--visible { opacity: 1; transform: none; }
+.sedna-tip--visible { opacity: 1; transform: none; pointer-events: auto; }
 .btn[data-tip] { cursor: pointer; }
-[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (hover: none) and (pointer: coarse) {
+    [data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 }
 @layer sedna.frame {
 .page-banner {
@@ -1854,19 +1844,6 @@ a.topbar-version--pre:hover {
     .layout--responsive .sidebar .nav-filter { display: none; }
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
     .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
-    .layout--responsive .sidebar [data-tip] { anchor-name: --sedna-rail-tip; anchor-scope: --sedna-rail-tip; }
-    .layout--responsive .sidebar [data-tip]:hover::after {
-        content: attr(data-tip);
-        position: fixed;
-        position-anchor: --sedna-rail-tip;
-        position-area: inline-end;
-        align-self: anchor-center;
-        margin-inline-start: var(--space-5);
-        background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
-        padding: var(--space-2) var(--space-4); border-radius: var(--radius-surface); font-size: var(--text-3); font-weight: 500;
-        white-space: nowrap; z-index: 400; box-shadow: var(--shadow-flyout);
-        pointer-events: none;
-    }
     .layout--responsive .user-email { display: none; }
 }
 @media (max-width: 560px) {
@@ -2536,7 +2513,7 @@ a.card.card--fill { display: flex; }
     min-block-size: var(--card-head-control);
     padding-block: 0;
 }
-.card-head :is(h1, h2, h3, h4) { margin: 0; font-size: var(--text-6); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.card-head :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .card-head-right { display: flex; align-items: center; gap: var(--space-4); }
 .card-head-lead { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; margin-inline-end: var(--space-4); color: var(--muted); }
 .card-head:has(> .card-head-lead) { justify-content: flex-start; }
@@ -3246,18 +3223,44 @@ dialog.modal {
     padding: 0;
     color: var(--fg);
     --dialog-backdrop: var(--backdrop);
-    animation: sedna-modal-in var(--motion-fast) ease;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease,
+        display var(--motion-fast) allow-discrete, overlay var(--motion-fast) allow-discrete;
+}
+dialog.modal[open] { opacity: 1; transform: none; }
+@starting-style {
+    dialog.modal[open] { opacity: 0; transform: translateY(-10px) scale(0.97); }
 }
 dialog.modal:not([open]) { display: none; }
 dialog.modal::backdrop {
-    background: var(--dialog-backdrop);
+    background-color: transparent;
     backdrop-filter: blur(2px);
+    transition: background-color var(--motion-fast) ease, display var(--motion-fast) allow-discrete, overlay var(--motion-fast) allow-discrete;
 }
+dialog.modal[open]::backdrop { background-color: var(--dialog-backdrop); }
+@starting-style {
+    dialog.modal[open]::backdrop { background-color: transparent; }
+}
+dialog.modal {
+    --sedna-exit-duration: var(--motion-fast);
+    --sedna-exit-easing: ease;
+}
+dialog.modal[data-sedna-closing] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 500;
+}
+.modal[data-sedna-closing="modal"] {
+    box-shadow: var(--shadow-modal), 0 0 0 100vmax var(--dialog-backdrop);
+    animation: sedna-dim-out var(--sedna-exit-duration) var(--sedna-exit-easing) forwards;
+}
+html:has(dialog:modal) { overflow: hidden; scrollbar-gutter: stable; }
+:is(dialog:modal, .modal-backdrop, .drawer-scrim) { overscroll-behavior: contain; }
+dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
+:is(.modal-body, .drawer-body, .palette-list) { overscroll-behavior: contain; }
 .modal > form { display: contents; }
-@keyframes sedna-modal-in {
-    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
-    to   { opacity: 1; transform: none; }
-}
 .modal-header {
     display: flex;
     align-items: center;
@@ -3269,7 +3272,7 @@ dialog.modal::backdrop {
     border-start-start-radius: calc(var(--radius-panel) - 1px);
     border-start-end-radius: calc(var(--radius-panel) - 1px);
 }
-.modal-header h3 { margin: 0; font-size: var(--text-6); font-weight: 600; }
+.modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 .modal-close {
     display: flex;
     align-items: center;
@@ -9125,6 +9128,11 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
             --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
     }
 }
+@property --menu-sub-close-delay {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 250ms;
+}
 .menu-sub-anchor { position: relative; anchor-name: --sedna-submenu; anchor-scope: --sedna-submenu; }
 .menu-sub-anchor > .menu-sub {
     display: none;
@@ -9135,8 +9143,12 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     margin-block-start: calc(var(--space-2) * -1);
     z-index: 550;
 }
-.menu-sub-anchor:is(:hover, :focus-within, [data-open]) > .menu-sub { display: block; }
+.menu-sub-anchor:is(:hover, :focus-within, [data-open], [data-hover]):not([data-closed]) > .menu-sub { display: block; }
+.menu[data-sub-waiting] > .menu-sub-anchor:not([data-closing], [data-open]) > .menu-sub { display: none; }
 .menu-sub-anchor > .menu-item[data-menu-sub] > :last-child { margin-inline-start: auto; }
+@media (hover: none) and (pointer: coarse) {
+    [data-menu-context] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 .menu-point {
     position: fixed;
     inline-size: 0;
@@ -9148,11 +9160,11 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     inset: auto;
     margin: 0;
     position: fixed;
-    position-anchor: --sedna-menu-point;
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     z-index: 550;
 }
+.menu[popover][data-menu-at-point]:not([data-menu-raised]) { position-anchor: --sedna-menu-point; }
 .value-trigger {
     --value-trigger-measure: 0ch;
     min-width: calc(var(--value-trigger-measure) + var(--space-4) + 8px
@@ -11206,7 +11218,7 @@ dialog.drawer[open] { visibility: visible; transform: none; }
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
 }
-.drawer-header h3 { margin: 0; font-size: var(--text-6); font-weight: 600; }
+.drawer-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-7) var(--space-8); }
 :where(.drawer-body) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:first-child) { margin-block-start: 0; }
 :where(.drawer-body) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:last-child) { margin-block-end: 0; }
@@ -11897,7 +11909,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     color: var(--fg-soft);
     font-size: var(--text-4);
 }
-.spotlight-tip-title { display: block; color: var(--fg); font-weight: 600; margin-bottom: var(--space-2); }
+.spotlight-tip-title { display: block; color: var(--fg); font-size: inherit; font-weight: 600; margin: 0 0 var(--space-2); }
 .spotlight-tip-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
 .spotlight-step { color: var(--muted); font-size: var(--text-2); font-variant-numeric: tabular-nums; }
 .spotlight-tip:has(.spotlight-tip-head) { padding: 0; }
@@ -17653,7 +17665,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-trigger::after { transition: none; }
     .form-section--box > summary > .form-section-legend::before { transition: none; }
     .dropzone         { transition: none; }
-    dialog.modal      { animation: none; }
+    dialog.modal,
+    dialog.modal::backdrop { transition: none; }
     .modal-close      { transition: none; }
     .deck-step        { animation: none; }
     .deck-dot         { transition: none; }
@@ -17702,7 +17715,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .drawer           { transition: none; }
     dialog.drawer     { transition: none; }
     dialog.drawer::backdrop { transition: none; }
-    .drawer[data-sedna-closing="modal"] { animation: none; }
+    .drawer[data-sedna-closing="modal"],
+    .modal[data-sedna-closing="modal"] { animation: none; }
     button.badge-ai   { transition: none; }
     .fab-dial > .fab i { transition: none; }
     .sedna-art-bob,

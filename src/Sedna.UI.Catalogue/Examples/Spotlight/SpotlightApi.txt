@@ -35,6 +35,7 @@ const step = sednaUi.spotlight.follow('#hole', '[data-live]', {
     placement: 'auto',
     root: '#stage',                                  // what to watch, body by default
     lock: { interactive: true },                     // see below
+    focus: true,                                     // the focus goes into the bubble, and back at stop()
 });
 step.update();   // after the app changes something itself; returns the side used
 step.stop();     // end of step: detaches, unlocks, hides the hole

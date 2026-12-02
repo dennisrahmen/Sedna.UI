@@ -317,7 +317,42 @@ window.sednaUi = window.sednaUi || {};
         return !!e && (e.isComposing === true || e.keyCode === 229);
     }
 
-    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
+    /* The click that follows a press which already acted — a long press that showed a hint,
+       a swipe that sprang back — is not a second action. A guard holds that one click:
+
+         arm()     the press has acted. Held while the finger is down, and for half a second
+                   after it lifts, the longest a click takes to follow.
+         arm(ms)   the same, for a press that has already lifted: held for `ms`.
+         take()    true once, when the click arrives inside the window; the caller cancels it.
+
+       A press that is cancelled by the platform (a scroll took the finger) sends no click,
+       so it disarms; so does the next press and the next key, since an Enter on a button
+       is a click of its own. A flag cleared only by the click it expects eats the first
+       real click or Enter after a gesture that never produced one. */
+    var CLICK_WINDOW = 500;
+    var guards = [];
+
+    function clickGuard() {
+        var until = 0;
+        var guard = {
+            arm: function (ms) { until = ms === undefined ? Infinity : performance.now() + ms; },
+            lift: function () { if (until === Infinity) until = performance.now() + CLICK_WINDOW; },
+            cancel: function () { until = 0; },
+            take: function () {
+                var live = until > performance.now();
+                until = 0;
+                return live;
+            }
+        };
+        guards.push(guard);
+        return guard;
+    }
+    document.addEventListener('pointerdown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+    document.addEventListener('keydown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+    document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
+    document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+
+    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -777,8 +812,16 @@ window.sednaUi = window.sednaUi || {};
    The bubble is appended to <body> and fixed-positioned, so a card's or table's
    overflow never clips it (a pure-CSS ::after tooltip is clipped).
 
-   Elements inside .sidebar are skipped: the collapsed rail has its own CSS
-   flyout, and both firing would double the tooltip.
+   The collapsed rail's labels are these hints: a rail link's `data-tip` names it, and
+   is placed beside the icon, on the side the text runs to, unless it says otherwise.
+   `data-tip-pos` takes `top`, `bottom`, `left` and `right`, which are physical, and
+   `inline-start` and `inline-end`, which follow the trigger's direction.
+
+   The bubble is hoverable, so a hint can be read and selected without it going away
+   (WCAG 1.4.13): leaving the trigger gives a moment to reach it. While it shows, the
+   trigger is `aria-describedby` the bubble, and the link is taken away with it. What the
+   hint says is the app's text, and where it is the only carrier of content on an element
+   a keyboard cannot reach, the app writes that content as text of its own.
 
    On touch there is no hover, so press and hold shows the hint instead — see the
    pointer handlers at the end.
@@ -791,8 +834,10 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
 
     ui.tips = (function () {
-        var tipEl = null, showTimer = null, current = null;
+        var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, linked = null, described = null;
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
+        var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
+        var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
 
         var unwatch = null;
         function ensureEl() {
@@ -801,7 +846,15 @@ window.sednaUi = window.sednaUi || {};
                 tipEl.className = 'sedna-tip';
                 tipEl.setAttribute('role', 'tooltip');
                 tipEl.setAttribute('popover', 'manual');
+                tipEl.id = 'sedna-tip';
+                tipEl.addEventListener('mouseover', function () { clearTimeout(leaveTimer); });
+                tipEl.addEventListener('mouseout', function (e) {
+                    if (e.relatedTarget && (tipEl.contains(e.relatedTarget) || (current && current.contains(e.relatedTarget)))) return;
+                    leaveSoon();
+                });
             }
+            clearTimeout(clearTimer);
+            tipEl.inert = false;
             // Into the modal on top, if one is open, and above it.
             ui._.layer.raise(tipEl);
             return tipEl;
@@ -810,7 +863,7 @@ window.sednaUi = window.sednaUi || {};
         function trigger(t) {
             if (!t || !t.closest) return null;
             var el = t.closest('[data-tip]');
-            if (!el || el.closest('.sidebar')) return null;
+            if (!el) return null;
             // Optional app gate — e.g. a guided tour suppressing hints outside
             // the live step. Set sednaUi.tips.gate = function (el) { … }.
             if (typeof api.gate === 'function' && !api.gate(el)) return null;
@@ -841,9 +894,39 @@ window.sednaUi = window.sednaUi || {};
             var vis = (el.innerText || '').trim();
             if (vis && vis.indexOf(tip) !== -1 && !clipped(el)) return hide();
 
-            put(tip, el.getBoundingClientRect(), el.getAttribute('data-tip-pos'));
+            put(tip, el.getBoundingClientRect(), side(el));
+            link(el, tip);
             if (unwatch) unwatch();
             unwatch = ui._.layer.whenGone(el, function () { unwatch = null; if (current === el || held === el) { held = null; hide(); } });
+        }
+
+        // `data-tip-pos`, with the two logical sides turned into the physical one the trigger reads.
+        function side(el) {
+            var pos = el.getAttribute('data-tip-pos') || (el.closest('.sidebar') ? 'inline-end' : null);
+            if (pos !== 'inline-start' && pos !== 'inline-end') return pos;
+            var rtl = getComputedStyle(el).direction === 'rtl';
+            return (pos === 'inline-end') !== rtl ? 'right' : 'left';
+        }
+
+        // The trigger is described by the bubble while it shows, unless its own name already says the
+        // same: a rail link is named by its label and the hint is that label.
+        function link(el, tip) {
+            unlink();
+            var name = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ');
+            if (name === tip.trim().replace(/\s+/g, ' ')) return;
+            var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (ids.indexOf(tipEl.id) >= 0) return;
+            ids.push(tipEl.id);
+            el.setAttribute('aria-describedby', ids.join(' '));
+            described = el;
+        }
+
+        function unlink() {
+            if (!described) return;
+            var ids = (described.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) { return id && id !== 'sedna-tip'; });
+            if (ids.length) described.setAttribute('aria-describedby', ids.join(' '));
+            else described.removeAttribute('aria-describedby');
+            described = null;
         }
 
         // The bubble, holding `text`, beside the viewport rectangle `r`.
@@ -886,8 +969,26 @@ window.sednaUi = window.sednaUi || {};
         function hide() {
             current = null;
             clearTimeout(showTimer);
+            clearTimeout(leaveTimer);
             if (unwatch) { unwatch(); unwatch = null; }
-            if (tipEl) tipEl.classList.remove('sedna-tip--visible');
+            unlink();
+            if (!tipEl || !tipEl.classList.contains('sedna-tip--visible')) return;
+            tipEl.classList.remove('sedna-tip--visible');
+            // Out of the accessibility tree and the pointer's reach at once; its text and its
+            // popover go when the fade has run, so a hidden bubble holds nothing to be read.
+            tipEl.inert = true;
+            clearTimeout(clearTimer);
+            clearTimer = setTimeout(function () {
+                if (tipEl.classList.contains('sedna-tip--visible')) return;
+                tipEl.textContent = '';
+                if (tipEl.matches(':popover-open')) tipEl.hidePopover();
+            }, FADE);
+        }
+
+        // Leaving the trigger: a moment to reach the bubble before it goes.
+        function leaveSoon() {
+            clearTimeout(leaveTimer);
+            leaveTimer = setTimeout(hide, LEAVE_GRACE);
         }
         // Dismissible without moving the pointer or the focus (WCAG 1.4.13). Inside an open
         // dialog or popover the press is taken, so the container the hint sits in stays
@@ -905,21 +1006,24 @@ window.sednaUi = window.sednaUi || {};
 
         document.addEventListener('mouseover', function (e) {
             var el = trigger(e.target);
-            if (el) show(el);
+            if (el) { clearTimeout(leaveTimer); show(el); }
         });
         document.addEventListener('mouseout', function (e) {
             var el = trigger(e.target);
             if (!el || el !== current) return;
             // Ignore moves that stay inside the same trigger (e.g. onto its icon).
-            if (e.relatedTarget && el.contains(e.relatedTarget)) return;
-            hide();
+            if (e.relatedTarget && (el.contains(e.relatedTarget) || (tipEl && tipEl.contains(e.relatedTarget)))) return;
+            leaveSoon();
         });
         document.addEventListener('focusin', function (e) {
             var el = trigger(e.target);
-            if (el) { current = el; place(el); }   // no delay for keyboard focus
+            // Only the keyboard's focus: a click focuses its button too, and would show
+            // the hint the press is about to dismiss.
+            if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
         });
         document.addEventListener('focusout', hide);
-        document.addEventListener('mousedown', function () {
+        document.addEventListener('mousedown', function (e) {
+            if (tipEl && e.target instanceof Node && tipEl.contains(e.target)) return;   // selecting the hint's text
             if (!held) hide();   // a click dismisses its own hint; a long press is showing it
         });
 
@@ -930,7 +1034,7 @@ window.sednaUi = window.sednaUi || {};
            finger out of the way. A tap is unchanged, because the hold is `ui._.hold`,
            longer than any tap — the same hold that lifts a drag item in 26-drag.js. */
         var HOLD = ui._.hold, LINGER = 1500;
-        var holdTimer = null, held = null, lingerTimer = null, swallow = false;
+        var holdTimer = null, held = null, lingerTimer = null, pressGuard = ui._.clickGuard();
 
         function release() {
             clearTimeout(holdTimer);
@@ -949,7 +1053,7 @@ window.sednaUi = window.sednaUi || {};
             clearTimeout(holdTimer);
             holdTimer = setTimeout(function () {
                 held = el;
-                swallow = true;
+                pressGuard.arm();
                 current = el;
                 place(el);
             }, HOLD);
@@ -962,8 +1066,7 @@ window.sednaUi = window.sednaUi || {};
         }, true);
         // The press that showed the hint is not also the press that acts.
         document.addEventListener('click', function (e) {
-            if (!swallow) return;
-            swallow = false;
+            if (!pressGuard.take()) return;
             e.preventDefault();
             e.stopPropagation();
         }, true);
@@ -986,6 +1089,7 @@ window.sednaUi = window.sednaUi || {};
             at: function (rect, text, pos) {
                 if (!text || !rect || api.enabled === false) return hide();
                 current = null;
+                unlink();
                 clearTimeout(showTimer);
                 put(String(text), rect, pos);
             },
@@ -1192,6 +1296,15 @@ window.sednaUi = window.sednaUi || {};
 
    Rewriting the button's content was drawing markup in the app's own element — in
    English, and in a subtree a framework owns and can revert mid-flash.
+
+   A screen reader hears the outcome from a live region the app writes, named by
+   `data-copy-live="#id"` on the button:
+
+     <span id="copy-say" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>
+
+   The script puts the region's own word for the outcome into it, and empties it with the
+   flash. A second copy that says the same thing is told apart with a no-break space, so a
+   repeated "Copied" is announced again.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -1215,10 +1328,22 @@ window.sednaUi = window.sednaUi || {};
         clearTimeout(+btn.dataset.copyTimer || 0);
         btn.setAttribute('data-copied', ok ? 'ok' : 'failed');
 
+        var live = liveOf(btn);
+        if (live) {
+            var word = live.getAttribute(ok ? 'data-copy-say-ok' : 'data-copy-say-failed') || '';
+            live.textContent = live.textContent === word ? word + '\u00a0' : word;
+        }
+
         btn.dataset.copyTimer = setTimeout(function () {
             btn.removeAttribute('data-copied');
             delete btn.dataset.copyTimer;
+            if (live) live.textContent = '';
         }, RESTORE_MS);
+    }
+
+    function liveOf(btn) {
+        var sel = btn.getAttribute('data-copy-live');
+        return sel ? document.querySelector(sel) : null;
     }
 
     document.addEventListener('click', function (e) {
@@ -3186,6 +3311,22 @@ window.sednaUi = window.sednaUi || {};
         var subs = panel.querySelectorAll('.menu-sub[data-menu-raised]');
         for (var i = 0; i < subs.length; i++) raise(subs[i], false);
         raise(panel, false);
+        resetSubs(panel);
+    }
+
+    /* A closed menu forgets what held its submenus open. An item picked in a raised submenu hides
+       it under the pointer, so no pointerout reaches the anchor to say the pointer has left: it
+       would keep `data-hover` and the delay, and show the submenu open when the menu is opened again. */
+    function resetSubs(panel) {
+        var anchors = panel.querySelectorAll('.menu-sub-anchor');
+        for (var i = 0; i < anchors.length; i++) {
+            settle(anchors[i]);
+            anchors[i].removeAttribute('data-hover');
+            anchors[i].removeAttribute('data-open');
+            anchors[i].removeAttribute('data-closed');
+            syncSub(anchors[i]);
+        }
+        panel.removeAttribute('data-sub-waiting');
     }
 
     function setOpen(toggle, panel, open) {
@@ -3243,7 +3384,20 @@ window.sednaUi = window.sednaUi || {};
         // an item closes it, because the item did something.
         var item = e.target.closest('.menu-item');
         if (item && item.hasAttribute('data-menu-sub')) return;
-        if (item) { closeAll(null); return; }
+        if (item) {
+            var home = item.closest('.menu-anchor');
+            var back = home ? home.querySelector('[data-menu-toggle]') : null;
+            closeAll(null);
+            // The panel the focus was in is hidden; it goes back to the control that opened it,
+            // as it does on Escape and as a menu at the pointer does natively.
+            if (back) setTimeout(function () {
+                var at = document.activeElement;
+                if (!at || at === document.body || !at.isConnected || at.closest('[hidden]')) {
+                    back.focus({ preventScroll: true });
+                }
+            }, 0);
+            return;
+        }
         var menu = e.target.closest('.menu');
         if (menu && !(e.target === menu && outside(menu, e))) return;
 
@@ -3252,6 +3406,19 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' || ui._.composing(e)) return;
+        var sub = e.target instanceof Element ? e.target.closest('.menu-sub') : null;
+        var opener = sub && sub.parentElement ? sub.parentElement.querySelector(':scope > [data-menu-sub]') : null;
+        if (!opener) return;
+        // Escape in a submenu closes that submenu and nothing above it: the press is taken
+        // (defaultPrevented), and the handler for the dropdown below, like any other part, leaves a
+        // taken Escape alone.
+        e.preventDefault();
+        closeSub(opener);
+        opener.focus();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -3314,22 +3481,56 @@ window.sednaUi = window.sednaUi || {};
     }
 
     /* A submenu is open while the pointer or the focus is in its anchor, or the keyboard
-       opened it: CSS shows it, and this puts what is shown in the top layer. */
-    function syncSub(anchor) {
+       opened it, unless it was closed with the key and the focus has not left: CSS shows it,
+       and this puts what is shown in the top layer and says so in aria-expanded. */
+    function syncSub(anchor, inside) {
         var sub = anchor.querySelector(':scope > .menu-sub');
         if (!sub) return;
-        var open = anchor.hasAttribute('data-open');
-        try { open = open || anchor.matches(':hover, :focus-within'); } catch (err) { /* no :hover here */ }
+        // `inside`: an event on something in the anchor has just said the pointer or the focus is
+        // there. :hover and :focus-within are not updated until after the event, and a submenu taken
+        // out of the top layer on that stale answer is gone from under the pointer before its click.
+        var open = inside || anchor.hasAttribute('data-open') || anchor.hasAttribute('data-hover') || anchor.matches(':hover, :focus-within');
+        // Shut with the key, or waiting behind the row whose submenu is still held for the pointer.
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        var waiting = !!menu && menu.hasAttribute('data-sub-waiting') && !anchor.hasAttribute('data-closing') && !anchor.hasAttribute('data-open');
+        open = open && !anchor.hasAttribute('data-closed') && !waiting;
         raise(sub, open);
+        var opener = anchor.querySelector(':scope > [data-menu-sub]');
+        if (opener) opener.setAttribute('aria-expanded', String(open));
     }
 
     function setSub(item, open) {
         var anchor = item.closest('.menu-sub-anchor');
         if (!anchor) return;
-        if (open) anchor.setAttribute('data-open', ''); else anchor.removeAttribute('data-open');
-        item.setAttribute('aria-expanded', String(open));
+        if (open) { anchor.setAttribute('data-open', ''); anchor.removeAttribute('data-closed'); }
+        else anchor.removeAttribute('data-open');
         syncSub(anchor);
     }
+
+    /* Closed with the key while the focus is still on its item, which CSS would show again. */
+    function closeSub(item) {
+        var anchor = item.closest('.menu-sub-anchor');
+        if (!anchor) return;
+        anchor.setAttribute('data-closed', '');
+        setSub(item, false);
+    }
+
+    /* Down and Up on the control that opens a menu — a dropdown's toggle, or the button of a
+       `.menu[popover]` — open it if it is closed and enter it at its first or last item.
+       Enter and Space stay as they are: they open it with the focus where it is. */
+    document.addEventListener('keydown', function (e) {
+        if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
+        var btn = e.target instanceof Element ? e.target.closest('[data-menu-toggle], [popovertarget]') : null;
+        if (!btn || btn !== e.target) return;
+        var panel = btn.hasAttribute('data-menu-toggle') ? panelOf(btn) : document.getElementById(btn.getAttribute('popovertarget'));
+        if (!panel || !panel.classList.contains('menu')) return;
+        var shown = btn.hasAttribute('data-menu-toggle') ? btn.getAttribute('aria-expanded') === 'true' : panel.matches(':popover-open');
+        e.preventDefault();
+        if (!shown) btn.click();
+        var list = items(panel);
+        var to = e.key === 'ArrowDown' ? list[0] : list[list.length - 1];
+        if (!filterOf(panel) && to) to.focus();
+    });
 
     document.addEventListener('keydown', function (e) {
         // A chord with Alt, Ctrl or Meta is the browser's; the typeahead below says so too.
@@ -3348,7 +3549,7 @@ window.sednaUi = window.sednaUi || {};
             if (sub) { setSub(item, true); next = items(sub)[0]; }
         } else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft') && menu.classList.contains('menu-sub')) {
             var opener = menu.parentElement && menu.parentElement.querySelector(':scope > [data-menu-sub]');
-            if (opener) { setSub(opener, false); next = opener; }
+            if (opener) { closeSub(opener); next = opener; }
         } else if (e.key.length === 1 && e.key !== ' ') {
             // A letter goes to the next item whose label starts with it, as in a platform menu.
             if (!typed.has(menu)) typed.set(menu, {});
@@ -3449,28 +3650,78 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('focusout', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor || anchor.contains(e.relatedTarget)) return;
+        anchor.removeAttribute('data-closed');
         var opener = anchor.querySelector(':scope > [data-menu-sub]');
         if (opener) setSub(opener, false);
     });
     document.addEventListener('focusin', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
-        if (anchor) syncSub(anchor);
+        if (anchor) syncSub(anchor, true);
     });
+
+    /* ── The pointer leaving a submenu's row ───────────────────────────────
+       A pointer heading diagonally for an open submenu crosses the rows beside its own, and
+       closing at once would take the submenu away before it arrives. The row keeps its
+       submenu for `--menu-sub-close-delay` after the pointer leaves (`data-closing`): the
+       delay is cancelled when the pointer comes back to the row or reaches the submenu, and
+       a neighbouring row's submenu waits until it has run, so the one the pointer is heading
+       for stays on top. 0 closes at once. */
+    var closing = new WeakMap();   // an anchor -> its timer
+
+    // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the
+    // engine's resolved value — in seconds or milliseconds, whatever was written, a calc() included.
+    function delayOf(anchor) {
+        var value = getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay').trim();
+        var n = parseFloat(value);
+        if (isNaN(n)) return 0;
+        return /ms$/.test(value) ? n : /s$/.test(value) ? n * 1000 : n;
+    }
+
+    function settle(anchor) {
+        clearTimeout(closing.get(anchor));
+        closing.delete(anchor);
+        anchor.removeAttribute('data-closing');
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        if (menu && !menu.querySelector('.menu-sub-anchor[data-closing]')) menu.removeAttribute('data-sub-waiting');
+    }
+
+    /* The pointer is the one thing that holds a submenu open without a key: `data-hover` on its
+       anchor from the pointer arriving on the row or on the submenu until it leaves both. It is
+       written from the pointer's own events and not left to :hover and :focus-within, which do not
+       reach the anchor from inside a submenu in the top layer in Chromium: the press on an item
+       there moved the focus, the anchor had neither, and the submenu was gone before the click. */
     document.addEventListener('pointerover', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor) return;
-        var opener = anchor.querySelector(':scope > [data-menu-sub]');
-        if (opener && opener.contains(e.target)) opener.setAttribute('aria-expanded', 'true');
-        syncSub(anchor);
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        settle(anchor);   // back on a held row, or on its submenu: the delay is over
+        anchor.removeAttribute('data-closed');
+        // A neighbour's submenu is held for the pointer: this row opens when it has run.
+        if (menu && menu.hasAttribute('data-sub-waiting')) { syncSub(anchor); return; }
+        anchor.setAttribute('data-hover', '');
+        syncSub(anchor, true);
     });
     document.addEventListener('pointerout', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor || anchor.contains(e.relatedTarget)) return;
-        // :hover has caught up with the pointer by the next task.
-        setTimeout(function () { syncSub(anchor); }, 0);
-        if (anchor.hasAttribute('data-open')) return;
-        var opener = anchor.querySelector(':scope > [data-menu-sub]');
-        if (opener) opener.setAttribute('aria-expanded', 'false');
+        var wait = anchor.hasAttribute('data-open') || anchor.hasAttribute('data-closed') ? 0 : delayOf(anchor);
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        if (wait > 0 && menu && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+            anchor.setAttribute('data-closing', '');
+            menu.setAttribute('data-sub-waiting', '');
+            closing.set(anchor, setTimeout(function () {
+                settle(anchor);
+                anchor.removeAttribute('data-hover');
+                // The held submenu goes, and the row the pointer is on now may open its own.
+                Array.prototype.forEach.call(menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
+                    if (a.matches(':hover')) a.setAttribute('data-hover', '');
+                    syncSub(a);
+                });
+            }, wait));
+            return;
+        }
+        anchor.removeAttribute('data-hover');
+        syncSub(anchor);
     });
 
     /* ── A menu at the pointer ─────────────────────────────────────────────
@@ -3508,15 +3759,18 @@ window.sednaUi = window.sednaUi || {};
         panel = byId(panel);
         on = byId(on) || null;
         if (!panel || typeof panel.showPopover !== 'function') return false;
-        // Safari on macOS raises contextmenu on the press, and the release that follows would
-        // light-dismiss a panel opened then; so while a secondary button is down the menu opens
-        // on its release — whoever asked for it, the contextmenu handler below or the app.
-        if (secondaryDown) {
-            document.addEventListener('pointerup', function once(ev) {
-                if (ev.button !== 2) return;
-                document.removeEventListener('pointerup', once, true);
+        // Safari on macOS raises contextmenu on the press, and a long press on a touch screen
+        // raises it with the finger still down; the release that follows would light-dismiss a
+        // panel opened then. So while a pointer is down the menu opens on its release or
+        // cancel — whoever asked for it, the contextmenu handler below or the app.
+        if (down.size) {
+            var wake = function () {
+                document.removeEventListener('pointerup', wake, true);
+                document.removeEventListener('pointercancel', wake, true);
                 setTimeout(function () { show(panel, x, y, on); }, 0);
-            }, true);
+            };
+            document.addEventListener('pointerup', wake, true);
+            document.addEventListener('pointercancel', wake, true);
             return true;
         }
         show(panel, x, y, on);
@@ -3530,7 +3784,10 @@ window.sednaUi = window.sednaUi || {};
         if (was) was.removeAttribute('data-menu-context-target');
         if (on) on.setAttribute('data-menu-context-target', '');
         try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* closed */ }
-        try { panel.showPopover(); } catch (err2) { return; }
+        // Anchored to the point only while it is opened there: opened by its button, the
+        // panel is placed against the button, the invoker.
+        panel.setAttribute('data-menu-at-point', '');
+        try { panel.showPopover(); } catch (err2) { panel.removeAttribute('data-menu-at-point'); return; }
         if (startFilter(panel)) return;
         var first = items(panel)[0];
         if (first) first.focus();
@@ -3541,9 +3798,10 @@ window.sednaUi = window.sednaUi || {};
        undefined for a menu that was not opened at a point. Private, for 22-anchored.js. */
     ui._.menuOrigin = function (panel) { return origins.has(panel) ? origins.get(panel) : undefined; };
 
-    var secondaryDown = false;
-    document.addEventListener('pointerdown', function (e) { if (e.button === 2) secondaryDown = true; }, true);
-    document.addEventListener('pointerup', function (e) { if (e.button === 2) secondaryDown = false; }, true);
+    var down = new Set();   // the pointers that are down
+    document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
+    document.addEventListener('pointerup', function (e) { down.delete(e.pointerId); }, true);
+    document.addEventListener('pointercancel', function (e) { down.delete(e.pointerId); }, true);
 
     /* A secondary press selects the word under it before the contextmenu event, on macOS,
        so the text flashed selected and then the menu opened over it. The press is cancelled
@@ -3558,9 +3816,48 @@ window.sednaUi = window.sednaUi || {};
         e.preventDefault();
     });
 
+    /* A finger held on an element with a menu at the pointer opens it, after the hold the hover
+       hints use (ui._.hold). Android raises `contextmenu` for a long press and iOS does not, so
+       the hold is the one route for both; the `contextmenu` that follows it is only refused. The
+       menu opens when the finger lifts (openAt), and the click that follows is taken. A finger
+       that moves is scrolling. */
+    var holding = null;   // { id, x, y, timer, fired } while a finger is down on such an element
+    var holdGuard = ui._.clickGuard();
+
+    function cancelHold() {
+        if (holding && !holding.fired) clearTimeout(holding.timer);
+        if (holding && !holding.fired) holding = null;
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+        holding = null;
+        if (e.pointerType !== 'touch') return;
+        var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
+        var panel = on ? document.getElementById(on.getAttribute('data-menu-context')) : null;
+        if (!panel) return;
+        var h = holding = { id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
+        h.timer = setTimeout(function () {
+            h.fired = true;
+            holdGuard.arm();
+            openAt(panel, h.x, h.y, on);
+        }, ui._.hold);
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+        if (!holding || holding.fired || e.pointerId !== holding.id) return;
+        if (Math.abs(e.clientX - holding.x) > 10 || Math.abs(e.clientY - holding.y) > 10) cancelHold();
+    }, true);
+    document.addEventListener('pointerup', cancelHold, true);
+    document.addEventListener('pointercancel', cancelHold, true);
+    document.addEventListener('click', function (e) {
+        if (!holdGuard.take()) return;
+        e.preventDefault();
+        e.stopPropagation();
+    }, true);
+
     document.addEventListener('contextmenu', function (e) {
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on) return;
+        if (holding && holding.fired) { e.preventDefault(); return; }
         var panel = document.getElementById(on.getAttribute('data-menu-context'));
         if (!panel) return;
         e.preventDefault();
@@ -3584,6 +3881,8 @@ window.sednaUi = window.sednaUi || {};
         if (e.newState !== 'closed' || !panel || !panel.matches || !panel.matches('.menu[popover]:not([data-menu-raised])')) return;
         var on = origins.get(panel);
         origins.delete(panel);
+        panel.removeAttribute('data-menu-at-point');
+        resetSubs(panel);
         if (on && on.hasAttribute('data-menu-context-target')) on.removeAttribute('data-menu-context-target');
     }, true);
 
@@ -3609,14 +3908,17 @@ window.sednaUi = window.sednaUi || {};
      <div class="popover" id="outbox-detail" popover>…</div>
 
    `data-popover="<id>"` on any element opens and closes that popover from it, by click,
-   Enter or Space, and anchors it there: the trigger gets an `anchor-name`, the panel the
-   matching `position-anchor`, and 65-popover.css places it exactly as it places one
+   Enter or Space, and anchors it there: the trigger is the panel's invoker
+   (`showPopover({ source })`), and 65-popover.css places it exactly as it places one
    opened by a button. `sednaUi.popover.show(panel, trigger)` does the same from the
    app's own code. Nothing is measured and no coordinate is written. The click on a
    trigger inside a link is taken, so the link does not follow it.
 
-   The trigger gets aria-expanded and aria-controls; it needs a role and a tabindex of
-   the app's own when it is not focusable already, as any control does.
+   A trigger that is a button, a link or `role="button"` gets aria-expanded and aria-controls;
+   it needs a role and a tabindex of the app's own when it is not focusable already, as any
+   control does, and it writes `aria-expanded="false"` itself so it says so before it is first
+   opened. A row, a cell or a hover-only trigger gets neither: `aria-expanded` is not allowed
+   on a plain row, and a hover-only card is a glance.
 
    ONE PANEL, MANY TRIGGERS. Any number of triggers may name the same popover. Open at one
    and asked to open at another, it closes and opens again there — an anchored panel is
@@ -3645,34 +3947,19 @@ window.sednaUi = window.sednaUi || {};
 
     var triggers = new WeakMap();
     var pinned = new WeakSet();   // hover cards a click has pinned open
-    var count = 0;
 
     function isOpen(panel) {
         try { return panel.matches(':popover-open'); } catch (err) { return false; }
     }
 
-    // Whether showPopover() takes a `source`, which makes the trigger the panel's invoker and
-    // so the popover around the trigger its ancestor. Read from the dictionary itself: the
-    // argument is converted, and its getter run, before the call fails on <html>, which is
-    // no popover — so nothing is shown and nothing is made.
-    var takesSource = false;
-    try {
-        document.documentElement.showPopover({ get source() { takesSource = true; return null; } });
-    } catch (err) { /* not a popover: thrown after the argument was read */ }
-
-    // The open auto popover a trigger sits in, which opening a panel from it must not close.
-    function around(trigger) {
-        var host = trigger.parentElement ? trigger.parentElement.closest('[popover]') : null;
-        return host && isOpen(host) ? host : null;
-    }
-
-    function anchor(panel, trigger) {
-        var name = trigger.style.getPropertyValue('anchor-name');
-        if (!name) {
-            name = '--sedna-popover-' + (++count);
-            trigger.style.setProperty('anchor-name', name);
-        }
-        panel.style.setProperty('position-anchor', name);
+    /* Whether the trigger is a control that opens a panel and can say so: a button, a link or
+       a role of button. A row or a cell that only carries `data-popover` is not allowed
+       `aria-expanded`, and a hover-only trigger's own action is something else: the card is
+       a glance there, not what the control opens. */
+    function expandable(trigger) {
+        if (trigger.getAttribute('data-popover-hover') === 'only') return false;
+        return trigger.tagName === 'BUTTON' || (trigger.tagName === 'A' && trigger.hasAttribute('href'))
+            || trigger.getAttribute('role') === 'button';
     }
 
     function show(panel, trigger) {
@@ -3680,16 +3967,17 @@ window.sednaUi = window.sednaUi || {};
         var was = triggers.get(panel);
         if (trigger) {
             triggers.set(panel, trigger);
-            anchor(panel, trigger);
-            if (panel.id) trigger.setAttribute('aria-controls', panel.id);
+            if (panel.id && expandable(trigger)) trigger.setAttribute('aria-controls', panel.id);
         }
         // Open at another trigger: closed and opened again, which places it at this one.
         if (trigger && was && was !== trigger && isOpen(panel)) {
-            if (was.hasAttribute('data-popover')) was.setAttribute('aria-expanded', 'false');
+            if (was.hasAttribute('data-popover') && expandable(was)) was.setAttribute('aria-expanded', 'false');
             hide(panel);
         }
+        // The trigger is the panel's invoker: the platform anchors the panel to it, and a
+        // trigger inside another open popover makes that one its ancestor, which stays open.
         try {
-            if (trigger && takesSource && around(trigger)) panel.showPopover({ source: trigger });
+            if (trigger) panel.showPopover({ source: trigger });
             else panel.showPopover();
         } catch (err) { /* already open, or not a popover */ }
     }
@@ -3734,6 +4022,13 @@ window.sednaUi = window.sednaUi || {};
 
     function request(panel, trigger, pin) {
         cancelFill();
+        // A trigger inside the trigger the card is open at, such as a details button in a
+        // hovered row, is already engaged: the card stays where it is, and a click only pins it.
+        var at = triggers.get(panel);
+        if (at && at !== trigger && at.contains(trigger) && isOpen(panel)) {
+            if (pin) pinned.add(panel);
+            return;
+        }
         var go = function () {
             if (pin) pinned.add(panel);
             show(panel, trigger);
@@ -3770,7 +4065,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < open.length; i++) {
             var p = open[i];
             if (p === panel || p.contains(panel)) continue;
-            if (takesSource && p.contains(trigger)) continue;
+            if (p.contains(trigger)) continue;
             var kind = (p.getAttribute('popover') || '').toLowerCase();
             if (kind !== '' && kind !== 'auto') continue;
             var t = triggers.get(p);
@@ -3938,7 +4233,8 @@ window.sednaUi = window.sednaUi || {};
        until the next press or key: that is where the reader dismisses it. */
     var LONG_PRESS = 500, SLOP = 10;
     var press = null;     // { trigger, panel, id, x, y, timer, fired } while a finger is down
-    var pressed = null;   // the trigger whose long press opened its card, until its click
+    var pressed = ui._.clickGuard();   // armed by a long press that opened its card, until its click
+    var pressedOn = null;              // that trigger
     var held = null;      // { trigger, panel } of that card, until the next press or key
 
     function cancelPress() {
@@ -3948,7 +4244,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('pointerdown', function (e) {
         cancelPress();
-        pressed = null;
+        pressedOn = null;
         held = null;
         if (e.pointerType !== 'touch') return;
         var trigger = e.target instanceof Element ? e.target.closest('[data-popover][data-popover-hover]') : null;
@@ -3957,7 +4253,8 @@ window.sednaUi = window.sednaUi || {};
         var p = press = { trigger: trigger, panel: panel, id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
         p.timer = setTimeout(function () {
             p.fired = true;
-            pressed = trigger;
+            pressed.arm();
+            pressedOn = trigger;
             held = { trigger: trigger, panel: panel };
             clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null;
             request(panel, trigger, true);
@@ -3981,14 +4278,14 @@ window.sednaUi = window.sednaUi || {};
 
     // Before the trigger's own click handlers, and before the pin above: the press has acted.
     document.addEventListener('click', function (e) {
-        if (!pressed || !(e.target instanceof Node) || !pressed.contains(e.target)) return;
-        pressed = null;
+        if (!pressedOn || !(e.target instanceof Node) || !pressedOn.contains(e.target) || !pressed.take()) return;
+        pressedOn = null;
         e.preventDefault();
         e.stopImmediatePropagation();
     }, true);
 
     document.addEventListener('contextmenu', function (e) {
-        if ((press && press.trigger.contains(e.target)) || (pressed && pressed.contains(e.target))) e.preventDefault();
+        if ((press && press.trigger.contains(e.target)) || (pressedOn && pressedOn.contains(e.target))) e.preventDefault();
     }, true);
     document.addEventListener('keydown', function () { held = null; }, true);
 
@@ -4007,7 +4304,7 @@ window.sednaUi = window.sednaUi || {};
             return;
         }
         var trigger = triggers.get(panel);
-        if (!trigger || !trigger.hasAttribute('data-popover')) return;
+        if (!trigger || !trigger.hasAttribute('data-popover') || !expandable(trigger)) return;
         trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     }, true);
 
@@ -14387,31 +14684,34 @@ window.sednaUi = window.sednaUi || {};
 
     var readRaw = ui._.readRaw;
 
+    /* Opens an address in a new tab, for a call an app makes from code that has no link to
+       click: after work that ends in a file, a report or a record's own page. A web address
+       (http, https, or a relative one, which is the page's own origin) and a `blob:` address, which is
+       how a file the page generated is opened. Anything else — `javascript:`, `data:`, `file:`,
+       the empty string — is refused, and the call says whether a tab was asked for. A relative
+       address is resolved against the document's base, which a Blazor app sets. */
     ui.openTab = function (url) {
-        try { window.open(url, '_blank', 'noopener'); } catch (e) { /* ignore */ }
+        var address = String(url == null ? '' : url).trim();
+        if (!address) return false;
+        var parsed;
+        try { parsed = new URL(address, document.baseURI); } catch (e) { return false; }   // `new URL` throws on an address that cannot be parsed
+        if (!/^(https?|blob):$/.test(parsed.protocol)) return false;
+        window.open(parsed.href, '_blank', 'noopener');
+        return true;
     };
 
-    // Returns whether the copy succeeded, so the caller can toast either way.
-    // Falls back to a hidden textarea where the async Clipboard API is
-    // unavailable (older browsers, insecure origins).
+    /* Copies text to the clipboard and returns whether it worked, so the caller can say so
+       either way. The asynchronous Clipboard API only: it needs a secure context (https or
+       localhost), and where there is none, or the page is not focused, or the reader refused,
+       the answer is false. */
     ui.copyText = async function (text) {
         try {
             if (navigator.clipboard && window.isSecureContext) {
                 await navigator.clipboard.writeText(text);
                 return true;
             }
-        } catch (e) { /* fall through to the legacy path */ }
-        try {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus(); ta.select();
-            var ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        } catch (e) { return false; }
+        } catch (e) { /* refused */ }
+        return false;
     };
 
     ui.viewportWidth = function () {
@@ -14999,6 +15299,11 @@ window.sednaUi = window.sednaUi || {};
              lock    true, or { interactive, allow, block }, to make the rest of the
                      page inert while this step is live. `interactive` lets the reader
                      act on the anchor itself
+             focus   true to move the keyboard focus into the bubble when the step starts and
+                     give it back to where it was when the step stops. The bubble is the app's
+                     markup and should be a `role="dialog"` with a name and a heading; a bubble
+                     that takes no focus is for a hint the reader may ignore, and a tour step
+                     the reader has to follow takes it
 
            Returns { update, stop, side }. `update()` re-places now and returns the side
            used; `stop()` detaches, unlocks, hides the hole and returns both to the page.
@@ -15018,7 +15323,7 @@ window.sednaUi = window.sednaUi || {};
             var opts = options || {};
             var lockOpts = opts.lock === true ? {} : (opts.lock || null);
             var root = one(opts.root) || document.body;
-            var raf = 0, stopped = false, observer = null, scrolled = false;
+            var raf = 0, stopped = false, observer = null, scrolled = false, back = null;
 
             function place() {
                 if (stopped) return null;
@@ -15078,6 +15383,12 @@ window.sednaUi = window.sednaUi || {};
                     lowerOne(one(opts.tip));
                     if (box) box.style.display = 'none';
                     handle.side = null;
+                    // The focus the step took goes back to where it was, if it is still in the bubble.
+                    var tip = one(opts.tip);
+                    if (back && back.isConnected && (!document.activeElement || document.activeElement === document.body || (tip && tip.contains(document.activeElement)))) {
+                        back.focus({ preventScroll: true });
+                    }
+                    back = null;
                 }
             };
 
@@ -15091,6 +15402,12 @@ window.sednaUi = window.sednaUi || {};
             observer = new MutationObserver(schedule);
             observer.observe(root, { childList: true, subtree: true });
             place();
+            var bubble = opts.focus ? one(opts.tip) : null;
+            if (bubble) {
+                back = document.activeElement;
+                if (!bubble.hasAttribute('tabindex')) bubble.setAttribute('tabindex', '-1');
+                bubble.focus({ preventScroll: true });
+            }
 
             return handle;
         },
@@ -15157,12 +15474,13 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 
 /* ── 42-modal-exit.js ──────────────────────────────────────────────── */
-/* ── A closing drawer slides out in every engine ────────────────────────────
+/* ── A closing drawer or modal leaves in every engine ───────────────────────
    `dialog.drawer` — a drawer or a sheet — slides in and out with a CSS transition
    that keeps the closing dialog displayed through `display` and `overlay`, both
    `allow-discrete`, and its backdrop fades with it (63-drawer.css). Safari has no
    `overlay` property and takes the dialog away the moment it closes, with its
-   backdrop, so the panel vanishes instead of leaving.
+   backdrop, so the panel vanishes instead of leaving. A `dialog.modal` fades and settles the same way, over its own
+   transition (36-modal.css).
 
    Where the engine lacks `overlay`, this plays the same exit after the fact: the
    closed dialog is held displayed for the length of its own transform transition and
@@ -15179,9 +15497,8 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var supported = false;
-    try { supported = !!(window.CSS && CSS.supports('overlay', 'auto')); } catch (e) { /* no CSS.supports */ }
-    if (supported) return;
+    // Chromium has `overlay` and keeps a closing dialog in the top layer; WebKit does not.
+    if (CSS.supports('overlay', 'auto')) return;
 
     var HELD = 'data-sedna-closing';
 
@@ -15250,7 +15567,7 @@ window.sednaUi = window.sednaUi || {};
     function slideOut(d) {
         if (!d || d.tagName !== 'DIALOG' || d.open || !opened.has(d)) return;
         opened.delete(d);
-        if (d.hasAttribute(HELD) || !d.matches('.drawer')) return;
+        if (d.hasAttribute(HELD) || !d.matches('.drawer, .modal')) return;
         var t = timing(getComputedStyle(d));
         if (!t) return;
         // A closed dialog has no box, and a percentage translation has no matrix
@@ -15262,10 +15579,11 @@ window.sednaUi = window.sednaUi || {};
         var style = getComputedStyle(d);
         var to = style.transform;
         var from = openTransform(d, style);
+        var fromOpacity = '1';   // an open dialog is opaque; a modal fades to what the stylesheet puts closed
         var run;
         try {
             run = d.animate(
-                [{ transform: from, visibility: 'visible' }, { transform: to, visibility: 'visible' }],
+                [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
                 { duration: t.duration, easing: t.easing });
         } catch (err) {
             release(d);
@@ -16386,6 +16704,8 @@ window.sednaUi = window.sednaUi || {};
    server-rendered one, an example of the markup on a documentation page — append into
    it wherever it sits, overwrite its aria-live, and remove it with the last toast.
 
+   The stack is `aria-atomic="false"`, so a new toast is read alone.
+
    Announced through aria-live on the stack rather than by moving focus: stealing
    focus to say "saved" interrupts whatever the user is typing. `polite` for the
    ordinary kinds and `assertive` for danger, because a failure is worth cutting in
@@ -16495,6 +16815,9 @@ window.sednaUi = window.sednaUi || {};
             // The region is a status log, not a landmark to navigate to.
             host.setAttribute('role', 'status');
             host.setAttribute('aria-live', 'polite');
+            // `status` implies atomic, which reads the whole stack again for each toast added;
+            // false makes a new toast read alone.
+            host.setAttribute('aria-atomic', 'false');
             host.setAttribute('popover', 'manual');
             watchStack(host);
         }
@@ -16506,17 +16829,39 @@ window.sednaUi = window.sednaUi || {};
     /* The pointer or the focus on a pile opens it out (the CSS), and an open pile is
        being read: every toast in it holds its timer until both have left. */
     var onStack = { hover: false, focus: false };
+    var comeFrom = null;   // the element the focus was on before it entered the stack
     function watchStack(el) {
         onStack.hover = onStack.focus = false;
         el.addEventListener('mouseenter', function () { onStack.hover = true; syncAll(); });
         el.addEventListener('mouseleave', function () { onStack.hover = false; syncAll(); });
-        el.addEventListener('focusin', function () { onStack.focus = true; syncAll(); });
+        el.addEventListener('focusin', function (e) {
+            onStack.focus = true;
+            // Where the focus came from, for it to go back to when the last toast under it goes.
+            if (e.relatedTarget instanceof Element && !el.contains(e.relatedTarget)) comeFrom = e.relatedTarget;
+            syncAll();
+        });
         el.addEventListener('focusout', function (e) {
             if (!el.contains(e.relatedTarget)) { onStack.focus = false; syncAll(); }
         });
     }
 
+    /* The control a toast's focus moves to when the toast goes: the next toast's, else the
+       previous one's, else where the focus came from. Focus left on a removed node falls to
+       <body>, and a reader who dismissed a toast with the keyboard starts again from the top. */
+    function reach(toast) {
+        return toast && toast.querySelector ? toast.querySelector('button, a[href], [tabindex]') : null;
+    }
+
+    // Where the focus goes from a toast that holds it and is about to have no control: a neighbour's,
+    // else where it came from.
+    function elsewhere(el) {
+        var to = reach(el.nextElementSibling) || reach(el.previousElementSibling);
+        return to || (comeFrom && comeFrom.isConnected ? comeFrom : null);
+    }
+
     function drop(el) {
+        var focused = el.contains(document.activeElement);
+        var to = focused ? (reach(el.nextElementSibling) || reach(el.previousElementSibling)) : null;
         if (el.parentNode) el.parentNode.removeChild(el);
         if (host && !host.children.length) {
             if (unwatch) { unwatch(); unwatch = null; }
@@ -16524,6 +16869,10 @@ window.sednaUi = window.sednaUi || {};
             host = null;
         }
         limit();
+        if (focused) {
+            to = to || (comeFrom && comeFrom.isConnected ? comeFrom : null);
+            if (to) to.focus({ preventScroll: true });
+        }
     }
 
     function entryOf(el) {
@@ -16580,8 +16929,7 @@ window.sednaUi = window.sednaUi || {};
         });
         // A press that became a swipe is not a click on what it started on.
         el.addEventListener('click', function (e) {
-            if (!entry.swallow) return;
-            entry.swallow = false;
+            if (!swiped.take()) return;
             e.preventDefault();
             // Immediate: on a click whose target is the toast itself, this and the handler
             // above run on the same node.
@@ -16595,6 +16943,7 @@ window.sednaUi = window.sednaUi || {};
        enough, or quick enough, and it is gone as its close button would take it. The
        script writes two custom properties and the CSS does the moving: `--toast-swipe`,
        the distance, and `--toast-swipe-progress`, how far to gone from 0 to 1. */
+    var swiped = ui._.clickGuard();   // a swipe is not a click on what it started on
     var SLOP = 8;           // px a press travels before it is a swipe and not a click
     var FLICK = 32;         // px a quick swipe has to travel
     var FLICK_SPEED = 0.5;  // px per ms
@@ -16608,7 +16957,7 @@ window.sednaUi = window.sednaUi || {};
             var was = s;
             s = null;
             if (!was.swiping) return;
-            entry.swallow = true;
+            if (e.type === 'pointerup') swiped.arm(500);   // a cancelled press sends no click
             var speed = was.toward / Math.max(1, e.timeStamp - was.t);
             if (e.type === 'pointerup' && (was.toward >= Math.min(FAR, el.offsetWidth / 3) || (was.toward >= FLICK && speed >= FLICK_SPEED))) {
                 entry.remove(null);
@@ -16620,7 +16969,6 @@ window.sednaUi = window.sednaUi || {};
         }
 
         el.addEventListener('pointerdown', function (e) {
-            entry.swallow = false;
             if (e.button !== 0 || !e.isPrimary || !el.querySelector('.toast-close')) return;
             s = {
                 id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, toward: 0, swiping: false,
@@ -16678,6 +17026,9 @@ window.sednaUi = window.sednaUi || {};
     function paint(entry, message, opts) {
         opts = opts || {};
         var el = entry.el;
+        // A replaced toast is rebuilt, and the focus its control holds goes to the new one: read
+        // before anything is swapped.
+        var hadFocus = el.contains(document.activeElement);
         var kind = ICONS[opts.kind] ? opts.kind : 'info';
         stack();
 
@@ -16724,6 +17075,11 @@ window.sednaUi = window.sednaUi || {};
             close.appendChild(x);
             close.addEventListener('click', function () { entry.remove(null); });
             el.appendChild(close);
+            if (hadFocus) close.focus({ preventScroll: true });
+        } else if (hadFocus) {
+            // Replaced by a toast with no control: the focus goes on as it does when one closes.
+            var next = elsewhere(el);
+            if (next) next.focus({ preventScroll: true });
         }
 
         timeOut(entry, opts);
@@ -16760,7 +17116,7 @@ window.sednaUi = window.sednaUi || {};
         var id = nextId++;
         var entry = {
             id: id, el: document.createElement('div'), timer: 0, held: false, left: 0, started: 0, waiters: [], template: false,
-            hover: false, focus: false, queued: false, swallow: false
+            hover: false, focus: false, queued: false
         };
         wire(entry, entry.el);
 
@@ -16861,9 +17217,13 @@ window.sednaUi = window.sednaUi || {};
         var entry = opts.replace ? live[opts.replace] : null;
         var fresh = !host || !host.isConnected;
         if (entry) {
+            var hadFocus = entry.el.contains(document.activeElement);
             wire(entry, node);
             entry.el.replaceWith(node);
             entry.el = node;
+            // The control that had the focus is gone with the old card: the new one's first takes it.
+            var first = hadFocus ? (reach(node) || elsewhere(node)) : null;
+            if (first) first.focus({ preventScroll: true });
         } else {
             entry = create();
             entry.el = node;

@@ -1,4 +1,4 @@
-<button class="btn" type="button" onclick="document.getElementById('order-actions').showModal()">
+<button class="btn" type="button" command="show-modal" commandfor="order-actions">
     <i class="ri-more-2-line"></i> <span>Order actions</span>
 </button>
 
@@ -12,7 +12,7 @@
     <div class="drawer-body drawer-body--flush">
         <ul class="list">
             <li>
-                <button class="list-row" type="button"
+                <button autofocus class="list-row" type="button"
                         onclick="this.closest('dialog').close()">
                     <i class="ri-send-plane-line"></i>
                     <span class="list-main">

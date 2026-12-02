@@ -9,31 +9,34 @@
 
     var readRaw = ui._.readRaw;
 
+    /* Opens an address in a new tab, for a call an app makes from code that has no link to
+       click: after work that ends in a file, a report or a record's own page. A web address
+       (http, https, or a relative one, which is the page's own origin) and a `blob:` address, which is
+       how a file the page generated is opened. Anything else — `javascript:`, `data:`, `file:`,
+       the empty string — is refused, and the call says whether a tab was asked for. A relative
+       address is resolved against the document's base, which a Blazor app sets. */
     ui.openTab = function (url) {
-        try { window.open(url, '_blank', 'noopener'); } catch (e) { /* ignore */ }
+        var address = String(url == null ? '' : url).trim();
+        if (!address) return false;
+        var parsed;
+        try { parsed = new URL(address, document.baseURI); } catch (e) { return false; }   // `new URL` throws on an address that cannot be parsed
+        if (!/^(https?|blob):$/.test(parsed.protocol)) return false;
+        window.open(parsed.href, '_blank', 'noopener');
+        return true;
     };
 
-    // Returns whether the copy succeeded, so the caller can toast either way.
-    // Falls back to a hidden textarea where the async Clipboard API is
-    // unavailable (older browsers, insecure origins).
+    /* Copies text to the clipboard and returns whether it worked, so the caller can say so
+       either way. The asynchronous Clipboard API only: it needs a secure context (https or
+       localhost), and where there is none, or the page is not focused, or the reader refused,
+       the answer is false. */
     ui.copyText = async function (text) {
         try {
             if (navigator.clipboard && window.isSecureContext) {
                 await navigator.clipboard.writeText(text);
                 return true;
             }
-        } catch (e) { /* fall through to the legacy path */ }
-        try {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus(); ta.select();
-            var ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        } catch (e) { return false; }
+        } catch (e) { /* refused */ }
+        return false;
     };
 
     ui.viewportWidth = function () {

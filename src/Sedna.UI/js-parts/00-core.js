@@ -240,7 +240,42 @@ window.sednaUi = window.sednaUi || {};
         return !!e && (e.isComposing === true || e.keyCode === 229);
     }
 
-    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
+    /* The click that follows a press which already acted — a long press that showed a hint,
+       a swipe that sprang back — is not a second action. A guard holds that one click:
+
+         arm()     the press has acted. Held while the finger is down, and for half a second
+                   after it lifts, the longest a click takes to follow.
+         arm(ms)   the same, for a press that has already lifted: held for `ms`.
+         take()    true once, when the click arrives inside the window; the caller cancels it.
+
+       A press that is cancelled by the platform (a scroll took the finger) sends no click,
+       so it disarms; so does the next press and the next key, since an Enter on a button
+       is a click of its own. A flag cleared only by the click it expects eats the first
+       real click or Enter after a gesture that never produced one. */
+    var CLICK_WINDOW = 500;
+    var guards = [];
+
+    function clickGuard() {
+        var until = 0;
+        var guard = {
+            arm: function (ms) { until = ms === undefined ? Infinity : performance.now() + ms; },
+            lift: function () { if (until === Infinity) until = performance.now() + CLICK_WINDOW; },
+            cancel: function () { until = 0; },
+            take: function () {
+                var live = until > performance.now();
+                until = 0;
+                return live;
+            }
+        };
+        guards.push(guard);
+        return guard;
+    }
+    document.addEventListener('pointerdown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+    document.addEventListener('keydown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+    document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
+    document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
+
+    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

@@ -65,6 +65,7 @@
     private async Task Track()
     {
         await Ui.SelectTabAsync("br-parcel-panel");
-        await Ui.OpenTabAsync("https://tracking.example.org/PKG-58301-224");
+        // False when the address was refused: only web and blob: addresses open.
+        if (!await Ui.OpenTabAsync("https://tracking.example.org/PKG-58301-224")) _status = "The tracking address was refused.";
     }
 }

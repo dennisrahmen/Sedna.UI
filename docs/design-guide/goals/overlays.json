@@ -8,7 +8,7 @@
       { "page": "/modal#confirmation-from-c", "role": "part" },
       { "page": "/alert", "role": "part" }
     ],
-    "how": "A .modal--sm the page writes, its heading the question, its body naming what will be lost, and its footer Cancel then the action repeated on a filled danger button. ShowModalAsync returns the value of the button pressed, and Escape comes back as null.",
+    "how": "A .modal--sm the page writes, its heading the question, its body naming what will be lost, and its footer Cancel, which takes the first focus with autofocus, then the action repeated on a filled danger button. ShowModalAsync returns the value of the button pressed, and Escape comes back as null.",
     "avoid": "Yes and No on the buttons: the confirming button repeats the action, so the reader knows what they agreed to without reading the question again."
   },
   {
@@ -21,7 +21,7 @@
       { "page": "/modal#widths", "role": "part" },
       { "page": "/modal#closing-on-a-backdrop-click", "role": "part" }
     ],
-    "how": "A dialog.modal opened with showModal(), aria-labelledby on its heading, header, body and footer rows, and the whole panel in a form method=\"dialog\" so each button closes it with its value. The platform gives the top layer, the focus trap, Escape and focus back on close.",
+    "how": "A dialog.modal opened with showModal(), aria-labelledby on its heading, header, body and footer rows, and the whole panel in a form method=\"dialog\" so each button closes it with its value. A button on the page opens it with command=\"show-modal\" and commandfor, and the safe or main button carries autofocus. The platform gives the top layer, the focus trap, Escape and focus back on close.",
     "avoid": "A div with a backdrop of the app's own for something that can be a dialog: the focus trap, Escape and the inert page behind are then the app's to write."
   },
   {
@@ -115,7 +115,7 @@
       { "page": "/spotlight#first-run-hint", "role": "primary" },
       { "page": "/spotlight#hole-ring-and-bubble", "role": "part" }
     ],
-    "how": "One hole over the control and one bubble saying what it is for, with a single button to dismiss it and no step counter; at() places them where the target is known only at runtime.",
+    "how": "One hole over the control and one bubble, a role=\"dialog\" with a name and a heading, saying what it is for, with a single button to dismiss it and no step counter; at() places them where the target is known only at runtime.",
     "avoid": "A step counter on a single hint: 1 of 1 promises a tour that is not coming."
   }
 ]

@@ -177,7 +177,7 @@
       { "page": "/popover#one-card-for-many-triggers", "role": "part" },
       { "page": "/popover#beside-a-click-of-its-own", "role": "part" }
     ],
-    "how": "data-popover-hover beside data-popover opens the card after a short rest or on focus and keeps it while the pointer moves onto it; a long press opens it on touch. A list of many triggers renders one card and fills it for the one reached.",
+    "how": "data-popover-hover beside data-popover opens the card after a short rest or on focus and keeps it while the pointer moves onto it; a long press opens it on touch. A button, link or role=button trigger writes aria-expanded=\"false\" and a row or hover-only trigger none, and a trigger nested in the one the card is open at leaves the card where it is. A list of many triggers renders one card and fills it for the one reached.",
     "avoid": "Putting what the reader needs only in a hover card, which a reader who never rests there does not see."
   },
   {

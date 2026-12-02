@@ -4,8 +4,16 @@
    The bubble is appended to <body> and fixed-positioned, so a card's or table's
    overflow never clips it (a pure-CSS ::after tooltip is clipped).
 
-   Elements inside .sidebar are skipped: the collapsed rail has its own CSS
-   flyout, and both firing would double the tooltip.
+   The collapsed rail's labels are these hints: a rail link's `data-tip` names it, and
+   is placed beside the icon, on the side the text runs to, unless it says otherwise.
+   `data-tip-pos` takes `top`, `bottom`, `left` and `right`, which are physical, and
+   `inline-start` and `inline-end`, which follow the trigger's direction.
+
+   The bubble is hoverable, so a hint can be read and selected without it going away
+   (WCAG 1.4.13): leaving the trigger gives a moment to reach it. While it shows, the
+   trigger is `aria-describedby` the bubble, and the link is taken away with it. What the
+   hint says is the app's text, and where it is the only carrier of content on an element
+   a keyboard cannot reach, the app writes that content as text of its own.
 
    On touch there is no hover, so press and hold shows the hint instead — see the
    pointer handlers at the end.
@@ -18,8 +26,10 @@
 (function (ui) {
 
     ui.tips = (function () {
-        var tipEl = null, showTimer = null, current = null;
+        var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, linked = null, described = null;
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
+        var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
+        var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
 
         var unwatch = null;
         function ensureEl() {
@@ -28,7 +38,15 @@
                 tipEl.className = 'sedna-tip';
                 tipEl.setAttribute('role', 'tooltip');
                 tipEl.setAttribute('popover', 'manual');
+                tipEl.id = 'sedna-tip';
+                tipEl.addEventListener('mouseover', function () { clearTimeout(leaveTimer); });
+                tipEl.addEventListener('mouseout', function (e) {
+                    if (e.relatedTarget && (tipEl.contains(e.relatedTarget) || (current && current.contains(e.relatedTarget)))) return;
+                    leaveSoon();
+                });
             }
+            clearTimeout(clearTimer);
+            tipEl.inert = false;
             // Into the modal on top, if one is open, and above it.
             ui._.layer.raise(tipEl);
             return tipEl;
@@ -37,7 +55,7 @@
         function trigger(t) {
             if (!t || !t.closest) return null;
             var el = t.closest('[data-tip]');
-            if (!el || el.closest('.sidebar')) return null;
+            if (!el) return null;
             // Optional app gate — e.g. a guided tour suppressing hints outside
             // the live step. Set sednaUi.tips.gate = function (el) { … }.
             if (typeof api.gate === 'function' && !api.gate(el)) return null;
@@ -68,9 +86,39 @@
             var vis = (el.innerText || '').trim();
             if (vis && vis.indexOf(tip) !== -1 && !clipped(el)) return hide();
 
-            put(tip, el.getBoundingClientRect(), el.getAttribute('data-tip-pos'));
+            put(tip, el.getBoundingClientRect(), side(el));
+            link(el, tip);
             if (unwatch) unwatch();
             unwatch = ui._.layer.whenGone(el, function () { unwatch = null; if (current === el || held === el) { held = null; hide(); } });
+        }
+
+        // `data-tip-pos`, with the two logical sides turned into the physical one the trigger reads.
+        function side(el) {
+            var pos = el.getAttribute('data-tip-pos') || (el.closest('.sidebar') ? 'inline-end' : null);
+            if (pos !== 'inline-start' && pos !== 'inline-end') return pos;
+            var rtl = getComputedStyle(el).direction === 'rtl';
+            return (pos === 'inline-end') !== rtl ? 'right' : 'left';
+        }
+
+        // The trigger is described by the bubble while it shows, unless its own name already says the
+        // same: a rail link is named by its label and the hint is that label.
+        function link(el, tip) {
+            unlink();
+            var name = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ');
+            if (name === tip.trim().replace(/\s+/g, ' ')) return;
+            var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (ids.indexOf(tipEl.id) >= 0) return;
+            ids.push(tipEl.id);
+            el.setAttribute('aria-describedby', ids.join(' '));
+            described = el;
+        }
+
+        function unlink() {
+            if (!described) return;
+            var ids = (described.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) { return id && id !== 'sedna-tip'; });
+            if (ids.length) described.setAttribute('aria-describedby', ids.join(' '));
+            else described.removeAttribute('aria-describedby');
+            described = null;
         }
 
         // The bubble, holding `text`, beside the viewport rectangle `r`.
@@ -113,8 +161,26 @@
         function hide() {
             current = null;
             clearTimeout(showTimer);
+            clearTimeout(leaveTimer);
             if (unwatch) { unwatch(); unwatch = null; }
-            if (tipEl) tipEl.classList.remove('sedna-tip--visible');
+            unlink();
+            if (!tipEl || !tipEl.classList.contains('sedna-tip--visible')) return;
+            tipEl.classList.remove('sedna-tip--visible');
+            // Out of the accessibility tree and the pointer's reach at once; its text and its
+            // popover go when the fade has run, so a hidden bubble holds nothing to be read.
+            tipEl.inert = true;
+            clearTimeout(clearTimer);
+            clearTimer = setTimeout(function () {
+                if (tipEl.classList.contains('sedna-tip--visible')) return;
+                tipEl.textContent = '';
+                if (tipEl.matches(':popover-open')) tipEl.hidePopover();
+            }, FADE);
+        }
+
+        // Leaving the trigger: a moment to reach the bubble before it goes.
+        function leaveSoon() {
+            clearTimeout(leaveTimer);
+            leaveTimer = setTimeout(hide, LEAVE_GRACE);
         }
         // Dismissible without moving the pointer or the focus (WCAG 1.4.13). Inside an open
         // dialog or popover the press is taken, so the container the hint sits in stays
@@ -132,21 +198,24 @@
 
         document.addEventListener('mouseover', function (e) {
             var el = trigger(e.target);
-            if (el) show(el);
+            if (el) { clearTimeout(leaveTimer); show(el); }
         });
         document.addEventListener('mouseout', function (e) {
             var el = trigger(e.target);
             if (!el || el !== current) return;
             // Ignore moves that stay inside the same trigger (e.g. onto its icon).
-            if (e.relatedTarget && el.contains(e.relatedTarget)) return;
-            hide();
+            if (e.relatedTarget && (el.contains(e.relatedTarget) || (tipEl && tipEl.contains(e.relatedTarget)))) return;
+            leaveSoon();
         });
         document.addEventListener('focusin', function (e) {
             var el = trigger(e.target);
-            if (el) { current = el; place(el); }   // no delay for keyboard focus
+            // Only the keyboard's focus: a click focuses its button too, and would show
+            // the hint the press is about to dismiss.
+            if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
         });
         document.addEventListener('focusout', hide);
-        document.addEventListener('mousedown', function () {
+        document.addEventListener('mousedown', function (e) {
+            if (tipEl && e.target instanceof Node && tipEl.contains(e.target)) return;   // selecting the hint's text
             if (!held) hide();   // a click dismisses its own hint; a long press is showing it
         });
 
@@ -157,7 +226,7 @@
            finger out of the way. A tap is unchanged, because the hold is `ui._.hold`,
            longer than any tap — the same hold that lifts a drag item in 26-drag.js. */
         var HOLD = ui._.hold, LINGER = 1500;
-        var holdTimer = null, held = null, lingerTimer = null, swallow = false;
+        var holdTimer = null, held = null, lingerTimer = null, pressGuard = ui._.clickGuard();
 
         function release() {
             clearTimeout(holdTimer);
@@ -176,7 +245,7 @@
             clearTimeout(holdTimer);
             holdTimer = setTimeout(function () {
                 held = el;
-                swallow = true;
+                pressGuard.arm();
                 current = el;
                 place(el);
             }, HOLD);
@@ -189,8 +258,7 @@
         }, true);
         // The press that showed the hint is not also the press that acts.
         document.addEventListener('click', function (e) {
-            if (!swallow) return;
-            swallow = false;
+            if (!pressGuard.take()) return;
             e.preventDefault();
             e.stopPropagation();
         }, true);
@@ -213,6 +281,7 @@
             at: function (rect, text, pos) {
                 if (!text || !rect || api.enabled === false) return hide();
                 current = null;
+                unlink();
                 clearTimeout(showTimer);
                 put(String(text), rect, pos);
             },

@@ -209,6 +209,13 @@ public class DialogClosedByTests : ScriptTestBase
         await kept.Keyboard.PressAsync("Escape");
         await Js.Frames(kept);
         Assert.False(await IsOpen(kept));
+
+        // `none` is the engine's: a dialog that opts out of every close request stays open.
+        var (none, _) = await Opened(string.Format(markup, "closedby=\"none\""));
+        await none.Locator("#f").FocusAsync();
+        await none.Keyboard.PressAsync("Escape");
+        await Js.Frames(none);
+        Assert.True(await IsOpen(none));
     }
 
     [Fact]

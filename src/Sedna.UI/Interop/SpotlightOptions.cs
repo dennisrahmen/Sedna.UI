@@ -49,6 +49,13 @@ public sealed record SpotlightOptions
     /// </summary>
     public SpotlightScroll? Scroll { get; init; }
 
+    /// <summary>
+    /// Moves the keyboard focus into the bubble when the step starts and gives it back when the
+    /// step stops. The bubble should be a <c>role="dialog"</c> with a name and a heading. Off
+    /// when unset, for a hint the reader may ignore.
+    /// </summary>
+    public bool? Focus { get; init; }
+
     /// <summary>The object the script reads, with unset options left out.</summary>
     internal Dictionary<string, object> ToScript()
     {
@@ -61,6 +68,7 @@ public sealed record SpotlightOptions
         if (Margin is { } margin) o["margin"] = margin;
         if (Boundary is not null) o["boundary"] = Boundary;
         if (Root is not null) o["root"] = Root;
+        if (Focus is { } focus) o["focus"] = focus;
         if (Scroll is { } scroll) o["scroll"] = scroll == SpotlightScroll.Center ? "center" : "nearest";
         if (Lock is { } l)
         {

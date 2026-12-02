@@ -1,7 +1,7 @@
 <div class="sedna-col sedna-gap-20">
     <div class="code-block">
-        <button class="code-block-copy" type="button" data-copy-target>
-            <i class="ri-file-copy-line"></i> <span>Copy</span>
+        <button class="code-block-copy" type="button" data-copy-target data-copy-live="#copy-say-codeblocks">
+            <i class="ri-file-copy-line" data-copied-hide></i><i class="ri-check-line" data-copied-show="ok"></i> <span>Copy</span>
         </button>
         <pre><code>dotnet add package Sedna.UI
 dotnet restore</code></pre>
@@ -9,8 +9,8 @@ dotnet restore</code></pre>
     <div class="code-block">
         <div class="code-block-head">
             <span>order.json</span>
-            <button class="code-block-copy" type="button" data-copy-target>
-                <i class="ri-file-copy-line"></i> <span>Copy</span>
+            <button class="code-block-copy" type="button" data-copy-target data-copy-live="#copy-say-codeblocks">
+                <i class="ri-file-copy-line" data-copied-hide></i><i class="ri-check-line" data-copied-show="ok"></i> <span>Copy</span>
             </button>
         </div>
         <pre><code>{
@@ -21,3 +21,4 @@ dotnet restore</code></pre>
 }</code></pre>
     </div>
 </div>
+<span class="visually-hidden" id="copy-say-codeblocks" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>

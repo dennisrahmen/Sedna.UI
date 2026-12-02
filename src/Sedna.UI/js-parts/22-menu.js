@@ -62,6 +62,22 @@
         var subs = panel.querySelectorAll('.menu-sub[data-menu-raised]');
         for (var i = 0; i < subs.length; i++) raise(subs[i], false);
         raise(panel, false);
+        resetSubs(panel);
+    }
+
+    /* A closed menu forgets what held its submenus open. An item picked in a raised submenu hides
+       it under the pointer, so no pointerout reaches the anchor to say the pointer has left: it
+       would keep `data-hover` and the delay, and show the submenu open when the menu is opened again. */
+    function resetSubs(panel) {
+        var anchors = panel.querySelectorAll('.menu-sub-anchor');
+        for (var i = 0; i < anchors.length; i++) {
+            settle(anchors[i]);
+            anchors[i].removeAttribute('data-hover');
+            anchors[i].removeAttribute('data-open');
+            anchors[i].removeAttribute('data-closed');
+            syncSub(anchors[i]);
+        }
+        panel.removeAttribute('data-sub-waiting');
     }
 
     function setOpen(toggle, panel, open) {
@@ -119,7 +135,20 @@
         // an item closes it, because the item did something.
         var item = e.target.closest('.menu-item');
         if (item && item.hasAttribute('data-menu-sub')) return;
-        if (item) { closeAll(null); return; }
+        if (item) {
+            var home = item.closest('.menu-anchor');
+            var back = home ? home.querySelector('[data-menu-toggle]') : null;
+            closeAll(null);
+            // The panel the focus was in is hidden; it goes back to the control that opened it,
+            // as it does on Escape and as a menu at the pointer does natively.
+            if (back) setTimeout(function () {
+                var at = document.activeElement;
+                if (!at || at === document.body || !at.isConnected || at.closest('[hidden]')) {
+                    back.focus({ preventScroll: true });
+                }
+            }, 0);
+            return;
+        }
         var menu = e.target.closest('.menu');
         if (menu && !(e.target === menu && outside(menu, e))) return;
 
@@ -128,6 +157,19 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' || ui._.composing(e)) return;
+        var sub = e.target instanceof Element ? e.target.closest('.menu-sub') : null;
+        var opener = sub && sub.parentElement ? sub.parentElement.querySelector(':scope > [data-menu-sub]') : null;
+        if (!opener) return;
+        // Escape in a submenu closes that submenu and nothing above it: the press is taken
+        // (defaultPrevented), and the handler for the dropdown below, like any other part, leaves a
+        // taken Escape alone.
+        e.preventDefault();
+        closeSub(opener);
+        opener.focus();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -190,22 +232,56 @@
     }
 
     /* A submenu is open while the pointer or the focus is in its anchor, or the keyboard
-       opened it: CSS shows it, and this puts what is shown in the top layer. */
-    function syncSub(anchor) {
+       opened it, unless it was closed with the key and the focus has not left: CSS shows it,
+       and this puts what is shown in the top layer and says so in aria-expanded. */
+    function syncSub(anchor, inside) {
         var sub = anchor.querySelector(':scope > .menu-sub');
         if (!sub) return;
-        var open = anchor.hasAttribute('data-open');
-        try { open = open || anchor.matches(':hover, :focus-within'); } catch (err) { /* no :hover here */ }
+        // `inside`: an event on something in the anchor has just said the pointer or the focus is
+        // there. :hover and :focus-within are not updated until after the event, and a submenu taken
+        // out of the top layer on that stale answer is gone from under the pointer before its click.
+        var open = inside || anchor.hasAttribute('data-open') || anchor.hasAttribute('data-hover') || anchor.matches(':hover, :focus-within');
+        // Shut with the key, or waiting behind the row whose submenu is still held for the pointer.
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        var waiting = !!menu && menu.hasAttribute('data-sub-waiting') && !anchor.hasAttribute('data-closing') && !anchor.hasAttribute('data-open');
+        open = open && !anchor.hasAttribute('data-closed') && !waiting;
         raise(sub, open);
+        var opener = anchor.querySelector(':scope > [data-menu-sub]');
+        if (opener) opener.setAttribute('aria-expanded', String(open));
     }
 
     function setSub(item, open) {
         var anchor = item.closest('.menu-sub-anchor');
         if (!anchor) return;
-        if (open) anchor.setAttribute('data-open', ''); else anchor.removeAttribute('data-open');
-        item.setAttribute('aria-expanded', String(open));
+        if (open) { anchor.setAttribute('data-open', ''); anchor.removeAttribute('data-closed'); }
+        else anchor.removeAttribute('data-open');
         syncSub(anchor);
     }
+
+    /* Closed with the key while the focus is still on its item, which CSS would show again. */
+    function closeSub(item) {
+        var anchor = item.closest('.menu-sub-anchor');
+        if (!anchor) return;
+        anchor.setAttribute('data-closed', '');
+        setSub(item, false);
+    }
+
+    /* Down and Up on the control that opens a menu — a dropdown's toggle, or the button of a
+       `.menu[popover]` — open it if it is closed and enter it at its first or last item.
+       Enter and Space stay as they are: they open it with the focus where it is. */
+    document.addEventListener('keydown', function (e) {
+        if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
+        var btn = e.target instanceof Element ? e.target.closest('[data-menu-toggle], [popovertarget]') : null;
+        if (!btn || btn !== e.target) return;
+        var panel = btn.hasAttribute('data-menu-toggle') ? panelOf(btn) : document.getElementById(btn.getAttribute('popovertarget'));
+        if (!panel || !panel.classList.contains('menu')) return;
+        var shown = btn.hasAttribute('data-menu-toggle') ? btn.getAttribute('aria-expanded') === 'true' : panel.matches(':popover-open');
+        e.preventDefault();
+        if (!shown) btn.click();
+        var list = items(panel);
+        var to = e.key === 'ArrowDown' ? list[0] : list[list.length - 1];
+        if (!filterOf(panel) && to) to.focus();
+    });
 
     document.addEventListener('keydown', function (e) {
         // A chord with Alt, Ctrl or Meta is the browser's; the typeahead below says so too.
@@ -224,7 +300,7 @@
             if (sub) { setSub(item, true); next = items(sub)[0]; }
         } else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft') && menu.classList.contains('menu-sub')) {
             var opener = menu.parentElement && menu.parentElement.querySelector(':scope > [data-menu-sub]');
-            if (opener) { setSub(opener, false); next = opener; }
+            if (opener) { closeSub(opener); next = opener; }
         } else if (e.key.length === 1 && e.key !== ' ') {
             // A letter goes to the next item whose label starts with it, as in a platform menu.
             if (!typed.has(menu)) typed.set(menu, {});
@@ -325,28 +401,78 @@
     document.addEventListener('focusout', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor || anchor.contains(e.relatedTarget)) return;
+        anchor.removeAttribute('data-closed');
         var opener = anchor.querySelector(':scope > [data-menu-sub]');
         if (opener) setSub(opener, false);
     });
     document.addEventListener('focusin', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
-        if (anchor) syncSub(anchor);
+        if (anchor) syncSub(anchor, true);
     });
+
+    /* ── The pointer leaving a submenu's row ───────────────────────────────
+       A pointer heading diagonally for an open submenu crosses the rows beside its own, and
+       closing at once would take the submenu away before it arrives. The row keeps its
+       submenu for `--menu-sub-close-delay` after the pointer leaves (`data-closing`): the
+       delay is cancelled when the pointer comes back to the row or reaches the submenu, and
+       a neighbouring row's submenu waits until it has run, so the one the pointer is heading
+       for stays on top. 0 closes at once. */
+    var closing = new WeakMap();   // an anchor -> its timer
+
+    // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the
+    // engine's resolved value — in seconds or milliseconds, whatever was written, a calc() included.
+    function delayOf(anchor) {
+        var value = getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay').trim();
+        var n = parseFloat(value);
+        if (isNaN(n)) return 0;
+        return /ms$/.test(value) ? n : /s$/.test(value) ? n * 1000 : n;
+    }
+
+    function settle(anchor) {
+        clearTimeout(closing.get(anchor));
+        closing.delete(anchor);
+        anchor.removeAttribute('data-closing');
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        if (menu && !menu.querySelector('.menu-sub-anchor[data-closing]')) menu.removeAttribute('data-sub-waiting');
+    }
+
+    /* The pointer is the one thing that holds a submenu open without a key: `data-hover` on its
+       anchor from the pointer arriving on the row or on the submenu until it leaves both. It is
+       written from the pointer's own events and not left to :hover and :focus-within, which do not
+       reach the anchor from inside a submenu in the top layer in Chromium: the press on an item
+       there moved the focus, the anchor had neither, and the submenu was gone before the click. */
     document.addEventListener('pointerover', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor) return;
-        var opener = anchor.querySelector(':scope > [data-menu-sub]');
-        if (opener && opener.contains(e.target)) opener.setAttribute('aria-expanded', 'true');
-        syncSub(anchor);
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        settle(anchor);   // back on a held row, or on its submenu: the delay is over
+        anchor.removeAttribute('data-closed');
+        // A neighbour's submenu is held for the pointer: this row opens when it has run.
+        if (menu && menu.hasAttribute('data-sub-waiting')) { syncSub(anchor); return; }
+        anchor.setAttribute('data-hover', '');
+        syncSub(anchor, true);
     });
     document.addEventListener('pointerout', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor || anchor.contains(e.relatedTarget)) return;
-        // :hover has caught up with the pointer by the next task.
-        setTimeout(function () { syncSub(anchor); }, 0);
-        if (anchor.hasAttribute('data-open')) return;
-        var opener = anchor.querySelector(':scope > [data-menu-sub]');
-        if (opener) opener.setAttribute('aria-expanded', 'false');
+        var wait = anchor.hasAttribute('data-open') || anchor.hasAttribute('data-closed') ? 0 : delayOf(anchor);
+        var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
+        if (wait > 0 && menu && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+            anchor.setAttribute('data-closing', '');
+            menu.setAttribute('data-sub-waiting', '');
+            closing.set(anchor, setTimeout(function () {
+                settle(anchor);
+                anchor.removeAttribute('data-hover');
+                // The held submenu goes, and the row the pointer is on now may open its own.
+                Array.prototype.forEach.call(menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
+                    if (a.matches(':hover')) a.setAttribute('data-hover', '');
+                    syncSub(a);
+                });
+            }, wait));
+            return;
+        }
+        anchor.removeAttribute('data-hover');
+        syncSub(anchor);
     });
 
     /* ── A menu at the pointer ─────────────────────────────────────────────
@@ -384,15 +510,18 @@
         panel = byId(panel);
         on = byId(on) || null;
         if (!panel || typeof panel.showPopover !== 'function') return false;
-        // Safari on macOS raises contextmenu on the press, and the release that follows would
-        // light-dismiss a panel opened then; so while a secondary button is down the menu opens
-        // on its release — whoever asked for it, the contextmenu handler below or the app.
-        if (secondaryDown) {
-            document.addEventListener('pointerup', function once(ev) {
-                if (ev.button !== 2) return;
-                document.removeEventListener('pointerup', once, true);
+        // Safari on macOS raises contextmenu on the press, and a long press on a touch screen
+        // raises it with the finger still down; the release that follows would light-dismiss a
+        // panel opened then. So while a pointer is down the menu opens on its release or
+        // cancel — whoever asked for it, the contextmenu handler below or the app.
+        if (down.size) {
+            var wake = function () {
+                document.removeEventListener('pointerup', wake, true);
+                document.removeEventListener('pointercancel', wake, true);
                 setTimeout(function () { show(panel, x, y, on); }, 0);
-            }, true);
+            };
+            document.addEventListener('pointerup', wake, true);
+            document.addEventListener('pointercancel', wake, true);
             return true;
         }
         show(panel, x, y, on);
@@ -406,7 +535,10 @@
         if (was) was.removeAttribute('data-menu-context-target');
         if (on) on.setAttribute('data-menu-context-target', '');
         try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* closed */ }
-        try { panel.showPopover(); } catch (err2) { return; }
+        // Anchored to the point only while it is opened there: opened by its button, the
+        // panel is placed against the button, the invoker.
+        panel.setAttribute('data-menu-at-point', '');
+        try { panel.showPopover(); } catch (err2) { panel.removeAttribute('data-menu-at-point'); return; }
         if (startFilter(panel)) return;
         var first = items(panel)[0];
         if (first) first.focus();
@@ -417,9 +549,10 @@
        undefined for a menu that was not opened at a point. Private, for 22-anchored.js. */
     ui._.menuOrigin = function (panel) { return origins.has(panel) ? origins.get(panel) : undefined; };
 
-    var secondaryDown = false;
-    document.addEventListener('pointerdown', function (e) { if (e.button === 2) secondaryDown = true; }, true);
-    document.addEventListener('pointerup', function (e) { if (e.button === 2) secondaryDown = false; }, true);
+    var down = new Set();   // the pointers that are down
+    document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
+    document.addEventListener('pointerup', function (e) { down.delete(e.pointerId); }, true);
+    document.addEventListener('pointercancel', function (e) { down.delete(e.pointerId); }, true);
 
     /* A secondary press selects the word under it before the contextmenu event, on macOS,
        so the text flashed selected and then the menu opened over it. The press is cancelled
@@ -434,9 +567,48 @@
         e.preventDefault();
     });
 
+    /* A finger held on an element with a menu at the pointer opens it, after the hold the hover
+       hints use (ui._.hold). Android raises `contextmenu` for a long press and iOS does not, so
+       the hold is the one route for both; the `contextmenu` that follows it is only refused. The
+       menu opens when the finger lifts (openAt), and the click that follows is taken. A finger
+       that moves is scrolling. */
+    var holding = null;   // { id, x, y, timer, fired } while a finger is down on such an element
+    var holdGuard = ui._.clickGuard();
+
+    function cancelHold() {
+        if (holding && !holding.fired) clearTimeout(holding.timer);
+        if (holding && !holding.fired) holding = null;
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+        holding = null;
+        if (e.pointerType !== 'touch') return;
+        var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
+        var panel = on ? document.getElementById(on.getAttribute('data-menu-context')) : null;
+        if (!panel) return;
+        var h = holding = { id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
+        h.timer = setTimeout(function () {
+            h.fired = true;
+            holdGuard.arm();
+            openAt(panel, h.x, h.y, on);
+        }, ui._.hold);
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+        if (!holding || holding.fired || e.pointerId !== holding.id) return;
+        if (Math.abs(e.clientX - holding.x) > 10 || Math.abs(e.clientY - holding.y) > 10) cancelHold();
+    }, true);
+    document.addEventListener('pointerup', cancelHold, true);
+    document.addEventListener('pointercancel', cancelHold, true);
+    document.addEventListener('click', function (e) {
+        if (!holdGuard.take()) return;
+        e.preventDefault();
+        e.stopPropagation();
+    }, true);
+
     document.addEventListener('contextmenu', function (e) {
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on) return;
+        if (holding && holding.fired) { e.preventDefault(); return; }
         var panel = document.getElementById(on.getAttribute('data-menu-context'));
         if (!panel) return;
         e.preventDefault();
@@ -460,6 +632,8 @@
         if (e.newState !== 'closed' || !panel || !panel.matches || !panel.matches('.menu[popover]:not([data-menu-raised])')) return;
         var on = origins.get(panel);
         origins.delete(panel);
+        panel.removeAttribute('data-menu-at-point');
+        resetSubs(panel);
         if (on && on.hasAttribute('data-menu-context-target')) on.removeAttribute('data-menu-context-target');
     }, true);
 

@@ -46,6 +46,38 @@ public class TipTouchTests : ScriptTestBase
     }
 
     [Fact]
+    public async Task A_hold_the_platform_took_over_does_not_eat_the_next_click()
+    {
+        if (NoBrowser) return;
+        // A hold that turns into a scroll ends in pointercancel, with no click after it.
+        // The flag the hold set must not be left armed for the next real click.
+        var page = await Open(Body, clockPausedAt: new DateTime(2030, 1, 1));
+
+        await Pointer(page, "pointerdown");
+        await page.Clock.RunForAsync(450);
+        await Pointer(page, "pointercancel");
+        await page.Locator("#b").DispatchEventAsync("click");
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks || 0"));
+    }
+
+    [Fact]
+    public async Task A_key_after_a_hold_is_not_swallowed()
+    {
+        if (NoBrowser) return;
+        // A hold that lifted without a click following it (the engine sent none): Enter on
+        // the button is a click of its own and runs.
+        var page = await Open(Body, clockPausedAt: new DateTime(2030, 1, 1));
+
+        await Pointer(page, "pointerdown");
+        await page.Clock.RunForAsync(450);
+        await Pointer(page, "pointerup");
+        await page.Clock.RunForAsync(2000);
+        await page.FocusAsync("#b");
+        await page.Keyboard.PressAsync("Enter");
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks || 0"));
+    }
+
+    [Fact]
     public async Task A_tap_acts_and_shows_nothing()
     {
         if (NoBrowser) return;

@@ -19,10 +19,10 @@
     }
 </div>
 
-<dialog id="new-api-key" class="modal" closedby="closerequest">
+<dialog id="new-api-key" class="modal" closedby="closerequest" aria-labelledby="new-api-key-title">
     <form @onsubmit="Save">
         <div class="modal-header">
-            <h3>New API key</h3>
+            <h3 id="new-api-key-title">New API key</h3>
             <button class="modal-close" type="button" aria-label="Close" @onclick="Cancel">
                 <i class="ri-close-line"></i>
             </button>
@@ -30,7 +30,7 @@
         <div class="modal-body">
             <div class="form-field">
                 <label class="form-label" for="key-name">Name</label>
-                <input class="form-input" id="key-name" @bind="_name" />
+                <input class="form-input" id="key-name" @bind="_name" autofocus />
             </div>
             <div class="form-field">
                 <label class="form-label" for="key-expiry">Expires</label>

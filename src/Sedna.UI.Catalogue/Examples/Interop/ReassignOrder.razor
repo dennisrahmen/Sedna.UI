@@ -11,7 +11,7 @@
     <div class="drawer-body">
         <div class="form-field">
             <label class="form-label" for="@($"{Overlay.Id}-owner")">New owner</label>
-            <select class="form-input form-select" id="@($"{Overlay.Id}-owner")" @bind="_owner">
+            <select class="form-input form-select" id="@($"{Overlay.Id}-owner")" @bind="_owner" autofocus>
                 @foreach (var person in People)
                 {
                     <option value="@person">@person</option>
