@@ -149,6 +149,27 @@ public class EditorFeatureTests : ScriptTestBase
         Assert.DoesNotContain("data-align", await Value(page), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("isComposing")]
+    [InlineData("keyCode229")]
+    public async Task Enter_that_confirms_a_composition_in_the_media_form_does_not_save_it(string shape)
+    {
+        if (NoBrowser) return;
+        var page = await Open(Editor(Picture));
+        await page.Locator(".ql-editor img").ClickAsync();
+        await page.Locator("#edit").ClickAsync();
+        await page.Locator("#media-width").FillAsync("240");
+        await Js.Run(page, $$"""
+            () => document.getElementById('media-width').dispatchEvent(new KeyboardEvent('keydown',
+                { key: 'Enter', bubbles: true, cancelable: true, {{(shape == "isComposing" ? "isComposing: true" : "keyCode: 229")}} }))
+            """);
+        Assert.DoesNotContain("width=\"240\"", await Value(page), StringComparison.Ordinal);
+        await Assertions.Expect(page.Locator("#media-form")).ToBeVisibleAsync();
+
+        await page.Locator("#media-width").PressAsync("Enter");
+        Assert.Contains("width=\"240\"", await Value(page), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task The_bars_edit_opens_the_form_on_that_image_and_remove_deletes_it()
     {

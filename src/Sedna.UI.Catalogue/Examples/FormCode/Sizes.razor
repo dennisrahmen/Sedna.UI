@@ -1,32 +1,17 @@
 <div class="sedna-col sedna-gap-12">
     <div class="sedna-row-wrap">
-        <div class="form-code form-code--sm" data-code-group role="group" aria-label="Door PIN, small">
-            <input type="hidden" name="pin-sm" data-code-value />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 1 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 2 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 3 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 4 of 4" />
-        </div>
+        <input class="form-input form-code form-code--sm" name="pin-sm" style="--code-length: 4"
+               inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required aria-label="Door PIN, small" />
         <button class="btn btn--sm" type="button">Unlock</button>
     </div>
     <div class="sedna-row-wrap">
-        <div class="form-code" data-code-group role="group" aria-label="Door PIN">
-            <input type="hidden" name="pin-md" data-code-value />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 1 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 2 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 3 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 4 of 4" />
-        </div>
+        <input class="form-input form-code" name="pin-md" style="--code-length: 4"
+               inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required aria-label="Door PIN" />
         <button class="btn" type="button">Unlock</button>
     </div>
     <div class="sedna-row-wrap">
-        <div class="form-code form-code--lg" data-code-group role="group" aria-label="Door PIN, large">
-            <input type="hidden" name="pin-lg" data-code-value />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 1 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 2 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 3 of 4" />
-            <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 4 of 4" />
-        </div>
+        <input class="form-input form-code form-code--lg" name="pin-lg" style="--code-length: 4"
+               inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required aria-label="Door PIN, large" />
         <button class="btn btn--lg" type="button">Unlock</button>
     </div>
 </div>

@@ -1,11 +1,11 @@
-<form style="max-width:520px">
+<form method="post" style="max-width:520px">
     <fieldset class="form-section">
         <legend>Escalation</legend>
         <p class="form-section-hint">Who is paged when nobody has acknowledged in time.</p>
         <div class="form-section-body">
             <div class="form-field">
                 <label class="form-label form-label--required" for="f-team">Team</label>
-                <select class="form-input form-select" id="f-team" required>
+                <select name="team" class="form-input form-select" id="f-team" required>
                     <option selected>Fulfilment</option>
                     <option>Network</option>
                 </select>
@@ -13,7 +13,7 @@
             <div class="form-field">
                 <label class="form-label" for="f-after">Escalate after</label>
                 <div class="input-group">
-                    <input class="form-input" id="f-after" type="number" value="15" />
+                    <input name="after" class="form-input" id="f-after" type="number" value="15" />
                     <span class="input-affix">minutes</span>
                 </div>
             </div>

@@ -202,7 +202,7 @@ function wireSlash(e) {
 
     // Before Quill's own keys, which listen on the document below this frame.
     on(e.el, 'keydown', ev => {
-        if (e.slash.hidden || ev.isComposing || ev.target !== q.root) return;
+        if (e.slash.hidden || composing(ev) || ev.target !== q.root) return;
         const plain = !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey;
         if (ev.key === 'ArrowDown' && plain) moveSlash(e, 1);
         else if (ev.key === 'ArrowUp' && plain) moveSlash(e, -1);

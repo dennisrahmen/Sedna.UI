@@ -1,11 +1,14 @@
-<button class="form-input" type="button" popovertarget="shutdown-range" style="max-width:260px; text-align:start">
-    <i class="ri-calendar-line"></i> <span>21–25 Sep 2026</span>
-</button>
+<div class="form-field" style="max-width:260px">
+    <span class="form-label" id="shutdown-label">Shutdown window</span>
+    <button class="form-input" type="button" popovertarget="shutdown-range" aria-labelledby="shutdown-label shutdown-value" style="text-align:start">
+        <i class="ri-calendar-line"></i> <span id="shutdown-value">21–25 Sep 2026</span>
+    </button>
+</div>
 
-<div class="popover datepicker" id="shutdown-range" popover>
+<div class="popover datepicker" id="shutdown-range" popover role="dialog" aria-labelledby="shutdown-label">
     <div class="datepicker-head">
         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Previous month"><i class="ri-arrow-left-s-line"></i></button>
-        <span class="datepicker-title">September 2026</span>
+        <span class="datepicker-title" aria-live="polite">September 2026</span>
         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Next month"><i class="ri-arrow-right-s-line"></i></button>
     </div>
     <div class="cal-month cal-month--mini cal-month--weeknums">

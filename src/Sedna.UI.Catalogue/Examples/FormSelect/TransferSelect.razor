@@ -1,0 +1,34 @@
+<form class="transfer" data-transfer data-transfer-managed style="max-width:640px" method="post" action="#">
+    <div class="form-field">
+        <label class="form-label" for="trs-available">Available regions</label>
+        <select class="form-select" id="trs-available" multiple size="6" data-transfer-from>
+            <option value="eu-north">Northern Europe</option>
+            <option value="eu-west">Western Europe</option>
+            <option value="us-east">US East</option>
+            <option value="us-west">US West</option>
+            <option value="ap-south">Asia Pacific South</option>
+        </select>
+    </div>
+
+    <div class="transfer-actions">
+        <button class="btn btn--icon" type="button" data-transfer-add aria-label="Add to enabled regions">
+            <i class="ri-arrow-right-line"></i>
+        </button>
+        <button class="btn btn--icon" type="button" data-transfer-remove aria-label="Remove from enabled regions">
+            <i class="ri-arrow-left-line"></i>
+        </button>
+    </div>
+
+    <div class="form-field">
+        <label class="form-label" for="trs-enabled">Enabled regions</label>
+        <select class="form-select" id="trs-enabled" name="regions" multiple size="6" data-transfer-to>
+            <option value="eu-central">Central Europe</option>
+        </select>
+        <p class="form-hint">Every option in this list is posted as <code>regions</code>, chosen or not.</p>
+    </div>
+
+    <p class="visually-hidden" aria-live="polite" data-transfer-live
+       data-transfer-added="{count} added to {to}: {items}."
+       data-transfer-removed="{count} removed from {from}: {items}."
+       data-transfer-none="Nothing is chosen to move."></p>
+</form>

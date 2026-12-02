@@ -34,6 +34,8 @@
         --fg-soft:         CanvasText;
         --muted:           GrayText;
         --border:          CanvasText;
+        --code-divider:    CanvasText;
+        --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;
         --divider:         CanvasText;
@@ -245,6 +247,9 @@
     /* A tab strip's line is a gradient in its own bottom row, so the tab's indicator can
        be drawn over it, and the mode drops every gradient. The strip keeps its own paint —
        the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
+    /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
+       they are drawn in the system colours the tokens above name. */
+    .form-input.form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
 

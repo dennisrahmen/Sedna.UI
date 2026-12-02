@@ -36,7 +36,7 @@ public class FormSavingTests(CatalogueAppFixture app)
         page.Locator(Form).EvaluateAsync<bool>("f => f.hasAttribute('data-dirty')");
 
     private static Task<string> SaveBarDisplay(IPage page) =>
-        page.Locator($"{Form} .form-actions--save-bar").EvaluateAsync<string>("e => getComputedStyle(e).display");
+        page.Locator($"{Form} .form-actions--save-bar").EvaluateAsync<string>("e => getComputedStyle(e).clipPath !== 'none' ? 'clipped' : getComputedStyle(e).display");
 
     [Fact]
     public async Task The_save_bar_comes_and_goes_with_the_components_own_state()
@@ -45,7 +45,7 @@ public class FormSavingTests(CatalogueAppFixture app)
         var page = await OpenAt("/form-saving");
 
         Assert.False(await Dirty(page));
-        Assert.Equal("none", await SaveBarDisplay(page));
+        Assert.Equal("clipped", await SaveBarDisplay(page));
 
         var name = page.Locator("#uc-name");
         await name.FillAsync("North depot, gate B");
@@ -60,7 +60,7 @@ public class FormSavingTests(CatalogueAppFixture app)
         await page.WaitForFunctionAsync($"() => document.querySelector('{Form}').hasAttribute('data-dirty')");
         await page.Locator(Form).GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await page.WaitForFunctionAsync($"() => !document.querySelector('{Form}').hasAttribute('data-dirty')");
-        Assert.Equal("none", await SaveBarDisplay(page));
+        Assert.Equal("clipped", await SaveBarDisplay(page));
 
         await page.Context.CloseAsync();
     }

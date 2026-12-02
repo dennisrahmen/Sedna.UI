@@ -320,6 +320,7 @@
         input.addEventListener('input', function () { render(input.value); });
 
         input.addEventListener('keydown', function (e) {
+            if (ui._.composing(e)) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }
             else if (e.key === 'Home') { e.preventDefault(); highlight(0); }
@@ -333,7 +334,7 @@
         // the focus. Cancelling the keydown is what keeps the dialog open: its close
         // request is that key's default action.
         own.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && stack.length) { e.preventDefault(); back(); }
+            if (e.key === 'Escape' && stack.length && !ui._.composing(e)) { e.preventDefault(); back(); }
         });
 
         // Clicking the backdrop closes it. The dialog fills only part of the top
@@ -392,7 +393,7 @@
     document.addEventListener('keydown', function (e) {
         // metaKey for macOS, ctrlKey everywhere else. Checking both rather than
         // sniffing the platform: a Mac user on an external PC keyboard uses Ctrl.
-        if (e.key !== 'k' && e.key !== 'K') return;
+        if ((e.key !== 'k' && e.key !== 'K') || ui._.composing(e)) return;
         if (!e.ctrlKey && !e.metaKey) return;
         // Something with the focus took the key first — the rich-text editor's link form, a
         // field of the app's own — and the palette leaves it that key.

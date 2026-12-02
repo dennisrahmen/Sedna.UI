@@ -234,7 +234,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if ((e.key !== 'Enter' && e.key !== ' ') || ui._.composing(e)) return;
         var trigger = e.target instanceof Element ? e.target : null;
         if (!trigger || !trigger.hasAttribute('data-popover')) return;
         if (trigger.tagName === 'BUTTON') return;   // a button clicks on its own

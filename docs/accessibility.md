@@ -40,6 +40,10 @@ something, it is listed below and repeated in the class's own comment.
   logical one. A test fails on a physical one without a written justification.
 - **`.visually-hidden` keeps text in the accessibility tree.** It is not `display: none` and not a
   zero-size box — both remove the element from the tree as well, which is the opposite of the point.
+- **A key that confirms an input-method composition is not a command.** Every library handler of a
+  key a text field can send (Enter, Escape, Tab, an arrow) returns while `ui._.composing(event)` is
+  true: `isComposing`, or `keyCode` 229 where Safari reports the confirming Enter with `isComposing`
+  already false. An app's own keydown handler on a field does the same.
 
 ## What your markup has to supply
 
@@ -50,11 +54,18 @@ something, it is listed below and repeated in the class's own comment.
 | A field when rejected | `aria-invalid="true"` on the control — on the input inside an `.input-group` or a combo box, not on the frame; the styling keys off it, not off a class — and `aria-describedby` pointing at the `.form-error` |
 | A field when unusual | `data-state="warn"` on the control, and `aria-describedby` pointing at the `.form-warning`. No ARIA attribute says "unusual", so the message is what a screen reader hears. |
 | `.form-label--required` | `required` on the control. The `*` is decoration. |
-| `.form-actions--save-bar` | the reason in words in `.form-actions-status` — the warning icon is decoration — and `data-dirty` taken off as soon as the work is saved, so the bar and the leave prompt go with it |
+| A validation summary (an `.alert` linking to the fields) | `tabindex="-1"`, and the app moves focus to it after a failed submit — or to the first rejected field. A live region that is rendered with the page, rather than changed, is not announced reliably; focus is |
+| `.choice-hint` in a `.choice-text` | `aria-labelledby` on the control naming the label's own text (and `.choice-meta`), and `aria-describedby` naming the hint: inside a `<label>` the hint would otherwise be part of the control's name |
+| A control that is not in a form of the page's own | `type="button"` on every `<button>` that is not meant to submit: pasted into a form, an untyped one submits it |
+| `.form-actions--save-bar` | the reason in words in `.form-actions-status` with `role="status"` — the warning icon is decoration — and `data-dirty` taken off as soon as the work is saved, so the bar and the leave prompt go with it. While the form is clean the bar is clipped away and its status stays rendered with its content hidden, so the sentence appears inside a status region that already exists |
 | A session timeout warning | `role="alertdialog"` with `aria-labelledby` and `aria-describedby` on the app's `<dialog class="modal">`, opened at least two minutes before the end (WCAG 2.2.1), a button that extends the session, and the countdown as a `<time data-countdown>` that is not a live region |
 | `.segmented` | one `name` shared by every radio, and a group name via `<fieldset>` or `aria-labelledby` |
+| `.form-range-value`, `.form-range-bubble` | `aria-live="off"` on the `output` and the number in a `data-range-value` element: the script copies the readout, unit included, into the range's `aria-valuetext`, and an `output` left live is read beside the slider's own value |
+| `.cal-month`, `.cal-week`, `.cal-timeline`, `.cal-year`, `.cal-agenda` | `role="group"` and a name that says what it shows ("September 2026"): a view of events is a group of links and buttons, and its name is what tells two of them apart |
+| `.datepicker` | `role="dialog"` and a name on the popover; the button that opens it named by the field's label and its value together (`aria-labelledby`), because a date alone does not say which date it is. The grid of days is one tab stop and the arrow keys move between days — the library does it |
 | `.rating` | shown: `role="img"` and an `aria-label` that says the score in words. Taken: `role="radiogroup"` with a name, one `name` shared by every radio, and an `aria-label` on each radio that says its score |
-| `.form-code` | a group name (`role="group"` and `aria-labelledby`), an `aria-label` per box ("Digit 2 of 6"), `autocomplete="one-time-code"` on the first box, and the `name` on the `data-code-value` input alone |
+| `.form-code` | a name for the one input (`<label>` or `aria-labelledby`), `autocomplete="one-time-code"`, `maxlength` equal to `--code-length`, and `pattern` and `required`; a rejected code is `aria-invalid` on that input |
+| `.text-code` | the visible groups `aria-hidden="true"` and a `.visually-hidden` sibling that spells the digits one by one ("4 8 2 9 1 3") |
 | `.input-reveal` | `aria-label="Show password"`, unchanged when pressed, and `aria-pressed="false"` to start; `aria-controls` naming the field |
 | `.avatar` | the person's name in text, an `alt`, or a `.visually-hidden` span. Initials are not a name. |
 | `.chip-dismiss` | `aria-label="Remove <the value>"`. `×` alone is announced as "times". |

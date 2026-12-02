@@ -6,7 +6,7 @@
    data-drag-drop="{item} moved to {zone}."
    data-drag-cancel="{item} stays on {zone}."></p>
 
-<div class="cal-month cal-month--grow" style="--cal-lanes: 2; max-width: 760px" @onsedna-drop="Drop">
+<div class="cal-month cal-month--grow" role="group" aria-label="September 2026" style="--cal-lanes: 2; max-width: 760px" @onsedna-drop="Drop">
     <div class="cal-weekdays">
         @foreach (var name in new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" })
         {

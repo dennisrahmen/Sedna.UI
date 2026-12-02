@@ -1,13 +1,19 @@
 <div class="sedna-row-wrap sedna-gap-20">
-    <button class="form-input" type="button" popovertarget="audit-month" style="max-width:200px; text-align:start">
-        <i class="ri-calendar-line"></i> <span>September 2026</span>
-    </button>
-    <button class="form-input" type="button" popovertarget="audit-year" style="max-width:200px; text-align:start">
-        <i class="ri-calendar-line"></i> <span>2026</span>
-    </button>
+    <div class="form-field" style="max-width:200px">
+        <span class="form-label" id="audit-month-label">Audit month</span>
+        <button class="form-input" type="button" popovertarget="audit-month" aria-labelledby="audit-month-label audit-month-value" style="text-align:start">
+            <i class="ri-calendar-line"></i> <span id="audit-month-value">September 2026</span>
+        </button>
+    </div>
+    <div class="form-field" style="max-width:200px">
+        <span class="form-label" id="audit-year-label">Audit year</span>
+        <button class="form-input" type="button" popovertarget="audit-year" aria-labelledby="audit-year-label audit-year-value" style="text-align:start">
+            <i class="ri-calendar-line"></i> <span id="audit-year-value">2026</span>
+        </button>
+    </div>
 </div>
 
-<div class="popover datepicker" id="audit-month" popover>
+<div class="popover datepicker" id="audit-month" popover role="dialog" aria-labelledby="audit-month-label">
     <div class="datepicker-head">
         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Previous year"><i class="ri-arrow-left-s-line"></i></button>
         <button class="datepicker-title" type="button" aria-label="2026, choose a year"><span>2026</span> <i class="ri-arrow-down-s-line"></i></button>
@@ -29,10 +35,10 @@
     </div>
 </div>
 
-<div class="popover datepicker" id="audit-year" popover>
+<div class="popover datepicker" id="audit-year" popover role="dialog" aria-labelledby="audit-year-label">
     <div class="datepicker-head">
         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Previous decade"><i class="ri-arrow-left-s-line"></i></button>
-        <span class="datepicker-title">2020&ndash;2029</span>
+        <span class="datepicker-title" aria-live="polite">2020&ndash;2029</span>
         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Next decade"><i class="ri-arrow-right-s-line"></i></button>
     </div>
     <div class="cal-years">

@@ -20,22 +20,22 @@
         </nav>
     </aside>
 
-    <form data-dirty>
+    <form method="post" data-dirty>
         <fieldset class="form-section form-section--box" id="st-notifications">
             <legend>Notifications</legend>
             <p class="form-section-hint">What reaches you while the queue is open in another tab.</p>
             <div class="form-section-body">
                 <label class="switch">
-                    <input type="checkbox" checked />
+                    <input name="notify-me-about-new-pending-orders" type="checkbox" checked aria-labelledby="pagerecipes-settingspage-1-name" aria-describedby="pagerecipes-settingspage-1-hint" />
                     <span class="choice-text">
-                        <span>Notify me about new pending orders</span>
-                        <span class="choice-hint">A desktop notification, at most one a minute.</span>
+                        <span id="pagerecipes-settingspage-1-name">Notify me about new pending orders</span>
+                        <span id="pagerecipes-settingspage-1-hint" class="choice-hint">A desktop notification, at most one a minute.</span>
                     </span>
                 </label>
-                <label class="switch"><input type="checkbox" /> <span>Play a sound on new orders</span></label>
+                <label class="switch"><input name="play-a-sound-on-new-orders" type="checkbox" /> <span>Play a sound on new orders</span></label>
                 <div class="form-field">
                     <label class="form-label" for="st-quiet">Quiet hours</label>
-                    <input class="form-input sedna-w sedna-w--md" id="st-quiet" type="text" value="22:00 – 07:00" />
+                    <input name="quiet" class="form-input sedna-w sedna-w--md" id="st-quiet" type="text" value="22:00 – 07:00" />
                     <p class="form-hint">No notifications in this window. The queue still updates.</p>
                 </div>
             </div>
@@ -48,7 +48,7 @@
                 <div class="sedna-grid sedna-grid--fit">
                     <div class="form-field">
                         <label class="form-label form-label--required" for="st-team">Team</label>
-                        <select class="form-input form-select" id="st-team" required>
+                        <select name="team" class="form-input form-select" id="st-team" required>
                             <option selected>Fulfilment</option>
                             <option>Returns</option>
                         </select>
@@ -56,7 +56,7 @@
                     <div class="form-field">
                         <label class="form-label" for="st-after">Escalate after</label>
                         <div class="input-group">
-                            <input class="form-input" id="st-after" type="number" value="15" />
+                            <input name="after" class="form-input" id="st-after" type="number" value="15" />
                             <span class="input-affix">minutes</span>
                         </div>
                     </div>
@@ -74,7 +74,7 @@
                         <label class="segmented-option"><input type="radio" name="st-density" /> <span>Compact</span></label>
                     </div>
                 </div>
-                <label class="form-check"><input type="checkbox" /> <span>Reduce motion</span></label>
+                <label class="form-check"><input name="reduce-motion" type="checkbox" /> <span>Reduce motion</span></label>
             </div>
         </fieldset>
 
@@ -87,16 +87,16 @@
                 <div class="form-field">
                     <label class="form-label" for="st-keep">Keep history for</label>
                     <div class="input-group sedna-w sedna-w--sm">
-                        <input class="form-input" id="st-keep" type="number" value="90" />
+                        <input name="keep" class="form-input" id="st-keep" type="number" value="90" />
                         <span class="input-affix">days</span>
                     </div>
                 </div>
-                <label class="form-check"><input type="checkbox" checked /> <span>Write an audit log</span></label>
+                <label class="form-check"><input name="write-an-audit-log" type="checkbox" checked /> <span>Write an audit log</span></label>
             </div>
         </details>
 
         <div class="form-actions form-actions--save-bar">
-            <p class="form-actions-status"><i class="ri-error-warning-line"></i><span>Unsaved changes</span></p>
+            <p class="form-actions-status" role="status"><i class="ri-error-warning-line"></i><span>Unsaved changes</span></p>
             <button class="btn" type="reset">Discard</button>
             <button class="btn btn--brand btn--solid" type="submit">Save</button>
         </div>

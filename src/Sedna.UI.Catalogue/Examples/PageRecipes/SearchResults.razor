@@ -4,13 +4,15 @@
     </div>
 </div>
 
-<form role="search" aria-label="Search everything">
-    <div class="input-group input-group--lg">
-        <span class="input-affix"><i class="ri-search-line"></i></span>
-        <input class="form-input" type="search" value="harbour road" aria-label="Search orders, customers and messages" />
-        <button class="btn btn--brand btn--solid" type="submit">Search</button>
-    </div>
-</form>
+<search>
+    <form method="get">
+        <div class="input-group input-group--lg">
+            <span class="input-affix"><i class="ri-search-line"></i></span>
+            <input name="q" class="form-input" type="search" value="harbour road" enterkeyhint="search" aria-label="Search orders, customers and messages" />
+            <button class="btn btn--brand btn--solid" type="submit">Search</button>
+        </div>
+    </form>
+</search>
 
 <nav class="tabs" aria-label="Kind of result">
     <a class="tab tab--active" href="#" aria-current="page"><span>All</span> <span class="tab-count">24</span></a>

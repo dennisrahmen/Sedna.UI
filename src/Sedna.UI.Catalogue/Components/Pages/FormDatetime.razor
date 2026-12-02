@@ -75,7 +75,11 @@
             &ldquo;21&rdquo; alone is not a date to a screen reader — and <code>aria-pressed="true"</code>
             when chosen. A range is <code>--range-start</code>, <code>--in-range</code> and
             <code>--range-end</code> on the days you work out; an unavailable day is a disabled button.
-            The keys beyond <kbd>Tab</kbd> are yours to add. The week numbers are
+            The grid is one tab stop, at the chosen day, and the arrow keys move between days
+            (<kbd>Home</kbd> and <kbd>End</kbd> to the ends of the week), which the library does for any
+            grid of day, month or year buttons. The popover is <code>role="dialog"</code> with a name, and
+            the button that opens it is named by the field's label and its value together
+            (<code>aria-labelledby</code>), since a date alone does not say which date it is. The week numbers are
             <code>.cal-month--weeknums</code>, as on a full <a href="/calendar">month</a>. For a single date the native
             date input, above, is still the better default.
         </p>

@@ -178,7 +178,7 @@
     // On the window, while capturing, so a handler of the app's on the field — Enter to
     // send — does not hear a key the list took.
     window.addEventListener('keydown', function (e) {
-        if (!open || e.target !== open.field || e.isComposing) return;
+        if (!open || e.target !== open.field || ui._.composing(e)) return;
         var plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
         if (e.key === 'ArrowDown' && plain) move(1);
         else if (e.key === 'ArrowUp' && plain) move(-1);

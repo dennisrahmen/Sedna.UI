@@ -1,0 +1,23 @@
+<button class="btn btn--brand btn--solid" type="button"
+        onclick="document.getElementById('pair-device').showModal()">
+    <i class="ri-smartphone-line"></i> <span>Pair a device</span>
+</button>
+
+<dialog class="modal" id="pair-device" aria-labelledby="pair-device-title">
+    <form method="dialog">
+        <div class="modal-header">
+            <h3 id="pair-device-title">Pair a device</h3>
+            <button class="modal-close" value="cancel" aria-label="Close"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="modal-body sedna-col sedna-gap-8">
+            <p>Enter this code on the device within 10 minutes.</p>
+            <span class="text-code text-code--lg">
+                <span aria-hidden="true"><span>7316</span><span>0482</span></span>
+                <span class="visually-hidden">7 3 1 6 0 4 8 2</span>
+            </span>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn--brand btn--solid" value="done">Done</button>
+        </div>
+    </form>
+</dialog>

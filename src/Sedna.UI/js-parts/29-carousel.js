@@ -162,7 +162,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
         var track = e.target.closest && e.target.closest('.carousel-track');
         if (!track) return;
         // A field inside a slide keeps its own arrow keys. One it cannot use — its caret

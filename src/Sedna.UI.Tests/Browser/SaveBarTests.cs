@@ -69,7 +69,7 @@ public class SaveBarTests : ScriptTestBase
           return {
             row: r('row'), form: r('form'), page: r('page'), bar: r('bar'),
             status: r('status'), save: r('save'), discard: r('discard'),
-            display: cs.display,
+            display: cs.clipPath !== 'none' ? 'clipped' : cs.display,
             padEnd: parseFloat(cs.paddingBottom),
             space5: parseFloat(getComputedStyle(el('space5')).paddingTop),
             viewport: window.innerHeight,
@@ -115,7 +115,7 @@ public class SaveBarTests : ScriptTestBase
         if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell("", Form(formAttrs: "")));
 
-        Assert.Equal("none", (await Read(page)).Display);
+        Assert.Equal("clipped", (await Read(page)).Display);
 
         await Js.Run(page, "() => document.getElementById('form').setAttribute('data-dirty', '')");
         Assert.Equal("flex", (await Read(page)).Display);

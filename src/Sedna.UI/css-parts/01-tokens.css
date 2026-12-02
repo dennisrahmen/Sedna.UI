@@ -521,6 +521,10 @@
     --agent-skeleton-warm: color-mix(in srgb, var(--agent-from) 24%, var(--skeleton-bg));
     --agent-sphere-ring:  color-mix(in srgb, var(--agent-to) 30%, transparent);
     --agent-sphere-halo:  color-mix(in srgb, var(--agent-to) 70%, transparent);
+
+    /* The line between two cells of a one-time code, in the field's own edge colour; forced colours
+       gives it a system colour of its own, because the cells are background gradients. */
+    --code-divider: var(--field-border);
 }
 
 /* Everything that does not depend on the variant. Declared once, inherited by every subtree. */

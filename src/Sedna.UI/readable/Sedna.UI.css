@@ -907,6 +907,10 @@
     --agent-skeleton-warm: color-mix(in srgb, var(--agent-from) 24%, var(--skeleton-bg));
     --agent-sphere-ring:  color-mix(in srgb, var(--agent-to) 30%, transparent);
     --agent-sphere-halo:  color-mix(in srgb, var(--agent-to) 70%, transparent);
+
+    /* The line between two cells of a one-time code, in the field's own edge colour; forced colours
+       gives it a system colour of its own, because the cells are background gradients. */
+    --code-divider: var(--field-border);
 }
 
 /* Everything that does not depend on the variant. Declared once, inherited by every subtree. */
@@ -3746,10 +3750,14 @@ a.topbar-version--pre:hover {
    The free-text box that sits at the start of the topbar, and the result panel
    that drops out of it.
 
-     <div class="search">
+     <search class="search">
        <i class="ri-search-line search-icon"></i>
        <input class="search-input" type="search" data-search placeholder="Search…">
-     </div>
+     </search>
+
+   `<search>` is the landmark, and it is for the header search and a page of search results
+   only: a filter over a table or a list is not a landmark, and a page full of them would be
+   a page of regions to tell apart.
 
    The clear button and the whole panel are built by sednaUi.search — see
    js-parts/25-search.js — so the classes below the input have no markup an app
@@ -5571,6 +5579,10 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     box-shadow: 0 0 0 2px var(--brand-glow);
 }
 .form-input::placeholder { color: var(--placeholder); }
+/* A field the browser has filled keeps the tint the browser gives it, which is a colour and
+   no more than that; the bar under the text is a second cue that is not one, so a reader who
+   cannot tell the tint sees which fields were filled for them. Focus has its own ring. */
+.form-input:autofill:not(:focus) { box-shadow: inset 0 -2px 0 var(--field-border-focus); }
 
 /* ── A text area's resize grip ────────────────────────────────────
    Vertical is the DEFAULT rather than a class, because the failure is horizontal:
@@ -6355,40 +6367,46 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
    Opened, the stack is a column again, and `align-items` goes back to `normal`: in the
    grid it places a toast at the bottom of the cell, in a column it would push every
    toast to the inline end of whatever box the stack fills. */
-.toast-stack--pile {
-    --toast-pile-step: var(--space-4);
-    display: grid;
-    align-items: end;
-}
-.toast-stack--pile > .toast {
-    position: relative;
-    grid-area: 1 / 1;
-    transform-origin: 50% 0;
-    transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease;
-}
-.toast-stack--pile > .toast:not(:last-child) {
-    height: 0;
-    min-height: 100%;
-    overflow: hidden;
-}
-.toast-stack--pile > .toast:not(:last-child) > * { opacity: 0; }
-.toast-stack--pile > .toast:nth-last-child(2) { transform: translateY(calc(var(--toast-pile-step) * -1)) scale(0.95); }
-.toast-stack--pile > .toast:nth-last-child(3) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); }
-.toast-stack--pile > .toast:nth-last-child(n+4) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); opacity: 0; }
+/* The pile's motion is declared outside the hover rules, where the reduced-motion part finds it. */
+.toast-stack--pile > .toast { transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease; }
+/* Only where there is a hover to open it. With none (a phone) the stack stays the plain column
+   it is without `.toast-stack--pile`: a pile that opened on hover or focus alone could not be
+   opened by touch. */
+@media (hover: hover) {
+    .toast-stack--pile {
+        --toast-pile-step: var(--space-4);
+        display: grid;
+        align-items: end;
+    }
+    .toast-stack--pile > .toast {
+        position: relative;
+        grid-area: 1 / 1;
+        transform-origin: 50% 0;
+    }
+    .toast-stack--pile > .toast:not(:last-child) {
+        height: 0;
+        min-height: 100%;
+        overflow: hidden;
+    }
+    .toast-stack--pile > .toast:not(:last-child) > * { opacity: 0; }
+    .toast-stack--pile > .toast:nth-last-child(2) { transform: translateY(calc(var(--toast-pile-step) * -1)) scale(0.95); }
+    .toast-stack--pile > .toast:nth-last-child(3) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); }
+    .toast-stack--pile > .toast:nth-last-child(n+4) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); opacity: 0; }
 
-.toast-stack--pile:is(:hover, :focus-within) {
-    display: flex;
-    align-items: normal;
-    pointer-events: auto;
+    .toast-stack--pile:is(:hover, :focus-within) {
+        display: flex;
+        align-items: normal;
+        pointer-events: auto;
+    }
+    .toast-stack--pile:is(:hover, :focus-within) > .toast {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        transform: none;
+        opacity: 1;
+    }
+    .toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
 }
-.toast-stack--pile:is(:hover, :focus-within) > .toast {
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    transform: none;
-    opacity: 1;
-}
-.toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
 
 /* Over the limit, sednaUi.configure({ toastLimit }): the oldest wait, out of sight. */
 .toast-stack > .toast[data-toast-queued] { display: none; }
@@ -9219,8 +9237,32 @@ fieldset.form-field > legend {
     }
 }
 
-.form-actions--save-bar { display: none; }
-[data-dirty] .form-actions--save-bar { display: flex; }
+/* While the form is clean the bar is not there for the eye, and it is not `display: none`: its
+   status stays rendered, empty, so that when the work becomes unsaved the sentence appears
+   inside a status region that already exists, which is what makes a screen reader say it. The bar
+   is clipped to nothing and out of the layout, its buttons and the status's content are
+   `visibility: hidden` (no tab stop, nothing to read), and `data-dirty` gives all of it back. */
+.form-actions--save-bar {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+}
+.form-actions--save-bar > :not(.form-actions-status),
+.form-actions--save-bar .form-actions-status > * { visibility: hidden; }
+[data-dirty] .form-actions--save-bar {
+    position: sticky;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    pointer-events: auto;
+    display: flex;
+}
+[data-dirty] .form-actions--save-bar > :not(.form-actions-status),
+[data-dirty] .form-actions--save-bar .form-actions-status > * { visibility: visible; }
 
 .form-actions-status {
     display: flex;
@@ -9983,67 +10025,118 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── 48-form-code.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── One-time code ──────────────────────────────────────────────────────────
-   A short code typed one character to a box — a sign-in code, a PIN. The boxes are what
-   the reader types into; ONE input, `data-code-value`, holds the whole code, and it is
-   the field: it carries the `name` a form posts and the value Blazor binds. The boxes
-   carry no name, so they post nothing.
+   A short code typed into ONE input — a sign-in code, a PIN — drawn as a row of cells. The
+   input is the field: it carries the `name` a form posts, the `maxlength`, the `pattern` and
+   `required` the browser validates, and the value Blazor binds, and it posts without script.
 
-     <div class="form-code" data-code-group role="group" aria-labelledby="code-label">
-       <input type="hidden" name="code" data-code-value>
-       <input class="form-input" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1 of 6">
-       <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 2 of 6">
-       …
-     </div>
+     <input class="form-input form-code" type="text" name="code" style="--code-length: 6"
+            inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required
+            aria-labelledby="code-label">
 
-   23-code.js moves the reader from box to box, spreads a pasted or autofilled code over
-   all of them, and writes the joined code into the value input with that input's own
-   `input` and `change` events. The first box carries `autocomplete="one-time-code"`,
-   which is where a phone offers the code it just received; give the boxes no
-   `maxlength`, or that code arrives cut to its first character.
+   `--code-length` is the number of cells and equals `maxlength`; the width is that many cells.
+   The cells are painted, not elements: each character takes one cell because the input's
+   letter-spacing is the cell's width less one character's, a monospaced face makes that exact,
+   and the first character's inset centres it in its cell. A divider between two cells is a
+   hairline, and `--code-group` (cells to a group) draws the boundary between two groups
+   heavier. A single input cannot hold a gap, so a group is told by its divider.
 
-   Each box is a `.form-input`, so its edge, its focus ring, its states — rejected on
-   `aria-invalid`, unusual on `data-state="warn"` — and its disabled look are the text
-   field's. Put the state on every box. The tier goes on the group, as on an
-   `.input-group`; a `.form-code-sep` between two runs of boxes is a gap the reader sees
-   and a screen reader skips (`aria-hidden="true"`).
+   The cell is the tier's control height, square, and the type follows it. The edge, the focus
+   ring, the rejected look (`aria-invalid`), the unusual look (`data-state="warn"`) and the
+   disabled look are the text field's, because it is one; the dividers follow the edge.
 
    A code is digits and Latin letters, which run left to right in every script, so a
-   right-to-left page keeps the boxes in that order (70-rtl.css).
+   right-to-left page keeps the cells in that order (70-rtl.css).
+
+   `.text-code` is the read-only counterpart: a code to be read out and typed elsewhere.
    ─────────────────────────────────────────────────────────────────────────── */
-.form-code {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-4);
-    /* A column stretches its children; a code is as wide as its boxes. */
-    width: fit-content;
-}
-.form-code > .form-input {
-    flex-shrink: 0;
-    width: var(--control-height);
-    /* The box is square and its height is the tier's; the field's own block padding
-       would make the line box plus padding outgrow it at the code's larger type. */
-    padding: 0;
+.form-input.form-code {
+    --code-cell: var(--control-height);
+    --code-edge: var(--code-divider);
+    --code-length: 6;
+    --code-group: var(--code-length);
+    /* The room a cell leaves round its character; the first and last cells sit this far in from
+       the field's edge, which is what lets a full code fit without the field scrolling. */
+    --code-inset: calc((var(--code-cell) - 1ch) / 2);
+    /* The cells set the width, not the field's own line: the cells, the inset at each end, a pixel of
+       edge either side, and two pixels over for the caret after the last character. */
+    width: calc(var(--code-length) * var(--code-cell) + 2 * var(--code-inset) + 4px);
+    max-width: 100%;
+    padding-block: 0;
+    /* The first character's left edge: in from the field's edge by the inset, then by the cell's
+       own room, so its middle is its cell's middle. */
+    padding-inline: calc(2 * var(--code-inset)) 0;
     font-family: var(--font-mono);
     font-size: var(--text-8);
     font-variant-numeric: tabular-nums;
-    text-align: center;
+    /* Every character is followed by this much, which makes its advance exactly one cell. */
+    letter-spacing: calc(var(--code-cell) - 1ch);
+    text-align: start;
+    /* The edges of the cells in the field's own edge colour, drawn over its background: the heavier
+       ones between two groups, then one at every cell's end, then the row's own start. */
+    background-image:
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-group) * var(--code-cell) - 3px), var(--code-edge) 0 calc(var(--code-group) * var(--code-cell))),
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell)),
+        linear-gradient(var(--code-edge), var(--code-edge));
+    background-size:
+        calc((var(--code-length) - 0.5) * var(--code-cell)) 100%,
+        calc(var(--code-length) * var(--code-cell)) 100%,
+        1px 100%;
+    background-position: var(--code-inset) 0;
+    background-repeat: no-repeat;
+    background-origin: padding-box;
 }
-.form-code--sm > .form-input {
+.form-input.form-code--sm {
+    --code-cell: var(--control-height-sm);
     min-height: var(--control-height-sm);
-    width: var(--control-height-sm);
     font-size: var(--text-5);
 }
-.form-code--lg > .form-input {
+.form-input.form-code--lg {
+    --code-cell: var(--control-height-lg);
     min-height: var(--control-height-lg);
-    width: var(--control-height-lg);
     font-size: var(--text-9);
 }
-.form-code-sep {
-    color: var(--muted);
-    font-size: var(--text-6);
-    line-height: 1;
-    user-select: none;
+.form-input.form-code:disabled { --code-edge: var(--disabled-border); }
+.form-input.form-code[aria-invalid="true"] { --code-edge: var(--field-border-danger); }
+.form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
+
+/* ── A code to read out ────────────────────────────────────────────────────
+   Plain monospaced text, large, semibold, in the colour of whatever it sits on, so it reads in
+   light and dark and on a toned surface. The digits are written in groups, one span to a group
+   inside an `aria-hidden` wrapper, with nothing between the spans; the gap between two groups
+   is `--code-group-gap` and the space between two characters `--code-tracking`, so a copy holds
+   the digits and nothing between them.
+
+     <span class="text-code">
+       <span aria-hidden="true"><span>482</span><span>913</span></span>
+       <span class="visually-hidden">4 8 2 9 1 3</span>
+     </span>
+
+   Tracking follows every character but the last of the code, so a code centred in a box is
+   centred exactly. A group never breaks; a code too long for its line wraps between groups.
+   A screen reader reads a run of digits as one number; the visually hidden text gives it the
+   digits one by one, and, being clipped to nothing, stays out of a copy. A code runs left to right in every script. */
+.text-code {
+    --code-tracking: 0.12em;
+    --code-group-gap: 0.6em;
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: var(--text-10);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
 }
+.text-code--sm { font-size: var(--text-8); }
+.text-code--lg { font-size: var(--text-11); }
+/* Each group carries its own tracking and takes the last character's back, so the tracking
+   sits between characters only; the gap is what separates one group from the next. */
+.text-code > [aria-hidden="true"] > span {
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: var(--code-tracking);
+    margin-inline-end: calc(var(--code-tracking) * -1);
+}
+.text-code > [aria-hidden="true"] > span + span { margin-inline-start: var(--code-group-gap); }
 }
 
 /* ── 48-form-numeric.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -12467,6 +12560,13 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
 }
 .chip--invalid > i,
 .chip--invalid .chip-dismiss { color: var(--danger-fg); }
+/* The wave is the cue that does not rest on colour: a rejected chip is told from an accepted one
+   by its text as well as its tint. */
+.chip--invalid .chip-label {
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+}
 
 /* A chip that is a <button>: a filter offered and toggled in place, such as a log
    level. `aria-pressed` carries the state for a screen reader and, on a button, the
@@ -23268,7 +23368,11 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    React, reply, more — a row of ghost icon buttons that appears beside the
    bubble on hover and whenever anything in the message has focus, so the keyboard
    reaches it. Positioned in the gap above the bubble's far corner so it covers
-   nothing. */
+   nothing.
+
+   The strip is transparent at rest and never `visibility: hidden`: a hidden button has
+   no tab stop, so nothing inside could take the focus that shows the strip. Where there
+   is no hover (a phone) it is always shown, with room for it above the message. */
 .chat-actions {
     position: absolute;
     top: calc(var(--space-6) * -1);
@@ -23281,12 +23385,15 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--motion-fast), visibility var(--motion-fast);
+    transition: opacity var(--motion-fast);
 }
 .chat-message--mine .chat-actions { inset-inline-end: auto; inset-inline-start: 0; }
 .chat-message:hover .chat-actions,
-.chat-message:focus-within .chat-actions { opacity: 1; visibility: visible; }
+.chat-message:focus-within .chat-actions { opacity: 1; }
+@media (hover: none) {
+    .chat-message:has(.chat-actions) { margin-block-start: var(--space-8); }
+    .chat-actions { opacity: 1; }
+}
 
 /* Who has read up to here, after the last message. */
 .chat-seen {
@@ -28124,7 +28231,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 [dir="rtl"] .rating-star::after { transform: scaleX(-1); }
 
 /* 48 — a one-time code is digits and Latin letters, which run left to right in every
-   script, so its boxes keep that order, and so do the arrow keys 23-code.js reads. */
+   script, so its cells keep that order. */
 [dir="rtl"] .form-code { direction: ltr; }
 
 /* 62 — a carousel's previous and next buttons hold arrows that point the way the slides
@@ -28196,6 +28303,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --fg-soft:         CanvasText;
         --muted:           GrayText;
         --border:          CanvasText;
+        --code-divider:    CanvasText;
+        --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;
         --divider:         CanvasText;
@@ -28407,6 +28516,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* A tab strip's line is a gradient in its own bottom row, so the tab's indicator can
        be drawn over it, and the mode drops every gradient. The strip keeps its own paint —
        the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
+    /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
+       they are drawn in the system colours the tokens above name. */
+    .form-input.form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
 

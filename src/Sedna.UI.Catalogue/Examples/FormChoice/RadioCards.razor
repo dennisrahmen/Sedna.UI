@@ -2,24 +2,24 @@
     <legend>On failure</legend>
     <div class="form-section-body">
         <label class="form-check">
-            <input type="radio" name="rc-fail" checked />
+            <input type="radio" name="rc-fail" checked aria-labelledby="formchoice-radiocards-1-name" aria-describedby="formchoice-radiocards-1-hint" />
             <span class="choice-text">
-                <span>Retry 3 times, then alert</span>
-                <span class="choice-hint">Roughly 90 seconds before anyone is paged.</span>
+                <span id="formchoice-radiocards-1-name">Retry 3 times, then alert</span>
+                <span id="formchoice-radiocards-1-hint" class="choice-hint">Roughly 90 seconds before anyone is paged.</span>
             </span>
         </label>
         <label class="form-check">
-            <input type="radio" name="rc-fail" />
+            <input type="radio" name="rc-fail" aria-labelledby="formchoice-radiocards-2-name" aria-describedby="formchoice-radiocards-2-hint" />
             <span class="choice-text">
-                <span>Alert immediately</span>
-                <span class="choice-hint">For a queue where a single failure already means data loss.</span>
+                <span id="formchoice-radiocards-2-name">Alert immediately</span>
+                <span id="formchoice-radiocards-2-hint" class="choice-hint">For a queue where a single failure already means data loss.</span>
             </span>
         </label>
         <label class="form-check">
-            <input type="radio" name="rc-fail" />
+            <input type="radio" name="rc-fail" aria-labelledby="formchoice-radiocards-3-name" aria-describedby="formchoice-radiocards-3-hint" />
             <span class="choice-text">
-                <span>Log only</span>
-                <span class="choice-hint">Nobody is paged. The run still appears in the history.</span>
+                <span id="formchoice-radiocards-3-name">Log only</span>
+                <span id="formchoice-radiocards-3-hint" class="choice-hint">Nobody is paged. The run still appears in the history.</span>
             </span>
         </label>
     </div>

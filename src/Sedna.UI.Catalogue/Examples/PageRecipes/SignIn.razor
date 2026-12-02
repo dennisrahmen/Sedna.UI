@@ -5,23 +5,28 @@
 
 <div class="card auth-card">
     <div class="card-head"><h1>Sign in</h1></div>
-    <form class="card-body form-section-body">
+    <form method="post" class="card-body form-section-body">
         <div class="alert alert--danger sedna-mb-0" role="alert">
             <i class="ri-error-warning-line"></i>
             <span>That e-mail address and password do not match. Check both, or reset the password.</span>
         </div>
         <div class="form-field">
             <label class="form-label" for="si-email">Work e-mail</label>
-            <input class="form-input" id="si-email" type="email" autocomplete="username" value="alex.fischer@example.com" />
+            <input name="email" class="form-input" id="si-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required value="alex.fischer@example.com" />
         </div>
         <div class="form-field">
             <div class="sedna-row">
                 <label class="form-label" for="si-password">Password</label>
                 <a class="sedna-push text-sm" href="#">Forgotten it?</a>
             </div>
-            <input class="form-input" id="si-password" type="password" autocomplete="current-password" />
+            <div class="input-group">
+                <input name="password" class="form-input" id="si-password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" autocorrect="off" required />
+                <button class="input-reveal" type="button" data-reveal aria-controls="si-password" aria-pressed="false" aria-label="Show password">
+                    <i class="ri-eye-line"></i><i class="ri-eye-off-line"></i>
+                </button>
+            </div>
         </div>
-        <label class="form-check"><input type="checkbox" /> <span>Keep me signed in on this device</span></label>
+        <label class="form-check"><input name="keep-me-signed-in-on-this-device" type="checkbox" /> <span>Keep me signed in on this device</span></label>
         <button class="btn btn--brand btn--solid btn--fill" type="submit">Sign in</button>
         <div class="divider-labelled sedna-mt-0 sedna-mb-0">or</div>
         <button class="btn btn--fill" type="button"><i class="ri-key-2-line"></i> <span>Sign in with a passkey</span></button>

@@ -64,7 +64,10 @@
         <p>
             <code>.choice-text</code> takes the place of the label text and <code>.choice-hint</code> goes
             inside it, so the hint starts where the label does. The same slot works in a
-            <code>.form-check</code> and a <code>.switch</code>.
+            <code>.form-check</code> and a <code>.switch</code>. Inside a <code>&lt;label&gt;</code> the hint
+            would be part of the control&rsquo;s name, so the name&rsquo;s own text gets an <code>id</code>
+            for the control&rsquo;s <code>aria-labelledby</code> and the hint one for its
+            <code>aria-describedby</code>.
         </p>
     </CatExample>
 
