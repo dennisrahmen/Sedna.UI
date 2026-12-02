@@ -64,6 +64,9 @@ public class TextSizeScanTests(CatalogueAppFixture app)
               if (hiddenAway) continue;
               range.selectNodeContents(node);
               const label = name(el) + '|' + text.slice(0, 24);
+              // A trimmed line (text-box: trim-both) is drawn inside its line box: the box's ends are not ink.
+              const own = getComputedStyle(el);
+              const slack = own.textBoxTrim && own.textBoxTrim !== 'none' ? parseFloat(own.fontSize) * 0.5 : 1.5;
               // One box per line of the text: a wrapped phrase is not one rectangle.
               for (const r of range.getClientRects()) {
               if (r.width < 1 || r.height < 1) continue;
@@ -75,7 +78,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 const ar = a.getBoundingClientRect();
                 if ((x || y) && !(cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || a.matches('.visually-hidden, .cal-block, .code-block pre, pre.code-block')) && (ar.width || ar.height) &&
                     ((x && (vis.right > ar.right + 1.5 || vis.left < ar.left - 1.5)) ||
-                     (y && (vis.bottom > ar.bottom + 1.5 || vis.top < ar.top - 1.5))))
+                     (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack))))
                   found.add('clipped: ' + label + ' by ' + name(a));
                 if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
                   const cr = ar;

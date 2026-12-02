@@ -212,6 +212,9 @@
 .cat-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+    /* WebKit sizes an auto row for a tile before the column is its final width, and a tile whose text
+       then wraps once more is cut by its own card; max-content measures the row from the tile. */
+    grid-auto-rows: max-content;
     gap: 12px;
     margin-bottom: 26px;
 }
