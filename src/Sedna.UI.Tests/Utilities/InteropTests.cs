@@ -397,6 +397,37 @@ public class InteropTests : BunitContext
     }
 
     [Theory]
+    [InlineData("system")]
+    [InlineData("more")]
+    [InlineData("off")]
+    public async Task A_contrast_is_saved_as_the_word_the_script_reads(string contrast)
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var options = new SednaUiOptions();
+        var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+
+        await settings.SetContrastAsync(contrast);
+
+        var call = Only("sednaUi.settings.save");
+        Assert.Equal("contrast", call.Arguments[0]);
+        Assert.Equal(contrast, call.Arguments[1]);
+    }
+
+    [Theory]
+    [InlineData("More")]
+    [InlineData("high")]
+    [InlineData("")]
+    public async Task An_unknown_contrast_is_rejected_rather_than_coerced(string contrast)
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var options = new SednaUiOptions();
+        var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => settings.SetContrastAsync(contrast));
+        Assert.Empty(JSInterop.Invocations["sednaUi.settings.save"]);
+    }
+
+    [Theory]
     [InlineData(SpotlightScroll.Nearest, "nearest")]
     [InlineData(SpotlightScroll.Center, "center")]
     public void A_spotlight_s_scroll_is_sent_in_the_script_s_words(SpotlightScroll scroll, string word)
