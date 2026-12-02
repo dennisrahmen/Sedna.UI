@@ -2768,10 +2768,17 @@ window.sednaUi = window.sednaUi || {};
         }
         if (stop) setStop(bar, stop);
     }
+    function changes(r) {
+        if (r.type !== 'attributes') return true;
+        if (r.attributeName !== 'class' && r.attributeName !== 'style') return true;
+        var t = r.target;
+        return t.nodeType === 1 && (t.matches(CONTROL) || !!t.querySelector(CONTROL));
+    }
     function watch(bar) {
         if (watched.has(bar)) return;
         watched.add(bar);
-        new MutationObserver(function () {
+        new MutationObserver(function (records) {
+            if (!records.some(changes)) return;
             pending.add(bar);
             Promise.resolve().then(function () {
                 pending.forEach(function (b) { if (b.isConnected) rove(b); });

@@ -4428,7 +4428,7 @@ window.sednaUi = window.sednaUi || {};
    · There is always one stop. When the control holding it is disabled, hidden or removed — an
      undo button does all three — the stop moves to the first control that can take it, as the
      toolbar changes: its children, and the `disabled`, `hidden`, `aria-hidden`, `class` and
-     `style` of what is inside it are watched.
+     `style` of what is inside it are watched — the last two only on a control or on what holds one.
 
    A rich-text editor's toolbar is the editor's own and is left to 44-editor.js. The
    selection toolbar (22-selection.js) uses `ui._.toolbar.items` for the control it
@@ -4498,10 +4498,20 @@ window.sednaUi = window.sednaUi || {};
        to follow, or every control is left at -1 and Tab cannot enter. Changes arrive together,
        so each toolbar settles once. The tab stops are written outside the filter, so this
        does not hear itself. */
+    function changes(r) {
+        if (r.type !== 'attributes') return true;
+        if (r.attributeName !== 'class' && r.attributeName !== 'style') return true;
+        var t = r.target;
+        return t.nodeType === 1 && (t.matches(CONTROL) || !!t.querySelector(CONTROL));
+    }
+
     function watch(bar) {
         if (watched.has(bar)) return;
         watched.add(bar);
-        new MutationObserver(function () {
+        new MutationObserver(function (records) {
+            // A class or a style only changes a stop when it is on a control or on something that holds
+            // one (a group a render hides); on an icon or a word inside a control it changes nothing.
+            if (!records.some(changes)) return;
             pending.add(bar);
             Promise.resolve().then(function () {
                 pending.forEach(function (b) { if (b.isConnected) rove(b); });
