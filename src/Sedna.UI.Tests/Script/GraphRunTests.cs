@@ -152,8 +152,8 @@ public class GraphRunTests : GraphTestBase
             const cy = cyOf('g');
             const out = {
                 tokens: {
-                    go: paintOf('var(--go-solid)'), warn: paintOf('var(--warn-solid)'), danger: paintOf('var(--danger-solid)'),
-                    agent: paintOf('var(--agent-to)'), brand: paintOf('var(--brand-solid)'), line: paintOf('var(--border-strong)'),
+                    go: paintOf('var(--go-mark)'), warn: paintOf('var(--warn-mark)'), danger: paintOf('var(--danger-mark)'),
+                    agent: paintOf('var(--agent-to)'), brand: paintOf('var(--brand-soft)'), line: paintOf('var(--border-strong)'),
                     tone: paintOf('var(--viz-3)'),
                 },
             };
@@ -477,7 +477,7 @@ public class GraphRunTests : GraphTestBase
                     pending: record('Page the on-call engineer').querySelectorAll('.graph-ring').length,
                     next: record('Look up the caller').querySelector(':not(.graph-ring)[stroke-dasharray]')?.getAttribute('stroke-dasharray'),
                     flowing: link('The webhook is parsed').querySelector('path').getAttribute('stroke-dasharray'),
-                    go: paintOf('var(--go-solid)'),
+                    go: paintOf('var(--go-mark)'),
                 };
             }
             """);

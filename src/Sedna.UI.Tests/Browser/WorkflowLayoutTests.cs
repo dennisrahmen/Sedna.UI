@@ -245,7 +245,7 @@ public class WorkflowLayoutTests : ScriptTestBase
             </ol>
             <span id="probe"></span>
             """);
-        var go = await page.EvaluateAsync<string>("() => colour('--go-solid')");
+        var go = await page.EvaluateAsync<string>("() => colour('--go-mark')");
         string Paint(string id) => $"() => getComputedStyle(document.getElementById('{id}'), '::after').backgroundImage";
 
         // A finished branch over the light below it: its own line runs on down the bracket
@@ -311,7 +311,7 @@ public class WorkflowLayoutTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var page = await OpenRun();
-        var go = await page.EvaluateAsync<string>("() => colour('--go-solid')");
+        var go = await page.EvaluateAsync<string>("() => colour('--go-mark')");
         var quiet = await page.EvaluateAsync<string>("() => colour('--border-strong')");
 
         string Background(string id, string pseudo = "::before") => $"() => getComputedStyle(document.getElementById('{id}'), '{pseudo}').backgroundImage";
@@ -507,7 +507,7 @@ public class WorkflowLayoutTests : ScriptTestBase
         if (NoBrowser) return;
         var page = await OpenRun();
 
-        var go = await page.EvaluateAsync<string>("() => colour('--go-solid')");
+        var go = await page.EvaluateAsync<string>("() => colour('--go-mark')");
         Assert.Equal(go, await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('a'), '::before').backgroundColor"));
         // The tick: two strokes of a turned corner.
         Assert.Equal("45deg", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('a'), '::after').rotate"));
@@ -882,7 +882,7 @@ public class WorkflowLayoutTests : ScriptTestBase
             </ol>
             <span id="probe"></span>
             """);
-        var go = await page.EvaluateAsync<string>("() => colour('--go-solid')");
+        var go = await page.EvaluateAsync<string>("() => colour('--go-mark')");
 
         // The wire into the fork is the trail and holds still; the way to the branch at
         // work still carries the light, under the finished ways where they share the bracket.

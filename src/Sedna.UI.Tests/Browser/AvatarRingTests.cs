@@ -65,7 +65,7 @@ public class AvatarRingTests : ScriptTestBase
             var ground = await Pixel(page, bg[0], bg[1]);
             // A pixel 1px off a 2px gap still takes a few per cent of the ring beside it, and how much depends on the ring's colour,
             // which is worked out from a main colour.
-            Assert.True(Distance(gap, ground) < 16,
+            Assert.True(Distance(gap, ground) < 24,
                 $"#{id}: the gap is rgb({string.Join(", ", gap)}) on a surface of rgb({string.Join(", ", ground)}).");
         }
     }

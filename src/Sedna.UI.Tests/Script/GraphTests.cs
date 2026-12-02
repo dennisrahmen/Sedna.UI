@@ -366,7 +366,7 @@ public class GraphTests : GraphTestBase
         var reads = await page.EvaluateAsync<JsonElement>("""
             () => {
                 const e = cyOf('g').getElementById('reads');
-                return { label: e.data('label'), kind: e.data('kind'), colour: flat(e.style('line-color')), danger: paintOf('var(--danger-solid)'),
+                return { label: e.data('label'), kind: e.data('kind'), colour: flat(e.style('line-color')), danger: paintOf('var(--danger-mark)'),
                          line: e.style('line-style'), weight: e.data('weight'), source: e.style('source-arrow-shape'),
                          target: e.style('target-arrow-shape'), muted: e.data('muted'), via: e.data('fields').via };
             }
@@ -615,7 +615,7 @@ public class GraphTests : GraphTestBase
         foreach (var pair in pairs) Assert.True(pair[1] == pair[2], $"Tone {pair[0]} was painted {pair[1]}, its swatch {pair[2]}.");
         var named = await Eval<string[]>(page, """
             () => ['brand', 'accent', 'none'].map(t => flat(cyOf('g').getElementById('r-' + t).style('background-color')))
-                .concat([paintOf('var(--brand-solid)'), paintOf('var(--accent-text)'), paintOf(getComputedStyle(document.getElementById('s-1')).color)])
+                .concat([paintOf('var(--brand-soft)'), paintOf('var(--accent-text)'), paintOf(getComputedStyle(document.getElementById('s-1')).color)])
             """);
         Assert.Equal(named[3], named[0]);
         Assert.Equal(named[4], named[1]);
