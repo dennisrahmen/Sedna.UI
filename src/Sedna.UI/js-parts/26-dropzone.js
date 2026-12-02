@@ -179,7 +179,7 @@
     document.addEventListener('dragend', function () { if (pageDepth) setPage(false); });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
         var page = pageZone();
         if (page && page.classList.contains(OVER)) setPage(false);
     });

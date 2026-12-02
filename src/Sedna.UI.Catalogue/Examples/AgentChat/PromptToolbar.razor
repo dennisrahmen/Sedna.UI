@@ -5,7 +5,7 @@
             <span class="chip"><i class="ri-image-line"></i> <span>queue-depth.png</span> <button class="chip-dismiss" type="button" aria-label="Remove queue-depth.png"><i class="ri-close-line"></i></button></span>
         </div>
         <div class="chat-composer-row">
-            <textarea class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message" aria-describedby="pt-limits"></textarea>
+            <textarea enterkeyhint="send" class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message" aria-describedby="pt-limits"></textarea>
         </div>
         <div class="chat-composer-tools">
             <div class="menu-anchor">
@@ -29,7 +29,7 @@
         </div>
     </form>
     <p class="form-hint" id="pt-limits">Up to 5 files, 10 MB each &middot; PDF, PNG, CSV or a log</p>
-    <div class="popover popover--flush" id="pt-models" popover>
+    <div class="popover popover--flush" id="pt-models" popover role="dialog" aria-label="Choose a model">
         <div class="form-combo form-combo--inline" data-combo="single" data-combo-managed>
             <div class="form-combo-box">
                 <span class="form-combo-icon"><i class="ri-search-line"></i></span>

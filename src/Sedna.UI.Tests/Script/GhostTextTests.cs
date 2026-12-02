@@ -169,4 +169,57 @@ public class GhostTextTests : ScriptTestBase
         Assert.Equal("Restart the sync worker", await page.InputValueAsync("#t"));
         Assert.Empty(errors);
     }
+
+    private const string WithLive = """
+        <div style="width:420px">
+          <div class="ghost-field">
+            <textarea class="form-input" id="t" rows="2" aria-label="Ask" data-suggestion="Restart the sync worker"></textarea>
+            <div class="ghost-text" id="g" aria-hidden="true"></div>
+            <p class="visually-hidden" aria-live="polite" id="live" data-ghost-live
+               data-ghost-said="Suggestion: {suggestion}. Press Tab to accept it."></p>
+          </div>
+          <button type="button" id="other">Other</button>
+        </div>
+        """;
+
+    private static Task<string> Said(IPage page) => page.EvaluateAsync<string>("() => document.getElementById('live').textContent");
+
+    [Fact]
+    public async Task The_suggestion_is_said_when_it_appears_even_in_an_empty_field_and_once_not_per_character()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(WithLive);
+        Assert.Equal("", await Said(page));
+
+        await page.FocusAsync("#t");
+        await Showing(page, "Restart the sync worker");
+        // Said before Tab can insert it, with the app's words.
+        Assert.Equal("Suggestion: Restart the sync worker. Press Tab to accept it.", await Said(page));
+
+        // Typing towards it does not say it again.
+        await Js.Run(page, "() => { document.getElementById('live').dataset.writes = 0; new MutationObserver(r => { document.getElementById('live').dataset.writes = Number(document.getElementById('live').dataset.writes) + r.length; }).observe(document.getElementById('live'), { childList: true, characterData: true, subtree: true }); }");
+        await page.Keyboard.TypeAsync("Rest");
+        await Showing(page, "art the sync worker");
+        Assert.Equal("0", await page.GetAttributeAsync("#live", "data-writes"));
+
+        // Escape takes it away, and the region with it.
+        await page.Keyboard.PressAsync("Escape");
+        await Gone(page);
+        Assert.Equal("", await Said(page));
+
+        // A different suggestion from the app is said afresh.
+        await Js.Run(page, "() => document.getElementById('t').setAttribute('data-suggestion', 'Rest the replica instead')");
+        await Showing(page, " the replica instead");
+        Assert.Equal("Suggestion: Rest the replica instead. Press Tab to accept it.", await Said(page));
+
+        // Leaving the field empties it, and coming back says it again.
+        await page.FocusAsync("#other");
+        await Gone(page);
+        Assert.Equal("", await Said(page));
+        await page.FocusAsync("#t");
+        await page.Keyboard.PressAsync("End");   // a focus from script may leave the caret at the start
+        await Showing(page, " the replica instead");
+        Assert.Equal("Suggestion: Rest the replica instead. Press Tab to accept it.", await Said(page));
+        Assert.Empty(errors);
+    }
 }

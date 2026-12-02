@@ -1,0 +1,65 @@
+@inject ISednaUi Ui
+
+<p class="visually-hidden" aria-live="polite" data-drag-live
+   data-drag-drop="{item} is now step {position} of {count}."></p>
+
+<ol class="drag-list" data-drag-zone="@Zone" aria-label="Release steps" @onsedna-drop="Drop">
+    @foreach (var step in _steps)
+    {
+        var at = _steps.IndexOf(step);
+        <li class="drag-item" @key="step.Id" data-drag-item="@step.Id" data-drag-label="@step.Title">
+            <button class="drag-handle" type="button" data-drag-handle aria-label="Move @step.Title">
+                <i class="ri-draggable" aria-hidden="true"></i>
+            </button>
+            <span>@step.Title</span>
+            <span class="btn-group">
+                <button class="btn btn--sm btn--icon" type="button" aria-label="Move @step.Title up"
+                        disabled="@(at == 0)" @onclick="() => Ui.MoveDragItemAsync(step.Id, Zone, at - 1)">
+                    <i class="ri-arrow-up-s-line" aria-hidden="true"></i>
+                </button>
+                <button class="btn btn--sm btn--icon" type="button" aria-label="Move @step.Title down"
+                        disabled="@(at == _steps.Count - 1)" @onclick="() => Ui.MoveDragItemAsync(step.Id, Zone, at + 1)">
+                    <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+                </button>
+            </span>
+        </li>
+    }
+</ol>
+
+<div class="card card--resizable" id="move-log" style="margin-block-start:var(--space-8)">
+    <div class="card-head"><h3>Deploy log for orders-console-01</h3></div>
+    <div class="card-body"><p>Migration finished in 42 seconds. Canary healthy.</p></div>
+    <div class="card-resize" @ref="_grip" data-resize="--card-height" data-resize-step="20" role="separator"
+         aria-orientation="horizontal" aria-label="Resize the deploy log" aria-valuemin="120" aria-valuenow="160" tabindex="0"></div>
+</div>
+<div class="btn-group" style="margin-block-start:var(--space-4)">
+    <button class="btn btn--sm" type="button" @onclick="() => Ui.ResizeByStepsAsync(_grip, -2)">Shorter log</button>
+    <button class="btn btn--sm" type="button" @onclick="() => Ui.ResizeByStepsAsync(_grip, 2)">Taller log</button>
+</div>
+
+@code {
+    private sealed record Step(string Id, string Title);
+
+    private readonly List<Step> _steps =
+    [
+        new("mv-backup", "Back up src-db-14"),
+        new("mv-migrate", "Run the schema migration"),
+        new("mv-canary", "Route five percent of traffic to the canary"),
+        new("mv-promote", "Promote the release"),
+    ];
+
+    private const string Zone = "release-moves";
+
+    private ElementReference _grip;
+
+    // The buttons call the same members a drag does: the script sends the events a drop
+    // sends, and this handler, the one a drag uses, moves the step. A reader who cannot drag
+    // reaches the same change with a tap.
+    private void Drop(SednaDropEventArgs e)
+    {
+        var step = _steps.Find(s => s.Id == e.Item);
+        if (step is null) return;
+        _steps.Remove(step);
+        _steps.Insert(Math.Min(e.Index, _steps.Count), step);
+    }
+}

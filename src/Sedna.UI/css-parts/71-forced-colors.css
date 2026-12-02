@@ -41,6 +41,8 @@
         --field-border:    CanvasText;
         --control-border:  CanvasText;
         --border:          CanvasText;
+        --code-divider:    CanvasText;
+        --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;
         --divider:         CanvasText;
@@ -120,6 +122,8 @@
         /* Data on its way into the step at work is the other thing it points at. */
         --flow-light: Highlight; --flow-line: CanvasText; --flow-tint: Canvas; --flow-glow: Canvas;
         --presence-out-of-office: CanvasText;
+        /* A mask would hide the text a strip's end fades over (57-navigation-aids.css). */
+        --strip-fade-on: 0;
         /* The nested card levels are palette steps, not aliases of --card-bg, and a
            presence mark knocks its glyph out in --surface-here — which on a raised card
            resolves to one of these. */
@@ -305,7 +309,7 @@
     .tree a.tree-row:focus-visible,
     .page-toc-fold > .page-toc-title:focus-visible,
     :is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible,
-    a.breadcrumb-item:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+    .breadcrumb-item > a:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .inbox-item:has(.inbox-item-title:focus-visible) { outline: 2px solid CanvasText; outline-offset: -2px; }
@@ -318,6 +322,9 @@
     /* A tab strip's line is a gradient in its own bottom row, so the tab's indicator can
        be drawn over it, and the mode drops every gradient. The strip keeps its own paint —
        the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
+    /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
+       they are drawn in the system colours the tokens above name. */
+    .form-input.form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
 

@@ -226,7 +226,17 @@ window.sednaUi = window.sednaUi || {};
         return towardsStart ? start === 0 : end === length;
     }
 
-    ui._ = { config: config, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
+    /* Whether a key press belongs to an input method that is still composing — a Japanese,
+       Chinese or Korean candidate, an accent waiting for its letter. The press confirms or
+       cancels the composition and is not the reader's command, so a part that acts on Enter,
+       Escape, Tab or an arrow from a field asks first. `isComposing` is the standard answer;
+       `keyCode` 229 is what a WebKit keydown that confirms a composition (the Enter after the
+       last candidate) reports with `isComposing` already false. */
+    function composing(e) {
+        return !!e && (e.isComposing === true || e.keyCode === 229);
+    }
+
+    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle };
 
     ui.configure = function (opts) {
         if (!opts) return;

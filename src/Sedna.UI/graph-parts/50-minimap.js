@@ -165,17 +165,19 @@ function minimap(g, canvas) {
     };
 
     const onDown = e => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || !e.isPrimary) return;
         dirty = true;
         draw();
-        dragging = true;
+        // The pointer that pressed is the only one that moves the view.
+        dragging = e.pointerId;
         canvas.setPointerCapture?.(e.pointerId);
         g.touched = true;
         centreOn(e);
         e.preventDefault();
     };
-    const onMove = e => { if (dragging) centreOn(e); };
+    const onMove = e => { if (dragging !== false && e.pointerId === dragging) centreOn(e); };
     const onUp = e => {
+        if (dragging === false || e.pointerId !== dragging) return;
         dragging = false;
         canvas.releasePointerCapture?.(e.pointerId);
         settle(g);

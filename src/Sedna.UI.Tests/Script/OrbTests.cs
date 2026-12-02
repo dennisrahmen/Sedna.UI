@@ -137,6 +137,23 @@ public class OrbTests : ScriptTestBase
     }
 
     [Fact]
+    public async Task An_orb_marked_still_holds_one_frame_though_motion_is_allowed()
+    {
+        if (NoBrowser) return;
+        var page = await OpenOrb("""<span class="orb orb--lg" id="o" data-orb="searching" data-orb-still data-orb-eager aria-label="Searching"></span>""");
+        await Drawn(page, "#o");
+        Assert.True(await Painted(page, "#o") > 64, "The still frame is blank.");
+
+        var first = await Frame(page, "#o");
+        await Js.Frames(page, 20);
+        Assert.Equal(first, await Frame(page, "#o"));
+
+        // Without the mark it moves again.
+        await Js.Run(page, "() => document.getElementById('o').removeAttribute('data-orb-still')");
+        await page.WaitForFunctionAsync("first => document.querySelector('#o > canvas').toDataURL() !== first", first);
+    }
+
+    [Fact]
     public async Task With_motion_allowed_the_orb_moves()
     {
         if (NoBrowser) return;

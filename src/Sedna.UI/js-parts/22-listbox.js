@@ -197,6 +197,8 @@
         var from = activeOf(box) || startOf(box);
         var key = e.key;
         var handled = true;
+        // Ctrl or Meta with a moving key is the browser's, and the selecting letter below is the list's.
+        if ((e.ctrlKey || e.metaKey) && key !== 'a' && key !== 'A') return;
 
         if (key === 'ArrowDown') moveTo(box, step(box, from, 1), e.shiftKey);
         else if (key === 'ArrowUp') moveTo(box, step(box, from, -1), e.shiftKey);

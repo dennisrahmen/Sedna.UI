@@ -12,7 +12,7 @@
             <div class="kv"><span class="k">Lines per page</span><span class="v">@(_pageSize?.ToString() ?? "not decided yet")</span></div>
             <div class="kv"><span class="k">Pinned order</span><span class="v">@(_pinned ?? "none")</span></div>
         </div>
-        <div class="tab-panel" role="tabpanel" id="br-parcel-panel" aria-labelledby="br-parcel" hidden>
+        <div class="tab-panel" role="tabpanel" id="br-parcel-panel" aria-labelledby="br-parcel" hidden="until-found">
             <div class="kv"><span class="k">Carrier</span><span>Next-day courier</span></div>
             <div class="kv"><span class="k">Tracking number</span><span class="v">PKG-58301-224</span></div>
         </div>

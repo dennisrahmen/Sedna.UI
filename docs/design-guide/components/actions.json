@@ -18,7 +18,7 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "d07172d789ee0519"
+    "stamp": "40e981a059e834a2"
   },
   {
     "page": "/button-group",
@@ -34,7 +34,7 @@
       { "text": "Paging through a list of results", "instead": "/pager#numbered-pages" }
     ],
     "goals": [ "join-related-actions", "offer-variants-of-an-action" ],
-    "stamp": "554574f0bcad3ce1"
+    "stamp": "35e81c5690688d8e"
   },
   {
     "page": "/toolbar",
@@ -54,7 +54,7 @@
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
     "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "d99f7546271597b7"
+    "stamp": "ce5d0c8dee1da11b"
   },
   {
     "page": "/menu",
@@ -76,7 +76,7 @@
       { "text": "Searching every command in the app", "instead": "/palette" }
     ],
     "goals": [ "save-a-view", "choose-table-columns", "offer-variants-of-an-action", "act-on-a-selection", "fold-actions-into-a-menu", "open-a-menu-of-actions", "open-a-context-menu", "find-an-action-in-a-long-menu", "change-a-value-in-place", "catch-up-on-notifications", "mention-someone", "see-who-is-signed-in", "write-a-prompt", "insert-blocks-with-a-slash", "open-a-panel-upward" ],
-    "stamp": "69ec9033bd9a97bd"
+    "stamp": "0a553126d218dfc0"
   },
   {
     "page": "/popover",
@@ -95,11 +95,11 @@
       { "text": "A record's whole detail beside the list", "instead": "/drawer#record-detail" }
     ],
     "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "open-a-panel-upward" ],
-    "stamp": "a64bd8bb55484598"
+    "stamp": "7b77db2e0c21144c"
   },
   {
     "page": "/drag-drop",
-    "useFor": "Rearranging what the app shows — a list's order, cards across lanes, tiles in a grid, panels on cells — by pointer, by a finger held still and by the keyboard, with each move reported for the app to make.",
+    "useFor": "Rearranging what the app shows — a list's order, cards across lanes, tiles in a grid, panels on cells — by pointer, by a finger held still, by the keyboard and by buttons the app writes that call a move or a resize by step, with each move reported for the app to make.",
     "combineWith": [
       { "page": "/card#head-and-body", "how": "A whole card can be the item, dragged from a handle in its head." },
       { "page": "/utility-scroll#vertical", "how": "A zone inside a .sedna-scroll scrolls while a row is held near its edge." },
@@ -114,6 +114,6 @@
       { "text": "Choosing several rows to act on", "instead": "/toolbar#with-a-selection" }
     ],
     "goals": [ "reschedule-by-dragging", "reorder-by-dragging", "move-cards-between-columns", "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "5530087c0e0d6ec0"
+    "stamp": "1b11605f87d27abd"
   }
 ]

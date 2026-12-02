@@ -13,18 +13,18 @@ public class BreadcrumbGapTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-              <a class="breadcrumb-item" href="#">Orders</a>
-              <a class="breadcrumb-item" href="#" id="bare">ORD-4209</a>
-              <span class="breadcrumb-item" aria-current="page" id="wrapped"><span>Lines</span></span>
-            </nav>
+            <nav aria-label="Breadcrumb"><ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="#">Orders</a></li>
+              <li class="breadcrumb-item" id="bare"><a href="#">ORD-4209</a></li>
+              <li class="breadcrumb-item" aria-current="page" id="wrapped"><span>Lines</span></li>
+            </ol></nav>
             """);
 
         var gaps = await page.EvaluateAsync<double[]>("""
             () => ['bare', 'wrapped'].map(id => {
                 const item = document.getElementById(id);
                 const text = document.createRange();
-                const node = id === 'bare' ? item.lastChild : item.firstElementChild.firstChild;
+                const node = id === 'bare' ? item.querySelector('a').firstChild : item.firstElementChild.firstChild;
                 text.selectNodeContents(node);
                 return text.getBoundingClientRect().left - item.getBoundingClientRect().left;
             })

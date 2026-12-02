@@ -57,6 +57,7 @@ public class BusyStateTests
         "output-frames-fold", "test-suite",     // fold what is already there; nothing of their own runs
         "editor",                               // a field: read-only, not busy — the form it sits in is
         "input-reveal",                         // shows the field's text; nothing of its own runs
+        "breadcrumb-item",                      // a link to a level above, as nav-link is
         "rating-star", "rating-half",           // a choice, as a radio is
         "inbox-item",                           // its ring is its title's, a link; nothing of its own runs
         "page-banner-dismiss",                  // removes the banner; nothing of its own runs

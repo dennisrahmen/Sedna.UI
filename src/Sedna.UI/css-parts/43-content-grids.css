@@ -224,7 +224,6 @@
     min-inline-size: 0;
     margin-inline: calc(var(--space-7) * -1);
     cursor: ew-resize;
-    touch-action: none;
     position: relative;
 }
 .split-resize::before {

@@ -127,7 +127,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -208,6 +208,8 @@
     }
 
     document.addEventListener('keydown', function (e) {
+        // A chord with Alt, Ctrl or Meta is the browser's; the typeahead below says so too.
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         var item = e.target instanceof Element ? e.target.closest('.menu-item') : null;
         var menu = item ? item.closest('.menu') : null;
         if (!menu) return;
@@ -223,7 +225,7 @@
         } else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft') && menu.classList.contains('menu-sub')) {
             var opener = menu.parentElement && menu.parentElement.querySelector(':scope > [data-menu-sub]');
             if (opener) { setSub(opener, false); next = opener; }
-        } else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        } else if (e.key.length === 1 && e.key !== ' ') {
             // A letter goes to the next item whose label starts with it, as in a platform menu.
             if (!typed.has(menu)) typed.set(menu, {});
             next = ui._.typeahead(typed.get(menu), e.key, list, item, labelOf);
@@ -310,7 +312,7 @@
     document.addEventListener('keydown', function (e) {
         var filter = e.target instanceof Element && e.target.hasAttribute('data-menu-filter') ? e.target : null;
         var menu = filter ? filter.closest('.menu') : null;
-        if (!menu || e.isComposing) return;
+        if (!menu || ui._.composing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
         var first = items(menu)[0];
         if (!first) return;
         if (e.key === 'ArrowDown') { e.preventDefault(); first.focus(); }
@@ -443,6 +445,7 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
+        if (ui._.composing(e)) return;
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
         if (!on) return;
         var panel = document.getElementById(on.getAttribute('data-menu-context'));

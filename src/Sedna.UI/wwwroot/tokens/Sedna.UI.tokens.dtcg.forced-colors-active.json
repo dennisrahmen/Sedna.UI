@@ -66,6 +66,7 @@
         "cal-weekend-bg": "Canvas",
         "card-bg": "Canvas",
         "code-bg": "Canvas",
+        "code-divider": "CanvasText",
         "code-fg": "CanvasText",
         "control-border": "CanvasText",
         "danger-active": "CanvasText",
@@ -79,6 +80,8 @@
         "danger-on-solid": "Canvas",
         "danger-ring": "CanvasText",
         "danger-solid": "CanvasText",
+        "disabled-bg": "Canvas",
+        "disabled-border": "GrayText",
         "disabled-fg": "GrayText",
         "divider": "CanvasText",
         "fg": "CanvasText",
@@ -194,6 +197,12 @@
         "warn-ring-solid": "CanvasText",
         "warn-solid": "CanvasText"
       }
+    }
+  },
+  "strip": {
+    "strip-fade-on": {
+      "$type": "number",
+      "$value": 0
     }
   }
 }

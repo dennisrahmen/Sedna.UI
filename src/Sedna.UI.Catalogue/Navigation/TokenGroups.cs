@@ -86,7 +86,7 @@ internal static class TokenGroups
 
         // The edge of every box a reader types or picks into, at rest and focused, apart
         // from --border so fields can be firmed up without firming up every divider.
-        new("Controls and chrome", "Fields", ["--field-border", "--field-border-focus", "--field-border-danger", "--field-border-warn", "--control-border", "--control-on", "--switch-knob-off", "--rating-on", "--rating-off", "--focus-ring", "--field-ring"]),
+        new("Controls and chrome", "Fields", ["--field-border", "--field-border-focus", "--field-border-danger", "--field-border-warn", "--control-border", "--code-divider", "--control-on", "--switch-knob-off", "--rating-on", "--rating-off", "--focus-ring", "--field-ring"]),
 
         // A disabled control: its label, fill and edge — the label still at 4.5:1.
         new("Controls and chrome", "Disabled", ["--disabled-fg", "--disabled-bg", "--disabled-border"]),
@@ -194,7 +194,7 @@ internal static class TokenGroups
         new("Type, space and shape", "Motion", [
             "--motion-fast", "--motion-mid", "--motion-slow",
             "--spin-duration", "--progress-duration", "--skeleton-duration", "--pulse-duration",
-            "--shimmer-duration", "--caret-duration", "--flow-duration", "--stagger-step", "--hover-delay", "--roll-duration",
+            "--shimmer-duration", "--caret-duration", "--flow-duration", "--stagger-step", "--strip-fade-on", "--hover-delay", "--roll-duration",
         ], Swatch: false),
 
         new("Type, space and shape", "Density and metrics", [

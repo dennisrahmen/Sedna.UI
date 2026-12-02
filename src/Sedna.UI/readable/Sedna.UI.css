@@ -933,6 +933,10 @@
     --agent-sphere-ring:  color-mix(in srgb, var(--agent-to) 30%, transparent);
     --agent-sphere-halo:  color-mix(in srgb, var(--agent-to) 70%, transparent);
 
+    /* The line between two cells of a one-time code, in the field's own edge colour; forced colours
+       gives it a system colour of its own, because the cells are background gradients. */
+    --code-divider: var(--field-border);
+
     /* Declared here, with the tokens that differ by variant, because forced colours remaps
        them: a token a remap block names is redeclared on a subtree that names its own variant. */
     --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
@@ -2090,12 +2094,19 @@ html, body { margin: 0; height: 100%; }
    the same token for all of them. Both are declared here rather than on a list of the
    containers the library creates: that list is never complete, and one unthemed OS
    scrollbar inside a modal is what a gap in it looks like. Anything that wants a
-   different bar overrides these on itself, which is what `.breadcrumb` does to hide its own. */
+   different bar overrides these on itself, which is what a strip that hides its own, `.tabs`, does. */
 html {
     color-scheme: var(--color-scheme);
     scrollbar-color: var(--scrollbar) var(--scrollbar-track);
+    /* A phone turned to landscape does not enlarge text on its own: sizes are the page's. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 * { scrollbar-width: var(--scrollbar-width); }
+/* A control is pressed, not zoomed: two quick taps on one — a stepper, a pager, a carousel's
+   button — press twice and do not double-tap to zoom the page, and a tap is not held back
+   waiting to see whether a second follows. Panning and pinching stay. */
+:where(a[href], button, summary, label, [role="button"], input, select) { touch-action: manipulation; }
 
 /* A subtree that names its own variant — `<section data-variant="dark">` — is a page of its
    own inside the page. Its tokens are redeclared by the token blocks (01-tokens.css); this is
@@ -3946,10 +3957,14 @@ a.topbar-version--pre:hover {
    The free-text box that sits at the start of the topbar, and the result panel
    that drops out of it.
 
-     <div class="search">
+     <search class="search">
        <i class="ri-search-line search-icon"></i>
        <input class="search-input" type="search" data-search placeholder="Search…">
-     </div>
+     </search>
+
+   `<search>` is the landmark, and it is for the header search and a page of search results
+   only: a filter over a table or a list is not a landmark, and a page full of them would be
+   a page of regions to tell apart.
 
    The clear button and the whole panel are built by sednaUi.search — see
    js-parts/25-search.js — so the classes below the input have no markup an app
@@ -4844,7 +4859,6 @@ a.card.card--fill { display: flex; }
     block-size: var(--space-4);
     margin: 0;
     cursor: ns-resize;
-    touch-action: none;
 }
 .card-resize::before {
     content: "";
@@ -4861,6 +4875,16 @@ a.card.card--fill { display: flex; }
 .card-resize:focus-visible::before,
 .card-resize[data-resizing]::before { opacity: 1; background: var(--selected); }
 .card-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+/* A finger has no hover to show the bar and needs more than a hairline of edge to land on:
+   the bar stays drawn, and each grip is as thick as a touch target, over the card's edge. */
+@media (hover: none) {
+    .card-resize::before { opacity: 1; }
+}
+@media (pointer: coarse) {
+    .card-resize { block-size: var(--touch-target); }
+    .card-resize--inline { inline-size: var(--touch-target); block-size: auto; }
+    .card-resize--corner { inline-size: var(--touch-target); block-size: var(--touch-target); }
+}
 
 /* `.card-resize--inline` is the handle on the inline-end edge, a
    `[data-resize="--card-width"]` separator with `aria-orientation="vertical"`; the width
@@ -5772,6 +5796,10 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     box-shadow: 0 0 0 2px var(--field-ring);
 }
 .form-input::placeholder { color: var(--placeholder); }
+/* A field the browser has filled keeps the tint the browser gives it, which is a colour and
+   no more than that; the bar under the text is a second cue that is not one, so a reader who
+   cannot tell the tint sees which fields were filled for them. Focus has its own ring. */
+.form-input:autofill:not(:focus) { box-shadow: inset 0 -2px 0 var(--field-border-focus); }
 
 /* ── A text area's resize grip ────────────────────────────────────
    Vertical is the DEFAULT rather than a class, because the failure is horizontal:
@@ -6330,12 +6358,11 @@ dialog.modal::backdrop {
    circle is a square nearly three times its size.
 
    The hit target is the part that has to be got right: 6px is not one. It is
-   grown by an absolutely positioned ::before rather than by padding, so a row of
-   button dots occupies exactly the same space as a row of span dots and the two
-   forms stay interchangeable. The insets are deliberately asymmetric — 9px in the
-   block axis is free, while the inline axis may only take half of `.deck-dots`'
-   6px gap, because two overlapping hit areas mean a press lands on the wrong
-   step. */
+   grown by an absolutely positioned ::before rather than by padding. A row of button
+   dots is spaced wider than a row of span dots: `--space-8` between dots, so two
+   neighbours are never closer than 24px centre to centre and each hit area, 24px
+   tall and 26px wide, ends where its neighbour's begins — overlapping areas would
+   put a press on the wrong step. */
 button.deck-dot {
     position: relative;
     padding: 0;
@@ -6347,8 +6374,9 @@ button.deck-dot::before {
     content: '';
     position: absolute;
     inset-block: -9px;
-    inset-inline: -3px;
+    inset-inline: -10px;
 }
+.deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
 button.deck-dot[aria-current]:hover { background: var(--brand); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
@@ -6556,40 +6584,46 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
    Opened, the stack is a column again, and `align-items` goes back to `normal`: in the
    grid it places a toast at the bottom of the cell, in a column it would push every
    toast to the inline end of whatever box the stack fills. */
-.toast-stack--pile {
-    --toast-pile-step: var(--space-4);
-    display: grid;
-    align-items: end;
-}
-.toast-stack--pile > .toast {
-    position: relative;
-    grid-area: 1 / 1;
-    transform-origin: 50% 0;
-    transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease;
-}
-.toast-stack--pile > .toast:not(:last-child) {
-    height: 0;
-    min-height: 100%;
-    overflow: hidden;
-}
-.toast-stack--pile > .toast:not(:last-child) > * { opacity: 0; }
-.toast-stack--pile > .toast:nth-last-child(2) { transform: translateY(calc(var(--toast-pile-step) * -1)) scale(0.95); }
-.toast-stack--pile > .toast:nth-last-child(3) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); }
-.toast-stack--pile > .toast:nth-last-child(n+4) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); opacity: 0; }
+/* The pile's motion is declared outside the hover rules, where the reduced-motion part finds it. */
+.toast-stack--pile > .toast { transition: transform var(--motion-mid) ease, opacity var(--motion-mid) ease; }
+/* Only where there is a hover to open it. With none (a phone) the stack stays the plain column
+   it is without `.toast-stack--pile`: a pile that opened on hover or focus alone could not be
+   opened by touch. */
+@media (hover: hover) {
+    .toast-stack--pile {
+        --toast-pile-step: var(--space-4);
+        display: grid;
+        align-items: end;
+    }
+    .toast-stack--pile > .toast {
+        position: relative;
+        grid-area: 1 / 1;
+        transform-origin: 50% 0;
+    }
+    .toast-stack--pile > .toast:not(:last-child) {
+        height: 0;
+        min-height: 100%;
+        overflow: hidden;
+    }
+    .toast-stack--pile > .toast:not(:last-child) > * { opacity: 0; }
+    .toast-stack--pile > .toast:nth-last-child(2) { transform: translateY(calc(var(--toast-pile-step) * -1)) scale(0.95); }
+    .toast-stack--pile > .toast:nth-last-child(3) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); }
+    .toast-stack--pile > .toast:nth-last-child(n+4) { transform: translateY(calc(var(--toast-pile-step) * -2)) scale(0.9); opacity: 0; }
 
-.toast-stack--pile:is(:hover, :focus-within) {
-    display: flex;
-    align-items: normal;
-    pointer-events: auto;
+    .toast-stack--pile:is(:hover, :focus-within) {
+        display: flex;
+        align-items: normal;
+        pointer-events: auto;
+    }
+    .toast-stack--pile:is(:hover, :focus-within) > .toast {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        transform: none;
+        opacity: 1;
+    }
+    .toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
 }
-.toast-stack--pile:is(:hover, :focus-within) > .toast {
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    transform: none;
-    opacity: 1;
-}
-.toast-stack--pile:is(:hover, :focus-within) > .toast > * { opacity: 1; }
 
 /* Over the limit, sednaUi.configure({ toastLimit }): the oldest wait, out of sight. */
 .toast-stack > .toast[data-toast-queued] { display: none; }
@@ -7534,7 +7568,6 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     min-inline-size: 0;
     margin-inline: calc(var(--space-7) * -1);
     cursor: ew-resize;
-    touch-action: none;
     position: relative;
 }
 .split-resize::before {
@@ -9089,7 +9122,7 @@ fieldset.form-field > legend {
    control, which is what is actually announced and enforced, and aria-hidden on
    any marker you write in the markup instead. */
 .form-label--required::after {
-    content: '*';
+    content: '*' / '';
     margin-inline-start: var(--space-2);
     color: var(--danger-fg);
 }
@@ -9411,8 +9444,32 @@ fieldset.form-field > legend {
     }
 }
 
-.form-actions--save-bar { display: none; }
-[data-dirty] .form-actions--save-bar { display: flex; }
+/* While the form is clean the bar is not there for the eye, and it is not `display: none`: its
+   status stays rendered, empty, so that when the work becomes unsaved the sentence appears
+   inside a status region that already exists, which is what makes a screen reader say it. The bar
+   is clipped to nothing and out of the layout, its buttons and the status's content are
+   `visibility: hidden` (no tab stop, nothing to read), and `data-dirty` gives all of it back. */
+.form-actions--save-bar {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+}
+.form-actions--save-bar > :not(.form-actions-status),
+.form-actions--save-bar .form-actions-status > * { visibility: hidden; }
+[data-dirty] .form-actions--save-bar {
+    position: sticky;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    pointer-events: auto;
+    display: flex;
+}
+[data-dirty] .form-actions--save-bar > :not(.form-actions-status),
+[data-dirty] .form-actions--save-bar .form-actions-status > * { visibility: visible; }
 
 .form-actions-status {
     display: flex;
@@ -10175,67 +10232,118 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── 48-form-code.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── One-time code ──────────────────────────────────────────────────────────
-   A short code typed one character to a box — a sign-in code, a PIN. The boxes are what
-   the reader types into; ONE input, `data-code-value`, holds the whole code, and it is
-   the field: it carries the `name` a form posts and the value Blazor binds. The boxes
-   carry no name, so they post nothing.
+   A short code typed into ONE input — a sign-in code, a PIN — drawn as a row of cells. The
+   input is the field: it carries the `name` a form posts, the `maxlength`, the `pattern` and
+   `required` the browser validates, and the value Blazor binds, and it posts without script.
 
-     <div class="form-code" data-code-group role="group" aria-labelledby="code-label">
-       <input type="hidden" name="code" data-code-value>
-       <input class="form-input" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1 of 6">
-       <input class="form-input" inputmode="numeric" autocomplete="off" aria-label="Digit 2 of 6">
-       …
-     </div>
+     <input class="form-input form-code" type="text" name="code" style="--code-length: 6"
+            inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required
+            aria-labelledby="code-label">
 
-   23-code.js moves the reader from box to box, spreads a pasted or autofilled code over
-   all of them, and writes the joined code into the value input with that input's own
-   `input` and `change` events. The first box carries `autocomplete="one-time-code"`,
-   which is where a phone offers the code it just received; give the boxes no
-   `maxlength`, or that code arrives cut to its first character.
+   `--code-length` is the number of cells and equals `maxlength`; the width is that many cells.
+   The cells are painted, not elements: each character takes one cell because the input's
+   letter-spacing is the cell's width less one character's, a monospaced face makes that exact,
+   and the first character's inset centres it in its cell. A divider between two cells is a
+   hairline, and `--code-group` (cells to a group) draws the boundary between two groups
+   heavier. A single input cannot hold a gap, so a group is told by its divider.
 
-   Each box is a `.form-input`, so its edge, its focus ring, its states — rejected on
-   `aria-invalid`, unusual on `data-state="warn"` — and its disabled look are the text
-   field's. Put the state on every box. The tier goes on the group, as on an
-   `.input-group`; a `.form-code-sep` between two runs of boxes is a gap the reader sees
-   and a screen reader skips (`aria-hidden="true"`).
+   The cell is the tier's control height, square, and the type follows it. The edge, the focus
+   ring, the rejected look (`aria-invalid`), the unusual look (`data-state="warn"`) and the
+   disabled look are the text field's, because it is one; the dividers follow the edge.
 
    A code is digits and Latin letters, which run left to right in every script, so a
-   right-to-left page keeps the boxes in that order (70-rtl.css).
+   right-to-left page keeps the cells in that order (70-rtl.css).
+
+   `.text-code` is the read-only counterpart: a code to be read out and typed elsewhere.
    ─────────────────────────────────────────────────────────────────────────── */
-.form-code {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-4);
-    /* A column stretches its children; a code is as wide as its boxes. */
-    width: fit-content;
-}
-.form-code > .form-input {
-    flex-shrink: 0;
-    width: var(--control-height);
-    /* The box is square and its height is the tier's; the field's own block padding
-       would make the line box plus padding outgrow it at the code's larger type. */
-    padding: 0;
+.form-input.form-code {
+    --code-cell: var(--control-height);
+    --code-edge: var(--code-divider);
+    --code-length: 6;
+    --code-group: var(--code-length);
+    /* The room a cell leaves round its character; the first and last cells sit this far in from
+       the field's edge, which is what lets a full code fit without the field scrolling. */
+    --code-inset: calc((var(--code-cell) - 1ch) / 2);
+    /* The cells set the width, not the field's own line: the cells, the inset at each end, a pixel of
+       edge either side, and two pixels over for the caret after the last character. */
+    width: calc(var(--code-length) * var(--code-cell) + 2 * var(--code-inset) + 4px);
+    max-width: 100%;
+    padding-block: 0;
+    /* The first character's left edge: in from the field's edge by the inset, then by the cell's
+       own room, so its middle is its cell's middle. */
+    padding-inline: calc(2 * var(--code-inset)) 0;
     font-family: var(--font-mono);
     font-size: var(--text-8);
     font-variant-numeric: tabular-nums;
-    text-align: center;
+    /* Every character is followed by this much, which makes its advance exactly one cell. */
+    letter-spacing: calc(var(--code-cell) - 1ch);
+    text-align: start;
+    /* The edges of the cells in the field's own edge colour, drawn over its background: the heavier
+       ones between two groups, then one at every cell's end, then the row's own start. */
+    background-image:
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-group) * var(--code-cell) - 3px), var(--code-edge) 0 calc(var(--code-group) * var(--code-cell))),
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell)),
+        linear-gradient(var(--code-edge), var(--code-edge));
+    background-size:
+        calc((var(--code-length) - 0.5) * var(--code-cell)) 100%,
+        calc(var(--code-length) * var(--code-cell)) 100%,
+        1px 100%;
+    background-position: var(--code-inset) 0;
+    background-repeat: no-repeat;
+    background-origin: padding-box;
 }
-.form-code--sm > .form-input {
+.form-input.form-code--sm {
+    --code-cell: var(--control-height-sm);
     min-height: var(--control-height-sm);
-    width: var(--control-height-sm);
     font-size: var(--text-5);
 }
-.form-code--lg > .form-input {
+.form-input.form-code--lg {
+    --code-cell: var(--control-height-lg);
     min-height: var(--control-height-lg);
-    width: var(--control-height-lg);
     font-size: var(--text-9);
 }
-.form-code-sep {
-    color: var(--muted);
-    font-size: var(--text-6);
-    line-height: 1;
-    user-select: none;
+.form-input.form-code:disabled { --code-edge: var(--disabled-border); }
+.form-input.form-code[aria-invalid="true"] { --code-edge: var(--field-border-danger); }
+.form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
+
+/* ── A code to read out ────────────────────────────────────────────────────
+   Plain monospaced text, large, semibold, in the colour of whatever it sits on, so it reads in
+   light and dark and on a toned surface. The digits are written in groups, one span to a group
+   inside an `aria-hidden` wrapper, with nothing between the spans; the gap between two groups
+   is `--code-group-gap` and the space between two characters `--code-tracking`, so a copy holds
+   the digits and nothing between them.
+
+     <span class="text-code">
+       <span aria-hidden="true"><span>482</span><span>913</span></span>
+       <span class="visually-hidden">4 8 2 9 1 3</span>
+     </span>
+
+   Tracking follows every character but the last of the code, so a code centred in a box is
+   centred exactly. A group never breaks; a code too long for its line wraps between groups.
+   A screen reader reads a run of digits as one number; the visually hidden text gives it the
+   digits one by one, and, being clipped to nothing, stays out of a copy. A code runs left to right in every script. */
+.text-code {
+    --code-tracking: 0.12em;
+    --code-group-gap: 0.6em;
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: var(--text-10);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
 }
+.text-code--sm { font-size: var(--text-8); }
+.text-code--lg { font-size: var(--text-11); }
+/* Each group carries its own tracking and takes the last character's back, so the tracking
+   sits between characters only; the gap is what separates one group from the next. */
+.text-code > [aria-hidden="true"] > span {
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: var(--code-tracking);
+    margin-inline-end: calc(var(--code-tracking) * -1);
+}
+.text-code > [aria-hidden="true"] > span + span { margin-inline-start: var(--code-group-gap); }
 }
 
 /* ── 48-form-numeric.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -12682,6 +12790,13 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
 }
 .chip--invalid > i,
 .chip--invalid .chip-dismiss { color: var(--danger-fg); }
+/* The wave is the cue that does not rest on colour: a rejected chip is told from an accepted one
+   by its text as well as its tint. */
+.chip--invalid .chip-label {
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+}
 
 /* A chip that is a <button>: a filter offered and toggled in place, such as a log
    level. `aria-pressed` carries the state for a screen reader and, on a button, the
@@ -14528,7 +14643,14 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    of the ordinary height fit beside it, a `.btn--lg` does not.
 
    Progressive: an engine without scroll-driven animations, and a reader who asked for
-   reduced motion, get the ordinary head, which scrolls away with the page. */
+   reduced motion, get the ordinary head, which scrolls away with the page.
+
+   Each fold is two animations: the ramp over the first --page-head-range of scrolling,
+   which fills only backwards, and a hold of the folded state from there to one pixel past
+   the end of the scroll range. A scroll-driven animation that had finished keeps its last
+   frame when its timeline goes away, so a head folded by a long list would stay folded
+   once a filter left nothing to scroll; the hold is never finished, and with no timeline
+   neither animation applies. */
 .page-head--collapse {
     /* The supporting line's own line height, as a length the head can do sums with. */
     --page-head-lede: round(calc(var(--text-4) * 1.4), 2px);
@@ -14537,17 +14659,19 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 }
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand and would fold the head on a timer, once, on load. */
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .page-head--collapse {
         position: sticky;
         /* The page's top edge, through its padding (16-frame-page-scroll.css). */
         inset-block-start: var(--page-sticky-top, 0px);
         z-index: 60;
         background: var(--surface-here, var(--bg));
-        animation: sedna-page-head-fold linear both, sedna-page-head-edge linear both;
-        animation-composition: add, replace;
+        animation: sedna-page-head-fold linear backwards, sedna-page-head-edge linear backwards,
+            sedna-page-head-folded linear none, sedna-page-head-edged linear none;
+        animation-composition: add, replace, add, replace;
         animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range);
+        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
     /* The title is at least as tall as the actions beside it, so folding the line under
        it takes exactly that line off the head. */
@@ -14560,10 +14684,12 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
         line-height: var(--page-head-lede);
         text-overflow: ellipsis;
         white-space: nowrap;
-        animation: sedna-page-head-fold-lede linear both, sedna-page-head-fade linear both;
-        animation-composition: add, replace;
+        animation: sedna-page-head-fold-lede linear backwards, sedna-page-head-fade linear backwards,
+            sedna-page-head-folded-lede linear none, sedna-page-head-faded linear none;
+        animation-composition: add, replace, add, replace;
         animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range);
+        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
 }
 /* Added to the margin and padding the head already has, so a head under a breadcrumb,
@@ -14579,12 +14705,28 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 @keyframes sedna-page-head-edge {
     to { box-shadow: 0 1px 0 var(--border); }
 }
+/* The folded state, held: the same values as the ramps end on. */
+@keyframes sedna-page-head-folded {
+    from, to {
+        margin-block-end: calc(var(--page-head-fold) - 2 * var(--space-4));
+        padding-block: var(--space-4);
+    }
+}
+@keyframes sedna-page-head-edged {
+    from, to { box-shadow: 0 1px 0 var(--border); }
+}
 /* The line's margin takes back its own height and the gap above it. */
 @keyframes sedna-page-head-fold-lede {
     to { margin-block-start: calc(-1 * var(--page-head-fold)); }
 }
 @keyframes sedna-page-head-fade {
     to { opacity: 0; visibility: hidden; }
+}
+@keyframes sedna-page-head-folded-lede {
+    from, to { margin-block-start: calc(-1 * var(--page-head-fold)); }
+}
+@keyframes sedna-page-head-faded {
+    from, to { opacity: 0; visibility: hidden; }
 }
 
 /* ── Confirmation ───────────────────────────────────────────────────────────
@@ -15268,50 +15410,130 @@ td.diff-gap { background: var(--surface-soft); }
    row, the toolbar's alignment. */
 :not(.page, .toolbar, .toolbar-filters, .toolbar-actions) > * + .pagination { margin-block-start: var(--space-7); }
 
+/* ── A strip that scrolls ───────────────────────────────────────────────────
+   `.tabs` and `.topbar-nav` scroll sideways with their scrollbar hidden, so nothing
+   says the row goes on. Each end that has more past it fades out, as the contents
+   list's ends do, by how far the strip has scrolled: a scroll-driven animation of two
+   lengths, so nothing measures. A strip with nothing to scroll has no timeline and the
+   lengths stay at nothing. The selected tab is scrolled into view by 23-tabs.js.
+
+   The start fade is a ramp over the first --space-10 of scrolling and a hold of its
+   full length from there to one pixel past the end, and the end fade a ramp over the last
+   --space-10: a finished scroll-driven animation keeps its last frame when its timeline
+   goes away, so the hold is never finished (the page head, 55-page-structure.css).
+   Off under reduced motion, as the contents list's is, and in forced colours. */
+@property --strip-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --strip-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .tabs, .topbar-nav {
+        /* How far an end fades: the length of the ramps and of the ranges they run over. A
+           forced-colours page sets `--strip-fade-on` to 0, which makes it nothing, so no mask
+           hides the system-coloured text (71-forced-colors.css). */
+        --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
+        mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
+            currentColor calc(100% - var(--strip-fade-end)), transparent);
+        animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
+    }
+    /* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
+    .tabs:dir(rtl), .topbar-nav:dir(rtl) {
+        mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
+            currentColor calc(100% - var(--strip-fade-end)), transparent);
+    }
+}
+@keyframes sedna-strip-fade-start {
+    from { --strip-fade-start: 0px; }
+    to   { --strip-fade-start: var(--strip-fade-size); }
+}
+@keyframes sedna-strip-fade-start-held {
+    from, to { --strip-fade-start: var(--strip-fade-size); }
+}
+@keyframes sedna-strip-fade-end {
+    from { --strip-fade-end: var(--strip-fade-size); }
+    to   { --strip-fade-end: 0px; }
+}
+
 /* ── Breadcrumb ─────────────────────────────────────────────────────────────
    Where this page sits, when the sidebar cannot show it — a record three levels
    inside a section. If the sidebar already highlights the page, a breadcrumb repeats
    it and earns nothing.
 
-   The separator is a pseudo-element on the item, so it is never selected when the
-   trail is copied and is never read out. The last item is the current page: mark it
-   aria-current="page" and leave it as a <span>, not a link to where you already are.
+     <nav aria-label="Breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="/orders">Orders</a></li>
+         <li class="breadcrumb-item" aria-current="page">ORD-4209</li>
+       </ol>
+     </nav>
 
-   Long trails scroll rather than wrap, and the leading edge is what gets cut,
-   because the levels nearest the current page are the useful ones. */
+   An ordered list, so a screen reader counts the levels. The last item is the current
+   page: mark it aria-current="page" and leave it as text, not a link to where you
+   already are.
+
+   The separator is a pseudo-element with empty alternative text, so it is never read
+   out as part of a link's name and never selected when the trail is copied.
+
+   The trail never scrolls. When it is too long for its row the ancestors give up
+   their width — each ends in an ellipsis — and the current page stays whole, wrapping
+   onto a second line rather than being cut. */
 .breadcrumb {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin-bottom: var(--space-6);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
     font-size: var(--text-3);
-    white-space: nowrap;
 }
+/* The wrapper may be narrower than its trail: in a flex row it shrinks, and the ancestors
+   give up their width inside it. */
+nav:has(> .breadcrumb) { min-inline-size: 0; }
 .breadcrumb-item {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    flex-shrink: 0;
+    flex: 0 1 auto;
+    min-inline-size: 0;
     color: var(--muted);
+    white-space: nowrap;
+}
+.breadcrumb-item > a {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: inherit;
     text-decoration: none;
+    text-overflow: ellipsis;
 }
 .breadcrumb-item i { font-size: var(--text-5); }
 /* Colour, not an underline. `text-decoration` propagates to every descendant and
    cannot be cancelled by one, so an underline here also underlines the item's icon and
    the `/` separator after it. */
-a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
-/* Inside the item: the trail scrolls and clips its height to the items'. */
-a.breadcrumb-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
+.breadcrumb-item > a:hover { color: var(--fg); text-decoration: none; }
+/* Inside the link, because the link clips what overflows it. */
+.breadcrumb-item > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
 .breadcrumb-item + .breadcrumb-item::before {
-    content: '/';
+    content: '/' / '';
+    flex: none;
     color: var(--border-strong);
     /* Not a font glyph choice: a slash is one character wide in any typeface, so
        the trail does not reflow when the font falls back. */
 }
-.breadcrumb-item[aria-current="page"] { color: var(--fg); }
+.breadcrumb-item[aria-current="page"] {
+    flex: none;
+    max-inline-size: 100%;
+    color: var(--fg);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
@@ -15319,6 +15541,7 @@ a.breadcrumb-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var
    height, given back by its minimum height, or in a margin. See "The line a row is centred on" in 06-base-elements.css. */
 .page-link:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .breadcrumb-item:not(:has(> *)) { display: inline-block; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.breadcrumb-item > a:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* A block container has no flex gap, so the separator takes the gap as its own margin. */
 .breadcrumb-item + .breadcrumb-item:not(:has(> *))::before { margin-inline-end: var(--space-3); }
 
@@ -15449,6 +15672,8 @@ a.breadcrumb-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var
         max-block-size: var(--page-toc-max);
         overflow-y: auto;
         overscroll-behavior: contain;
+        /* A link brought into view by Tab rests clear of the faded ends, with its ring. */
+        scroll-padding-block: calc(var(--space-10) + var(--space-2));
         padding: var(--space-1);
         margin: calc(-1 * var(--space-1));
         mask-image: linear-gradient(to bottom, transparent, currentColor var(--page-toc-fade-start),
@@ -15469,10 +15694,14 @@ a.breadcrumb-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var
     inherits: false;
     initial-value: 0px;
 }
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .page-toc {
         animation: sedna-page-toc-fade linear both;
         animation-timeline: scroll(self);
+        /* One pixel past the end, so the animation is never finished: a finished one keeps
+           its last frame when the nav stops scrolling, and the fade would stay on a nav
+           that fits. */
+        animation-range: 0% calc(100% + 1px);
     }
 }
 @keyframes sedna-page-toc-fade {
@@ -15605,15 +15834,26 @@ a.breadcrumb-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var
 }
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand, runs the fade once on a timer, and leaves the button hidden for good. */
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    /* Hidden by itself, and shown by two animations that follow the scroll: the ramp, and a
+       hold of the shown state to one pixel past the end of the range. With no timeline —
+       the page no longer scrolls — neither applies and the button is gone; a finished
+       animation would have kept it. */
     .back-to-top {
-        animation: sedna-back-to-top linear both;
+        opacity: 0;
+        visibility: hidden;
+        animation: sedna-back-to-top linear none, sedna-back-to-top-held linear none;
         animation-timeline: scroll();
-        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11));
+        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11)),
+            calc(var(--back-to-top-after) + var(--space-11)) calc(100% + 1px);
     }
 }
 @keyframes sedna-back-to-top {
     from { opacity: 0; visibility: hidden; }
+    to   { opacity: 1; visibility: visible; }
+}
+@keyframes sedna-back-to-top-held {
+    from, to { opacity: 1; visibility: visible; }
 }
 }
 
@@ -17151,7 +17391,9 @@ a.breadcrumb-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var
     inset-inline-end: 0;
     inline-size: var(--space-4);
     cursor: col-resize;
-    touch-action: none;
+}
+@media (pointer: coarse) {
+    .col-resize { inline-size: var(--touch-target); }
 }
 /* The column's edge, drawn at rest so the reader sees it can be moved, and full height
    and in the selection colour while it is held. A border, which forced colours paints. */
@@ -18954,6 +19196,11 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     -webkit-touch-callout: none;
 }
 
+/* Every grip a script drags by pointer is claimed outright, whatever class the app gave it: a
+   resize handle and the graph's minimap. A finger on one drags at once rather than
+   scrolling, and the browser does not cancel the pointer to pan the page. */
+:where([data-resize], [data-graph-minimap]) { touch-action: none; }
+
 /* A handle is claimed outright: a finger on it drags at once rather than scrolling. */
 :where([data-drag-handle]) {
     cursor: grab;
@@ -19804,7 +20051,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
     font-variant-numeric: tabular-nums;
 }
 .file-meta > * + *::before {
-    content: '·';
+    content: '·' / '';
     margin-inline-end: var(--space-3);
 }
 
@@ -21259,6 +21506,9 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
    Beside a person it is still a circle, so it fits an `.avatar-group`: write
    `class="avatar agent-avatar"` and the group's overlap and cut-out apply.
 
+   `.agent-avatar--still` holds it still whatever its state, for a screen where a row of them
+   would move at once: the lights rest where the sphere is drawn, and `--level` still sizes it.
+
    An avatar is never the only carrier of a name — the same rule as `.avatar`.
    ─────────────────────────────────────────────────────────────────────────── */
 .agent-avatar {
@@ -21306,6 +21556,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
         radial-gradient(circle at 50% 46%, transparent 56%, var(--agent-sphere-shade) 100%);
     box-shadow: inset 0 0 0 1px var(--agent-sphere-rim);
 }
+/* Present, not moving: the fluid rests, as `.mochi--still` rests. */
+.agent-avatar--still::before { animation: none; }
 @keyframes agent-avatar-swirl { to { rotate: 1turn; } }
 @keyframes agent-avatar-flow  { to { translate: 6% -4%; } }
 
@@ -23172,7 +23424,6 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
        the block at 2 or below. The block is a stacking context of its own already. */
     z-index: 3;
     cursor: ns-resize;
-    touch-action: none;
 }
 /* A short bar in the event's hue, shown where the grip can be used. A border, so forced
    colours still draw it. */
@@ -23193,6 +23444,11 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .cal-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 @media (hover: none) {
     .cal-resize::after { opacity: 1; }
+}
+/* A finger needs more of the edge than a hairline: as tall as a touch target, and no more than
+   half of a short block, so the grip never covers the event's own text. */
+@media (pointer: coarse) {
+    .cal-resize { block-size: min(var(--touch-target), 50%); }
 }
 
 /* ── A word on its own ─────────────────────────────────────────────────────
@@ -23490,7 +23746,11 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    React, reply, more — a row of ghost icon buttons that appears beside the
    bubble on hover and whenever anything in the message has focus, so the keyboard
    reaches it. Positioned in the gap above the bubble's far corner so it covers
-   nothing. */
+   nothing.
+
+   The strip is transparent at rest and never `visibility: hidden`: a hidden button has
+   no tab stop, so nothing inside could take the focus that shows the strip. Where there
+   is no hover (a phone) it is always shown, with room for it above the message. */
 .chat-actions {
     position: absolute;
     top: calc(var(--space-6) * -1);
@@ -23503,12 +23763,15 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--motion-fast), visibility var(--motion-fast);
+    transition: opacity var(--motion-fast);
 }
 .chat-message--mine .chat-actions { inset-inline-end: auto; inset-inline-start: 0; }
 .chat-message:hover .chat-actions,
-.chat-message:focus-within .chat-actions { opacity: 1; visibility: visible; }
+.chat-message:focus-within .chat-actions { opacity: 1; }
+@media (hover: none) {
+    .chat-message:has(.chat-actions) { margin-block-start: var(--space-8); }
+    .chat-actions { opacity: 1; }
+}
 
 /* Who has read up to here, after the last message. */
 .chat-seen {
@@ -27483,20 +27746,12 @@ button.inbox-item-title {
 .table--stagger tbody > tr,
 .list--stagger > li {
     animation: sedna-row-in var(--motion-slow) ease-out backwards;
-    animation-delay: calc(var(--row-index, 12) * var(--stagger-step));
+    /* A row's place is its own sibling index, counted from 0 and no later than the twelfth.
+       `initial` makes the property empty on each row, so one a row inherits from an element
+       around it — a list nested in a row of another — is not taken for its own. */
+    --row-index: initial;
+    animation-delay: calc(var(--row-index, min(sibling-index() - 1, 12)) * var(--stagger-step));
 }
-.table--stagger tbody > tr:nth-child(1), .list--stagger > li:nth-child(1) { --row-index: 0; }
-.table--stagger tbody > tr:nth-child(2), .list--stagger > li:nth-child(2) { --row-index: 1; }
-.table--stagger tbody > tr:nth-child(3), .list--stagger > li:nth-child(3) { --row-index: 2; }
-.table--stagger tbody > tr:nth-child(4), .list--stagger > li:nth-child(4) { --row-index: 3; }
-.table--stagger tbody > tr:nth-child(5), .list--stagger > li:nth-child(5) { --row-index: 4; }
-.table--stagger tbody > tr:nth-child(6), .list--stagger > li:nth-child(6) { --row-index: 5; }
-.table--stagger tbody > tr:nth-child(7), .list--stagger > li:nth-child(7) { --row-index: 6; }
-.table--stagger tbody > tr:nth-child(8), .list--stagger > li:nth-child(8) { --row-index: 7; }
-.table--stagger tbody > tr:nth-child(9), .list--stagger > li:nth-child(9) { --row-index: 8; }
-.table--stagger tbody > tr:nth-child(10), .list--stagger > li:nth-child(10) { --row-index: 9; }
-.table--stagger tbody > tr:nth-child(11), .list--stagger > li:nth-child(11) { --row-index: 10; }
-.table--stagger tbody > tr:nth-child(12), .list--stagger > li:nth-child(12) { --row-index: 11; }
 @keyframes sedna-row-in {
     from { opacity: 0; transform: translateY(4px); }
 }
@@ -28360,7 +28615,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 [dir="rtl"] .rating-star::after { transform: scaleX(-1); }
 
 /* 48 — a one-time code is digits and Latin letters, which run left to right in every
-   script, so its boxes keep that order, and so do the arrow keys 23-code.js reads. */
+   script, so its cells keep that order. */
 [dir="rtl"] .form-code { direction: ltr; }
 
 /* 62 — a carousel's previous and next buttons hold arrows that point the way the slides
@@ -28439,6 +28694,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --field-border:    CanvasText;
         --control-border:  CanvasText;
         --border:          CanvasText;
+        --code-divider:    CanvasText;
+        --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;
         --divider:         CanvasText;
@@ -28518,6 +28775,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         /* Data on its way into the step at work is the other thing it points at. */
         --flow-light: Highlight; --flow-line: CanvasText; --flow-tint: Canvas; --flow-glow: Canvas;
         --presence-out-of-office: CanvasText;
+        /* A mask would hide the text a strip's end fades over (57-navigation-aids.css). */
+        --strip-fade-on: 0;
         /* The nested card levels are palette steps, not aliases of --card-bg, and a
            presence mark knocks its glyph out in --surface-here — which on a raised card
            resolves to one of these. */
@@ -28703,7 +28962,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .tree a.tree-row:focus-visible,
     .page-toc-fold > .page-toc-title:focus-visible,
     :is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible,
-    a.breadcrumb-item:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+    .breadcrumb-item > a:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .inbox-item:has(.inbox-item-title:focus-visible) { outline: 2px solid CanvasText; outline-offset: -2px; }
@@ -28716,6 +28975,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* A tab strip's line is a gradient in its own bottom row, so the tab's indicator can
        be drawn over it, and the mode drops every gradient. The strip keeps its own paint —
        the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
+    /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
+       they are drawn in the system colours the tokens above name. */
+    .form-input.form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
 
@@ -29598,8 +29860,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 
    What is NOT switched off: nothing here removes information. The spinner still
    reads as busy while static, the skeleton still reads as a placeholder, and the
-   indeterminate progress bar is filled rather than blanked so it still says "in
-   progress, no estimate".
+   indeterminate progress bar is striped across its track rather than blanked so it still
+   says "in progress, no estimate" and does not look finished.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
 
@@ -29680,9 +29942,17 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     [dir="rtl"] .skeleton { animation: none; background-image: none; }   /* 70 — the mirrored sweep */
     .progress-bar     { transition: none; }   /* 41 */
     .progress-ring    { transition: none; }   /* 41 — the arc lands on its value */
-    .progress--indeterminate .progress-bar { animation: none; width: 100%; }
+    /* The bar spans the track and is cut into diagonal stripes, in its own colour whatever the
+       tone: a full track says "no estimate", where a solid bar would say "finished". */
+    .progress--indeterminate .progress-bar {
+        animation: none;
+        width: 100%;
+        mask-image: repeating-linear-gradient(-45deg, currentColor 0 var(--space-3), transparent var(--space-3) var(--space-5));
+    }
     .progress--route  { animation: none; }    /* 41 — there at once, filled, still saying "loading" */
     .tab              { transition: none; }   /* 50 */
+    /* 57 — a strip that scrolls has no fade at its ends. */
+    .tabs, .topbar-nav { animation: none; }
     /* 55 — the head stays as written and scrolls away with the page: no fold, and
        nothing pinned that the page then slides under. */
     .page-head--collapse { animation: none; position: static; }

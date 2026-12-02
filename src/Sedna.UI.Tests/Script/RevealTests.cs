@@ -109,4 +109,30 @@ public class RevealTests : ScriptTestBase
         Assert.True(r[5] <= r[2], "The reveal button sits outside the group.");
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task A_revealed_field_is_a_password_field_again_when_its_form_is_submitted()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <form id="f" method="post" action="/x">
+              <div class="input-group">
+                <input class="form-input" id="pw" name="pw" type="password" autocomplete="current-password" value="harbour-lantern-42">
+                <button class="input-reveal" id="eye" type="button" data-reveal aria-controls="pw" aria-pressed="false" aria-label="Show password"><i class="ri-eye-line"></i></button>
+              </div>
+              <button type="submit" id="go">Sign in</button>
+            </form>
+            <script>
+              window.typeAtSubmit = null;
+              document.getElementById('f').addEventListener('submit', e => { window.typeAtSubmit = document.getElementById('pw').type; e.preventDefault(); });
+            </script>
+            """);
+        await page.ClickAsync("#eye");
+        Assert.Equal(["text", "true", "Show password"], await State(page));
+        await page.ClickAsync("#go");
+        Assert.Equal("password", await page.EvaluateAsync<string>("() => window.typeAtSubmit"));
+        Assert.Equal(["password", "false", "Show password"], await State(page));
+        Assert.Null(await page.GetAttributeAsync("#pw", "data-sedna-revealed"));
+        Assert.Empty(errors);
+    }
 }

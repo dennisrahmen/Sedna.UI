@@ -7,11 +7,11 @@
        { title, meta, code, tag, tone, href, keywords }, …
      ]);
 
-     <div class="search">
+     <search class="search">
        <i class="ri-search-line search-icon"></i>
        <input class="search-input" type="search" data-search placeholder="Search…">
        <button class="search-clear" type="button" aria-label="Clear"><i class="ri-close-line"></i></button>
-     </div>
+     </search>
 
      <div class="search-panel sedna-scroll" data-search-panel hidden>
        <div data-search-list aria-label="Results"></div>
@@ -388,7 +388,7 @@
 
     document.addEventListener('keydown', function (e) {
         var target = e.target;
-        if (!(target instanceof Element) || !target.matches('[data-search]')) return;
+        if (!(target instanceof Element) || !target.matches('[data-search]') || ui._.composing(e)) return;
 
         if (e.key === 'Escape') {
             // Escape on an open panel closes it; on a closed one it clears the box,
@@ -404,7 +404,7 @@
             return;
         }
 
-        if (!panel || panel.hidden || !rows().length) return;
+        if (!panel || panel.hidden || !rows().length || e.altKey || e.ctrlKey || e.metaKey) return;
 
         if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }

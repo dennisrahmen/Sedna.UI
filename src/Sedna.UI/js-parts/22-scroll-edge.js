@@ -13,9 +13,22 @@
    query works the two agree; where it does not, the attributes are the only signal.
    They are attributes an app never renders, so a Blazor re-render neither reverts
    them nor fights over them — the observer below puts them back on a node that was
-   replaced. Nothing here is a public member: the attributes are the whole contract.
+   replaced. A scroller is also marked when it or its content changes size — a container
+   that narrows, rows that arrive into one that is already there — so the marks never
+   describe a size the scroller no longer has. Nothing here is a public member: the
+   attributes are the whole contract.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
+
+    // Watches the scroller and what it holds: the container narrowing and the content
+    // growing both change whether it scrolls.
+    var sizes = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var t = entries[i].target;
+            var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
+            if (el) mark(el);
+        }
+    });
 
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
@@ -26,11 +39,19 @@
         el.toggleAttribute('data-scroll-end', max <= 1 || pos >= max - 1);
     }
 
+    function track(el) {
+        sizes.observe(el);
+        if (el.firstElementChild) sizes.observe(el.firstElementChild);
+    }
+
     function markAll(root) {
         var scope = root && root.querySelectorAll ? root : document;
         var all = scope.querySelectorAll('.sedna-scroll-x');
-        for (var i = 0; i < all.length; i++) mark(all[i]);
-        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) mark(scope);
+        for (var i = 0; i < all.length; i++) { mark(all[i]); track(all[i]); }
+        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) { mark(scope); track(scope); }
+        // Rows added into a scroller that is already there change what it holds.
+        var holder = scope !== document && scope.closest ? scope.closest('.sedna-scroll-x') : null;
+        if (holder) { mark(holder); track(holder); }
     }
 
     /* Capture, because `scroll` does not bubble. */

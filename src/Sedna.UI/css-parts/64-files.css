@@ -98,7 +98,7 @@
     font-variant-numeric: tabular-nums;
 }
 .file-meta > * + *::before {
-    content: '·';
+    content: '·' / '';
     margin-inline-end: var(--space-3);
 }
 

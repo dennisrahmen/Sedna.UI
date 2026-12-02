@@ -29,6 +29,8 @@
    <html data-app-<name>> — or removes the attribute when nothing is stored — so a
    save('mochi', 'off') moves the attribute the boot script stamped before first
    paint. The list is read off the boot script's own tag, so it is written once.
+
+   A setting changed in another tab of the origin is applied here too, as it arrives.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -179,6 +181,18 @@
             };
         }
     };
+
+    // A setting saved in another tab of the same origin arrives as a `storage` event in this
+    // one: the attributes follow without a reload, and listeners are told. The event never
+    // fires in the tab that wrote it, so a save does not apply twice. A cleared store has no
+    // key. The language is the page's own words and is not carried across.
+    window.addEventListener('storage', function (e) {
+        try {
+            if (e.storageArea !== localStorage) return;
+            if (e.key !== null && e.key.indexOf(key('')) !== 0) return;
+        } catch (x) { return; }
+        ui.settings.apply();
+    });
 
     // Live tracking: while the mode is "system" — stored, or the boot default with
     // nothing stored — the variant follows the OS without a reload. A stored "dark"

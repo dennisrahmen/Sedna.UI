@@ -50,6 +50,10 @@
     box-shadow: 0 0 0 2px var(--field-ring);
 }
 .form-input::placeholder { color: var(--placeholder); }
+/* A field the browser has filled keeps the tint the browser gives it, which is a colour and
+   no more than that; the bar under the text is a second cue that is not one, so a reader who
+   cannot tell the tint sees which fields were filled for them. Focus has its own ring. */
+.form-input:autofill:not(:focus) { box-shadow: inset 0 -2px 0 var(--field-border-focus); }
 
 /* ── A text area's resize grip ────────────────────────────────────
    Vertical is the DEFAULT rather than a class, because the failure is horizontal:

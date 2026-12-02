@@ -23,6 +23,11 @@
      <input class="form-range" id="conf" type="range" min="0" max="100" value="85">
      <output class="form-range-value" for="conf"><span data-range-value>85</span>%</output>
 
+   The readout is what the slider is worth in words — "85%", not "85" — so its text, unit
+   included, is copied into the range's `aria-valuetext`, which is what a screen reader reads.
+   An `output` is an implicit live region that is rewritten on every `input`, so it would be
+   read beside the slider's own value: put `aria-live="off"` on it.
+
    It follows every `input` and `reset`, and a render that adds or swaps markup. A
    value set from code without either — a binding writing `value` — is picked up at
    the next of those; dispatch an `input` event on the range after setting one.
@@ -46,6 +51,12 @@
         if (isNaN(max)) max = 100;
         if (!(max > min) || isNaN(v)) return 0;
         return Math.min(1, Math.max(0, (v - min) / (max - min)));
+    }
+
+    // What the slider is worth in words: the readout's text, unit included.
+    function say(input, slot, out) {
+        var text = (out.textContent || '').replace(/\s+/g, ' ').trim();
+        if (text && input.getAttribute('aria-valuetext') !== text) input.setAttribute('aria-valuetext', text);
     }
 
     function inputFor(output, ranges) {
@@ -78,6 +89,7 @@
             out.style.setProperty('--range-at', String(ratio(input)));
             var slot = out.hasAttribute('data-range-value') ? out : out.querySelector('[data-range-value]');
             if (slot && slot.textContent !== input.value) slot.textContent = input.value;
+            if (slot) say(input, slot, out);
         }
     }
 
@@ -90,7 +102,9 @@
             var slot = out.hasAttribute('data-range-value') ? out : out.querySelector('[data-range-value]');
             if (!slot) continue;
             var input = document.getElementById((out.getAttribute('for') || '').split(/\s+/)[0]);
-            if (input && input.tagName === 'INPUT' && input.type === 'range' && slot.textContent !== input.value) slot.textContent = input.value;
+            if (!input || input.tagName !== 'INPUT' || input.type !== 'range') continue;
+            if (slot.textContent !== input.value) slot.textContent = input.value;
+            say(input, slot, out);
         }
     }
 

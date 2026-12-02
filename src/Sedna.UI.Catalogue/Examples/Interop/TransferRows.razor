@@ -1,0 +1,53 @@
+<div class="transfer" data-transfer style="max-width:640px" @onsedna-transfer="Move">
+    <div class="form-field">
+        <span class="form-label" id="tx-available-label">Available groups</span>
+        <div class="listbox" role="listbox" id="tx-available" aria-labelledby="tx-available-label" aria-multiselectable="true" tabindex="0" style="--listbox-rows:6" data-transfer-from>
+            @foreach (var group in _available)
+            {
+                <div role="option" @key="group" aria-selected="false" data-value="@group">@group</div>
+            }
+        </div>
+    </div>
+
+    <div class="transfer-actions">
+        <button class="btn btn--icon" type="button" data-transfer-add aria-label="Add to notified">
+            <i class="ri-arrow-right-line"></i>
+        </button>
+        <button class="btn btn--icon" type="button" data-transfer-remove aria-label="Remove from notified">
+            <i class="ri-arrow-left-line"></i>
+        </button>
+    </div>
+
+    <div class="form-field">
+        <span class="form-label" id="tx-notified-label">Notified on escalation</span>
+        <div class="listbox" role="listbox" id="tx-notified" aria-labelledby="tx-notified-label" aria-multiselectable="true" tabindex="0" style="--listbox-rows:6" data-transfer-to>
+            @foreach (var group in _notified)
+            {
+                <div role="option" @key="group" aria-selected="false" data-value="@group">@group</div>
+            }
+        </div>
+        <p class="form-hint">@_notified.Count notified: this list is the answer, held in the component.</p>
+    </div>
+
+    <p class="visually-hidden" aria-live="polite" data-transfer-live
+       data-transfer-added="{count} added to {to}: {items}."
+       data-transfer-removed="{count} removed from {from}: {items}."
+       data-transfer-none="Nothing is chosen to move."></p>
+</div>
+
+@code {
+    private readonly List<string> _available = ["Facilities", "Finance", "Network", "Procurement", "Security", "Warehouse"];
+    private readonly List<string> _notified = ["Fulfilment", "On call"];
+
+    // The lists are the app's. The script says which rows and which way; this moves them in the
+    // state and the render puts the rows in their new list, with no element moved by the script.
+    private void Move(SednaTransferEventArgs e)
+    {
+        var (from, to) = e.Direction == "add" ? (_available, _notified) : (_notified, _available);
+        foreach (var value in e.Values)
+        {
+            if (from.Remove(value)) to.Add(value);
+        }
+        to.Sort(StringComparer.Ordinal);
+    }
+}

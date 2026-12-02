@@ -97,7 +97,8 @@
         An orb draws one still frame the moment it starts, at the point in its state where the drawing says
         what it is: the tick drawn, the scan part way across. After that one clock draws every orb on screen
         while the tab is visible. Under <code>prefers-reduced-motion</code> the still frame is all there is,
-        and a change of state draws a new one. With scripting off, the span is a still focal body inside
+        and a change of state draws a new one. <code>data-orb-still</code> on one orb holds it at that frame
+        whatever the reader's motion setting, for a screen where a column of orbs would move at once. With scripting off, the span is a still focal body inside
         one orbit &mdash; something is there, and it is an agent.
     </p>
 </CatGroup>

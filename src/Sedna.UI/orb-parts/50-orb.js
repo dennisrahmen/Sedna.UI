@@ -10,7 +10,9 @@
      * its size — a new size can be a new drawing;
      * anything that colours it — the theme, the variant, colour vision, contrast,
        forced colours — through the root's attributes and the media queries;
-     * `prefers-reduced-motion` — a still frame, and nothing moves.
+     * `prefers-reduced-motion` — a still frame, and nothing moves;
+     * `data-orb-still` — the same, for one orb: it is drawn at its resting moment and held
+       there whatever the reader's motion setting, as `.agent-avatar--still` holds the avatar.
 
    `sweep` disposes every orb whose element has left the document.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -51,7 +53,7 @@ function tick(ms) {
     const t = ms / 1000;
     let any = false;
     for (const o of orbs) {
-        if (!o.visible) continue;
+        if (!o.visible || o.el.hasAttribute('data-orb-still')) continue;
         any = true;
         if (t - o.drawn < INTERVAL[lodFor(o.size)] - SLACK) continue;
         o.drawn = t;
@@ -139,7 +141,7 @@ function attach(el) {
     seen.observe(el);
     // Not `style`: an app writing `--level` sixty times a second would repaint the
     // colours on every write. The clock reads the level itself.
-    attributes.observe(el, { attributes: true, attributeFilter: ['data-orb', 'data-orb-tone'] });
+    attributes.observe(el, { attributes: true, attributeFilter: ['data-orb', 'data-orb-tone', 'data-orb-still'] });
     run();
     return o.handle;
 }

@@ -17,7 +17,7 @@
       { "text": "The fields of one record, only read", "instead": "/card#key-value-rows" }
     ],
     "goals": [ "fill-in-a-form", "group-settings-in-boxes", "keep-save-in-reach", "enter-a-short-text", "write-a-longer-text", "take-the-main-action", "create-or-edit-a-record", "change-settings", "edit-in-a-dialog", "write-formatted-text" ],
-    "stamp": "d76d87a06ac00a47"
+    "stamp": "ccf2e446562f1c0c"
   },
   {
     "page": "/form-validation",
@@ -34,7 +34,7 @@
       { "text": "A file turned away from an upload", "instead": "/form-file#limits-and-a-refused-file" }
     ],
     "goals": [ "fill-in-a-form", "show-field-errors", "summarise-form-errors", "create-or-edit-a-record" ],
-    "stamp": "c5ba0c7d1e433d4e"
+    "stamp": "fc79fc4a5658ba05"
   },
   {
     "page": "/form-flow",
@@ -53,7 +53,7 @@
       { "text": "Views of one record the reader switches between", "instead": "/tabs" }
     ],
     "goals": [ "answer-one-question-at-a-time", "finish-parts-in-any-order", "check-answers-before-sending", "confirm-a-submission", "do-a-task-in-steps", "see-the-step-they-are-on" ],
-    "stamp": "1b68fe9ae1d8121a"
+    "stamp": "07cf272bf1d99235"
   },
   {
     "page": "/form-saving",
@@ -69,7 +69,7 @@
       { "text": "Saving the cells edited in a table", "instead": "/table-editing" }
     ],
     "goals": [ "keep-unsaved-work", "keep-save-in-reach", "edit-cells-in-place", "create-or-edit-a-record", "change-settings" ],
-    "stamp": "8d6544fc739b6ddc"
+    "stamp": "fe2f67e8e8829b6e"
   },
   {
     "page": "/form-text",
@@ -82,28 +82,29 @@
     ],
     "notFor": [
       { "text": "Several lines of text", "instead": "/form-textarea" },
-      { "text": "A code typed a character to a box", "instead": "/form-code" },
+      { "text": "A code typed into cells", "instead": "/form-code" },
       { "text": "A date or a time", "instead": "/form-datetime" },
       { "text": "Picking from a known list while typing", "instead": "/form-combo#searchable-select" },
       { "text": "A number adjusted one step at a time", "instead": "/form-numeric#plus-and-minus-buttons" }
     ],
     "goals": [ "enter-a-short-text", "ask-for-personal-details", "enter-a-formatted-value", "show-a-password", "add-a-unit-to-a-field", "show-a-read-only-value", "sign-by-hand" ],
-    "stamp": "0bd57b9e453b6454"
+    "stamp": "aadfec24217e298d"
   },
   {
     "page": "/form-code",
-    "useFor": "A short code typed a character to a box, such as a sign-in code, a PIN or a recovery code, posted as one value.",
+    "useFor": "A short code typed into one input drawn as cells, such as a sign-in code, a PIN or a recovery code, posted as one value; and a code shown to be read out, in groups of digits.",
     "combineWith": [
-      { "page": "/form#fields", "how": "The row of boxes takes a field's label and hint like any other control." },
-      { "page": "/form-validation", "how": "A rejected code is aria-invalid on every box, all pointing at one .form-error." },
+      { "page": "/form#fields", "how": "The cells take a field's label and hint like any other control." },
+      { "page": "/form-validation", "how": "A rejected code is aria-invalid on the input, pointing at one .form-error." },
+      { "page": "/modal", "how": "A code to read out is often shown in a dialog, in .text-code--lg." },
       { "page": "/page-recipes#sign-in-page", "how": "The page a sign-in code is asked on." }
     ],
     "notFor": [
       { "text": "A password", "instead": "/form-text#showing-a-password" },
       { "text": "A long number with a format, such as an IBAN or a card number", "instead": "/form-text#entering-a-format" }
     ],
-    "goals": [ "enter-a-one-time-code" ],
-    "stamp": "008c51f070bfb49d"
+    "goals": [ "enter-a-one-time-code", "show-a-code-to-read-out" ],
+    "stamp": "0e67cf1a34132ff0"
   },
   {
     "page": "/form-textarea",
@@ -120,13 +121,13 @@
       { "text": "One line of text", "instead": "/form-text" }
     ],
     "goals": [ "write-a-longer-text", "mention-someone", "suggest-the-rest" ],
-    "stamp": "0df9481fe34df3d0"
+    "stamp": "909f08906beca30c"
   },
   {
     "page": "/form-datetime",
     "useFor": "A date, a time, a month or a week the reader enters: a single day, a from and to pair, a range picked on a calendar, a date of birth, or a span of time for a dashboard.",
     "combineWith": [
-      { "page": "/calendar#month-grid", "how": "A date picker's body is the calendar's month grid, small, with every day a button named with its full date." },
+      { "page": "/calendar#month-grid", "how": "A date picker's body is the calendar's month grid, small, with every day a button named with its full date, one tab stop and the arrow keys between days." },
       { "page": "/form#two-up-rows", "how": "A from and to pair two-up in one section, so the legend names the pair." },
       { "page": "/toolbar#filters-and-actions", "how": "A dashboard's time range among the toolbar's filters, its refresh button at the far end." },
       { "page": "/popover", "how": "The quick select and the absolute range open as popovers anchored to the input group." },
@@ -138,7 +139,7 @@
       { "text": "Upcoming events read as a list", "instead": "/calendar-agenda" }
     ],
     "goals": [ "pick-a-date", "pick-a-date-range", "set-a-time-range-for-a-dashboard", "enter-a-date-of-birth" ],
-    "stamp": "9ed2b3dbcef7767e"
+    "stamp": "07efc986b8380336"
   },
   {
     "page": "/form-select",
@@ -156,7 +157,7 @@
       { "text": "Actions on a record", "instead": "/menu" }
     ],
     "goals": [ "pick-one-from-a-short-list", "move-rows-between-two-lists", "pick-a-microphone", "open-a-panel-upward" ],
-    "stamp": "905c9e8ec330a449"
+    "stamp": "bff4b49c769f5e35"
   },
   {
     "page": "/form-combo",
@@ -174,7 +175,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-and-pick-one", "pick-several-as-chips", "enter-several-addresses", "search-a-server-list", "pick-from-a-tree", "pick-from-a-hierarchy", "tick-whole-branches", "choose-a-model", "open-a-panel-upward" ],
-    "stamp": "91249ed3d894b960"
+    "stamp": "9fa5989e40441c66"
   },
   {
     "page": "/form-choice",
@@ -191,7 +192,7 @@
       { "text": "Filters that narrow a list", "instead": "/chip#filter-sets" }
     ],
     "goals": [ "turn-a-setting-on-or-off", "tick-an-option", "choose-one-of-a-few", "choose-between-pictures", "show-dependent-options", "answer-an-agents-question" ],
-    "stamp": "6768925d674e6014"
+    "stamp": "ab5a188e53b73bc1"
   },
   {
     "page": "/form-check-list",
@@ -209,7 +210,7 @@
       { "text": "A long set the reader builds up row by row", "instead": "/form-select#moving-rows-between-two-lists" }
     ],
     "goals": [ "pick-a-set-from-a-list" ],
-    "stamp": "e41ca14321884d86"
+    "stamp": "e1a7d802c4a54dd9"
   },
   {
     "page": "/segmented",
@@ -227,7 +228,7 @@
       { "text": "A setting that is on or off", "instead": "/form-choice#switches" }
     ],
     "goals": [ "switch-a-view-setting", "build-a-query", "write-markdown" ],
-    "stamp": "6c868725851e9ebe"
+    "stamp": "657ed65d9fb8a98f"
   },
   {
     "page": "/form-rating",
@@ -257,7 +258,7 @@
       { "text": "Reordering items by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads" ],
-    "stamp": "ebe60226af73e5f7"
+    "stamp": "f90fb0b4e7487c30"
   },
   {
     "page": "/form-numeric",
@@ -273,7 +274,7 @@
       { "text": "An exact amount typed with its unit", "instead": "/form-text#kinds-of-affix" }
     ],
     "goals": [ "choose-a-value-on-a-slider", "choose-a-span-of-values", "step-a-count" ],
-    "stamp": "83a6a43f3c2d497e"
+    "stamp": "cc8e6c869f38bb2b"
   },
   {
     "page": "/form-color",
@@ -287,7 +288,7 @@
       { "text": "A category told apart by colour", "instead": "/chip" }
     ],
     "goals": [ "pick-any-colour", "pick-a-preset-colour" ],
-    "stamp": "cd311ffb09a015d2"
+    "stamp": "ea0b148ce70155e3"
   },
   {
     "page": "/form-signature",

@@ -12,14 +12,14 @@
     "src/Sedna.UI.Catalogue/Examples/Interop/OverlayFromCsharp.razor": "65d76c3f34541b9c",
     "src/Sedna.UI.Catalogue/Examples/Interop/ReassignOrder.razor": "825ff78102be6de8",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "dde1e720270966f5",
-    "src/Sedna.UI/css-parts/36-modal.css": "6985409884cb5142",
+    "src/Sedna.UI/css-parts/36-modal.css": "a22a3dd212f0fd98",
     "src/Sedna.UI/css-parts/40-skeleton.css": "ab10b278a6dcc7ac",
-    "src/Sedna.UI/css-parts/46-form-layout.css": "32188017d837a928",
+    "src/Sedna.UI/css-parts/46-form-layout.css": "7e4be8f03393ba04",
     "src/Sedna.UI/css-parts/60-lists.css": "57a180af764bf1a6",
     "src/Sedna.UI/css-parts/63-drawer.css": "437fd5a7d58bcdff",
-    "src/Sedna.UI/js-parts/29-sheet.js": "1babdd9e41572cc9",
+    "src/Sedna.UI/js-parts/29-sheet.js": "248ad95f798690a5",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "953143173b9da09f",
-    "src/Sedna.UI/js-parts/42-modal.js": "26acd4b9cda02cfc"
+    "src/Sedna.UI/js-parts/42-modal.js": "48b446ae7140160d"
   },
   "/modal": {
     "src/Sedna.UI.Catalogue/Components/Pages/Modal.razor": "bd7e80bd48c4385f",
@@ -28,7 +28,7 @@
     "src/Sedna.UI.Catalogue/Examples/Interop/ModalFromComponent.razor": "223865fb891b0259",
     "src/Sedna.UI.Catalogue/Examples/Interop/OverlayCloseGuard.razor": "52b556a16a4d01a4",
     "src/Sedna.UI.Catalogue/Examples/Interop/ReplyToOrder.razor": "ed7fee3064e77ae4",
-    "src/Sedna.UI.Catalogue/Examples/Interop/ShowModalFromCsharp.razor": "29db4f9aa4371856",
+    "src/Sedna.UI.Catalogue/Examples/Interop/ShowModalFromCsharp.razor": "a07731f8bb6056cb",
     "src/Sedna.UI.Catalogue/Examples/Modal/BackdropClose.html": "de05f37f21bddf8c",
     "src/Sedna.UI.Catalogue/Examples/Modal/BackdropForm.html": "f4327781fcef9e23",
     "src/Sedna.UI.Catalogue/Examples/Modal/ConfirmDialog.razor": "aa0f875e795c25c4",
@@ -38,14 +38,14 @@
     "src/Sedna.UI.Catalogue/Examples/Modal/DialogModal.razor": "472661138da39f30",
     "src/Sedna.UI.Catalogue/Examples/Modal/ScrollingBody.razor": "81bd58fea2f7f1d6",
     "src/Sedna.UI.Catalogue/Examples/Modal/Widths.razor": "eb301c8a7abc370f",
-    "src/Sedna.UI/css-parts/36-modal.css": "6985409884cb5142",
+    "src/Sedna.UI/css-parts/36-modal.css": "a22a3dd212f0fd98",
     "src/Sedna.UI/css-parts/63-drawer.css": "437fd5a7d58bcdff",
-    "src/Sedna.UI/js-parts/29-sheet.js": "1babdd9e41572cc9",
-    "src/Sedna.UI/js-parts/42-modal.js": "26acd4b9cda02cfc"
+    "src/Sedna.UI/js-parts/29-sheet.js": "248ad95f798690a5",
+    "src/Sedna.UI/js-parts/42-modal.js": "48b446ae7140160d"
   },
   "/palette": {
     "src/Sedna.UI.Catalogue/Components/Pages/Palette.razor": "9ca54f5aa3145ba7",
-    "src/Sedna.UI.Catalogue/Examples/Interop/PaletteFromCsharp.razor": "7d9e168849ae41a6",
+    "src/Sedna.UI.Catalogue/Examples/Interop/PaletteFromCsharp.razor": "ada74fc3107cd383",
     "src/Sedna.UI.Catalogue/Examples/Interop/PalettePages.txt": "7eb2fb34f1596935",
     "src/Sedna.UI.Catalogue/Examples/Palette/CommandPalette.razor": "018680a0c03ed40f",
     "src/Sedna.UI.Catalogue/Examples/Palette/PaletteMarkup.html": "bc9a8a649f12bf86",
@@ -54,18 +54,18 @@
     "src/Sedna.UI.Catalogue/Examples/Palette/RegisterCommands.txt": "810168287d130e42",
     "src/Sedna.UI/css-parts/31-kbd.css": "e688e111ace655e7",
     "src/Sedna.UI/css-parts/64-palette-spotlight.css": "004bbca0387d54c6",
-    "src/Sedna.UI/js-parts/24-palette.js": "6d164c1456a6850b"
+    "src/Sedna.UI/js-parts/24-palette.js": "82f3a481740063f4"
   },
   "/spotlight": {
     "src/Sedna.UI.Catalogue/Components/Pages/Spotlight.razor": "cf3eb100bc9630bc",
-    "src/Sedna.UI.Catalogue/Examples/Interop/SpotlightFollow.razor": "bf72a69c2b7e78ca",
-    "src/Sedna.UI.Catalogue/Examples/Spotlight/FirstRunHint.razor": "202c371737ab72dc",
+    "src/Sedna.UI.Catalogue/Examples/Interop/SpotlightFollow.razor": "fa1c700dfb388a68",
+    "src/Sedna.UI.Catalogue/Examples/Spotlight/FirstRunHint.razor": "ecec1d36f3c83ff6",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/Spotlight.razor": "e47685ad12496bd0",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/SpotlightApi.txt": "6e9cad00cc4dec79",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/SpotlightDialog.txt": "cbbde7d4caff0c29",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/SpotlightLock.txt": "f2e417ee520aa9ae",
-    "src/Sedna.UI.Catalogue/Examples/Spotlight/TourBubble.razor": "4cacbde6be8a04bc",
+    "src/Sedna.UI.Catalogue/Examples/Spotlight/TourBubble.razor": "b3c8049a4094d224",
     "src/Sedna.UI/css-parts/64-palette-spotlight.css": "004bbca0387d54c6",
-    "src/Sedna.UI/js-parts/41-spotlight.js": "783f40949834a12d"
+    "src/Sedna.UI/js-parts/41-spotlight.js": "65fdf256a81214be"
   }
 }

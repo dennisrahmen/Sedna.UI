@@ -1,4 +1,4 @@
-<form class="card agent-approval agent-approval--question" style="max-width: 520px">
+<form method="post" class="card agent-approval agent-approval--question" style="max-width: 520px">
     <div class="card-head">
         <div class="agent-approval-head">
             <span class="agent-approval-icon"><i class="ri-question-answer-line"></i></span>
@@ -29,7 +29,7 @@
         </fieldset>
         <div class="agent-question">
             <label for="question-note">Anything else? <span class="text-muted">Optional</span></label>
-            <textarea class="form-input" id="question-note" rows="2" placeholder="A detail the agent should know"></textarea>
+            <textarea name="note" class="form-input" id="question-note" rows="2" placeholder="A detail the agent should know"></textarea>
         </div>
     </div>
     <div class="card-foot">

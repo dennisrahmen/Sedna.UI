@@ -547,6 +547,10 @@
     --agent-sphere-ring:  color-mix(in srgb, var(--agent-to) 30%, transparent);
     --agent-sphere-halo:  color-mix(in srgb, var(--agent-to) 70%, transparent);
 
+    /* The line between two cells of a one-time code, in the field's own edge colour; forced colours
+       gives it a system colour of its own, because the cells are background gradients. */
+    --code-divider: var(--field-border);
+
     /* Declared here, with the tokens that differ by variant, because forced colours remaps
        them: a token a remap block names is redeclared on a subtree that names its own variant. */
     --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);

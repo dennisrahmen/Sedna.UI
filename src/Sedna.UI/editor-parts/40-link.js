@@ -110,6 +110,7 @@ function wireLink(e) {
         else if (ev.target.closest('[data-editor-link-cancel]')) closeLink(e, true);
     });
     on(panel, 'keydown', ev => {
+        if (composing(ev)) return;
         if (ev.key === 'Enter' && ev.target.matches('input')) {
             ev.preventDefault();
             saveLink(e);

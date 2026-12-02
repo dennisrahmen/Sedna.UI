@@ -178,7 +178,7 @@
 [dir="rtl"] .rating-star::after { transform: scaleX(-1); }
 
 /* 48 — a one-time code is digits and Latin letters, which run left to right in every
-   script, so its boxes keep that order, and so do the arrow keys 23-code.js reads. */
+   script, so its cells keep that order. */
 [dir="rtl"] .form-code { direction: ltr; }
 
 /* 62 — a carousel's previous and next buttons hold arrows that point the way the slides
