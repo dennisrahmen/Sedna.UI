@@ -43,6 +43,9 @@
 /* A header that stays at the top while the document scrolls under it — for a page
    without the frame's own scroll container. */
 .topbar--sticky { position: sticky; inset-block-start: 0; }
+/* What it covers, from the scroller's edge: the contents of its parent are kept clear of
+   it (16-frame-page-scroll.css). */
+:has(> .topbar--sticky) { --sticky-reach-start: var(--topbar-height); }
 
 /* ── Version tag ────────────────────────────────────────────────────────────
    The running version or build of the app, in the header's trailing cluster
@@ -152,6 +155,33 @@ a.topbar-version--pre:hover {
     text-overflow: ellipsis;
 }
 .topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
+
+/* ── Information that may take two lines ────────────────────────────────────
+   `.topbar-section--wrap` is for a section whose text is a sentence — a status, a notice, a
+   last-sync line — rather than a label: it wraps onto a second line and ends in an ellipsis
+   after that, at a smaller size and a tighter line so both lines stand inside the bar. One
+   text per section, in one element that may hold inline words of its own; a stack of labels
+   keeps the one line each of the rule above.
+
+     <div class="topbar-section topbar-section--wrap">
+       <span>Orders are read from the depot feed and may be a few minutes behind</span>
+     </div>
+
+   A label, a control and a nav link keep one line: their words are names, and a name cut short
+   is still a name. */
+.topbar-section--wrap {
+    white-space: normal;
+    font-size: var(--text-3);
+    line-height: round(1.2em, 2px);
+}
+.topbar-section--wrap > :where(span, small, strong, em, b, time, a, p, div):not(.menu, .popover, .search-panel, .form-combo-panel, dialog) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    text-overflow: clip;
+}
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its

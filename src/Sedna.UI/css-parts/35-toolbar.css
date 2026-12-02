@@ -66,8 +66,8 @@
 
    The foot of the band is `--toolbar-sticky-reach` below the page's edge, declared on
    the toolbar's parent, and a `.table--sticky` anywhere inside that parent pins its head
-   there. 29-sticky-toolbar.js measures the toolbar and writes its height on the parent
-   as `--toolbar-sticky-height`, so a toolbar that wraps onto two lines on a phone moves
+   there. 29-sticky.js measures the toolbar and writes its height on the parent
+   as `--toolbar-sticky-measured`, which `--toolbar-sticky-height` is, so a toolbar that wraps onto two lines on a phone moves
    the head down with it. Without the script the height is one control's, which is right
    for a toolbar on one line. Set `--toolbar-sticky-pad` on the parent to change the
    band. */
@@ -82,11 +82,46 @@
 }
 /* A scroller inside the parent is the edge for a head inside it, and no part of the
    toolbar is in that scroller. */
-:where(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
+:where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
 /* Outweighs the reset, so a toolbar whose own parent is a scroller still counts in it. */
 :has(> .toolbar--sticky) {
     --toolbar-sticky-pad: var(--space-4);
-    --toolbar-sticky-height: var(--control-height);
+    --toolbar-sticky-measured: var(--control-height);
+    --toolbar-sticky-height: var(--toolbar-sticky-measured);
     --toolbar-sticky-reach: calc(var(--toolbar-sticky-height) + 2 * var(--toolbar-sticky-pad));
+    /* What the band covers, from the scroller's edge: the contents of the parent are kept
+       clear of it (16-frame-page-scroll.css). */
+    --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--toolbar-sticky-reach));
+}
+
+/* ── A toolbar that shrinks while it is stuck ───────────────────────────────
+   On a phone a toolbar of a search, two filters and an action wraps onto three lines and,
+   stuck, takes half the screen. `.toolbar--compact` keeps what the app marks with
+   `.toolbar-keep` — the search — and puts the rest away while the toolbar is stuck on a
+   screen narrower than 40rem, so the list has the room:
+
+     <div class="toolbar toolbar--sticky toolbar--compact">
+       <div class="toolbar-filters">
+         <input class="form-input toolbar-input toolbar-keep" type="search" aria-label="Search">
+         <select class="form-select toolbar-input" aria-label="Reason">…</select>
+       </div>
+       <div class="toolbar-actions"><button class="btn" type="button">Export</button></div>
+     </div>
+
+   A group that holds a `.toolbar-keep` stays with it, and so does a control that has the focus. The state is `data-stuck`, written by
+   29-sticky.js on every `.toolbar--sticky` while it stands at its edge, for the compact
+   toolbar and for an app's own rule; at rest the toolbar is what it always was.
+
+   The toolbar's room in the page does not change when it shrinks: the height it gives up is
+   added to its margin, so the rows under it stay where they are and nothing jumps. The head
+   of a table under it pins at the shrunk toolbar's foot. */
+@media (max-width: 40rem) {
+    .toolbar--compact[data-stuck] {
+        flex-wrap: nowrap;
+        margin-bottom: calc(var(--space-7) + var(--toolbar-sticky-height) - var(--control-height));
+    }
+    .toolbar--compact[data-stuck] :is(.toolbar-filters, .toolbar-actions) { flex-wrap: nowrap; min-width: 0; }
+    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
+    :has(> .toolbar--compact[data-stuck]) { --toolbar-sticky-reach: calc(var(--control-height) + 2 * var(--toolbar-sticky-pad)); }
 }
 

@@ -2785,6 +2785,9 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 /* A header that stays at the top while the document scrolls under it — for a page
    without the frame's own scroll container. */
 .topbar--sticky { position: sticky; inset-block-start: 0; }
+/* What it covers, from the scroller's edge: the contents of its parent are kept clear of
+   it (16-frame-page-scroll.css). */
+:has(> .topbar--sticky) { --sticky-reach-start: var(--topbar-height); }
 
 /* ── Version tag ────────────────────────────────────────────────────────────
    The running version or build of the app, in the header's trailing cluster
@@ -2894,6 +2897,33 @@ a.topbar-version--pre:hover {
     text-overflow: ellipsis;
 }
 .topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
+
+/* ── Information that may take two lines ────────────────────────────────────
+   `.topbar-section--wrap` is for a section whose text is a sentence — a status, a notice, a
+   last-sync line — rather than a label: it wraps onto a second line and ends in an ellipsis
+   after that, at a smaller size and a tighter line so both lines stand inside the bar. One
+   text per section, in one element that may hold inline words of its own; a stack of labels
+   keeps the one line each of the rule above.
+
+     <div class="topbar-section topbar-section--wrap">
+       <span>Orders are read from the depot feed and may be a few minutes behind</span>
+     </div>
+
+   A label, a control and a nav link keep one line: their words are names, and a name cut short
+   is still a name. */
+.topbar-section--wrap {
+    white-space: normal;
+    font-size: var(--text-3);
+    line-height: round(1.2em, 2px);
+}
+.topbar-section--wrap > :where(span, small, strong, em, b, time, a, p, div):not(.menu, .popover, .search-panel, .form-combo-panel, dialog) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    text-overflow: clip;
+}
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
@@ -3090,16 +3120,92 @@ a.topbar-version--pre:hover {
        reaches back through `--page-pad`; `.page-head--collapse`, `.toolbar--sticky` and
        `.table--sticky`'s head all stick there. */
     --page-sticky-top: calc(-1 * var(--page-pad));
+    /* The padding that offset reaches back through, so a sum from the scroller's own edge
+       is `--page-sticky-top` plus this, and 0 where the box has none. */
+    --page-sticky-gap: var(--page-pad);
+    /* The same for what sticks to the bottom edge: how far above the edge it stands. */
+    --page-sticky-bottom: 0px;
 }
 /* A scroller inside the page is the edge for what sticks inside it, and it has no padding
    of its own to reach through. Give a scroller of the app's own `.sedna-scroll`, which is
    how this knows it is one. */
-.page :is(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --page-sticky-top: 0px; }
+.page :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) {
+    --page-sticky-top: 0px;
+    --page-sticky-gap: 0px;
+    --page-sticky-bottom: 0px;
+}
 /* A flowing page on a phone is not a scroller: the document is, and what sticks stands
-   under the topbar that sticks to it. */
+   under the topbar that sticks to it and over the bottom bar that does. Both bars cover
+   what is inside the page, so the page states how far they reach. */
 @media (max-width: 560px) {
-    .layout--flow > .content > .page { --page-sticky-top: var(--safe-block-start); }
-    .layout--flow:has(> .content > .topbar) > .content > .page { --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height)); }
+    .layout--flow > .content > .page {
+        --page-sticky-top: var(--safe-block-start);
+        --page-sticky-gap: 0px;
+        --page-sticky-bottom: var(--safe-block-end);
+        --page-reach-start: var(--page-sticky-top);
+        --page-reach-end: var(--page-sticky-bottom);
+    }
+    .layout--flow:has(> .content > .topbar) > .content > .page {
+        --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height));
+    }
+    .layout--flow:has(> .content > .bottombar) > .content > .page { --page-sticky-bottom: var(--bottombar-reach); }
+}
+
+/* ── How far sticky parts reach ─────────────────────────────────────────────
+   A box that sticks to an edge of what scrolls covers whatever scrolls under it, and
+   the browser does not know: Tab to a field that is already on screen but under the bar
+   and nothing scrolls, so the reader has focus on something they cannot see — and a link
+   to a heading puts the heading under the toolbar. Two tokens state it, and every part
+   that sticks sets them, on the element whose contents it covers — its parent:
+
+     --sticky-reach-start   how far, from the edge of the scroller at its start, the parts
+                            stuck there reach
+     --sticky-reach-end     the same at its end
+
+   Each is the foot of the lowest part stuck at that edge, from the scroller's edge, and
+   already includes the parts above it: a table's head under a toolbar under the
+   frame's topbar. They are lengths and inherit, so what is inside the parent — and only
+   what is inside it, which is exactly what the part covers while it is stuck — is kept
+   clear of both. The sizes a part cannot know are measured by 29-sticky.js. Set where:
+
+     .toolbar--sticky, .page-head--collapse, .table--sticky (its head, a pinned record,
+     a group row and its foot), .form-actions--sticky and --save-bar, .sticky-group-head,
+     .topbar--sticky, a flowing page's own bars, .cal-agenda-head and .chat-day
+
+   Used as `scroll-margin` on what the keyboard reaches and what a link names, rather
+   than `scroll-padding` on each scroller, because a part's parent is rarely the scroller
+   and padding there could not know the part is in it. A part's own contents are kept at 0 —
+   a field in the toolbar is stuck where it is and has nothing to clear — and so is a
+   dialog, a popover and a panel over the page, and a scroller of its own: the parts round it
+   do not reach into it.
+
+   The bars of a flowing page cover the document, and so everything in it, including what
+   sits in a scroller of its own with parts that stick there; the page states them as
+   `--page-reach-start` and `--page-reach-end`, which a part's tokens never replace: what
+   is kept clear is the larger of the two.
+
+   In an app's own sticky part, set the two on its parent in the same way. */
+:is(a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id]) {
+    scroll-margin-block:
+        max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
+        max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
+}
+:where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention) {
+    --page-reach-start: 0px;
+    --page-reach-end: 0px;
+}
+/* A scroller of its own, and a panel over the page, is the edge for what is in it: the parts
+   that stick to what scrolls round it do not reach into it. `:where()`, so a part that sticks
+   in the scroller itself states its own reach over this. A flowing page's bars cover the
+   document and so what is in a scroller on it; only a panel over the page is clear of them. */
+:where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention,
+    .sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
+    .nav-scroll, .nav-areas-list, .md-preview, .ql-editor, .editor-body, .form-check-list--scroll, .tree, .page-toc, .drag-board,
+    .media-transcript > ol, .cal-week-body, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
+    .toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .page-head--collapse,
+    .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .chat-day) {
+    --sticky-reach-start: 0px;
+    --sticky-reach-end: 0px;
 }
 
 /* ── The rhythm between page sections ───────────────────────────────────────
@@ -4646,6 +4752,17 @@ a.topbar-version--pre:hover {
 }
 .bottombar-accessory > i { color: var(--brand-text); font-size: var(--text-6); }
 .bottombar-accessory-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* `--wrap` is for a sentence rather than a label: it takes a second line, and ends in an
+   ellipsis after that. The accessory's height is a minimum, so it grows with the text. */
+.bottombar-accessory--wrap .bottombar-accessory-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: round(1.3em, 2px);
+}
 /* A fixed-width slot for a .progress, which fills whatever holds it. A column, so the
    bar inside is a block with a height whatever element it was written as. */
 .bottombar-meter { flex: 0 0 48px; display: flex; flex-direction: column; }
@@ -4783,6 +4900,9 @@ a.topbar-version--pre:hover {
     .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(50px + var(--space-5)); }
     .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 38px; }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(38px + var(--space-3)); }
+    /* Two lines of text take more than 38px where the text is large. */
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
+    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
 }
 }
 
@@ -5687,7 +5807,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     text-transform: none;
     letter-spacing: normal;
 }
-.tr-clickable { cursor: pointer; user-select: none; }
+.tr-clickable { cursor: pointer; }
 /* A row the keyboard can reach — a context menu's target, a row that opens — rings inside itself: the
    table's frame clips what is drawn past the first and last cell. */
 .table tbody tr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
@@ -6140,8 +6260,8 @@ textarea.form-input::-webkit-resizer {
 
    The foot of the band is `--toolbar-sticky-reach` below the page's edge, declared on
    the toolbar's parent, and a `.table--sticky` anywhere inside that parent pins its head
-   there. 29-sticky-toolbar.js measures the toolbar and writes its height on the parent
-   as `--toolbar-sticky-height`, so a toolbar that wraps onto two lines on a phone moves
+   there. 29-sticky.js measures the toolbar and writes its height on the parent
+   as `--toolbar-sticky-measured`, which `--toolbar-sticky-height` is, so a toolbar that wraps onto two lines on a phone moves
    the head down with it. Without the script the height is one control's, which is right
    for a toolbar on one line. Set `--toolbar-sticky-pad` on the parent to change the
    band. */
@@ -6156,12 +6276,47 @@ textarea.form-input::-webkit-resizer {
 }
 /* A scroller inside the parent is the edge for a head inside it, and no part of the
    toolbar is in that scroller. */
-:where(.sedna-scroll, .sedna-scroll-x, .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
+:where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
 /* Outweighs the reset, so a toolbar whose own parent is a scroller still counts in it. */
 :has(> .toolbar--sticky) {
     --toolbar-sticky-pad: var(--space-4);
-    --toolbar-sticky-height: var(--control-height);
+    --toolbar-sticky-measured: var(--control-height);
+    --toolbar-sticky-height: var(--toolbar-sticky-measured);
     --toolbar-sticky-reach: calc(var(--toolbar-sticky-height) + 2 * var(--toolbar-sticky-pad));
+    /* What the band covers, from the scroller's edge: the contents of the parent are kept
+       clear of it (16-frame-page-scroll.css). */
+    --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--toolbar-sticky-reach));
+}
+
+/* ── A toolbar that shrinks while it is stuck ───────────────────────────────
+   On a phone a toolbar of a search, two filters and an action wraps onto three lines and,
+   stuck, takes half the screen. `.toolbar--compact` keeps what the app marks with
+   `.toolbar-keep` — the search — and puts the rest away while the toolbar is stuck on a
+   screen narrower than 40rem, so the list has the room:
+
+     <div class="toolbar toolbar--sticky toolbar--compact">
+       <div class="toolbar-filters">
+         <input class="form-input toolbar-input toolbar-keep" type="search" aria-label="Search">
+         <select class="form-select toolbar-input" aria-label="Reason">…</select>
+       </div>
+       <div class="toolbar-actions"><button class="btn" type="button">Export</button></div>
+     </div>
+
+   A group that holds a `.toolbar-keep` stays with it, and so does a control that has the focus. The state is `data-stuck`, written by
+   29-sticky.js on every `.toolbar--sticky` while it stands at its edge, for the compact
+   toolbar and for an app's own rule; at rest the toolbar is what it always was.
+
+   The toolbar's room in the page does not change when it shrinks: the height it gives up is
+   added to its margin, so the rows under it stay where they are and nothing jumps. The head
+   of a table under it pins at the shrunk toolbar's foot. */
+@media (max-width: 40rem) {
+    .toolbar--compact[data-stuck] {
+        flex-wrap: nowrap;
+        margin-bottom: calc(var(--space-7) + var(--toolbar-sticky-height) - var(--control-height));
+    }
+    .toolbar--compact[data-stuck] :is(.toolbar-filters, .toolbar-actions) { flex-wrap: nowrap; min-width: 0; }
+    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
+    :has(> .toolbar--compact[data-stuck]) { --toolbar-sticky-reach: calc(var(--control-height) + 2 * var(--toolbar-sticky-pad)); }
 }
 
 }
@@ -9501,6 +9656,16 @@ fieldset.form-field > legend {
     padding-block: var(--space-5);
     background: var(--surface-here, var(--bg));
     border-top: 1px solid var(--border);
+}
+/* What the row covers, from the scroller's bottom edge: the contents of its parent are
+   kept clear of it (16-frame-page-scroll.css). The row's height is measured by
+   29-sticky.js and written on the parent as `--form-actions-measured`, which `--form-actions-height` is; without the script
+   it is one control and the row's padding. The save bar covers only while it shows. */
+:has(> .form-actions--sticky),
+:is([data-dirty], [data-dirty] *):has(> .form-actions--save-bar) {
+    --form-actions-measured: calc(var(--control-height) + 2 * var(--space-5) + 1px);
+    --form-actions-height: var(--form-actions-measured);
+    --sticky-reach-end: calc(var(--page-sticky-bottom, 0px) + var(--form-actions-height));
 }
 /* A sticky box stops at its scroller's padding, and the page pads its bottom edge,
    so the row in a page reaches through that padding to the edge itself — otherwise
@@ -14796,6 +14961,11 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
         animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
             var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
     }
+    /* What the folded head covers, from the scroller's edge: its title row and the padding
+       it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
+    :has(> .page-head--collapse) {
+        --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
+    }
     /* The title is at least as tall as the actions beside it, so folding the line under
        it takes exactly that line off the head. */
     .page-head--collapse .page-head-text > :is(h1, h2, h3) {
@@ -15089,20 +15259,24 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
    The pane keeps `tabindex="0"` in both states: a scroll container that a keyboard
    cannot reach is a part of the page a keyboard cannot read. */
+.code-block--clamped { --code-lip: 68px; }
+/* The pane is padded at its end by the lip, which lies over its last `--code-lip`, so at
+   the end of the scroll the last line stands above the lip and is read in full. */
 .code-block--clamped pre {
     max-height: var(--code-clamp);
     overflow-y: auto;
+    padding-block-end: calc(var(--space-6) + var(--code-lip));
 }
-/* The lip. `sticky` inside the scroller, so it sits over the last visible line at
-   whatever scroll position rather than at the bottom of the content. */
+/* The lip. A sibling of the pane that lies over its foot, whatever the scroll position,
+   and always the same height. */
 .code-block--clamped .code-block-lip {
     position: sticky;
     bottom: 0;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    height: 68px;
-    margin-top: -68px;
+    height: var(--code-lip);
+    margin-top: calc(-1 * var(--code-lip));
     padding-bottom: var(--space-4);
     background: linear-gradient(transparent, var(--bg) 70%);
     pointer-events: none;
@@ -16954,14 +17128,14 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 /* The same two facts as attributes, written by 22-scroll-edge.js, for the engine
    without scroll-state() — WebKit, where a table that fit still drew the end
    shadow. Where the query works the two agree. */
-.sedna-scroll-x[data-scroll-start] .table--pin-start thead th:first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-start] .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end thead th:last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
-.sedna-scroll-x[data-scroll-end] .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead th:first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead th:last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 
 /* ── Group rows ─────────────────────────────────────────────────────────────
    A row that heads the rows after it — a state, a day, a customer — written as
@@ -16985,7 +17159,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    the far end. */
 .tr-group > th,
 .tr-group > td {
-    background: var(--surface-soft);
+    background-color: var(--surface-here, var(--bg));
+    background-image: linear-gradient(var(--surface-soft), var(--surface-soft));
     padding-block: var(--space-3);
     font-size: var(--text-3);
     font-weight: 600;
@@ -17005,15 +17180,43 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
-/* Under a sticky header the group row is a header too, and pins beneath it. The
-   header's height is not knowable here, so it is the app's one number: set
-   `--table-head-height` on the table where its header is not the default 35px. It pins
-   under the head wherever the head pins, `--table-sticky-top`.
+/* Under a sticky header the group row is a header too, and pins beneath it, wherever the
+   head pins, `--table-sticky-top`. How far down is the head's own height, which a head
+   that wraps changes and CSS cannot read: 29-sticky.js measures it and writes the table's
+   `--table-head-measured` (every row of the `<thead>` but the filter row) and
+   `--table-filter-measured`, which `--table-head-height` and `--table-filter-height` are.
+   Without the script they are one line of head, 35px, and the filter row's 37px. Set either
+   height on the table, in a rule or a style of the app's own, to give it a number the
+   measurement does not replace.
 
    The group row pins a pixel higher than the two heights add up to. It lies below the
    header in the stacking order, so a pixel too high is a pixel hidden under the header,
-   and a pixel too low was a strip of rows showing through. */
-.table--sticky { --table-head-height: 35px; --table-filter-height: 0px; }
+   and a pixel too low shows a strip of rows through.
+
+   The row is opaque where it pins — the surface under it, with its own tint laid over —
+   because rows scroll under it, and a second group row pinning at the same place would
+   show through the first.
+
+   What the head, the group row and the foot cover is `--sticky-reach-start` and `-end` on
+   the table, from the scroller's edge (16-frame-page-scroll.css): the head's foot is
+   `--table-head-reach`, and a row of a group is kept clear of the group row too, whose
+   height 29-sticky.js writes as `--table-group-measured`, which `--table-group-height` is. A pinned group row's own
+   contents are kept clear of the head alone. */
+.table--sticky {
+    --table-head-measured: 35px;
+    --table-filter-measured: 0px;
+    --table-group-measured: var(--control-height);
+    --table-foot-measured: calc(var(--control-height) + 2 * var(--space-3));
+    --table-head-height: var(--table-head-measured);
+    --table-filter-height: var(--table-filter-measured);
+    --table-group-height: var(--table-group-measured);
+    --table-foot-height: var(--table-foot-measured);
+    --table-head-reach: calc(var(--table-sticky-top) + var(--page-sticky-gap, 0px) + var(--table-head-height) + var(--table-filter-height));
+    --sticky-reach-start: var(--table-head-reach);
+}
+.table--sticky:has(.tr-group) { --sticky-reach-start: calc(var(--table-head-reach) + var(--table-group-height) - 1px); }
+.table--sticky .tr-group { --sticky-reach-start: var(--table-head-reach); }
+.table--sticky-foot { --sticky-reach-end: calc(var(--page-sticky-bottom, 0px) + var(--table-foot-height)); }
 .table--sticky .tr-group > th {
     position: sticky;
     top: calc(var(--table-sticky-top) + var(--table-head-height) + var(--table-filter-height) - 1px);
@@ -17048,7 +17251,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     color: var(--fg);
 }
 .tr-filter :is(.form-input, .form-select) { width: 100%; min-width: 0; }
-.table--sticky:has(.tr-filter) { --table-filter-height: 37px; }
+.table--sticky:has(.tr-filter) { --table-filter-measured: 37px; }
 
 /* One filter per type of column, each built from a control that already exists and
    each at the SMALL tier, which is what keeps the row one height — 37px is the
@@ -18130,6 +18333,14 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
+/* What the pinned heads cover, from the scroller's edge: the rows under them are kept
+   clear of the stack (16-frame-page-scroll.css). 29-sticky.js writes the foot of the lowest
+   head as `--group-head-measured`, which `--group-head-reach` is, on the heads' parent; without the script it is one head. */
+:has(> .sticky-group-head) {
+    --group-head-measured: 32px;
+    --group-head-reach: var(--group-head-measured);
+    --sticky-reach-start: calc(var(--page-sticky-gap, 0px) + var(--group-head-reach));
+}
 /* Inside a card the header meets the card's edges, like `.list-row` does. */
 .card > .list > .sticky-group-head,
 .card > .sticky-group-head { padding-inline: var(--card-pad-inline); }
@@ -18330,8 +18541,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     line-height: round(1.4em, 2px);
     text-decoration: none;
     cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
 }
 .tree-row:hover { background: var(--bg-hover); color: var(--fg); text-decoration: none; }
 .tree [role="treeitem"]:focus-visible > .tree-row { box-shadow: 0 0 0 2px var(--focus-ring); }
@@ -18706,7 +18915,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    says the position in the app's words:
 
      <section class="carousel" aria-roledescription="carousel" aria-label="What is new" data-carousel>
-       <div class="carousel-track" tabindex="0" aria-label="Slides">
+       <div class="carousel-track" tabindex="0" role="group" aria-label="Slides">
          <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">…</div>
          …
        </div>
@@ -22185,6 +22394,14 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     font-weight: 600;
     line-height: round(1.4em, 2px);
 }
+/* What the pinned heading covers, from the scroller's edge: the events of its day are kept
+   clear of it (16-frame-page-scroll.css). 29-sticky.js writes its height on the day as
+   `--cal-agenda-head-measured`, which `--cal-agenda-head-height` is; without the script it is one control. */
+:has(> .cal-agenda-head) {
+    --cal-agenda-head-measured: var(--control-height);
+    --cal-agenda-head-height: var(--cal-agenda-head-measured);
+    --sticky-reach-start: calc(var(--page-sticky-gap, 0px) + var(--cal-agenda-head-height));
+}
 .cal-agenda-date {
     margin-inline-start: auto;
     color: var(--fg-soft);
@@ -24020,6 +24237,14 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .chat-pane > .chat:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* Sticks to the top of the thread on its own ground, so it is readable over what
    scrolls under it. */
+/* What it covers, from the scroller's edge: the messages under it are kept clear of it
+   (16-frame-page-scroll.css). 29-sticky.js writes its height on its parent as
+   `--chat-day-measured`, which `--chat-day-height` is; without the script it is one control. */
+:has(> .chat-day) {
+    --chat-day-measured: var(--control-height);
+    --chat-day-height: var(--chat-day-measured);
+    --sticky-reach-start: var(--chat-day-height);
+}
 .chat-pane .chat-day {
     position: sticky;
     top: 0;
@@ -29091,7 +29316,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .table tbody tr:focus-visible,
     .tree a.tree-row:focus-visible,
     .page-toc-fold > .page-toc-title:focus-visible,
-    :is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible,
+    :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .page, .card-body, .code-block pre):focus-visible,
     .breadcrumb-item > a:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
@@ -29778,6 +30003,27 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    hidden behind it. */
 .sedna-scroll-x { overflow-x: auto; overflow-y: hidden; container-type: scroll-state; }
 
+/* ── A frame that scrolls only when it has to ───────────────────────────────
+   `.sedna-scroll-fit` is for a table, or anything as wide as its data. While the content
+   fits the frame is not a scroller, and a `.table--sticky` head inside it sticks to the
+   page like any other; once the content is wider than the room, 22-scroll-edge.js writes
+   `data-scroll-fit` on the frame and it becomes a scroller on both axes, held to
+   `--scroll-fit-max` high so its head has a frame of its own to stick in:
+
+     <div class="sedna-scroll-fit" tabindex="0" role="group" aria-label="Open orders">
+       <table class="table table--sticky">…</table>
+     </div>
+
+   `--scroll-fit-max` is what a viewport leaves under the topbar and the page's padding, and
+   no less than a screenful of rows. Without the script the frame never scrolls. A pinned
+   column reads the frame's edges as it does a `.sedna-scroll-x`'s. */
+.sedna-scroll-fit { --scroll-fit-max: max(20rem, calc(100dvh - var(--topbar-height) - 2 * var(--page-pad))); }
+.sedna-scroll-fit[data-scroll-fit] {
+    overflow: auto;
+    max-height: var(--scroll-fit-max);
+    container-type: scroll-state;
+}
+
 /* And the block axis. `.sedna-scroll` supplied the scrollbar and the edge fade (in
    16-frame-page-scroll.css) but neither of the two declarations that make it a
    scroller at all, so every use of it was the class plus
@@ -29799,7 +30045,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 .sedna-scroll--lg { --scroll-max: 32rem; }
 /* A scroller the keyboard can reach rings inside itself: it is clipped by the card or the frame it
    sits in, and its own overflow cuts a ring drawn outside it. */
-:is(.sedna-scroll, .sedna-scroll-x, .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+:is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
 /* ── State ──────────────────────────────────────────────────────────────────
    The `hidden` attribute hides, whatever class the element carries. The browser hides

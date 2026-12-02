@@ -2482,15 +2482,17 @@ window.sednaUi = window.sednaUi || {};
     }, true);
 })(window.sednaUi);
 (function (ui) {
+    var SELECTOR = '.sedna-scroll-x, .sedna-scroll-fit';
     var sizes = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             var t = entries[i].target;
-            var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
+            var el = t.matches(SELECTOR) ? t : t.closest(SELECTOR);
             if (el) mark(el);
         }
     });
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
+        if (el.classList.contains('sedna-scroll-fit')) el.toggleAttribute('data-scroll-fit', max > 1);
         var pos = Math.abs(el.scrollLeft);
         el.toggleAttribute('data-scroll-start', max <= 1 || pos <= 1);
         el.toggleAttribute('data-scroll-end', max <= 1 || pos >= max - 1);
@@ -2501,15 +2503,15 @@ window.sednaUi = window.sednaUi || {};
     }
     function markAll(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        var all = scope.querySelectorAll('.sedna-scroll-x');
+        var all = scope.querySelectorAll(SELECTOR);
         for (var i = 0; i < all.length; i++) { mark(all[i]); track(all[i]); }
-        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) { mark(scope); track(scope); }
-        var holder = scope !== document && scope.closest ? scope.closest('.sedna-scroll-x') : null;
+        if (scope !== document && scope.classList && scope.matches(SELECTOR)) { mark(scope); track(scope); }
+        var holder = scope !== document && scope.closest ? scope.closest(SELECTOR) : null;
         if (holder) { mark(holder); track(holder); }
     }
     document.addEventListener('scroll', function (e) {
         var el = e.target;
-        if (el && el.classList && el.classList.contains('sedna-scroll-x')) mark(el);
+        if (el && el.classList && el.matches(SELECTOR)) mark(el);
     }, true);
     window.addEventListener('resize', function () { markAll(); });
     function watch() {
@@ -7819,45 +7821,111 @@ window.sednaUi = window.sednaUi || {};
     else watch();
 })(window.sednaUi);
 (function (ui) {
-    var PROP = '--toolbar-sticky-height';
-    var SELECTOR = '.toolbar--sticky';
-    var held = [];
+    var SELECTOR = '.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .table--sticky, '
+        + '.sticky-group-head, .cal-agenda-head, .chat-day';
+    var written = new Map();
     var sizes = new ResizeObserver(function () { schedule(); });
     var styles = new MutationObserver(function () { schedule(); });
     var pending = false;
-    function hasToolbar(parent) {
-        for (var c = parent.firstElementChild; c; c = c.nextElementSibling) {
-            if (c.matches(SELECTOR) && c.isConnected) return true;
-        }
-        return false;
+    function px(height) {
+        return Math.ceil(Math.round(height * 1e4) / 100) / 100 + 'px';
     }
-    function write(parent, value) {
-        if (parent.style.getPropertyValue(PROP) === value) return;
-        parent.style.setProperty(PROP, value);
+    function height(el) {
+        return el.getBoundingClientRect().height;
     }
-    function refresh() {
-        var kept = [];
-        for (var i = 0; i < held.length; i++) {
-            var toolbar = held[i][0], parent = held[i][1];
-            if (toolbar.isConnected && toolbar.parentElement === parent) { kept.push(held[i]); continue; }
-            sizes.unobserve(toolbar);
-            if (parent.style.getPropertyValue(PROP) && !hasToolbar(parent)) parent.style.removeProperty(PROP);
-        }
-        held = kept;
-        var all = document.querySelectorAll(SELECTOR);
-        for (var j = 0; j < all.length; j++) {
-            var bar = all[j], host = bar.parentElement;
+    function note(want, host, prop, value) {
+        var props = want.get(host);
+        if (!props) want.set(host, props = {});
+        if (props[prop] === undefined || value > props[prop]) props[prop] = value;
+    }
+    function collect(parts, want, watched) {
+        for (var i = 0; i < parts.length; i++) {
+            var part = parts[i], host = part.parentElement;
             if (!host) continue;
-            var known = false;
-            for (var k = 0; k < held.length; k++) if (held[k][0] === bar) { known = true; break; }
-            if (!known) {
-                held.push([bar, host]);
-                sizes.observe(bar);
-                styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+            if (part.matches('.toolbar--sticky')) {
+                watched.push(part);
+                var held = written.get(host);
+                if (part.hasAttribute('data-stuck') && part.matches('.toolbar--compact') && held && held['--toolbar-sticky-measured']) {
+                    note(want, host, '--toolbar-sticky-measured', parseFloat(held['--toolbar-sticky-measured']));
+                    continue;
+                }
+                note(want, host, '--toolbar-sticky-measured', height(part));
+            } else if (part.matches('.form-actions--sticky, .form-actions--save-bar')) {
+                if (part.matches('.form-actions--save-bar') && !part.closest('[data-dirty]')) continue;
+                watched.push(part);
+                note(want, host, '--form-actions-measured', height(part));
+            } else if (part.matches('.sticky-group-head')) {
+                watched.push(part);
+                note(want, host, '--group-head-measured', (parseFloat(getComputedStyle(part).top) || 0) + height(part));
+            } else if (part.matches('.cal-agenda-head')) {
+                watched.push(part);
+                note(want, host, '--cal-agenda-head-measured', height(part));
+            } else if (part.matches('.chat-day')) {
+                watched.push(part);
+                note(want, host, '--chat-day-measured', height(part));
+            } else if (part.matches('.table--sticky')) {
+                collectTable(part, want, watched);
             }
-            write(host, Math.floor(bar.getBoundingClientRect().height * 100) / 100 + 'px');
         }
-        return all.length;
+    }
+    function collectTable(table, want, watched) {
+        var head = table.tHead;
+        if (head) {
+            watched.push(head);
+            var filter = head.querySelector(':scope > .tr-filter');
+            var filterHeight = 0;
+            if (filter) { watched.push(filter); filterHeight = height(filter); }
+            note(want, table, '--table-head-measured', Math.max(0, height(head) - filterHeight));
+            note(want, table, '--table-filter-measured', filterHeight);
+        }
+        var groups = table.querySelectorAll(':scope > tbody > .tr-group > th');
+        for (var g = 0; g < groups.length; g++) {
+            watched.push(groups[g]);
+            note(want, table, '--table-group-measured', height(groups[g]));
+        }
+        if (table.classList.contains('table--sticky-foot') && table.tFoot) {
+            watched.push(table.tFoot);
+            note(want, table, '--table-foot-measured', height(table.tFoot));
+        }
+    }
+    var observed = new Set(), styled = new Set();
+    function refresh() {
+        var want = new Map(), watched = [];
+        collect(document.querySelectorAll(SELECTOR), want, watched);
+        written.forEach(function (props, host) {
+            var now = want.get(host);
+            for (var prop in props) {
+                if (now && now[prop] !== undefined) continue;
+                if (host.isConnected) host.style.removeProperty(prop);
+                delete props[prop];
+            }
+            if (!host.isConnected) written.delete(host);
+        });
+        want.forEach(function (props, host) {
+            var held = written.get(host);
+            if (!held) written.set(host, held = {});
+            for (var prop in props) {
+                var value = px(props[prop]);
+                held[prop] = value;
+                if (host.style.getPropertyValue(prop) !== value) host.style.setProperty(prop, value);
+            }
+        });
+        var now = new Set(watched);
+        observed.forEach(function (part) {
+            if (!now.has(part)) { sizes.unobserve(part); observed.delete(part); }
+        });
+        now.forEach(function (part) {
+            if (!observed.has(part)) { sizes.observe(part); observed.add(part); }
+        });
+        var gone = false;
+        styled.forEach(function (host) { if (!written.has(host)) gone = true; });
+        if (gone) { styles.disconnect(); styled.clear(); }
+        written.forEach(function (props, host) {
+            if (styled.has(host)) return;
+            styles.observe(host, { attributes: true, attributeFilter: ['style'] });
+            styled.add(host);
+        });
+        scheduleStuck();
     }
     function schedule() {
         if (pending) return;
@@ -7866,10 +7934,79 @@ window.sednaUi = window.sednaUi || {};
     }
     function watch() {
         refresh();
-        window.addEventListener('resize', schedule);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule, function () {});
-        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+        stuck();
+        window.addEventListener('resize', function () { schedule(); scheduleStuck(); });
+        document.fonts.ready.then(schedule, function () {});
+        new MutationObserver(schedule).observe(document.documentElement, {
+            childList: true, subtree: true, attributes: true, attributeFilter: ['data-dirty']
+        });
     }
+    function stuck() {
+        var bars = document.querySelectorAll('.toolbar--sticky');
+        for (var i = 0; i < bars.length; i++) {
+            var bar = bars[i], scroller = ui._.scrollerOf(bar), edge = 0, pad = 0;
+            if (scroller) {
+                var box = scroller.getBoundingClientRect();
+                edge = box.top + scroller.clientTop;
+                pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+            }
+            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0);
+            bar.toggleAttribute('data-stuck', Math.abs(bar.getBoundingClientRect().top - at) <= 0.5);
+        }
+    }
+    var stuckPending = false;
+    function scheduleStuck() {
+        if (stuckPending) return;
+        stuckPending = true;
+        requestAnimationFrame(function () { stuckPending = false; stuck(); });
+    }
+    document.addEventListener('scroll', scheduleStuck, { capture: true, passive: true });
+    function scrollersOf(el) {
+        var list = [];
+        for (var s = ui._.scrollerOf(el); s; s = ui._.scrollerOf(s)) list.push(s);
+        list.push(null);
+        return list;
+    }
+    function coveredAt(el, x, y) {
+        var hit = document.elementFromPoint(x, y);
+        for (var p = hit; p && p !== document.documentElement; p = p.parentElement) {
+            var position = getComputedStyle(p).position;
+            if (position === 'sticky' || position === 'fixed') return !p.contains(el);
+        }
+        return false;
+    }
+    function clear(el) {
+        if (!el.isConnected || !el.matches(':focus-visible')) return;
+        var style = getComputedStyle(el);
+        var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
+        if (!top && !bottom) return;
+        var scrollers = scrollersOf(el);
+        for (var i = 0; i < scrollers.length; i++) {
+            var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+            if (scroller) {
+                var box = scroller.getBoundingClientRect();
+                edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+            } else {
+                edge = { top: 0, bottom: document.documentElement.clientHeight };
+            }
+            if (rect.height > edge.bottom - edge.top - top - bottom) continue;
+            var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+            var by = 0;
+            if (rect.top < edge.top + top - 1) {
+                if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+            } else if (rect.bottom > edge.bottom - bottom + 1) {
+                if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+            }
+            if (!by) continue;
+            if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+            else window.scrollBy({ top: by, behavior: 'instant' });
+        }
+    }
+    document.addEventListener('focusin', function (e) {
+        var el = e.target;
+        if (!(el instanceof Element)) return;
+        requestAnimationFrame(function () { requestAnimationFrame(function () { clear(el); }); });
+    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();
 })(window.sednaUi);

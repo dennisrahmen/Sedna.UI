@@ -60,7 +60,7 @@ public class StickyToolbarTests : ScriptTestBase
             await page.WaitForFunctionAsync("""
                 () => {
                   const bar = document.getElementById('bar');
-                  const written = parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-height'));
+                  const written = parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-measured'));
                   return Math.abs(written - bar.getBoundingClientRect().height) < 0.02;
                 }
                 """);
@@ -75,7 +75,7 @@ public class StickyToolbarTests : ScriptTestBase
                 barTop: r(bar).top, barBottom: r(bar).bottom, barHeight: r(bar).height,
                 pad: parseFloat(getComputedStyle(bar).getPropertyValue('--toolbar-sticky-pad')),
                 headTop: r(el('thead')).top,
-                measured: parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-height')) || 0,
+                measured: parseFloat(bar.parentElement.style.getPropertyValue('--toolbar-sticky-measured')) || 0,
                 aroundOverflow: getComputedStyle(el('around')).overflowY,
               });
             }
@@ -179,7 +179,7 @@ public class StickyToolbarTests : ScriptTestBase
         await At(page, 0);
         await Js.Run(page, "() => document.getElementById('bar').remove()");
         await page.WaitForFunctionAsync(
-            "() => document.getElementById('scroller').style.getPropertyValue('--toolbar-sticky-height') === ''");
+            "() => document.getElementById('scroller').style.getPropertyValue('--toolbar-sticky-measured') === ''");
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public class StickyToolbarTests : ScriptTestBase
         await At(page, 0);
         await Js.Run(page, "() => document.getElementById('scroller').setAttribute('style', '')");
         await page.WaitForFunctionAsync(
-            "() => document.getElementById('scroller').style.getPropertyValue('--toolbar-sticky-height') !== ''");
+            "() => document.getElementById('scroller').style.getPropertyValue('--toolbar-sticky-measured') !== ''");
     }
 
     // `overflow: clip` gives a card no zero minimum of its own, as `hidden` did; the card
@@ -218,5 +218,32 @@ public class StickyToolbarTests : ScriptTestBase
         Assert.Equal(160, await page.EvaluateAsync<double>("() => document.getElementById('fill').getBoundingClientRect().height"), 1);
         Assert.True(await page.EvaluateAsync<bool>(
             "() => { const b = document.getElementById('fill-body'); return b.scrollHeight > b.clientHeight; }"));
+    }
+
+    [Theory]
+    [InlineData(1000)]
+    [InlineData(375)]
+    public async Task The_keyboard_leaves_every_row_wholly_clear_of_the_band_and_the_head(int width)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(InFrame(ListPage(Table()), width));
+        await Js.Frames(page, 3);
+        await page.FocusAsync("input[type=search]");
+        var problems = new List<string>();
+        for (var i = 0; i < 30; i++)
+        {
+            await page.Keyboard.PressAsync(Keys.Tab);
+            await Js.Frames(page, 2);
+            var c = await page.EvaluateAsync<string>(FocusReach.Covered);
+            if (c.Length > 0) problems.Add($"Tab {i}: {c}");
+        }
+        for (var i = 0; i < 30; i++)
+        {
+            await page.Keyboard.PressAsync(Keys.ShiftTab);
+            await Js.Frames(page, 2);
+            var c = await page.EvaluateAsync<string>(FocusReach.Covered);
+            if (c.Length > 0) problems.Add($"Shift+Tab {i}: {c}");
+        }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 }

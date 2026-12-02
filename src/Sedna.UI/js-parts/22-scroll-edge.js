@@ -4,7 +4,8 @@
    query on `.sedna-scroll-x`, which WebKit does not have — so on an iPad a table
    that fits still drew the shadow, as though there were something to scroll to.
 
-   This writes the same two facts as attributes on every `.sedna-scroll-x`:
+   This writes the same two facts as attributes on every `.sedna-scroll-x` and
+   `.sedna-scroll-fit`:
 
      data-scroll-start   the scroller is at its inline start (or does not scroll)
      data-scroll-end     the scroller is at its inline end (or does not scroll)
@@ -17,21 +18,29 @@
    that narrows, rows that arrive into one that is already there — so the marks never
    describe a size the scroller no longer has. Nothing here is a public member: the
    attributes are the whole contract.
+
+   A `.sedna-scroll-fit` is a scroller only while its content is wider than it: this also
+   writes `data-scroll-fit` on it then, and takes it off when the content fits again
+   (80-utilities.css). The width is measured while the frame does not scroll, where the
+   content overflows its box instead.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
+
+    var SELECTOR = '.sedna-scroll-x, .sedna-scroll-fit';
 
     // Watches the scroller and what it holds: the container narrowing and the content
     // growing both change whether it scrolls.
     var sizes = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             var t = entries[i].target;
-            var el = t.classList.contains('sedna-scroll-x') ? t : t.closest('.sedna-scroll-x');
+            var el = t.matches(SELECTOR) ? t : t.closest(SELECTOR);
             if (el) mark(el);
         }
     });
 
     function mark(el) {
         var max = el.scrollWidth - el.clientWidth;
+        if (el.classList.contains('sedna-scroll-fit')) el.toggleAttribute('data-scroll-fit', max > 1);
         // RTL scrolls into negative values in every current engine; the distance
         // from the start is the magnitude either way.
         var pos = Math.abs(el.scrollLeft);
@@ -46,18 +55,18 @@
 
     function markAll(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        var all = scope.querySelectorAll('.sedna-scroll-x');
+        var all = scope.querySelectorAll(SELECTOR);
         for (var i = 0; i < all.length; i++) { mark(all[i]); track(all[i]); }
-        if (scope !== document && scope.classList && scope.classList.contains('sedna-scroll-x')) { mark(scope); track(scope); }
+        if (scope !== document && scope.classList && scope.matches(SELECTOR)) { mark(scope); track(scope); }
         // Rows added into a scroller that is already there change what it holds.
-        var holder = scope !== document && scope.closest ? scope.closest('.sedna-scroll-x') : null;
+        var holder = scope !== document && scope.closest ? scope.closest(SELECTOR) : null;
         if (holder) { mark(holder); track(holder); }
     }
 
     /* Capture, because `scroll` does not bubble. */
     document.addEventListener('scroll', function (e) {
         var el = e.target;
-        if (el && el.classList && el.classList.contains('sedna-scroll-x')) mark(el);
+        if (el && el.classList && el.matches(SELECTOR)) mark(el);
     }, true);
 
     window.addEventListener('resize', function () { markAll(); });
