@@ -91,4 +91,19 @@ public class TouchTargetTests
         var normal = Pixels(height.Groups[1].Value, height.Groups[2].Value);
         Assert.True(normal >= Target, $"--control-height is {normal}px, under the {Target}px touch target.");
     }
+
+    /// <summary>
+    /// A touch target is a size in pixels at the least, whatever the root font size: the touch density's
+    /// control heights, and the large control, are <c>max(Npx, Mrem)</c>, and the pixels are the floor.
+    /// </summary>
+    [Fact]
+    public void The_touch_density_and_the_large_control_keep_pixel_floors()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var touch = Regex.Match(css, @":root :where\(\[data-density=""touch""\]\)[^{]*\{(?<body>[^{}]*)\}");
+        Assert.True(touch.Success);
+        foreach (var token in new[] { "--control-height-sm", "--control-height", "--control-height-lg" })
+            Assert.Matches($@"{token}\s*:\s*max\(\d+px, [\d.]+rem\)", touch.Groups["body"].Value);
+        Assert.Matches(@"--control-height-lg\s*:\s*max\(44px, 2\.75rem\)", css);
+    }
 }

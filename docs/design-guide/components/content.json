@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "40504b1960893fd2"
+    "stamp": "836b480fd5ca6cb5"
   },
   {
     "page": "/carousel",
@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "7ae4ebda77362c7a"
+    "stamp": "c51408bb0cfc93b1"
   },
   {
     "page": "/files",
@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "7528cddab76b0fce"
+    "stamp": "c7627fad172da327"
   },
   {
     "page": "/video",
@@ -65,7 +65,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "c97d6f244d2cd9af"
+    "stamp": "9e78afee3a1cdf54"
   },
   {
     "page": "/audio",
@@ -81,7 +81,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "1416c701830545d0"
+    "stamp": "cf3d4434192e2ce6"
   },
   {
     "page": "/prose",
@@ -96,7 +96,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "b5e2a7fb2cab47a5"
+    "stamp": "6910f574dad504ea"
   },
   {
     "page": "/markdown",
@@ -113,7 +113,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "65ae16daa6af8572"
+    "stamp": "5498ac5642fd6c9e"
   },
   {
     "page": "/diff",
@@ -128,7 +128,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "3b1b5812248d774f"
+    "stamp": "77f41e63cba77b00"
   },
   {
     "page": "/code-blocks",
@@ -144,7 +144,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "aea3ca9755e59b8e"
+    "stamp": "1e2082d2fa4a96c3"
   },
   {
     "page": "/pdf",
@@ -159,7 +159,7 @@
       { "text": "A picture of a scanned page", "instead": "/media#contain-or-cover" }
     ],
     "goals": [ "read-a-pdf" ],
-    "stamp": "3836fb45b15ddbbf"
+    "stamp": "a07ba6ff2a93f378"
   },
   {
     "page": "/qr",
@@ -173,7 +173,7 @@
       { "text": "A code that has to scan with every reader, in a colour pair of the app's own choosing", "instead": "/qr#contrast-that-scans" }
     ],
     "goals": [ "show-a-qr-code", "download-a-qr-code" ],
-    "stamp": "27f3636e32625ff9"
+    "stamp": "e4956bec7d19888c"
   },
   {
     "page": "/editor",
@@ -192,7 +192,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "a4f3ea7ac6d830e2"
+    "stamp": "f0533e2f76df844c"
   },
   {
     "page": "/chat",
@@ -211,6 +211,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "324da0bff12c9792"
+    "stamp": "5035ef35ac4e0d20"
   }
 ]

@@ -446,12 +446,12 @@ at these alphas, so a theme that replaces a ramp carries the tint with it.
 | Scale | Values |
 |---|---|
 | Spacing `--space-1…11` | 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40px |
-| Type `--text-1…11` | 10, 11, 12, 13, 14, 15, 16, 18, 22, 26, 40px |
-| Control heights | 28 / 36 / 44px (44 = the WCAG AAA target) |
+| Type `--text-1…11` | 10, 11, 12, 13, 14, 15, 16, 18, 22, 26, 40px at the default text size, in rem |
+| Control heights | 28 / 36 / 44px at the default text size, in rem (44 = the WCAG AAA target, a floor in pixels) |
 | Motion | 0.12s hover · 0.18s enter/leave · 0.25s value animating |
 | Loops | spin 0.6s · progress 1.1s · skeleton 1.4s · pulse 1.6s |
 | Cell padding | 8px vertical, 12px horizontal |
-| Page cap | 1800px · code clamp 360px |
+| Page cap | 1800px · code clamp 360px (both in rem) |
 
 Body copy is `--text-4` (13px) for content, `--text-5` (14px) for page chrome. Sizes are **not** on
 the spacing scale — a 28px close button is a dimension, not a gap.

@@ -129,7 +129,7 @@ when it should. The unit is decided by what the size holds, never by habit.
 | Kind of size | Unit | Why |
 |---|---|---|
 | A type size (`font-size`, the `--text-*` tokens) | `rem`; `em` for a size relative to its context | follows the root size; the app's own `font-size` on an ancestor still reaches an `em` |
-| The 16px floor of a text field on a coarse pointer | `max(1rem, …)` | Safari on iOS zooms the page under 16 CSS pixels, so the floor is absolute and the field never drops under it; above it the size follows the root |
+| The 16px floor of a text field on a coarse pointer, and the floors of a touch target | `max(16px, 1rem)`, `max(44px, 2.75rem)` | Safari on iOS zooms the page under 16 CSS pixels, so the floor is absolute and the field never drops under it; above it the size follows the root |
 | A width that holds text: a field, dialog, menu, popover, panel, column, tile, toast, tooltip | `rem`; `ch` where a count of characters is meant; `%`, `fr` and `min()`/`max()` with a viewport length where it must fit the screen | the box keeps the same number of letters at any text size |
 | A viewport gutter inside `min()` or `calc()`, such as `100vw - 2rem` | `px` or `rem`; a margin that is only breathing room stays `px` | it is a margin, not text |
 | A height that holds text | `min-height` / `min-block-size` in `rem`, so text that wraps or grows is never clipped | a fixed height is a clip the moment the text grows |
@@ -150,9 +150,13 @@ a media query should follow.
 `font-size-adjust` is set on code beside running text (`06-base-elements.css`), so a monospace span
 keeps the x-height of the text around it.
 
-A test (`UnitsTests`) fails on a `px` font size, on a fixed `height` on a part that holds text and on a
-`px` media query that is not on its list of device queries; `TextSizeScanTests` opens every catalogue
-page at four root sizes.
+`UnitsTests` fails on a `px` font size or type token, on a `px` line height, on a `px` media or container
+query that is not on its list of device queries, and on a size of 12px or more in any property or custom
+property (`--modal-width`, `--status-h`, `--timeline-lead`) that is not on its list of drawn graphics, with
+the reason the list gives. A new size that holds text is `rem`; a new graphic is added to the list.
+`TextSizeScanTests` opens every catalogue page, and each modal, popover, menu, combo panel and toast on
+it, at root sizes of 16, 20, 24 and 32 pixels in a desktop window and a phone's, and fails on text that
+is clipped, spills out of its button or card, or overlaps other text, and on an icon that is clipped.
 
 ## Naming
 

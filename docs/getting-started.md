@@ -244,12 +244,19 @@ If you override it, set the same value in both places or the theme is not found 
 
 ## Text size
 
-Every size that holds text is in `rem`: the type scale, the widths of fields, menus, dialogs and columns,
-and the heights of controls. An app that sets its own root size, for example `html { font-size: 112.5%; }`
-or `html { font-size: 18px; }`, gets all the text at that size and every box that holds it with it. A
-reader who sets a larger default size in the browser gets the same, and the layout's breakpoints move
-with it. Leave `html` alone to keep the browser's size, 16px unless the reader changed it. Spacing,
-corners, borders and shadows stay in pixels.
+Every size that holds text is in `rem`: the type scale, the widths of fields, menus, popovers, dialogs
+(`--modal-width`, `--drawer-width`), columns (`--grid-min`) and the heights of controls. A page that sets
+its own root size gets all of the library's text at that size, and every box that holds it with it.
+Set it as a percentage, `html { font-size: 112.5%; }`, which scales the size the reader chose; a size in
+pixels, `html { font-size: 18px; }`, replaces it, and the reader's own setting no longer reaches the page.
+Leave `html` alone to keep the reader's size.
+
+A media query's `rem` is the browser's default size, not the page's: the layout's breakpoints move with
+the reader's browser setting and stay put when an app sets its own `html` size, while the container
+queries, the widths and the heights follow the page's size. Touch targets and the 16px floor of a text
+field on a coarse pointer keep pixel floors, and spacing, corners, borders and shadows stay in pixels.
+Code beside running text is drawn with `font-size-adjust`, so it can be a few percent smaller than its
+own font's size on Apple platforms.
 
 ## Branding
 
@@ -532,7 +539,7 @@ frame-ancestors 'none'
 
 - `'wasm-unsafe-eval'` is Blazor WebAssembly's, and only an app with WebAssembly components needs it.
 - `style-src-attr 'unsafe-inline'` is for the app's own `style="…"` attributes — the knobs the
-  catalogue sets inline, such as `style="--modal-width: 720px"`. Drop it if the app writes none, or
+  catalogue sets inline, such as `style="--modal-width: 45rem"`. Drop it if the app writes none, or
   moves each into a class of its own.
 - `wss:` is the interactive server circuit; name the host instead of the scheme where it is known.
 - `img-src data: blob:` is for an image pasted into the rich-text editor before the app has stored it.

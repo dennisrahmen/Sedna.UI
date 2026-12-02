@@ -399,4 +399,17 @@ public class UnitsTests
         Assert.Equal("0.52", code.Value);
         Assert.Contains(Declarations(), d => d.Selector == "pre code" && d.Property == "font-size-adjust" && d.Value == "none");
     }
+
+    [Theory]
+    [InlineData(".text-mono")]
+    [InlineData(".kbd")]
+    [InlineData(".badge--mono")]
+    [InlineData(".kv .v")]
+    [InlineData(".agent-tool-name")]
+    [InlineData(".topbar-version")]
+    public void Every_monospace_part_set_beside_text_carries_the_same_x_height(string selector)
+    {
+        // `.text-code` is not one of them: it is a display of code, not code inside a sentence.
+        Assert.Contains(Declarations(), d => d.Selector == selector && d.Property == "font-size-adjust" && d.Value == "0.52");
+    }
 }

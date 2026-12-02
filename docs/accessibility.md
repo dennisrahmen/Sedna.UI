@@ -204,7 +204,7 @@ reach for `<dialog>` before reaching for `.modal-backdrop`.
   built-in themes and a generated one. The rest of the palette has not been audited pair by pair, and
   a full audit across all four theme combinations is still planned.
 - **`.table--stack` throws away column alignment** by design, so comparing one value across rows stops
-  being possible below 640px. It is opt-in for that reason.
+  being possible below 40rem. It is opt-in for that reason.
 
 ## Browser floor
 
