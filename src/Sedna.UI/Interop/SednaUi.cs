@@ -167,6 +167,14 @@ public sealed class SednaUi : ISednaUi
         => _js.InvokeAsync<bool>("sednaUi.menu.openAt", menuId, clientX, clientY, targetId).AsTask();
 
     /// <inheritdoc />
+    public Task<bool> MoveDragItemAsync(string item, string zone, int? index = null)
+        => _js.InvokeAsync<bool>("sednaUi.drag.move", item, zone, index).AsTask();
+
+    /// <inheritdoc />
+    public Task<bool> ResizeByStepsAsync(ElementReference handle, double steps)
+        => _js.InvokeAsync<bool>("sednaUi.resize.step", handle, steps).AsTask();
+
+    /// <inheritdoc />
     public Task ScrollPageTopAsync() => _js.InvokeVoidAsync("sednaUi.scrollPageTop").AsTask();
 
     /// <inheritdoc />

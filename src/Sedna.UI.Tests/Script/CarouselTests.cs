@@ -282,4 +282,37 @@ public class CarouselTests : ScriptTestBase
         // Without a sentence the slide's own label is said.
         await page.WaitForFunctionAsync("() => document.getElementById('live').textContent === '2 of 4'");
     }
+
+    [Fact]
+    public async Task A_second_press_before_the_track_arrives_goes_on_from_where_the_first_is_heading()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Fixture());
+        await WaitForCurrent(page, 1);
+
+        // Two presses in one task: the track has not moved yet for the second.
+        await Js.Run(page, "() => { document.getElementById('next').click(); document.getElementById('next').click(); }");
+        await WaitForCurrent(page, 3);
+        await Js.ScrollAtRest(page, "#track");
+        Assert.Equal(2, await Current(page));
+    }
+
+    [Fact]
+    public async Task With_two_slides_to_a_view_the_last_slide_is_current_at_the_end()
+    {
+        if (NoBrowser) return;
+        var slides = string.Concat(Enumerable.Range(1, 5).Select(i =>
+            $"<div class=\"carousel-slide\" role=\"group\" aria-label=\"{i} of 5\" style=\"flex:0 0 50%;height:60px\">S{i}</div>"));
+        var page = await Open($"""
+            <section class="carousel" data-carousel id="c" style="width:400px">
+              <div class="carousel-track" tabindex="0" aria-label="Slides" id="track">{slides}</div>
+              <button type="button" data-carousel-next id="next" aria-label="Next">Next</button>
+            </section>
+            """, head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
+
+        await Js.Run(page, "() => sednaUi.carousel.go('c', 4)");
+        await Js.ScrollAtRest(page, "#track");
+        Assert.Equal(4, await Current(page));
+        await page.WaitForFunctionAsync("() => document.getElementById('next').getAttribute('aria-disabled') === 'true'");
+    }
 }

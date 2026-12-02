@@ -34,6 +34,21 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Interop.DragMoveButtons" Title="Moving and resizing without dragging" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <strong>Live &mdash; the buttons do what the handles do.</strong> Dragging is never the only way: where it
+            is the only way to reorder or resize something, the app writes another &mdash; a button, a menu item &mdash;
+            for a person who cannot drag. <code>ISednaUi.MoveDragItemAsync(item, zone, index)</code> moves an item to
+            a place the way a drop would and <code>ResizeByStepsAsync(handle, steps)</code> grows or shrinks a
+            <code>[data-resize]</code> handle by steps. Each sends the events a drag does, with
+            <code>Keyboard</code> false, so the one handler serves both.
+        </p>
+        <p>
+            The library builds no handle or move control into a component: what the buttons say and where they sit
+            is the app's.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Interop.DragBoard" Title="Move cards between lanes" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live.</strong> Zones that share a <code>data-drag-group</code> trade items; a zone with

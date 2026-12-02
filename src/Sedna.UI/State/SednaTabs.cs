@@ -49,7 +49,7 @@ public static class SednaTabs
         };
     }
 
-    /// <summary>A panel's attributes: role, id, <c>aria-labelledby</c>, and <c>hidden</c> unless it is selected.</summary>
+    /// <summary>A panel's attributes: role, id, <c>aria-labelledby</c>, and <c>hidden="until-found"</c> unless it is selected.</summary>
     /// <param name="key">This panel's key — the same as its tab's.</param>
     /// <param name="selected">The app's selected key.</param>
     /// <param name="prefix">The same prefix its tab was given.</param>
@@ -62,9 +62,11 @@ public static class SednaTabs
             ["role"] = "tabpanel",
             ["id"] = $"{prefix}-panel-{key}",
             ["aria-labelledby"] = $"{prefix}-tab-{key}",
-            // A bool, not a string: Blazor omits a false boolean attribute entirely,
-            // where the string "false" would still hide the panel.
-            ["hidden"] = !string.Equals(key, selected, StringComparison.Ordinal),
+            // Unselected: `until-found`, so the browser's find-in-page still searches the panel
+            // and shows it on a match, which selects its tab. An engine without that value
+            // hides it as plain `hidden`. Selected: a false bool, which Blazor leaves out
+            // entirely, where the string "false" would still hide the panel.
+            ["hidden"] = string.Equals(key, selected, StringComparison.Ordinal) ? false : "until-found",
         };
     }
 }

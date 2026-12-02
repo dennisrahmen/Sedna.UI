@@ -18,7 +18,7 @@
       { "text": "Whether a connection or a feed is live", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "compare-records", "show-a-status", "label-a-category", "show-a-priority", "mark-ai-generated-values", "finish-parts-in-any-order", "show-a-service-phase", "read-a-record-s-fields", "open-an-item-from-a-list", "mark-ai-generated-content" ],
-    "stamp": "fce0dec00aaeb5f3"
+    "stamp": "96533c0ee5acb642"
   },
   {
     "page": "/chip",
@@ -53,7 +53,7 @@
       { "text": "What a person did, in order", "instead": "/timeline#avatar-markers" }
     ],
     "goals": [ "change-a-value-in-place", "show-who", "show-several-people", "show-presence", "show-acting-as", "list-people", "manage-their-account", "chat-with-people", "pick-a-conversation" ],
-    "stamp": "c760c6e4bca2e51a"
+    "stamp": "dbfe9dea5a26c0cc"
   },
   {
     "page": "/status-dot",
@@ -69,7 +69,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-connection-state" ],
-    "stamp": "1d8402cbfc8b4433"
+    "stamp": "6db2395b201a8b67"
   },
   {
     "page": "/count",
@@ -85,7 +85,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [],
-    "stamp": "9df11f16cad06d8f"
+    "stamp": "e15ae42afee67dcb"
   },
   {
     "page": "/kbd",
@@ -99,7 +99,7 @@
       { "text": "Code or a value the reader copies", "instead": "/badge#identifiers" }
     ],
     "goals": [],
-    "stamp": "b2bffac36202f1b4"
+    "stamp": "33e23f88a9939891"
   },
   {
     "page": "/ribbon",

@@ -97,6 +97,6 @@ public class StateHelperTests
         // A bool, so Blazor omits the attribute on the visible panel instead of rendering
         // hidden="false", which would still hide it.
         Assert.Equal(false, openPanel["hidden"]);
-        Assert.Equal(true, allPanel["hidden"]);
+        Assert.Equal("until-found", allPanel["hidden"]);
     }
 }

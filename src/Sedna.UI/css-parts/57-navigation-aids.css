@@ -65,49 +65,130 @@
    row, the toolbar's alignment. */
 :not(.page, .toolbar, .toolbar-filters, .toolbar-actions) > * + .pagination { margin-block-start: var(--space-7); }
 
+/* ── A strip that scrolls ───────────────────────────────────────────────────
+   `.tabs` and `.topbar-nav` scroll sideways with their scrollbar hidden, so nothing
+   says the row goes on. Each end that has more past it fades out, as the contents
+   list's ends do, by how far the strip has scrolled: a scroll-driven animation of two
+   lengths, so nothing measures. A strip with nothing to scroll has no timeline and the
+   lengths stay at nothing. The selected tab is scrolled into view by 23-tabs.js.
+
+   The start fade is a ramp over the first --space-10 of scrolling and a hold of its
+   full length from there to one pixel past the end, and the end fade a ramp over the last
+   --space-10: a finished scroll-driven animation keeps its last frame when its timeline
+   goes away, so the hold is never finished (the page head, 55-page-structure.css).
+   Off under reduced motion, as the contents list's is, and in forced colours. */
+@property --strip-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --strip-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .tabs, .topbar-nav {
+        /* How far an end fades: the length of the ramps and of the ranges they run over. A
+           forced-colours page sets `--strip-fade-on` to 0, which makes it nothing, so no mask
+           hides the system-coloured text (71-forced-colors.css). */
+        --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
+        mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
+            currentColor calc(100% - var(--strip-fade-end)), transparent);
+        animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
+    }
+    /* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
+    .tabs:dir(rtl), .topbar-nav:dir(rtl) {
+        mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
+            currentColor calc(100% - var(--strip-fade-end)), transparent);
+    }
+}
+@keyframes sedna-strip-fade-start {
+    from { --strip-fade-start: 0px; }
+    to   { --strip-fade-start: var(--strip-fade-size); }
+}
+@keyframes sedna-strip-fade-start-held {
+    from, to { --strip-fade-start: var(--strip-fade-size); }
+}
+@keyframes sedna-strip-fade-end {
+    from { --strip-fade-end: var(--strip-fade-size); }
+    to   { --strip-fade-end: 0px; }
+}
+
 /* ── Breadcrumb ─────────────────────────────────────────────────────────────
    Where this page sits, when the sidebar cannot show it — a record three levels
    inside a section. If the sidebar already highlights the page, a breadcrumb repeats
    it and earns nothing.
 
-   The separator is a pseudo-element on the item, so it is never selected when the
-   trail is copied and is never read out. The last item is the current page: mark it
-   aria-current="page" and leave it as a <span>, not a link to where you already are.
+     <nav aria-label="Breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="/orders">Orders</a></li>
+         <li class="breadcrumb-item" aria-current="page">ORD-4209</li>
+       </ol>
+     </nav>
 
-   Long trails scroll rather than wrap, and the leading edge is what gets cut,
-   because the levels nearest the current page are the useful ones. */
+   An ordered list, so a screen reader counts the levels. The last item is the current
+   page: mark it aria-current="page" and leave it as text, not a link to where you
+   already are.
+
+   The separator is a pseudo-element with empty alternative text, so it is never read
+   out as part of a link's name and never selected when the trail is copied.
+
+   The trail never scrolls. When it is too long for its row the ancestors give up
+   their width — each ends in an ellipsis — and the current page stays whole, wrapping
+   onto a second line rather than being cut. */
 .breadcrumb {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin-bottom: var(--space-6);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
     font-size: var(--text-3);
-    white-space: nowrap;
 }
-.breadcrumb::-webkit-scrollbar { display: none; }
+/* The wrapper may be narrower than its trail: in a flex row it shrinks, and the ancestors
+   give up their width inside it. */
+nav:has(> .breadcrumb) { min-inline-size: 0; }
 .breadcrumb-item {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    flex-shrink: 0;
+    flex: 0 1 auto;
+    min-inline-size: 0;
     color: var(--muted);
+    white-space: nowrap;
+}
+.breadcrumb-item > a {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: inherit;
     text-decoration: none;
+    text-overflow: ellipsis;
 }
 .breadcrumb-item i { font-size: var(--text-5); }
 /* Colour, not an underline. `text-decoration` propagates to every descendant and
    cannot be cancelled by one, so an underline here also underlines the item's icon and
    the `/` separator after it. */
-a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
+.breadcrumb-item > a:hover { color: var(--fg); text-decoration: none; }
+/* Inside the link, because the link clips what overflows it. */
+.breadcrumb-item > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
 .breadcrumb-item + .breadcrumb-item::before {
-    content: '/';
+    content: '/' / '';
+    flex: none;
     color: var(--border-strong);
     /* Not a font glyph choice: a slash is one character wide in any typeface, so
        the trail does not reflow when the font falls back. */
 }
-.breadcrumb-item[aria-current="page"] { color: var(--fg); }
+.breadcrumb-item[aria-current="page"] {
+    flex: none;
+    max-inline-size: 100%;
+    color: var(--fg);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
@@ -115,6 +196,7 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
    height, given back by its minimum height, or in a margin. See "The line a row is centred on" in 06-base-elements.css. */
 .page-link:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .breadcrumb-item:not(:has(> *)) { display: inline-block; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.breadcrumb-item > a:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* A block container has no flex gap, so the separator takes the gap as its own margin. */
 .breadcrumb-item + .breadcrumb-item:not(:has(> *))::before { margin-inline-end: var(--space-3); }
 
@@ -246,6 +328,8 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
+        /* A link brought into view by Tab rests clear of the faded ends, with its ring. */
+        scroll-padding-block: calc(var(--space-10) + var(--space-2));
         padding: var(--space-1);
         margin: calc(-1 * var(--space-1));
         mask-image: linear-gradient(to bottom, transparent, currentColor var(--page-toc-fade-start),
@@ -266,10 +350,14 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
     inherits: false;
     initial-value: 0px;
 }
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     .page-toc {
         animation: sedna-page-toc-fade linear both;
         animation-timeline: scroll(self);
+        /* One pixel past the end, so the animation is never finished: a finished one keeps
+           its last frame when the nav stops scrolling, and the fade would stay on a nav
+           that fits. */
+        animation-range: 0% calc(100% + 1px);
     }
 }
 @keyframes sedna-page-toc-fade {
@@ -403,13 +491,24 @@ a.breadcrumb-item:hover { color: var(--fg); text-decoration: none; }
 }
 /* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
    the shorthand, runs the fade once on a timer, and leaves the button hidden for good. */
-@supports (animation-timeline: scroll()) {
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    /* Hidden by itself, and shown by two animations that follow the scroll: the ramp, and a
+       hold of the shown state to one pixel past the end of the range. With no timeline —
+       the page no longer scrolls — neither applies and the button is gone; a finished
+       animation would have kept it. */
     .back-to-top {
-        animation: sedna-back-to-top linear both;
+        opacity: 0;
+        visibility: hidden;
+        animation: sedna-back-to-top linear none, sedna-back-to-top-held linear none;
         animation-timeline: scroll();
-        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11));
+        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11)),
+            calc(var(--back-to-top-after) + var(--space-11)) calc(100% + 1px);
     }
 }
 @keyframes sedna-back-to-top {
     from { opacity: 0; visibility: hidden; }
+    to   { opacity: 1; visibility: visible; }
+}
+@keyframes sedna-back-to-top-held {
+    from, to { opacity: 1; visibility: visible; }
 }

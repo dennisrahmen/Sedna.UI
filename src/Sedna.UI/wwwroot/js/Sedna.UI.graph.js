@@ -1924,17 +1924,18 @@ function minimap(g, canvas) {
         cy.pan({ x: cy.width() / 2 - m.x * cy.zoom(), y: cy.height() / 2 - m.y * cy.zoom() });
     };
     const onDown = e => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || !e.isPrimary) return;
         dirty = true;
         draw();
-        dragging = true;
+        dragging = e.pointerId;
         canvas.setPointerCapture?.(e.pointerId);
         g.touched = true;
         centreOn(e);
         e.preventDefault();
     };
-    const onMove = e => { if (dragging) centreOn(e); };
+    const onMove = e => { if (dragging !== false && e.pointerId === dragging) centreOn(e); };
     const onUp = e => {
+        if (dragging === false || e.pointerId !== dragging) return;
         dragging = false;
         canvas.releasePointerCapture?.(e.pointerId);
         settle(g);
@@ -2282,7 +2283,7 @@ function menus(g) {
         if (refocus) g.el.focus({ preventScroll: true });
     }
     function onKey(e) {
-        if (menu.hidden) return;
+        if (menu.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
         const list = items();
         const at = list.indexOf(document.activeElement);
         if (e.key === 'Escape') { close(true); e.preventDefault(); e.stopPropagation(); }

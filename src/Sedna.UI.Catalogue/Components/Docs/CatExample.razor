@@ -56,7 +56,7 @@
                 <div class="tab-panel" role="tabpanel" id="@($"{Anchor}-files-1")" aria-labelledby="@($"{Anchor}-file-1")">
                     <CatCode Source="@Source" Label="@($"{Title} — {ExampleFile}")" Flush />
                 </div>
-                <div class="tab-panel" role="tabpanel" id="@($"{Anchor}-files-2")" aria-labelledby="@($"{Anchor}-file-2")" hidden>
+                <div class="tab-panel" role="tabpanel" id="@($"{Anchor}-files-2")" aria-labelledby="@($"{Anchor}-file-2")" hidden="until-found">
                     <CatCode Source="@ExampleSource.For(Companion)" Label="@($"{Title} — {CompanionFile}")" Flush />
                 </div>
             </div>

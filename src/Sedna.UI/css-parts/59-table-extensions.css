@@ -925,7 +925,9 @@
     inset-inline-end: 0;
     inline-size: var(--space-4);
     cursor: col-resize;
-    touch-action: none;
+}
+@media (pointer: coarse) {
+    .col-resize { inline-size: var(--touch-target); }
 }
 /* The column's edge, drawn at rest so the reader sees it can be moved, and full height
    and in the selection colour while it is held. A border, which forced colours paints. */

@@ -23,20 +23,12 @@
 .table--stagger tbody > tr,
 .list--stagger > li {
     animation: sedna-row-in var(--motion-slow) ease-out backwards;
-    animation-delay: calc(var(--row-index, 12) * var(--stagger-step));
+    /* A row's place is its own sibling index, counted from 0 and no later than the twelfth.
+       `initial` makes the property empty on each row, so one a row inherits from an element
+       around it — a list nested in a row of another — is not taken for its own. */
+    --row-index: initial;
+    animation-delay: calc(var(--row-index, min(sibling-index() - 1, 12)) * var(--stagger-step));
 }
-.table--stagger tbody > tr:nth-child(1), .list--stagger > li:nth-child(1) { --row-index: 0; }
-.table--stagger tbody > tr:nth-child(2), .list--stagger > li:nth-child(2) { --row-index: 1; }
-.table--stagger tbody > tr:nth-child(3), .list--stagger > li:nth-child(3) { --row-index: 2; }
-.table--stagger tbody > tr:nth-child(4), .list--stagger > li:nth-child(4) { --row-index: 3; }
-.table--stagger tbody > tr:nth-child(5), .list--stagger > li:nth-child(5) { --row-index: 4; }
-.table--stagger tbody > tr:nth-child(6), .list--stagger > li:nth-child(6) { --row-index: 5; }
-.table--stagger tbody > tr:nth-child(7), .list--stagger > li:nth-child(7) { --row-index: 6; }
-.table--stagger tbody > tr:nth-child(8), .list--stagger > li:nth-child(8) { --row-index: 7; }
-.table--stagger tbody > tr:nth-child(9), .list--stagger > li:nth-child(9) { --row-index: 8; }
-.table--stagger tbody > tr:nth-child(10), .list--stagger > li:nth-child(10) { --row-index: 9; }
-.table--stagger tbody > tr:nth-child(11), .list--stagger > li:nth-child(11) { --row-index: 10; }
-.table--stagger tbody > tr:nth-child(12), .list--stagger > li:nth-child(12) { --row-index: 11; }
 @keyframes sedna-row-in {
     from { opacity: 0; transform: translateY(4px); }
 }

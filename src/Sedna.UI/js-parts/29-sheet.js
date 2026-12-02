@@ -227,6 +227,11 @@
         var speed = d.dy / Math.max(1, e.timeStamp - d.t0);
         if (d.moved > 3) dragged = true;
 
+        // A cancelled gesture is not a release: the sheet goes back to where it rested.
+        if (e.type === 'pointercancel') {
+            if (d.snap) rest(d.sheet, shareOf(d.sheet)); else springBack(d.sheet);
+            return;
+        }
         if (d.snap) { settle(d, speed); return; }
         if (d.dy > d.height * DISTANCE || (speed > FLICK && d.dy > FLICK_FLOOR)) slideOut(d.sheet);
         else springBack(d.sheet);

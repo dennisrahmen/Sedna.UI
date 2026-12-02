@@ -1256,7 +1256,6 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
        the block at 2 or below. The block is a stacking context of its own already. */
     z-index: 3;
     cursor: ns-resize;
-    touch-action: none;
 }
 /* A short bar in the event's hue, shown where the grip can be used. A border, so forced
    colours still draw it. */
@@ -1277,6 +1276,11 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .cal-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 @media (hover: none) {
     .cal-resize::after { opacity: 1; }
+}
+/* A finger needs more of the edge than a hairline: as tall as a touch target, and no more than
+   half of a short block, so the grip never covers the event's own text. */
+@media (pointer: coarse) {
+    .cal-resize { block-size: min(var(--touch-target), 50%); }
 }
 
 /* ── A word on its own ─────────────────────────────────────────────────────

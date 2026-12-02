@@ -120,5 +120,11 @@
         "warn-solid": "CanvasText"
       }
     }
+  },
+  "strip": {
+    "strip-fade-on": {
+      "$type": "number",
+      "$value": 0
+    }
   }
 }

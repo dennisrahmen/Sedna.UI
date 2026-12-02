@@ -44,6 +44,23 @@ public class DragDropTests(CatalogueAppFixture app)
     }
 
     [Fact]
+    public async Task A_button_the_app_writes_moves_a_row_through_the_same_handler_a_drag_uses()
+    {
+        if (app.NoBrowser) return;
+        var page = await Open();
+        Assert.Equal("mv-backup,mv-migrate,mv-canary,mv-promote", await Order(page, "release-moves"));
+
+        await page.Locator("[data-drag-zone=release-moves] [aria-label='Move Run the schema migration down']").ClickAsync();
+        await page.WaitForFunctionAsync(
+            "() => [...document.querySelector('[data-drag-zone=\"release-moves\"]').children].map(el => el.getAttribute('data-drag-item')).join(',') === 'mv-backup,mv-canary,mv-migrate,mv-promote'");
+
+        // A step is as high as its handle says, moved by steps of data-resize-step.
+        var before = await page.EvaluateAsync<double>("() => document.getElementById('move-log').getBoundingClientRect().height");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Taller log" }).ClickAsync();
+        await page.WaitForFunctionAsync("h => document.getElementById('move-log').getBoundingClientRect().height > h", before);
+    }
+
+    [Fact]
     public async Task A_mouse_drag_reaches_the_component_and_its_render_moves_the_row()
     {
         if (app.NoBrowser) return;

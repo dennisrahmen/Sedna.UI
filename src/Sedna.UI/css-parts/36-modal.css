@@ -274,12 +274,11 @@ dialog.modal::backdrop {
    circle is a square nearly three times its size.
 
    The hit target is the part that has to be got right: 6px is not one. It is
-   grown by an absolutely positioned ::before rather than by padding, so a row of
-   button dots occupies exactly the same space as a row of span dots and the two
-   forms stay interchangeable. The insets are deliberately asymmetric — 9px in the
-   block axis is free, while the inline axis may only take half of `.deck-dots`'
-   6px gap, because two overlapping hit areas mean a press lands on the wrong
-   step. */
+   grown by an absolutely positioned ::before rather than by padding. A row of button
+   dots is spaced wider than a row of span dots: `--space-8` between dots, so two
+   neighbours are never closer than 24px centre to centre and each hit area, 24px
+   tall and 26px wide, ends where its neighbour's begins — overlapping areas would
+   put a press on the wrong step. */
 button.deck-dot {
     position: relative;
     padding: 0;
@@ -291,8 +290,9 @@ button.deck-dot::before {
     content: '';
     position: absolute;
     inset-block: -9px;
-    inset-inline: -3px;
+    inset-inline: -10px;
 }
+.deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
 button.deck-dot[aria-current]:hover { background: var(--brand); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }

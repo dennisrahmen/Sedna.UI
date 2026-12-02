@@ -81,7 +81,8 @@ function menus(g) {
     }
 
     function onKey(e) {
-        if (menu.hidden) return;
+        // A chord with Alt, Ctrl or Meta is the browser's, as in every list of this library.
+        if (menu.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
         const list = items();
         const at = list.indexOf(document.activeElement);
         if (e.key === 'Escape') { close(true); e.preventDefault(); e.stopPropagation(); }

@@ -35,7 +35,8 @@ public class ChatActionsReachTests : ScriptTestBase
         await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal("react", await page.EvaluateAsync<string>("() => document.activeElement.id"));
         await page.WaitForFunctionAsync("() => getComputedStyle(document.querySelector('.chat-actions')).opacity === '1'");
-        await page.Keyboard.PressAsync(Keys.Tab);
+        // The strip is a toolbar: one tab stop, and the arrow keys move between its actions.
+        await page.Keyboard.PressAsync("ArrowRight");
         Assert.Equal("reply", await page.EvaluateAsync<string>("() => document.activeElement.id"));
         Assert.Empty(errors);
     }

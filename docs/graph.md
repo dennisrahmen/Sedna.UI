@@ -291,7 +291,9 @@ Each loads the first time a graph uses it.
 - **Drawing links** (cytoscape-edgehandles) — `data-graph-connect`, or a `connect` toggle. Dragging from
   one record to another dispatches `sedna-graph-connect { source, target }`; the line is removed again
   and **the app adds the link to its own data**, as a drop is the app's to make. `data-graph-managed`
-  keeps it instead.
+  keeps it instead. Drawing is a drag with a pointer and has no keyboard form, so an app whose links
+  are made only this way also writes a form or a menu that adds one — two records chosen from lists, or
+  a menu item on the selected record — and makes the same change to its data.
 - **Folding groups** (cytoscape-expand-collapse) — `data-graph-collapse` gives every `data-parent` group
   a fold cue; `expand`, `collapse`, `expand-all` and `collapse-all` act on them.
 - **Outlines** (cytoscape-bubblesets) — `data-graph-hulls`, or a `hulls` toggle: a soft outline in its

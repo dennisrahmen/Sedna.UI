@@ -73,6 +73,8 @@
         /* Data on its way into the step at work is the other thing it points at. */
         --flow-light: Highlight; --flow-line: CanvasText; --flow-tint: Canvas; --flow-glow: Canvas;
         --presence-out-of-office: CanvasText;
+        /* A mask would hide the text a strip's end fades over (57-navigation-aids.css). */
+        --strip-fade-on: 0;
         /* The nested card levels are palette steps, not aliases of --card-bg, and a
            presence mark knocks its glyph out in --surface-here — which on a raised card
            resolves to one of these. */
@@ -234,7 +236,8 @@
     .workflow:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .editor .ql-editor :is(img, video)[data-editor-selected] { outline: 2px solid CanvasText; outline-offset: 2px; }
     /* Inside its header cell, which clips what is drawn past its edge. */
-    .col-resize:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+    .col-resize:focus-visible,
+    .breadcrumb-item > a:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     /* Inside the run's frame, which meets its edge. */
     .test-suite > summary:focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
     .inbox-item:has(.inbox-item-title:focus-visible) { outline: 2px solid CanvasText; outline-offset: -2px; }
