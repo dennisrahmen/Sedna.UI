@@ -80,7 +80,7 @@ public class TouchTargetTests
     public void A_one_time_codes_cells_are_control_sized()
     {
         var css = Assets.StripComments(Assets.Css);
-        var box = Regex.Match(css, @"\.form-input\.form-code\s*\{(?<body>[^{}]*)\}");
+        var box = Regex.Match(css, @"\.form-code\s*\{(?<body>[^{}]*)\}");
         Assert.True(box.Success);
         Assert.Matches(@"--code-cell\s*:\s*var\(--control-height\)", box.Groups["body"].Value);
         var normal = int.Parse(Regex.Match(css, @"--control-height\s*:\s*(\d+)px").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);

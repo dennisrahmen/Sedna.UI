@@ -10234,15 +10234,24 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── 48-form-code.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── One-time code ──────────────────────────────────────────────────────────
-   A short code typed into ONE input — a sign-in code, a PIN — drawn as a row of cells. The
-   input is the field: it carries the `name` a form posts, the `maxlength`, the `pattern` and
-   `required` the browser validates, and the value Blazor binds, and it posts without script.
+   A short code typed into ONE input — a sign-in code, a PIN — drawn as a row of cells. The input
+   is the field: it carries the `name` a form posts, the `maxlength`, the `pattern` and `required` the
+   browser validates, and the value Blazor binds, and it posts without script. A `span.form-code`
+   around it draws what is not the input's: the edge, the cells and the focus ring.
 
-     <input class="form-input form-code" type="text" name="code" style="--code-length: 6"
-            inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required
-            aria-labelledby="code-label">
+     <span class="form-code" style="--code-length: 6">
+       <input class="form-code-input" type="text" name="code" inputmode="numeric"
+              autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required
+              aria-labelledby="code-label">
+     </span>
 
-   `--code-length` is the number of cells and equals `maxlength`; the width is that many cells.
+   `--code-length` is the number of cells and equals `maxlength`; the box is exactly that many
+   cells wide, with nothing before the first or after the last. The input is a cell wider than
+   the box and the box clips it, because a character is followed by letter-spacing and the caret
+   by its own width, and neither may widen the field or scroll it: a full code is cut at the
+   last cell's edge, where nothing more can be typed. A click anywhere in the box is a click in a
+   cell, since the box is all cells.
+
    The cells are painted, not elements: each character takes one cell because the input's
    letter-spacing is the cell's width less one character's, a monospaced face makes that exact,
    and the first character's inset centres it in its cell. A divider between two cells is a
@@ -10250,63 +10259,88 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    heavier. A single input cannot hold a gap, so a group is told by its divider.
 
    The cell is the tier's control height, square, and the type follows it. The edge, the focus
-   ring, the rejected look (`aria-invalid`), the unusual look (`data-state="warn"`) and the
-   disabled look are the text field's, because it is one; the dividers follow the edge.
+   ring, the rejected look (`aria-invalid` on the input), the unusual look (`data-state="warn"`)
+   and the disabled look are the text field's, read from the input by the box; the dividers
+   follow the edge.
 
    A code is digits and Latin letters, which run left to right in every script, so a
    right-to-left page keeps the cells in that order (70-rtl.css).
 
    `.text-code` is the read-only counterpart: a code to be read out and typed elsewhere.
    ─────────────────────────────────────────────────────────────────────────── */
-.form-input.form-code {
+.form-code {
     --code-cell: var(--control-height);
     --code-edge: var(--code-divider);
     --code-length: 6;
     --code-group: var(--code-length);
-    /* The room a cell leaves round its character; the first and last cells sit this far in from
-       the field's edge, which is what lets a full code fit without the field scrolling. */
-    --code-inset: calc((var(--code-cell) - 1ch) / 2);
-    /* The cells set the width, not the field's own line: the cells, the inset at each end, a pixel of
-       edge either side, and two pixels over for the caret after the last character. */
-    width: calc(var(--code-length) * var(--code-cell) + 2 * var(--code-inset) + 4px);
-    max-width: 100%;
-    padding-block: 0;
-    /* The first character's left edge: in from the field's edge by the inset, then by the cell's
-       own room, so its middle is its cell's middle. */
-    padding-inline: calc(2 * var(--code-inset)) 0;
+    display: inline-block;
+    position: relative;
+    box-sizing: border-box;
+    inline-size: calc(var(--code-length) * var(--code-cell));
+    block-size: var(--code-cell);
+    max-inline-size: 100%;
+    overflow: clip;
+    background-color: var(--bg);
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-control);
+    color: var(--fg);
     font-family: var(--font-mono);
     font-size: var(--text-8);
     font-variant-numeric: tabular-nums;
-    /* Every character is followed by this much, which makes its advance exactly one cell. */
-    letter-spacing: calc(var(--code-cell) - 1ch);
-    text-align: start;
-    /* The edges of the cells in the field's own edge colour, drawn over its background: the heavier
-       ones between two groups, then one at every cell's end, then the row's own start. */
+    vertical-align: middle;
+    transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+    /* The dividers between the cells, and the heavier ones between the groups, in the edge colour,
+       drawn over the background: the layers stop one cell short of the end, where the border is. */
     background-image:
         repeating-linear-gradient(to right, transparent 0 calc(var(--code-group) * var(--code-cell) - 3px), var(--code-edge) 0 calc(var(--code-group) * var(--code-cell))),
-        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell)),
-        linear-gradient(var(--code-edge), var(--code-edge));
+        repeating-linear-gradient(to right, transparent 0 calc(var(--code-cell) - 1px), var(--code-edge) 0 var(--code-cell));
     background-size:
         calc((var(--code-length) - 0.5) * var(--code-cell)) 100%,
-        calc(var(--code-length) * var(--code-cell)) 100%,
-        1px 100%;
-    background-position: var(--code-inset) 0;
+        calc((var(--code-length) - 1) * var(--code-cell) + 1px) 100%;
     background-repeat: no-repeat;
     background-origin: padding-box;
 }
-.form-input.form-code--sm {
-    --code-cell: var(--control-height-sm);
-    min-height: var(--control-height-sm);
-    font-size: var(--text-5);
+.form-code-input {
+    display: block;
+    box-sizing: border-box;
+    /* A cell wider than the box, which clips it. */
+    inline-size: calc((var(--code-length) + 1) * var(--code-cell));
+    block-size: 100%;
+    margin: 0;
+    padding-block: 0;
+    /* The first character's left edge: the cell's own room, less the box's border, so its middle is
+       the middle of the first cell. */
+    padding-inline: calc((var(--code-cell) - 1ch) / 2 - 1px) 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    /* Every character is followed by this much, which makes its advance exactly one cell. */
+    letter-spacing: calc(var(--code-cell) - 1ch);
+    text-align: start;
+    line-height: round(1.4em, 2px);
 }
-.form-input.form-code--lg {
-    --code-cell: var(--control-height-lg);
-    min-height: var(--control-height-lg);
-    font-size: var(--text-9);
+.form-code--sm { --code-cell: var(--control-height-sm); font-size: var(--text-5); }
+.form-code--lg { --code-cell: var(--control-height-lg); font-size: var(--text-9); }
+.form-code:has(> .form-code-input:focus) {
+    border-color: var(--field-border-focus);
+    box-shadow: 0 0 0 2px var(--brand-glow);
 }
-.form-input.form-code:disabled { --code-edge: var(--disabled-border); }
-.form-input.form-code[aria-invalid="true"] { --code-edge: var(--field-border-danger); }
-.form-input.form-code[data-state="warn"] { --code-edge: var(--field-border-warn); }
+.form-code:has(> .form-code-input:disabled) {
+    --code-edge: var(--disabled-border);
+    background-color: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    color: var(--disabled-fg);
+    cursor: not-allowed;
+}
+.form-code:has(> .form-code-input[data-state="warn"]) { --code-edge: var(--field-border-warn); border-color: var(--field-border-warn); }
+.form-code:has(> .form-code-input[data-state="warn"]:focus) { box-shadow: 0 0 0 2px var(--focus-ring); }
+/* Rejected after unusual, as the other fields have it: a value both gets the rejected edge. */
+.form-code:has(> .form-code-input[aria-invalid="true"]) { --code-edge: var(--field-border-danger); border-color: var(--field-border-danger); }
+.form-code:has(> .form-code-input[aria-invalid="true"]:focus) { box-shadow: 0 0 0 2px var(--focus-ring); }
+.form-code-input::placeholder { color: var(--placeholder); }
 
 /* ── A code to read out ────────────────────────────────────────────────────
    Plain monospaced text, large, semibold, in the colour of whatever it sits on, so it reads in
@@ -28832,6 +28866,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
        ring that is not painted leaves nothing whatsoever to say where the keyboard is. */
     .btn-bare:focus-visible,
     .form-input:focus,
+    .form-code:has(> .form-code-input:focus),
+    .form-code:has(> .form-code-input[aria-invalid="true"]:focus),
+    .form-code:has(> .form-code-input[data-state="warn"]:focus),
     /* The select declares its ring in the same rule .form-input does, so it needs
        the same restatement here — it was missing, and a focused dropdown in this
        mode had nothing on it at all. */
@@ -28986,7 +29023,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
        the line is --border, which is CanvasText above — and hands the mode back to the tabs. */
     /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
        they are drawn in the system colours the tokens above name. */
-    .form-input.form-code { forced-color-adjust: none; }
+    .form-code { forced-color-adjust: none; }
     .tabs { forced-color-adjust: none; }
     .tabs > * { forced-color-adjust: auto; }
 
@@ -29919,6 +29956,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* ── Tier 2 — the paint ─────────────────────────────────────────────── */
     .btn              { transition: none; }   /* 33 */
     .form-input,
+    .form-code,
     .form-select      { transition: none; }   /* 34 */
     .form-check input[type="checkbox"] { transition: none; }   /* 34 */
     .listbox          { transition: none; }   /* 60 */

@@ -2934,29 +2934,16 @@
       "variants": [
         "form-code--lg",
         "form-code--sm"
-      ],
-      "attributes": [
-        "[aria-invalid=\"true\"]",
-        "[data-state=\"warn\"]"
-      ],
-      "pseudoClasses": [
-        ":disabled"
-      ],
-      "combinedWith": [
-        "form-input"
       ]
     },
     "form-code--lg": {
-      "family": "form-code",
-      "combinedWith": [
-        "form-input"
-      ]
+      "family": "form-code"
     },
     "form-code--sm": {
-      "family": "form-code",
-      "combinedWith": [
-        "form-input"
-      ]
+      "family": "form-code"
+    },
+    "form-code-input": {
+      "family": "form-code-input"
     },
     "form-color": {
       "family": "form-color",
@@ -3154,8 +3141,6 @@
         "form-input--sm"
       ],
       "attributes": [
-        "[aria-invalid=\"true\"]",
-        "[data-state=\"warn\"]",
         "[readonly]",
         "[type=\"file\"]"
       ],
@@ -3167,10 +3152,7 @@
         ":not(:focus)"
       ],
       "combinedWith": [
-        "beam",
-        "form-code",
-        "form-code--lg",
-        "form-code--sm"
+        "beam"
       ]
     },
     "form-input--lg": {

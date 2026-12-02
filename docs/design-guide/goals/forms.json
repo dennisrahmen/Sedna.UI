@@ -185,7 +185,7 @@
       { "page": "/form-code#sign-in-code", "role": "primary" },
       { "page": "/form-code#rejected-code", "role": "part" }
     ],
-    "how": "One .form-input.form-code with --code-length cells, a name, autocomplete=\"one-time-code\", maxlength, pattern and required: the browser validates it and the form posts it with no script. A code to read out is .text-code, in groups, with the digits spelled in .visually-hidden text.",
+    "how": "A span.form-code with --code-length cells around one input.form-code-input with a name, autocomplete=\"one-time-code\", maxlength, pattern and required: the browser validates it and the form posts it with no script. A code to read out is .text-code, in groups, with the digits spelled in .visually-hidden text.",
     "avoid": "A box per character, which posts nothing without script, cannot be validated by the browser and breaks the platform's own paste and autofill."
   },
   {

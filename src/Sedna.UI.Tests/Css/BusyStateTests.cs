@@ -34,7 +34,7 @@ public class BusyStateTests
     {
         "btn",                                  // its own label-hiding busy state, 33-buttons.css
         "form-check", "switch", "form-range", "form-color", "form-color-area", "form-combo-btn", "input-clear", "form-input",
-        "form-select", "form-combo-box", "dropzone", "form-file",   // fields: read-only, not busy
+        "form-select", "form-combo-box", "form-code", "dropzone", "form-file",   // fields: read-only, not busy
         "chip-dismiss", "modal-close", "toast-close", "th-sort", "th-filter", "skip-link", "swatch",
         "deck-dot", "drag-item", "drag-handle", "card-resize", "split-resize", "col-resize", "value-trigger",
         "accordion", "tree", "listbox", "nav-group", "nav-area", "topbar-nav-link", "reasoning",
