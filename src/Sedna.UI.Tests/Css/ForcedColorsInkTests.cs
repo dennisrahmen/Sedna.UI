@@ -115,10 +115,14 @@ public class ForcedColorsInkTests
     {
         if (optedOut.Contains(element)) return true;
         var last = Regex.Match(element, @"[^\s>+~]+$").Value;
-        return optedOut.Any(o =>
-            (element.StartsWith(o, StringComparison.Ordinal) && element.Length > o.Length && "[:.".Contains(element[o.Length], StringComparison.Ordinal))
-            || (!Regex.IsMatch(o, @"[\s>+~]") && (last == o || (last.StartsWith(o, StringComparison.Ordinal) && last.Length > o.Length && "[:.".Contains(last[o.Length], StringComparison.Ordinal)))));
+        return optedOut.Any(o => NamedWithConditions(element, o) || (!Regex.IsMatch(o, @"[\s>+~]") && (last == o || NamedWithConditions(last, o))));
     }
+
+    /// <summary>Whether <paramref name="element"/> is <paramref name="name"/> followed by an attribute, a pseudo-class or another class.</summary>
+    private static bool NamedWithConditions(string element, string name) =>
+        element.Length > name.Length
+        && element.StartsWith(name, StringComparison.Ordinal)
+        && "[:.".Contains(element[name.Length], StringComparison.Ordinal);
 
     /// <summary>The elements the forced block opts out, in the same form <see cref="Element"/> gives.</summary>
     private static HashSet<string> OptedOut(string css)
