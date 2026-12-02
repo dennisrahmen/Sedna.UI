@@ -87,6 +87,7 @@
        <button class="badge-copy" type="button" data-copy="ORD-20418" aria-label="Copy ORD-20418"><i class="ri-file-copy-line"></i></button></span> */
 .badge--mono {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     letter-spacing: 0;
     background: var(--code-bg);
     color: var(--code-fg);

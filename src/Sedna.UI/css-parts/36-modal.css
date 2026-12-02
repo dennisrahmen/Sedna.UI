@@ -35,7 +35,7 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
-    --modal-width: 480px;
+    --modal-width: 30rem;
     width: 100%;
     max-width: var(--modal-width);
     max-height: var(--modal-max-height);

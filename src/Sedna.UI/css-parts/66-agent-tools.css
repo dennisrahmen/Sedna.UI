@@ -85,6 +85,7 @@
     white-space: nowrap;
     color: var(--fg);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     font-weight: 600;
     text-box: trim-both cap alphabetic;

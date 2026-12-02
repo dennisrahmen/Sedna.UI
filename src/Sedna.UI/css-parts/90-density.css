@@ -53,9 +53,11 @@
        page takes it back (DensityScopeTests). */
     --page-pad: var(--space-9);
     --page-banner-pad-block: var(--space-7);
-    --control-height-sm: 2.25rem;
-    --control-height: 2.75rem;
-    --control-height-lg: 3.25rem;
+    /* A touch target keeps its pixels as a floor, as the field's text does: it never shrinks under a
+       smaller root size, and grows with a larger one. */
+    --control-height-sm: max(36px, 2.25rem);
+    --control-height: max(44px, 2.75rem);
+    --control-height-lg: max(52px, 3.25rem);
 }
 
 :root :where([data-density="comfortable"]) {

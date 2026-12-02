@@ -13,20 +13,19 @@ namespace Sedna.UI.Catalogue.Tests;
 /// Measured against the same page at 16 pixels, not against zero: a badge drawn over a corner,
 /// a carousel's next slide outside its track and a collapsed section are meant to overlap or be
 /// out of sight, and they are the same at every size. What a larger root size must not add is
-/// the finding. The three checks are over the text nodes the page shows: a text whose box
+/// the finding. The checks are over the text nodes and icon glyphs the page shows, and over each overlay opened alone: a text whose box
 /// reaches past an ancestor that hides overflow (a truncation with an ellipsis or a line clamp
-/// is meant and passed over), two texts of unrelated elements whose boxes cross, and an element
+/// is meant and passed over), a text that leaves the button, badge or card drawn round it without being clipped, two texts of unrelated elements whose boxes cross, and an element
 /// past the viewport's edge that no scroller of its own contains.
 /// </para>
 /// <para>
-/// Left out because the box is cut by design: a calendar event block is as tall as the event is
-/// long and shows what fits, a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
-/// count badge is drawn over the corner of what it marks, and a sticky save bar and a spotlight's tip are drawn over the page.
+/// Left out because the box is cut by design: a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
+/// count badge is drawn over the corner of what it marks, and a sticky save bar and a spotlight's tip are drawn over the page, and toasts stack over one another.
 /// </para>
 /// <para>
 /// The window is 80 rem wide at every size, so the layout is the one 1280 pixels give at 16
-/// pixels. Open overlays — a menu, a modal — are not on the page until the app opens them, and are not
-/// measured here.
+/// pixels, and again 24.4 rem wide, the layout of a phone. Overlays — a modal, a popover, a dropdown menu, a combo panel, a toast — are opened one at a
+/// time and measured as the page is.
 /// </para>
 /// </remarks>
 [Collection(CatalogueAppCollection.Name)]
@@ -41,27 +40,54 @@ public class TextSizeScanTests(CatalogueAppFixture app)
         async (sizes) => {
           const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           const name = el => {
-            const cls = typeof el.className === 'string' ? el.className.split(/\s+/).filter(Boolean).join('.') : '';
+            const cls = typeof el.className === 'string' ? el.className.split(/\s+/).filter(c => c && !c.includes('--')).join('.') : '';
             return el.tagName.toLowerCase() + (cls ? '.' + cls : '');
           };
           const hidesOverflow = v => v === 'hidden' || v === 'clip';
-          const measure = () => {
-            const found = new Set();
+          const painted = cs => (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
+            ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none');
+          // What is on the page now, in `where` (the page or the overlay that is open).
+          const measure = (where, found, skip) => {
             const items = [];
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             const range = document.createRange();
+            const hiddenAway = el => {
+              if (el.closest('script, style, template, [hidden], .visually-hidden, canvas')) return true;
+              if (!el.getClientRects().length) return true;
+              // Hidden by clipping to nothing, as a chart's data table is until print.
+              for (let a = el; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).clipPath.startsWith('inset(50%')) return true;
+              // A closed disclosure's content is not on the page: only its summary is.
+              if (!el.closest('summary')) for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (a.matches('details:not([open])')) return true;
+              return false;
+            };
+            // One box of text or of a glyph: cut to what scrolls or hides round it, and judged against it.
+            const judge = (el, r, label, slack, glyph) => {
+              let vis = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+              let box = null;
+              for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+                const cs = getComputedStyle(a);
+                const x = hidesOverflow(cs.overflowX), y = hidesOverflow(cs.overflowY);
+                const ar = a.getBoundingClientRect();
+                if ((x || y) && !(cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || a.matches('.visually-hidden, .code-block pre, pre.code-block')) && (ar.width || ar.height) &&
+                    ((x && (vis.right > ar.right + 1.5 || vis.left < ar.left - 1.5)) ||
+                     (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack))))
+                  found.add(where + 'clipped: ' + label + ' by ' + name(a));
+                // The nearest box that is drawn round the text — a button, a badge, a card — which the text
+                // must stay inside even where nothing clips it.
+                if (!box && a !== el && painted(cs) && cs.display !== 'contents' && !cs.display.startsWith('inline')) box = { a, ar, cs };
+                if (cs.overflowX !== 'visible') { vis.left = Math.max(vis.left, ar.left); vis.right = Math.min(vis.right, ar.right); }
+                if (cs.overflowY !== 'visible') { vis.top = Math.max(vis.top, ar.top); vis.bottom = Math.min(vis.bottom, ar.bottom); }
+              }
+              if (box && !glyph && box.cs.overflowX === 'visible' && box.cs.overflowY === 'visible' && (box.ar.width && box.ar.height) &&
+                  (vis.right > box.ar.right + 1.5 || vis.left < box.ar.left - 1.5 || vis.bottom > box.ar.bottom + slack || vis.top < box.ar.top - slack))
+                found.add(where + 'spills: ' + label + ' out of ' + name(box.a));
+              return vis;
+            };
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             for (let node = walker.nextNode(); node; node = walker.nextNode()) {
               const text = node.data.trim();
               if (!text) continue;
               const el = node.parentElement;
-              if (!el || el.closest('script, style, template, [hidden], .visually-hidden, canvas')) continue;
-              if (!el.getClientRects().length) continue;
-              // Hidden by clipping to nothing, as a chart's data table is until print.
-              let hiddenAway = false;
-              for (let a = el; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).clipPath.startsWith('inset(50%')) { hiddenAway = true; break; }
-              // A closed disclosure's content is not on the page: only its summary is.
-              if (!hiddenAway && !el.closest('summary')) for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (a.matches('details:not([open])')) { hiddenAway = true; break; }
-              if (hiddenAway) continue;
+              if (!el || hiddenAway(el) || skip?.has(el)) continue;
               range.selectNodeContents(node);
               const label = name(el) + '|' + text.slice(0, 24);
               // A trimmed line (text-box: trim-both) is drawn inside its line box: the box's ends are not ink.
@@ -69,25 +95,17 @@ public class TextSizeScanTests(CatalogueAppFixture app)
               const slack = own.textBoxTrim && own.textBoxTrim !== 'none' ? parseFloat(own.fontSize) * 0.5 : 1.5;
               // One box per line of the text: a wrapped phrase is not one rectangle.
               for (const r of range.getClientRects()) {
+                if (r.width < 1 || r.height < 1) continue;
+                const vis = judge(el, r, label, slack, false);
+                if (vis.right - vis.left >= 1 && vis.bottom - vis.top >= 1) items.push({ el, r: { ...vis, width: vis.right - vis.left, height: vis.bottom - vis.top }, label });
+              }
+            }
+            // An icon is a glyph drawn from the font on a pseudo-element: it has no text node.
+            for (const el of document.body.querySelectorAll('i[class*="ri-"]')) {
+              if (hiddenAway(el) || skip?.has(el)) continue;
+              const r = el.getBoundingClientRect();
               if (r.width < 1 || r.height < 1) continue;
-              // What of the text can be seen: the box cut to every ancestor that scrolls or hides.
-              let vis = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-              for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
-                const cs = getComputedStyle(a);
-                const x = hidesOverflow(cs.overflowX), y = hidesOverflow(cs.overflowY);
-                const ar = a.getBoundingClientRect();
-                if ((x || y) && !(cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || a.matches('.visually-hidden, .cal-block, .code-block pre, pre.code-block')) && (ar.width || ar.height) &&
-                    ((x && (vis.right > ar.right + 1.5 || vis.left < ar.left - 1.5)) ||
-                     (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack))))
-                  found.add('clipped: ' + label + ' by ' + name(a));
-                if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
-                  const cr = ar;
-                  if (cs.overflowX !== 'visible') { vis.left = Math.max(vis.left, cr.left); vis.right = Math.min(vis.right, cr.right); }
-                  if (cs.overflowY !== 'visible') { vis.top = Math.max(vis.top, cr.top); vis.bottom = Math.min(vis.bottom, cr.bottom); }
-                }
-              }
-              if (vis.right - vis.left >= 1 && vis.bottom - vis.top >= 1) items.push({ el, r: { ...vis, width: vis.right - vis.left, height: vis.bottom - vis.top }, label });
-              }
+              judge(el, r, name(el), 1.5, true);
             }
             items.sort((p, q) => p.r.top - q.r.top);
             for (let i = 0; i < items.length; i++) {
@@ -96,10 +114,11 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 const q = items[j];
                 if (p.el === q.el || p.el.contains(q.el) || q.el.contains(p.el)) continue;
                 if ((p.el.closest('pre') && q.el.closest('.code-block')) || (q.el.closest('pre') && p.el.closest('.code-block'))) continue;
+                if (p.el.closest('.toast') && q.el.closest('.toast')) continue;
                 if (p.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip') || q.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip')) continue;
                 const ix = Math.min(p.r.right, q.r.right) - Math.max(p.r.left, q.r.left);
                 const iy = Math.min(p.r.bottom, q.r.bottom) - Math.max(p.r.top, q.r.top);
-                if (ix > 2 && iy > 2) found.add('overlap: ' + [p.label, q.label].sort().join(' / '));
+                if (ix > 2 && iy > 2) found.add(where + 'overlap: ' + [p.label, q.label].sort().join(' / '));
               }
             }
             const root = document.documentElement;
@@ -115,10 +134,45 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                   if (cs.position === 'fixed' || (a !== el && a !== document.body && cs.overflowX !== 'visible')) { held = true; break; }
                 }
                 if (held) continue;
-                found.add('sideways: ' + name(el) + ' ends ' + Math.round(r.right - root.clientWidth) + 'px past the viewport');
+                found.add(where + 'sideways: ' + name(el) + ' ends ' + Math.round(r.right - root.clientWidth) + 'px past the viewport');
                 n++;
               }
-              if (n === 0) found.add('sideways: the page scrolls sideways');
+              if (n === 0) found.add(where + 'sideways: the page scrolls sideways');
+            }
+          };
+          // The page, then each overlay the app can open: a modal, a popover, a dropdown menu, a combo
+          // panel, a toast. Each is opened alone, measured and closed.
+          const everything = async () => {
+            const found = new Set();
+            measure('', found);
+            // What an overlay shows is what is new on the page: the page under it is not its to overlap.
+            const onPage = new Set();
+            for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); w.nextNode();) if (w.currentNode.parentElement) onPage.add(w.currentNode.parentElement);
+            for (const i of document.body.querySelectorAll('i[class*="ri-"]')) onPage.add(i);
+            const one = async (where, open, close) => {
+              try { open(); } catch { return; }
+              await frames();
+              measure(where + ': ', found, onPage);
+              try { close(); } catch { /* already closed */ }
+              await frames();
+            };
+            for (const d of document.querySelectorAll('dialog:not([open])')) await one('dialog ' + name(d) + '#' + d.id, () => d.showModal(), () => d.close());
+            for (const p of document.querySelectorAll('[popover]:not(dialog)')) await one('popover ' + name(p) + '#' + p.id, () => p.showPopover(), () => p.hidePopover());
+            for (const t of document.querySelectorAll('[data-menu-toggle], [aria-haspopup="menu"], [aria-haspopup="true"]')) {
+              if (!t.getClientRects().length || t.disabled) continue;
+              await one('menu of ' + name(t), () => t.click(), () => window.sednaUi?.menu?.closeAll?.());
+            }
+            for (const c of document.querySelectorAll('input[role="combobox"], .form-combo input')) {
+              if (!c.getClientRects().length || c.disabled || c.readOnly) continue;
+              await one('combo ' + name(c), () => { c.focus(); c.click(); }, () => c.blur());
+            }
+            if (window.sednaUi?.toast) {
+              const templates = [...document.querySelectorAll('template[id]')].filter(t => t.content.querySelector('.toast'));
+              const ids = [];
+              await one('toast', () => {
+                ids.push(window.sednaUi.toast('A message that runs on for a few words, to read at any text size', { timeout: 0 }).id);
+                for (const t of templates) try { window.sednaUi.toast.present(t.id, {}, { timeout: 0 }); } catch { /* wants data */ }
+              }, () => window.sednaUi.toast.dismissAll?.());
             }
             return found;
           };
@@ -141,8 +195,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
             emulate(size);
             document.getAnimations().forEach(a => { if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
             await frames();
-            const found = measure();
-            result[size] = [...found];
+            result[size] = [...(await everything())];
           }
           return result;
         }
@@ -167,15 +220,19 @@ public class TextSizeScanTests(CatalogueAppFixture app)
     {
         if (app.NoBrowser || route.Length == 0) return;
         var problems = new List<string>();
-        var known = new HashSet<string>((await MeasureAsync(route, 1280, 900, [16]))["16"]);
-        foreach (var size in Sizes.Skip(1))
+        // A desktop window and a phone's, each 80 and 24.4 rem wide at every size.
+        foreach (var (width, height, kind) in new[] { (1280, 900, "desktop"), (390, 844, "phone") })
         {
-            // The window grows with the size, so it is 80 rem wide every time: the same layout as at
-            // 16 pixels in 1280, and what is found is what the units do to it. A window of 1280 pixels
-            // holds less at a larger size, and a table that does not fit a narrow card is the reader's
-            // narrow window, which the responsive scans cover.
-            var found = await MeasureAsync(route, 1280 * size / 16, 900 * size / 16, [size]);
-            problems.AddRange(found[size.ToString()].Where(p => !known.Contains(p)).Select(p => $"{size}px root: {p}"));
+            var known = new HashSet<string>((await MeasureAsync(route, width, height, [16]))["16"]);
+            foreach (var size in Sizes.Skip(1))
+            {
+                // The window grows with the size, so it is as many rem wide every time as it is at 16
+                // pixels, and what is found is what the units do to the layout. A window of 1280 pixels
+                // holds less at a larger size, and a table that does not fit a narrow card is the
+                // reader's narrow window, which the responsive scans cover.
+                var found = await MeasureAsync(route, width * size / 16, height * size / 16, [size]);
+                problems.AddRange(found[size.ToString()].Where(p => !known.Contains(p)).Select(p => $"{kind}, {size}px root: {p}"));
+            }
         }
         Assert.True(problems.Count == 0, $"{route}:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
     }

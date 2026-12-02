@@ -54,7 +54,7 @@
     --cal-lanes: 3;
     --cal-event-height: 1.25rem;
     --cal-day-head: 1.75rem;
-    --cal-weeknum-width: 40px;
+    --cal-weeknum-width: 2.5rem;
     display: flex;
     flex-direction: column;
     border: 1px solid var(--border);
@@ -563,7 +563,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     --cal-columns: 7;
     --cal-lanes: 2;
     --cal-event-height: 1.25rem;
-    --cal-label-width: 136px;
+    --cal-label-width: 8.5rem;
     --cal-column-min: 2rem;
     --cal-at: 0;
     --cal-label-edge: var(--shadow-edge-start);
@@ -808,7 +808,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     text-transform: none;
 }
 .cal-holiday > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-4); }
-.cal-weekday > .cal-holiday { block-size: auto; }
+.cal-weekday > .cal-holiday { block-size: auto; min-block-size: 0; }
 .cal-holiday-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container cal-cell (max-width: 4.5rem) {
     .cal-holiday-name { display: none; }

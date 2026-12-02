@@ -528,6 +528,12 @@
    on Escape and light dismiss, and needs no script to show. Fixed in the same
    corner, a phone's full width, a desktop's card. Its parts are the thread and the
    composer above, under a head that names the conversation and closes it. */
+/* The launcher's size is stated once: the launcher draws it, and the flyover sits above it and
+   is as tall as what is left. `html`, not `:root`, which holds tokens only. */
+html {
+    --chat-launcher-size: 3.25rem;
+    --chat-flyover-offset: calc(var(--space-8) + var(--chat-launcher-size) + var(--space-4));
+}
 .chat-launcher {
     position: fixed;
     inset-block-end: calc(var(--space-8) + var(--safe-block-end));
@@ -536,8 +542,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 3.25rem;
-    height: 3.25rem;
+    width: var(--chat-launcher-size);
+    height: var(--chat-launcher-size);
     border: none;
     border-radius: 50%;
     background: var(--brand);
@@ -572,13 +578,13 @@
     inset: auto;
     margin: 0;
     position: fixed;
-    inset-block-end: calc(var(--space-8) + 52px + var(--space-4) + var(--safe-block-end));
+    inset-block-end: calc(var(--chat-flyover-offset) + var(--safe-block-end));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 550;
     display: none;
     flex-direction: column;
     width: min(23.75rem, calc(100vw - 2 * var(--space-8)));
-    height: min(35rem, calc(100dvh - 120px - var(--safe-block-end)));
+    height: min(35rem, calc(100dvh - var(--chat-flyover-offset) - 2 * var(--space-8) - var(--safe-block-end)));
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);

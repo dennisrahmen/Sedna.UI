@@ -60,7 +60,7 @@
     --timeline-line: 1px;
     --timeline-dot: 13px;
     --timeline-marker: 1.6875rem;
-    --timeline-lead: 17px;
+    --timeline-lead: round(calc(var(--text-4) * 1.3), 1px);
     --timeline-gap: var(--space-7);
     --timeline-surface: var(--surface-here, var(--bg));
     list-style: none;
@@ -291,7 +291,7 @@
    have, and the entry text starts wrapping to three words a line. */
 .timeline--aside {
     --timeline-aside: 4.25rem;
-    --timeline-lead: 21px;
+    --timeline-lead: round(calc(var(--text-4) * 1.6), 1px);
     padding-inline-start: calc(var(--timeline-aside) + var(--timeline-marker) / 2 + var(--space-4));
 }
 .timeline--aside > li > .timeline-when {

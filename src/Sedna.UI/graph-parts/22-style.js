@@ -38,10 +38,13 @@ const HOLD_FLOOR = 0.4;
 // The engine's zoom range, at a scale of 1.
 const MIN_ZOOM = 0.05;
 const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
-const LABEL_MAX_PX = 180;
+/* Every size a name is drawn at is in pixels at the text size of 16, and follows the page's own: the
+   root font size, read when the style is built, as a chart's text follows it. */
+const textScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+const labelMaxPx = () => 180 * textScale();
 // A dot's name smaller than this on screen is not drawn at all.
-const MIN_NAME_PX = 6;
-const labelPx = n => 10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0);
+const minNamePx = () => 6 * textScale();
+const labelPx = n => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * textScale();
 const labelSize = n => labelPx(n) / zoomOf(n);
 
 /* How wide a line of text is at a size, measured by the browser once and remembered — the
@@ -126,7 +129,7 @@ function styleFor(colours, icons, options, extra) {
     } : {};
     // A link's name, held at its screen size around dots like a record's.
     const edgeName = dots ? {
-        'font-size': e => 10 / zoomOf(e),
+        'font-size': e => 10 * textScale() / zoomOf(e),
         'text-background-padding': e => 2 / zoomOf(e),
     } : {};
     // What is lit is raised above the rest only where the rest is dimmed by class. Under the
@@ -167,8 +170,8 @@ function styleFor(colours, icons, options, extra) {
                 'text-valign': 'bottom',
                 'text-margin-y': n => 3 / zoomOf(n),
                 'text-wrap': 'ellipsis',
-                'text-max-width': n => LABEL_MAX_PX / zoomOf(n),
-                'min-zoomed-font-size': MIN_NAME_PX * options.scale,
+                'text-max-width': n => labelMaxPx() / zoomOf(n),
+                'min-zoomed-font-size': minNamePx() * options.scale,
                 'text-outline-color': p.ground,
                 'text-outline-width': n => 0.22 * labelSize(n),
                 'text-outline-opacity': 0.95,
@@ -209,7 +212,7 @@ function styleFor(colours, icons, options, extra) {
                 'border-width': 1.5,
                 'border-color': toneColour,
                 'color': p.fg,
-                'font-size': 12.5,
+                'font-size': 12.5 * textScale(),
                 'font-weight': n => (n.data('hub') || n.data('root') ? 600 : 400),
                 'text-valign': 'center',
                 'text-halign': 'center',
@@ -258,14 +261,14 @@ function styleFor(colours, icons, options, extra) {
                 'text-margin-y': -6,
                 'font-weight': 600,
                 'color': p.fg,
-                'font-size': 12,
+                'font-size': 12 * textScale(),
                 'text-outline-width': 0,
                 'text-background-color': p.ground,
                 'text-background-opacity': 0.9,
                 'text-background-padding': 3,
                 'text-background-shape': 'round-rectangle',
                 ...(options.nodes === 'box' ? {} : {
-                    'font-size': n => 12 / zoomOf(n),
+                    'font-size': n => 12 * textScale() / zoomOf(n),
                     'text-margin-y': n => -6 / zoomOf(n),
                     'text-background-padding': n => 3 / zoomOf(n),
                 }),
@@ -360,7 +363,7 @@ function styleFor(colours, icons, options, extra) {
                 // The line fades, not the label on it — arrowheads fade with the line.
                 'line-opacity': options.nodes === 'box' ? 0.8 : 0.4,
                 'label': '',
-                'font-size': dots ? 10 : 11,
+                'font-size': (dots ? 10 : 11) * textScale(),
                 'font-family': p.font,
                 'color': p.soft,
                 'text-background-color': p.ground,

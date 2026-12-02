@@ -39,7 +39,7 @@
     grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-track), 100%), 1fr));
     /* WebKit sizes an auto row before its column has its final width, and a child whose text then
        wraps once more is cut by its own card; max-content measures the row from the children. */
-    grid-auto-rows: max-content;
+    grid-auto-rows: minmax(max-content, auto);
     gap: var(--grid-gap);
 }
 .sedna-grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-track), 100%), 1fr)); }

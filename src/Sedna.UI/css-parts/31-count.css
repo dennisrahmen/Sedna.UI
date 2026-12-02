@@ -93,6 +93,7 @@
     min-width: 0;
     width: var(--count-dot, 8px);
     height: var(--count-dot, 8px);
+    min-height: 0;
     padding: 0;
     inset-inline-start: calc(100% - var(--count-inset) - var(--count-dot, 8px) / 2);
 }

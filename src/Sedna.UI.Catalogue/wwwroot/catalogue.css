@@ -252,7 +252,7 @@
    however short the text is. */
 .cat-tile-text { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
 .cat-tile-text strong { font-size: 0.875rem; color: var(--fg); }
-.cat-tile-text span { font-size: 0.7812rem; color: var(--muted); line-height: 1.55; }
+.cat-tile-text span { font-size: 0.78125rem; color: var(--muted); line-height: 1.55; }
 .cat-tile-go {
     flex-shrink: 0;
     align-self: center;
@@ -394,7 +394,7 @@
     border: 1px solid var(--border);
 }
 .cat-swatch-text { min-width: 0; }
-.cat-swatch-name { font-family: var(--font-mono); font-size: 0.7188rem; word-break: break-all; }
+.cat-swatch-name { font-family: var(--font-mono); font-size: 0.71875rem; word-break: break-all; }
 /* overflow-wrap: anywhere, not word-break: break-all — a token's VALUE is prose-ish
    (`color-mix(in srgb, #2563eb 14%, transparent)`, a whole font stack) and should
    break at its spaces and commas first, and only mid-word when a single run is
@@ -433,7 +433,7 @@
     margin-top: 48px;
     padding-top: 18px;
     border-top: 1px solid var(--border);
-    font-size: 0.7812rem;
+    font-size: 0.78125rem;
     color: var(--muted);
     line-height: 1.7;
 }

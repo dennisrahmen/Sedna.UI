@@ -241,7 +241,7 @@ public class UnitsTests
     public void Code_beside_text_keeps_the_x_height_of_the_text()
     {
         var code = Declarations().Single(d => d.Selector == "code" && d.Property == "font-size-adjust");
-        Assert.Equal("0.51", code.Value);
+        Assert.Equal("0.52", code.Value);
         Assert.Contains(Declarations(), d => d.Selector == "pre code" && d.Property == "font-size-adjust" && d.Value == "none");
     }
 }

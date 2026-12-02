@@ -592,10 +592,13 @@ const HOLD_FLOOR = 0.4;
 // The engine's zoom range, at a scale of 1.
 const MIN_ZOOM = 0.05;
 const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
-const LABEL_MAX_PX = 180;
+/* Every size a name is drawn at is in pixels at the text size of 16, and follows the page's own: the
+   root font size, read when the style is built, as a chart's text follows it. */
+const textScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+const labelMaxPx = () => 180 * textScale();
 // A dot's name smaller than this on screen is not drawn at all.
-const MIN_NAME_PX = 6;
-const labelPx = n => 10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0);
+const minNamePx = () => 6 * textScale();
+const labelPx = n => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * textScale();
 const labelSize = n => labelPx(n) / zoomOf(n);
 
 /* How wide a line of text is at a size, measured by the browser once and remembered — the
@@ -680,7 +683,7 @@ function styleFor(colours, icons, options, extra) {
     } : {};
     // A link's name, held at its screen size around dots like a record's.
     const edgeName = dots ? {
-        'font-size': e => 10 / zoomOf(e),
+        'font-size': e => 10 * textScale() / zoomOf(e),
         'text-background-padding': e => 2 / zoomOf(e),
     } : {};
     // What is lit is raised above the rest only where the rest is dimmed by class. Under the
@@ -721,8 +724,8 @@ function styleFor(colours, icons, options, extra) {
                 'text-valign': 'bottom',
                 'text-margin-y': n => 3 / zoomOf(n),
                 'text-wrap': 'ellipsis',
-                'text-max-width': n => LABEL_MAX_PX / zoomOf(n),
-                'min-zoomed-font-size': MIN_NAME_PX * options.scale,
+                'text-max-width': n => labelMaxPx() / zoomOf(n),
+                'min-zoomed-font-size': minNamePx() * options.scale,
                 'text-outline-color': p.ground,
                 'text-outline-width': n => 0.22 * labelSize(n),
                 'text-outline-opacity': 0.95,
@@ -763,7 +766,7 @@ function styleFor(colours, icons, options, extra) {
                 'border-width': 1.5,
                 'border-color': toneColour,
                 'color': p.fg,
-                'font-size': 12.5,
+                'font-size': 12.5 * textScale(),
                 'font-weight': n => (n.data('hub') || n.data('root') ? 600 : 400),
                 'text-valign': 'center',
                 'text-halign': 'center',
@@ -812,14 +815,14 @@ function styleFor(colours, icons, options, extra) {
                 'text-margin-y': -6,
                 'font-weight': 600,
                 'color': p.fg,
-                'font-size': 12,
+                'font-size': 12 * textScale(),
                 'text-outline-width': 0,
                 'text-background-color': p.ground,
                 'text-background-opacity': 0.9,
                 'text-background-padding': 3,
                 'text-background-shape': 'round-rectangle',
                 ...(options.nodes === 'box' ? {} : {
-                    'font-size': n => 12 / zoomOf(n),
+                    'font-size': n => 12 * textScale() / zoomOf(n),
                     'text-margin-y': n => -6 / zoomOf(n),
                     'text-background-padding': n => 3 / zoomOf(n),
                 }),
@@ -914,7 +917,7 @@ function styleFor(colours, icons, options, extra) {
                 // The line fades, not the label on it — arrowheads fade with the line.
                 'line-opacity': options.nodes === 'box' ? 0.8 : 0.4,
                 'label': '',
-                'font-size': dots ? 10 : 11,
+                'font-size': (dots ? 10 : 11) * textScale(),
                 'font-family': p.font,
                 'color': p.soft,
                 'text-background-color': p.ground,
@@ -1792,9 +1795,9 @@ function fitOf(g, nodes) {
     // name's width on that side — never more than a fraction of a narrow frame, where the
     // drawing would otherwise shrink to a speck.
     const side = g.options.nodes === 'box' ? null : labelSide(g.options);
-    const sideRoom = side && side !== 'bottom' ? Math.min((LABEL_MAX_PX * 0.8 + 16) * s, cy.width() * 0.3) : 0;
+    const sideRoom = side && side !== 'bottom' ? Math.min((labelMaxPx() * 0.8 + 16) * s, cy.width() * 0.3) : 0;
     const labelRoom = g.options.nodes === 'box' ? Math.min(48 * s, cy.width() * 0.2)
-        : sideRoom || Math.min((LABEL_MAX_PX + 32) * s, cy.width() * 0.2);
+        : sideRoom || Math.min((labelMaxPx() + 32) * s, cy.width() * 0.2);
     const room = {
         w: Math.max(cy.width() - labelRoom, cy.width() / 2),
         h: Math.max(cy.height() - Math.min((g.options.nodes === 'box' ? 48 : sideRoom ? 32 : 88) * s, cy.height() * 0.2), cy.height() / 2),
@@ -1983,7 +1986,7 @@ function placeNames(g, all) {
         const r = ((n.data('size') || 20) * held(n) * zoom) / 2;
         const px = labelPx(n) * drawn;
         const bold = n.data('hub') || n.data('root') || n.hasClass('focus');
-        const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), LABEL_MAX_PX * drawn) + 8 * s;
+        const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx() * drawn) + 8 * s;
         const box = side === 'right' ? { x1: x + r + 3 * s, x2: x + r + 3 * s + w, y1: y - px * 0.85, y2: y + px * 0.85 }
             : side === 'left' ? { x1: x - r - 3 * s - w, x2: x - r - 3 * s, y1: y - px * 0.85, y2: y + px * 0.85 }
                 : { x1: x - w / 2, x2: x + w / 2, y1: y + r + 2 * s, y2: y + r + 2 * s + px * 1.7 };
@@ -2091,7 +2094,7 @@ function hush(g) {
             if (n.hasClass('hidden') || kept.has(n) || !inBox(n.position(), box)) return;
             const dot = !n.isParent() && (n.data('display') || g.options.nodes) !== 'box';
             // A dot's name too small to be drawn needs no hushing: far out, that is nearly all of them.
-            if (dot && (n.hasClass('unlabelled') && !insists(n) || labelSize(n) * zoom < MIN_NAME_PX * g.options.scale)) return;
+            if (dot && (n.hasClass('unlabelled') && !insists(n) || labelSize(n) * zoom < minNamePx() * g.options.scale)) return;
             want.push(n);
         });
         if (g.options.edgeLabels === 'always') {

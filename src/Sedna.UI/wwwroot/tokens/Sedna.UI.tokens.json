@@ -382,7 +382,7 @@
         "--space-11": "40px",
         "--control-height-sm": "1.75rem",
         "--control-height": "2.25rem",
-        "--control-height-lg": "2.75rem",
+        "--control-height-lg": "max(44px, 2.75rem)",
         "--touch-target": "32px",
         "--btn-gap": "var(--space-4)",
         "--choice-inset-check": "calc(15px + var(--space-4))",
@@ -1262,9 +1262,9 @@
         "--page-rhythm": "var(--space-8)",
         "--page-pad": "var(--space-9)",
         "--page-banner-pad-block": "var(--space-7)",
-        "--control-height-sm": "2.25rem",
-        "--control-height": "2.75rem",
-        "--control-height-lg": "3.25rem"
+        "--control-height-sm": "max(36px, 2.25rem)",
+        "--control-height": "max(44px, 2.75rem)",
+        "--control-height-lg": "max(52px, 3.25rem)"
       }
     },
     {

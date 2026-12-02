@@ -413,7 +413,7 @@
     inset-block-end: calc(-1 * var(--space-9));
     padding-block-end: var(--space-5);
 }
-@media (min-width: 35.0625rem) {
+@media (width > 35rem) {
     .layout--bottombar .content:has(> .bottombar) > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(-1 * (var(--space-9) + var(--safe-block-end)));
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));

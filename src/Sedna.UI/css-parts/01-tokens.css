@@ -734,7 +734,7 @@
        up with text instead of with a target. */
     --control-height-sm: 1.75rem;
     --control-height:    2.25rem;
-    --control-height-lg: 2.75rem;   /* the WCAG AAA target size */
+    --control-height-lg: max(44px, 2.75rem);   /* the WCAG AAA target size, a floor in pixels */
     /* The hit area a small control grows to on a coarse pointer (69-touch.css). */
     --touch-target:      32px;
 
