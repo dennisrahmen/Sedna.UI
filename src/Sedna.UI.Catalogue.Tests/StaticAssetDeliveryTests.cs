@@ -25,14 +25,13 @@ namespace Sedna.UI.Catalogue.Tests;
 /// byte correctly, and simply makes the site heavier.
 /// </para>
 /// <para>
-/// <c>Cache-Control: no-cache</c> on the two large assets is the right answer and not a
-/// missed opportunity. Their URLs are not fingerprinted — deliberately, because the host
-/// page is the block <c>docs/getting-started.md</c> tells everyone to paste, and a
-/// fingerprinted URL would make the documented page differ from the pasteable one — so a
-/// deploy changes the bytes behind an unchanged URL. <c>no-cache</c> is what keeps that
-/// deploy visible: the response is still stored, still revalidated by ETag, and still
-/// answered with a bodyless 304. A long <c>max-age</c> here would serve last week's
-/// stylesheet.
+/// The host page names every asset through <c>@Assets["…"]</c>, so the address a browser is
+/// given carries a fingerprint of the file's bytes, and a published site serves it for a year as
+/// <c>immutable</c>: a deploy changes the address, and nothing cached is out of date. The address
+/// without a fingerprint is the same file, kept for a minute and then revalidated by ETag and answered
+/// with a bodyless 304 — because a deploy changes the bytes behind it, which
+/// is also why <see cref="HostPageTests"/> compares those bytes with the repository's file.
+/// <c>SiteHeadersTests</c> holds the host page to fingerprinted addresses.
 /// </para>
 /// </remarks>
 [Trait(Scope.Name, Scope.Site)]

@@ -3,14 +3,29 @@ using Sedna.UI;
 using Sedna.UI.Catalogue.Components;
 using Sedna.UI.Catalogue.Guide;
 using Sedna.UI.Catalogue.Health;
+using Sedna.UI.Catalogue.Http;
 using Sedna.UI.Catalogue.Mcp;
 using Sedna.UI.Catalogue.Navigation;
 using Sedna.UI.Catalogue.Theming;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+// The pages are server-rendered HTML of 100KB and more, and nothing in front of the app
+// compresses them. Only HTML: the static assets are served precompressed by MapStaticAssets,
+// and the MCP endpoint answers a few hundred bytes. Over HTTPS as well, since that is the only
+// way the site is reached.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes = ["text/html"];
+});
+
+// The antiforgery cookie is never sent over plain HTTP.
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 
 // Forest, Cobalt and Graphite exist so the Theme builder's live switcher has more
 // than one palette to move between — proof the architecture generates a theme from
@@ -113,6 +128,30 @@ builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 
 
 var app = builder.Build();
 
+// The bare domain answers with a permanent redirect to the main address, keeping path and query
+// and the method (308), so a client that posts to the bare domain's /mcp still posts. The main
+// address answers /mcp itself. First, before anything is rendered for an address nobody
+// should be reading.
+app.Use((context, next) =>
+{
+    SiteHeaders.Apply(context);
+
+    if (SiteHeaders.ApexRedirect(context.Request, new Uri(CatalogueLinks.Site).Host) is { } target)
+    {
+        context.Response.StatusCode = StatusCodes.Status308PermanentRedirect;
+        context.Response.Headers.Location = target;
+        return Task.CompletedTask;
+    }
+
+    // The policy of docs/getting-started.md, with a nonce of its own for each page. Not for the MCP
+    // endpoint: its answers are JSON, and a policy on them says nothing.
+    if (!context.Request.Path.StartsWithSegments("/mcp", StringComparison.OrdinalIgnoreCase))
+        ContentSecurityPolicy.Apply(context);
+    return next(context);
+});
+
+app.UseResponseCompression();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/error", createScopeForErrors: true);
@@ -214,8 +253,10 @@ foreach (var (from, to) in CataloguePages.Moved)
 // thirteen requests before anything could render.
 //
 // This serves the precompressed variant the build already made and gives each asset a
-// real lifetime, from the same manifest the SDK emits. It is an endpoint rather than
-// middleware, which is why it sits here and not where UseStaticFiles used to.
+// lifetime from the same manifest the SDK emits: an address with a fingerprint, which the host
+// page writes through @Assets["…"], is cached for a year as immutable, because a deploy
+// changes it; the same file at its plain address is kept for a minute and then revalidated by ETag. It is an endpoint
+// rather than middleware, which is why it sits here and not where UseStaticFiles used to.
 app.MapStaticAssets();
 
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();

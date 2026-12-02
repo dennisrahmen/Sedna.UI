@@ -126,22 +126,22 @@
 
 /* ── The entry that is still happening ──────────────────────────────────────
    The head of a live record — a job still running, a reply still being drafted.
-   `data-state` rather than a modifier class for the reason `.steps` uses one: an
-   entry has exactly one state and an attribute cannot accidentally carry two.
+   `aria-current="step"`, the one name for the current item in `.steps`, `.agent-plan`
+   and here: it is what a screen reader reads, and the styling reads the same attribute.
 
    A ring, not an animation. A record that pulses is a record nobody can read, and a
    ring survives greyscale, forced colours and the colour-blind palette, where a
    colour change on its own does not. */
-.timeline > li[data-state="current"]::before {
+.timeline > li[aria-current="step"]::before {
     background: var(--brand);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-mark {
+.timeline > li[aria-current="step"] > .timeline-mark {
     border-color: var(--brand);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-what { color: var(--fg); font-weight: 500; }
+.timeline > li[aria-current="step"] > .timeline-what { color: var(--fg); font-weight: 500; }
 
 /* ── An entry with more than a line in it ───────────────────────────────────
    The supporting block under the headline — the error a retry returned, the fields

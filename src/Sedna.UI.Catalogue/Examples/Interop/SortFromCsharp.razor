@@ -1,13 +1,13 @@
 <table class="table">
     <thead>
         <tr>
-            <th aria-sort="@_sort.AriaSort("order")">
+            <th scope="col" aria-sort="@_sort.AriaSort("order")">
                 <button class="th-sort" type="button" @onclick="@(() => Sort("order"))">Order</button>
             </th>
-            <th aria-sort="@_sort.AriaSort("age")">
+            <th scope="col" aria-sort="@_sort.AriaSort("age")">
                 <button class="th-sort" type="button" @onclick="@(() => Sort("age"))">Age</button>
             </th>
-            <th class="col-num" aria-sort="@_sort.AriaSort("items")">
+            <th scope="col" class="col-num" aria-sort="@_sort.AriaSort("items")">
                 <button class="th-sort" type="button" @onclick="@(() => Sort("items"))">Items</button>
             </th>
         </tr>

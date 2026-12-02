@@ -6,19 +6,20 @@
      itself would lay this one bar out as inline text while the reconnect rows stayed
      flex rows.
 
-     Both controls are plain `onclick` handlers, for the same reason the reconnect
-     rows' are: the circuit is gone by the time this bar is visible, so a Blazor
-     handler cannot run. The dismiss is a <button type="button">, not the project template's <span>:
+     Both controls carry `data-status-action`, which the library's Blazor initializer wires, for the same
+     reason the reconnect rows' do: the circuit is gone by the time this bar is
+     visible, so a Blazor handler cannot run, and an inline `onclick` is blocked by a
+     Content Security Policy without `'unsafe-inline'`. The dismiss is a <button type="button">, not the project template's <span>:
      it is a control, and it should be focusable and announced as one. -->
 <div id="blazor-error-ui">
     <div class="status-bar status-bar--error">
         <i class="ri-alert-line"></i>
         <span>Something went wrong. Reload the page to carry on.</span>
-        <button class="status-bar-action" type="button" onclick="location.reload()">
+        <button class="status-bar-action" type="button" data-status-action="reload">
             <i class="ri-refresh-line"></i> <span>Reload</span>
         </button>
         <button class="status-bar-dismiss" type="button" aria-label="Dismiss this message"
-                onclick="this.closest('#blazor-error-ui').style.display='none'">
+                data-status-action="dismiss">
             <i class="ri-close-line"></i>
         </button>
     </div>

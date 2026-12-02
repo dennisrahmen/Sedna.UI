@@ -13,5 +13,7 @@ internal static class CatalogueLinks
     public const string NuGet = "https://www.nuget.org/packages/Sedna.UI/";
     public const string Releases = "https://github.com/dennisrahmen/Sedna.UI/releases";
     public const string Icons = "https://remixicon.com";
+    /// <summary>The one remote host the catalogue loads from, and only for a photograph.</summary>
+    public const string PhotoHost = "images.unsplash.com";
     public const string Licence = "https://www.apache.org/licenses/LICENSE-2.0";
 }

@@ -26,8 +26,10 @@ public class HostPageTests(CatalogueAppFixture app)
     private const string BootJs = "_content/Sedna.UI/js/Sedna.UI.boot.js";
     private const string IconCss = "_content/Sedna.UI/lib/remixicon/remixicon.css";
 
-    private static string AppRazor =>
-        File.ReadAllText(Path.Combine(CatalogueAssets.AppDir, "Components", "App.razor"));
+    // Each @Assets["x"] read as x: the page writes its assets through the fingerprinting helper,
+    // and the documented block they are compared with names the plain path.
+    private static string AppRazor => HostPageAssets.Plain(
+        File.ReadAllText(Path.Combine(CatalogueAssets.AppDir, "Components", "App.razor")));
 
     [Fact]
     public void The_host_page_links_the_shipped_stylesheet() =>
@@ -48,6 +50,24 @@ public class HostPageTests(CatalogueAppFixture app)
     /// Both copies, because the documented block is what a consuming app pastes and
     /// this app's own host page is what proves the block runs.
     /// </remarks>
+    /// <summary>
+    /// The page declares its colour schemes in the markup, so the first frame, before the stylesheet,
+    /// is drawn dark for a dark page. All three copies, as the viewport meta is.
+    /// </summary>
+    [Fact]
+    public void The_host_page_declares_its_colour_schemes_before_the_stylesheet_arrives()
+    {
+        var documented = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "getting-started.md"));
+        var snippet = File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "HostPage.html"));
+
+        foreach (var (name, source) in new[] { ("App.razor", AppRazor), ("getting-started.md", documented), ("Index/HostPage.html", snippet) })
+        {
+            var meta = source.IndexOf("""<meta name="color-scheme" content="dark light" />""", StringComparison.Ordinal);
+            Assert.True(meta >= 0, $"{name} has no <meta name=\"color-scheme\">.");
+            Assert.True(meta < source.IndexOf(IconCss, StringComparison.Ordinal), $"{name} declares it after the first stylesheet.");
+        }
+    }
+
     [Fact]
     public void The_host_page_opts_into_the_display_edges()
     {
@@ -325,7 +345,7 @@ public class HostPageTests(CatalogueAppFixture app)
     public async Task The_documented_brand_block_leaves_the_readers_palette_in_forced_colours()
     {
         if (app.NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
-        var context = await app.Browser!.NewContextAsync(new() { ForcedColors = ForcedColors.Active });
+        var context = await app.Browser!.NewContextAsync(new() { ForcedColors = ForcedColors.Active, BypassCSP = true });
         try
         {
             var page = await context.NewPageAsync();

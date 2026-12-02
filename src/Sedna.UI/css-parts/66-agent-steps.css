@@ -46,9 +46,9 @@
 
    ── Plan ──
    What the agent means to do and how far it got: `data-state` on each <li> — done,
-   current, skipped, or none for one still to come.
+   skipped, or none for one still to come — and `aria-current="step"` on the one in hand.
 
-   Plan states: done, current, skipped.
+   Plan states: done, skipped.
 
    `.agent-plan--todo` is a list the reader works through with the agent — a todo list,
    the messages queued behind the one being answered: a done item is struck through as
@@ -167,8 +167,8 @@
 }
 .agent-plan > li[data-state="done"] { color: var(--muted); }
 .agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--go-on-solid); box-shadow: none; }
-.agent-plan > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.agent-plan > li[data-state="current"] .agent-plan-mark { box-shadow: none; }
+.agent-plan > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.agent-plan > li[aria-current="step"] .agent-plan-mark { box-shadow: none; }
 .agent-plan > li[data-state="skipped"] { color: var(--muted); }
 .agent-plan > li[data-state="skipped"] .agent-plan-label { text-decoration: line-through; }
 .agent-plan > li[data-state="skipped"] .agent-plan-mark { box-shadow: inset 0 0 0 1.5px var(--border); }

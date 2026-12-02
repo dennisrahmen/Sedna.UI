@@ -36,7 +36,7 @@ internal static class CatalogueAssets
     /// to tolerate a runner with no egress rather than fail on one.
     /// </para>
     /// </remarks>
-    public const string PhotoHost = "images.unsplash.com";
+    public const string PhotoHost = Sedna.UI.Catalogue.Navigation.CatalogueLinks.PhotoHost;
 
     /// <summary>
     /// Every file the catalogue's content is written in: the example sources, the

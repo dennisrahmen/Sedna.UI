@@ -379,6 +379,14 @@ function iconPainter(host) {
         remove: () => probe.remove(),
     };
 }
+const ENGINE_STYLE_ID = '__________cytoscape_stylesheet';
+function declareEngineStyle() {
+    if (document.getElementById(ENGINE_STYLE_ID)) return;
+    const marker = document.createElement('meta');
+    marker.id = ENGINE_STYLE_ID;
+    marker.name = 'sedna-ui-engine-style';
+    document.head.append(marker);
+}
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GLIDE_LIMIT = 12000;
 const glides = g => !reducedMotion() && document.visibilityState === 'visible' && g.cy.elements().length <= GLIDE_LIMIT;
@@ -3895,6 +3903,7 @@ async function start(g) {
     if (g.model.nodes.some(n => n.icon)) await Promise.race([g.icons.ready(), new Promise(r => setTimeout(r, 1500))]);
     if (g.disposed) return;
     const count = g.model.nodes.length + g.model.edges.length;
+    declareEngineStyle();
     g.cy = cytoscape({
         headless: true,
         styleEnabled: true,

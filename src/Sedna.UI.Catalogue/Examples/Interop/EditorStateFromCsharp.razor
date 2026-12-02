@@ -31,7 +31,7 @@
 
     @if (_attachments.Count > 0)
     {
-        <ul class="list list--cards" aria-label="Attachments">
+        <ul role="list" class="list list--cards" aria-label="Attachments">
             @foreach (var file in _attachments)
             {
                 <li>

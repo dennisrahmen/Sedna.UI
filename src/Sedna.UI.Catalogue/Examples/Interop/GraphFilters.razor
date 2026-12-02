@@ -10,7 +10,7 @@
                     <span class="graph-key"><span class="graph-swatch @kind.Swatch"></span><span>@kind.Name</span></span>
                 </label>
             }
-            <label class="switch"><input type="checkbox" @bind="_retired" @bind:after="Apply" /> <span>Retired</span></label>
+            <label class="switch"><input role="switch" type="checkbox" @bind="_retired" @bind:after="Apply" /> <span>Retired</span></label>
         </div>
         <select class="form-input form-select form-select--sm sedna-w-fit" aria-label="Team"
                 @bind="_team" @bind:after="Apply">

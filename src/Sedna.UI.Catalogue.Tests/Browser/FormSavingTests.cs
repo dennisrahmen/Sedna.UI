@@ -35,8 +35,11 @@ public class FormSavingTests(CatalogueAppFixture app)
     private static Task<bool> Dirty(IPage page) =>
         page.Locator(Form).EvaluateAsync<bool>("f => f.hasAttribute('data-dirty')");
 
+    // A clean form's bar is clipped to nothing and out of the layout, not display: none, so its status
+    // stays a live region (46-form-layout.css); a dirty form's bar takes its own size.
     private static Task<string> SaveBarDisplay(IPage page) =>
-        page.Locator($"{Form} .form-actions--save-bar").EvaluateAsync<string>("e => getComputedStyle(e).clipPath !== 'none' ? 'clipped' : getComputedStyle(e).display");
+        page.Locator($"{Form} .form-actions--save-bar").EvaluateAsync<string>(
+            "e => e.getBoundingClientRect().width > 1 && getComputedStyle(e).clipPath === 'none' ? 'shown' : 'clipped'");
 
     [Fact]
     public async Task The_save_bar_comes_and_goes_with_the_components_own_state()
@@ -50,7 +53,7 @@ public class FormSavingTests(CatalogueAppFixture app)
         var name = page.Locator("#uc-name");
         await name.FillAsync("North depot, gate B");
         await page.WaitForFunctionAsync($"() => document.querySelector('{Form}').hasAttribute('data-dirty')");
-        Assert.Equal("flex", await SaveBarDisplay(page));
+        Assert.Equal("shown", await SaveBarDisplay(page));
 
         // Typed back to what was saved is not a change.
         await name.FillAsync("North depot");

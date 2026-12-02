@@ -393,7 +393,7 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         var html = await app.Client.GetStringAsync("/theme-builder");
 
         // Applied to the page, and printed for copying: the same text in both places.
-        Assert.Matches(new Regex(@"<style>/\* brand.css: the Sedna.UI theme builder[^<]*</style>"), html);
+        Assert.Matches(new Regex(@"<style(?: nonce=""[^""]*"")?>/\* brand.css: the Sedna.UI theme builder[^<]*</style>"), html);
         Assert.Contains("id=\"theme-css\"", html, StringComparison.Ordinal);
         Assert.Contains("data-copy-target", html, StringComparison.Ordinal);
         Assert.Contains("type=\"color\"", html, StringComparison.Ordinal);

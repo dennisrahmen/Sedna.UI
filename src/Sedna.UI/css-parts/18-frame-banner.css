@@ -97,6 +97,7 @@
 .page-banner-body > * { margin-block: 0; }
 .page-banner-body > * + * { margin-block-start: var(--space-3); }
 .page-banner-title {
+    text-wrap: balance;
     display: block;
     color: var(--fg);
     font-size: inherit;
