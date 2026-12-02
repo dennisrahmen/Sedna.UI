@@ -298,7 +298,7 @@ public class HostPageTests(CatalogueAppFixture app)
     {
         if (app.NoBrowser) return;
         var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand-text').trim(), c.getPropertyValue('--brand-soft').trim(), c.getPropertyValue('--accent').trim()]; }";
-        var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active } : new());
+        var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active, BypassCSP = true } : new() { BypassCSP = true });
         try
         {
             var page = await context.NewPageAsync();
@@ -313,7 +313,7 @@ public class HostPageTests(CatalogueAppFixture app)
         }
         finally { await context.CloseAsync(); }
 
-        var plain = await app.Browser!.NewContextAsync(new());
+        var plain = await app.Browser!.NewContextAsync(new() { BypassCSP = true });
         try
         {
             var page = await plain.NewPageAsync();
