@@ -478,7 +478,7 @@
             .map(function (c) { return c.getAttribute('data-value') || ''; }).join(', ');
         var error = host.querySelector('[data-combo-error]');
         var sentence = host.querySelector('[data-combo-live]');
-        var text = sentence ? (sentence.getAttribute('data-combo-invalid') || '').replace(/\{(labels|label)\}/g, labels) : '';
+        var text = sentence ? (sentence.getAttribute('data-combo-invalid') || '').replace(/\{(labels|label)\}/g, function () { return labels; }) : '';
         if (error) {
             if (bad && text) error.textContent = text;
             error.hidden = !(bad && text);

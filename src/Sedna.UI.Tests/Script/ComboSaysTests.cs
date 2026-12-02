@@ -96,4 +96,17 @@ public class ComboSaysTests : ScriptTestBase
         // Forced colours gives the text, and with it the decoration, the system text colour, against the system ground.
         Assert.NotEqual(look[3], look[2]);
     }
+
+    [Fact]
+    public async Task A_refused_entry_with_dollar_signs_in_it_is_said_as_typed()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Fixture);
+        await page.FocusAsync("#in");
+        await page.Keyboard.TypeAsync("a$&b");
+        await page.Keyboard.PressAsync("Enter");
+        Assert.Equal("a$&b is not an address.", await Said(page));
+        Assert.Equal("a$&b is not an address.", (await page.TextContentAsync("#err"))!.Trim());
+        Assert.Empty(errors);
+    }
 }

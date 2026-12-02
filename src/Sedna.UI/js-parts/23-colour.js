@@ -153,7 +153,7 @@
             .replace(/\{s\}/g, String(Math.round(st.s * 100)))
             .replace(/\{v\}/g, String(Math.round(st.v * 100)))
             .replace(/\{a\}/g, String(Math.round(st.a * 100)))
-            .replace(/\{hex\}/g, hex);
+            .replace(/\{hex\}/g, function () { return hex; });
     }
 
     // Writes the state everywhere but `skip` (the field the reader is typing in), and

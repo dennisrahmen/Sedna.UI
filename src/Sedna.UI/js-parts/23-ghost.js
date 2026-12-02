@@ -83,7 +83,7 @@
         if (!live || !said || said.get(area) === suggestion) return;
         said.set(area, suggestion);
         var sentence = live.getAttribute('data-ghost-said');
-        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, suggestion) : suggestion;
+        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, function () { return suggestion; }) : suggestion;
     }
 
     function clear(mirror) {

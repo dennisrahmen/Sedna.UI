@@ -5206,7 +5206,7 @@ window.sednaUi = window.sednaUi || {};
             .replace(/\{s\}/g, String(Math.round(st.s * 100)))
             .replace(/\{v\}/g, String(Math.round(st.v * 100)))
             .replace(/\{a\}/g, String(Math.round(st.a * 100)))
-            .replace(/\{hex\}/g, hex);
+            .replace(/\{hex\}/g, function () { return hex; });
     }
 
     // Writes the state everywhere but `skip` (the field the reader is typing in), and
@@ -5918,7 +5918,7 @@ window.sednaUi = window.sednaUi || {};
             .map(function (c) { return c.getAttribute('data-value') || ''; }).join(', ');
         var error = host.querySelector('[data-combo-error]');
         var sentence = host.querySelector('[data-combo-live]');
-        var text = sentence ? (sentence.getAttribute('data-combo-invalid') || '').replace(/\{(labels|label)\}/g, labels) : '';
+        var text = sentence ? (sentence.getAttribute('data-combo-invalid') || '').replace(/\{(labels|label)\}/g, function () { return labels; }) : '';
         if (error) {
             if (bad && text) error.textContent = text;
             error.hidden = !(bad && text);
@@ -6654,7 +6654,7 @@ window.sednaUi = window.sednaUi || {};
         if (!live || !said || said.get(area) === suggestion) return;
         said.set(area, suggestion);
         var sentence = live.getAttribute('data-ghost-said');
-        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, suggestion) : suggestion;
+        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, function () { return suggestion; }) : suggestion;
     }
 
     function clear(mirror) {
