@@ -17031,6 +17031,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .table :is(td, th)[data-editing] > .cell-editor:focus,
     .table tr[data-editing] > :is(td, th) > .cell-editor:focus { outline: 2px solid CanvasText; outline-offset: -2px; }
     .table tbody tr[aria-selected="true"] > td { outline: 2px solid Highlight; outline-offset: -2px; }
+    .table tbody tr[aria-selected="true"]:focus-visible > td { outline-offset: -4px; }
     .table:is([role="grid"], [role="treegrid"]) :is(td, th)[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
     .table :is(td, th)[data-editing] > .cell-editor,
     .table tr[data-editing] > :is(td, th) > .cell-editor { outline: 1px solid CanvasText; outline-offset: -1px; }
@@ -17154,7 +17155,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .nav-status-dot,
     .chart-swatch,
     .tree-toggle,
-    .cal-month--mini .cal-day--in-range { outline: 1px solid Canvas; outline-offset: 0; }
+    .tr-clickable:hover .btn { outline: 1px solid Canvas; outline-offset: 0; }
+    .cal-month--mini .cal-day--in-range { outline: 2px dotted Highlight; outline-offset: -2px; }
     .btn:active,
     button.list-row:active { outline: 2px solid Highlight; outline-offset: -2px; }
 }
