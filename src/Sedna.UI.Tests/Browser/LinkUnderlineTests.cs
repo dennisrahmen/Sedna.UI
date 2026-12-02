@@ -27,4 +27,21 @@ public class LinkUnderlineTests : ScriptTestBase
         Assert.All(plain, l => Assert.DoesNotContain("underline", l, StringComparison.Ordinal));
         Assert.Empty(errors);
     }
+
+    /// <summary><c>TintedTextContrastTests</c> measures --fg on the banner's tint, which is what a link in its words inherits; this holds the link to it.</summary>
+    [Fact]
+    public async Task A_link_in_a_page_banner_takes_the_words_ink_whatever_class_it_carries()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <div class="page-banner page-banner--warn"><div class="page-banner-body">Words <a id="a" href="#">plain</a> <a id="b" class="text-sm" href="#">text</a></div></div>
+            """);
+        await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-variant', 'light'); return true; }");
+        var colours = await page.EvaluateAsync<string[]>("""
+            () => ['a', 'b'].map(i => getComputedStyle(document.getElementById(i)).color).concat([getComputedStyle(document.querySelector('.page-banner-body')).color])
+            """);
+        Assert.Equal(colours[2], colours[0]);
+        Assert.Equal(colours[2], colours[1]);
+        Assert.Empty(errors);
+    }
 }
