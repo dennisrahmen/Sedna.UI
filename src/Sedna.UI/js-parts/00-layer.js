@@ -89,7 +89,7 @@
         gone.forEach(function (w) { try { w.fn(); } catch (e) { /* the next one still runs */ } });
     }
     function whenGone(el, fn) {
-        if (!el || typeof MutationObserver !== 'function') return function () { };
+        if (!el) return function () { };
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {

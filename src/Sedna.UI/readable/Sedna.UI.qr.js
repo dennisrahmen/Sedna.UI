@@ -927,13 +927,9 @@ function rejudge() {
     for (const q of codes) if (q.symbol && q.el.isConnected) judge(q);
 }
 
-if (typeof MutationObserver === 'function') {
-    new MutationObserver(rejudge).observe(document.documentElement, { attributes: true });
-}
-if (typeof matchMedia === 'function') {
-    for (const query of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
-        try { matchMedia(query).addEventListener('change', rejudge); } catch (e) { /* an engine without it */ }
-    }
+new MutationObserver(rejudge).observe(document.documentElement, { attributes: true });
+for (const query of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
+    matchMedia(query).addEventListener('change', rejudge);
 }
 
 /* ── 70-export.js ──────────────────────────────────────────────── */

@@ -54,10 +54,12 @@ body {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 /* A link in running text is told from the words round it by more than its colour: the accent
-   against body text is under 3:1 in the dark variant (WCAG 1.4.1). It is the link with no
-   class — a link that is a control, a row, a tile or a tab names its family and is told from
-   text by its frame, and keeps `none` above. */
-a:not([class]) {
+   against body text is under 3:1 in the dark variant (WCAG 1.4.1). It is every link that is not
+   one of the library's link-like families — a control, a tab, a row, a tile, a menu item — which are
+   told from text by their frame and keep `none` above. So a link with no class, `class=""`, a
+   NavLink's `active` or a text utility is underlined, and a link that names a family below is not.
+   A new family that can be an <a> is added to this list (`LinkUnderlineTests` reads the examples). */
+a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.nav-link):not(.nav-link-tool):not(.nav-area):not(.nav-status-card):not(.topbar-nav-link):not(.topbar-btn):not(.topbar-version):not(.bottombar-item):not(.list-row):not(.card):not(.stat):not(.chip):not(.cal-event):not(.cal-block):not(.cal-agenda-title):not(.file-tile):not(.file-tile-open):not(.file-item):not(.file-cell):not(.app-switcher-item):not(.menu-item):not(.tree-row):not(.source-card):not(.link-preview):not(.search-item):not(.inbox-item-title):not(.toast-body):not(.skip-link):not(.back-link):not(.back-to-top):not(.breadcrumb-item):not(.form-section-action):not(.user-signout):not(.workflow-node):not(.chat-mention):not(.chat-replies):not(.output-frame-loc):not(.media-open):not(.gallery):not(.th-sort):not(.brand) {
     text-decoration: underline;
     text-decoration-thickness: from-font;
     text-underline-offset: 0.14em;

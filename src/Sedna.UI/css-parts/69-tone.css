@@ -260,9 +260,10 @@
 
 /* A page banner under the topbar: its tint, its edge, and its icon and dismiss in its ink
    (18-frame-banner.css reads --tone-fg for those); the words keep the page's ink. A link in
-   its words takes that ink and an underline, as in an alert. */
+   its words takes that ink and an underline, as in an alert, whatever other class it carries: the accent
+   on the warn tint in light is 4.43:1, under the 4.5 a link in text needs. */
 .page-banner:is(.page-banner--brand, .page-banner--go, .page-banner--warn, .page-banner--danger, .page-banner--info, .page-banner--secret) { background: var(--tone-bg); border-block-end-color: var(--tone-border); }
-.page-banner:is(.page-banner--brand, .page-banner--go, .page-banner--warn, .page-banner--danger, .page-banner--info, .page-banner--secret) .page-banner-body a:not([class]) { color: inherit; text-decoration: underline; }
+.page-banner:is(.page-banner--brand, .page-banner--go, .page-banner--warn, .page-banner--danger, .page-banner--info, .page-banner--secret) .page-banner-body a:not(:is(.btn, .btn-bare)) { color: inherit; text-decoration: underline; }
 
 /* Chips. */
 /* A chip is a control, so its edge is its ink, as a toned button's is. */

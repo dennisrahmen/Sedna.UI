@@ -41,7 +41,7 @@
 (function (ui) {
 
     var PICKER = '[data-color-picker]';
-    var states = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var states = new WeakMap();
     var writing = false;
     var drag = null;
 
@@ -125,7 +125,7 @@
     }
 
     function stateOf(picker) {
-        var st = states ? states.get(picker) : picker.__sednaColour;
+        var st = states.get(picker);
         if (st) return st;
         st = { h: 0, s: 1, v: 1, a: 1 };
         var fields = own(picker, '[data-color-value]');
@@ -133,7 +133,7 @@
             var c = parse(fields[i].value);
             if (c) { set(st, c); break; }
         }
-        if (states) states.set(picker, st); else picker.__sednaColour = st;
+        states.set(picker, st);
         return st;
     }
 
@@ -153,7 +153,7 @@
             .replace(/\{s\}/g, String(Math.round(st.s * 100)))
             .replace(/\{v\}/g, String(Math.round(st.v * 100)))
             .replace(/\{a\}/g, String(Math.round(st.a * 100)))
-            .replace(/\{hex\}/g, hex);
+            .replace(/\{hex\}/g, function () { return hex; });
     }
 
     // Writes the state everywhere but `skip` (the field the reader is typing in), and
@@ -338,7 +338,7 @@
     function syncAll() {
         var pickers = document.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
-            var known = states ? states.has(pickers[i]) : !!pickers[i].__sednaColour;
+            var known = states.has(pickers[i]);
             if (!known || !pickers[i].style.getPropertyValue('--picker-hue')) render(pickers[i]);
         }
     }
@@ -346,7 +346,7 @@
     function resync(form) {
         var pickers = form.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
-            if (states) states.delete(pickers[i]); else pickers[i].__sednaColour = null;
+            states.delete(pickers[i]);
             render(pickers[i]);
         }
     }
@@ -374,9 +374,7 @@
             var form = e.target;
             setTimeout(function () { if (form && form.querySelectorAll) resync(form); }, 0);
         }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
-        }
+        new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

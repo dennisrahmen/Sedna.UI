@@ -22,8 +22,8 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    var said = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var said = new WeakMap();
     // The slide a press has sent the track towards and it has not yet reached, so a second
     // press before it arrives goes on from there instead of from where the track still is.
     var heading = new WeakMap();
@@ -114,7 +114,6 @@
         for (var p = 0; p < prev.length; p++) setFlag(prev[p], 'aria-disabled', end.start, 'true');
         for (var n = 0; n < next.length; n++) setFlag(next[n], 'aria-disabled', end.end, 'true');
 
-        if (!said) return;
         // The first mark is the page loading, which says nothing.
         if (!said.has(c)) { said.set(c, index); return; }
         if (!speak || said.get(c) === index) return;
@@ -137,7 +136,7 @@
         var left = track.scrollLeft + (back ? -by : by);
         // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
-        var smooth = !(reduce && reduce.matches);
+        var smooth = !reduce.matches;
         heading.delete(c);
         if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
         // `instant`, not `auto`: an app's `scroll-behavior: smooth` is not asked for here.
@@ -234,7 +233,6 @@
     function watch() {
         markAll();
         window.addEventListener('resize', function () { markAll(); });
-        if (!('MutationObserver' in window)) return;
         // Childlist only: the marks are attribute changes, and watching those would loop.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {

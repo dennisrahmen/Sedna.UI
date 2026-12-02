@@ -132,11 +132,9 @@
 
     function start() {
         init();
-        if (typeof MutationObserver === 'function') {
-            // A render that swaps the days or marks a different one chosen moves the stop.
-            new MutationObserver(soon).observe(document.documentElement,
-                { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'disabled'] });
-        }
+        // A render that swaps the days or marks a different one chosen moves the stop.
+        new MutationObserver(soon).observe(document.documentElement,
+            { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'disabled'] });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

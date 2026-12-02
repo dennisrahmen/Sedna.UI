@@ -241,22 +241,80 @@ public class HostPageTests(CatalogueAppFixture app)
     }
 
     /// <summary>
-    /// Every token the block redefines is inside <c>@media (forced-colors: none)</c>: an unlayered
-    /// token of the app's outranks the library's layered remap, so a block outside it gives the
-    /// reader's own palette back to the app's brand.
+    /// Every colour the block redefines is inside the two high-contrast wrappers and nothing else is: an unlayered
+    /// token of the app's outranks the library's layered remap, so a colour outside them gives the reader's own palette
+    /// and the library's measured high-contrast roles back to the app's brand, and a radius inside them would be lost
+    /// to a Windows contrast theme.
     /// </summary>
     [Fact]
-    public void The_documented_brand_block_stands_aside_in_forced_colours()
+    public void The_documented_brand_block_has_colours_inside_both_wrappers_and_nothing_else_inside_them()
     {
         var block = DocumentedBrandBlock();
-        Assert.StartsWith("@media (forced-colors: none) {", block, StringComparison.Ordinal);
+        var wrappers = Regex.Matches(block, @"@media \(forced-colors: none\) and (?<q>\(not \(prefers-contrast: more\)\)|\(prefers-contrast: more\)) \{(?<body>(?:[^{}]|\{[^{}]*\})*)\}");
+        Assert.Equal(2, wrappers.Count);
+        Assert.Contains("(not (prefers-contrast: more))", wrappers[0].Groups["q"].Value, StringComparison.Ordinal);
+        Assert.Contains(":not([data-contrast=\"more\"])", wrappers[0].Groups["body"].Value, StringComparison.Ordinal);
+        Assert.Contains("[data-contrast=\"off\"]", wrappers[1].Groups["body"].Value, StringComparison.Ordinal);
 
-        var outside = Regex.Replace(block, @"@media \(forced-colors: none\) \{(?:[^{}]|\{[^{}]*\})*\}", "").Trim();
-        Assert.True(outside.Length == 0, "The brand block has rules outside the forced-colours wrapper: " + outside);
+        var outside = Regex.Replace(block, @"@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "");
+        Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b", outside);      // no colour outside
+        foreach (Match w in wrappers)
+        {
+            var colours = Regex.Replace(w.Groups["body"].Value, @"/\*.*?\*/", "", RegexOptions.Singleline);
+            Assert.DoesNotMatch(@"--(radius|font|text|space|motion)", colours);   // nothing but colours inside
+            Assert.Matches(@"--brand-text:\s*#", colours);
+        }
 
-        // The snippet the catalogue prints beside it says the same.
-        var snippet = File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css"));
-        Assert.StartsWith("@media (forced-colors: none) {", snippet, StringComparison.Ordinal);
+        // The snippet the catalogue prints beside it is the same block.
+        Assert.Equal(block, File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css")).Trim());
+    }
+
+    /// <summary>
+    /// The documented block on a page: a radius survives a Windows contrast theme, and the app's brand colours stand
+    /// aside in high contrast — the setting inside the app — and apply again when the app says data-contrast="off".
+    /// </summary>
+    [Fact]
+    public async Task The_documented_brand_block_keeps_a_radius_in_forced_colours_and_gives_way_in_high_contrast()
+    {
+        if (app.NoBrowser) return;
+        var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand-text').trim(), c.getPropertyValue('--brand-soft').trim(), c.getPropertyValue('--accent').trim()]; }";
+        var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active } : new());
+        try
+        {
+            var page = await context.NewPageAsync();
+            await page.GotoAsync(app.BaseAddress.ToString(), new() { WaitUntil = WaitUntilState.Load });
+            await page.AddStyleTagAsync(new() { Content = DocumentedBrandBlock() });
+            if (BrowserEngine.EmulatesForcedColors)
+            {
+                var forced = await page.EvaluateAsync<string[]>(read);
+                Assert.Equal("10px", forced[0]);                 // a radius is the app's
+                Assert.NotEqual("#ff9b93", forced[1]);           // a colour is the reader's
+            }
+        }
+        finally { await context.CloseAsync(); }
+
+        var plain = await app.Browser!.NewContextAsync(new());
+        try
+        {
+            var page = await plain.NewPageAsync();
+            await page.GotoAsync(app.BaseAddress.ToString(), new() { WaitUntil = WaitUntilState.Load });
+            await page.AddStyleTagAsync(new() { Content = DocumentedBrandBlock() });
+            await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-variant', 'dark'); document.documentElement.setAttribute('data-contrast', 'off'); return true; }");
+            var off = await page.EvaluateAsync<string[]>(read);
+            Assert.Equal(["10px", "#ff9b93", "#ff7a70", "#ff7a70"], off);
+
+            await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-contrast', 'more'); return true; }");
+            var more = await page.EvaluateAsync<string[]>(read);
+            Assert.Equal("10px", more[0]);
+            Assert.NotEqual("#ff9b93", more[1]);
+            Assert.NotEqual("#ff7a70", more[2]);
+            Assert.NotEqual("#ff7a70", more[3]);
+
+            // Not set at all: the app's own brand, as before.
+            await page.EvaluateAsync<bool>("() => { document.documentElement.removeAttribute('data-contrast'); return true; }");
+            Assert.Equal("#ff9b93", (await page.EvaluateAsync<string[]>(read))[1]);
+        }
+        finally { await plain.CloseAsync(); }
     }
 
     /// <summary>

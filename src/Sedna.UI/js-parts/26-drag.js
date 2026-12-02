@@ -118,7 +118,7 @@
    NOT ONLY BY DRAGGING. A person who cannot drag needs the same change another way, and the
    app writes it: a button that calls `sednaUi.drag.move(item, zone, index)` moves an item the
    way a drop would, with the same three events and `keyboard: false`, and the script still
-   moves no node.
+   moves no node. It works for a list, a slot (a calendar's day or hour) and a panel grid.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -352,8 +352,10 @@
     }
 
     function announce(kind) {
-        // The words for picking up and moving name keys; under a pointer only the outcome is said.
+        // The words for picking up and moving name keys; under a pointer only the outcome is said. A
+        // scripted move is said only when it lands: one that is refused or moves nothing is silent.
         if (!drag || (drag.mode !== 'keyboard' && kind !== 'drop' && kind !== 'cancel')) return;
+        if (scripted && kind !== 'drop') return;
         var live = liveFor(drag.item);
         if (!live) return;
         var back = kind === 'cancel' || !drag.zone;
@@ -1206,31 +1208,51 @@
         // the end. The same sedna-dragstart, sedna-drop and sedna-dragend are sent, with
         // keyboard false, and the app moves the item as it does for a drag. False when
         // nothing moved: the item or zone refuses, a handler cancelled it, or it is
-        // already there. A panel grid is arranged by dragging or by its own keys.
+        // already there; a refused move says nothing aloud, and a landed one is announced
+        // as a drop is.
+        //
+        // An item given by its data-drag-item is the first with that id INSIDE `to` when a
+        // zone is given and holds one, else the first in the document: ids that repeat in
+        // different zones are told apart by the zone, or by passing the element itself.
+        //
+        // A slot zone (a calendar's day or hour) takes the item whole: `index` is ignored. A
+        // panel grid takes `index` as the cell the panel goes to, counted in reading order
+        // along the grid's columns (row * columns + column); omitted, where the panel is.
         move: function (item, to, index) {
             if (drag) return false;
-            var el = item;
-            if (typeof item === 'string') {
-                var all = document.querySelectorAll('[data-drag-item]');
-                el = null;
-                for (var i = 0; i < all.length && !el; i++) if (all[i].getAttribute('data-drag-item') === item) el = all[i];
-            }
-            var from = el instanceof Element ? zoneOf(el) : null;
-            if (!from || disabled(el) || disabled(from) || resting(from) || isCells(from)) return false;
-            var zone = from;
+            var zone = null;
             if (typeof to === 'string') {
-                zone = null;
                 var zones = document.querySelectorAll('[data-drag-zone]');
                 for (var j = 0; j < zones.length && !zone; j++) if (zones[j].getAttribute('data-drag-zone') === to) zone = zones[j];
             } else if (to) zone = to;
+            var el = item;
+            if (typeof item === 'string') {
+                var all = document.querySelectorAll('[data-drag-item]');
+                var inside = null, first = null;
+                for (var i = 0; i < all.length; i++) {
+                    if (all[i].getAttribute('data-drag-item') !== item) continue;
+                    if (!first) first = all[i];
+                    if (!inside && zone instanceof Element && zone.contains(all[i])) inside = all[i];
+                }
+                el = inside || first;
+            }
+            var from = el instanceof Element ? zoneOf(el) : null;
+            if (!from || disabled(el) || disabled(from) || resting(from)) return false;
+            if (!zone) zone = from;
             if (!isZone(zone)) return false;
+            if (isCells(from) && zone !== from) return false;
 
             scripted = true;
             try {
                 if (!begin(el, 'keyboard', 0, 0)) return false;
-                if (zone.getAttribute('data-drop-state') !== 'valid' || isSlot(zone)) { finish(false); return false; }
-                var n = others(zone).length;
-                var at = index === undefined || index === null ? n : Math.max(0, Math.min(n, Math.round(Number(index)) || 0));
+                if (zone.getAttribute('data-drop-state') !== 'valid') { finish(false); return false; }
+                var at;
+                if (isSlot(zone)) at = 0;
+                else if (drag.cells) at = index === undefined || index === null ? drag.start : Math.max(0, Math.round(Number(index)) || 0);
+                else {
+                    var n = others(zone).length;
+                    at = index === undefined || index === null ? n : Math.max(0, Math.min(n, Math.round(Number(index)) || 0));
+                }
                 target(zone, at);
                 return finish(true);
             } finally { scripted = false; }

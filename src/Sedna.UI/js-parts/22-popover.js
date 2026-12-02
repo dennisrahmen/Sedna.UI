@@ -150,7 +150,6 @@
             detail: { trigger: name, popover: panel.id || null }
         }));
         if (panel.getAttribute('data-popover-for') === name) { go(); return; }
-        if (typeof MutationObserver !== 'function') { go(); return; }
         var p = pending = { panel: panel, trigger: trigger };
         p.observer = new MutationObserver(function () {
             if (pending !== p || panel.getAttribute('data-popover-for') !== name) return;

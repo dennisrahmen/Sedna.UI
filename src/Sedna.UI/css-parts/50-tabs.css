@@ -86,6 +86,9 @@
 .tab[aria-selected="true"] .tab-count { background: var(--brand-tint); color: var(--brand-text); }
 
 .tab-panel { padding-top: var(--space-7); }
+/* A panel the tabs hide keeps no box: `hidden="until-found"` still lays the element out, so its
+   padding, border and margin would be space on the page. */
+.tab-panel[hidden] { padding: 0; border: 0; margin: 0; }
 
 /* Tabs that share the row equally, so a short strip of them — four on a phone — stays
    in view without scrolling. A long label wraps onto a second line inside its tab, between

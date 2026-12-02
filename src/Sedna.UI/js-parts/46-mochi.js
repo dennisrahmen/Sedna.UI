@@ -16,7 +16,6 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    if (typeof IntersectionObserver !== 'function') return;
 
     var seen = new IntersectionObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
@@ -45,7 +44,6 @@
 
     function start() {
         within(document, watch);
-        if (typeof MutationObserver !== 'function') return;
         // Childlist only: the mark is an attribute, and watching attributes would loop.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {

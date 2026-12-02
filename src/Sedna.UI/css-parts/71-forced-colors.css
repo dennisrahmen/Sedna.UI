@@ -391,6 +391,9 @@
     /* A selected table row is a tint and an inset bar, and neither is painted here. Each
        cell is outlined inside its own box, so the row reads as one marked band. */
     .table tbody tr[aria-selected="true"] > td { outline: 2px solid Highlight; outline-offset: -2px; }
+    /* The row's own ring is at the same inset, and the cells paint over it: with the focus on a
+       selected row they mark one ring further in. */
+    .table tbody tr[aria-selected="true"]:focus-visible > td { outline-offset: -4px; }
 
     /* A keyboard grid: a selected range is a tint, an editor's edge and ring are shadows,
        and the focused cell's ring is restated after both so it is the one that shows. */
@@ -592,7 +595,10 @@
     .nav-status-dot,
     .chart-swatch,
     .tree-toggle,
-    .cal-month--mini .cal-day--in-range { outline: 1px solid Canvas; outline-offset: 0; }
+    .tr-clickable:hover .btn { outline: 1px solid Canvas; outline-offset: 0; }
+    /* The days between a range's ends are a tint, and the tint is not painted: a dotted edge inside each
+       tells them from a day outside the range. */
+    .cal-month--mini .cal-day--in-range { outline: 2px dotted Highlight; outline-offset: -2px; }
 
     /* A press is the one state nothing else in this mode draws. */
     .btn:active,

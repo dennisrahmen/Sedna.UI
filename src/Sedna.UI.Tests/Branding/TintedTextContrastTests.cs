@@ -156,4 +156,26 @@ public class TintedTextContrastTests
             $"\"{theme.Name}\", {palette}: inline code reads under {Floor}:1.\n  "
             + string.Join("\n  ", failures) + Advice);
     }
+
+    [Theory]
+    [MemberData(nameof(ThemesAndPalettes))]
+    public void A_page_banners_words_and_links_read_at_AA_on_every_tone_tint(SednaTheme theme, string palette)
+    {
+        var tokens = Tokens.Resolved(palette, theme.Palette);
+        var failures = new List<string>();
+
+        // The words keep the page's ink, and a link in them takes it: --fg on the banner's tint, over the canvas
+        // it sits under (a banner is under the topbar, on --bg).
+        Assert.True(Tones.Families().TryGetValue("page-banner", out var banners), "page-banner has no tones.");
+        foreach (var (tone, props) in Tones.Carriers().Where(c => banners.Contains(c.Key)))
+        {
+            var painted = Tokens.Over(tokens, props["bg"], "--bg");
+            var ratio = Tokens.Contrast(Tokens.Rgb(tokens, "--fg"), painted);
+            if (ratio < Floor)
+                failures.Add($".page-banner--{tone}: --fg on {props["bg"]} over --bg is {ratio:0.000}:1");
+        }
+
+        Assert.True(failures.Count == 0,
+            $"\"{theme.Name}\", {palette}: banner words read under {Floor}:1.\n  " + string.Join("\n  ", failures) + Advice);
+    }
 }

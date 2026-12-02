@@ -1,6 +1,14 @@
-@media (forced-colors: none) {
-    :root,
-    :root :where([data-variant="dark"]) {
+/* Not colours — a radius, a width, a font, a duration — hold in every mode. */
+:root {
+    --radius-control: 10px;
+}
+
+/* Colours stand aside for the reader's own (forced colours) and for high contrast, whose roles the
+   library has measured: the app's setting (data-contrast="more"), the system's, and unless
+   data-contrast="off". */
+@media (forced-colors: none) and (not (prefers-contrast: more)) {
+    :root:not([data-contrast="more"]),
+    :root:not([data-contrast="more"]) :where([data-variant="dark"]) {
         --brand:          #d62828;
         --brand-hover:    #b81f1f;
         --brand-active:   #8f1818;
@@ -10,16 +18,30 @@
         --sidebar-active: #d62828;
     }
 
-    /* The light variant needs the readable-on-white variants. Each block also names a
-       subtree that carries its own data-variant, which redeclares these tokens. */
-    :root[data-variant="light"],
-    :root [data-variant="light"] {
+    :root[data-variant="light"]:not([data-contrast="more"]),
+    :root:not([data-contrast="more"]) [data-variant="light"] {
         --brand-soft: #d62828;
         --brand-text: #b81f1f;
         --accent:     #b81f1f;
     }
 }
 
-/* The wrapper stands aside while the reader's system forces its own colours.
-   --brand-tint and the four --brand-ring/-glow tokens are mixed from
-   --brand and follow it on their own, in both themes. */
+@media (forced-colors: none) and (prefers-contrast: more) {
+    :root[data-contrast="off"],
+    :root[data-contrast="off"] :where([data-variant="dark"]) {
+        --brand:          #d62828;
+        --brand-hover:    #b81f1f;
+        --brand-active:   #8f1818;
+        --brand-soft:     #ff7a70;
+        --brand-text:     #ff9b93;
+        --accent:         #ff7a70;
+        --sidebar-active: #d62828;
+    }
+
+    :root[data-variant="light"][data-contrast="off"],
+    :root[data-contrast="off"] [data-variant="light"] {
+        --brand-soft: #d62828;
+        --brand-text: #b81f1f;
+        --accent:     #b81f1f;
+    }
+}

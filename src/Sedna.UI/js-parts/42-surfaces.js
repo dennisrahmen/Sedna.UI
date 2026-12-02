@@ -79,7 +79,6 @@
             holdTimer = setTimeout(release, 4000);
         }
         surfaces.forEach(function (s) { s.scan(document); });
-        if (typeof MutationObserver !== 'function') return;
         // One rendered later is found by the render that added it; one removed is
         // disposed by the render that removed it — checked on a timer, not at once,
         // because Blazor moves an element by removing and re-inserting it.
@@ -115,16 +114,14 @@
             return loading;
         }
 
-        var watching = typeof IntersectionObserver === 'function'
-            ? new IntersectionObserver(function (entries) {
+        var watching = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
                     if (entry.isIntersecting) {
                         watching.unobserve(entry.target);
                         start(entry.target).catch(report);
                     }
                 });
-            }, { rootMargin: '100% 0px' })
-            : null;
+            }, { rootMargin: '100% 0px' });
 
         function start(el) {
             el[started] = true;
@@ -155,14 +152,13 @@
                 found.forEach(function (el) {
                     if (el[seen]) return;
                     el[seen] = true;
-                    if (watching && !(spec.eager && el.hasAttribute(spec.eager))) watching.observe(el);
+                    if (!(spec.eager && el.hasAttribute(spec.eager))) watching.observe(el);
                     else start(el).catch(report);
                 });
             },
             // One removed before it ever came near the viewport is no longer watched — and
             // forgotten, so that if Blazor was only moving it, the insert that follows finds it.
             forget: function (root) {
-                if (!watching) return;
                 within(root).forEach(function (el) {
                     if (el[started]) return;
                     watching.unobserve(el);
@@ -184,7 +180,7 @@
                     return Promise.reject(new Error('No ' + spec.selector + ' element: ' + target));
                 }
                 el[seen] = true;
-                if (watching) watching.unobserve(el);
+                watching.unobserve(el);
                 return start(el);
             },
             /* Starts every one in `root` (the document by default) at once, rather than

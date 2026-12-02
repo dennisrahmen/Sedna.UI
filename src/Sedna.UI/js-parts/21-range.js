@@ -135,9 +135,7 @@
         // one on the document's bubble phase, which is where a framework binds.
         document.addEventListener('input', onInput, true);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
-        }
+        new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

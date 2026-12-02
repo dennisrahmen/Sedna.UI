@@ -32,6 +32,9 @@ public class FieldStateMarkTests : ScriptTestBase
           <div class="listbox" id="listbox" tabindex="0" role="listbox" aria-label="Choices"><div role="option" aria-selected="false">A</div></div>
           <div class="editor" id="editor"><div class="editor-body" contenteditable="true" id="editor-body" aria-label="Text"></div></div>
           <input class="form-color" id="colour" type="color" aria-label="Colour">
+          <span class="form-code" id="code" style="--code-length: 4"><input class="form-code-input" id="code-input" aria-label="Code"></span>
+          <div class="search" id="search-box"><input class="search-input" id="search" type="search" aria-label="Search"></div>
+          <div class="palette" id="palette-box"><input class="palette-input" id="palette" aria-label="Command"></div>
         </div>
         """;
 
@@ -43,6 +46,9 @@ public class FieldStateMarkTests : ScriptTestBase
     [InlineData("listbox", "listbox")]
     [InlineData("editor", "editor-body")]
     [InlineData("colour", "colour")]
+    [InlineData("code", "code-input")]
+    [InlineData("search", "search")]
+    [InlineData("palette", "palette")]
     public async Task Every_field_family_rings_in_the_one_field_ring_token(string box, string focus)
     {
         if (NoBrowser) return;
@@ -54,6 +60,51 @@ public class FieldStateMarkTests : ScriptTestBase
 
         var shadow = await page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).boxShadow", box);
         Assert.Contains("rgb(1, 2, 3)", shadow, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The families that have a ring of the field's own, found in the stylesheet: every class that is the subject of a focus
+    /// rule and is a field — named for one, or drawing the field's focused edge. Each must ring in <c>--field-ring</c> in at
+    /// least one of those rules (the rejected and unusual states ring in <c>--focus-ring</c>), and each must be one the
+    /// fixture above rings, so a new family is held to the token the moment it exists.
+    /// </summary>
+    private static readonly Dictionary<string, string> Fixtured = new(StringComparer.Ordinal)
+    {
+        ["form-input"] = "input", ["form-select"] = "select", ["input-group"] = "group", ["form-combo-box"] = "combo",
+        ["listbox"] = "listbox", ["editor"] = "editor", ["form-color"] = "colour", ["form-code"] = "code", ["form-code-input"] = "code",
+        ["search-input"] = "search", ["palette-input"] = "palette",
+        // Rung by the box that holds them, which the same fixtures cover.
+        ["md-input"] = "", ["nav-filter-input"] = "", ["chat-composer--prompt"] = "",
+        // A cell edits inside its own cell: its inset ring is the focus ring, by design.
+        ["cell-editor"] = "",
+    };
+
+    [Fact]
+    public void Every_field_family_the_stylesheet_rings_uses_the_field_ring_and_has_a_fixture()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var families = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (System.Text.RegularExpressions.Match rule in System.Text.RegularExpressions.Regex.Matches(css, @"(?<sel>[^{}]+)\{(?<body>[^{}]*)\}"))
+        {
+            var body = rule.Groups["body"].Value;
+            foreach (var part in rule.Groups["sel"].Value.Split(','))
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(Assets.Squash(part),
+                    @"\.(?<c>[a-z][a-z0-9-]*)(?:\[[^\]]*\])*:(?:focus|focus-within|focus-visible)(?![\w-])\)?\s*$");
+                if (!m.Success) continue;
+                var c = m.Groups["c"].Value;
+                var field = body.Contains("--field-border-focus", StringComparison.Ordinal)
+                    || System.Text.RegularExpressions.Regex.IsMatch(c, "(input|select|combo-box|editor|listbox|code|color|textarea)$");
+                if (!field) continue;
+                families[c] = families.GetValueOrDefault(c) || body.Contains("--field-ring", StringComparison.Ordinal);
+            }
+        }
+
+        Assert.True(families.Count >= 10, "The scan found too few families to be looking at the field rules.");
+        var plain = families.Where(f => !f.Value && f.Key != "cell-editor").Select(f => f.Key).ToList();
+        var unfixtured = families.Keys.Where(k => !Fixtured.ContainsKey(k)).ToList();
+        Assert.True(plain.Count == 0, "These field families do not ring in --field-ring when focused: " + string.Join(", ", plain));
+        Assert.True(unfixtured.Count == 0, "These field families have no fixture in Every_field_family_rings_in_the_one_field_ring_token: " + string.Join(", ", unfixtured));
     }
 
     [Fact]

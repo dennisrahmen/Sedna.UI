@@ -31,11 +31,9 @@
    render on these links itself.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
-    if (!('IntersectionObserver' in window)) return;
-
     // nav → { nav, links, targets, root, io, ro, state, pinned, pinnedAt, marked }
     var spies = new Map();
-    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function idOf(link) {
         var href = link.getAttribute('href') || '';
@@ -94,7 +92,7 @@
         var edge = Math.min(b.height / 4, 48);
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
         var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
-        var smooth = !always && !(reduce && reduce.matches);
+        var smooth = !always && !reduce.matches;
         try {
             box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
         } catch (e) {
@@ -167,10 +165,8 @@
         for (var i = 0; i < spy.targets.length; i++) spy.io.observe(spy.targets[i]);
         // A nav that changes size — the page widened past the split's stacking width, a
         // rail opened — has its current link back in the middle at once.
-        if ('ResizeObserver' in window) {
-            spy.ro = new ResizeObserver(function () { follow(spy, true); });
-            spy.ro.observe(nav);
-        }
+        spy.ro = new ResizeObserver(function () { follow(spy, true); });
+        spy.ro.observe(nav);
         spies.set(nav, spy);
         update(spy);
     }
@@ -237,7 +233,6 @@
 
     function watch() {
         sweep();
-        if (!('MutationObserver' in window)) return;
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 if (records[i].type === 'attributes' || records[i].addedNodes.length || records[i].removedNodes.length) {

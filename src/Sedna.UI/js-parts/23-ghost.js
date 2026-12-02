@@ -53,7 +53,7 @@
         'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'
     ];
 
-    var dismissed = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var dismissed = new WeakMap();
 
     function field(el) {
         return el && el.nodeType === 1 && el.matches('textarea[data-suggestion]') ? el : null;
@@ -75,15 +75,15 @@
     }
 
     // The suggestion each field last said aloud, so it is said once and not on every character.
-    var said = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var said = new WeakMap();
 
     function announce(area) {
         var live = liveOf(area);
         var suggestion = area.getAttribute('data-suggestion') || '';
-        if (!live || !said || said.get(area) === suggestion) return;
+        if (!live || said.get(area) === suggestion) return;
         said.set(area, suggestion);
         var sentence = live.getAttribute('data-ghost-said');
-        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, suggestion) : suggestion;
+        live.textContent = sentence ? sentence.replace(/\{suggestion\}/g, function () { return suggestion; }) : suggestion;
     }
 
     function clear(mirror) {
@@ -93,7 +93,7 @@
         var area = areaOf(mirror);
         var live = area ? liveOf(area) : null;
         if (live) live.textContent = '';
-        if (said && area) said.delete(area);
+        if (area) said.delete(area);
     }
 
     // The rest of the suggestion to show after what is typed, or '' for none.
@@ -101,7 +101,7 @@
         var suggestion = area.getAttribute('data-suggestion') || '';
         var value = area.value;
         if (!suggestion || suggestion.length <= value.length) return '';
-        if (dismissed && dismissed.get(area) === suggestion) return '';
+        if (dismissed.get(area) === suggestion) return '';
         if (suggestion.slice(0, value.length).toLowerCase() !== value.toLowerCase()) return '';
         return suggestion.slice(value.length);
     }
@@ -152,7 +152,7 @@
     }
 
     function dismiss(area) {
-        if (dismissed) dismissed.set(area, area.getAttribute('data-suggestion') || '');
+        dismissed.set(area, area.getAttribute('data-suggestion') || '');
         clear(mirrorOf(area));
     }
 
@@ -208,15 +208,13 @@
 
     // The app writes a new suggestion as the reader types, usually after the input
     // event that asked for it.
-    if (typeof MutationObserver === 'function') {
-        new MutationObserver(function (records) {
-            for (var i = 0; i < records.length; i++) {
-                var area = field(records[i].target);
-                if (area && area === document.activeElement) refresh(area);
-                else if (area) clear(mirrorOf(area));
-            }
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-suggestion'], subtree: true });
-    }
+    new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+            var area = field(records[i].target);
+            if (area && area === document.activeElement) refresh(area);
+            else if (area) clear(mirrorOf(area));
+        }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-suggestion'], subtree: true });
 
     ui.ghost = {
         /* Shows, moves or takes down the suggestion of a textarea, after the app changed

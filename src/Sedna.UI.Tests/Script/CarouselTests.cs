@@ -189,10 +189,11 @@ public class CarouselTests : ScriptTestBase
         await page.Keyboard.PressAsync("ArrowLeft");
         await page.Keyboard.PressAsync("ArrowRight");
         await page.Keyboard.PressAsync("ArrowRight");
-        await page.Keyboard.PressAsync("Home");
+        // The caret to the start by script: Home is not a caret key on a Mac.
+        await page.EvaluateAsync<bool>("() => { document.getElementById('field').setSelectionRange(0, 0); return true; }");
         await page.Keyboard.PressAsync("ArrowLeft");
         var moved = await Cancelled(page);
-        Assert.Equal(new[] { false, false, true, false, true }, moved);
+        Assert.Equal(new[] { false, false, true, true }, moved);
         Assert.Equal(0, await page.EvaluateAsync<int>("() => document.getElementById('field').selectionStart"));
 
         await Js.ScrollAtRest(page, "#track");
@@ -314,5 +315,24 @@ public class CarouselTests : ScriptTestBase
         await Js.ScrollAtRest(page, "#track");
         Assert.Equal(4, await Current(page));
         await page.WaitForFunctionAsync("() => document.getElementById('next').getAttribute('aria-disabled') === 'true'");
+    }
+
+    [Fact]
+    public async Task Home_and_End_in_a_typed_field_scroll_nothing_where_they_are_not_caret_keys()
+    {
+        if (NoBrowser) return;
+        var page = await OpenReduced();
+        await Js.Run(page, "() => sednaUi.carousel.go('c', 2)");
+        await WaitForCurrent(page, 3);
+        await page.FocusAsync("#field");
+        await page.Keyboard.TypeAsync("abc");
+        var mac = await page.EvaluateAsync<bool>("() => /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)");
+        await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
+        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync("End");
+        // Where Home and End are not caret keys they would scroll the track, so they are cancelled; elsewhere the field keeps them.
+        Assert.Equal(mac ? new[] { true, true } : new[] { false, false }, await Cancelled(page));
+        await Js.ScrollAtRest(page, "#track");
+        Assert.Equal(2, await Current(page));
     }
 }

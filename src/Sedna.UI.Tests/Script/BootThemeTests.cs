@@ -270,4 +270,25 @@ public class BootThemeTests : ScriptTestBase
         await Js.Run(page, "() => sednaUi.configure({ themeDefault: 'forest' })");
         Assert.Equal("forest", await page.EvaluateAsync<string>("() => document.documentElement.dataset.theme"));
     }
+
+    /// <summary>One rule for a stored contrast, in boot.js and in sednaUi.settings: "more" and "off" are written, "system" removes
+    /// the attribute so the system decides, and nothing stored leaves what the host page wrote.</summary>
+    [Theory]
+    [InlineData("more", "more")]
+    [InlineData("off", "off")]
+    [InlineData("system", null)]
+    [InlineData(null, "more")]
+    public async Task A_stored_contrast_is_treated_the_same_by_boot_and_by_the_settings(string? stored, string? expected)
+    {
+        if (NoBrowser) return;
+        var host = "<script>document.documentElement.setAttribute('data-contrast', 'more');</script>";
+        var storage = stored is null ? null : new Dictionary<string, string> { ["sedna.contrast"] = stored };
+
+        var boot = await Open("<p>x</p>", head: host + BootTag, withMainScript: false, storage: storage);
+        Assert.Equal(expected, await boot.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')"));
+
+        var settings = await Open("<p>x</p>", head: host, storage: storage);
+        await settings.EvaluateAsync<bool>("() => { sednaUi.settings.apply(); return true; }");
+        Assert.Equal(expected, await settings.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')"));
+    }
 }

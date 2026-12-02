@@ -244,4 +244,41 @@ public class TabsTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('strip').scrollLeft > 0");
         Assert.Equal(0, await page.EvaluateAsync<int>("() => scrollY"));
     }
+
+    private const string UntilFound = """
+        <button type="button" id="before">Before</button>
+        <div class="tabs" data-tabs>
+            <button class="tab" role="tab" aria-controls="u1" aria-selected="true" id="u-t1">One</button>
+            <button class="tab" role="tab" aria-controls="u2" aria-selected="false" id="u-t2" tabindex="-1">Two</button>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="u1" tabindex="0">first</div>
+        <div class="tab-panel" role="tabpanel" id="u2" tabindex="0" hidden="until-found">second</div>
+        <button type="button" id="after">After</button>
+        """;
+
+    [Fact]
+    public async Task A_panel_the_tabs_hide_has_no_box_of_its_own_and_no_tab_stop_even_when_it_was_written_with_one()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(UntilFound);
+
+        var box = await page.EvaluateAsync<string[]>("""
+            () => { const c = getComputedStyle(document.getElementById('u2'));
+                    return [c.paddingTop, c.paddingBottom, c.borderTopWidth, c.marginTop, String(document.getElementById('u2').tabIndex)]; }
+            """);
+        Assert.Equal(["0px", "0px", "0px", "0px", "-1"], box);
+        Assert.Equal(0, await page.EvaluateAsync<double>("() => document.getElementById('u2').getBoundingClientRect().height"));
+
+        // Tab from the tab strip goes to the shown panel, then past the hidden one.
+        await page.FocusAsync("#u-t1");
+        await page.Keyboard.PressAsync(Keys.Tab);
+        Assert.Equal("u1", await page.EvaluateAsync<string>("() => document.activeElement.id"));
+        await page.Keyboard.PressAsync(Keys.Tab);
+        Assert.Equal("after", await page.EvaluateAsync<string>("() => document.activeElement.id"));
+
+        // Selecting the other tab swaps which panel is the stop.
+        await page.ClickAsync("#u-t2");
+        Assert.Equal(["-1", "0"], await page.EvaluateAsync<string[]>("() => ['u1', 'u2'].map(id => String(document.getElementById(id).tabIndex))"));
+        Assert.Empty(errors);
+    }
 }

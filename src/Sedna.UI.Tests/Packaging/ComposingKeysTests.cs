@@ -19,29 +19,30 @@ public class ComposingKeysTests
         @"(?:addEventListener\(\s*|\bon\(\s*[\w.]+\s*,\s*)'keydown'\s*,\s*(?<handler>[\w.]+)?",
         RegexOptions.Compiled);
 
-    /// <summary>File and registration text, with why no text field's composition reaches the handler.</summary>
+    /// <summary>File, registration text and the first line of the handler, with why no text field's composition reaches it. A handler is told from another of the same text by that line.</summary>
     private static readonly Dictionary<string, string> NotText = new()
     {
-        ["20-tips.js::document.addEventListener('keydown', function (e) {"] = "hides a hint on Escape and edits nothing",
-        ["21-readonly.js::document.addEventListener('keydown', function (e) {"] = "a read-only field has no composition",
-        ["22-listbox.js::document.addEventListener('keydown', function (e) {"] = "the target is a listbox, which is not a text field",
-        ["22-menu.js::document.addEventListener('keydown', function (e) {"] = "the Tab handler and the item handler: Tab only compares where focus went, and the target is a menu item",
-        ["22-popover.js::document.addEventListener('keydown', function () { held = null; }, true);"] = "only clears a flag",
-        ["26-drag.js::document.addEventListener('keydown', function (e) {"] = "runs while a handle, which is not a text field, carries an item",
-        ["23-tabs.js::document.addEventListener('keydown', function (e) {"] = "the target is a tab",
-        ["26-resize.js::document.addEventListener('keydown', function (e) {"] = "the target is a resize grip or the cell it sits in",
-        ["27-workflow.js::canvas.addEventListener('keydown', readerInput);"] = "only stamps the time of the last reader input",
-        ["23-colour.js::document.addEventListener('keydown', onKeyDown);"] = "the target is the colour area, which is not a text field",
-        ["53-menu.js::menu.addEventListener('keydown', onKey);"] = "the graph's menu holds buttons",
-        ["53-menu.js::document.addEventListener('keydown', onEscape);"] = "closes the graph's menu, which holds no text field",
-        ["70-graph.js::on(el, 'keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pointed(false); });"] = "notes that the keyboard is in use",
-        ["52-keyboard.js::el.addEventListener('keydown', onKey);"] = "the target is the graph's canvas",
-        ["60-chart.js::el.addEventListener('keydown', c.listeners.key);"] = "the target is the chart's one tab stop",
-        ["30-toolbar.js::on(e.toolbar, 'keydown', ev => {"] = "the target is a toolbar button",
-        ["55-media-bar.js::on(bar, 'keydown', ev => {"] = "the target is a media control",
+        ["20-tips.js::document.addEventListener('keydown', function (e) { >> if (e.key !== 'Escape' || !tipEl || !tipEl.classList.contains('sedna-tip--visible')) return;"] = "hides a hint on Escape and edits nothing",
+        ["21-readonly.js::document.addEventListener('keydown', function (e) { >> var t = e.target;"] = "a read-only field has no composition",
+        ["22-listbox.js::document.addEventListener('keydown', function (e) { >> var box = e.target && e.target.matches && e.target.matches('.listbox[role=\"listbox\"]') ? e.target : null;"] = "the target is a listbox, which is not a text field",
+        ["22-popover.js::document.addEventListener('keydown', function () { held = null; }, true); >> /* The trigger says whether its panel is open, however the panel was closed:"] = "only clears a flag",
+        ["26-drag.js::document.addEventListener('keydown', function (e) { >> // Alt, Ctrl and Meta with an arrow are the browser's and the system's, not a move."] = "runs while a handle, which is not a text field, carries an item",
+        ["23-tabs.js::document.addEventListener('keydown', function (e) { >> if (e.altKey || e.ctrlKey || e.metaKey) return;"] = "the target is a tab",
+        ["26-resize.js::document.addEventListener('keydown', function (e) { >> var el = e.target instanceof Element ? e.target : null;"] = "the target is a resize grip or the cell it sits in",
+        ["27-workflow.js::canvas.addEventListener('keydown', readerInput); >> canvas.addEventListener('wheel', readerInput, { passive: true });"] = "only stamps the time of the last reader input",
+        ["23-colour.js::document.addEventListener('keydown', onKeyDown); >> var area = e.target.closest && e.target.closest('[data-color-area]');"] = "the target is the colour area, which is not a text field",
+        ["53-menu.js::menu.addEventListener('keydown', onKey); >> // A chord with Alt, Ctrl or Meta is the browser's, as in every list of this library."] = "the graph's menu holds buttons",
+        ["53-menu.js::document.addEventListener('keydown', onEscape); >> window.addEventListener('scroll', onScroll, true);"] = "closes the graph's menu, which holds no text field",
+        ["70-graph.js::on(el, 'keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pointed(false); }); >> on(el, 'focusout', e => { if (!el.contains(e.relatedTarget)) pointed(false); });"] = "notes that the keyboard is in use",
+        ["52-keyboard.js::el.addEventListener('keydown', onKey); >> if (e.target !== el || e.altKey || e.ctrlKey || e.metaKey) return;"] = "the target is the graph's canvas",
+        ["60-chart.js::el.addEventListener('keydown', c.listeners.key); >> el.addEventListener('focus', c.listeners.focus);"] = "the target is the chart's one tab stop",
+        ["30-toolbar.js::on(e.toolbar, 'keydown', ev => { >> const list = buttons();"] = "the target is a toolbar button",
+        ["55-media-bar.js::on(bar, 'keydown', ev => { >> const list = barControls(e);"] = "the target is a media control",
+        ["22-menu.js::document.addEventListener('keydown', function (e) { >> if (e.key !== 'Tab' || e.defaultPrevented) return;"] = "Tab only compares where focus went",
+        ["22-menu.js::document.addEventListener('keydown', function (e) { >> // A chord with Alt, Ctrl or Meta is the browser's; the typeahead below says so too."] = "the target is a menu item",
     };
 
-    private static IEnumerable<(string File, int Line, string Text, string Body)> Handlers()
+    private static IEnumerable<(string File, int Line, string Text, string Body, string Sig)> Handlers()
     {
         foreach (var dir in Directory.EnumerateDirectories(Assets.ProjectDir, "*-parts"))
         foreach (var file in Directory.EnumerateFiles(dir, "*.js"))
@@ -62,7 +63,8 @@ public class ComposingKeysTests
                     if (def >= 0) start = def;
                 }
                 var body = string.Join('\n', lines[start..Math.Min(lines.Length, start + 9)]);
-                yield return (Path.GetFileName(file), i + 1, line.Trim(), body);
+                var first = lines.Skip(start + 1).Take(3).Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "";
+                yield return (Path.GetFileName(file), i + 1, line.Trim(), body, $"{Path.GetFileName(file)}::{line.Trim()} >> {first}");
             }
         }
     }
@@ -74,7 +76,7 @@ public class ComposingKeysTests
         Assert.True(all.Count > 20, "The scan found too few keydown handlers to be looking at the right files.");
 
         var offenders = all
-            .Where(h => !Regex.IsMatch(h.Body, @"\bcomposing\(") && !NotText.ContainsKey($"{h.File}::{h.Text}"))
+            .Where(h => !Regex.IsMatch(h.Body, @"\bcomposing\(") && !NotText.ContainsKey(h.Sig))
             .Select(h => $"{h.File}:{h.Line}: {h.Text}");
         Assert.True(!offenders.Any(),
             "A keydown handler that a text field's composition can reach does not call composing():\n" + string.Join('\n', offenders));
@@ -83,7 +85,7 @@ public class ComposingKeysTests
     [Fact]
     public void The_list_names_only_handlers_that_exist()
     {
-        var present = Handlers().Select(h => $"{h.File}::{h.Text}").ToHashSet();
+        var present = Handlers().Select(h => h.Sig).ToHashSet();
         var stale = NotText.Keys.Where(k => !present.Contains(k));
         Assert.True(!stale.Any(), "Listed as never reached by a composition, but no longer a keydown handler:\n" + string.Join('\n', stale));
     }

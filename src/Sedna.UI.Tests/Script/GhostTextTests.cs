@@ -222,4 +222,15 @@ public class GhostTextTests : ScriptTestBase
         Assert.Equal("Suggestion: Rest the replica instead. Press Tab to accept it.", await Said(page));
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task A_suggestion_with_dollar_signs_in_it_is_said_as_written()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(WithLive.Replace("Restart the sync worker", "Pay $& and $1 and $'", StringComparison.Ordinal));
+        await page.FocusAsync("#t");
+        await Showing(page, "Pay $& and $1 and $'");
+        Assert.Equal("Suggestion: Pay $& and $1 and $'. Press Tab to accept it.", await Said(page));
+        Assert.Empty(errors);
+    }
 }

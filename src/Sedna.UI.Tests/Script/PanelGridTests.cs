@@ -695,4 +695,22 @@ public class PanelGridTests : ScriptTestBase
         Assert.Equal(5, taller.Detail.GetProperty("value").GetInt32());
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task A_script_move_arranges_a_panel_grid_like_a_drop_and_moves_no_node()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Dashboard);
+        // Cell (column 0, row 8), counted in reading order along the grid's 12 columns.
+        Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('dispatch', 'dashboard', 8 * 12)"));
+        var drop = (await Events(page)).Last(e => e.Name == "sedna-drop");
+        var panel = drop.Detail.GetProperty("panels").EnumerateArray().First(p => p.GetProperty("id").GetString() == "dispatch");
+        Assert.Equal(0, panel.GetProperty("x").GetInt32());
+        Assert.True(panel.GetProperty("y").GetInt32() >= 7);
+        Assert.False(drop.Detail.GetProperty("keyboard").GetBoolean());
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => nodesMoved"));
+        // Where it is: no move.
+        Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('orders', 'dashboard')"));
+        Assert.Empty(errors);
+    }
 }

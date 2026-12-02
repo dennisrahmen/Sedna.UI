@@ -167,7 +167,7 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         var bg = Build(dark: Set(("--bg", "#101010")));
         Assert.Equal([new("--bg", "#101010")], bg.Root);
         Assert.Equal([new("--bg", "var(--slate-50)")], bg.Light);
-        Assert.Contains("    :root[data-variant=\"light\"],\n    :root [data-variant=\"light\"] {\n        --bg: var(--slate-50);", bg.Css, StringComparison.Ordinal);
+        Assert.Contains("    :root[data-variant=\"light\"]:not([data-contrast=\"more\"]),\n    :root:not([data-contrast=\"more\"]) [data-variant=\"light\"] {\n        --bg: var(--slate-50);", bg.Css, StringComparison.Ordinal);
         Assert.Equal("#f8fafc", bg.LightColours["--bg"].Hex);
 
         // --brand has none, so light follows the dark value and no light block is written.
@@ -185,12 +185,11 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         var result = Build(dark: Set(("--brand-text", "#ff9b93"), ("--radius-control", "10px")));
 
         Assert.True(Library.Sensitive.Contains("--brand-text"));
-        Assert.Contains("    :root,\n    :root :where([data-variant=\"dark\"]) {\n        --brand-text: #ff9b93;\n    }", result.Css, StringComparison.Ordinal);
+        Assert.Contains("    :root:not([data-contrast=\"more\"]),\n    :root:not([data-contrast=\"more\"]) :where([data-variant=\"dark\"]) {\n        --brand-text: #ff9b93;\n    }", result.Css, StringComparison.Ordinal);
 
         // A token that is the same in both variants is inherited, and needs only :root.
         Assert.False(Library.Sensitive.Contains("--radius-control"));
-        Assert.Contains("    :root {\n        --radius-control: 10px;\n    }", result.Css, StringComparison.Ordinal);
-        Assert.DoesNotContain("--radius-control", result.Css[result.Css.IndexOf(":root :where", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.Contains("\n:root {\n    --radius-control: 10px;\n}", result.Css, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -222,14 +221,32 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public void Everything_it_writes_stands_aside_in_forced_colours()
+    public void A_colour_stands_aside_in_forced_colours_and_in_high_contrast_and_a_value_that_is_no_colour_does_not()
     {
-        var css = Build(dark: Set(("--brand-text", "#ff9b93")), light: Set(("--accent", "#004466"))).Css;
-        var body = css[css.IndexOf("@media (forced-colors: none) {", StringComparison.Ordinal)..];
+        var css = Build(dark: Set(("--brand-text", "#ff9b93"), ("--radius-control", "10px")), light: Set(("--accent", "#004466"))).Css;
+        var firstMedia = css.IndexOf("@media", StringComparison.Ordinal);
 
-        Assert.True(css.IndexOf(":root", StringComparison.Ordinal) > css.IndexOf("@media", StringComparison.Ordinal), "A rule is outside the wrapper.");
-        Assert.StartsWith("@media (forced-colors: none) {", body, StringComparison.Ordinal);
-        Assert.EndsWith("}\n", body, StringComparison.Ordinal);
+        // A radius is the app's whatever the reader's system does: outside every wrapper.
+        Assert.True(css.IndexOf("--radius-control: 10px", StringComparison.Ordinal) is var radius && radius >= 0 && radius < firstMedia,
+            "A token that is no colour is inside a wrapper.");
+
+        // Every colour is inside the two blocks: not forced, and not in high contrast — the setting inside the app
+        // (data-contrast="more"), and the system's unless the app set data-contrast="off".
+        var notSystem = css.IndexOf("@media (forced-colors: none) and (not (prefers-contrast: more)) {", StringComparison.Ordinal);
+        var system = css.IndexOf("@media (forced-colors: none) and (prefers-contrast: more) {", StringComparison.Ordinal);
+        Assert.True(notSystem >= 0 && system > notSystem, "The two wrappers are missing.");
+        var first = css[notSystem..system];
+        var second = css[system..];
+        foreach (var colour in new[] { "--brand-text: #ff9b93;", "--accent: #004466;" })
+        {
+            Assert.Contains(colour, first, StringComparison.Ordinal);
+            Assert.Contains(colour, second, StringComparison.Ordinal);
+            Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(css, System.Text.RegularExpressions.Regex.Escape(colour)).Count);
+        }
+        Assert.Contains(":not([data-contrast=\"more\"])", first, StringComparison.Ordinal);
+        Assert.DoesNotContain("[data-contrast=\"off\"]", first, StringComparison.Ordinal);
+        Assert.Contains("[data-contrast=\"off\"]", second, StringComparison.Ordinal);
+        Assert.DoesNotContain("!important", css, StringComparison.Ordinal);
     }
 
     [Fact]

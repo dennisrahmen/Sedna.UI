@@ -146,18 +146,16 @@
     function init() {
         refresh(document);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
-        if (typeof MutationObserver === 'function') {
-            new MutationObserver(function (records) {
-                var added = false;
-                for (var i = 0; i < records.length; i++) {
-                    var r = records[i];
-                    if (r.type === 'attributes') {
-                        if (r.target instanceof HTMLInputElement && r.target.type === 'checkbox') mirror(r.target);
-                    } else if (r.addedNodes.length || r.removedNodes.length) added = true;
-                }
-                if (added) soon();
-            }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
-        }
+        new MutationObserver(function (records) {
+            var added = false;
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'attributes') {
+                    if (r.target instanceof HTMLInputElement && r.target.type === 'checkbox') mirror(r.target);
+                } else if (r.addedNodes.length || r.removedNodes.length) added = true;
+            }
+            if (added) soon();
+        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
