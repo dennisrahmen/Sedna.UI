@@ -19,8 +19,8 @@ namespace Sedna.UI.Catalogue.Tests;
 /// past the viewport's edge that no scroller of its own contains.
 /// </para>
 /// <para>
-/// Left out because the box is cut by design: a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
-/// count badge is drawn over the corner of what it marks, and a sticky save bar and a spotlight's tip are drawn over the page, and toasts stack over one another.
+/// A calendar event is as tall as it is long, so only a line that starts on its first line is judged. Left out because the box is cut by design: a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
+/// count badge is drawn over the corner of what it marks, and a sticky save bar and a spotlight's tip are drawn over the page, toasts stack over one another, a sticky or fixed part is drawn over what scrolls under it, and a count badge hangs off the corner of its host.
 /// </para>
 /// <para>
 /// The window is 80 rem wide at every size, so the layout is the one 1280 pixels give at 16
@@ -46,13 +46,15 @@ public class TextSizeScanTests(CatalogueAppFixture app)
           const hidesOverflow = v => v === 'hidden' || v === 'clip';
           const painted = cs => (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
             ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none');
+          // A sticky or fixed part — a table's head, a bar, a pill — is drawn over what scrolls under it.
+          const stuck = el => { for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'sticky' || p === 'fixed') return true; } return false; };
           // What is on the page now, in `where` (the page or the overlay that is open).
           const measure = (where, found, skip) => {
             const items = [];
             const range = document.createRange();
             const hiddenAway = el => {
               if (el.closest('script, style, template, [hidden], .visually-hidden, canvas')) return true;
-              if (!el.getClientRects().length) return true;
+              if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return true;
               // Hidden by clipping to nothing, as a chart's data table is until print.
               for (let a = el; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).clipPath.startsWith('inset(50%')) return true;
               // A closed disclosure's content is not on the page: only its summary is.
@@ -69,7 +71,10 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 const ar = a.getBoundingClientRect();
                 if ((x || y) && !(cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || a.matches('.visually-hidden, .code-block pre, pre.code-block')) && (ar.width || ar.height) &&
                     ((x && (vis.right > ar.right + 1.5 || vis.left < ar.left - 1.5)) ||
-                     (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack))))
+                     // A calendar event is as tall as it is long and shows what fits: what it must show is
+                     // its first line, so only a line that starts on the first one is judged.
+                     (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack) &&
+                      (!a.matches('.cal-block') || vis.top < ar.top + (parseFloat(cs.lineHeight) || 20)))))
                   found.add(where + 'clipped: ' + label + ' by ' + name(a));
                 // The nearest box that is drawn round the text — a button, a badge, a card — which the text
                 // must stay inside even where nothing clips it.
@@ -77,7 +82,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 if (cs.overflowX !== 'visible') { vis.left = Math.max(vis.left, ar.left); vis.right = Math.min(vis.right, ar.right); }
                 if (cs.overflowY !== 'visible') { vis.top = Math.max(vis.top, ar.top); vis.bottom = Math.min(vis.bottom, ar.bottom); }
               }
-              if (box && !glyph && box.cs.overflowX === 'visible' && box.cs.overflowY === 'visible' && (box.ar.width && box.ar.height) &&
+              if (box && !glyph && !el.closest('.count-badge') && box.cs.overflowX === 'visible' && box.cs.overflowY === 'visible' && (box.ar.width && box.ar.height) &&
                   (vis.right > box.ar.right + 1.5 || vis.left < box.ar.left - 1.5 || vis.bottom > box.ar.bottom + slack || vis.top < box.ar.top - slack))
                 found.add(where + 'spills: ' + label + ' out of ' + name(box.a));
               return vis;
@@ -115,6 +120,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 if (p.el === q.el || p.el.contains(q.el) || q.el.contains(p.el)) continue;
                 if ((p.el.closest('pre') && q.el.closest('.code-block')) || (q.el.closest('pre') && p.el.closest('.code-block'))) continue;
                 if (p.el.closest('.toast') && q.el.closest('.toast')) continue;
+                if (stuck(p.el) || stuck(q.el)) continue;
                 if (p.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip') || q.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip')) continue;
                 const ix = Math.min(p.r.right, q.r.right) - Math.max(p.r.left, q.r.left);
                 const iy = Math.min(p.r.bottom, q.r.bottom) - Math.max(p.r.top, q.r.top);
@@ -207,6 +213,15 @@ public class TextSizeScanTests(CatalogueAppFixture app)
         try
         {
             var page = await context.NewPageAsync();
+            // The size is the page's from its first moment, as an app's own stylesheet makes it: what the
+            // scripts measure while the page loads is measured at that size.
+            await page.AddInitScriptAsync($$"""
+                new MutationObserver((_, watch) => {
+                  if (!document.documentElement) return;
+                  document.documentElement.style.fontSize = '{{sizes[0]}}px';
+                  watch.disconnect();
+                }).observe(document, { childList: true });
+                """);
             await app.GotoInteractiveAsync(page, route);
             await Js.Settle(page);
             return await page.EvaluateAsync<Dictionary<string, string[]>>(Scan, sizes);
