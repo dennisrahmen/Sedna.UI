@@ -202,11 +202,8 @@ the same colour — "Delete" and "Save" would be indistinguishable at a glance.
 Danger therefore moves to **crimson** at hue 2°, and slightly darker than the brand, so the two
 separate on two axes at once:
 
-| | Hex | OKLCH L | OKLCH H | Δhue from brand |
-|---|---|---|---|---|
-| `--brand` | `#D73F1A` | 0.588 | 34° | — |
-| `--danger-solid` | `#C72268` | 0.549 | 2° | **32°** |
-| *(rejected)* | `#DC2626` | 0.577 | 27° | 7° |
+The Theme builder's hue check measures `--brand-solid` against each family's fill for any colours; for
+Sedna, brand and danger sit well over 15° apart and the rejected `#DC2626` sat 7° from the brand.
 
 **The rule this generalises to:** a theme whose brand hue lands within ~15° of a semantic family must
 move that family. Green brands collide with `go`, blue brands with `info` and `accent`. Even with 32°
@@ -460,63 +457,34 @@ having to answer for it separately.
 
 ### 7.1 Conformance
 
-Every text token was measured against the surface it renders on. Body and label pairs meet or exceed
-**WCAG 2.1 AA (4.5:1)**; icon-only and non-text tokens meet **3:1**.
+Body and label pairs meet **WCAG 2.1 AA (4.5:1)**; icon-only and non-text tokens meet **3:1**. The
+numbers are not tabled here, because they follow the main colours and would go stale: the Theme builder
+measures every pair in both variants for any colours, and these tests hold the floors on every build:
 
-The lowest passing values in the system. A badge's text is measured on its own tint, and reads lowest
-on a hovered row, where the tint sits on `--bg-hover`:
-
-| Pair | Ratio |
-|---|---|
-| White on `--brand` | 4.55 |
-| `.badge--orange` text on its tint, hovered row, light | 4.60 |
-| `.badge--secret` text on its tint, hovered row, light | 4.68 |
-| `.badge--sev-2` text on its tint, hovered row, colour-blind dark | 4.75 |
-| `--accent` on light canvas | 4.80 |
-| White on `--go-solid` | 4.83 |
-
-These sit closest to the floor. **Do not lighten any of them without re-measuring.** If you need
-headroom, take the next darker ramp step rather than adjusting by eye. A theme generated from anchors
-inherits this constraint — the generator has to hit the same boundary, not approximate it.
-
-`TintedTextContrastTests` measures every badge's text on its own tint over `--bg`, `--card-bg` and a
-hovered row (`--bg-hover`), in every palette — dark and light, colour-blind and high contrast — and every built-in theme. It measures
-inline `code` on its tint wherever running text is set: both canvases, a hovered row (`--bg-hover`) and a
-`.callout`, whose `--surface-soft` is a second wash under the tint. In light, `--code-fg` is step 800 for
-those last two.
+- `ColourFormulaTests` drives random main colours through the stylesheet's formulas in both engines and
+  holds every pair in `ColourPairs` — text, filled-label, tint, edge, ring and control-boundary pairs — to
+  its floor in dark, light, colour-blind and high contrast.
+- `TokenTierTests.A_near_floor_pair_still_clears_AA` re-measures the pairs closest to the floor.
+- `TintedTextContrastTests` measures every badge's text on its own tint over `--bg`, `--card-bg` and a
+  hovered row, and inline `code` on its tint, in every palette and built-in theme.
+- `BrandTextContrastTests` measures every rule that paints in a brand colour against each surface the
+  library paints, in both variants, for the built-in themes and generated ones.
+- `PlaceholderContrastTests`, `ButtonEdgeContrastTests`, `ControlEdgeContrastTests` and
+  `StateContrastTests` hold quiet text, a filled button's boundary and the control edges.
 
 **Brand text takes `--brand-text`, and nothing else.** `--brand-soft` is the display strength — icon,
-spinner arc, focus border, where 3:1 applies — and in the light variant it is the step solved for
-*white text on it*, which says nothing about reading it *as* text on the canvas. Used as body text it
-measures 4.35:1 on the light canvas, and a generated theme inherits that by construction rather than
-by accident. `--brand-text` is the role measured against the surface it renders on.
-
-**In the light variant that role is step 800, not 700.** Text in a brand colour is read on the canvas
-and, at its dimmest, on a brand tint over it. Step 700 clears AA there for this library's own coral,
-whose steps were solved by hand; it does not for a ramp the generator produced, because the shared
-lightness curve puts step 700 at one lightness for every hue while WCAG luminance weights hues
-differently — a green brand measures 4.03:1 on the tint and a blue one 4.47:1. Step 800 clears it for
-both and for Sedna. The tint is part of the measurement, so the strong tint's alpha is bounded by the
-text sitting on it, in whichever variant.
-
-`BrandTextContrastTests` measures every rule in the sheet that paints in a brand colour, against each
-surface the library paints, in both variants, for the built-in themes and for a generated one.
+spinner arc, focus border, where 3:1 applies — and in the light variant it is the filled step, which says
+nothing about reading it *as* text on the canvas. `--brand-text` is the role measured against the surface
+it renders on: step 400 in dark and step 800 in light, whose luminance (§2.1) clears AA on the canvas and
+on a brand tint over it for every hue.
 
 **Quiet text is still text.** A placeholder, an empty editor's prompt, an unavailable stat's dash, a
 muted series and a disabled drag handle take `--placeholder` or `--muted` — text roles — and never a
-border step, which is only held to 3:1. `PlaceholderContrastTests` reads the colour each of those
-rules paints and measures it on `--bg`, `--card-bg` and `--bg-elevated` in every palette and theme.
+border step, which is only held to 3:1.
 
-**A filled button's boundary is not its label.** `--brand` is solved for white text on it and lands
-under 3:1 against the dark card, so `.btn--brand.btn--solid` is edged in `--brand-edge`, the display strength.
+**A filled button's boundary is not its label.** `--brand-solid` carries white text and can sit under 3:1
+against the dark card, so `.btn--brand.btn--solid` is edged in `--brand-edge`, the display strength;
 `ButtonEdgeContrastTests` measures whichever of fill and edge stands out more, on every surface.
-
-`TokenTierTests.A_near_floor_pair_still_clears_AA` re-measures these on every build, resolving each
-token through the palette to the literal it ends at. It was proved able to fail by setting `--brand`
-to coral 500, which reports 2.82:1 — the exact figure §3.1 quotes for the mistake it warns against.
-
-White on `--danger-solid` measures **5.44** against `#c72268`, which is why it is not in the table
-above. The other white-on-solid pairs verify at go 4.83, warn 5.31 and info 5.02.
 
 ### 7.2 Colour-vision deficiency
 
