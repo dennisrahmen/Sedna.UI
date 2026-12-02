@@ -10,16 +10,16 @@
    unavailable (docs/BRANDING.md §9.2). */
 :root[data-cvd="1"] :where([data-variant]),
 :root[data-cvd="1"] {
-    --go-solid:  var(--orbit-700);
-    --go-hover:  var(--orbit-800);
-    --go-active: var(--orbit-900);
+    --go-solid:  var(--orbit-600);
+    --go-hover:  var(--orbit-700);
+    --go-active: var(--orbit-800);
     --go-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
     --go-border: var(--orbit-800);
     --go-fg:     var(--orbit-300);
     --go-ring:   color-mix(in srgb, var(--orbit-400) 50%, transparent);
 
     /* Added for SednaUI: separate danger from the coral brand by lightness. */
-    --danger-solid: var(--crimson-800);
+    --danger-solid: var(--crimson-700);
     --danger-fg:    var(--crimson-300);
 
     /* The severity ramp needs no rescue for its ORDER — that is carried by the

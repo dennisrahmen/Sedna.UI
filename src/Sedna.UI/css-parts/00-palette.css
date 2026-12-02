@@ -1,26 +1,67 @@
 /* ───────────────────────────────────────────────────────────────────────────
    TIER 1 — THE PALETTE
    ───────────────────────────────────────────────────────────────────────────
-   Ramps. Nothing in the library styles anything with these directly; they are
-   the raw material the semantic tokens in 01-tokens.css point at.
+   Eight main colours and one categorical hue, and the ramps worked out from them. An app sets a main
+   colour and every shade, text colour, edge, tint and ring follows it. Nothing in
+   the library styles anything with a ramp step directly; they are the raw
+   material the roles in 01-tokens.css point at.
+
+   THE MAIN COLOURS. One per family, and the only literals in this part that an app
+   is meant to set:
+
+     --base    the dark canvas; the neutral spine and every surface come from it
+     --brand   the brand colour you see; its filled step, hover, text, tint and ring
+     --accent  links and decorative icons
+     --info    information
+     --go      the action that sends something outward
+     --warn    the action that changes who is in control
+     --danger  destructive and failed
+     --secret  sensitive values
+     --indigo  the sixth series and inline code; the one categorical hue a theme moves,
+               off its brand's
+
+   THE RAMPS are luminance-indexed: step N of every family has the relative
+   luminance the table below gives it, whatever the hue, so a step carries the same
+   contrast against a surface for every colour and a role reads a step by what it
+   has to clear:
+
+     600       at most 0.1783: white reads on it at 4.6:1 — the filled step
+     400       at least 0.46: text on a dark surface and on a tint over one
+     500       at least 0.26: an edge or a ring on a dark surface, 3:1
+     800       at most 0.105: text on a light surface and on a tint over one
+
+   A step lighter than 600 lifts the main colour towards white in linear light until
+   it has the table's luminance, and leaves it alone when it is already lighter, so a
+   main colour is used as it is wherever it already reads. A step from 600 on
+   darkens it to the table's luminance, keeps it from going dull by pushing its
+   channels apart by up to a quarter, and darkens again to hold the luminance; a
+   colour already darker is left alone. Luminance is the one thing WCAG measures,
+   which is why the steps are indexed by it and not by OKLCH lightness — two hues
+   at one OKLCH lightness sit far apart in luminance (docs/BRANDING.md §3.1).
+
+   The base is the exception in how it is drawn, not in what it promises: its steps
+   keep Sedna's slate lightness and a chroma and hue drift that follow the main
+   colour, so greys stay tinted the way the main colour tints them. The main colour
+   is darkened to a relative luminance of at most 0.012 first, which is what keeps
+   every text colour readable on the canvas.
+
+   Helper tokens (--lum, --lift-*, --sink-*, --vivid-*, --ink) hold the pieces of
+   those formulas as text and mean something only inside a relative colour: --lum
+   is the luminance of whatever colour the formula starts from. They are not for an
+   app to set.
 
    Two rules make the tier split worth having, and a guard enforces each:
 
-   1. A palette token holds a LITERAL. It never references another token. If a
-      ramp step could point at a role, the tiers would invert and "what colour
-      is this" would stop having an answer.
+   1. A palette token is a main colour (a literal), a helper or a ramp step drawn from
+      a main colour. It never references a role. If a ramp step could point at a
+      role, the tiers would invert and "what colour is this" would stop having
+      an answer.
    2. A palette token is declared ONCE, here, at :root. It is not remapped by
-      variant, colour-vision or contrast — a ramp step is a colour, not a
-      decision. Every remap belongs in tier 2, where the roles live.
+      variant, colour-vision or contrast — a ramp step is a colour, not a decision.
+      Every remap belongs in tier 2, where the roles live.
 
-   Generated in OKLCH with a fixed hue per family, a lightness curve shared
-   across all families, and a chroma bell peaking at the anchor. That is why
-   step 600 of any two families carries the same visual weight: a green badge
-   and a violet badge sit at the same optical level, which HSL cannot deliver.
-
-   The brand anchors appear at their published values, unrounded. Do not round
-   them and do not "tidy" a step by eye — docs/BRANDING.md §7.1 names six pairs
-   sitting within 0.3 of the WCAG AA floor, and a nudge takes one below it.
+   The other categorical ramps (navy, cyan, orange, teal) are not families: they
+   have no main colour, hold literals, and are the same in every theme.
 
    Full tables, with the measured contrast for every step:
    docs/BRANDING.md §2.
@@ -31,66 +72,166 @@
        Neither is a ramp step: the slate ramp runs 50 (#f8fafc, Ice White) to
        950 (#04071b), and both ends are deliberately short of the extremes.
 
-       They are here so tier 2 never has to carry a raw literal. That matters
-       most for --on-solid, which is the "white" in "white on --brand" — the
-       4.55:1 pair that sets where --brand sits. Substituting slate-50 there
-       would quietly lower every white-on-solid ratio the manual quotes, which
-       is the exact failure the tier rules exist to prevent.
+       They are here so tier 2 never has to carry a raw literal.
 
        High contrast also needs true black-on-white and white-on-black; that is
        the mode's whole point, not a gap in the ramps. */
     --white: #ffffff;
     --black: #000000;
 
-    /* ── Slate — the neutral spine ─────────────────────────────────────────
+    /* ── The main colours ──────────────────────────────────────────────── */
+    --base:   #0f172a;   /* Deep Space */
+    --brand:  #ff6b4a;   /* Sedna Red */
+    --accent: #59c3ff;   /* Orbit Blue */
+    --info:   #59c3ff;
+    --go:     #22c55e;
+    --warn:   #f59e0b;
+    --danger: #f44588;
+    --secret: #a283ff;
+    --indigo: #8590fd;   /* the one categorical hue a theme moves, off its brand's */
+
+    /* ── How the ramps are worked out ───────────────────────────────────── */
+    --lum: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+    --lift-50: max(0, (0.93 - var(--lum)) / (1 - var(--lum)));
+    --lift-100: max(0, (0.86 - var(--lum)) / (1 - var(--lum)));
+    --lift-200: max(0, (0.7 - var(--lum)) / (1 - var(--lum)));
+    --lift-300: max(0, (0.56 - var(--lum)) / (1 - var(--lum)));
+    --lift-400: max(0, (0.46 - var(--lum)) / (1 - var(--lum)));
+    --lift-500: max(0, (0.26 - var(--lum)) / (1 - var(--lum)));
+    --sink-600: min(1, 0.1783 / var(--lum));
+    --vivid-600: (1 + 0.25 * clamp(0, (var(--lum) / 0.1783 - 0.999) * 1000, 1));
+    --sink-700: min(1, 0.135 / var(--lum));
+    --vivid-700: (1 + 0.25 * clamp(0, (var(--lum) / 0.135 - 0.999) * 1000, 1));
+    --sink-800: min(1, 0.105 / var(--lum));
+    --vivid-800: (1 + 0.25 * clamp(0, (var(--lum) / 0.105 - 0.999) * 1000, 1));
+    --sink-900: min(1, 0.062 / var(--lum));
+    --vivid-900: (1 + 0.25 * clamp(0, (var(--lum) / 0.062 - 0.999) * 1000, 1));
+    --sink-950: min(1, 0.03 / var(--lum));
+    --vivid-950: (1 + 0.25 * clamp(0, (var(--lum) / 0.03 - 0.999) * 1000, 1));
+    --ink: round(clamp(0, (0.1833 - var(--lum)) * 1000000, 1), 1);
+    --sink-base: min(1, 0.012 / var(--lum));
+
+    /* ── Slate — the neutral spine, from --base ────────────────────────────
        Four of the seven core brand colours are steps on this one ramp:
        50 Ice White, 400 Dust Gray, 800 Navy Slate, 900 Deep Space. */
-    --slate-50: #f8fafc;
-    --slate-100: #eef4fb;
-    --slate-200: #dde7f3;
-    --slate-300: #c8d5e5;
-    --slate-400: #94a3b8;
-    --slate-500: #707e93;
-    --slate-600: #515e72;
-    --slate-700: #354255;
-    --slate-750: #2a3649;
-    --slate-800: #1e293b;
-    --slate-850: #162033;
-    --slate-900: #0f172a;
-    --slate-925: #0a1225;
-    --slate-950: #04071b;
+    --slate-50: oklch(from var(--slate-900) 0.9842 min(calc(c * 0.0857), 0.006) calc(h - 17.90));
+    --slate-100: oklch(from var(--slate-900) 0.9646 min(calc(c * 0.2855), 0.0135) calc(h - 13.67));
+    --slate-200: oklch(from var(--slate-900) 0.9240 min(calc(c * 0.4907), 0.03) calc(h - 12.87));
+    --slate-300: oklch(from var(--slate-900) 0.8680 min(calc(c * 0.6600), 0.052) calc(h - 12.17));
+    --slate-400: oklch(from var(--slate-900) 0.7107 min(calc(c * 0.8817), 0.12) calc(h - 8.97));
+    --slate-500: oklch(from var(--slate-900) 0.5892 min(calc(c * 0.9108), 0.17) calc(h - 7.39));
+    --slate-600: oklch(from var(--slate-900) 0.4786 min(calc(c * 0.9096), 0.14) calc(h - 6.84));
+    --slate-700: oklch(from var(--slate-900) 0.3757 min(calc(c * 0.9274), 0.11) calc(h - 7.97));
+    --slate-750: oklch(from var(--slate-900) 0.3307 min(calc(c * 0.9426), 0.1) calc(h - 6.32));
+    --slate-800: oklch(from var(--slate-900) 0.2795 min(calc(c * 0.9253), 0.09) calc(h - 5.72));
+    --slate-850: oklch(from var(--slate-900) 0.2441 min(calc(c * 0.9866), 0.09) calc(h - 3.17));
+    --slate-900: color(from var(--base) srgb-linear calc(r * var(--sink-base)) calc(g * var(--sink-base)) calc(b * var(--sink-base)));
+    --slate-925: oklch(from var(--slate-900) 0.1860 min(calc(c * 1.0248), 0.1) calc(h - 0.34));
+    --slate-950: oklch(from var(--slate-900) 0.1395 min(calc(c * 1.1129), 0.07) calc(h + 4.87));
 
-    /* ── Coral — the brand ramp ────────────────────────────────────────────
-       500 is Sedna Red, the brand you SEE. 600 is the brand you CLICK: the
-       darkest-chroma point on this hue that still carries white text at AA
-       (4.55:1). See docs/BRANDING.md §3.1 — that gap is a constraint, not a
-       preference. */
-    --coral-50: #fff4f1;
-    --coral-100: #ffe9e3;
-    --coral-200: #ffd1c5;
-    --coral-300: #ffb4a0;
-    --coral-400: #ff8f74;
-    --coral-500: #ff6b4a;
-    --coral-600: #d73f1a;
-    --coral-700: #be2e06;
-    --coral-800: #a22000;
-    --coral-900: #7b1403;
-    --coral-950: #580000;
+    /* ── Coral — the brand ramp ─────────────────────────────────────── */
+    --coral-50: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --coral-100: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --coral-200: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --coral-300: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --coral-400: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --coral-500: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --coral-600: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --coral-700: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --coral-800: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --coral-900: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --coral-950: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
 
-    /* ── Orbit — accent and information ───────────────────────────────────
-       400 is Orbit Blue. Links and info own blue outright now that the brand
-       is coral (§3.2). */
-    --orbit-50: #eff8ff;
-    --orbit-100: #e0f1ff;
-    --orbit-200: #bde3ff;
-    --orbit-300: #90d2ff;
-    --orbit-400: #59c3ff;
-    --orbit-500: #3aa8e2;
-    --orbit-600: #158fc6;
-    --orbit-700: #0077a5;
-    --orbit-800: #005e82;
-    --orbit-900: #004661;
-    --orbit-950: #002c3f;
+    /* ── Orbit — accent ─────────────────────────────────────────────── */
+    --orbit-50: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --orbit-100: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --orbit-200: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --orbit-300: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --orbit-400: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --orbit-500: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --orbit-600: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --orbit-700: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --orbit-800: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --orbit-900: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --orbit-950: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Sky — information ──────────────────────────────────────────── */
+    --sky-50: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --sky-100: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --sky-200: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --sky-300: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --sky-400: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --sky-500: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --sky-600: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --sky-700: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --sky-800: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --sky-900: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --sky-950: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Green — go ─────────────────────────────────────────────────── */
+    --green-50: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --green-100: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --green-200: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --green-300: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --green-400: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --green-500: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --green-600: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --green-700: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --green-800: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --green-900: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --green-950: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Amber — warn ───────────────────────────────────────────────── */
+    --amber-50: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --amber-100: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --amber-200: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --amber-300: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --amber-400: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --amber-500: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --amber-600: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --amber-700: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --amber-800: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --amber-900: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --amber-950: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Crimson — danger ───────────────────────────────────────────── */
+    --crimson-50: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --crimson-100: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --crimson-200: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --crimson-300: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --crimson-400: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --crimson-500: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --crimson-600: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --crimson-700: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --crimson-800: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --crimson-900: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --crimson-950: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Violet — secret ────────────────────────────────────────────── */
+    --violet-50: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --violet-100: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --violet-200: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --violet-300: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --violet-400: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --violet-500: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --violet-600: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --violet-700: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --violet-800: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --violet-900: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --violet-950: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Indigo — the sixth series and inline code ──────────────────── */
+    --indigo-50: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --indigo-100: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --indigo-200: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --indigo-300: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --indigo-400: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --indigo-500: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --indigo-600: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --indigo-700: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --indigo-800: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --indigo-900: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --indigo-950: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
 
     /* ── Navy — the mark, illustration, marketing ─────────────────────────
        Deliberately NOT consumed by any semantic token. It exists so diagrams,
@@ -107,52 +248,6 @@
     --navy-800: #35548f;
     --navy-900: #17346e;
     --navy-950: #0e2450;
-
-    /* ── Green — go ───────────────────────────────────────────────────────
-       The filled step is 700, not 500: --on-solid is white and the mid tone
-       cannot carry it at AA. Every filled family follows that rule. */
-    --green-200: #a2f4b6;
-    --green-300: #75e594;
-    --green-400: #44d272;
-    --green-500: #22c55e;
-    --green-600: #00a043;
-    --green-700: #008433;
-    --green-800: #006924;
-    --green-900: #004e16;
-
-    /* ── Amber — warn ─────────────────────────────────────────────────────── */
-    --amber-200: #ffd5a2;
-    --amber-300: #feba61;
-    --amber-400: #f09f24;
-    --amber-500: #f59e0b;
-    --amber-600: #b87300;
-    --amber-700: #995e00;
-    --amber-800: #7a4900;
-    --amber-900: #5d3400;
-
-    /* ── Crimson — danger ─────────────────────────────────────────────────
-       Danger is crimson rather than red because red sits 7° from the coral
-       brand in OKLCH: a Delete button and a Save button would be the same
-       colour at a glance. Crimson is 32° away and slightly darker, so the two
-       separate on hue AND lightness. §3.3 — this one is forced. */
-    --crimson-200: #ffceda;
-    --crimson-300: #ffafc4;
-    --crimson-400: #ff87ab;
-    --crimson-500: #f44588;
-    --crimson-600: #d92b73;
-    --crimson-700: #c72268;
-    --crimson-800: #a60653;
-    --crimson-900: #80003d;
-
-    /* ── Violet — secret ─────────────────────────────────────────────────── */
-    --violet-200: #ded7ff;
-    --violet-300: #cbbfff;
-    --violet-400: #b6a2ff;
-    --violet-500: #a283ff;
-    --violet-600: #8e61f7;
-    --violet-700: #754bd3;
-    --violet-800: #5d37ad;
-    --violet-900: #452685;
 
     /* ── Cyan, Orange, Teal — categorical badge hues, no meaning ─────────── */
     --cyan-200: #9cecfc;
@@ -181,14 +276,4 @@
     --teal-700: #007f72;
     --teal-800: #00645a;
     --teal-900: #004b42;
-
-    /* ── Indigo — inline code ─────────────────────────────────────────────── */
-    --indigo-200: #d4dbff;
-    --indigo-300: #bbc5ff;
-    --indigo-400: #9fabff;
-    --indigo-500: #8590fd;
-    --indigo-600: #6f79e0;
-    --indigo-700: #5a61bf;
-    --indigo-800: #464b9b;
-    --indigo-900: #323777;
 }

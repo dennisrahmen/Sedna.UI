@@ -208,8 +208,8 @@
     border-radius: var(--radius-small);
 }
 .tree :is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row > .tree-check {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
 }
 /* The tick is drawn with the one in 34-forms.css, over the box's padding box. */
 .tree [aria-checked="mixed"] > .tree-row > .tree-check::after {

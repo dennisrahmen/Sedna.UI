@@ -105,6 +105,8 @@
        decisions (build/css-inventory.sh, ui._.score) exist to avoid. -->
   <ItemGroup>
     <InternalsVisibleTo Include="Sedna.UI.Tests" />
+    <InternalsVisibleTo Include="Sedna.UI.Catalogue" />
+    <InternalsVisibleTo Include="Sedna.UI.Catalogue.Tests" />
   </ItemGroup>
 
   <!-- The only package dependency, and the one a Razor Class Library cannot avoid:

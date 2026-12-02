@@ -85,7 +85,7 @@ public class ContrastModeTests : ScriptTestBase
     public async Task A_themes_roles_stand_aside_for_the_system_setting_unless_the_app_turns_it_off(string attribute, string preference, string? expected)
     {
         if (NoBrowser) return;
-        var theme = new SednaTheme("pink", SednaTheme.Sedna.Palette)
+        var theme = new SednaTheme("pink", SednaColours.Sedna)
         {
             LightRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6" },
         };
@@ -110,7 +110,7 @@ public class ContrastModeTests : ScriptTestBase
     public async Task A_themes_roles_stand_aside_in_forced_colours()
     {
         if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
-        var theme = new SednaTheme("pink", SednaTheme.Sedna.Palette)
+        var theme = new SednaTheme("pink", SednaColours.Sedna)
         {
             DarkRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6", ["--brand"] = "#d62828" },
         };

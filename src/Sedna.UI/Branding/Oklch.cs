@@ -149,6 +149,41 @@ internal static class Oklch
         return 0.2126 * ToLinear(r) + 0.7152 * ToLinear(g) + 0.0722 * ToLinear(b);
     }
 
+    /// <summary>The OKLCH of a colour given as linear-light sRGB channels.</summary>
+    public static (double L, double C, double H) FromLinear(double rl, double gl, double bl)
+    {
+        var l = Math.Cbrt(0.4122214708 * rl + 0.5363325363 * gl + 0.0514459929 * bl);
+        var m = Math.Cbrt(0.2119034982 * rl + 0.6806995451 * gl + 0.1073969566 * bl);
+        var s = Math.Cbrt(0.0883024619 * rl + 0.2817188376 * gl + 0.6299787005 * bl);
+        var a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+        var b = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+        var h = Math.Atan2(b, a) * (180 / Math.PI);
+        return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, Math.Sqrt(a * a + b * b), h < 0 ? h + 360 : h);
+    }
+
+    /// <summary>The linear-light channels of an OKLCH colour, not clamped to the sRGB gamut.</summary>
+    public static (double R, double G, double B) OklchToLinear(double l, double c, double h) => ToLinearSrgb(l, c, h);
+
+    /// <summary>The linear-light channels of a <c>#rrggbb</c> colour.</summary>
+    public static (double R, double G, double B) LinearOf(string hex)
+    {
+        var (r, g, b) = ParseHex(hex);
+        return (ToLinear(r), ToLinear(g), ToLinear(b));
+    }
+
+    /// <summary>WCAG relative luminance of linear-light channels.</summary>
+    public static double Luminance(double rl, double gl, double bl) => 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
+
+    /// <summary><c>#rrggbb</c> for linear-light channels, clamped to the gamut.</summary>
+    public static string LinearToHex(double rl, double gl, double bl) =>
+        FormatHex(ToSrgb(rl), ToSrgb(gl), ToSrgb(bl));
+
+    /// <summary>The sRGB-encoded channel of a linear one, clamped to 0 to 1.</summary>
+    public static double Encode(double linear) => ToSrgb(linear);
+
+    /// <summary>The linear-light value of an sRGB-encoded channel.</summary>
+    public static double Decode(double encoded) => ToLinear(encoded);
+
     private static (double R, double G, double B) ParseHex(string hex)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(hex);

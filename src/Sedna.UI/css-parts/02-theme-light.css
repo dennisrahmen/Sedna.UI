@@ -56,15 +56,15 @@
        step further along because the surface underneath is a tinted canvas rather
        than plain white. */
     --brand-text: var(--coral-800);
-    --brand-tint: color-mix(in srgb, var(--brand) 10%, transparent);
+    --brand-tint: color-mix(in srgb, var(--brand-solid) 10%, transparent);
     /* Lower than the dark variant's 24%: a tint darkens a light canvas, so the text on
        it — --brand-text — loses contrast as this rises. The strong tint is bounded by
        that pairing in either variant; BrandTextContrastTests is the measurement. */
-    --brand-tint-strong: color-mix(in srgb, var(--brand) 20%, transparent);
+    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 20%, transparent);
     /* The fill already clears 3:1 against a white card — it is solved for white text —
        so the edge is the fill and nothing changes here. */
-    --brand-edge: var(--brand);
-    --accent:     var(--orbit-700);
+    --brand-edge: var(--brand-solid);
+    --accent-text:     var(--orbit-700);
 
     --sidebar-bg:     var(--white);
     --sidebar-border: var(--slate-200);
@@ -84,15 +84,15 @@
        SeriesSeparationTests measures it for every built-in theme. */
     --viz-2: var(--cyan-600);
     --viz-3: var(--orange-800);
-    --viz-4: var(--teal-900);
+    --viz-4: var(--teal-800);
     --viz-5: var(--violet-900);
-    --viz-6: var(--indigo-700);
+    --viz-6: var(--indigo-600);
     --viz-previous: var(--slate-500);
     --on-viz: var(--white);
     /* Darker with intensity here: the surface is light, so "more" moves down the ramp. */
-    --heat-1: var(--orbit-300);
-    --heat-2: var(--orbit-500);
-    --heat-3: var(--orbit-700);
+    --heat-1: color-mix(in srgb, var(--orbit-700) 36%, var(--card-bg));
+    --heat-2: color-mix(in srgb, var(--orbit-700) 58%, var(--card-bg));
+    --heat-3: color-mix(in srgb, var(--orbit-700) 80%, var(--card-bg));
     --heat-4: var(--orbit-900);
 
     --warn-bg:     color-mix(in srgb, var(--amber-500) 10%, transparent);
@@ -113,15 +113,15 @@
     --danger-fg:            var(--crimson-800);
     --danger-ring:          color-mix(in srgb, var(--crimson-700) 35%, transparent);
 
-    --info-bg:     color-mix(in srgb, var(--orbit-400) 8%, transparent);
-    --info-border: var(--orbit-300);
-    --info-fg:     var(--orbit-800);
-    --info-solid:  var(--orbit-700);
-    --info-ring:   color-mix(in srgb, var(--orbit-400) 40%, transparent);
+    --info-bg:     color-mix(in srgb, var(--sky-400) 8%, transparent);
+    --info-border: var(--sky-300);
+    --info-fg:     var(--sky-800);
+    --info-solid:  var(--sky-600);
+    --info-ring:   color-mix(in srgb, var(--sky-400) 40%, transparent);
 
     --secret-bg:     color-mix(in srgb, var(--violet-600) 8%, transparent);
     --secret-border: var(--violet-300);
-    --secret-fg:     var(--violet-700);
+    --secret-fg:     var(--violet-800);
 
     --badge-cyan-bg:     color-mix(in srgb, var(--cyan-400) 8%, transparent);
     --badge-cyan-border: var(--cyan-300);
@@ -143,7 +143,7 @@
     --sev-1-solid:  var(--crimson-700);
     --sev-1-bg:     var(--crimson-700);
     --sev-1-border: var(--crimson-700);
-    --sev-1-fg:     var(--on-solid);
+    --sev-1-fg:     color(from var(--sev-1-bg) srgb-linear var(--ink) var(--ink) var(--ink));
 
     --sev-2-solid:  var(--orange-700);
     --sev-2-bg:     color-mix(in srgb, var(--orange-500) 22%, transparent);
@@ -155,10 +155,10 @@
     --sev-3-border: var(--amber-300);
     --sev-3-fg:     var(--amber-800);
 
-    --sev-4-solid:  var(--orbit-600);
-    --sev-4-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
-    --sev-4-border: var(--orbit-300);
-    --sev-4-fg:     var(--orbit-800);
+    --sev-4-solid:  var(--sky-600);
+    --sev-4-bg:     color-mix(in srgb, var(--sky-400) 14%, transparent);
+    --sev-4-border: var(--sky-300);
+    --sev-4-fg:     var(--sky-800);
 
     --sev-5-solid:  var(--slate-500);
     --sev-5-bg:     color-mix(in srgb, var(--slate-400) 10%, transparent);

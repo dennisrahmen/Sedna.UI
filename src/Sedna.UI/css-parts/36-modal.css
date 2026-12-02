@@ -266,7 +266,7 @@ dialog.modal::backdrop {
 /* Wider as well as brand-coloured: the current slide has to be findable without
    reading colour at all. */
 .deck-dot--active,
-.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand); }
+.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand-solid); }
 
 /* ── A dot that jumps ───────────────────────────────────────────────────────
    `<button class="deck-dot">` is a control, so it needs the button reset, a
@@ -294,5 +294,5 @@ button.deck-dot::before {
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
-button.deck-dot[aria-current]:hover { background: var(--brand); }
+button.deck-dot[aria-current]:hover { background: var(--brand-solid); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }

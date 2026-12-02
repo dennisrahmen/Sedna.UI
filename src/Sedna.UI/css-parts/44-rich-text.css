@@ -155,8 +155,8 @@
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand);
-    background: var(--brand);
+    border-color: var(--brand-solid);
+    background: var(--brand-solid);
     color: var(--on-solid);
 }
 .editor .ql-editor li[data-list="checked"] { color: var(--muted); text-decoration: line-through; }
@@ -267,7 +267,7 @@
     overflow-y: hidden;
 }
 .editor .ql-editor .ql-code-block-container .ql-ui { top: var(--space-2); inset-inline-end: var(--space-2); }
-.editor .ql-editor a { color: var(--accent); text-decoration: underline; }
+.editor .ql-editor a { color: var(--accent-text); text-decoration: underline; }
 
 /* ── The link form and the media form ───────────────────────────────────────
    The app's forms for a link's address, `[data-editor-link]`, and for an image's or a

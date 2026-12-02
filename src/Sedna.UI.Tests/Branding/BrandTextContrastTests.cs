@@ -179,30 +179,29 @@ public class BrandTextContrastTests
     /// </remarks>
     public static IEnumerable<object[]> ThemesAndVariants()
     {
-        var themes = new (string Name, SednaPalette Palette)[]
+        var themes = new (string Name, SednaColours Colours)[]
         {
-            ("sedna", SednaTheme.Sedna.Palette),
-            ("forest", SednaTheme.Forest.Palette),
-            ("cobalt", SednaTheme.Cobalt.Palette),
-            ("graphite", SednaTheme.Graphite.Palette),
-            ("generated", WithBrand(SednaRamp.FromAnchor("#d62828", 500,
-                contrastSolvedStep: new ContrastSolvedStep(600, "#ffffff", 4.6)))),
-            ("generated-exact", WithBrand(SednaRamp.FromAnchor("#d62828", 600, exactAnchor: true))),
+            ("sedna", SednaTheme.Sedna.Colours),
+            ("forest", SednaTheme.Forest.Colours),
+            ("cobalt", SednaTheme.Cobalt.Colours),
+            ("graphite", SednaTheme.Graphite.Colours),
+            ("generated", new SednaColours { Brand = "#d62828" }),
+            ("generated-light-brand", new SednaColours { Brand = "#ffd60a" }),
         };
 
-        foreach (var (name, palette) in themes)
+        foreach (var (name, colours) in themes)
         {
-            yield return [name, palette, Tokens.Dark];
-            yield return [name, palette, Tokens.Light];
+            yield return [name, colours, Tokens.Dark];
+            yield return [name, colours, Tokens.Light];
         }
     }
 
     [Theory]
     [MemberData(nameof(ThemesAndVariants))]
     public void Every_brand_coloured_rule_clears_its_floor_on_the_surface_it_sits_on(
-        string theme, SednaPalette palette, string variant)
+        string theme, SednaColours colours, string variant)
     {
-        var tokens = Tokens.Resolved(variant, palette);
+        var tokens = Tokens.Resolved(variant, colours);
         var failures = new List<string>();
 
         foreach (var (selector, token) in BrandColouredRules())
@@ -321,10 +320,4 @@ public class BrandTextContrastTests
     }
 
     /// <summary>Sedna's palette with one ramp swapped in for coral — how a themed brand arrives.</summary>
-    private static SednaPalette WithBrand(SednaRamp coral)
-    {
-        var s = SednaTheme.Sedna.Palette;
-        return new SednaPalette(s.Slate, coral, s.Orbit, s.Navy, s.Green, s.Amber, s.Crimson,
-            s.Violet, s.Cyan, s.Orange, s.Teal, s.Indigo);
-    }
 }

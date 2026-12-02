@@ -9,50 +9,77 @@
         "Sedna.UI.tokens.dtcg.prefers-contrast-more.json",
         "Sedna.UI.tokens.dtcg.variant-light.json"
       ],
-      "cssOnly": {}
-    }
-  },
-  "accent": {
-    "accent": {
-      "$type": "color",
-      "$value": "{orbit.orbit-800}"
+      "cssOnly": {
+        "accent-text": "var(--orbit-800)",
+        "badge-bg": "var(--slate-200)",
+        "bg-hover": "var(--slate-200)",
+        "border": "var(--slate-600)",
+        "border-strong": "var(--slate-800)",
+        "brand-soft": "var(--coral-700)",
+        "brand-text": "var(--coral-900)",
+        "brand-tint": "var(--coral-200)",
+        "brand-tint-strong": "var(--coral-300)",
+        "btn-active-bg": "var(--slate-400)",
+        "code-bg": "var(--indigo-200)",
+        "code-fg": "var(--indigo-900)",
+        "danger-bg": "var(--crimson-200)",
+        "danger-border": "var(--crimson-800)",
+        "danger-border-strong": "var(--crimson-900)",
+        "danger-fg": "var(--crimson-900)",
+        "divider": "var(--slate-400)",
+        "field-border": "var(--slate-700)",
+        "field-border-danger": "var(--crimson-900)",
+        "field-border-warn": "var(--amber-900)",
+        "go-bg": "var(--green-200)",
+        "go-border": "var(--green-800)",
+        "go-fg": "var(--green-900)",
+        "heat-1": "color-mix(in srgb, var(--orbit-900) 46%, var(--card-bg))",
+        "heat-2": "color-mix(in srgb, var(--orbit-900) 66%, var(--card-bg))",
+        "heat-3": "color-mix(in srgb, var(--orbit-900) 84%, var(--card-bg))",
+        "heat-4": "var(--orbit-950)",
+        "info-bg": "var(--sky-100)",
+        "info-border": "var(--sky-800)",
+        "info-fg": "var(--sky-900)",
+        "info-solid": "var(--sky-900)",
+        "muted": "var(--slate-800)",
+        "progress-track": "var(--slate-300)",
+        "redacted": "var(--crimson-900)",
+        "scroll-shade": "color-mix(in srgb, var(--slate-900) 16%, transparent)",
+        "scrollbar": "var(--slate-500)",
+        "secret-bg": "var(--violet-200)",
+        "secret-border": "var(--violet-800)",
+        "secret-fg": "var(--violet-900)",
+        "sev-1-bg": "var(--crimson-800)",
+        "sev-1-border": "var(--crimson-900)",
+        "sev-1-solid": "var(--crimson-800)",
+        "sev-3-bg": "var(--amber-200)",
+        "sev-3-border": "var(--amber-800)",
+        "sev-3-fg": "var(--amber-900)",
+        "sev-3-solid": "var(--amber-900)",
+        "sev-4-bg": "var(--sky-100)",
+        "sev-4-border": "var(--sky-800)",
+        "sev-4-fg": "var(--sky-900)",
+        "sev-4-solid": "var(--sky-900)",
+        "sev-5-bg": "var(--slate-200)",
+        "sev-5-border": "var(--slate-600)",
+        "sev-5-fg": "var(--slate-900)",
+        "sev-5-solid": "var(--slate-700)",
+        "sidebar-border": "var(--slate-600)",
+        "sidebar-hover": "var(--slate-200)",
+        "skeleton-bg": "var(--slate-200)",
+        "skeleton-sheen": "var(--slate-300)",
+        "surface-soft": "var(--slate-100)",
+        "surface-strong": "var(--slate-200)",
+        "table-head-bg": "var(--slate-200)",
+        "tip-border": "var(--slate-800)",
+        "viz-previous": "var(--slate-600)",
+        "warn-bg": "var(--amber-200)",
+        "warn-border": "var(--amber-800)",
+        "warn-fg": "var(--amber-900)"
+      }
     }
   },
   "agent": {
-    "agent-skeleton-cool": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.6784,
-          0.8231,
-          0.9106
-        ],
-        "hex": "#add2e8"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--agent-to) 24%, var(--skeleton-bg))"
-        }
-      }
-    },
-    "agent-skeleton-warm": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8987,
-          0.7892,
-          0.7939
-        ],
-        "hex": "#e5c9ca"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--agent-from) 24%, var(--skeleton-bg))"
-        }
-      }
-    },
     "agent-trail": {
       "$type": "color",
       "$value": {
@@ -93,10 +120,6 @@
     }
   },
   "badge": {
-    "badge-bg": {
-      "$type": "color",
-      "$value": "{slate.slate-200}"
-    },
     "badge-cyan-active": {
       "$type": "color",
       "$value": {
@@ -346,48 +369,12 @@
     "bg-elevated": {
       "$type": "color",
       "$value": "{white.white}"
-    },
-    "bg-hover": {
-      "$type": "color",
-      "$value": "{slate.slate-200}"
     }
   },
   "border": {
-    "border": {
-      "$type": "color",
-      "$value": "{slate.slate-600}"
-    },
     "border-hover": {
       "$type": "color",
       "$value": "{black.black}"
-    },
-    "border-strong": {
-      "$type": "color",
-      "$value": "{slate.slate-800}"
-    }
-  },
-  "brand": {
-    "brand-soft": {
-      "$type": "color",
-      "$value": "{coral.coral-700}"
-    },
-    "brand-text": {
-      "$type": "color",
-      "$value": "{coral.coral-900}"
-    },
-    "brand-tint": {
-      "$type": "color",
-      "$value": "{coral.coral-200}"
-    },
-    "brand-tint-strong": {
-      "$type": "color",
-      "$value": "{coral.coral-300}"
-    }
-  },
-  "btn": {
-    "btn-active-bg": {
-      "$type": "color",
-      "$value": "{slate.slate-400}"
     }
   },
   "cal": {
@@ -416,68 +403,6 @@
       "$value": "{white.white}"
     }
   },
-  "code": {
-    "code-bg": {
-      "$type": "color",
-      "$value": "{indigo.indigo-200}"
-    },
-    "code-fg": {
-      "$type": "color",
-      "$value": "{indigo.indigo-900}"
-    }
-  },
-  "danger": {
-    "danger-active": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7108,
-          0.1,
-          0.3657
-        ],
-        "hex": "#b51a5d"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--danger-solid), var(--danger-fg) 25%)"
-        }
-      }
-    },
-    "danger-bg": {
-      "$type": "color",
-      "$value": "{crimson.crimson-200}"
-    },
-    "danger-border": {
-      "$type": "color",
-      "$value": "{crimson.crimson-800}"
-    },
-    "danger-border-strong": {
-      "$type": "color",
-      "$value": "{crimson.crimson-900}"
-    },
-    "danger-fg": {
-      "$type": "color",
-      "$value": "{crimson.crimson-900}"
-    },
-    "danger-hover": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7386,
-          0.1133,
-          0.3825
-        ],
-        "hex": "#bc1d62"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--danger-solid), var(--danger-fg) 15%)"
-        }
-      }
-    }
-  },
   "diff": {
     "diff-word-edge": {
       "$type": "dimension",
@@ -485,12 +410,6 @@
         "value": 1,
         "unit": "px"
       }
-    }
-  },
-  "divider": {
-    "divider": {
-      "$type": "color",
-      "$value": "{slate.slate-400}"
     }
   },
   "fg": {
@@ -501,182 +420,6 @@
     "fg-soft": {
       "$type": "color",
       "$value": "{black.black}"
-    }
-  },
-  "field": {
-    "field-border": {
-      "$type": "color",
-      "$value": "{slate.slate-700}"
-    },
-    "field-border-danger": {
-      "$type": "color",
-      "$value": "{crimson.crimson-900}"
-    },
-    "field-border-warn": {
-      "$type": "color",
-      "$value": "{amber.amber-900}"
-    }
-  },
-  "go": {
-    "go-bg": {
-      "$type": "color",
-      "$value": "{green.green-200}"
-    },
-    "go-bg-active": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.5082,
-          0.869,
-          0.611
-        ],
-        "hex": "#82de9c"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--go-bg), var(--go-solid) 20%)"
-        }
-      }
-    },
-    "go-bg-hover": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.5591,
-          0.9042,
-          0.6521
-        ],
-        "hex": "#8fe7a6"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--go-bg), var(--go-solid) 12%)"
-        }
-      }
-    },
-    "go-border": {
-      "$type": "color",
-      "$value": "{green.green-800}"
-    },
-    "go-fg": {
-      "$type": "color",
-      "$value": "{green.green-900}"
-    }
-  },
-  "heat": {
-    "heat-1": {
-      "$type": "color",
-      "$value": "{orbit.orbit-400}"
-    },
-    "heat-2": {
-      "$type": "color",
-      "$value": "{orbit.orbit-600}"
-    },
-    "heat-3": {
-      "$type": "color",
-      "$value": "{orbit.orbit-800}"
-    },
-    "heat-4": {
-      "$type": "color",
-      "$value": "{orbit.orbit-950}"
-    }
-  },
-  "info": {
-    "info-active": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.0,
-          0.2745,
-          0.3804
-        ],
-        "hex": "#004661"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--info-solid), var(--info-fg) 25%)"
-        }
-      }
-    },
-    "info-bg": {
-      "$type": "color",
-      "$value": "{orbit.orbit-100}"
-    },
-    "info-bg-active": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7027,
-          0.811,
-          0.8761
-        ],
-        "hex": "#b3cfdf"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--info-bg), var(--info-solid) 20%)"
-        }
-      }
-    },
-    "info-bg-hover": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.773,
-          0.8646,
-          0.9256
-        ],
-        "hex": "#c5dcec"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--info-bg), var(--info-solid) 12%)"
-        }
-      }
-    },
-    "info-border": {
-      "$type": "color",
-      "$value": "{orbit.orbit-800}"
-    },
-    "info-fg": {
-      "$type": "color",
-      "$value": "{orbit.orbit-900}"
-    },
-    "info-hover": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.0,
-          0.2745,
-          0.3804
-        ],
-        "hex": "#004661"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--info-solid), var(--info-fg) 15%)"
-        }
-      }
-    },
-    "info-on-solid": {
-      "$type": "color",
-      "$value": "{on.on-solid}"
-    },
-    "info-solid": {
-      "$type": "color",
-      "$value": "{orbit.orbit-900}"
-    }
-  },
-  "muted": {
-    "muted": {
-      "$type": "color",
-      "$value": "{slate.slate-800}"
     }
   },
   "overlay": {
@@ -699,122 +442,10 @@
       }
     }
   },
-  "progress": {
-    "progress-track": {
-      "$type": "color",
-      "$value": "{slate.slate-300}"
-    }
-  },
-  "redacted": {
-    "redacted": {
-      "$type": "color",
-      "$value": "{crimson.crimson-900}"
-    }
-  },
-  "scrollbar": {
-    "scrollbar": {
-      "$type": "color",
-      "$value": "{slate.slate-500}"
-    }
-  },
-  "secret": {
-    "secret-active": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.4206,
-          0.3225,
-          0.6412
-        ],
-        "hex": "#6b52a4"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--secret-fg), var(--secret-bg) 25%)"
-        }
-      }
-    },
-    "secret-bg": {
-      "$type": "color",
-      "$value": "{violet.violet-200}"
-    },
-    "secret-bg-active": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7626,
-          0.7182,
-          0.9139
-        ],
-        "hex": "#c2b7e9"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--secret-bg), var(--secret-fg) 18%)"
-        }
-      }
-    },
-    "secret-bg-hover": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8106,
-          0.7737,
-          0.9522
-        ],
-        "hex": "#cfc5f3"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--secret-bg), var(--secret-fg) 10%)"
-        }
-      }
-    },
-    "secret-border": {
-      "$type": "color",
-      "$value": "{violet.violet-800}"
-    },
-    "secret-fg": {
-      "$type": "color",
-      "$value": "{violet.violet-900}"
-    },
-    "secret-hover": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.3606,
-          0.2531,
-          0.5933
-        ],
-        "hex": "#5c4197"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--secret-fg), var(--secret-bg) 15%)"
-        }
-      }
-    }
-  },
   "sev": {
-    "sev-1-bg": {
-      "$type": "color",
-      "$value": "{crimson.crimson-800}"
-    },
-    "sev-1-border": {
-      "$type": "color",
-      "$value": "{crimson.crimson-900}"
-    },
     "sev-1-fg": {
       "$type": "color",
       "$value": "{white.white}"
-    },
-    "sev-1-solid": {
-      "$type": "color",
-      "$value": "{crimson.crimson-800}"
     },
     "sev-2-bg": {
       "$type": "color",
@@ -831,54 +462,6 @@
     "sev-2-solid": {
       "$type": "color",
       "$value": "{orange.orange-900}"
-    },
-    "sev-3-bg": {
-      "$type": "color",
-      "$value": "{amber.amber-200}"
-    },
-    "sev-3-border": {
-      "$type": "color",
-      "$value": "{amber.amber-800}"
-    },
-    "sev-3-fg": {
-      "$type": "color",
-      "$value": "{amber.amber-900}"
-    },
-    "sev-3-solid": {
-      "$type": "color",
-      "$value": "{amber.amber-900}"
-    },
-    "sev-4-bg": {
-      "$type": "color",
-      "$value": "{orbit.orbit-100}"
-    },
-    "sev-4-border": {
-      "$type": "color",
-      "$value": "{orbit.orbit-800}"
-    },
-    "sev-4-fg": {
-      "$type": "color",
-      "$value": "{orbit.orbit-900}"
-    },
-    "sev-4-solid": {
-      "$type": "color",
-      "$value": "{orbit.orbit-900}"
-    },
-    "sev-5-bg": {
-      "$type": "color",
-      "$value": "{slate.slate-200}"
-    },
-    "sev-5-border": {
-      "$type": "color",
-      "$value": "{slate.slate-600}"
-    },
-    "sev-5-fg": {
-      "$type": "color",
-      "$value": "{slate.slate-900}"
-    },
-    "sev-5-solid": {
-      "$type": "color",
-      "$value": "{slate.slate-700}"
     }
   },
   "sidebar": {
@@ -886,43 +469,9 @@
       "$type": "color",
       "$value": "{white.white}"
     },
-    "sidebar-border": {
-      "$type": "color",
-      "$value": "{slate.slate-600}"
-    },
     "sidebar-fg": {
       "$type": "color",
       "$value": "{black.black}"
-    },
-    "sidebar-hover": {
-      "$type": "color",
-      "$value": "{slate.slate-200}"
-    }
-  },
-  "skeleton": {
-    "skeleton-bg": {
-      "$type": "color",
-      "$value": "{slate.slate-200}"
-    },
-    "skeleton-sheen": {
-      "$type": "color",
-      "$value": "{slate.slate-300}"
-    }
-  },
-  "surface": {
-    "surface-soft": {
-      "$type": "color",
-      "$value": "{slate.slate-100}"
-    },
-    "surface-strong": {
-      "$type": "color",
-      "$value": "{slate.slate-200}"
-    }
-  },
-  "table": {
-    "table-head-bg": {
-      "$type": "color",
-      "$value": "{slate.slate-200}"
     }
   },
   "tip": {
@@ -930,33 +479,9 @@
       "$type": "color",
       "$value": "{white.white}"
     },
-    "tip-border": {
-      "$type": "color",
-      "$value": "{slate.slate-800}"
-    },
     "tip-fg": {
       "$type": "color",
       "$value": "{black.black}"
-    }
-  },
-  "viz": {
-    "viz-previous": {
-      "$type": "color",
-      "$value": "{slate.slate-600}"
-    }
-  },
-  "warn": {
-    "warn-bg": {
-      "$type": "color",
-      "$value": "{amber.amber-200}"
-    },
-    "warn-border": {
-      "$type": "color",
-      "$value": "{amber.amber-800}"
-    },
-    "warn-fg": {
-      "$type": "color",
-      "$value": "{amber.amber-900}"
     }
   }
 }

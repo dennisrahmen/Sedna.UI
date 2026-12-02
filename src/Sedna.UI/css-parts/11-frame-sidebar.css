@@ -128,7 +128,7 @@
 /* Count pill on a nav link (pending items, unread, …). */
 .nav-count {
     margin-inline-start: auto;
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     border-radius: var(--radius-pill);
     font-size: var(--text-2); font-weight: 600; line-height: round(1.6em, 2px);

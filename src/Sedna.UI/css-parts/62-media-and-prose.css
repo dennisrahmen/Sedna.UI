@@ -156,14 +156,14 @@
 .prose h3 { font-size: 1.1em; }
 .prose p, .prose ul, .prose ol { margin: 0.8em 0; }
 .prose li { margin: 0.3em 0; }
-.prose a { color: var(--accent); text-decoration: underline; }
+.prose a { color: var(--accent-text); text-decoration: underline; }
 .prose blockquote {
     margin: 1em 0;
     padding: 0.2em 0 0.2em 1em;
     border-inline-start: 3px solid var(--border);
     color: var(--muted);
 }
-.prose data[value] { color: var(--accent); font-weight: 500; }
+.prose data[value] { color: var(--accent-text); font-weight: 500; }
 /* What the rich-text editor writes for alignment, direction and the indent of a paragraph — classes
    of its own, so the HTML it posts reads the same where it is shown. `right` is the physical edge
    Quill stores; it is the end edge, and in a right-to-left block the start. */

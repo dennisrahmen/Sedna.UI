@@ -89,7 +89,7 @@
    which is drawn for a plain avatar; ring a single avatar or an `.avatar-pair`. */
 .avatar--ring,
 .avatar--ring-warn {
-    --avatar-ring: var(--brand);
+    --avatar-ring: var(--brand-solid);
     --avatar-ring-width: 2px;
     --avatar-ring-offset: 2px;
     outline: var(--avatar-ring-width) solid var(--avatar-ring);

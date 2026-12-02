@@ -116,18 +116,21 @@
        within 0.3 of the AA floor in docs/BRANDING.md §7.1, and it is shared by
        every filled control. Ice White here would lower all six ratios at once,
        which is why --white exists in the palette as an absolute. */
-    --on-solid:        var(--white);          /* text on any filled/solid button */
+    /* The label on the brand's filled step: white where white reads on it at 4.5:1, black
+       where it does not. Worked out from the fill itself, so a fill an app sets by hand, or a
+       contrast mode puts in its place, gets the label that reads on it (--ink, 00-palette.css). */
+    --on-solid:        color(from var(--brand-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     /* The label on each semantic family's own solid, as --info-on-solid is the info family's:
        a family whose fill moves — a theme, a contrast mode, the reader's own forced palette —
-       moves its label with it. Each follows --on-solid until something says otherwise. */
-    --go-on-solid:     var(--on-solid);
-    --warn-on-solid:   var(--on-solid);
-    --danger-on-solid: var(--on-solid);
+       moves its label with it. Each is worked out from its own fill, as --on-solid is from the brand's. */
+    --go-on-solid:     color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --warn-on-solid:   color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --danger-on-solid: color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     /* A switch's knob while it is off, on the control edge's colour; on, it is --on-solid on --control-on. */
-    --switch-knob-off: var(--on-solid);
+    --switch-knob-off: var(--white);
     /* Text and glyphs over a picture's scrim — a video's duration, the lightbox's chrome. A picture has no
        palette, so the scrim and this ink are a pair of their own: white on a dark scrim in every variant. */
-    --on-media:        var(--on-solid);
+    --on-media:        var(--white);
     /* Hover and press steps of the tones that had none, mixed from their own roles so
        every theme and variant moves them too (69-tone.css). */
     --badge-cyan-active: color-mix(in srgb, var(--badge-cyan-fg), var(--badge-cyan-bg) 25%);
@@ -176,7 +179,7 @@
        brick and dull. Sedna Red itself survives everywhere it can be seen at
        full strength: --brand-soft, tints, glows, the sidebar indicator. See
        docs/BRANDING.md §4.1. */
-    --brand:            var(--coral-600);
+    --brand-solid:            var(--coral-600);
     --brand-hover:      var(--coral-700);
     --brand-active:     var(--coral-800);
     /* --brand-soft is a DISPLAY role, never a text one: icons, spinners and focus
@@ -187,7 +190,7 @@
        rule in the sheet, in both variants, for every built-in and generated theme. */
     --brand-soft:       var(--coral-500);         /* icons/spinners/focus borders — Sedna Red at full strength */
     --brand-text:       var(--coral-400);         /* readable brand text on the theme bg */
-    --qr-brand-ink:     color-mix(in srgb, var(--brand) 45%, var(--black));   /* the QR code's ink in the brand, dark on every theme */
+    --qr-brand-ink:     color-mix(in srgb, var(--brand-solid) 45%, var(--black));   /* the QR code's ink in the brand, dark on every theme */
     /* Mixed from --brand rather than restated as literals, so redefining --brand
        alone carries the tint and every focus ring with it. An app may still pin any
        of them.
@@ -200,7 +203,7 @@
        --brand, because the block the drawing sits in re-points it — .empty-state--failed
        moves it into the danger ramp — and the sprite reads it through the <use> shadow
        tree without knowing which state it is drawing. */
-    --state-accent:     var(--brand);
+    --state-accent:     var(--brand-solid);
 
     /* ── Data visualisation ────────────────────────────────────────────────
        Six series colours for parts of a chart that are merely different from each
@@ -214,7 +217,7 @@
        and violet sit deeper than teal and indigo; the light block has its own order.
        SeriesSeparationTests measures every pair, in both variants and every built-in
        theme; take a step it accepts, not one by eye. */
-    --viz-1: var(--brand);
+    --viz-1: var(--brand-solid);
     --viz-2: var(--cyan-600);
     --viz-3: var(--orange-400);
     --viz-4: var(--teal-400);
@@ -233,24 +236,24 @@
        adjacent steps apart, the empty cell included, and HeatmapStepTests measures them
        in every palette and every built-in theme. */
     --heat-0: var(--progress-track);
-    --heat-1: var(--orbit-800);
-    --heat-2: var(--orbit-600);
-    --heat-3: var(--orbit-400);
+    --heat-1: color-mix(in srgb, var(--orbit-400) 36%, var(--card-bg));
+    --heat-2: color-mix(in srgb, var(--orbit-400) 58%, var(--card-bg));
+    --heat-3: color-mix(in srgb, var(--orbit-400) 80%, var(--card-bg));
     --heat-4: var(--orbit-200);
-    --brand-tint:      color-mix(in srgb, var(--brand) 14%, transparent);
+    --brand-tint:      color-mix(in srgb, var(--brand-solid) 14%, transparent);
     /* One step up from --brand-tint, for hovering something already tinted by it.
        Pointing at a chosen row must not replace its tint with the neutral hover:
        that erases the state under the pointer. Both move together — a tint remapped
        without its pair jumps between two unrelated strengths. */
-    --brand-tint-strong: color-mix(in srgb, var(--brand) 24%, transparent);
+    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 24%, transparent);
     /* THE focus indicator, on every control: opaque, so it clears 3:1 against every
        surface in every theme (FocusRingContrastTests). The translucent rings below were
        the indicator once and measured 1.4–2.1:1; they are kept for glows and halos. */
     --focus-ring:       var(--brand-soft);
-    --brand-ring:       color-mix(in srgb, var(--brand) 50%, transparent);  /* filled primary focus ring */
-    --brand-ring-soft:  color-mix(in srgb, var(--brand) 40%, transparent);  /* neutral button / card focus */
-    --brand-ring-check: color-mix(in srgb, var(--brand) 35%, transparent);  /* checkbox focus */
-    --brand-glow:       color-mix(in srgb, var(--brand) 18%, transparent);  /* text-input focus glow */
+    --brand-ring:       color-mix(in srgb, var(--brand-solid) 50%, transparent);  /* filled primary focus ring */
+    --brand-ring-soft:  color-mix(in srgb, var(--brand-solid) 40%, transparent);  /* neutral button / card focus */
+    --brand-ring-check: color-mix(in srgb, var(--brand-solid) 35%, transparent);  /* checkbox focus */
+    --brand-glow:       color-mix(in srgb, var(--brand-solid) 18%, transparent);  /* text-input focus glow */
     /* The edge of a brand-filled control — .btn--brand.btn--solid's border. --brand is solved for
        white text on it, which puts it at 2.9:1 against the dark card: under the 3:1 a
        control's boundary needs. The edge takes the display strength instead, so the
@@ -258,7 +261,7 @@
        variant the fill itself clears 3:1 against white and the edge is the fill.
        ButtonEdgeContrastTests measures it in every palette and built-in theme. */
     --brand-edge:       var(--brand-soft);
-    --accent:           var(--orbit-400);         /* links, decorative icons — Orbit Blue, unmodified */
+    --accent-text:      var(--orbit-400);         /* links, decorative icons — Orbit Blue, unmodified */
 
     /* ── Selection ──────────────────────────────────────────────────────────
        The mark on the one that is chosen or on show: a selected row's leading bar, a
@@ -273,7 +276,7 @@
        --tab-indicator is the line under the current tab, the current area in the
        topbar and the current item in the bottom bar — where you are, rather than what
        you picked. It follows --selected unless an app separates the two. */
-    --selected:         var(--brand);
+    --selected:         var(--brand-solid);
     --tab-indicator:    var(--selected);
 
     /* ── Fields ─────────────────────────────────────────────────────────────
@@ -299,7 +302,7 @@
        dark card — a rejected field lost its outline. StateContrastTests holds both. */
     --field-border-danger: var(--crimson-500);
     --field-border-warn:   var(--amber-500);
-    --control-on:         var(--brand);
+    --control-on:         var(--brand-solid);
     /* A rating's lit stars and the outline of the rest (51-rating.css). Both are the
        graphic a reader reads the score from, so both hold 3:1: the lit star rides the
        unusual field's amber, which every theme already keeps at that, and the outline
@@ -324,7 +327,7 @@
        a tool link. An alias of --muted, so nothing moves until an app gives the sidebar a
        colour of its own and sets this beside --sidebar-fg. */
     --sidebar-muted:   var(--muted);
-    --sidebar-active:  var(--coral-600);
+    --sidebar-active:  var(--brand-solid);
     /* The nav's hover surface has to be its own token rather than --bg-elevated,
        which is what it used to be. Elevation runs the other way in the light
        theme: there --sidebar-bg and --bg-elevated are both true white, so the
@@ -367,14 +370,14 @@
        the 13px/500 label a .btn renders, while step 700 does. White on every solid:
        go 4.83 · warn 5.31 (docs/BRANDING.md §6). Do not lighten them without
        re-running the contrast audit in docs/accessibility.md. */
-    --go-solid:   var(--green-700);
-    --go-hover:   var(--green-800);
-    --go-active:  var(--green-900);
+    --go-solid:   var(--green-600);
+    --go-hover:   var(--green-700);
+    --go-active:  var(--green-800);
     --go-bg:      color-mix(in srgb, var(--green-500) 12%, transparent);
     --go-border:  var(--green-800);
     --go-fg:      var(--green-400);
     --go-ring:    color-mix(in srgb, var(--green-500) 50%, transparent);
-    --warn-solid:      var(--amber-700);
+    --warn-solid:      var(--amber-600);
     --warn-bg:         color-mix(in srgb, var(--amber-500) 12%, transparent);
     --warn-border:     var(--amber-800);
     --warn-fg:         var(--amber-300);
@@ -383,7 +386,7 @@
        at a glance. crimson-700 is 32° away and slightly darker, so the two separate
        on hue AND lightness (docs/BRANDING.md §4.3 — this one is forced, not
        cosmetic). It still carries white text at AA: 4.61:1, both themes. */
-    --danger-solid:         var(--crimson-700);
+    --danger-solid:         var(--crimson-600);
     --danger-bg:            color-mix(in srgb, var(--crimson-900) 15%, transparent);
     --danger-bg-hover:      color-mix(in srgb, var(--crimson-800) 25%, transparent);
     --danger-bg-active:     color-mix(in srgb, var(--crimson-800) 35%, transparent);
@@ -391,12 +394,12 @@
     --danger-border-strong: var(--crimson-800);
     --danger-fg:            var(--crimson-400);
     --danger-ring:          color-mix(in srgb, var(--crimson-500) 40%, transparent);   /* focus ring on a danger control */
-    --info-bg:      color-mix(in srgb, var(--orbit-400) 12%, transparent);
-    --info-border:  var(--orbit-800);
-    --info-fg:      var(--orbit-300);
-    --info-solid:   var(--orbit-700);                     /* a filled info dot or bar */
-    --info-on-solid: var(--on-solid);                     /* a label on it — dark where the fill is light */
-    --info-ring:    color-mix(in srgb, var(--orbit-400) 50%, transparent);     /* its glow */
+    --info-bg:      color-mix(in srgb, var(--sky-400) 12%, transparent);
+    --info-border:  var(--sky-800);
+    --info-fg:      var(--sky-300);
+    --info-solid:   var(--sky-600);                       /* a filled info dot or bar */
+    --info-on-solid: color(from var(--info-solid) srgb-linear var(--ink) var(--ink) var(--ink));   /* a label on it — dark where the fill is light */
+    --info-ring:    color-mix(in srgb, var(--sky-400) 50%, transparent);     /* its glow */
     /* Data in motion: the light running into a .workflow's step at work, the line it
        runs on, and that step's ring and glow. The info colours, so every theme moves
        them with info; forced colours points the light at Highlight. */
@@ -446,7 +449,7 @@
     --sev-1-solid:  var(--crimson-800);
     --sev-1-bg:     var(--crimson-800);
     --sev-1-border: var(--crimson-700);
-    --sev-1-fg:     var(--on-solid);
+    --sev-1-fg:     color(from var(--sev-1-bg) srgb-linear var(--ink) var(--ink) var(--ink));
     --sev-2-solid:  var(--orange-700);
     --sev-2-bg:     color-mix(in srgb, var(--orange-400) 28%, transparent);
     --sev-2-border: var(--orange-700);
@@ -455,10 +458,10 @@
     --sev-3-bg:     color-mix(in srgb, var(--amber-500) 20%, transparent);
     --sev-3-border: var(--amber-800);
     --sev-3-fg:     var(--amber-300);
-    --sev-4-solid:  var(--orbit-500);
-    --sev-4-bg:     color-mix(in srgb, var(--orbit-400) 13%, transparent);
-    --sev-4-border: var(--orbit-800);
-    --sev-4-fg:     var(--orbit-300);
+    --sev-4-solid:  var(--sky-500);
+    --sev-4-bg:     color-mix(in srgb, var(--sky-400) 13%, transparent);
+    --sev-4-border: var(--sky-800);
+    --sev-4-fg:     var(--sky-300);
     --sev-5-solid:  var(--slate-400);
     --sev-5-bg:     color-mix(in srgb, var(--slate-400) 8%, transparent);
     --sev-5-border: var(--slate-700);
@@ -556,8 +559,8 @@
     --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
     --field-border:       var(--slate-500);
     --control-border:     var(--field-border);
-    --warn-hover:      var(--amber-800);
-    --warn-active:     var(--amber-900);
+    --warn-hover:      var(--amber-700);
+    --warn-active:     var(--amber-800);
     --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
     --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
     --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);

@@ -69,14 +69,14 @@
         --on-media:        CanvasText;
         --media-scrim:     Canvas;
 
-        --brand:           Highlight;
+        --brand-solid:           Highlight;
         --brand-hover:     Highlight;
         --brand-active:    Highlight;
         --brand-soft:      Highlight;
         --brand-text:      LinkText;
         --brand-tint:      Canvas;
         --brand-tint-strong: Canvas;
-        --accent:          LinkText;
+        --accent-text:          LinkText;
 
         --sidebar-bg:      Canvas;
         --sidebar-border:   CanvasText;

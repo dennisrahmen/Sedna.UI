@@ -133,11 +133,11 @@
    ring survives greyscale, forced colours and the colour-blind palette, where a
    colour change on its own does not. */
 .timeline > li[data-state="current"]::before {
-    background: var(--brand);
+    background: var(--brand-solid);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
 .timeline > li[data-state="current"] > .timeline-mark {
-    border-color: var(--brand);
+    border-color: var(--brand-solid);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }

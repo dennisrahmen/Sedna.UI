@@ -29,7 +29,8 @@ public class SednaThemeCollisionTests
         ("warn", "amber", p => p.Amber),
         ("danger", "crimson", p => p.Crimson),
         ("secret", "violet", p => p.Violet),
-        ("accent/info", "orbit", p => p.Orbit),
+        ("accent", "orbit", p => p.Orbit),
+        ("info", "sky", p => p.Sky),
     ];
 
     [Theory]
@@ -127,6 +128,10 @@ public class SednaThemeCollisionTests
         return VarUsage.Matches(css)
             .Where(m => m.Groups[1].Value == family)
             .Select(m => int.Parse(m.Groups[2].Value))
+            // The steps that read as the family: a tint towards white or black is mostly the
+            // canvas, and its hue, which mixing with white moves, tells nothing about which
+            // family a filled control or a text colour reads as.
+            .Where(step => step is >= 400 and <= 800)
             .Distinct()
             .ToList();
     }

@@ -208,7 +208,7 @@
 }
 [data-drag-zone]:has(> [data-drag-item]) > .drag-empty { display: none; }
 [data-drop-state="valid"][data-drop-over] > .drag-empty {
-    border-color: var(--brand);
+    border-color: var(--brand-solid);
     color: var(--brand-text);
 }
 
@@ -265,7 +265,7 @@
 /* Picked up from the keyboard: it stays where it is, and the ring says it is held. An
    outline, so it is painted in forced colours as it is. */
 [data-dragging="keyboard"] {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--brand-solid);
     outline-offset: 2px;
     box-shadow: var(--shadow-dropdown);
 }
@@ -289,7 +289,7 @@
     padding-inline: var(--space-2);
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     box-shadow: var(--shadow-dropdown);
     font-size: var(--text-2);
@@ -307,7 +307,7 @@
    item's text. Selected items carried with it keep their look rather than fading, because
    none of them is leaving. */
 [data-drag-copy] {
-    outline: 2px dashed var(--brand);
+    outline: 2px dashed var(--brand-solid);
     outline-offset: 2px;
 }
 [data-drag-carried][data-drag-copy] { opacity: 1; }
@@ -329,7 +329,7 @@
     padding: var(--space-2) var(--space-4);
     overflow: hidden;
     background: var(--card-bg);
-    border: 1px solid var(--brand);
+    border: 1px solid var(--brand-solid);
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     color: var(--fg);
@@ -356,7 +356,7 @@
 }
 [data-drop-state="valid"][data-drop-over] {
     outline-style: solid;
-    outline-color: var(--brand);
+    outline-color: var(--brand-solid);
     background-color: var(--brand-tint);
 }
 [data-drop-state="invalid"] {
@@ -380,7 +380,7 @@
     position: absolute;
     inset-inline: 0;
     height: 0;
-    border-top: 3px solid var(--brand);
+    border-top: 3px solid var(--brand-solid);
     border-radius: var(--radius-pill);
     pointer-events: none;
 }
@@ -394,7 +394,7 @@
     width: 0;
     height: auto;
     border-top: 0;
-    border-inline-start: 3px solid var(--brand);
+    border-inline-start: 3px solid var(--brand-solid);
 }
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge="before"]::before {
     top: 0;

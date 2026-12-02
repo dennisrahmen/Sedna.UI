@@ -6,42 +6,136 @@
 :root {
     --white: #ffffff;
     --black: #000000;
-    --slate-50: #f8fafc;
-    --slate-100: #eef4fb;
-    --slate-200: #dde7f3;
-    --slate-300: #c8d5e5;
-    --slate-400: #94a3b8;
-    --slate-500: #707e93;
-    --slate-600: #515e72;
-    --slate-700: #354255;
-    --slate-750: #2a3649;
-    --slate-800: #1e293b;
-    --slate-850: #162033;
-    --slate-900: #0f172a;
-    --slate-925: #0a1225;
-    --slate-950: #04071b;
-    --coral-50: #fff4f1;
-    --coral-100: #ffe9e3;
-    --coral-200: #ffd1c5;
-    --coral-300: #ffb4a0;
-    --coral-400: #ff8f74;
-    --coral-500: #ff6b4a;
-    --coral-600: #d73f1a;
-    --coral-700: #be2e06;
-    --coral-800: #a22000;
-    --coral-900: #7b1403;
-    --coral-950: #580000;
-    --orbit-50: #eff8ff;
-    --orbit-100: #e0f1ff;
-    --orbit-200: #bde3ff;
-    --orbit-300: #90d2ff;
-    --orbit-400: #59c3ff;
-    --orbit-500: #3aa8e2;
-    --orbit-600: #158fc6;
-    --orbit-700: #0077a5;
-    --orbit-800: #005e82;
-    --orbit-900: #004661;
-    --orbit-950: #002c3f;
+    --base:   #0f172a;
+    --brand:  #ff6b4a;
+    --accent: #59c3ff;
+    --info:   #59c3ff;
+    --go:     #22c55e;
+    --warn:   #f59e0b;
+    --danger: #f44588;
+    --secret: #a283ff;
+    --indigo: #8590fd;
+    --lum: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+    --lift-50: max(0, (0.93 - var(--lum)) / (1 - var(--lum)));
+    --lift-100: max(0, (0.86 - var(--lum)) / (1 - var(--lum)));
+    --lift-200: max(0, (0.7 - var(--lum)) / (1 - var(--lum)));
+    --lift-300: max(0, (0.56 - var(--lum)) / (1 - var(--lum)));
+    --lift-400: max(0, (0.46 - var(--lum)) / (1 - var(--lum)));
+    --lift-500: max(0, (0.26 - var(--lum)) / (1 - var(--lum)));
+    --sink-600: min(1, 0.1783 / var(--lum));
+    --vivid-600: (1 + 0.25 * clamp(0, (var(--lum) / 0.1783 - 0.999) * 1000, 1));
+    --sink-700: min(1, 0.135 / var(--lum));
+    --vivid-700: (1 + 0.25 * clamp(0, (var(--lum) / 0.135 - 0.999) * 1000, 1));
+    --sink-800: min(1, 0.105 / var(--lum));
+    --vivid-800: (1 + 0.25 * clamp(0, (var(--lum) / 0.105 - 0.999) * 1000, 1));
+    --sink-900: min(1, 0.062 / var(--lum));
+    --vivid-900: (1 + 0.25 * clamp(0, (var(--lum) / 0.062 - 0.999) * 1000, 1));
+    --sink-950: min(1, 0.03 / var(--lum));
+    --vivid-950: (1 + 0.25 * clamp(0, (var(--lum) / 0.03 - 0.999) * 1000, 1));
+    --ink: round(clamp(0, (0.1833 - var(--lum)) * 1000000, 1), 1);
+    --sink-base: min(1, 0.012 / var(--lum));
+    --slate-50: oklch(from var(--slate-900) 0.9842 min(calc(c * 0.0857), 0.006) calc(h - 17.90));
+    --slate-100: oklch(from var(--slate-900) 0.9646 min(calc(c * 0.2855), 0.0135) calc(h - 13.67));
+    --slate-200: oklch(from var(--slate-900) 0.9240 min(calc(c * 0.4907), 0.03) calc(h - 12.87));
+    --slate-300: oklch(from var(--slate-900) 0.8680 min(calc(c * 0.6600), 0.052) calc(h - 12.17));
+    --slate-400: oklch(from var(--slate-900) 0.7107 min(calc(c * 0.8817), 0.12) calc(h - 8.97));
+    --slate-500: oklch(from var(--slate-900) 0.5892 min(calc(c * 0.9108), 0.17) calc(h - 7.39));
+    --slate-600: oklch(from var(--slate-900) 0.4786 min(calc(c * 0.9096), 0.14) calc(h - 6.84));
+    --slate-700: oklch(from var(--slate-900) 0.3757 min(calc(c * 0.9274), 0.11) calc(h - 7.97));
+    --slate-750: oklch(from var(--slate-900) 0.3307 min(calc(c * 0.9426), 0.1) calc(h - 6.32));
+    --slate-800: oklch(from var(--slate-900) 0.2795 min(calc(c * 0.9253), 0.09) calc(h - 5.72));
+    --slate-850: oklch(from var(--slate-900) 0.2441 min(calc(c * 0.9866), 0.09) calc(h - 3.17));
+    --slate-900: color(from var(--base) srgb-linear calc(r * var(--sink-base)) calc(g * var(--sink-base)) calc(b * var(--sink-base)));
+    --slate-925: oklch(from var(--slate-900) 0.1860 min(calc(c * 1.0248), 0.1) calc(h - 0.34));
+    --slate-950: oklch(from var(--slate-900) 0.1395 min(calc(c * 1.1129), 0.07) calc(h + 4.87));
+    --coral-50: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --coral-100: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --coral-200: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --coral-300: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --coral-400: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --coral-500: color(from var(--brand) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --coral-600: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --coral-700: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --coral-800: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --coral-900: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --coral-950: color(from color(from color(from var(--brand) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+    --orbit-50: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --orbit-100: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --orbit-200: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --orbit-300: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --orbit-400: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --orbit-500: color(from var(--accent) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --orbit-600: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --orbit-700: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --orbit-800: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --orbit-900: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --orbit-950: color(from color(from color(from var(--accent) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+    --sky-50: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --sky-100: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --sky-200: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --sky-300: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --sky-400: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --sky-500: color(from var(--info) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --sky-600: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --sky-700: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --sky-800: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --sky-900: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --sky-950: color(from color(from color(from var(--info) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+    --green-50: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --green-100: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --green-200: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --green-300: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --green-400: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --green-500: color(from var(--go) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --green-600: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --green-700: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --green-800: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --green-900: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --green-950: color(from color(from color(from var(--go) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+    --amber-50: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --amber-100: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --amber-200: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --amber-300: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --amber-400: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --amber-500: color(from var(--warn) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --amber-600: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --amber-700: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --amber-800: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --amber-900: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --amber-950: color(from color(from color(from var(--warn) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+    --crimson-50: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --crimson-100: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --crimson-200: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --crimson-300: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --crimson-400: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --crimson-500: color(from var(--danger) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --crimson-600: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --crimson-700: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --crimson-800: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --crimson-900: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --crimson-950: color(from color(from color(from var(--danger) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+    --violet-50: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --violet-100: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --violet-200: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --violet-300: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --violet-400: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --violet-500: color(from var(--secret) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --violet-600: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --violet-700: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --violet-800: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --violet-900: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --violet-950: color(from color(from color(from var(--secret) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+    --indigo-50: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --indigo-100: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --indigo-200: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --indigo-300: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --indigo-400: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --indigo-500: color(from var(--indigo) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --indigo-600: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --indigo-700: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --indigo-800: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --indigo-900: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --indigo-950: color(from color(from color(from var(--indigo) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
     --navy-50: #f4f7fc;
     --navy-100: #e9eff9;
     --navy-200: #d4def0;
@@ -53,38 +147,6 @@
     --navy-800: #35548f;
     --navy-900: #17346e;
     --navy-950: #0e2450;
-    --green-200: #a2f4b6;
-    --green-300: #75e594;
-    --green-400: #44d272;
-    --green-500: #22c55e;
-    --green-600: #00a043;
-    --green-700: #008433;
-    --green-800: #006924;
-    --green-900: #004e16;
-    --amber-200: #ffd5a2;
-    --amber-300: #feba61;
-    --amber-400: #f09f24;
-    --amber-500: #f59e0b;
-    --amber-600: #b87300;
-    --amber-700: #995e00;
-    --amber-800: #7a4900;
-    --amber-900: #5d3400;
-    --crimson-200: #ffceda;
-    --crimson-300: #ffafc4;
-    --crimson-400: #ff87ab;
-    --crimson-500: #f44588;
-    --crimson-600: #d92b73;
-    --crimson-700: #c72268;
-    --crimson-800: #a60653;
-    --crimson-900: #80003d;
-    --violet-200: #ded7ff;
-    --violet-300: #cbbfff;
-    --violet-400: #b6a2ff;
-    --violet-500: #a283ff;
-    --violet-600: #8e61f7;
-    --violet-700: #754bd3;
-    --violet-800: #5d37ad;
-    --violet-900: #452685;
     --cyan-200: #9cecfc;
     --cyan-300: #6adcf1;
     --cyan-400: #22d3ee;
@@ -109,14 +171,6 @@
     --teal-700: #007f72;
     --teal-800: #00645a;
     --teal-900: #004b42;
-    --indigo-200: #d4dbff;
-    --indigo-300: #bbc5ff;
-    --indigo-400: #9fabff;
-    --indigo-500: #8590fd;
-    --indigo-600: #6f79e0;
-    --indigo-700: #5a61bf;
-    --indigo-800: #464b9b;
-    --indigo-900: #323777;
 }
 }
 @layer sedna.tokens {
@@ -152,12 +206,12 @@
     --surface-raised-1: var(--card-bg);
     --surface-raised-2: var(--slate-750);
     --surface-raised-3: var(--slate-700);
-    --on-solid:        var(--white);
-    --go-on-solid:     var(--on-solid);
-    --warn-on-solid:   var(--on-solid);
-    --danger-on-solid: var(--on-solid);
-    --switch-knob-off: var(--on-solid);
-    --on-media:        var(--on-solid);
+    --on-solid:        color(from var(--brand-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --go-on-solid:     color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --warn-on-solid:   color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --danger-on-solid: color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --switch-knob-off: var(--white);
+    --on-media:        var(--white);
     --badge-cyan-active: color-mix(in srgb, var(--badge-cyan-fg), var(--badge-cyan-bg) 25%);
     --badge-cyan-bg-active: color-mix(in srgb, var(--badge-cyan-bg), var(--badge-cyan-fg) 18%);
     --badge-cyan-bg-hover: color-mix(in srgb, var(--badge-cyan-bg), var(--badge-cyan-fg) 10%);
@@ -185,14 +239,14 @@
     --on-viz:          var(--slate-900);
     --on-viz-2:        var(--slate-900);
     --redacted:        var(--crimson-400);
-    --brand:            var(--coral-600);
+    --brand-solid:            var(--coral-600);
     --brand-hover:      var(--coral-700);
     --brand-active:     var(--coral-800);
     --brand-soft:       var(--coral-500);
     --brand-text:       var(--coral-400);
-    --qr-brand-ink:     color-mix(in srgb, var(--brand) 45%, var(--black));
-    --state-accent:     var(--brand);
-    --viz-1: var(--brand);
+    --qr-brand-ink:     color-mix(in srgb, var(--brand-solid) 45%, var(--black));
+    --state-accent:     var(--brand-solid);
+    --viz-1: var(--brand-solid);
     --viz-2: var(--cyan-600);
     --viz-3: var(--orange-400);
     --viz-4: var(--teal-400);
@@ -200,27 +254,27 @@
     --viz-6: var(--indigo-300);
     --viz-previous: var(--slate-400);
     --heat-0: var(--progress-track);
-    --heat-1: var(--orbit-800);
-    --heat-2: var(--orbit-600);
-    --heat-3: var(--orbit-400);
+    --heat-1: color-mix(in srgb, var(--orbit-400) 36%, var(--card-bg));
+    --heat-2: color-mix(in srgb, var(--orbit-400) 58%, var(--card-bg));
+    --heat-3: color-mix(in srgb, var(--orbit-400) 80%, var(--card-bg));
     --heat-4: var(--orbit-200);
-    --brand-tint:      color-mix(in srgb, var(--brand) 14%, transparent);
-    --brand-tint-strong: color-mix(in srgb, var(--brand) 24%, transparent);
+    --brand-tint:      color-mix(in srgb, var(--brand-solid) 14%, transparent);
+    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 24%, transparent);
     --focus-ring:       var(--brand-soft);
-    --brand-ring:       color-mix(in srgb, var(--brand) 50%, transparent);
-    --brand-ring-soft:  color-mix(in srgb, var(--brand) 40%, transparent);
-    --brand-ring-check: color-mix(in srgb, var(--brand) 35%, transparent);
-    --brand-glow:       color-mix(in srgb, var(--brand) 18%, transparent);
+    --brand-ring:       color-mix(in srgb, var(--brand-solid) 50%, transparent);
+    --brand-ring-soft:  color-mix(in srgb, var(--brand-solid) 40%, transparent);
+    --brand-ring-check: color-mix(in srgb, var(--brand-solid) 35%, transparent);
+    --brand-glow:       color-mix(in srgb, var(--brand-solid) 18%, transparent);
     --brand-edge:       var(--brand-soft);
-    --accent:           var(--orbit-400);
-    --selected:         var(--brand);
+    --accent-text:      var(--orbit-400);
+    --selected:         var(--brand-solid);
     --tab-indicator:    var(--selected);
     --field-border-focus: var(--brand-soft);
     --field-ring:         var(--focus-ring);
     --diff-word-edge:     0px;
     --field-border-danger: var(--crimson-500);
     --field-border-warn:   var(--amber-500);
-    --control-on:         var(--brand);
+    --control-on:         var(--brand-solid);
     --rating-on:          var(--field-border-warn);
     --rating-off:         var(--control-border);
     --disabled-fg:     var(--muted);
@@ -230,25 +284,25 @@
     --sidebar-border:  var(--slate-800);
     --sidebar-fg:      var(--slate-200);
     --sidebar-muted:   var(--muted);
-    --sidebar-active:  var(--coral-600);
+    --sidebar-active:  var(--brand-solid);
     --sidebar-hover:   var(--slate-800);
     --topbar-bg:       var(--bg-elevated);
     --topbar-fg:       var(--fg);
     --topbar-muted:    var(--muted);
     --topbar-hover:    var(--bg-hover);
     --topbar-border:   var(--border);
-    --go-solid:   var(--green-700);
-    --go-hover:   var(--green-800);
-    --go-active:  var(--green-900);
+    --go-solid:   var(--green-600);
+    --go-hover:   var(--green-700);
+    --go-active:  var(--green-800);
     --go-bg:      color-mix(in srgb, var(--green-500) 12%, transparent);
     --go-border:  var(--green-800);
     --go-fg:      var(--green-400);
     --go-ring:    color-mix(in srgb, var(--green-500) 50%, transparent);
-    --warn-solid:      var(--amber-700);
+    --warn-solid:      var(--amber-600);
     --warn-bg:         color-mix(in srgb, var(--amber-500) 12%, transparent);
     --warn-border:     var(--amber-800);
     --warn-fg:         var(--amber-300);
-    --danger-solid:         var(--crimson-700);
+    --danger-solid:         var(--crimson-600);
     --danger-bg:            color-mix(in srgb, var(--crimson-900) 15%, transparent);
     --danger-bg-hover:      color-mix(in srgb, var(--crimson-800) 25%, transparent);
     --danger-bg-active:     color-mix(in srgb, var(--crimson-800) 35%, transparent);
@@ -256,12 +310,12 @@
     --danger-border-strong: var(--crimson-800);
     --danger-fg:            var(--crimson-400);
     --danger-ring:          color-mix(in srgb, var(--crimson-500) 40%, transparent);
-    --info-bg:      color-mix(in srgb, var(--orbit-400) 12%, transparent);
-    --info-border:  var(--orbit-800);
-    --info-fg:      var(--orbit-300);
-    --info-solid:   var(--orbit-700);
-    --info-on-solid: var(--on-solid);
-    --info-ring:    color-mix(in srgb, var(--orbit-400) 50%, transparent);
+    --info-bg:      color-mix(in srgb, var(--sky-400) 12%, transparent);
+    --info-border:  var(--sky-800);
+    --info-fg:      var(--sky-300);
+    --info-solid:   var(--sky-600);
+    --info-on-solid: color(from var(--info-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --info-ring:    color-mix(in srgb, var(--sky-400) 50%, transparent);
     --flow-light: var(--info-fg);
     --flow-line:  var(--info-border);
     --flow-tint:  var(--info-bg);
@@ -282,7 +336,7 @@
     --sev-1-solid:  var(--crimson-800);
     --sev-1-bg:     var(--crimson-800);
     --sev-1-border: var(--crimson-700);
-    --sev-1-fg:     var(--on-solid);
+    --sev-1-fg:     color(from var(--sev-1-bg) srgb-linear var(--ink) var(--ink) var(--ink));
     --sev-2-solid:  var(--orange-700);
     --sev-2-bg:     color-mix(in srgb, var(--orange-400) 28%, transparent);
     --sev-2-border: var(--orange-700);
@@ -291,10 +345,10 @@
     --sev-3-bg:     color-mix(in srgb, var(--amber-500) 20%, transparent);
     --sev-3-border: var(--amber-800);
     --sev-3-fg:     var(--amber-300);
-    --sev-4-solid:  var(--orbit-500);
-    --sev-4-bg:     color-mix(in srgb, var(--orbit-400) 13%, transparent);
-    --sev-4-border: var(--orbit-800);
-    --sev-4-fg:     var(--orbit-300);
+    --sev-4-solid:  var(--sky-500);
+    --sev-4-bg:     color-mix(in srgb, var(--sky-400) 13%, transparent);
+    --sev-4-border: var(--sky-800);
+    --sev-4-fg:     var(--sky-300);
     --sev-5-solid:  var(--slate-400);
     --sev-5-bg:     color-mix(in srgb, var(--slate-400) 8%, transparent);
     --sev-5-border: var(--slate-700);
@@ -343,8 +397,8 @@
     --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
     --field-border:       var(--slate-500);
     --control-border:     var(--field-border);
-    --warn-hover:      var(--amber-800);
-    --warn-active:     var(--amber-900);
+    --warn-hover:      var(--amber-700);
+    --warn-active:     var(--amber-800);
     --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
     --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
     --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
@@ -519,10 +573,10 @@
     --redacted:       var(--crimson-700);
     --brand-soft: var(--coral-600);
     --brand-text: var(--coral-800);
-    --brand-tint: color-mix(in srgb, var(--brand) 10%, transparent);
-    --brand-tint-strong: color-mix(in srgb, var(--brand) 20%, transparent);
-    --brand-edge: var(--brand);
-    --accent:     var(--orbit-700);
+    --brand-tint: color-mix(in srgb, var(--brand-solid) 10%, transparent);
+    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 20%, transparent);
+    --brand-edge: var(--brand-solid);
+    --accent-text:     var(--orbit-700);
     --sidebar-bg:     var(--white);
     --sidebar-border: var(--slate-200);
     --sidebar-fg:     var(--slate-700);
@@ -532,14 +586,14 @@
     --go-fg:     var(--green-800);
     --viz-2: var(--cyan-600);
     --viz-3: var(--orange-800);
-    --viz-4: var(--teal-900);
+    --viz-4: var(--teal-800);
     --viz-5: var(--violet-900);
-    --viz-6: var(--indigo-700);
+    --viz-6: var(--indigo-600);
     --viz-previous: var(--slate-500);
     --on-viz: var(--white);
-    --heat-1: var(--orbit-300);
-    --heat-2: var(--orbit-500);
-    --heat-3: var(--orbit-700);
+    --heat-1: color-mix(in srgb, var(--orbit-700) 36%, var(--card-bg));
+    --heat-2: color-mix(in srgb, var(--orbit-700) 58%, var(--card-bg));
+    --heat-3: color-mix(in srgb, var(--orbit-700) 80%, var(--card-bg));
     --heat-4: var(--orbit-900);
     --warn-bg:     color-mix(in srgb, var(--amber-500) 10%, transparent);
     --warn-border: var(--amber-300);
@@ -554,14 +608,14 @@
     --field-border-warn:    var(--amber-700);
     --danger-fg:            var(--crimson-800);
     --danger-ring:          color-mix(in srgb, var(--crimson-700) 35%, transparent);
-    --info-bg:     color-mix(in srgb, var(--orbit-400) 8%, transparent);
-    --info-border: var(--orbit-300);
-    --info-fg:     var(--orbit-800);
-    --info-solid:  var(--orbit-700);
-    --info-ring:   color-mix(in srgb, var(--orbit-400) 40%, transparent);
+    --info-bg:     color-mix(in srgb, var(--sky-400) 8%, transparent);
+    --info-border: var(--sky-300);
+    --info-fg:     var(--sky-800);
+    --info-solid:  var(--sky-600);
+    --info-ring:   color-mix(in srgb, var(--sky-400) 40%, transparent);
     --secret-bg:     color-mix(in srgb, var(--violet-600) 8%, transparent);
     --secret-border: var(--violet-300);
-    --secret-fg:     var(--violet-700);
+    --secret-fg:     var(--violet-800);
     --badge-cyan-bg:     color-mix(in srgb, var(--cyan-400) 8%, transparent);
     --badge-cyan-border: var(--cyan-300);
     --badge-cyan-fg:     var(--cyan-800);
@@ -574,7 +628,7 @@
     --sev-1-solid:  var(--crimson-700);
     --sev-1-bg:     var(--crimson-700);
     --sev-1-border: var(--crimson-700);
-    --sev-1-fg:     var(--on-solid);
+    --sev-1-fg:     color(from var(--sev-1-bg) srgb-linear var(--ink) var(--ink) var(--ink));
     --sev-2-solid:  var(--orange-700);
     --sev-2-bg:     color-mix(in srgb, var(--orange-500) 22%, transparent);
     --sev-2-border: var(--orange-300);
@@ -583,10 +637,10 @@
     --sev-3-bg:     color-mix(in srgb, var(--amber-500) 18%, transparent);
     --sev-3-border: var(--amber-300);
     --sev-3-fg:     var(--amber-800);
-    --sev-4-solid:  var(--orbit-600);
-    --sev-4-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
-    --sev-4-border: var(--orbit-300);
-    --sev-4-fg:     var(--orbit-800);
+    --sev-4-solid:  var(--sky-600);
+    --sev-4-bg:     color-mix(in srgb, var(--sky-400) 14%, transparent);
+    --sev-4-border: var(--sky-300);
+    --sev-4-fg:     var(--sky-800);
     --sev-5-solid:  var(--slate-500);
     --sev-5-bg:     color-mix(in srgb, var(--slate-400) 10%, transparent);
     --sev-5-border: var(--slate-300);
@@ -625,14 +679,14 @@
 @layer sedna.tokens {
 :root[data-cvd="1"] :where([data-variant]),
 :root[data-cvd="1"] {
-    --go-solid:  var(--orbit-700);
-    --go-hover:  var(--orbit-800);
-    --go-active: var(--orbit-900);
+    --go-solid:  var(--orbit-600);
+    --go-hover:  var(--orbit-700);
+    --go-active: var(--orbit-800);
     --go-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
     --go-border: var(--orbit-800);
     --go-fg:     var(--orbit-300);
     --go-ring:   color-mix(in srgb, var(--orbit-400) 50%, transparent);
-    --danger-solid: var(--crimson-800);
+    --danger-solid: var(--crimson-700);
     --danger-fg:    var(--crimson-300);
     --sev-1-solid:  var(--crimson-900);
     --sev-1-bg:     var(--crimson-900);
@@ -675,7 +729,7 @@
     --brand-text:      var(--coral-300);
     --brand-tint:      var(--coral-950);
     --brand-tint-strong: var(--coral-900);
-    --accent:          var(--orbit-300);
+    --accent-text:          var(--orbit-300);
     --sidebar-bg:      var(--black);
     --sidebar-border:  var(--slate-400);
     --sidebar-fg:      var(--white);
@@ -692,11 +746,10 @@
     --field-border-danger:  var(--crimson-300);
     --field-border-warn:    var(--amber-300);
     --danger-fg:            var(--crimson-300);
-    --info-bg:     var(--orbit-950);
-    --info-border: var(--orbit-300);
-    --info-fg:     var(--orbit-200);
-    --info-solid:  var(--orbit-300);
-    --info-on-solid: var(--black);
+    --info-bg:     var(--sky-950);
+    --info-border: var(--sky-300);
+    --info-fg:     var(--sky-200);
+    --info-solid:  var(--sky-300);
     --secret-bg:     var(--violet-900);
     --secret-border: var(--violet-300);
     --secret-fg:     var(--violet-200);
@@ -712,10 +765,10 @@
     --sev-3-bg:     var(--amber-900);
     --sev-3-border: var(--amber-400);
     --sev-3-fg:     var(--amber-300);
-    --sev-4-solid:  var(--orbit-300);
-    --sev-4-bg:     var(--orbit-950);
-    --sev-4-border: var(--orbit-300);
-    --sev-4-fg:     var(--orbit-200);
+    --sev-4-solid:  var(--sky-300);
+    --sev-4-bg:     var(--sky-950);
+    --sev-4-border: var(--sky-300);
+    --sev-4-fg:     var(--sky-200);
     --sev-5-solid:  var(--slate-300);
     --sev-5-bg:     var(--slate-800);
     --sev-5-border: var(--slate-300);
@@ -728,10 +781,10 @@
     --skeleton-bg:    var(--slate-800);
     --skeleton-sheen: var(--slate-700);
     --progress-track: var(--slate-700);
-    --heat-1:         var(--orbit-700);
-    --heat-2:         var(--orbit-500);
-    --heat-3:         var(--orbit-300);
-    --heat-4:         var(--orbit-100);
+    --heat-1:         color-mix(in srgb, var(--orbit-200) 50%, var(--card-bg));
+    --heat-2:         color-mix(in srgb, var(--orbit-200) 68%, var(--card-bg));
+    --heat-3:         color-mix(in srgb, var(--orbit-200) 84%, var(--card-bg));
+    --heat-4:         var(--orbit-50);
     --btn-active-bg:  var(--slate-700);
     --code-fg:        var(--indigo-200);
     --code-bg:        var(--indigo-900);
@@ -760,7 +813,7 @@
     --brand-text:      var(--coral-900);
     --brand-tint:      var(--coral-200);
     --brand-tint-strong: var(--coral-300);
-    --accent:          var(--orbit-800);
+    --accent-text:          var(--orbit-800);
     --sidebar-bg:      var(--white);
     --sidebar-border:  var(--slate-600);
     --sidebar-fg:      var(--black);
@@ -777,11 +830,10 @@
     --field-border-danger:  var(--crimson-900);
     --field-border-warn:    var(--amber-900);
     --danger-fg:            var(--crimson-900);
-    --info-bg:     var(--orbit-100);
-    --info-border: var(--orbit-800);
-    --info-fg:     var(--orbit-900);
-    --info-solid:  var(--orbit-900);
-    --info-on-solid: var(--on-solid);
+    --info-bg:     var(--sky-100);
+    --info-border: var(--sky-800);
+    --info-fg:     var(--sky-900);
+    --info-solid:  var(--sky-900);
     --secret-bg:     var(--violet-200);
     --secret-border: var(--violet-800);
     --secret-fg:     var(--violet-900);
@@ -797,10 +849,10 @@
     --sev-3-bg:     var(--amber-200);
     --sev-3-border: var(--amber-800);
     --sev-3-fg:     var(--amber-900);
-    --sev-4-solid:  var(--orbit-900);
-    --sev-4-bg:     var(--orbit-100);
-    --sev-4-border: var(--orbit-800);
-    --sev-4-fg:     var(--orbit-900);
+    --sev-4-solid:  var(--sky-900);
+    --sev-4-bg:     var(--sky-100);
+    --sev-4-border: var(--sky-800);
+    --sev-4-fg:     var(--sky-900);
     --sev-5-solid:  var(--slate-700);
     --sev-5-bg:     var(--slate-200);
     --sev-5-border: var(--slate-600);
@@ -814,9 +866,9 @@
     --skeleton-sheen: var(--slate-300);
     --progress-track: var(--slate-300);
     --viz-previous:   var(--slate-600);
-    --heat-1:         var(--orbit-400);
-    --heat-2:         var(--orbit-600);
-    --heat-3:         var(--orbit-800);
+    --heat-1:         color-mix(in srgb, var(--orbit-900) 46%, var(--card-bg));
+    --heat-2:         color-mix(in srgb, var(--orbit-900) 66%, var(--card-bg));
+    --heat-3:         color-mix(in srgb, var(--orbit-900) 84%, var(--card-bg));
     --heat-4:         var(--orbit-950);
     --btn-active-bg:  var(--slate-400);
     --code-fg:        var(--indigo-900);
@@ -851,7 +903,7 @@
         --brand-text:      var(--coral-300);
         --brand-tint:      var(--coral-950);
         --brand-tint-strong: var(--coral-900);
-        --accent:          var(--orbit-300);
+        --accent-text:          var(--orbit-300);
         --sidebar-bg:      var(--black);
         --sidebar-border:  var(--slate-400);
         --sidebar-fg:      var(--white);
@@ -868,11 +920,10 @@
         --field-border-danger:  var(--crimson-300);
         --field-border-warn:    var(--amber-300);
         --danger-fg:            var(--crimson-300);
-        --info-bg:     var(--orbit-950);
-        --info-border: var(--orbit-300);
-        --info-fg:     var(--orbit-200);
-        --info-solid:  var(--orbit-300);
-        --info-on-solid: var(--black);
+        --info-bg:     var(--sky-950);
+        --info-border: var(--sky-300);
+        --info-fg:     var(--sky-200);
+        --info-solid:  var(--sky-300);
         --secret-bg:     var(--violet-900);
         --secret-border: var(--violet-300);
         --secret-fg:     var(--violet-200);
@@ -888,10 +939,10 @@
         --sev-3-bg:     var(--amber-900);
         --sev-3-border: var(--amber-400);
         --sev-3-fg:     var(--amber-300);
-        --sev-4-solid:  var(--orbit-300);
-        --sev-4-bg:     var(--orbit-950);
-        --sev-4-border: var(--orbit-300);
-        --sev-4-fg:     var(--orbit-200);
+        --sev-4-solid:  var(--sky-300);
+        --sev-4-bg:     var(--sky-950);
+        --sev-4-border: var(--sky-300);
+        --sev-4-fg:     var(--sky-200);
         --sev-5-solid:  var(--slate-300);
         --sev-5-bg:     var(--slate-800);
         --sev-5-border: var(--slate-300);
@@ -904,10 +955,10 @@
         --skeleton-bg:    var(--slate-800);
         --skeleton-sheen: var(--slate-700);
         --progress-track: var(--slate-700);
-        --heat-1:         var(--orbit-700);
-        --heat-2:         var(--orbit-500);
-        --heat-3:         var(--orbit-300);
-        --heat-4:         var(--orbit-100);
+        --heat-1:         color-mix(in srgb, var(--orbit-200) 50%, var(--card-bg));
+        --heat-2:         color-mix(in srgb, var(--orbit-200) 68%, var(--card-bg));
+        --heat-3:         color-mix(in srgb, var(--orbit-200) 84%, var(--card-bg));
+        --heat-4:         var(--orbit-50);
         --btn-active-bg:  var(--slate-700);
         --code-fg:        var(--indigo-200);
         --code-bg:        var(--indigo-900);
@@ -936,7 +987,7 @@
         --brand-text:      var(--coral-900);
         --brand-tint:      var(--coral-200);
         --brand-tint-strong: var(--coral-300);
-        --accent:          var(--orbit-800);
+        --accent-text:          var(--orbit-800);
         --sidebar-bg:      var(--white);
         --sidebar-border:  var(--slate-600);
         --sidebar-fg:      var(--black);
@@ -953,11 +1004,10 @@
         --field-border-danger:  var(--crimson-900);
         --field-border-warn:    var(--amber-900);
         --danger-fg:            var(--crimson-900);
-        --info-bg:     var(--orbit-100);
-        --info-border: var(--orbit-800);
-        --info-fg:     var(--orbit-900);
-        --info-solid:  var(--orbit-900);
-        --info-on-solid: var(--on-solid);
+        --info-bg:     var(--sky-100);
+        --info-border: var(--sky-800);
+        --info-fg:     var(--sky-900);
+        --info-solid:  var(--sky-900);
         --secret-bg:     var(--violet-200);
         --secret-border: var(--violet-800);
         --secret-fg:     var(--violet-900);
@@ -973,10 +1023,10 @@
         --sev-3-bg:     var(--amber-200);
         --sev-3-border: var(--amber-800);
         --sev-3-fg:     var(--amber-900);
-        --sev-4-solid:  var(--orbit-900);
-        --sev-4-bg:     var(--orbit-100);
-        --sev-4-border: var(--orbit-800);
-        --sev-4-fg:     var(--orbit-900);
+        --sev-4-solid:  var(--sky-900);
+        --sev-4-bg:     var(--sky-100);
+        --sev-4-border: var(--sky-800);
+        --sev-4-fg:     var(--sky-900);
         --sev-5-solid:  var(--slate-700);
         --sev-5-bg:     var(--slate-200);
         --sev-5-border: var(--slate-600);
@@ -990,9 +1040,9 @@
         --skeleton-sheen: var(--slate-300);
         --progress-track: var(--slate-300);
         --viz-previous:   var(--slate-600);
-        --heat-1:         var(--orbit-400);
-        --heat-2:         var(--orbit-600);
-        --heat-3:         var(--orbit-800);
+        --heat-1:         color-mix(in srgb, var(--orbit-900) 46%, var(--card-bg));
+        --heat-2:         color-mix(in srgb, var(--orbit-900) 66%, var(--card-bg));
+        --heat-3:         color-mix(in srgb, var(--orbit-900) 84%, var(--card-bg));
         --heat-4:         var(--orbit-950);
         --btn-active-bg:  var(--slate-400);
         --code-fg:        var(--indigo-900);
@@ -1031,7 +1081,7 @@ body {
     line-height: 1.5;
     overflow-wrap: break-word;
 }
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
 a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.nav-link):not(.nav-link-tool):not(.nav-area):not(.nav-status-card):not(.topbar-nav-link):not(.topbar-btn):not(.topbar-version):not(.bottombar-item):not(.list-row):not(.card):not(.stat):not(.chip):not(.cal-event):not(.cal-block):not(.cal-agenda-title):not(.file-tile):not(.file-tile-open):not(.file-item):not(.file-cell):not(.app-switcher-item):not(.menu-item):not(.tree-row):not(.source-card):not(.link-preview):not(.search-item):not(.inbox-item-title):not(.toast-body):not(.skip-link):not(.back-link):not(.back-to-top):not(.breadcrumb-item):not(.form-section-action):not(.user-signout):not(.workflow-node):not(.chat-mention):not(.chat-replies):not(.output-frame-loc):not(.media-open):not(.gallery):not(.th-sort):not(.brand) {
     text-decoration: underline;
@@ -1176,7 +1226,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .nav-link .nav-link-ext { margin-inline-start: auto; font-size: var(--text-2); opacity: 0.35; }
 .nav-count {
     margin-inline-start: auto;
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     border-radius: var(--radius-pill);
     font-size: var(--text-2); font-weight: 600; line-height: round(1.6em, 2px);
@@ -1963,7 +2013,7 @@ a.topbar-version--pre:hover {
     padding: var(--space-5) var(--space-7);
     padding-block-start: calc(var(--space-5) + var(--safe-block-start));
     padding-inline-start: calc(var(--space-7) + var(--safe-inline-start));
-    background: var(--brand);
+    background: var(--brand-solid);
     border-end-end-radius: var(--radius-surface);
     color: var(--on-solid);
     font-size: var(--text-4);
@@ -2276,7 +2326,7 @@ a.topbar-version--pre:hover {
     height: 16px;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     font-size: var(--text-1);
     font-weight: 700;
@@ -2644,7 +2694,7 @@ a.card.card--fill { display: flex; }
     --ribbon-inset: 30px;
     --ribbon-pad-block: var(--space-1);
     --ribbon-pad-inline: var(--space-3);
-    --ribbon-bg: var(--brand);
+    --ribbon-bg: var(--brand-solid);
     position: absolute;
     inset-block-start: var(--ribbon-inset);
     inset-inline-end: var(--ribbon-inset);
@@ -2825,7 +2875,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     height: var(--count-size, 14px);
     padding: 0 var(--count-pad, var(--space-2));
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     font-family: var(--font-sans);
     font-size: var(--count-text, var(--text-1));
@@ -3281,7 +3331,7 @@ dialog.modal::backdrop {
     transition: background var(--motion-fast), width var(--motion-fast);
 }
 .deck-dot--active,
-.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand); }
+.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand-solid); }
 button.deck-dot {
     position: relative;
     padding: 0;
@@ -3297,7 +3347,7 @@ button.deck-dot::before {
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
-button.deck-dot[aria-current]:hover { background: var(--brand); }
+button.deck-dot[aria-current]:hover { background: var(--brand-solid); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
 }
 @layer sedna.paint {
@@ -3579,7 +3629,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .progress-bar {
     display: block;
     height: 100%;
-    background: var(--brand);
+    background: var(--brand-solid);
     border-radius: inherit;
     transition: width var(--motion-slow) ease;
 }
@@ -3640,7 +3690,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: conic-gradient(var(--brand) var(--progress), var(--progress-track) 0);
+    background: conic-gradient(var(--brand-solid) var(--progress), var(--progress-track) 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--progress-ring-width)), currentColor calc(100% - var(--progress-ring-width) + 0.5px));
 }
 .progress-ring--sm { --progress-ring-size: 24px; --progress-ring-width: 3px; font-size: var(--text-1); }
@@ -3648,8 +3698,8 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .progress-ring--round::before {
     background:
         radial-gradient(circle at 50% calc(var(--progress-ring-width) / 2),
-            var(--brand) calc(var(--progress-ring-width) / 2 - 0.5px), transparent calc(var(--progress-ring-width) / 2)),
-        conic-gradient(var(--brand) var(--progress), var(--progress-track) 0);
+            var(--brand-solid) calc(var(--progress-ring-width) / 2 - 0.5px), transparent calc(var(--progress-ring-width) / 2)),
+        conic-gradient(var(--brand-solid) var(--progress), var(--progress-track) 0);
 }
 .progress-ring--round::after {
     --progress-ring-turn: calc(progress(var(--progress), 0%, 100%) * 360deg);
@@ -3661,7 +3711,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     inline-size: var(--progress-ring-width);
     block-size: var(--progress-ring-width);
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-solid);
 }
 }
 @layer sedna.paint {
@@ -4025,7 +4075,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     content: "";
     grid-column: calc(var(--panel-drop-x) + 1) / span var(--panel-drop-w);
     grid-row: calc(var(--panel-drop-y) + 1 + var(--panel-row-offset)) / span var(--panel-drop-h);
-    border: 2px dashed var(--brand);
+    border: 2px dashed var(--brand-solid);
     border-radius: var(--radius-surface);
     background: var(--brand-tint);
     pointer-events: none;
@@ -4350,8 +4400,8 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand);
-    background: var(--brand);
+    border-color: var(--brand-solid);
+    background: var(--brand-solid);
     color: var(--on-solid);
 }
 .editor .ql-editor li[data-list="checked"] { color: var(--muted); text-decoration: line-through; }
@@ -4449,7 +4499,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     overflow-y: hidden;
 }
 .editor .ql-editor .ql-code-block-container .ql-ui { top: var(--space-2); inset-inline-end: var(--space-2); }
-.editor .ql-editor a { color: var(--accent); text-decoration: underline; }
+.editor .ql-editor a { color: var(--accent-text); text-decoration: underline; }
 .editor-link,
 .editor-media {
     position: absolute;
@@ -5980,7 +6030,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-combo-busy { margin-inline: var(--space-3); }
 .form-combo:not(:has(.form-combo-list[aria-busy="true"])) .form-combo-busy { display: none; }
 .form-combo-box > .chip[data-armed] {
-    border-color: var(--brand);
+    border-color: var(--brand-solid);
     box-shadow: 0 0 0 2px var(--focus-ring);
     color: var(--fg);
 }
@@ -6171,8 +6221,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     border-radius: var(--radius-small);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::before {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::after {
     background: var(--on-solid);
@@ -6829,7 +6879,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .avatar--viz-6 { background: var(--viz-6); color: var(--on-viz); }
 .avatar--ring,
 .avatar--ring-warn {
-    --avatar-ring: var(--brand);
+    --avatar-ring: var(--brand-solid);
     --avatar-ring-width: 2px;
     --avatar-ring-offset: 2px;
     outline: var(--avatar-ring-width) solid var(--avatar-ring);
@@ -8807,7 +8857,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .page-toc-link:hover { color: var(--fg); text-decoration: none; }
 .page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
 .page-toc-link[aria-current="location"] {
-    border-inline-start-color: var(--brand);
+    border-inline-start-color: var(--brand-solid);
     color: var(--brand-text);
 }
 .page-toc-list > li:has(> .page-toc-list .page-toc-link[aria-current="location"]) > .page-toc-link { color: var(--fg); }
@@ -8892,7 +8942,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
             border-block-start: 3px solid var(--border-strong);
             border-radius: 2px;
         }
-        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand); }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand-solid); }
         .sedna-split-aside:has(> .page-toc--rail:is(:hover, :focus-within)) { z-index: 550; }
         .page-toc--rail:is(:hover, :focus-within) {
             position: absolute;
@@ -9510,9 +9560,9 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .tr-filter .form-input::-webkit-inner-spin-button,
 .tr-filter .form-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .table th.col-filtered { color: var(--brand-text); }
-.table thead tr:not(.tr-filter) > th.col-filtered { box-shadow: inset 0 -2px 0 var(--brand); }
+.table thead tr:not(.tr-filter) > th.col-filtered { box-shadow: inset 0 -2px 0 var(--brand-solid); }
 .table--sticky thead tr:not(.tr-filter) > th.col-filtered {
-    box-shadow: inset 0 -2px 0 var(--brand), 0 -1px 0 var(--bg-elevated);
+    box-shadow: inset 0 -2px 0 var(--brand-solid), 0 -1px 0 var(--bg-elevated);
 }
 .tr-filter > th.col-filtered :is(.form-input, .form-select, .input-group, .segmented) {
     border-color: var(--brand-soft);
@@ -9549,7 +9599,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-solid);
 }
 .tr-empty > td,
 .tr-busy > td,
@@ -9749,7 +9799,7 @@ tr[data-drag-zone] > [data-drop-edge]::before {
     width: 0;
     height: auto;
     border-top: 0;
-    border-inline-start: 3px solid var(--brand);
+    border-inline-start: 3px solid var(--brand-solid);
 }
 tr[data-drag-zone] > [data-drop-edge="before"]::before { inset-inline-start: 0; }
 tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
@@ -9972,7 +10022,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .list-row--flush { padding: 0; gap: var(--space-5); }
 .list--tasks { --list-lines: none; }
 .list--tasks > li > .list-row > :is(.list-main, .list-status) { align-self: baseline; }
-.list--tasks > li > a.list-row .list-title { color: var(--accent); }
+.list--tasks > li > a.list-row .list-title { color: var(--accent-text); }
 .list-status {
     flex-shrink: 0;
     margin-inline-start: auto;
@@ -10036,7 +10086,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-solid); }
 .steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
 .steps > li[data-state="current"]::before {
-    border-color: var(--brand);
+    border-color: var(--brand-solid);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
@@ -10273,8 +10323,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-radius: var(--radius-small);
 }
 .tree :is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row > .tree-check {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
 }
 .tree [aria-checked="mixed"] > .tree-row > .tree-check::after {
     content: '';
@@ -10324,7 +10374,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .btn-bare i { line-height: 1; }
 .btn-bare:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .btn-bare:disabled { cursor: not-allowed; }
-.btn-bare--link { color: var(--accent); }
+.btn-bare--link { color: var(--accent-text); }
 .btn-bare--link:hover { text-decoration: underline; }
 .fab {
     position: fixed;
@@ -10339,7 +10389,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     --fab-size: 48px;
     min-height: var(--fab-size);
     padding: 0 var(--space-8);
-    background: var(--brand);
+    background: var(--brand-solid);
     border: 1px solid var(--brand-edge);
     border-radius: var(--radius-pill);
     color: var(--on-solid);
@@ -10515,14 +10565,14 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .prose h3 { font-size: 1.1em; }
 .prose p, .prose ul, .prose ol { margin: 0.8em 0; }
 .prose li { margin: 0.3em 0; }
-.prose a { color: var(--accent); text-decoration: underline; }
+.prose a { color: var(--accent-text); text-decoration: underline; }
 .prose blockquote {
     margin: 1em 0;
     padding: 0.2em 0 0.2em 1em;
     border-inline-start: 3px solid var(--border);
     color: var(--muted);
 }
-.prose data[value] { color: var(--accent); font-weight: 500; }
+.prose data[value] { color: var(--accent-text); font-weight: 500; }
 .prose .ql-align-center { text-align: center; }
 .prose .ql-align-justify { text-align: justify; }
 .prose .ql-align-right { text-align: end; }
@@ -10846,7 +10896,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 [data-drag-zone]:has(> [data-drag-item]) > .drag-empty { display: none; }
 [data-drop-state="valid"][data-drop-over] > .drag-empty {
-    border-color: var(--brand);
+    border-color: var(--brand-solid);
     color: var(--brand-text);
 }
 [data-dragging="pointer"] {
@@ -10880,7 +10930,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     overflow: visible;
 }
 [data-dragging="keyboard"] {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--brand-solid);
     outline-offset: 2px;
     box-shadow: var(--shadow-dropdown);
 }
@@ -10898,7 +10948,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     padding-inline: var(--space-2);
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     box-shadow: var(--shadow-dropdown);
     font-size: var(--text-2);
@@ -10908,7 +10958,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     pointer-events: none;
 }
 [data-drag-copy] {
-    outline: 2px dashed var(--brand);
+    outline: 2px dashed var(--brand-solid);
     outline-offset: 2px;
 }
 [data-drag-carried][data-drag-copy] { opacity: 1; }
@@ -10930,7 +10980,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     padding: var(--space-2) var(--space-4);
     overflow: hidden;
     background: var(--card-bg);
-    border: 1px solid var(--brand);
+    border: 1px solid var(--brand-solid);
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     color: var(--fg);
@@ -10951,7 +11001,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 [data-drop-state="valid"][data-drop-over] {
     outline-style: solid;
-    outline-color: var(--brand);
+    outline-color: var(--brand-solid);
     background-color: var(--brand-tint);
 }
 [data-drop-state="invalid"] {
@@ -10969,7 +11019,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     position: absolute;
     inset-inline: 0;
     height: 0;
-    border-top: 3px solid var(--brand);
+    border-top: 3px solid var(--brand-solid);
     border-radius: var(--radius-pill);
     pointer-events: none;
 }
@@ -10981,7 +11031,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     width: 0;
     height: auto;
     border-top: 0;
-    border-inline-start: 3px solid var(--brand);
+    border-inline-start: 3px solid var(--brand-solid);
 }
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge="before"]::before {
     top: 0;
@@ -11658,7 +11708,7 @@ dialog.lightbox::before {
     background: var(--muted);
     opacity: 0.6;
 }
-.audio-wave-bars > .audio-wave-heard { background: var(--brand); opacity: 1; }
+.audio-wave-bars > .audio-wave-heard { background: var(--brand-solid); opacity: 1; }
 .audio-wave-time {
     flex-shrink: 0;
     white-space: nowrap;
@@ -12504,7 +12554,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .cal-agenda {
     --cal-agenda-time: 8.5rem;
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand);
+    --cal-accent: var(--brand-solid);
     --cal-solid: var(--brand-text);
     container: cal-agenda / inline-size;
     border: 1px solid var(--border);
@@ -12548,7 +12598,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     border-inline-start: 3px solid transparent;
 }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head { color: var(--brand-text); }
-.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand); }
+.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand-solid); }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head > .cal-agenda-date { color: var(--brand-text); }
 .cal-agenda-events {
     margin: 0;
@@ -12675,7 +12725,7 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
     position: relative;
     z-index: 1;
 }
-.cal-day[aria-current="date"] .cal-day-num { background: var(--brand); color: var(--on-solid); }
+.cal-day[aria-current="date"] .cal-day-num { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-tint); }
 .cal-weeknum {
     display: flex;
@@ -12709,7 +12759,7 @@ button.cal-weeknum:focus-visible { outline: none; box-shadow: inset 0 0 0 2px va
 .cal-event,
 .cal-block {
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand);
+    --cal-accent: var(--brand-solid);
     --cal-solid: var(--brand-text);
     --cal-event-radius: 2px;
 }
@@ -13097,8 +13147,8 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     line-height: 1;
 }
 .cal-month--mini .cal-day--weekend { background: none; color: var(--fg-soft); }
-.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand-text); font-weight: 600; }
-.cal-month--mini .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand); color: var(--on-solid); }
+.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand-solid); color: var(--brand-text); font-weight: 600; }
+.cal-month--mini .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day--marked::after {
     content: '';
     position: absolute;
@@ -13118,7 +13168,7 @@ button.cal-day {
 }
 button.cal-day:hover { background: var(--bg-hover); }
 button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
-.cal-month--mini button.cal-day[aria-pressed="true"]:hover { background: var(--brand); }
+.cal-month--mini button.cal-day[aria-pressed="true"]:hover { background: var(--brand-solid); }
 .cal-day:disabled,
 .cal-day[aria-disabled="true"] {
     color: var(--muted);
@@ -13258,9 +13308,9 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 .cal-pick:hover { background: var(--bg-hover); }
 .cal-pick:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .cal-pick--outside { color: var(--muted); }
-.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand-text); font-weight: 600; }
+.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand-solid); color: var(--brand-text); font-weight: 600; }
 .cal-pick[aria-pressed="true"],
-.cal-pick[aria-pressed="true"]:hover { background: var(--brand); color: var(--on-solid); }
+.cal-pick[aria-pressed="true"]:hover { background: var(--brand-solid); color: var(--on-solid); }
 .cal-pick:disabled,
 .cal-pick[aria-disabled="true"] {
     color: var(--muted);
@@ -13290,7 +13340,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 }
 .cal-month--mini .cal-day--range-start,
 .cal-month--mini .cal-day--range-end {
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
 }
 .cal-month--mini .cal-day--range-start { border-start-end-radius: 0; border-end-end-radius: 0; }
@@ -13376,7 +13426,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .cal-slot { min-width: 0; }
 :is(.cal-day, .cal-slot)[data-drop-state] { outline: none; }
 :is(.cal-day, .cal-slot)[data-drop-state="valid"][data-drop-over] {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--brand-solid);
     outline-offset: -2px;
     background-color: var(--brand-tint);
 }
@@ -13446,7 +13496,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     background: var(--divider);
 }
 .chat-unread { color: var(--brand-text); }
-.chat-unread::before, .chat-unread::after { background: var(--brand); opacity: 0.5; }
+.chat-unread::before, .chat-unread::after { background: var(--brand-solid); opacity: 0.5; }
 .chat-system {
     align-self: center;
     font-size: var(--text-3);
@@ -13674,7 +13724,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
-    border-inline-start: 2px solid var(--brand);
+    border-inline-start: 2px solid var(--brand-solid);
     background: var(--surface-soft);
     border-radius: var(--radius-inner);
     font-size: var(--text-3);
@@ -13799,7 +13849,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     height: 52px;
     border: none;
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     font-size: var(--text-8);
     box-shadow: var(--shadow-float);
@@ -13993,7 +14043,7 @@ button.inbox-item-title {
     height: 6px;
     margin-inline-end: var(--space-3);
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-solid);
     vertical-align: calc((1cap - 6px) / 2);
 }
 .inbox .empty-state { padding: var(--space-9) var(--space-6); }
@@ -14161,7 +14211,7 @@ button.inbox-item-title {
     transition: background var(--motion-fast), color var(--motion-fast);
 }
 .citation:hover,
-.citation:focus-visible { background: var(--agent-tint); color: var(--accent); outline: none; }
+.citation:focus-visible { background: var(--agent-tint); color: var(--accent-text); outline: none; }
 .citation:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
 .source-card {
@@ -14528,7 +14578,7 @@ button.inbox-item-title {
     padding-inline-start: var(--space-7);
 }
 .output-frame > :first-child { flex: 1 1 24ch; min-width: 0; overflow-wrap: anywhere; }
-.output-frame-loc { flex: none; margin-inline-start: auto; color: var(--accent); white-space: nowrap; }
+.output-frame-loc { flex: none; margin-inline-start: auto; color: var(--accent-text); white-space: nowrap; }
 .output-frame--external { color: var(--muted); }
 .output-frame--external > .output-frame-loc { color: var(--muted); }
 .output-frames-fold > summary {
@@ -14655,8 +14705,8 @@ button.inbox-item-title {
 .btn-mic { border-radius: 50%; transition: box-shadow 80ms linear, background var(--motion-fast), color var(--motion-fast); }
 .btn-mic[data-state="listening"],
 .btn-mic[data-state="listening"]:hover {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
     color: var(--on-solid);
     box-shadow: 0 0 0 calc(2px + var(--level, 0) * 8px) var(--brand-tint-strong);
 }
@@ -16341,11 +16391,11 @@ button.inbox-item-title {
 .timeline > li[data-kind="danger"]::before { background: var(--danger-solid); }
 .timeline > li[data-kind="info"]::before   { background: var(--info-solid); }
 .timeline > li[data-state="current"]::before {
-    background: var(--brand);
+    background: var(--brand-solid);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
 .timeline > li[data-state="current"] > .timeline-mark {
-    border-color: var(--brand);
+    border-color: var(--brand-solid);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
@@ -16457,8 +16507,8 @@ button.inbox-item-title {
     --tone-bg-hover: var(--brand-tint-strong);
     --tone-bg-active: var(--brand-tint-strong);
     --tone-border: var(--brand-soft);
-    --tone-border-strong: var(--brand);
-    --tone-solid: var(--brand);
+    --tone-border-strong: var(--brand-solid);
+    --tone-solid: var(--brand-solid);
     --tone-solid-hover: var(--brand-hover);
     --tone-solid-active: var(--brand-active);
     --tone-solid-edge: var(--brand-edge);
@@ -16794,14 +16844,14 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --switch-knob-off: Canvas;
         --on-media:        CanvasText;
         --media-scrim:     Canvas;
-        --brand:           Highlight;
+        --brand-solid:           Highlight;
         --brand-hover:     Highlight;
         --brand-active:    Highlight;
         --brand-soft:      Highlight;
         --brand-text:      LinkText;
         --brand-tint:      Canvas;
         --brand-tint-strong: Canvas;
-        --accent:          LinkText;
+        --accent-text:          LinkText;
         --sidebar-bg:      Canvas;
         --sidebar-border:   CanvasText;
         --sidebar-fg:      CanvasText;

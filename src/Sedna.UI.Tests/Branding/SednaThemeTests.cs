@@ -4,62 +4,58 @@ using Sedna.UI.Tests.TestSupport;
 namespace Sedna.UI.Tests;
 
 /// <summary>
-/// <see cref="SednaTheme.Sedna"/> is retyped in C# rather than read from
-/// <c>css-parts/00-palette.css</c> at run time — see its own doc comment for why — so this is
-/// the test that keeps the two in agreement instead.
+/// <see cref="SednaTheme.Sedna"/> is Sedna's main colours, and the stylesheet works its ramps out of
+/// the same eight colours; this keeps the two in agreement.
 /// </summary>
 public class SednaThemeTests
 {
-    private static readonly Regex TokenDeclaration =
+    private static readonly Regex Declaration =
         new(@"(?<name>--[a-z0-9-]+)\s*:\s*(?<value>#[0-9a-fA-F]{6})\s*;", RegexOptions.Compiled);
 
-    /// <summary>Tokens the shipped palette declares that are not part of any <see cref="SednaPalette"/> ramp.</summary>
-    private static readonly HashSet<string> NonRampTokens = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "--white", "--black",
-    };
-
     [Fact]
-    public void Sedna_matches_the_shipped_palette_byte_for_byte()
+    public void Sednas_main_colours_are_the_ones_the_stylesheet_declares()
     {
         var css = Assets.StripComments(
             File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", "00-palette.css")));
 
-        var declared = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (Match m in TokenDeclaration.Matches(css))
-            declared[m.Groups["name"].Value] = m.Groups["value"].Value;
+        var declared = Declaration.Matches(css)
+            .ToDictionary(m => m.Groups["name"].Value, m => m.Groups["value"].Value.ToLowerInvariant());
 
-        var generatedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (token, hex) in SednaTheme.Sedna.Colours.Mains())
+            Assert.True(declared.TryGetValue(token, out var shipped) && shipped == hex,
+                $"{token}: SednaTheme.Sedna has {hex}, 00-palette.css has {declared.GetValueOrDefault(token) ?? "nothing"}.");
+    }
+
+    [Fact]
+    public void The_palette_the_stylesheet_works_out_is_the_palette_a_theme_calculates()
+    {
+        // The stylesheet's formulas, evaluated; and the same algorithm in C#. A browser does the
+        // first for real, and SednaColourParityTests holds it to the second.
+        var shipped = Tokens.Resolved(Tokens.Dark);
         var mismatches = new List<string>();
 
         foreach (var (family, ramp) in SednaTheme.Sedna.Palette.Ramps())
-        {
             foreach (var step in ramp.Steps)
             {
                 var name = $"--{family}-{step}";
-                generatedNames.Add(name);
-
-                if (!declared.TryGetValue(name, out var expected))
+                if (!shipped.TryGetValue(name, out var worked))
                 {
-                    mismatches.Add($"{name}: SednaTheme.Sedna defines it, 00-palette.css does not.");
+                    mismatches.Add($"{name}: the theme has it, 00-palette.css does not.");
                     continue;
                 }
 
-                if (!string.Equals(expected, ramp[step], StringComparison.OrdinalIgnoreCase))
-                    mismatches.Add($"{name}: SednaTheme.Sedna has {ramp[step]}, 00-palette.css has {expected}.");
+                var a = Channels(worked);
+                var b = Channels(ramp[step]);
+                if (a.Zip(b).Any(p => Math.Abs(p.First - p.Second) > 1))
+                    mismatches.Add($"{name}: the stylesheet works out {worked}, the theme {ramp[step]}.");
             }
-        }
-
-        foreach (var name in declared.Keys)
-        {
-            if (NonRampTokens.Contains(name)) continue;
-            if (!generatedNames.Contains(name))
-                mismatches.Add($"{name}: 00-palette.css defines it, SednaTheme.Sedna does not.");
-        }
 
         Assert.True(mismatches.Count == 0,
             "SednaTheme.Sedna has drifted from css-parts/00-palette.css:\n  " + string.Join("\n  ", mismatches));
     }
+
+    private static int[] Channels(string hex) =>
+        [Convert.ToInt32(hex[1..3], 16), Convert.ToInt32(hex[3..5], 16), Convert.ToInt32(hex[5..7], 16)];
 
     /// <summary>Every built-in theme — extend this when adding one.</summary>
     public static IEnumerable<object[]> BuiltInThemes()
@@ -114,11 +110,12 @@ public class SednaThemeTests
         return Regex.Matches(css, @"var\(\s*(--[a-z]+-\d+)\s*\)")
             .Select(m => m.Groups[1].Value)
             .Where(palette.Contains)
+            .Where(name => !Regex.IsMatch(name, "^--(lift|sink|vivid)-"))
             .ToHashSet(StringComparer.Ordinal);
     }
 
     [Fact]
-    public void A_theme_requires_a_palette()
+    public void A_theme_requires_its_colours()
     {
         Assert.Throws<ArgumentNullException>(() => new SednaTheme("x", null!));
     }
@@ -126,10 +123,10 @@ public class SednaThemeTests
     [Fact]
     public void A_theme_requires_a_name()
     {
-        var palette = SednaTheme.Sedna.Palette;
+        var colours = SednaColours.Sedna;
 
-        Assert.Throws<ArgumentException>(() => new SednaTheme("", palette));
-        Assert.Throws<ArgumentNullException>(() => new SednaTheme(null!, palette));
+        Assert.Throws<ArgumentException>(() => new SednaTheme("", colours));
+        Assert.Throws<ArgumentNullException>(() => new SednaTheme(null!, colours));
     }
 
     [Theory]
@@ -137,5 +134,5 @@ public class SednaThemeTests
     [InlineData("a</style><script>")]
     [InlineData("two words")]
     public void A_theme_name_cannot_break_out_of_its_selector(string name) =>
-        Assert.Throws<ArgumentException>(() => new SednaTheme(name, SednaTheme.Sedna.Palette));
+        Assert.Throws<ArgumentException>(() => new SednaTheme(name, SednaColours.Sedna));
 }

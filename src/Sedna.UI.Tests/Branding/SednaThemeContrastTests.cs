@@ -54,10 +54,11 @@ public class SednaThemeContrastTests
     {
         foreach (var theme in new[] { SednaTheme.Sedna, SednaTheme.Forest, SednaTheme.Cobalt })
         {
-            yield return [theme, "--brand", "coral", 600];
-            yield return [theme, "--go-solid", "green", 700];
-            yield return [theme, "--warn-solid", "amber", 700];
-            yield return [theme, "--danger-solid", "crimson", 700];
+            yield return [theme, "--brand-solid", "coral", 600];
+            yield return [theme, "--go-solid", "green", 600];
+            yield return [theme, "--warn-solid", "amber", 600];
+            yield return [theme, "--danger-solid", "crimson", 600];
+            yield return [theme, "--info-solid", "sky", 600];
         }
     }
 
