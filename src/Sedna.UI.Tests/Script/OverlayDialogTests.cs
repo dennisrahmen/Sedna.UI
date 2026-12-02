@@ -164,17 +164,18 @@ public class OverlayDialogTests : ScriptTestBase
     }
 
     [Fact]
-    public async Task The_page_keeps_its_scrollbar_gutter_while_a_modal_locks_it()
+    public async Task A_page_that_does_not_scroll_keeps_its_width_when_a_modal_opens()
     {
         if (NoBrowser) return;
-        // A classic scrollbar cannot be switched on in either engine's headless Playwright (scrollbars are overlay
-        // or hidden there), so the width kept cannot be measured; what can be read is the declaration that keeps it.
-        var (page, errors) = await OpenStyled("<div style=\"height:4000px\">Page</div>" + Families[0]);
-        Assert.Equal("auto", await page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).scrollbarGutter"));
+        // An app shell scrolls its own regions and never the document, so locking the document must reserve
+        // nothing: the page behind a modal is as wide as it was, on a classic scrollbar too.
+        var (page, errors) = await OpenStyled("<div id=\"w\" style=\"width:100%\">Shell</div>" + Families[0]);
+        var width = "() => document.getElementById('w').getBoundingClientRect().width";
+        var before = await page.EvaluateAsync<double>(width);
         await Js.Run(page, "() => document.getElementById('d').showModal()");
-        var locked = await page.EvaluateAsync<string[]>("() => [getComputedStyle(document.documentElement).overflowY, getComputedStyle(document.documentElement).scrollbarGutter]");
-        Assert.Equal("hidden", locked[0]);
-        Assert.StartsWith("stable", locked[1], StringComparison.Ordinal);
+        Assert.Equal("hidden", await page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).overflowY"));
+        Assert.Equal("auto", await page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).scrollbarGutter"));
+        Assert.Equal(before, await page.EvaluateAsync<double>(width), 1);
         Assert.Empty(errors);
     }
 }

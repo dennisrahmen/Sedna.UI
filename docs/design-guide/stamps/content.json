@@ -14,7 +14,7 @@
     "src/Sedna.UI.Catalogue/Components/Pages/Carousel.razor": "315b933c914894ec",
     "src/Sedna.UI.Catalogue/Examples/Carousel/Peek.razor": "21fd0a9cff1d4bfb",
     "src/Sedna.UI.Catalogue/Examples/Carousel/Slides.razor": "2b28184577e1ad23",
-    "src/Sedna.UI/css-parts/36-modal.css": "709419c0b2db2c5b",
+    "src/Sedna.UI/css-parts/36-modal.css": "4e68ae53457f0200",
     "src/Sedna.UI/css-parts/62-carousel.css": "18564492ef481336",
     "src/Sedna.UI/js-parts/29-carousel.js": "3f04da0c1546607a"
   },
@@ -176,7 +176,7 @@
     "src/Sedna.UI.Catalogue/Examples/Markdown/MdSyntax.razor": "3a1fdbdc9fcad02a",
     "src/Sedna.UI/css-parts/32-tables.css": "bf8c3c0e238750bb",
     "src/Sedna.UI/css-parts/34-forms.css": "fa19a8041f01b447",
-    "src/Sedna.UI/css-parts/36-modal.css": "709419c0b2db2c5b",
+    "src/Sedna.UI/css-parts/36-modal.css": "4e68ae53457f0200",
     "src/Sedna.UI/css-parts/44-markdown.css": "f4e91d0152dfc02f",
     "src/Sedna.UI/css-parts/46-form-layout.css": "2d504e657d637e9c",
     "src/Sedna.UI/css-parts/51-segmented.css": "68b5405181556485",

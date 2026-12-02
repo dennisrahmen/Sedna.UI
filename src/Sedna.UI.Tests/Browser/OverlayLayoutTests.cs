@@ -111,7 +111,7 @@ public class OverlayLayoutTests : ScriptTestBase
         var box = await Box(page, "sheet");
 
         var width = box[1] - box[0];
-        // The viewport caps it: the layout viewport, which a classic scrollbar's gutter narrows.
+        // The viewport caps it: the layout viewport, which a classic scrollbar narrows.
         Assert.Equal(Math.Min(expected, box[4]), width, 1);
         // Centred, which on the narrow case is the same statement as flush to both
         // edges — the arithmetic covers both without a branch. Measured against the
@@ -399,7 +399,7 @@ public class OverlayLayoutTests : ScriptTestBase
 
     /// <summary>
     /// The width a fixed-position box is laid out in. `innerWidth` counts a classic scrollbar and
-    /// `clientWidth` leaves out the gutter a modal keeps for one, so a fixed box measures it.
+    /// `clientWidth` can differ from it, so a fixed box measures it.
     /// </summary>
     internal const string ContainingBlockWidth =
         "() => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;inset:0;visibility:hidden'; "
