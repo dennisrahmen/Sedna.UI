@@ -91,7 +91,7 @@
 .form-code--lg { --code-cell: var(--control-height-lg); font-size: var(--text-9); }
 .form-code:has(> .form-code-input:focus) {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--brand-glow);
+    box-shadow: 0 0 0 2px var(--field-ring);
 }
 .form-code:has(> .form-code-input:disabled) {
     --code-edge: var(--disabled-border);

@@ -70,7 +70,7 @@
 /* type="search" brings the platform's own ✕, which sits in the same place as
    .search-clear and does not follow the theme. */
 .search-input::-webkit-search-cancel-button { display: none; }
-.search-input:focus { border-color: var(--field-border-focus); background: var(--card-bg); }
+.search-input:focus { border-color: var(--field-border-focus); background: var(--card-bg); box-shadow: 0 0 0 2px var(--field-ring); }
 
 .search-clear {
     position: absolute;

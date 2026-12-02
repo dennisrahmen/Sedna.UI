@@ -56,7 +56,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     font-family: inherit;
     font-size: var(--text-6);
 }
-.palette-input:focus { outline: none; }
+.palette-input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--field-ring); }
 .palette-input::placeholder { color: var(--placeholder); }
 
 .palette-list { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3); margin: 0; list-style: none; }
