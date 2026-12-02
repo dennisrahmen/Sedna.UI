@@ -119,10 +119,11 @@
         }
         root.setAttribute('data-variant', variant);
         if (get('cvd') === '1') root.setAttribute('data-cvd', '1');
-        // "more" or "off", as chosen. "system" and nothing stored write no attribute: the media
-        // query is the system's, and a host page that sets data-contrast itself keeps it.
+        // One rule with sednaUi.settings: "more" or "off" as chosen, "system" removes the attribute so
+        // the system's own media query decides, and nothing stored leaves a host page's data-contrast.
         var contrast = get('contrast');
         if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
+        else if (contrast === 'system') root.removeAttribute('data-contrast');
         var density = get('density');
         if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
 
