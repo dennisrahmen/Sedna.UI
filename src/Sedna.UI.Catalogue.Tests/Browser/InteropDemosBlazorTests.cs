@@ -74,7 +74,8 @@ public class InteropDemosBlazorTests(CatalogueAppFixture app)
 
         await Click(page, "Assistant");
         await page.WaitForFunctionAsync("() => document.getElementById('dock-assistant').open");
-        await Click(page, "Assistant");
+        // The call completes when the dialog closes, by whatever route.
+        await page.Keyboard.PressAsync("Escape");
         await page.WaitForFunctionAsync("() => !document.getElementById('dock-assistant').open");
         await context.CloseAsync();
 
