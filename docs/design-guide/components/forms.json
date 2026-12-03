@@ -88,7 +88,7 @@
       { "text": "A number adjusted one step at a time", "instead": "/form-numeric#plus-and-minus-buttons" }
     ],
     "goals": [ "enter-a-short-text", "ask-for-personal-details", "enter-a-formatted-value", "show-a-password", "add-a-unit-to-a-field", "show-a-read-only-value", "sign-by-hand" ],
-    "stamp": "e1d46be630d30098"
+    "stamp": "cfb748fd35d60536"
   },
   {
     "page": "/form-code",
@@ -228,7 +228,7 @@
       { "text": "A setting that is on or off", "instead": "/form-choice#switches" }
     ],
     "goals": [ "switch-a-view-setting", "build-a-query", "write-markdown" ],
-    "stamp": "f2b3eab72b076434"
+    "stamp": "3e619e5e66cdaed2"
   },
   {
     "page": "/form-rating",
@@ -258,7 +258,7 @@
       { "text": "Reordering items by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads" ],
-    "stamp": "50a859b823573b94"
+    "stamp": "f0aaa4568a59ba0c"
   },
   {
     "page": "/form-numeric",
@@ -274,7 +274,7 @@
       { "text": "An exact amount typed with its unit", "instead": "/form-text#kinds-of-affix" }
     ],
     "goals": [ "choose-a-value-on-a-slider", "choose-a-span-of-values", "step-a-count" ],
-    "stamp": "6d491a7e43bea998"
+    "stamp": "55c2c9f146e09113"
   },
   {
     "page": "/form-color",

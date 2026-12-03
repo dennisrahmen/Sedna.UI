@@ -127,7 +127,6 @@
     inline-size: var(--btn-line);
     block-size: var(--btn-line);
 }
-.btn.btn--pill > img { object-fit: contain; }
 .btn.btn--pill > :is(i, svg, img):first-child:not(:only-child) { margin-inline-start: calc(var(--btn-py) - var(--btn-pill-pad)); }
 .btn.btn--pill > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-end:   calc(var(--btn-py) - var(--btn-pill-pad)); }
 .btn.btn--pill > :is(i, svg, img):only-child { align-self: center; }
