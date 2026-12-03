@@ -52,7 +52,7 @@
     "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/27-output.js": "6db4b99224fd7e26",
     "src/Sedna.UI/js-parts/27-workflow.js": "0a2c6ec127e7a3b1",
-    "src/Sedna.UI/js-parts/29-time.js": "759c6477f8c36771"
+    "src/Sedna.UI/js-parts/29-time.js": "c23ed727feb5d058"
   },
   "/logs": {
     "src/Sedna.UI.Catalogue/Components/Pages/Logs.razor": "14fb64ec2993209c",
@@ -196,6 +196,6 @@
     "src/Sedna.UI/css-parts/37-alerts.css": "b373565eb8452442",
     "src/Sedna.UI/css-parts/38-toasts.css": "6ed76881f00b95fe",
     "src/Sedna.UI/css-parts/69-tone.css": "dce149ae48fc976d",
-    "src/Sedna.UI/js-parts/51-toast.js": "226bd4ed17a4dcba"
+    "src/Sedna.UI/js-parts/51-toast.js": "2c2ee388eac154b7"
   }
 }

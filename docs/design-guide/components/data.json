@@ -69,7 +69,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "cc3e2e9d986326d7"
+    "stamp": "c49b83636e1ba8f0"
   },
   {
     "page": "/filtering",
@@ -189,7 +189,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "2b8ef24f5384da09"
+    "stamp": "87810c3fd9905fb1"
   },
   {
     "page": "/pager",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "d376c9ebcb532be2"
+    "stamp": "775511f7eaaaf74c"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "0b6d6cb09db0e045"
+    "stamp": "0b2f22186294b547"
   },
   {
     "page": "/graph-plugins",
@@ -288,7 +288,7 @@
       { "text": "Reordering items in a list by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records" ],
-    "stamp": "5c5e8e6f35ed8b93"
+    "stamp": "1692715b824e94d8"
   },
   {
     "page": "/graph-gallery",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "38efe6f0c417829a"
+    "stamp": "ebd1aa05122d5bc9"
   },
   {
     "page": "/graph-blazor",
@@ -318,7 +318,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "eeb0cb89f45d8fae"
+    "stamp": "d92e6504e71079d5"
   },
   {
     "page": "/workflow",

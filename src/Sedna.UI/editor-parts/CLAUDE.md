@@ -28,6 +28,7 @@ Everything an editor holds lives on its own object, `e`, made in `70-editor.js`.
 |---|---|
 | `00` | the import |
 | `10` | reading the app's markup, and the formats it offers |
+| `12` | the formats whose value Quill writes into the HTML as it finds it — the code block's language, a table cell's row — held to the shape of a name |
 | `20` | the value — the textarea, loading, writing back, `required` |
 | `30` | the toolbar |
 | `40` | the link form |

@@ -23,7 +23,7 @@
     "src/Sedna.UI/css-parts/69-tone.css": "dce149ae48fc976d",
     "src/Sedna.UI/js-parts/23-nav.js": "e7f8b7ffd2dec846",
     "src/Sedna.UI/js-parts/29-viewport.js": "03b144a90379ce8a",
-    "src/Sedna.UI/js-parts/40-interop.js": "f090f9aa71e10879"
+    "src/Sedna.UI/js-parts/40-interop.js": "12d8284c12005762"
   },
   "/bottombar": {
     "src/Sedna.UI.Catalogue/Components/Pages/Bottombar.razor": "583708c112e12e0c",
@@ -43,7 +43,7 @@
     "src/Sedna.UI/css-parts/24-frame-bottombar.css": "6127f532e129504c",
     "src/Sedna.UI/css-parts/61-buttons-extra.css": "1a8f581e14434a5a",
     "src/Sedna.UI/js-parts/23-nav.js": "e7f8b7ffd2dec846",
-    "src/Sedna.UI/js-parts/40-interop.js": "f090f9aa71e10879"
+    "src/Sedna.UI/js-parts/40-interop.js": "12d8284c12005762"
   },
   "/common-pages": {
     "src/Sedna.UI.Catalogue/Components/Pages/CommonPages.razor": "1204e0249ba60482",
@@ -63,8 +63,8 @@
     "src/Sedna.UI/css-parts/57-navigation-aids.css": "7e0e270265ff67a8",
     "src/Sedna.UI/js-parts/21-copy.js": "23b39994ca4f6fe4",
     "src/Sedna.UI/js-parts/23-nav.js": "e7f8b7ffd2dec846",
-    "src/Sedna.UI/js-parts/29-time.js": "759c6477f8c36771",
-    "src/Sedna.UI/js-parts/40-interop.js": "f090f9aa71e10879"
+    "src/Sedna.UI/js-parts/29-time.js": "c23ed727feb5d058",
+    "src/Sedna.UI/js-parts/40-interop.js": "12d8284c12005762"
   },
   "/frame": {
     "src/Sedna.UI.Catalogue/Components/Pages/Frame.razor": "da2375e18f10e9f2",
@@ -94,7 +94,7 @@
     "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/23-nav.js": "e7f8b7ffd2dec846",
     "src/Sedna.UI/js-parts/29-viewport.js": "03b144a90379ce8a",
-    "src/Sedna.UI/js-parts/40-interop.js": "f090f9aa71e10879",
+    "src/Sedna.UI/js-parts/40-interop.js": "12d8284c12005762",
     "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/hover-hints": {
@@ -188,7 +188,7 @@
     "src/Sedna.UI/js-parts/21-dependent.js": "d29a1b4bf9dca79f",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "72880d6c21ac76e2",
     "src/Sedna.UI/js-parts/29-sticky.js": "349d3b67771178ae",
-    "src/Sedna.UI/js-parts/40-interop.js": "f090f9aa71e10879",
+    "src/Sedna.UI/js-parts/40-interop.js": "12d8284c12005762",
     "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7",
     "src/Sedna.UI/js-parts/43-chart.js": "43c0baded42d131c",
     "src/Sedna.UI/orb-parts/50-orb.js": "9be3ac57146ab7ae",

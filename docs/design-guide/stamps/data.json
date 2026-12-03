@@ -71,7 +71,7 @@
     "src/Sedna.UI/js-parts/22-popover.js": "c591635a2338aaa0",
     "src/Sedna.UI/js-parts/22-tree.js": "154082819058297f",
     "src/Sedna.UI/js-parts/26-drag.js": "374cc05435530ed0",
-    "src/Sedna.UI/js-parts/26-panels.js": "70cd00606f3f41be",
+    "src/Sedna.UI/js-parts/26-panels.js": "df8fd1ddb24b66b1",
     "src/Sedna.UI/js-parts/26-resize.js": "839d35a943e442be",
     "src/Sedna.UI/js-parts/29-sticky.js": "349d3b67771178ae"
   },
@@ -160,7 +160,7 @@
     "src/Sedna.UI/css-parts/59-table-extensions.css": "4ef17866a45d32aa",
     "src/Sedna.UI/editor-parts/45-slash.js": "03a21dade25785d6",
     "src/Sedna.UI/editor-parts/65-mention.js": "d66936db3f30877c",
-    "src/Sedna.UI/graph-parts/10-model.js": "80f180035aff4c43",
+    "src/Sedna.UI/graph-parts/10-model.js": "57751328af1cd26c",
     "src/Sedna.UI/graph-parts/52-keyboard.js": "f3da41b0c09967fe",
     "src/Sedna.UI/graph-parts/53-menu.js": "8a626ffac4ec1a27",
     "src/Sedna.UI/graph-parts/54-detail.js": "48470bfc3d81dffe",
@@ -175,7 +175,7 @@
     "src/Sedna.UI/js-parts/23-mention.js": "411f577b522cad4e",
     "src/Sedna.UI/js-parts/24-palette.js": "82f3a481740063f4",
     "src/Sedna.UI/js-parts/43-graph.js": "8e7deac267b8a0eb",
-    "src/Sedna.UI/js-parts/51-toast.js": "226bd4ed17a4dcba"
+    "src/Sedna.UI/js-parts/51-toast.js": "2c2ee388eac154b7"
   },
   "/graph-blazor": {
     "src/Sedna.UI.Catalogue/Components/Pages/GraphBlazor.razor": "465a070ec702714e",
@@ -190,14 +190,14 @@
     "src/Sedna.UI.Catalogue/Examples/Interop/GraphSrcEndpoint.txt": "fec4f60ce7ea7faa",
     "src/Sedna.UI.Catalogue/Examples/Interop/GraphViewFromCsharp.razor": "d65ed79b41f6c943",
     "src/Sedna.UI/css-parts/54-graph.css": "1edce5ae65ac5ed7",
-    "src/Sedna.UI/graph-parts/10-model.js": "80f180035aff4c43",
+    "src/Sedna.UI/graph-parts/10-model.js": "57751328af1cd26c",
     "src/Sedna.UI/graph-parts/53-menu.js": "8a626ffac4ec1a27",
     "src/Sedna.UI/graph-parts/54-detail.js": "48470bfc3d81dffe",
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
     "src/Sedna.UI/graph-parts/56-edge-tools.js": "f9d3478cbdf0c1d5",
     "src/Sedna.UI/graph-parts/70-graph.js": "b5d9d914974aee0f",
     "src/Sedna.UI/js-parts/43-graph.js": "8e7deac267b8a0eb",
-    "src/Sedna.UI/js-parts/51-toast.js": "226bd4ed17a4dcba"
+    "src/Sedna.UI/js-parts/51-toast.js": "2c2ee388eac154b7"
   },
   "/graph-exploring": {
     "src/Sedna.UI.Catalogue/Components/Pages/GraphExploring.razor": "47f82b1905516594",
@@ -239,7 +239,7 @@
     "src/Sedna.UI/js-parts/22-menu.js": "d55daf6386f06af9",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/43-graph.js": "8e7deac267b8a0eb",
-    "src/Sedna.UI/js-parts/51-toast.js": "226bd4ed17a4dcba"
+    "src/Sedna.UI/js-parts/51-toast.js": "2c2ee388eac154b7"
   },
   "/graph-gallery": {
     "src/Sedna.UI.Catalogue/Components/Pages/GraphGallery.razor": "879c7994203c1688",
@@ -257,7 +257,7 @@
     "src/Sedna.UI.Catalogue/Examples/GraphGallery/StateMachine.razor": "71ea96152ceb567c",
     "src/Sedna.UI/chart-parts/10-model.js": "8aa5e37a3eede187",
     "src/Sedna.UI/css-parts/54-graph.css": "1edce5ae65ac5ed7",
-    "src/Sedna.UI/editor-parts/70-editor.js": "7ddc889e34ba6997",
+    "src/Sedna.UI/editor-parts/70-editor.js": "4820798e711aab61",
     "src/Sedna.UI/graph-parts/53-menu.js": "8a626ffac4ec1a27",
     "src/Sedna.UI/graph-parts/54-detail.js": "48470bfc3d81dffe",
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
@@ -298,7 +298,7 @@
     "src/Sedna.UI.Catalogue/Examples/GraphPlugins/NestedSprings.razor": "684690be7c069614",
     "src/Sedna.UI.Catalogue/Examples/GraphPlugins/Outlines.razor": "3fa76861e1b23799",
     "src/Sedna.UI/css-parts/54-graph.css": "1edce5ae65ac5ed7",
-    "src/Sedna.UI/graph-parts/10-model.js": "80f180035aff4c43",
+    "src/Sedna.UI/graph-parts/10-model.js": "57751328af1cd26c",
     "src/Sedna.UI/graph-parts/54-detail.js": "48470bfc3d81dffe",
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
     "src/Sedna.UI/graph-parts/61-plugins.js": "9889a10a3454791e",
@@ -413,7 +413,7 @@
     "src/Sedna.UI/js-parts/23-combo.js": "c44195917a738013",
     "src/Sedna.UI/js-parts/23-mention.js": "411f577b522cad4e",
     "src/Sedna.UI/js-parts/26-drag.js": "374cc05435530ed0",
-    "src/Sedna.UI/js-parts/26-panels.js": "70cd00606f3f41be",
+    "src/Sedna.UI/js-parts/26-panels.js": "df8fd1ddb24b66b1",
     "src/Sedna.UI/js-parts/26-resize.js": "839d35a943e442be"
   },
   "/table-editing": {

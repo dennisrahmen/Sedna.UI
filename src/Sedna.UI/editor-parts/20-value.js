@@ -10,6 +10,13 @@
    watched for that on the element itself, which is how Blazor writes it; a value this
    editor wrote a moment ago, arriving back, is its own echo and is ignored.
 
+   A change is written back at once while the document is short. A long one is serialised
+   once after a pause in the typing instead of at every key — the HTML of a long document
+   takes longer than a key press — and the textarea holds the current document whenever
+   anything reads it: when the focus leaves the editor, when its form is submitted or its
+   data read, when the page is hidden or the editor is read through its handle, and when a
+   script reads the textarea's `value`.
+
    What is loaded is cut down to the formats the editor accepts: markup it cannot hold —
    a script, a style, an attribute — does not survive the load, and the value written
    back is the editor's own clean HTML. That is a convenience, not a sanitiser: what
@@ -35,13 +42,17 @@ function htmlOf(quill) {
         .replace(/(<\/video>|<hr>)<p><\/p>$/, '$1');
 }
 
-function stateOf(e) {
-    const html = htmlOf(e.quill);
+function stateOf(e, known) {
+    flush(e);
+    const html = known ?? htmlOf(e.quill);
     const text = e.quill.getText().replace(/\n$/, '');
     return { html, text, length: text.length, isEmpty: html === '' };
 }
 
 function load(e, html) {
+    // Whatever was waiting to be written belongs to the document this replaces.
+    e.pending = false;
+    clearTimeout(e.writeTimer);
     e.loading = true;
     try {
         e.quill.setContents(e.quill.clipboard.convert({ html: html || '' }), 'silent');
@@ -73,7 +84,7 @@ function watchValue(e) {
     const ta = e.value;
     Object.defineProperty(ta, 'value', {
         configurable: true,
-        get() { return VALUE.get.call(this); },
+        get() { flush(e); return VALUE.get.call(this); },
         set(v) {
             VALUE.set.call(this, v);
             const value = v ?? '';
@@ -83,13 +94,59 @@ function watchValue(e) {
     });
     e.cleanups.push(() => { delete ta.value; });
 
-    // A form reset puts the textarea back without going through its value.
+    // A form reads the field's own value, not this property: the document is written first.
     const form = ta.form;
+    if (form) {
+        const onSubmit = () => flush(e);
+        // `new FormData(form)` has collected its entries by the time this event is sent.
+        const onFormData = ev => { if (flush(e) && ta.name && !ta.disabled) ev.formData.set(ta.name, VALUE.get.call(ta)); };
+        form.addEventListener('submit', onSubmit, true);
+        form.addEventListener('formdata', onFormData);
+        e.cleanups.push(() => {
+            form.removeEventListener('submit', onSubmit, true);
+            form.removeEventListener('formdata', onFormData);
+        });
+    }
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(e); };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onHide);
+    e.cleanups.push(() => {
+        document.removeEventListener('visibilitychange', onHide);
+        window.removeEventListener('pagehide', onHide);
+    });
+
+    // A form reset puts the textarea back without going through its value.
     if (form) {
         const onReset = () => setTimeout(() => { if (!e.disposed) load(e, VALUE.get.call(ta)); }, 0);
         form.addEventListener('reset', onReset);
         e.cleanups.push(() => form.removeEventListener('reset', onReset));
     }
+}
+
+/* A change the document has had. A short document is written at once; a long one after a
+   pause, which each further change restarts. */
+const WRITE_AT_ONCE = 5000;
+const WRITE_PAUSE = 200;
+function changed(e) {
+    if (e.loading) return;
+    if (e.quill.getLength() <= WRITE_AT_ONCE) {
+        e.pending = true;
+        flush(e);
+        return;
+    }
+    e.pending = true;
+    clearTimeout(e.writeTimer);
+    e.writeTimer = setTimeout(() => flush(e), WRITE_PAUSE);
+}
+
+// Writes what is waiting to be written, if anything. Whether there was.
+function flush(e) {
+    if (!e.pending) return false;
+    e.pending = false;
+    clearTimeout(e.writeTimer);
+    e.writeTimer = 0;
+    written(e);
+    return true;
 }
 
 function written(e) {
@@ -104,11 +161,12 @@ function written(e) {
         e.quill.root.removeAttribute('aria-invalid');
     }
     e.value.dispatchEvent(new Event('input', { bubbles: true }));
-    e.emit('sedna-editor-change', stateOf(e));
+    e.emit('sedna-editor-change', stateOf(e, html));
 }
 
 // `change` once the focus leaves the editor after an edit, as a textarea sends it.
 function left(e) {
+    flush(e);
     if (!e.changed) return;
     e.changed = false;
     e.value.dispatchEvent(new Event('change', { bubbles: true }));
