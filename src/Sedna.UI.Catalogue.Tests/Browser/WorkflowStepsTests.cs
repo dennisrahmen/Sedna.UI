@@ -66,15 +66,15 @@ public class WorkflowStepsTests(CatalogueAppFixture app)
             // The first sweeps let the parts out of view go; then nothing moves, and nothing is marked or unmarked.
             var toggles = await page.EvaluateAsync<int>("""
                 async () => {
-                  await new Promise(r => setTimeout(r, 1500));
+                  for (let i = 0; i < 90; i++) await new Promise(r => requestAnimationFrame(r));
                   let n = 0;
                   const watch = new MutationObserver(records => { n += records.length; });
                   watch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-workflow-away'] });
-                  await new Promise(r => setTimeout(r, 1500));
+                  for (let i = 0; i < 90; i++) await new Promise(r => requestAnimationFrame(r));
                   return n + watch.takeRecords().length;
                 }
                 """);
-            Assert.True(toggles == 0, $"{route}: data-workflow-away changed {toggles} times in 1.5 s of an idle page.");
+            Assert.True(toggles == 0, $"{route}: data-workflow-away changed {toggles} times in 90 frames of an idle page.");
         }
         finally { await context.CloseAsync(); }
     }

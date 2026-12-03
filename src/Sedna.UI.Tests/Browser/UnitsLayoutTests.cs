@@ -316,13 +316,13 @@ public class UnitsLayoutTests : GraphTestBase
     {
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Steps(400));
-        await page.WaitForTimeoutAsync(1500);
+        await Js.Frames(page, 90);
         var n = await page.EvaluateAsync<int>("""
             async () => {
               let n = 0;
               const watch = new MutationObserver(records => { n += records.length; });
               watch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-workflow-away'] });
-              await new Promise(r => setTimeout(r, 1500));
+              for (let i = 0; i < 90; i++) await new Promise(r => requestAnimationFrame(r));
               const away = document.querySelectorAll('[data-workflow-away]').length;
               return n * 10000 + away;
             }
@@ -337,7 +337,7 @@ public class UnitsLayoutTests : GraphTestBase
     {
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Steps(120));
-        await page.WaitForTimeoutAsync(800);
+        await Js.Frames(page, 60);
         var m = await page.EvaluateAsync<double[]>("""
             async () => {
               const away = document.querySelector('#wf > [data-workflow-away]');

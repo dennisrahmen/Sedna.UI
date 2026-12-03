@@ -111,7 +111,7 @@ public class TopbarOverflowTests : ScriptTestBase
 
         var widths = await page.EvaluateAsync<double[]>(
             "() => [...document.querySelectorAll('.topbar-btn')].map(b => b.getBoundingClientRect().width)");
-        var height = await page.EvaluateAsync<double>("() => parseFloat(getComputedStyle(document.getElementById('topbar')).getPropertyValue('--topbar-height'))");
+        var height = await page.EvaluateAsync<double>("() => { const bar = document.getElementById('topbar'), probe = document.createElement('span'); probe.style.cssText = 'position:absolute;block-size:var(--topbar-height)'; bar.appendChild(probe); const h = probe.getBoundingClientRect().height; probe.remove(); return h; }");
         Assert.All(widths, w => Assert.True(Math.Abs(w - height) < 0.5, $"A topbar button is {w}px wide where --topbar-height is {height}px."));
         Assert.Empty(errors);
         await page.Context.CloseAsync();

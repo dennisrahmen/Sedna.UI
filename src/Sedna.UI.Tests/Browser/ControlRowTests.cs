@@ -152,8 +152,9 @@ public class ControlRowTests : ScriptTestBase
 
         var measured = await page.EvaluateAsync<double[]>("""
             () => {
-                const px = name => parseFloat(
-                    getComputedStyle(document.documentElement).getPropertyValue(name));
+                // A token in rem is resolved the way a length is, to pixels.
+                const lengthPx = v => { const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden;inline-size:' + v; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w; };
+                const px = name => lengthPx(getComputedStyle(document.documentElement).getPropertyValue(name));
                 const h = id => document.getElementById(id).getBoundingClientRect().height;
                 return [px('--control-height-sm'), px('--control-height'), px('--control-height-lg'),
                         h('sm'), h('sm-input'), h('btn'), h('input'), h('lg'), h('lg-input')];

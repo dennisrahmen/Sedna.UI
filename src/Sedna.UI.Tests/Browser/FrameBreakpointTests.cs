@@ -32,8 +32,11 @@ public class FrameBreakpointTests : ScriptTestBase
 
         var sidebar = await page.EvaluateAsync<double>("() => document.querySelector('.sidebar').getBoundingClientRect().width");
         var collapsed = await page.EvaluateAsync<double>("""
-            () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width-collapsed'))
-                || parseFloat(getComputedStyle(document.querySelector('.sidebar')).getPropertyValue('--sidebar-width-collapsed'))
+            () => {
+              const lengthPx = v => { const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden;inline-size:' + v; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w; };
+              return lengthPx(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width-collapsed'))
+                  || lengthPx(getComputedStyle(document.querySelector('.sidebar')).getPropertyValue('--sidebar-width-collapsed'));
+            }
             """);
 
         if (rail) Assert.True(Math.Abs(collapsed - sidebar) < 1, $"At {width}px the sidebar is {sidebar}px, not the {collapsed}px rail.");

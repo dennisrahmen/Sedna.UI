@@ -108,7 +108,8 @@ public class HeroTests : ScriptTestBase
         var page = await Hero("light", width: 2800);
         var report = await page.EvaluateAsync<double[]>(@"() => {
             const h = document.getElementById('hero').getBoundingClientRect();
-            const max = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--page-max'));
+            const lengthPx = v => { const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden;inline-size:' + v; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w; };
+            const max = lengthPx(getComputedStyle(document.documentElement).getPropertyValue('--page-max'));
             return [h.width, max, h.left, window.innerWidth - h.right];
         }");
         Assert.Equal(report[1], report[0], 0.5);
