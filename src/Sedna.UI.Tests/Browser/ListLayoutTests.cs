@@ -62,7 +62,7 @@ public class ListLayoutTests : ScriptTestBase
 
           <div id="probe-raised-1" style="color: var(--surface-raised-1)"></div>
           <div id="probe-raised-2" style="color: var(--surface-raised-2)"></div>
-          <div id="probe-brand" style="color: var(--brand-solid)"></div>
+          <div id="probe-brand" style="color: var(--selected)"></div>
           <div id="probe-hover" style="color: var(--bg-hover)"></div>
         </div>
         """;
