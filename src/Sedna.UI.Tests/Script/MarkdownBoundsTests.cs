@@ -9,10 +9,11 @@ namespace Sedna.UI.Tests;
 /// the same cost per character as a paragraph.
 /// </summary>
 /// <remarks>
-/// Time is the contract, because a source that is read again for ever or in time that grows with
-/// its square is only different from a slow one by the clock. Each ratio test renders a source of
-/// one size and of four times that, and fails when the larger takes more than eight times the
-/// smaller: linear reads take about four, a read that grows with the square about sixteen.
+/// Time is the contract, because a read whose time grows with the square of the source differs from
+/// a slow one only by the clock. Each ratio test renders a source of one size and of four times
+/// that, and fails when the larger takes more than eight times the smaller: linear reads take about
+/// four, a read that grows with the square about sixteen. The output is bounded too: its
+/// size stays within a fixed multiple of the source's.
 /// </remarks>
 public class MarkdownBoundsTests : ScriptTestBase
 {
@@ -32,6 +33,9 @@ public class MarkdownBoundsTests : ScriptTestBase
             'references to labels':           n => '[a][b]'.repeat(n) + '\n\n[b]: /x',
             'alternating emphasis':           n => '*a_'.repeat(n * 2),
             'emphasis in two kinds':          n => '*_'.repeat(n) + 'x' + '_*'.repeat(n),
+            'openers closed by one closer each (stars)':       n => ' *a'.repeat(n) + ' b*'.repeat(n),
+            'openers closed by one closer each (underscores)': n => ' _a'.repeat(n) + ' b_'.repeat(n),
+            'openers closed by one closer each (tildes)':      n => ' ~~a'.repeat(n) + ' b~~'.repeat(n),
             'reference definitions':          n => Array.from({ length: n }, (_, i) => `[r${i}]: /x${i}`).join('\n') + '\n\n' + Array.from({ length: n }, (_, i) => `[r${i}]`).join(' '),
             'unfinished definitions':         n => '[a'.repeat(n) + ']: ' + 'x '.repeat(n),
             'task items inside task items':   n => '- [ ] '.repeat(n) + 'x',
@@ -69,8 +73,8 @@ public class MarkdownBoundsTests : ScriptTestBase
         if (NoBrowser) return;
         var page = await Open(Fixture);
 
-        // A task item whose first block is not a paragraph was read twice at every level, so a
-        // source one level deeper took twice as long.
+        // A task item's first block is read once at every level, so a source one level deeper
+        // takes the same time per level.
         var ms = await page.EvaluateAsync<double[]>("""
             () => {
                 const nest = (d, lead) => d === 0 ? 'x' : lead + ' a\n' + nest(d - 1, lead).split('\n').map(l => '  ' + l).join('\n');
@@ -85,6 +89,65 @@ public class MarkdownBoundsTests : ScriptTestBase
 
         for (var i = 0; i < ms.Length; i += 2)
             Assert.True(ms[i + 1] < ms[i] * 40 && ms[i + 1] < 1000, $"depth 20 took {ms[i + 1]:0.0} ms against {ms[i]:0.0} ms at depth 8 (shape {i / 2})");
+    }
+
+    [Fact]
+    public async Task Every_expansion_path_writes_output_within_a_fixed_multiple_of_the_source()
+    {
+        if (NoBrowser) return;
+        var page = await Open(Fixture);
+
+        var found = await page.EvaluateAsync<string[]>("""
+            () => {
+                const bad = [];
+                const cases = {
+                    'table rows shorter than the header': n => '|' + 'a|'.repeat(n) + '\n|' + '-|'.repeat(n) + '\n' + '|x|\n'.repeat(n),
+                    'one reference used again and again': n => '[a]: /' + 'x'.repeat(n) + '\n\n' + '[a] '.repeat(n),
+                    'one reference used as an image':     n => '[a]: /' + 'x'.repeat(n) + ' "' + 'y'.repeat(n) + '"\n\n' + '![a] '.repeat(n),
+                    'a reference with a title':           n => '[a]: /x "' + 'y'.repeat(n) + '"\n\n' + '[a][a] '.repeat(n),
+                    'nested quotes':                      n => '>'.repeat(n) + ' a',
+                    'nested items':                       n => Array.from({ length: Math.min(n, 400) }, (_, i) => ' '.repeat(i * 2) + '- a').join('\n'),
+                    'entities':                           n => '&amp;'.repeat(n) + '&#x41;'.repeat(n),
+                    'bare addresses':                     n => 'http://a.b/c '.repeat(n),
+                    'images':                             n => '![a](x) '.repeat(n),
+                    'emphasis':                           n => '*a* '.repeat(n) + '**b** '.repeat(n),
+                    'code spans':                         n => '`a` '.repeat(n),
+                    'table cells':                        n => '|a|b|\n|-|-|\n' + '|x|y|\n'.repeat(n),
+                    'line breaks':                        n => 'a  \n'.repeat(n),
+                    'angle brackets':                     n => '< > <a '.repeat(n),
+                };
+                for (const [name, make] of Object.entries(cases)) {
+                    for (const n of [200, 2000, 20000]) {
+                        const src = make(n);
+                        const out = sednaUi.md.render(src).length;
+                        if (out > src.length * 64 + 262144) bad.push(`${name}: ${out} characters of output from ${src.length} of source`);
+                    }
+                }
+                return bad;
+            }
+            """);
+
+        Assert.True(found.Length == 0, string.Join("\n", found));
+    }
+
+    [Fact]
+    public async Task A_long_destination_renders_whole_and_an_unfinished_one_stays_fast()
+    {
+        if (NoBrowser) return;
+        var page = await Open(Fixture);
+
+        var result = await page.EvaluateAsync<double[]>("""
+            () => {
+                const url = 'http://example.com/' + 'a'.repeat(100000);
+                const html = sednaUi.md.render('[a](' + url + ')');
+                const t = performance.now();
+                sednaUi.md.render('[a]('.repeat(40000));
+                return [html.includes(url) ? 1 : 0, performance.now() - t];
+            }
+            """);
+
+        Assert.Equal(1, result[0]);
+        Assert.True(result[1] < 1500, $"an unfinished destination took {result[1]:0} ms");
     }
 
     [Fact]

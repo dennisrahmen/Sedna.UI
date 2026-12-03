@@ -140,10 +140,9 @@ public class MarkdownRenderTests : ScriptTestBase
         if (NoBrowser) return;
         var page = await Open(Fixture);
 
-        // Each of these once meant a call stack as deep as the source, or time that grows with
-        // its square: they must finish, and not take a time that a bigger input
-        // turns into minutes. Time is the contract: a call stack as deep as the source throws, and
-        // a hang is only a hang by the clock.
+        // Each of these has a call stack as deep as its nesting would be, or time that grows with
+        // its square, unless the renderer bounds it: each must finish and come back as text. Time
+        // is the contract, because a call stack as deep as the source throws.
         var timings = await page.EvaluateAsync<Dictionary<string, double>>("""
             () => {
                 const run = {

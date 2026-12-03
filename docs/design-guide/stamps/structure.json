@@ -42,7 +42,7 @@
     "src/Sedna.UI/css-parts/68-mochi.css": "d7b0d0d797759de6",
     "src/Sedna.UI/css-parts/80-utilities.css": "394adfa3c5c21410",
     "src/Sedna.UI/editor-parts/60-rule.js": "d79071ade2a9e816",
-    "src/Sedna.UI/graph-parts/70-graph.js": "b5d9d914974aee0f",
+    "src/Sedna.UI/graph-parts/70-graph.js": "5988935170f3decb",
     "src/Sedna.UI/js-parts/10-settings.js": "828e45b50c529777",
     "src/Sedna.UI/js-parts/22-anchored.js": "ba09c67ec7d318c9",
     "src/Sedna.UI/js-parts/22-menu.js": "d55daf6386f06af9",
@@ -78,7 +78,7 @@
     "src/Sedna.UI/css-parts/54-stat.css": "ab5d85d2d47af5ea",
     "src/Sedna.UI/css-parts/80-utilities.css": "394adfa3c5c21410",
     "src/Sedna.UI/js-parts/26-resize.js": "839d35a943e442be",
-    "src/Sedna.UI/js-parts/40-interop.js": "12d8284c12005762"
+    "src/Sedna.UI/js-parts/40-interop.js": "a837cb862804e9f1"
   },
   "/list": {
     "src/Sedna.UI.Catalogue/Components/Pages/List.razor": "4e682d36ad2e6283",
@@ -97,7 +97,7 @@
     "src/Sedna.UI/css-parts/59-table-extensions.css": "4ef17866a45d32aa",
     "src/Sedna.UI/css-parts/60-lists.css": "37e5effdab03c237",
     "src/Sedna.UI/css-parts/69-motion.css": "04325c087d0f9190",
-    "src/Sedna.UI/graph-parts/70-graph.js": "b5d9d914974aee0f",
+    "src/Sedna.UI/graph-parts/70-graph.js": "5988935170f3decb",
     "src/Sedna.UI/js-parts/10-settings.js": "828e45b50c529777",
     "src/Sedna.UI/js-parts/22-group.js": "b19189be64d52c30",
     "src/Sedna.UI/orb-parts/50-orb.js": "9be3ac57146ab7ae",
@@ -149,7 +149,7 @@
     "src/Sedna.UI/css-parts/55-page-structure.css": "d0022c7219cd8608",
     "src/Sedna.UI/css-parts/56-page-head-hero.css": "ef24b2ca4d65f50d",
     "src/Sedna.UI/css-parts/69-tone.css": "dce149ae48fc976d",
-    "src/Sedna.UI/graph-parts/70-graph.js": "b5d9d914974aee0f",
+    "src/Sedna.UI/graph-parts/70-graph.js": "5988935170f3decb",
     "src/Sedna.UI/js-parts/10-settings.js": "828e45b50c529777",
     "src/Sedna.UI/orb-parts/50-orb.js": "9be3ac57146ab7ae",
     "src/Sedna.UI/signature-parts/50-pad.js": "66a9895b672aeb67"
