@@ -79,7 +79,6 @@
     var lastMoreAt = 0;
     var openedByPress = null; // a toggle whose own press opened its field through focus
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function hostOf(node) {
         var el = node && node.nodeType === 1 ? node : node && node.parentElement;
@@ -111,7 +110,7 @@
 
     function options(host) {
         var list = listOf(host);
-        return list ? toArray(list.querySelectorAll('.form-combo-option')) : [];
+        return list ? Array.from(list.querySelectorAll('.form-combo-option')) : [];
     }
 
     function enabled(option) { return option.getAttribute('aria-disabled') !== 'true'; }
@@ -131,7 +130,7 @@
         if (treeOf(host)) return reachable(host);
         var list = listOf(host);
         if (!list) return [];
-        return toArray(list.querySelectorAll('.form-combo-option, .form-combo-group-action')).filter(function (el) {
+        return Array.from(list.querySelectorAll('.form-combo-option, .form-combo-group-action')).filter(function (el) {
             if (el.classList.contains('form-combo-option')) return !el.hidden && enabled(el);
             var heading = el.closest('.form-combo-group');
             return !el.disabled && !(heading && heading.hidden);
@@ -159,7 +158,7 @@
        the action is about the group, not about what the query left. */
     function mark(host) {
         if (!multiselectable(host)) return;
-        toArray(listOf(host).querySelectorAll('.form-combo-group')).forEach(function (heading) {
+        Array.from(listOf(host).querySelectorAll('.form-combo-group')).forEach(function (heading) {
             var rows = rowsOf(heading).filter(enabled);
             var all = rows.length > 0 && rows.every(selected);
             if (heading.hasAttribute('data-all-selected') !== all) {
@@ -184,7 +183,7 @@
 
     function chips(host) {
         var box = boxOf(host);
-        return box ? toArray(box.querySelectorAll(':scope > .chip')) : [];
+        return box ? Array.from(box.querySelectorAll(':scope > .chip')) : [];
     }
 
     /* The text an option is matched on. `.form-combo-option-text` when the row has
@@ -238,7 +237,7 @@
             // A group heading goes when every row under it has.
             var list = listOf(host), heading = null, any = false;
             if (list) {
-                toArray(list.children).forEach(function (child) {
+                Array.from(list.children).forEach(function (child) {
                     if (child.classList.contains('form-combo-group')) {
                         if (heading && heading.hidden === any) heading.hidden = !any;
                         heading = child;
@@ -310,8 +309,6 @@
     }
 
     function paint(host) {
-        if (!window.CSS || !CSS.highlights || typeof Highlight !== 'function') return;
-
         var q = query(host);
         if (!q || !isOpen(host)) { CSS.highlights.delete(MATCH); return; }
 
@@ -335,7 +332,7 @@
     /* `option` is an option or a group action: both are where the keyboard can be. */
     function setActive(host, option, scroll) {
         var input = inputOf(host), list = listOf(host);
-        if (list) toArray(list.querySelectorAll('[data-active]')).forEach(function (o) {
+        if (list) Array.from(list.querySelectorAll('[data-active]')).forEach(function (o) {
             if (o !== option) o.removeAttribute('data-active');
         });
 
@@ -442,14 +439,14 @@
 
         var chip = template.content.firstElementChild.cloneNode(true);
         chip.setAttribute('data-value', value);
-        [chip].concat(toArray(chip.querySelectorAll('*'))).forEach(function (el) {
-            toArray(el.attributes).forEach(function (a) {
+        [chip].concat(Array.from(chip.querySelectorAll('*'))).forEach(function (el) {
+            Array.from(el.attributes).forEach(function (a) {
                 if (a.value.indexOf('{label}') >= 0) el.setAttribute(a.name, a.value.split('{label}').join(label));
             });
         });
         var text = chip.querySelector('.chip-label');
         if (text) text.textContent = label;
-        toArray(chip.querySelectorAll('input[type="hidden"]')).forEach(function (h) { h.value = value; });
+        Array.from(chip.querySelectorAll('input[type="hidden"]')).forEach(function (h) { h.value = value; });
 
         input.parentNode.insertBefore(chip, input);
         say(host, 'added', { label: label });
@@ -969,7 +966,7 @@
     /* A list that is open from the start — `.form-combo--inline` — shows its group
        actions' labels before anything has been opened or rendered. */
     function markAll() {
-        toArray(document.querySelectorAll('[data-combo]')).forEach(function (host) {
+        Array.from(document.querySelectorAll('[data-combo]')).forEach(function (host) {
             if (host.querySelector('.form-combo-group-action')) mark(host);
         });
     }

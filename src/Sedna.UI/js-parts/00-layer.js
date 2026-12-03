@@ -25,7 +25,7 @@
     var listeners = [];
 
     function isModal(el) {
-        try { return !!el && el.isConnected && el.matches('dialog:modal'); } catch (e) { return false; }
+        return !!el && el.isConnected && el.matches('dialog:modal');
     }
 
     /* The modal on top, or null. The last one opened is on top; one opened before this
@@ -35,8 +35,7 @@
         for (var i = opened.length - 1; i >= 0; i--) {
             if (opened[i] !== except && isModal(opened[i])) return opened[i];
         }
-        var all;
-        try { all = document.querySelectorAll('dialog:modal'); } catch (e) { return null; }
+        var all = document.querySelectorAll('dialog:modal');
         for (var j = all.length - 1; j >= 0; j--) if (all[j] !== except) return all[j];
         return null;
     }
@@ -57,7 +56,7 @@
         try {
             if (node.matches(':popover-open')) node.hidePopover();
             node.showPopover();
-        } catch (e) { /* no popover support: its z-index is the fallback */ }
+        } catch (e) { /* showPopover throws on a node that is not connected */ }
     }
 
     /* Capture, because none of these bubble, and from the document because a dialog is

@@ -369,7 +369,20 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
     document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
 
-    ui._ = { config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* A function that runs `fn` once, in the next microtask, however often it is called before. */
+    function coalesce(fn) {
+        var queued = false;
+        return function () {
+            if (queued) return;
+            queued = true;
+            queueMicrotask(function () { queued = false; fn(); });
+        };
+    }
+
+    /* Whether the reader asked for reduced motion, read when it is needed. */
+    function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+    ui._ = { coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -411,7 +424,7 @@ window.sednaUi = window.sednaUi || {};
     var listeners = [];
 
     function isModal(el) {
-        try { return !!el && el.isConnected && el.matches('dialog:modal'); } catch (e) { return false; }
+        return !!el && el.isConnected && el.matches('dialog:modal');
     }
 
     /* The modal on top, or null. The last one opened is on top; one opened before this
@@ -421,8 +434,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = opened.length - 1; i >= 0; i--) {
             if (opened[i] !== except && isModal(opened[i])) return opened[i];
         }
-        var all;
-        try { all = document.querySelectorAll('dialog:modal'); } catch (e) { return null; }
+        var all = document.querySelectorAll('dialog:modal');
         for (var j = all.length - 1; j >= 0; j--) if (all[j] !== except) return all[j];
         return null;
     }
@@ -443,7 +455,7 @@ window.sednaUi = window.sednaUi || {};
         try {
             if (node.matches(':popover-open')) node.hidePopover();
             node.showPopover();
-        } catch (e) { /* no popover support: its z-index is the fallback */ }
+        } catch (e) { /* showPopover throws on a node that is not connected */ }
     }
 
     /* Capture, because none of these bubble, and from the document because a dialog is
@@ -512,9 +524,7 @@ window.sednaUi = window.sednaUi || {};
 
    "system" is a real, storable variant preference — not collapsed to dark/light on
    load — so a settings UI can show "follow system" as selected rather than
-   whichever side the OS happens to be on right now. matchMedia is guarded: it is
-   missing in some embedded webviews, and an exception there must not stop the
-   theme applying.
+   whichever side the OS happens to be on right now. The OS preference is read with matchMedia.
 
    With nothing stored, the variant is the boot script's: its data-variant-default
    ("dark", "light" or "system") is read off the same tag boot.js reads it from, so
@@ -537,7 +547,7 @@ window.sednaUi = window.sednaUi || {};
     var config = core.config, key = core.key, readRaw = core.readRaw;
 
     function systemPrefersLight() {
-        return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+        return window.matchMedia('(prefers-color-scheme: light)').matches;
     }
 
     // The boot script's own tag, by the attributes it reads or by its file name.
@@ -698,13 +708,9 @@ window.sednaUi = window.sednaUi || {};
     // Live tracking: while the mode is "system" — stored, or the boot default with
     // nothing stored — the variant follows the OS without a reload. A stored "dark"
     // or "light" is an explicit choice and must not be disturbed by this listener.
-    try {
-        if (window.matchMedia) {
-            window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-                if (variantMode() === 'system') ui.settings.apply();
-            });
-        }
-    } catch (e) { /* ignore */ }
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
+        if (variantMode() === 'system') ui.settings.apply();
+    });
 
 })(window.sednaUi);
 
@@ -739,23 +745,10 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    // Nothing to repair where there is no base appearance: the browser draws its
-    // own closed box and <selectedcontent> is inert.
-    var supported = (function () {
-        try { return window.CSS && CSS.supports('appearance', 'base-select'); }
-        catch (e) { return false; }
-    })();
-
-    // `:has()` is the whole selector. A browser without it throws on
-    // querySelectorAll, which the caller catches — see repair().
     var EMPTY_CLONE = 'select:has(> button > selectedcontent:empty)';
 
     function repair(root) {
-        if (!supported) return 0;
-
-        var found;
-        try { found = (root || document).querySelectorAll(EMPTY_CLONE); }
-        catch (e) { return 0; }
+        var found = (root || document).querySelectorAll(EMPTY_CLONE);
 
         var n = 0;
         for (var i = 0; i < found.length; i++) {
@@ -777,8 +770,6 @@ window.sednaUi = window.sednaUi || {};
         // without touching the DOM tree the observer is watching.
         refresh: function (root) { return repair(root); }
     };
-
-    if (!supported) return;
 
     // Coalesced to one pass per task: a Blazor render produces dozens of mutation
     // records and the repair only has to run once for them.
@@ -1164,10 +1155,9 @@ window.sednaUi = window.sednaUi || {};
 
     function quote(name) { return '"' + String(name).replace(/["\\]/g, '\\$&') + '"'; }
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function named(scope, name) {
-        return toArray(scope.querySelectorAll('input[type="checkbox"][name=' + quote(name) + ']:not([data-check-all])'));
+        return Array.from(scope.querySelectorAll('input[type="checkbox"][name=' + quote(name) + ']:not([data-check-all])'));
     }
 
     function items(scope, name) {
@@ -1205,11 +1195,11 @@ window.sednaUi = window.sednaUi || {};
         var openTicked = open.filter(function (b) { return b.checked; }).length;
         var every = open.length > 0 && openTicked === open.length;
 
-        toArray(scope.querySelectorAll('input[type="checkbox"][data-check-all=' + quote(name) + ']')).forEach(function (all) {
+        Array.from(scope.querySelectorAll('input[type="checkbox"][data-check-all=' + quote(name) + ']')).forEach(function (all) {
             all.checked = every;
             all.indeterminate = !every && ticked > 0;
         });
-        toArray(scope.querySelectorAll('[data-check-count=' + quote(name) + ']')).forEach(function (count) {
+        Array.from(scope.querySelectorAll('[data-check-count=' + quote(name) + ']')).forEach(function (count) {
             var format = count.getAttribute('data-check-format');
             if (format === null) return;
             write(count, format.replace(/\{n\}/g, String(ticked)).replace(/\{m\}/g, String(list.length)));
@@ -1223,9 +1213,9 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function refresh(root) {
-        toArray((root || document).querySelectorAll('input[type="checkbox"][aria-checked]')).forEach(mirror);
+        Array.from((root || document).querySelectorAll('input[type="checkbox"][aria-checked]')).forEach(mirror);
         var seen = [];
-        toArray((root || document).querySelectorAll('[data-check-all], [data-check-count]')).forEach(function (el) {
+        Array.from((root || document).querySelectorAll('[data-check-all], [data-check-count]')).forEach(function (el) {
             var name = el.getAttribute('data-check-all') || el.getAttribute('data-check-count');
             if (!name) return;
             var scope = scopeOf(el);
@@ -1262,12 +1252,7 @@ window.sednaUi = window.sednaUi || {};
         sync(scope, box.name);
     });
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; refresh(document); });
-    }
+    var soon = ui._.coalesce(function () { refresh(document); });
 
     function init() {
         refresh(document);
@@ -1455,14 +1440,9 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < blocks.length; i++) sync(blocks[i]);
     }
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        // A radio's siblings change with it, so every block is looked at once the
-        // event or the render has finished, rather than the one next to the target.
-        (window.queueMicrotask || setTimeout)(function () { queued = false; syncAll(document); });
-    }
+    // A radio's siblings change with it, so every block is looked at once the
+    // event or the render has finished, rather than the one next to the target.
+    var soon = ui._.coalesce(function () { syncAll(document); });
 
     function init() {
         syncAll(document);
@@ -1593,12 +1573,7 @@ window.sednaUi = window.sednaUi || {};
         syncReadouts();
     }
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; syncAll(); });
-    }
+    var soon = ui._.coalesce(function () { syncAll(); });
 
     function onInput(e) {
         var t = e.target;
@@ -2069,12 +2044,8 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function closePopovers(scroller) {
-        var open;
-        /* :popover-open is the platform's own state and the only honest way to ask.
-           Guarded because a selector a browser does not know throws rather than
-           matching nothing. */
-        try { open = document.querySelectorAll('.popover:popover-open'); }
-        catch (err) { return; }
+        // :popover-open is the platform's own state and the only honest way to ask.
+        var open = document.querySelectorAll('.popover:popover-open');
 
         for (var i = 0; i < open.length; i++) {
             var panel = open[i];
@@ -2086,7 +2057,7 @@ window.sednaUi = window.sednaUi || {};
                 : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
 
             if (stale(scroller, panel, trigger)) {
-                try { panel.hidePopover(); } catch (err2) { /* already closing */ }
+                panel.hidePopover();
             }
         }
     }
@@ -2096,9 +2067,7 @@ window.sednaUi = window.sednaUi || {};
        is about, or any scroll outside it when it is about no element. A `.menu[popover]`
        opened by a popovertarget button follows the button, as a popover does. */
     function closePointMenus(scroller) {
-        var open;
-        try { open = document.querySelectorAll('.menu[popover]:not([data-menu-raised]):popover-open'); }
-        catch (err) { return; }
+        var open = document.querySelectorAll('.menu[popover]:not([data-menu-raised]):popover-open');
 
         for (var i = 0; i < open.length; i++) {
             var panel = open[i];
@@ -2109,7 +2078,7 @@ window.sednaUi = window.sednaUi || {};
                     ? (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null)
                     : origin);
             if (close) {
-                try { panel.hidePopover(); } catch (err2) { /* already closing */ }
+                panel.hidePopover();
             }
         }
     }
@@ -2157,7 +2126,7 @@ window.sednaUi = window.sednaUi || {};
             // A panel shared by many triggers may have moved on to another since.
             var now = ui.popover ? ui.popover.triggerOf(panel) : null;
             if (now && now !== trigger) return;
-            try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* already closed */ }
+            if (panel.matches(':popover-open')) panel.hidePopover();
         });
     }, true);
 
@@ -3080,14 +3049,13 @@ window.sednaUi = window.sednaUi || {};
     var anchors = new WeakMap();
     var counter = 0;
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
     /* Only a `.listbox`: a combo field's list is also `role="listbox"`, and the combo's script owns it. */
     function listboxOf(el) { return el && el.closest ? el.closest('.listbox[role="listbox"]') : null; }
     function multi(box) { return box.getAttribute('aria-multiselectable') === 'true'; }
     function disabled(box) { return box.getAttribute('aria-disabled') === 'true'; }
 
     function optionsOf(box) {
-        return toArray(box.querySelectorAll('[role="option"]')).filter(function (o) { return listboxOf(o) === box; });
+        return Array.from(box.querySelectorAll('[role="option"]')).filter(function (o) { return listboxOf(o) === box; });
     }
     function reachable(box) {
         return optionsOf(box).filter(function (o) { return o.getAttribute('aria-disabled') !== 'true'; });
@@ -3309,7 +3277,7 @@ window.sednaUi = window.sednaUi || {};
        top layer would take it out of the flow it is drawn in. Where the browser has no
        popover the panel stays as it was. */
     function raise(panel, open) {
-        if (!panel || typeof panel.showPopover !== 'function') return;
+        if (!panel) return;
         try {
             if (!open) {
                 if (panel.hasAttribute('data-menu-raised') && panel.matches(':popover-open')) panel.hidePopover();
@@ -3464,7 +3432,7 @@ window.sednaUi = window.sednaUi || {};
 
     function closeMenu(menu) {
         if (menu.hasAttribute('popover') && !menu.hasAttribute('data-menu-raised')) {
-            try { if (menu.matches(':popover-open')) menu.hidePopover(); } catch (err) { /* closed */ }
+            if (menu.matches(':popover-open')) menu.hidePopover();
             return;
         }
         var anchor = menu.closest('.menu-anchor');
@@ -3847,7 +3815,7 @@ window.sednaUi = window.sednaUi || {};
     function openAt(panel, x, y, on) {
         panel = byId(panel);
         on = byId(on) || null;
-        if (!panel || typeof panel.showPopover !== 'function') return false;
+        if (!panel) return false;
         // Safari on macOS raises contextmenu on the press, and a long press on a touch screen
         // raises it with the finger still down; the release that follows would light-dismiss a
         // panel opened then. So while a pointer is down the menu opens on its release or
@@ -3872,7 +3840,7 @@ window.sednaUi = window.sednaUi || {};
         var was = document.querySelector('[data-menu-context-target]');
         if (was) was.removeAttribute('data-menu-context-target');
         if (on) on.setAttribute('data-menu-context-target', '');
-        try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* closed */ }
+        if (panel.matches(':popover-open')) panel.hidePopover();
         // Anchored to the point only while it is opened there: opened by its button, the
         // panel is placed against the button, the invoker.
         panel.setAttribute('data-menu-at-point', '');
@@ -3980,7 +3948,7 @@ window.sednaUi = window.sednaUi || {};
         var item = e.target instanceof Element ? e.target.closest('.menu-item') : null;
         if (!item || item.hasAttribute('data-menu-sub')) return;
         var panel = item.closest('.menu[popover]:not([data-menu-raised])');
-        try { if (panel && panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* closed */ }
+        if (panel && panel.matches(':popover-open')) panel.hidePopover();
     });
 
 })(window.sednaUi);
@@ -4038,7 +4006,7 @@ window.sednaUi = window.sednaUi || {};
     var pinned = new WeakSet();   // hover cards a click has pinned open
 
     function isOpen(panel) {
-        try { return panel.matches(':popover-open'); } catch (err) { return false; }
+        return panel.matches(':popover-open');
     }
 
     /* Whether the trigger is a control that opens a panel and can say so: a button, a link or
@@ -4052,7 +4020,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function show(panel, trigger) {
-        if (!panel || typeof panel.showPopover !== 'function') return;
+        if (!panel) return;
         var was = triggers.get(panel);
         if (trigger) {
             triggers.set(panel, trigger);
@@ -4072,17 +4040,14 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function hide(panel) {
-        try { if (panel && panel.matches(':popover-open')) panel.hidePopover(); }
-        catch (err) { /* already closed */ }
+        if (panel && panel.matches(':popover-open')) panel.hidePopover();
     }
 
     ui.popover = {
         show: show,
         hide: hide,
         toggle: function (panel, trigger) {
-            var open = false;
-            try { open = panel.matches(':popover-open'); } catch (err) { /* no :popover-open */ }
-            if (open) hide(panel); else show(panel, trigger);
+            if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
         },
         /* The element a popover was opened from: the one show() was given, or its
            popovertarget button. 22-anchored.js closes a panel whose trigger scrolled. */
@@ -4149,8 +4114,7 @@ window.sednaUi = window.sednaUi || {};
        Not one it sits inside — it opens as that one's child — and not another hover card,
        which is only a glance and gives way. */
     function blocked(panel, trigger) {
-        var open;
-        try { open = document.querySelectorAll(':popover-open'); } catch (err) { return false; }
+        var open = document.querySelectorAll(':popover-open');
         for (var i = 0; i < open.length; i++) {
             var p = open[i];
             if (p === panel || p.contains(panel)) continue;
@@ -4604,7 +4568,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function isOpen(bar) {
-        try { return bar.matches(':popover-open'); } catch (e) { return false; }
+        return bar.matches(':popover-open');
     }
 
     // The selection as this part understands it, or null for none worth a toolbar.
@@ -4680,7 +4644,7 @@ window.sednaUi = window.sednaUi || {};
         open = null;
         if (was.stop) was.stop();
         var inside = was.bar.contains(document.activeElement);
-        try { if (isOpen(was.bar)) was.bar.hidePopover(); } catch (e) { /* already closed */ }
+        if (isOpen(was.bar)) was.bar.hidePopover();
         if (restore && inside) {
             var back = was.from && was.from.isConnected && was.from !== document.body ? was.from : null;
             try {
@@ -5051,7 +5015,6 @@ window.sednaUi = window.sednaUi || {};
     var typed = new WeakMap();
     var loading = [];
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function isItem(el) { return !!el && el.nodeType === 1 && el.getAttribute('role') === 'treeitem'; }
     function treeOf(el) { return el && el.closest ? el.closest('[role="tree"]') : null; }
@@ -5066,7 +5029,7 @@ window.sednaUi = window.sednaUi || {};
 
     function childrenOf(item) {
         var group = groupOf(item);
-        return group ? toArray(group.children).filter(isItem) : [];
+        return group ? Array.from(group.children).filter(isItem) : [];
     }
 
     function parentOf(item) {
@@ -5076,10 +5039,10 @@ window.sednaUi = window.sednaUi || {};
         return parent && treeOf(parent) === treeOf(item) ? parent : null;
     }
 
-    function topItems(tree) { return toArray(tree.children).filter(isItem); }
+    function topItems(tree) { return Array.from(tree.children).filter(isItem); }
 
     function itemsOf(tree) {
-        return toArray(tree.querySelectorAll('[role="treeitem"]')).filter(function (i) { return treeOf(i) === tree; });
+        return Array.from(tree.querySelectorAll('[role="treeitem"]')).filter(function (i) { return treeOf(i) === tree; });
     }
 
     function rowOf(item) {
@@ -5251,7 +5214,7 @@ window.sednaUi = window.sednaUi || {};
         })) return false;
 
         item.setAttribute('aria-checked', state);
-        toArray(item.querySelectorAll('[role="treeitem"][aria-checked]')).forEach(function (d) {
+        Array.from(item.querySelectorAll('[role="treeitem"][aria-checked]')).forEach(function (d) {
             if (!disabled(d) && d.getAttribute('aria-checked') !== state) d.setAttribute('aria-checked', state);
         });
         for (var p = parentOf(item); p && checkable(p); p = parentOf(p)) {
@@ -5432,7 +5395,7 @@ window.sednaUi = window.sednaUi || {};
        are not observed but `data-tree-lazy`, so the tabindex this writes does not wake
        it again. */
     function sweep() {
-        toArray(document.querySelectorAll('[role="tree"]')).forEach(settleStop);
+        Array.from(document.querySelectorAll('[role="tree"]')).forEach(settleStop);
         settleLoading();
     }
 
@@ -5803,12 +5766,7 @@ window.sednaUi = window.sednaUi || {};
         }
     }
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; syncAll(); });
-    }
+    var soon = ui._.coalesce(function () { syncAll(); });
 
     function init() {
         syncAll();
@@ -5916,7 +5874,6 @@ window.sednaUi = window.sednaUi || {};
     var lastMoreAt = 0;
     var openedByPress = null; // a toggle whose own press opened its field through focus
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function hostOf(node) {
         var el = node && node.nodeType === 1 ? node : node && node.parentElement;
@@ -5948,7 +5905,7 @@ window.sednaUi = window.sednaUi || {};
 
     function options(host) {
         var list = listOf(host);
-        return list ? toArray(list.querySelectorAll('.form-combo-option')) : [];
+        return list ? Array.from(list.querySelectorAll('.form-combo-option')) : [];
     }
 
     function enabled(option) { return option.getAttribute('aria-disabled') !== 'true'; }
@@ -5968,7 +5925,7 @@ window.sednaUi = window.sednaUi || {};
         if (treeOf(host)) return reachable(host);
         var list = listOf(host);
         if (!list) return [];
-        return toArray(list.querySelectorAll('.form-combo-option, .form-combo-group-action')).filter(function (el) {
+        return Array.from(list.querySelectorAll('.form-combo-option, .form-combo-group-action')).filter(function (el) {
             if (el.classList.contains('form-combo-option')) return !el.hidden && enabled(el);
             var heading = el.closest('.form-combo-group');
             return !el.disabled && !(heading && heading.hidden);
@@ -5996,7 +5953,7 @@ window.sednaUi = window.sednaUi || {};
        the action is about the group, not about what the query left. */
     function mark(host) {
         if (!multiselectable(host)) return;
-        toArray(listOf(host).querySelectorAll('.form-combo-group')).forEach(function (heading) {
+        Array.from(listOf(host).querySelectorAll('.form-combo-group')).forEach(function (heading) {
             var rows = rowsOf(heading).filter(enabled);
             var all = rows.length > 0 && rows.every(selected);
             if (heading.hasAttribute('data-all-selected') !== all) {
@@ -6021,7 +5978,7 @@ window.sednaUi = window.sednaUi || {};
 
     function chips(host) {
         var box = boxOf(host);
-        return box ? toArray(box.querySelectorAll(':scope > .chip')) : [];
+        return box ? Array.from(box.querySelectorAll(':scope > .chip')) : [];
     }
 
     /* The text an option is matched on. `.form-combo-option-text` when the row has
@@ -6075,7 +6032,7 @@ window.sednaUi = window.sednaUi || {};
             // A group heading goes when every row under it has.
             var list = listOf(host), heading = null, any = false;
             if (list) {
-                toArray(list.children).forEach(function (child) {
+                Array.from(list.children).forEach(function (child) {
                     if (child.classList.contains('form-combo-group')) {
                         if (heading && heading.hidden === any) heading.hidden = !any;
                         heading = child;
@@ -6147,8 +6104,6 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function paint(host) {
-        if (!window.CSS || !CSS.highlights || typeof Highlight !== 'function') return;
-
         var q = query(host);
         if (!q || !isOpen(host)) { CSS.highlights.delete(MATCH); return; }
 
@@ -6172,7 +6127,7 @@ window.sednaUi = window.sednaUi || {};
     /* `option` is an option or a group action: both are where the keyboard can be. */
     function setActive(host, option, scroll) {
         var input = inputOf(host), list = listOf(host);
-        if (list) toArray(list.querySelectorAll('[data-active]')).forEach(function (o) {
+        if (list) Array.from(list.querySelectorAll('[data-active]')).forEach(function (o) {
             if (o !== option) o.removeAttribute('data-active');
         });
 
@@ -6279,14 +6234,14 @@ window.sednaUi = window.sednaUi || {};
 
         var chip = template.content.firstElementChild.cloneNode(true);
         chip.setAttribute('data-value', value);
-        [chip].concat(toArray(chip.querySelectorAll('*'))).forEach(function (el) {
-            toArray(el.attributes).forEach(function (a) {
+        [chip].concat(Array.from(chip.querySelectorAll('*'))).forEach(function (el) {
+            Array.from(el.attributes).forEach(function (a) {
                 if (a.value.indexOf('{label}') >= 0) el.setAttribute(a.name, a.value.split('{label}').join(label));
             });
         });
         var text = chip.querySelector('.chip-label');
         if (text) text.textContent = label;
-        toArray(chip.querySelectorAll('input[type="hidden"]')).forEach(function (h) { h.value = value; });
+        Array.from(chip.querySelectorAll('input[type="hidden"]')).forEach(function (h) { h.value = value; });
 
         input.parentNode.insertBefore(chip, input);
         say(host, 'added', { label: label });
@@ -6806,7 +6761,7 @@ window.sednaUi = window.sednaUi || {};
     /* A list that is open from the start — `.form-combo--inline` — shows its group
        actions' labels before anything has been opened or rendered. */
     function markAll() {
-        toArray(document.querySelectorAll('[data-combo]')).forEach(function (host) {
+        Array.from(document.querySelectorAll('[data-combo]')).forEach(function (host) {
             if (host.querySelector('.form-combo-group-action')) mark(host);
         });
     }
@@ -6843,12 +6798,11 @@ window.sednaUi = window.sednaUi || {};
     var GROUP = '.cal-month, .cal-months, .cal-years';
     var ITEM = 'button.cal-day, button.cal-pick';
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function groupOf(el) { return el && el.closest ? el.closest(GROUP) : null; }
 
     function itemsOf(group) {
-        return toArray(group.querySelectorAll(ITEM)).filter(function (b) { return groupOf(b) === group; });
+        return Array.from(group.querySelectorAll(ITEM)).filter(function (b) { return groupOf(b) === group; });
     }
 
     // A day the reader cannot choose: disabled, or marked so for assistive technology.
@@ -6873,7 +6827,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function init() {
-        toArray(document.querySelectorAll(GROUP)).forEach(function (g) {
+        Array.from(document.querySelectorAll(GROUP)).forEach(function (g) {
             // Where the reader is, the stop stays; elsewhere it follows what is chosen.
             if (g.querySelector(ITEM)) rove(g, g.contains(document.activeElement) ? groupHolds(g) : null);
         });
@@ -6941,12 +6895,7 @@ window.sednaUi = window.sednaUi || {};
         if (group && !off(from)) rove(group, from);
     });
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; init(); });
-    }
+    var soon = ui._.coalesce(function () { init(); });
 
     function start() {
         init();
@@ -8926,7 +8875,6 @@ window.sednaUi = window.sednaUi || {};
     var scripted = false;      // the drag in progress was asked for by ui.drag.move
     var cancelledPointer = null; // a pointer drag Escape ended, whose release is still to come
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function isZone(el) { return !!el && el.nodeType === 1 && el.hasAttribute('data-drag-zone'); }
 
@@ -8939,7 +8887,7 @@ window.sednaUi = window.sednaUi || {};
     /* A zone's children, with every pass-through wrapper replaced by its own. */
     function childrenOf(zone) {
         var out = [];
-        toArray(zone.children).forEach(function (el) {
+        Array.from(zone.children).forEach(function (el) {
             if (passes(el)) out.push.apply(out, childrenOf(el));
             else out.push(el);
         });
@@ -9263,7 +9211,7 @@ window.sednaUi = window.sednaUi || {};
 
         // Every zone this item could reach, marked either way, so the reader sees where
         // it can go before moving at all. Zones in another group are left alone.
-        toArray(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
+        Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
             var group = zone.getAttribute('data-drag-group');
             if (zone !== from && (!group || group !== from.getAttribute('data-drag-group'))) return;
             var takes = carried.every(function (el) { return accepts(zone, el, from, effect); });
@@ -9295,7 +9243,7 @@ window.sednaUi = window.sednaUi || {};
         }
         if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
-        try { window.getSelection().removeAllRanges(); } catch (e) { /* nothing selected */ }
+        window.getSelection().removeAllRanges();
 
         if (mode === 'keyboard') {
             if (drag.home) target(drag.home, 0);
@@ -9330,7 +9278,7 @@ window.sednaUi = window.sednaUi || {};
     function lift(item, rect) {
         drag.lifted = false;
         drag.slot = null;
-        if (typeof item.showPopover !== 'function' || item.hasAttribute('popover')) return;
+        if (item.hasAttribute('popover')) return;
         if (getComputedStyle(item).display === 'table-cell') return;
 
         var zone = drag.from;
@@ -9442,7 +9390,7 @@ window.sednaUi = window.sednaUi || {};
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
         if (d.lifted) {
-            try { d.item.hidePopover(); } catch (e) { /* already closed */ }
+            d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
@@ -9787,7 +9735,7 @@ window.sednaUi = window.sednaUi || {};
 
     function guard(root) {
         var found = root.matches && root.matches('[data-drag-zone]') ? [root] : [];
-        if (root.querySelectorAll) found = found.concat(toArray(root.querySelectorAll('[data-drag-zone]')));
+        if (root.querySelectorAll) found = found.concat(Array.from(root.querySelectorAll('[data-drag-zone]')));
         found.forEach(function (zone) {
             if (guarded.has(zone)) return;
             guarded.add(zone);
@@ -9798,7 +9746,7 @@ window.sednaUi = window.sednaUi || {};
     guard(document);
     new MutationObserver(function (records) {
         records.forEach(function (r) {
-            toArray(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
+            Array.from(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
         });
     }).observe(document, { childList: true, subtree: true });
 
@@ -9860,7 +9808,7 @@ window.sednaUi = window.sednaUi || {};
             var cell = ui._.panels.stepFrom(drag.cells, drag.detail.item, key);
             if (!cell) return;
             target(drag.from, indexOfCell(cell));
-            try { drag.item.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+            drag.item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             announce('move');
             return;
         }
@@ -9868,7 +9816,7 @@ window.sednaUi = window.sednaUi || {};
             var next = /^Arrow/.test(key) ? slotToward(zone, key) : null;
             if (!next) return;
             target(next, 0);
-            try { next.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+            next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             announce('move');
             return;
         }
@@ -9923,7 +9871,7 @@ window.sednaUi = window.sednaUi || {};
 
         target(zone, index);
         var shown = drag.edge || zone;
-        try { shown.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+        shown.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         announce('move');
     }
 
@@ -10123,17 +10071,11 @@ window.sednaUi = window.sednaUi || {};
     // Files into an input, and the `change` the app already listens for.
     function deliver(input, list) {
         if (!input || !list || !list.length) return;
-        try {
-            // Assigning a FileList is only possible through DataTransfer, and only
-            // this way round: input.files = e.dataTransfer.files works in Chromium
-            // and is not universally settable, so the list is rebuilt.
-            var transfer = new DataTransfer();
-            var many = input.multiple ? list.length : Math.min(1, list.length);
-            for (var i = 0; i < many; i++) transfer.items.add(list[i]);
-            input.files = transfer.files;
-        } catch (err) {
-            return;    // no DataTransfer constructor: the drop simply does nothing
-        }
+        // Assigning a FileList is only possible through DataTransfer, so the list is rebuilt.
+        var transfer = new DataTransfer();
+        var many = input.multiple ? list.length : Math.min(1, list.length);
+        for (var i = 0; i < many; i++) transfer.items.add(list[i]);
+        input.files = transfer.files;
 
         // Bubbling, so a delegated handler and Blazor's InputFile both see it. The
         // app's change handler is the one place that knows what a file means here.
@@ -10732,7 +10674,6 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     /* The properties a handle names: one for an edge, two for a corner. */
     function properties(handle) {
@@ -10757,9 +10698,9 @@ window.sednaUi = window.sednaUi || {};
     /* The handle on the same element as `handle` that writes `property` alone: the edge
        beside a corner, whose bounds, step and value the corner shares. */
     function edgeOf(handle, target, property) {
-        var found = toArray(target.querySelectorAll('[data-resize]'));
+        var found = Array.from(target.querySelectorAll('[data-resize]'));
         if (target.id) {
-            found = found.concat(toArray(document.querySelectorAll('[data-resize-on]')).filter(function (h) {
+            found = found.concat(Array.from(document.querySelectorAll('[data-resize-on]')).filter(function (h) {
                 return h.getAttribute('data-resize-on') === target.id;
             }));
         }
@@ -11183,12 +11124,10 @@ window.sednaUi = window.sednaUi || {};
         state.following = following;
         pane.toggleAttribute(PAUSED, enabled && !following);
         if (!changed || !enabled) return;
-        try {
-            pane.dispatchEvent(new CustomEvent('sedna-follow', {
-                bubbles: true,
-                detail: { following: following }
-            }));
-        } catch (e) { /* an old engine without CustomEvent: the mark still says it */ }
+        pane.dispatchEvent(new CustomEvent('sedna-follow', {
+            bubbles: true,
+            detail: { following: following }
+        }));
     }
 
     function bind(pane) {
@@ -11374,10 +11313,6 @@ window.sednaUi = window.sednaUi || {};
         return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
     }
 
-    function reducedMotion() {
-        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    }
-
     function setFollowing(canvas, following) {
         var state = canvas[STATE];
         if (!state) return;
@@ -11386,20 +11321,10 @@ window.sednaUi = window.sednaUi || {};
         state.following = following;
         canvas.toggleAttribute(PAUSED, enabled && !following);
         if (!changed || !enabled) return;
-        try {
-            canvas.dispatchEvent(new CustomEvent('sedna-follow', {
-                bubbles: true,
-                detail: { following: following }
-            }));
-        } catch (e) { /* the mark still says it */ }
-    }
-
-    /* The zoom between the diagram's own pixels and the viewport's. `currentCSSZoom` where
-       the browser has it; otherwise the drawn width over the laid-out one. */
-    function zoomOf(canvas, box) {
-        var z = canvas.currentCSSZoom;
-        if (z > 0) return z;
-        return canvas.offsetWidth > 0 && box.width > 0 ? box.width / canvas.offsetWidth : 1;
+        canvas.dispatchEvent(new CustomEvent('sedna-follow', {
+            bubbles: true,
+            detail: { following: following }
+        }));
     }
 
     function centre(canvas, smooth) {
@@ -11411,10 +11336,10 @@ window.sednaUi = window.sednaUi || {};
         // The rects are in the viewport's pixels and the scroll offset is in the diagram's
         // own, so under a CSS `zoom` on it or above it — the way a wall screen is scaled —
         // the distance is divided back by that zoom, or the step overshoots by its factor.
-        var zoom = zoomOf(canvas, box);
+        var zoom = canvas.currentCSSZoom;   // the zoom between the diagram's own pixels and the viewport's
         var dx = ((node.left + node.width / 2) - (box.left + box.width / 2)) / zoom;
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
-        var smoothly = smooth && !reducedMotion();
+        var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
         // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
         // a burst of changes would overshoot by the sum of them. A diagram that cannot
@@ -11917,7 +11842,6 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var said = new WeakMap();
     // The slide a press has sent the track towards and it has not yet reached, so a second
     // press before it arrives goes on from there instead of from where the track still is.
@@ -12031,7 +11955,7 @@ window.sednaUi = window.sednaUi || {};
         var left = track.scrollLeft + (back ? -by : by);
         // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
-        var smooth = !reduce.matches;
+        var smooth = !ui._.reducedMotion();
         heading.delete(c);
         if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
         // `instant`, not `auto`: an app's `scroll-behavior: smooth` is not asked for here.
@@ -12409,8 +12333,7 @@ window.sednaUi = window.sednaUi || {};
         if (ui._.slideFrom) ui._.slideFrom(sheet, sheet.style.transform);
         sheet.classList.remove(DRAGGING);   // the transition comes back…
         sheet.style.transform = '';         // …and the target becomes .sheet's own
-        if (typeof sheet.requestClose === 'function') sheet.requestClose();
-        else sheet.close();                 //    translateY(100%), once [open] goes
+        sheet.requestClose();               //    translateY(100%), once [open] goes
     }
 
     function springBack(sheet) {
@@ -12621,7 +12544,6 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     // nav → { nav, links, targets, root, io, ro, state, pinned, pinnedAt, marked }
     var spies = new Map();
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function idOf(link) {
         var href = link.getAttribute('href') || '';
@@ -12680,7 +12602,7 @@ window.sednaUi = window.sednaUi || {};
         var edge = Math.min(b.height / 4, 48);
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
         var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
-        var smooth = !always && !reduce.matches;
+        var smooth = !always && !ui._.reducedMotion();
         try {
             box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
         } catch (e) {
@@ -13196,17 +13118,15 @@ window.sednaUi = window.sednaUi || {};
     var formats = {};
 
     /* The formatters for a language, made once. A language the browser does not know
-       falls back to its own, and a browser with no Intl gets plain digits. */
+       falls back to its own. */
     function intl(locale) {
         var key = locale || '';
         if (formats[key]) return formats[key];
-        var made = { number: null, plural: null };
-        if (typeof Intl === 'object' && Intl) {
-            try { made.number = new Intl.NumberFormat(locale || undefined); }
-            catch (e) { try { made.number = new Intl.NumberFormat(); } catch (e2) { made.number = null; } }
-            try { made.plural = new Intl.PluralRules(locale || undefined); }
-            catch (e) { try { made.plural = new Intl.PluralRules(); } catch (e2) { made.plural = null; } }
-        }
+        var made = {};
+        try { made.number = new Intl.NumberFormat(locale || undefined); }
+        catch (e) { made.number = new Intl.NumberFormat(); }
+        try { made.plural = new Intl.PluralRules(locale || undefined); }
+        catch (e) { made.plural = new Intl.PluralRules(); }
         formats[key] = made;
         return made;
     }
@@ -13233,13 +13153,10 @@ window.sednaUi = window.sednaUi || {};
         var tools = intl(host ? host.getAttribute('lang') : '');
         var name = 'data-' + UNITS[unit].name;
         var format = null;
-        if (tools.plural) {
-            var category = tools.plural.select(n);
-            if (CATEGORIES.indexOf(category) >= 0) format = el.getAttribute(name + '-' + category);
-        }
+        var category = tools.plural.select(n);
+        if (CATEGORIES.indexOf(category) >= 0) format = el.getAttribute(name + '-' + category);
         if (format === null) format = el.getAttribute(name);
-        var number = tools.number ? tools.number.format(n) : String(n);
-        return format.split('{n}').join(number);
+        return format.split('{n}').join(tools.number.format(n));
     }
 
     /* What an element shows now, and how long until that changes. */
@@ -13394,7 +13311,7 @@ window.sednaUi = window.sednaUi || {};
 
     function check() {
         var vv = window.visualViewport;
-        if (!vv || !window.matchMedia('(max-width: 35rem)').matches || !document.querySelector('.layout--flow')) return;
+        if (!window.matchMedia('(max-width: 35rem)').matches || !document.querySelector('.layout--flow')) return;
         var shifted = vv.offsetTop > 0.5 || window.innerHeight - vv.height > 1;
         if (!shifted) { nudged = false; return; }
         if (nudged || typing() || Math.abs(vv.scale - 1) > 0.01) return;
@@ -13412,10 +13329,8 @@ window.sednaUi = window.sednaUi || {};
     window.addEventListener('scroll', settle, { passive: true });
     window.addEventListener('resize', settle);
     document.addEventListener('focusout', settle);
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', settle);
-        window.visualViewport.addEventListener('scroll', settle);
-    }
+    window.visualViewport.addEventListener('resize', settle);
+    window.visualViewport.addEventListener('scroll', settle);
 
 })();
 
@@ -14986,7 +14901,7 @@ window.sednaUi = window.sednaUi || {};
     };
 
     ui.viewportWidth = function () {
-        return window.innerWidth || document.documentElement.clientWidth || 0;
+        return window.innerWidth;
     };
 
     /* Scrolls the frame's page column back to the top.
@@ -15002,7 +14917,7 @@ window.sednaUi = window.sednaUi || {};
     ui.scrollPageTop = function () {
         var page = document.querySelector('.page');
         if (page) page.scrollTop = 0;
-        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        window.scrollTo(0, 0);
     };
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an
@@ -15166,16 +15081,13 @@ window.sednaUi = window.sednaUi || {};
         };
     }
 
-    /* Whether the platform is rendering this element in the top layer. Guarded,
-       because a selector a browser does not know throws rather than matching
-       nothing. */
+    /* Whether the platform is rendering this element in the top layer. */
     function isRaised(el) {
-        try { return !!el && el.matches(':popover-open'); } catch (e) { return false; }
+        return !!el && el.matches(':popover-open');
     }
 
     function isModal(dialog) {
-        try { return !!dialog && dialog.isConnected && dialog.matches(':modal'); }
-        catch (e) { return false; }
+        return !!dialog && dialog.isConnected && dialog.matches(':modal');
     }
 
     /* The CSS zoom in force where a box is placed. getBoundingClientRect() reports what is
@@ -15183,14 +15095,7 @@ window.sednaUi = window.sednaUi || {};
        a spotlight inside a zoomed frame — a wall screen scaled up — was off by the factor.
        Every measured distance is divided by this before it is written. */
     function zoomOf(el) {
-        var parent = (el && el.offsetParent) || document.body;
-        if (!parent) return 1;
-        var z = parent.currentCSSZoom;
-        if (typeof z === 'number' && z > 0) return z;
-        // An engine without currentCSSZoom — WebKit on Linux — still draws the zoom, so it
-        // is measured instead: the drawn width over the laid-out one.
-        var drawn = parent.getBoundingClientRect().width;
-        return parent.offsetWidth > 0 && drawn > 0 ? drawn / parent.offsetWidth : 1;
+        return ((el && el.offsetParent) || document.body).currentCSSZoom;
     }
 
     function offsetParentRect(el) {
@@ -15277,7 +15182,7 @@ window.sednaUi = window.sednaUi || {};
         if (at >= 0) raised.splice(at, 1);
 
         var el = entry.el;
-        try { if (isRaised(el)) el.hidePopover(); } catch (e) { /* already hidden */ }
+        if (isRaised(el)) el.hidePopover();
         if (entry.attr === null) el.removeAttribute('popover');
         else el.setAttribute('popover', entry.attr);
 
@@ -16075,7 +15980,7 @@ window.sednaUi = window.sednaUi || {};
            slide and its animations do not advance; the cap covers the rest. */
         idle: function (id) {
             var d = document.getElementById(id);
-            if (!d || d.open || typeof d.getAnimations !== 'function') return Promise.resolve();
+            if (!d || d.open) return Promise.resolve();
             if (document.visibilityState === 'hidden') return Promise.resolve();
 
             // An engine without `overlay` has no closing transition of its own;
@@ -16105,8 +16010,7 @@ window.sednaUi = window.sednaUi || {};
             var open = document.querySelectorAll('dialog:modal');
             d = open.length === 1 ? open[0] : null;
         }
-        return d && d.hasAttribute('data-close-guard') && d.matches(':modal') &&
-            typeof d.requestClose === 'function' ? d : null;
+        return d && d.hasAttribute('data-close-guard') && d.matches(':modal') ? d : null;
     }
 
     // Bubbling, so a combo or a drag that handles its own Escape has cancelled it first.
@@ -16129,7 +16033,7 @@ window.sednaUi = window.sednaUi || {};
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
         e.preventDefault();
-        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+        d.requestClose();
     });
 
     /* The dialog this press would close, or null.
@@ -16143,7 +16047,7 @@ window.sednaUi = window.sednaUi || {};
         if (d.classList.contains('lightbox')) return by === 'any';
         if (!d.matches('.modal, .drawer') || !d.matches(':modal')) return false;
         if (by === 'closerequest' || by === 'none') return false;
-        return !(by === 'any' && 'closedBy' in d);   // the platform does this one
+        return by !== 'any';   // the platform does this one
     }
 
     var besideDown = null;
@@ -16172,7 +16076,7 @@ window.sednaUi = window.sednaUi || {};
         besideDown = null;
         var d = e.button === 0 && !e.defaultPrevented ? beside(e) : null;
         if (!d || d !== was) return;
-        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+        d.requestClose();
     });
 
     // A toggle's aria-expanded follows the dialog it controls.
@@ -16252,12 +16156,10 @@ window.sednaUi = window.sednaUi || {};
     var booted = false;
 
     function interactiveMarkers() {
-        try {
-            var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
-            for (var c = walker.nextNode(); c; c = walker.nextNode()) {
-                if (c.data.indexOf('Blazor:') === 0 && /"type":"(server|webassembly|auto)"/.test(c.data)) return true;
-            }
-        } catch (e) { /* no walker: nothing to wait for */ }
+        var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
+        for (var c = walker.nextNode(); c; c = walker.nextNode()) {
+            if (c.data.indexOf('Blazor:') === 0 && /"type":"(server|webassembly|auto)"/.test(c.data)) return true;
+        }
         return false;
     }
 
@@ -16341,7 +16243,7 @@ window.sednaUi = window.sednaUi || {};
         }
 
         function report(e) {
-            try { console.error('Sedna.UI ' + (spec.name || spec.module) + ':', e); } catch (x) { /* ignore */ }
+            console.error('Sedna.UI ' + (spec.name || spec.module) + ':', e);
         }
 
         function within(root) {
@@ -16584,7 +16486,7 @@ window.sednaUi = window.sednaUi || {};
             var none = method === 'export' ? new Uint8Array(0) : null;
             var el = document.getElementById(id);
             if (!el || !el.matches(SELECTOR)) {
-                try { console.warn('Sedna.UI graph: no [data-graph] element with id "' + id + '".'); } catch (e) { /* ignore */ }
+                console.warn('Sedna.UI graph: no [data-graph] element with id "' + id + '".');
                 return Promise.resolve(none);
             }
             return graphs.get(el)
@@ -16663,7 +16565,7 @@ window.sednaUi = window.sednaUi || {};
         invoke: function (id, method, args) {
             var el = document.getElementById(id);
             if (!el || !el.matches(SELECTOR)) {
-                try { console.warn('Sedna.UI editor: no [data-editor] element with id "' + id + '".'); } catch (e) { /* ignore */ }
+                console.warn('Sedna.UI editor: no [data-editor] element with id "' + id + '".');
                 return Promise.resolve(null);
             }
             return editors.get(el)
@@ -16896,7 +16798,7 @@ window.sednaUi = window.sednaUi || {};
             name: control.getAttribute('data-qr-name') || undefined
         }).catch(function (err) {
             // The module has already said so on the code, as `sedna-qr-error`.
-            try { console.error('Sedna.UI qr:', err); } catch (x) { /* ignore */ }
+            console.error('Sedna.UI qr:', err);
         });
     });
 
@@ -16941,7 +16843,7 @@ window.sednaUi = window.sednaUi || {};
     ui.ping = function () {
         try {
             var ctx = this._audio ||
-                (this._audio = new (window.AudioContext || window.webkitAudioContext)());
+                (this._audio = new AudioContext());
             if (ctx.state === 'suspended') ctx.resume();
             var t = ctx.currentTime;
             var osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -17259,7 +17161,7 @@ window.sednaUi = window.sednaUi || {};
                 dx = 0;
                 el.setAttribute('data-toast-swiping', '');
                 try { el.setPointerCapture(e.pointerId); } catch (x) { /* a pointer already gone */ }
-                try { window.getSelection().removeAllRanges(); } catch (x) { /* nothing selected */ }
+                window.getSelection().removeAllRanges();
             }
             var toward = dx * s.dir;
             s.toward = toward;

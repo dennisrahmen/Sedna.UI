@@ -86,7 +86,7 @@
             var none = method === 'export' ? new Uint8Array(0) : null;
             var el = document.getElementById(id);
             if (!el || !el.matches(SELECTOR)) {
-                try { console.warn('Sedna.UI graph: no [data-graph] element with id "' + id + '".'); } catch (e) { /* ignore */ }
+                console.warn('Sedna.UI graph: no [data-graph] element with id "' + id + '".');
                 return Promise.resolve(none);
             }
             return graphs.get(el)

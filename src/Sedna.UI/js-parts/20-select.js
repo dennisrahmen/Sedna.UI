@@ -28,23 +28,10 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    // Nothing to repair where there is no base appearance: the browser draws its
-    // own closed box and <selectedcontent> is inert.
-    var supported = (function () {
-        try { return window.CSS && CSS.supports('appearance', 'base-select'); }
-        catch (e) { return false; }
-    })();
-
-    // `:has()` is the whole selector. A browser without it throws on
-    // querySelectorAll, which the caller catches — see repair().
     var EMPTY_CLONE = 'select:has(> button > selectedcontent:empty)';
 
     function repair(root) {
-        if (!supported) return 0;
-
-        var found;
-        try { found = (root || document).querySelectorAll(EMPTY_CLONE); }
-        catch (e) { return 0; }
+        var found = (root || document).querySelectorAll(EMPTY_CLONE);
 
         var n = 0;
         for (var i = 0; i < found.length; i++) {
@@ -66,8 +53,6 @@
         // without touching the DOM tree the observer is watching.
         refresh: function (root) { return repair(root); }
     };
-
-    if (!supported) return;
 
     // Coalesced to one pass per task: a Blazor render produces dozens of mutation
     // records and the repair only has to run once for them.

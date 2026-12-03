@@ -82,7 +82,7 @@ function judge(q) {
         q.paper = channels(getComputedStyle(el).backgroundColor);
         if (q.warned !== why) {
             q.warned = why;
-            try { console.warn('Sedna.UI qr: drawn in the safe colours, ' + why + '.'); } catch (e) { /* ignore */ }
+            console.warn('Sedna.UI qr: drawn in the safe colours, ' + why + '.');
         }
     } else {
         q.warned = '';

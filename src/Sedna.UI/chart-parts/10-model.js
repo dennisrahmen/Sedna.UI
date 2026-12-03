@@ -37,7 +37,7 @@ const warned = new Set();
 function warnOnce(key, message) {
     if (warned.has(key)) return;
     warned.add(key);
-    try { console.warn('Sedna.UI chart: ' + message); } catch (e) { /* ignore */ }
+    console.warn('Sedna.UI chart: ' + message);
 }
 
 function text(value) {

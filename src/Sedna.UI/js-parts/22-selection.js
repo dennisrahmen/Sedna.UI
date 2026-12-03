@@ -61,7 +61,7 @@
     }
 
     function isOpen(bar) {
-        try { return bar.matches(':popover-open'); } catch (e) { return false; }
+        return bar.matches(':popover-open');
     }
 
     // The selection as this part understands it, or null for none worth a toolbar.
@@ -137,7 +137,7 @@
         open = null;
         if (was.stop) was.stop();
         var inside = was.bar.contains(document.activeElement);
-        try { if (isOpen(was.bar)) was.bar.hidePopover(); } catch (e) { /* already closed */ }
+        if (isOpen(was.bar)) was.bar.hidePopover();
         if (restore && inside) {
             var back = was.from && was.from.isConnected && was.from !== document.body ? was.from : null;
             try {

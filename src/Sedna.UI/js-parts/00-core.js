@@ -292,7 +292,20 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
     document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
 
-    ui._ = { config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* A function that runs `fn` once, in the next microtask, however often it is called before. */
+    function coalesce(fn) {
+        var queued = false;
+        return function () {
+            if (queued) return;
+            queued = true;
+            queueMicrotask(function () { queued = false; fn(); });
+        };
+    }
+
+    /* Whether the reader asked for reduced motion, read when it is needed. */
+    function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+    ui._ = { coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

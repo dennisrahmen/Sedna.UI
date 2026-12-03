@@ -298,7 +298,7 @@
                 dx = 0;
                 el.setAttribute('data-toast-swiping', '');
                 try { el.setPointerCapture(e.pointerId); } catch (x) { /* a pointer already gone */ }
-                try { window.getSelection().removeAllRanges(); } catch (x) { /* nothing selected */ }
+                window.getSelection().removeAllRanges();
             }
             var toward = dx * s.dir;
             s.toward = toward;

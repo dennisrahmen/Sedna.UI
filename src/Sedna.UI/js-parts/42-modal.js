@@ -192,7 +192,7 @@
            slide and its animations do not advance; the cap covers the rest. */
         idle: function (id) {
             var d = document.getElementById(id);
-            if (!d || d.open || typeof d.getAnimations !== 'function') return Promise.resolve();
+            if (!d || d.open) return Promise.resolve();
             if (document.visibilityState === 'hidden') return Promise.resolve();
 
             // An engine without `overlay` has no closing transition of its own;
@@ -222,8 +222,7 @@
             var open = document.querySelectorAll('dialog:modal');
             d = open.length === 1 ? open[0] : null;
         }
-        return d && d.hasAttribute('data-close-guard') && d.matches(':modal') &&
-            typeof d.requestClose === 'function' ? d : null;
+        return d && d.hasAttribute('data-close-guard') && d.matches(':modal') ? d : null;
     }
 
     // Bubbling, so a combo or a drag that handles its own Escape has cancelled it first.
@@ -246,7 +245,7 @@
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
         e.preventDefault();
-        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+        d.requestClose();
     });
 
     /* The dialog this press would close, or null.
@@ -260,7 +259,7 @@
         if (d.classList.contains('lightbox')) return by === 'any';
         if (!d.matches('.modal, .drawer') || !d.matches(':modal')) return false;
         if (by === 'closerequest' || by === 'none') return false;
-        return !(by === 'any' && 'closedBy' in d);   // the platform does this one
+        return by !== 'any';   // the platform does this one
     }
 
     var besideDown = null;
@@ -289,7 +288,7 @@
         besideDown = null;
         var d = e.button === 0 && !e.defaultPrevented ? beside(e) : null;
         if (!d || d !== was) return;
-        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+        d.requestClose();
     });
 
     // A toggle's aria-expanded follows the dialog it controls.

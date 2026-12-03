@@ -76,7 +76,7 @@ function tips(g) {
             const d = ele.data();
             const words = ele.isNode() ? [d.label, d.meta].filter(Boolean).join(' — ') : d.label;
             // Above the record: its name is written beneath it, and a bubble below would cover it.
-            if (words && window.sednaUi?.tips?.at) window.sednaUi.tips.at(rectOf(ele), words, 'top');
+            if (words) window.sednaUi.tips.at(rectOf(ele), words, 'top');
         };
         if (now) go();
         else timer = setTimeout(go, 120);
@@ -88,7 +88,7 @@ function tips(g) {
         showing = null;
         forNodes?.setAttribute('hidden', '');
         forEdges?.setAttribute('hidden', '');
-        window.sednaUi?.tips?.hide?.();
+        window.sednaUi.tips.hide();
     }
 
     return { show, hide, get showing() { return showing; } };

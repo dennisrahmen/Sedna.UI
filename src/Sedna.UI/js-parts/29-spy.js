@@ -33,7 +33,6 @@
 (function (ui) {
     // nav → { nav, links, targets, root, io, ro, state, pinned, pinnedAt, marked }
     var spies = new Map();
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function idOf(link) {
         var href = link.getAttribute('href') || '';
@@ -92,7 +91,7 @@
         var edge = Math.min(b.height / 4, 48);
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
         var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
-        var smooth = !always && !reduce.matches;
+        var smooth = !always && !ui._.reducedMotion();
         try {
             box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
         } catch (e) {

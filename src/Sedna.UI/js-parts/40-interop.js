@@ -40,7 +40,7 @@
     };
 
     ui.viewportWidth = function () {
-        return window.innerWidth || document.documentElement.clientWidth || 0;
+        return window.innerWidth;
     };
 
     /* Scrolls the frame's page column back to the top.
@@ -56,7 +56,7 @@
     ui.scrollPageTop = function () {
         var page = document.querySelector('.page');
         if (page) page.scrollTop = 0;
-        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        window.scrollTo(0, 0);
     };
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an

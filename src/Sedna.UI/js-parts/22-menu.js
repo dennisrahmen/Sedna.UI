@@ -41,7 +41,7 @@
        top layer would take it out of the flow it is drawn in. Where the browser has no
        popover the panel stays as it was. */
     function raise(panel, open) {
-        if (!panel || typeof panel.showPopover !== 'function') return;
+        if (!panel) return;
         try {
             if (!open) {
                 if (panel.hasAttribute('data-menu-raised') && panel.matches(':popover-open')) panel.hidePopover();
@@ -196,7 +196,7 @@
 
     function closeMenu(menu) {
         if (menu.hasAttribute('popover') && !menu.hasAttribute('data-menu-raised')) {
-            try { if (menu.matches(':popover-open')) menu.hidePopover(); } catch (err) { /* closed */ }
+            if (menu.matches(':popover-open')) menu.hidePopover();
             return;
         }
         var anchor = menu.closest('.menu-anchor');
@@ -579,7 +579,7 @@
     function openAt(panel, x, y, on) {
         panel = byId(panel);
         on = byId(on) || null;
-        if (!panel || typeof panel.showPopover !== 'function') return false;
+        if (!panel) return false;
         // Safari on macOS raises contextmenu on the press, and a long press on a touch screen
         // raises it with the finger still down; the release that follows would light-dismiss a
         // panel opened then. So while a pointer is down the menu opens on its release or
@@ -604,7 +604,7 @@
         var was = document.querySelector('[data-menu-context-target]');
         if (was) was.removeAttribute('data-menu-context-target');
         if (on) on.setAttribute('data-menu-context-target', '');
-        try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* closed */ }
+        if (panel.matches(':popover-open')) panel.hidePopover();
         // Anchored to the point only while it is opened there: opened by its button, the
         // panel is placed against the button, the invoker.
         panel.setAttribute('data-menu-at-point', '');
@@ -712,7 +712,7 @@
         var item = e.target instanceof Element ? e.target.closest('.menu-item') : null;
         if (!item || item.hasAttribute('data-menu-sub')) return;
         var panel = item.closest('.menu[popover]:not([data-menu-raised])');
-        try { if (panel && panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* closed */ }
+        if (panel && panel.matches(':popover-open')) panel.hidePopover();
     });
 
 })(window.sednaUi);

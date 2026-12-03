@@ -36,7 +36,7 @@
     ui.ping = function () {
         try {
             var ctx = this._audio ||
-                (this._audio = new (window.AudioContext || window.webkitAudioContext)());
+                (this._audio = new AudioContext());
             if (ctx.state === 'suspended') ctx.resume();
             var t = ctx.currentTime;
             var osc = ctx.createOscillator(), gain = ctx.createGain();

@@ -123,10 +123,7 @@ function wireBar(e) {
     const bar = e.bar;
     if (!bar) return;
     bar.hidden = true;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(bar, 'click', ev => {
         const c = ev.target.closest(BAR_CONTROL);
         if (c && bar.contains(c) && !c.disabled) barAct(e, c);

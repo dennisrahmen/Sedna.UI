@@ -13,9 +13,7 @@
 
    "system" is a real, storable variant preference — not collapsed to dark/light on
    load — so a settings UI can show "follow system" as selected rather than
-   whichever side the OS happens to be on right now. matchMedia is guarded: it is
-   missing in some embedded webviews, and an exception there must not stop the
-   theme applying.
+   whichever side the OS happens to be on right now. The OS preference is read with matchMedia.
 
    With nothing stored, the variant is the boot script's: its data-variant-default
    ("dark", "light" or "system") is read off the same tag boot.js reads it from, so
@@ -38,7 +36,7 @@
     var config = core.config, key = core.key, readRaw = core.readRaw;
 
     function systemPrefersLight() {
-        return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+        return window.matchMedia('(prefers-color-scheme: light)').matches;
     }
 
     // The boot script's own tag, by the attributes it reads or by its file name.
@@ -199,12 +197,8 @@
     // Live tracking: while the mode is "system" — stored, or the boot default with
     // nothing stored — the variant follows the OS without a reload. A stored "dark"
     // or "light" is an explicit choice and must not be disturbed by this listener.
-    try {
-        if (window.matchMedia) {
-            window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-                if (variantMode() === 'system') ui.settings.apply();
-            });
-        }
-    } catch (e) { /* ignore */ }
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
+        if (variantMode() === 'system') ui.settings.apply();
+    });
 
 })(window.sednaUi);

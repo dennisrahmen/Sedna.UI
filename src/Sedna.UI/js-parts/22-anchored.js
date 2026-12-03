@@ -48,12 +48,8 @@
     }
 
     function closePopovers(scroller) {
-        var open;
-        /* :popover-open is the platform's own state and the only honest way to ask.
-           Guarded because a selector a browser does not know throws rather than
-           matching nothing. */
-        try { open = document.querySelectorAll('.popover:popover-open'); }
-        catch (err) { return; }
+        // :popover-open is the platform's own state and the only honest way to ask.
+        var open = document.querySelectorAll('.popover:popover-open');
 
         for (var i = 0; i < open.length; i++) {
             var panel = open[i];
@@ -65,7 +61,7 @@
                 : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
 
             if (stale(scroller, panel, trigger)) {
-                try { panel.hidePopover(); } catch (err2) { /* already closing */ }
+                panel.hidePopover();
             }
         }
     }
@@ -75,9 +71,7 @@
        is about, or any scroll outside it when it is about no element. A `.menu[popover]`
        opened by a popovertarget button follows the button, as a popover does. */
     function closePointMenus(scroller) {
-        var open;
-        try { open = document.querySelectorAll('.menu[popover]:not([data-menu-raised]):popover-open'); }
-        catch (err) { return; }
+        var open = document.querySelectorAll('.menu[popover]:not([data-menu-raised]):popover-open');
 
         for (var i = 0; i < open.length; i++) {
             var panel = open[i];
@@ -88,7 +82,7 @@
                     ? (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null)
                     : origin);
             if (close) {
-                try { panel.hidePopover(); } catch (err2) { /* already closing */ }
+                panel.hidePopover();
             }
         }
     }
@@ -136,7 +130,7 @@
             // A panel shared by many triggers may have moved on to another since.
             var now = ui.popover ? ui.popover.triggerOf(panel) : null;
             if (now && now !== trigger) return;
-            try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch (err) { /* already closed */ }
+            if (panel.matches(':popover-open')) panel.hidePopover();
         });
     }, true);
 

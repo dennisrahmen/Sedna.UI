@@ -72,17 +72,11 @@
     // Files into an input, and the `change` the app already listens for.
     function deliver(input, list) {
         if (!input || !list || !list.length) return;
-        try {
-            // Assigning a FileList is only possible through DataTransfer, and only
-            // this way round: input.files = e.dataTransfer.files works in Chromium
-            // and is not universally settable, so the list is rebuilt.
-            var transfer = new DataTransfer();
-            var many = input.multiple ? list.length : Math.min(1, list.length);
-            for (var i = 0; i < many; i++) transfer.items.add(list[i]);
-            input.files = transfer.files;
-        } catch (err) {
-            return;    // no DataTransfer constructor: the drop simply does nothing
-        }
+        // Assigning a FileList is only possible through DataTransfer, so the list is rebuilt.
+        var transfer = new DataTransfer();
+        var many = input.multiple ? list.length : Math.min(1, list.length);
+        for (var i = 0; i < many; i++) transfer.items.add(list[i]);
+        input.files = transfer.files;
 
         // Bubbling, so a delegated handler and Blazor's InputFile both see it. The
         // app's change handler is the one place that knows what a file means here.

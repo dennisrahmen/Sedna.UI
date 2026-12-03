@@ -116,10 +116,7 @@
             ? storedVariant : fallback;
         var variant;
         if (mode === 'system') {
-            // matchMedia is guarded: it is missing in some embedded webviews, and an
-            // exception here would leave the page with no data-variant at all.
-            variant = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
-                ? 'light' : 'dark';
+            variant = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         } else {
             variant = mode === 'light' ? 'light' : 'dark';
         }
@@ -197,7 +194,7 @@
                 }
             }
         } catch (e) {
-            /* no Intl, or cookies blocked — the app's fallback zone stands */
+            /* cookies blocked — the app's fallback zone stands */
         }
     }
 })();

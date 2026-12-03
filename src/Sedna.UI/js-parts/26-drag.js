@@ -139,7 +139,6 @@
     var scripted = false;      // the drag in progress was asked for by ui.drag.move
     var cancelledPointer = null; // a pointer drag Escape ended, whose release is still to come
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function isZone(el) { return !!el && el.nodeType === 1 && el.hasAttribute('data-drag-zone'); }
 
@@ -152,7 +151,7 @@
     /* A zone's children, with every pass-through wrapper replaced by its own. */
     function childrenOf(zone) {
         var out = [];
-        toArray(zone.children).forEach(function (el) {
+        Array.from(zone.children).forEach(function (el) {
             if (passes(el)) out.push.apply(out, childrenOf(el));
             else out.push(el);
         });
@@ -476,7 +475,7 @@
 
         // Every zone this item could reach, marked either way, so the reader sees where
         // it can go before moving at all. Zones in another group are left alone.
-        toArray(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
+        Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
             var group = zone.getAttribute('data-drag-group');
             if (zone !== from && (!group || group !== from.getAttribute('data-drag-group'))) return;
             var takes = carried.every(function (el) { return accepts(zone, el, from, effect); });
@@ -508,7 +507,7 @@
         }
         if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
-        try { window.getSelection().removeAllRanges(); } catch (e) { /* nothing selected */ }
+        window.getSelection().removeAllRanges();
 
         if (mode === 'keyboard') {
             if (drag.home) target(drag.home, 0);
@@ -543,7 +542,7 @@
     function lift(item, rect) {
         drag.lifted = false;
         drag.slot = null;
-        if (typeof item.showPopover !== 'function' || item.hasAttribute('popover')) return;
+        if (item.hasAttribute('popover')) return;
         if (getComputedStyle(item).display === 'table-cell') return;
 
         var zone = drag.from;
@@ -655,7 +654,7 @@
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
         if (d.lifted) {
-            try { d.item.hidePopover(); } catch (e) { /* already closed */ }
+            d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
@@ -1000,7 +999,7 @@
 
     function guard(root) {
         var found = root.matches && root.matches('[data-drag-zone]') ? [root] : [];
-        if (root.querySelectorAll) found = found.concat(toArray(root.querySelectorAll('[data-drag-zone]')));
+        if (root.querySelectorAll) found = found.concat(Array.from(root.querySelectorAll('[data-drag-zone]')));
         found.forEach(function (zone) {
             if (guarded.has(zone)) return;
             guarded.add(zone);
@@ -1011,7 +1010,7 @@
     guard(document);
     new MutationObserver(function (records) {
         records.forEach(function (r) {
-            toArray(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
+            Array.from(r.addedNodes).forEach(function (n) { if (n.nodeType === 1) guard(n); });
         });
     }).observe(document, { childList: true, subtree: true });
 
@@ -1073,7 +1072,7 @@
             var cell = ui._.panels.stepFrom(drag.cells, drag.detail.item, key);
             if (!cell) return;
             target(drag.from, indexOfCell(cell));
-            try { drag.item.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+            drag.item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             announce('move');
             return;
         }
@@ -1081,7 +1080,7 @@
             var next = /^Arrow/.test(key) ? slotToward(zone, key) : null;
             if (!next) return;
             target(next, 0);
-            try { next.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+            next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             announce('move');
             return;
         }
@@ -1136,7 +1135,7 @@
 
         target(zone, index);
         var shown = drag.edge || zone;
-        try { shown.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* old engine */ }
+        shown.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         announce('move');
     }
 

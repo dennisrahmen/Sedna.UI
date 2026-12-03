@@ -44,14 +44,13 @@
     var anchors = new WeakMap();
     var counter = 0;
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
     /* Only a `.listbox`: a combo field's list is also `role="listbox"`, and the combo's script owns it. */
     function listboxOf(el) { return el && el.closest ? el.closest('.listbox[role="listbox"]') : null; }
     function multi(box) { return box.getAttribute('aria-multiselectable') === 'true'; }
     function disabled(box) { return box.getAttribute('aria-disabled') === 'true'; }
 
     function optionsOf(box) {
-        return toArray(box.querySelectorAll('[role="option"]')).filter(function (o) { return listboxOf(o) === box; });
+        return Array.from(box.querySelectorAll('[role="option"]')).filter(function (o) { return listboxOf(o) === box; });
     }
     function reachable(box) {
         return optionsOf(box).filter(function (o) { return o.getAttribute('aria-disabled') !== 'true'; });

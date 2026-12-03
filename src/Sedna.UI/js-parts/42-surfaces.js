@@ -40,12 +40,10 @@
     var booted = false;
 
     function interactiveMarkers() {
-        try {
-            var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
-            for (var c = walker.nextNode(); c; c = walker.nextNode()) {
-                if (c.data.indexOf('Blazor:') === 0 && /"type":"(server|webassembly|auto)"/.test(c.data)) return true;
-            }
-        } catch (e) { /* no walker: nothing to wait for */ }
+        var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
+        for (var c = walker.nextNode(); c; c = walker.nextNode()) {
+            if (c.data.indexOf('Blazor:') === 0 && /"type":"(server|webassembly|auto)"/.test(c.data)) return true;
+        }
         return false;
     }
 
@@ -129,7 +127,7 @@
         }
 
         function report(e) {
-            try { console.error('Sedna.UI ' + (spec.name || spec.module) + ':', e); } catch (x) { /* ignore */ }
+            console.error('Sedna.UI ' + (spec.name || spec.module) + ':', e);
         }
 
         function within(root) {
