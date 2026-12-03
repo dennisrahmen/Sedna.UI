@@ -1051,7 +1051,7 @@ code {
     overflow-wrap: anywhere;
 }
 pre code { font-size-adjust: none; }
-:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version) :is([class^="ri-"], [class*=" ri-"], .badge, .btn, .chip, .avatar, .count-badge) { font-size-adjust: none; }
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version) :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) { font-size-adjust: none; }
 ins,
 del {
     padding-inline: var(--space-1);

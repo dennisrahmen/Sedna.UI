@@ -106,4 +106,13 @@ public class TouchTargetTests
             Assert.Matches($@"{token}\s*:\s*max\(\d+px, [\d.]+rem\)", touch.Groups["body"].Value);
         Assert.Matches(@"--control-height-lg\s*:\s*max\(44px, 2\.75rem\)", css);
     }
+
+    [Fact]
+    public void Compact_densitys_small_control_keeps_the_target_size_floor_in_pixels()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var compact = Regex.Match(css, @":root\[data-density=""compact""\][^{]*\{(?<body>[^{}]*)\}");
+        Assert.True(compact.Success);
+        Assert.Matches(@"--control-height-sm\s*:\s*max\(24px, 1\.5rem\)", compact.Groups["body"].Value);
+    }
 }
