@@ -142,7 +142,7 @@ public class MarkdownBoundsTests : ScriptTestBase
                 const html = sednaUi.md.render('[a](' + url + ')');
                 const t = performance.now();
                 sednaUi.md.render('[a]('.repeat(40000));
-                return [html.includes(url) ? 1 : 0, performance.now() - t];
+                return [html === '<p><a href="' + url + '" target="_blank" rel="noopener noreferrer">a</a></p>' ? 1 : 0, performance.now() - t];
             }
             """);
 
