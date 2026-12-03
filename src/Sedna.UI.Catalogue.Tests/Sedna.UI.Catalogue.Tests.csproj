@@ -44,6 +44,8 @@
     <Compile Include="..\Sedna.UI.Tests\TestSupport\FocusReach.cs" Link="TestSupport\FocusReach.cs" />
     <!-- The one reader of a computed colour: the scans read colours with the library's own tests' code. -->
     <Compile Include="..\Sedna.UI.Tests\TestSupport\ColourReader.cs" Link="TestSupport\ColourReader.cs" />
+    <!-- The collection every class that reads or writes the system clipboard is in: one clipboard per machine. -->
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\ClipboardCollection.cs" Link="TestSupport\ClipboardCollection.cs" />
   </ItemGroup>
 
 </Project>
