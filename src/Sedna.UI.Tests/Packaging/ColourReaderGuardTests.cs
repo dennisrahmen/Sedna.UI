@@ -42,16 +42,36 @@ public class ColourReaderGuardTests
         @"Assert\.|===|!==|\bis\b|\bor\b ?""|[sS]tarts[wW]ith\(|[eE]nds[wW]ith\(|\.Contains\(|\.contains\(|\.includes\(|\s==\s",
         RegexOptions.Compiled);
 
-    private static readonly string[] ThroughTheReader = ["sednaColour", "ColourReader", "PaintedRgb", "colour-literal:"];
+    private static readonly string[] ThroughTheReader = ["sednaColour", "ColourReader", "PaintedRgb"];
+
+    /// <summary>A comparison made on a colour's text, which a reader's name on the line does not make right.</summary>
+    private static readonly Regex TextCompare = new(
+        @"[sS]tarts[wW]ith\(|[eE]nds[wW]ith\(|(?<!Assert)\.Contains\(|\.contains\(|\.includes\(|===|!==|\s==\s|\bis\s+""|\bor\s+""",
+        RegexOptions.Compiled);
+
+    private const string Reference = "colour-reference:";
+
+    /// <summary>The files whose lines may read the engine's own canvas, each line saying so with the marker.</summary>
+    private static readonly string[] ReferenceFiles = ["Browser/ColourReaderTests.cs"];
 
     /// <summary>The lines this guard flags, by the rules above.</summary>
     internal static bool Offends(string line)
     {
         var code = line.TrimStart();
         if (code.StartsWith("//", StringComparison.Ordinal)) return false;
-        if (ThroughTheReader.Any(t => line.Contains(t, StringComparison.Ordinal))) return false;
+        if (line.Contains("colour-literal:", StringComparison.Ordinal) || line.Contains(Reference, StringComparison.Ordinal)) return false;
+        // A reader named on the line covers what is read through it. It does not cover a colour's text compared on
+        // the same line: the reader's name beside a StartsWith("rgba(0, 0, 0, 0") is a test that matches text.
+        if (ThroughTheReader.Any(t => line.Contains(t, StringComparison.Ordinal)))
+            return ColourLiteral.IsMatch(line) && TextCompare.IsMatch(line);
         return TakesApart.IsMatch(line) || (ColourLiteral.IsMatch(line) && Compares.IsMatch(line));
     }
+
+    /// <summary>The same for a line of the named file: a line that reads the canvas on purpose says so, in the one file that does.</summary>
+    internal static bool Flagged(string file, string line) =>
+        line.Contains(Reference, StringComparison.Ordinal)
+            ? !ReferenceFiles.Any(f => file.EndsWith(f, StringComparison.Ordinal))
+            : Offends(line);
 
     /// <summary>
     /// What reads colours without being a test of a computed one, and why. A file joins this list
@@ -61,7 +81,6 @@ public class ColourReaderGuardTests
     {
         ["TestSupport/ColourReader.cs"] = "the reader itself",
         ["TestSupport/Tokens.cs"] = "reads the declared value of a token in the stylesheet's text, not a computed one",
-        ["Browser/ColourReaderTests.cs"] = "holds the reader to what the engine's own canvas paints, which is the one place a canvas is the reference",
         ["Browser/ColourFormulaTests.cs"] = "lays colours over one another on a canvas to compare compositing with the formula's own arithmetic",
         ["Catalogue.Tests/CatalogueCssTests.cs"] = "a source scan of the catalogue's stylesheet",
         ["Catalogue.Tests/Browser/TokenValuesTests.cs"] = "reads declared token text",
@@ -85,7 +104,7 @@ public class ColourReaderGuardTests
                         && !SourceScans.Any(s => f.Name.Contains("/" + s, StringComparison.Ordinal)))
             .SelectMany(f => File.ReadAllLines(f.File)
                 .Select((line, i) => (line, i))
-                .Where(x => Offends(x.line))
+                .Where(x => Flagged(f.Name, x.line))
                 .Select(x => $"{Path.GetRelativePath(Assets.RepoRoot, f.File)}:{x.i + 1}"))
             .ToList();
 
@@ -114,6 +133,9 @@ public class ColourReaderGuardTests
     [InlineData("Assert.True(bg is \"rgba(0, 0, 0, 0)\" or \"transparent\");")]
     [InlineData("Assert.Contains(\"rgb(1, 2, 3)\", shadow, StringComparison.Ordinal);")]
     [InlineData("Assert.False(c.EndsWith(\", 1)\", StringComparison.Ordinal));")]
+    [InlineData("(await ColourReader.Colours(page, shadow)).All(c => c.StartsWith(\"rgba(0, 0, 0, 0\", StringComparison.Ordinal));")]
+    [InlineData("const gone = sednaColour.rgba(c)[3] === 0 || c === 'rgba(0, 0, 0, 0)';")]
+    [InlineData("Assert.True((await ColourReader.Rgb(page, c)).Contains(\"rgb(0, 0, 0\", StringComparison.Ordinal));")]
     public void The_guard_catches_a_colour_read_by_hand(string planted) =>
         Assert.True(Offends(planted), planted);
 
@@ -126,6 +148,15 @@ public class ColourReaderGuardTests
     [InlineData("Assert.Equal(s[0], s[2]);")]
     public void The_guard_leaves_a_colour_read_through_the_reader_alone(string line) =>
         Assert.False(Offends(line), line);
+
+    [Fact]
+    public void A_line_that_reads_the_canvas_on_purpose_is_allowed_in_the_reader_s_test_only()
+    {
+        const string line = "x.fillStyle = css; // colour-reference: the engine's own canvas";
+        Assert.False(Flagged("Sedna.UI.Tests/Browser/ColourReaderTests.cs", line));
+        Assert.True(Flagged("Sedna.UI.Tests/Browser/MochiTests.cs", line));
+        Assert.True(Flagged("Sedna.UI.Tests/Browser/ColourReaderTests.cs", "x.fillStyle = css;"));
+    }
 
     [Fact]
     public void The_allowed_files_exist()

@@ -37,8 +37,8 @@ public class ColourReaderTests : ScriptTestBase
                 probe.remove();
                 const k = document.createElement('canvas'); k.width = k.height = 1;
                 const x = k.getContext('2d', { willReadFrequently: true });
-                x.fillStyle = '#fff'; x.fillRect(0, 0, 1, 1);
-                x.fillStyle = css; x.fillRect(0, 0, 1, 1);
+                x.fillStyle = '#fff'; x.fillRect(0, 0, 1, 1); // colour-reference: the engine's own canvas is what the reader is held to
+                x.fillStyle = css; x.fillRect(0, 0, 1, 1); // colour-reference: the engine's own canvas is what the reader is held to
                 const over = Array.from(x.getImageData(0, 0, 1, 1).data).slice(0, 3);
                 const [r, g, b, a] = sednaColour.rgba(computed);
                 const mine = [r, g, b].map(v => v * a + 255 * (1 - a));

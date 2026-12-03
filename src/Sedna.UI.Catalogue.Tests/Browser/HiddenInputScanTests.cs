@@ -63,7 +63,7 @@ public class HiddenInputScanTests(CatalogueAppFixture app)
 
     private const string Edges = """
         () => {
-          const rgb = c => { if (!c || c === 'transparent') return null; const v = sednaColour.rgba(c); return v[3] === 1 ? v.slice(0, 3) : v; };
+          const rgb = c => { if (!c) return null; const v = sednaColour.rgba(c); if (v[3] === 0) return null; return v[3] === 1 ? v.slice(0, 3) : v; };
           const opaque = c => { const v = rgb(c); return v && (v.length < 4 || v[3] > 0.99); };
           const ratio = (a, b) => { const [x, y] = [sednaColour.luminance(a), sednaColour.luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
           const behind = el => {

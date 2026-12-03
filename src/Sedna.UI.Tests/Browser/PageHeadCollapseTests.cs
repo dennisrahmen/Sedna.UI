@@ -66,8 +66,13 @@ public class PageHeadCollapseTests : ScriptTestBase
     }
 
     // At rest the edge is the start of its fade: none, or a shadow with no colour.
-    private static async Task<bool> NoShadow(IPage page, string shadow) =>
-        shadow == "none" || (await ColourReader.Colours(page, shadow)).All(c => c.StartsWith("rgba(0, 0, 0, 0", StringComparison.Ordinal));
+    private static async Task<bool> NoShadow(IPage page, string shadow)
+    {
+        if (shadow == "none") return true;
+        foreach (var colour in await ColourReader.Colours(page, shadow))
+            if (await ColourReader.Alpha(page, colour) != 0) return false;
+        return true;
+    }
 
     [Fact]
     public async Task The_engine_has_scroll_driven_animations()
