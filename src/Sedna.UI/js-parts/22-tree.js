@@ -70,7 +70,6 @@
     var typed = new WeakMap();
     var loading = [];
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function isItem(el) { return !!el && el.nodeType === 1 && el.getAttribute('role') === 'treeitem'; }
     function treeOf(el) { return el && el.closest ? el.closest('[role="tree"]') : null; }
@@ -85,7 +84,7 @@
 
     function childrenOf(item) {
         var group = groupOf(item);
-        return group ? toArray(group.children).filter(isItem) : [];
+        return group ? Array.from(group.children).filter(isItem) : [];
     }
 
     function parentOf(item) {
@@ -95,10 +94,10 @@
         return parent && treeOf(parent) === treeOf(item) ? parent : null;
     }
 
-    function topItems(tree) { return toArray(tree.children).filter(isItem); }
+    function topItems(tree) { return Array.from(tree.children).filter(isItem); }
 
     function itemsOf(tree) {
-        return toArray(tree.querySelectorAll('[role="treeitem"]')).filter(function (i) { return treeOf(i) === tree; });
+        return Array.from(tree.querySelectorAll('[role="treeitem"]')).filter(function (i) { return treeOf(i) === tree; });
     }
 
     function rowOf(item) {
@@ -128,7 +127,7 @@
     function multi(tree) { return tree.getAttribute('aria-multiselectable') === 'true'; }
 
     function rtl(tree) {
-        try { return getComputedStyle(tree).direction === 'rtl'; } catch (e) { return false; }
+        return getComputedStyle(tree).direction === 'rtl';
     }
 
     /* Every item the reader can see, in order: not filtered out, and inside no closed
@@ -270,7 +269,7 @@
         })) return false;
 
         item.setAttribute('aria-checked', state);
-        toArray(item.querySelectorAll('[role="treeitem"][aria-checked]')).forEach(function (d) {
+        Array.from(item.querySelectorAll('[role="treeitem"][aria-checked]')).forEach(function (d) {
             if (!disabled(d) && d.getAttribute('aria-checked') !== state) d.setAttribute('aria-checked', state);
         });
         for (var p = parentOf(item); p && checkable(p); p = parentOf(p)) {
@@ -451,7 +450,7 @@
        are not observed but `data-tree-lazy`, so the tabindex this writes does not wake
        it again. */
     function sweep() {
-        toArray(document.querySelectorAll('[role="tree"]')).forEach(settleStop);
+        Array.from(document.querySelectorAll('[role="tree"]')).forEach(settleStop);
         settleLoading();
     }
 

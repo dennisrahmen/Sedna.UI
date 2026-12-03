@@ -54,7 +54,7 @@ function clear(q, text) {
     }
     el.setAttribute('data-qr-state', text ? 'overflow' : 'empty');
     if (text) {
-        try { console.warn('Sedna.UI qr: the text is longer than a QR code holds at level ' + levelOf(el) + '.'); } catch (e) { /* ignore */ }
+        console.warn('Sedna.UI qr: the text is longer than a QR code holds at level ' + levelOf(el) + '.');
     }
     q.symbol = null;
 }

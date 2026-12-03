@@ -114,12 +114,7 @@
         syncReadouts();
     }
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; syncAll(); });
-    }
+    var soon = ui._.coalesce(function () { syncAll(); });
 
     function onInput(e) {
         var t = e.target;

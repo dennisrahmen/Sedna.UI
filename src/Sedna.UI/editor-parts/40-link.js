@@ -100,10 +100,7 @@ function removeLink(e) {
 function wireLink(e) {
     const panel = e.link;
     if (!panel) return;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(panel, 'click', ev => {
         if (ev.target.closest('[data-editor-link-save]')) saveLink(e);
         else if (ev.target.closest('[data-editor-link-remove]')) removeLink(e);

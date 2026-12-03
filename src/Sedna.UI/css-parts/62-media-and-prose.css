@@ -225,6 +225,7 @@
     font-family: var(--font-mono);
     font-size-adjust: 0.52;
     font-size: var(--text-3);
+    -webkit-user-select: none;
     user-select: none;
 }
 .redacted i { font-size: var(--text-4); }

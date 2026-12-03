@@ -16,7 +16,7 @@
       { "text": "A question that must be answered before anything else happens", "instead": "/modal" }
     ],
     "goals": [ "explain-a-page-condition", "summarise-form-errors", "show-field-errors", "confirm-before-it-happens" ],
-    "stamp": "9c8501450f2343b5"
+    "stamp": "57f7193b229538d3"
   },
   {
     "page": "/toast",
@@ -34,7 +34,7 @@
       { "text": "An action that ended on another page, after a redirect", "instead": "/banner#after-a-redirect" }
     ],
     "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect" ],
-    "stamp": "7e0d51991a194329"
+    "stamp": "fee1c0ebd5649fc6"
   },
   {
     "page": "/notifications",
@@ -54,7 +54,7 @@
       { "text": "The history of one record, told as events", "instead": "/timeline" }
     ],
     "goals": [ "catch-up-on-notifications", "announce-something-that-arrived" ],
-    "stamp": "3c142bd48d6d22aa"
+    "stamp": "6995211f361c69e0"
   },
   {
     "page": "/progress",
@@ -73,7 +73,7 @@
       { "text": "The steps of a task the reader moves through", "instead": "/collections#steps" }
     ],
     "goals": [ "show-progress-of-a-job", "show-busy-state", "list-running-jobs", "show-route-progress", "show-app-starting", "show-saving-then-saved", "show-usage-against-a-limit", "follow-an-agents-plan", "follow-uploads" ],
-    "stamp": "96d5a60aacf51c3a"
+    "stamp": "c3927b8988c382ec"
   },
   {
     "page": "/skeleton",
@@ -92,7 +92,7 @@
       { "text": "A view that has loaded and holds nothing", "instead": "/empty-state#empty" }
     ],
     "goals": [ "show-content-loading", "show-route-progress", "search-a-server-list" ],
-    "stamp": "ec932c3ca10bb9dc"
+    "stamp": "0c6f9bc487f4bfb0"
   },
   {
     "page": "/empty-state",
@@ -148,7 +148,7 @@
       { "text": "A share done with no output to show", "instead": "/progress#determinate-and-indeterminate" }
     ],
     "goals": [ "show-how-long-ago", "count-down-to-a-deadline", "list-running-jobs", "keep-working-through-an-outage", "follow-live-output", "warn-before-the-session-ends" ],
-    "stamp": "e803f970adb827c3"
+    "stamp": "a992a387fe523856"
   },
   {
     "page": "/logs",
@@ -169,6 +169,6 @@
       { "text": "Code shown for the reader to copy", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "follow-live-output", "read-an-application-log", "show-a-terminal-session", "read-a-stack-trace", "show-test-results", "show-environment-variables" ],
-    "stamp": "17a43e55e9a7015a"
+    "stamp": "95f816f07ef4947c"
   }
 ]

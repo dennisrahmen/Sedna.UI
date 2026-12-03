@@ -46,6 +46,8 @@
     <Compile Include="..\Sedna.UI.Tests\TestSupport\ColourReader.cs" Link="TestSupport\ColourReader.cs" />
     <!-- The collection every class that reads or writes the system clipboard is in: one clipboard per machine. -->
     <Compile Include="..\Sedna.UI.Tests\TestSupport\ClipboardCollection.cs" Link="TestSupport\ClipboardCollection.cs" />
+    <!-- Every wait a fixture does on another process has a limit and a name. -->
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\Bounded.cs" Link="TestSupport\Bounded.cs" />
   </ItemGroup>
 
 </Project>

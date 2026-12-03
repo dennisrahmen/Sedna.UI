@@ -37,6 +37,30 @@ public class SpotlightZoomTests : ScriptTestBase
     }
 
     [Fact]
+    public async Task The_zoom_is_measured_where_the_engine_does_not_report_it()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <div style="zoom:2"><div id="box" style="width:100px; height:40px"></div></div>
+            """);
+
+        var reported = await page.EvaluateAsync<double>("() => sednaUi._.zoomOf(document.getElementById('box'))");
+        // Playwright's Linux WebKit has no currentCSSZoom: take it away everywhere so the measured
+        // path runs on every engine.
+        var measured = await page.EvaluateAsync<double>("""
+            () => {
+              delete Element.prototype.currentCSSZoom;
+              return typeof document.getElementById('box').currentCSSZoom === 'undefined'
+                ? sednaUi._.zoomOf(document.getElementById('box')) : -1;
+            }
+            """);
+
+        Assert.Equal(2, reported, 3);
+        Assert.Equal(2, measured, 3);
+        Assert.Empty(errors);
+    }
+
+    [Fact]
     public async Task A_target_below_the_fold_is_scrolled_into_view()
     {
         if (NoBrowser) return;

@@ -38,10 +38,9 @@
 
     function quote(name) { return '"' + String(name).replace(/["\\]/g, '\\$&') + '"'; }
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function named(scope, name) {
-        return toArray(scope.querySelectorAll('input[type="checkbox"][name=' + quote(name) + ']:not([data-check-all])'));
+        return Array.from(scope.querySelectorAll('input[type="checkbox"][name=' + quote(name) + ']:not([data-check-all])'));
     }
 
     function items(scope, name) {
@@ -79,11 +78,11 @@
         var openTicked = open.filter(function (b) { return b.checked; }).length;
         var every = open.length > 0 && openTicked === open.length;
 
-        toArray(scope.querySelectorAll('input[type="checkbox"][data-check-all=' + quote(name) + ']')).forEach(function (all) {
+        Array.from(scope.querySelectorAll('input[type="checkbox"][data-check-all=' + quote(name) + ']')).forEach(function (all) {
             all.checked = every;
             all.indeterminate = !every && ticked > 0;
         });
-        toArray(scope.querySelectorAll('[data-check-count=' + quote(name) + ']')).forEach(function (count) {
+        Array.from(scope.querySelectorAll('[data-check-count=' + quote(name) + ']')).forEach(function (count) {
             var format = count.getAttribute('data-check-format');
             if (format === null) return;
             write(count, format.replace(/\{n\}/g, String(ticked)).replace(/\{m\}/g, String(list.length)));
@@ -97,9 +96,9 @@
     }
 
     function refresh(root) {
-        toArray((root || document).querySelectorAll('input[type="checkbox"][aria-checked]')).forEach(mirror);
+        Array.from((root || document).querySelectorAll('input[type="checkbox"][aria-checked]')).forEach(mirror);
         var seen = [];
-        toArray((root || document).querySelectorAll('[data-check-all], [data-check-count]')).forEach(function (el) {
+        Array.from((root || document).querySelectorAll('[data-check-all], [data-check-count]')).forEach(function (el) {
             var name = el.getAttribute('data-check-all') || el.getAttribute('data-check-count');
             if (!name) return;
             var scope = scopeOf(el);
@@ -136,12 +135,7 @@
         sync(scope, box.name);
     });
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; refresh(document); });
-    }
+    var soon = ui._.coalesce(function () { refresh(document); });
 
     function init() {
         refresh(document);

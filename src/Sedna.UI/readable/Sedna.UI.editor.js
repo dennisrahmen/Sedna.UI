@@ -96,7 +96,7 @@ const warned = new Set();
 function warnOnce(key, message) {
     if (warned.has(key)) return;
     warned.add(key);
-    try { console.warn('Sedna.UI editor: ' + message); } catch (e) { /* ignore */ }
+    console.warn('Sedna.UI editor: ' + message);
 }
 
 // The editor's own controls: inside it, and not inside another editor nested in it.
@@ -139,12 +139,17 @@ function formatsOf(el) {
     return [...wanted];
 }
 
+/* A listener that is taken off again when the editor is disposed. */
+function listen(e, target, type, fn, opts) {
+    target.addEventListener(type, fn, opts);
+    e.cleanups.push(() => target.removeEventListener(type, fn, opts));
+}
+
 /* Whether a key press belongs to an input method that is still composing. The press confirms
    or cancels the composition and is not the reader's command, so every handler of a key that
-   can come from a text field asks first. `keyCode` 229 is what a WebKit keydown that
-   confirms a composition reports with `isComposing` already false. */
+   can come from a text field asks first. The one answer is the main script's. */
 function composing(ev) {
-    return ev.isComposing === true || ev.keyCode === 229;
+    return window.sednaUi._.composing(ev);
 }
 
 /* ── 20-value.js ──────────────────────────────────────────────── */
@@ -457,10 +462,7 @@ function act(e, c) {
 }
 
 function wireToolbar(e) {
-    const on = (target, type, fn) => {
-        target.addEventListener(type, fn);
-        e.cleanups.push(() => target.removeEventListener(type, fn));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     const buttons = () => e.controls.filter(c => c.tagName === 'BUTTON' && e.toolbar && e.toolbar.contains(c));
 
     on(e.el, 'click', ev => {
@@ -625,10 +627,7 @@ function removeLink(e) {
 function wireLink(e) {
     const panel = e.link;
     if (!panel) return;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(panel, 'click', ev => {
         if (ev.target.closest('[data-editor-link-save]')) saveLink(e);
         else if (ev.target.closest('[data-editor-link-remove]')) removeLink(e);
@@ -771,11 +770,11 @@ function updateSlash(e, typed, caret) {
         return;
     }
     if (e.slashDismissed === at.start || (!typed && e.slash.hidden)) return;
-    const score = window.sednaUi?._?.score;
+    const score = window.sednaUi._.score;
     let any = false;
     for (const item of slashItems(e)) {
         const label = (item.getAttribute('data-label') || item.textContent || '').trim();
-        const match = slashUsable(e, item) && (!at.query || !score || score(at.query, label, 0) >= 0);
+        const match = slashUsable(e, item) && (!at.query || score(at.query, label, 0) >= 0);
         item.hidden = !match;
         if (match) any = true;
     }
@@ -843,10 +842,7 @@ function moveSlash(e, step) {
 function wireSlash(e) {
     if (!e.slash) return;
     e.slash.hidden = true;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     const q = e.quill;
     q.on('text-change', (delta, old, source) => { if (source === 'user') updateSlash(e, true, caretAfter(delta)); });
     q.on('selection-change', range => {
@@ -1286,10 +1282,7 @@ function pickedRange(e) {
 
 function wirePick(e) {
     const q = e.quill;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(q.root, 'click', ev => {
         if (!q.isEnabled() || ev.button) return;
         const node = ev.target.closest?.('img, video');
@@ -1470,10 +1463,7 @@ function wireMedia(e) {
     wirePick(e);
     const panel = e.media;
     if (!panel) return;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(panel, 'click', ev => {
         if (ev.target.closest('[data-editor-media-save]')) saveMedia(e);
         else if (ev.target.closest('[data-editor-media-cancel]')) closeMedia(e, true);
@@ -1633,10 +1623,7 @@ function wireBar(e) {
     const bar = e.bar;
     if (!bar) return;
     bar.hidden = true;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(bar, 'click', ev => {
         const c = ev.target.closest(BAR_CONTROL);
         if (c && bar.contains(c) && !c.disabled) barAct(e, c);
@@ -1950,10 +1937,10 @@ function updateMention(e, typed, caret) {
 
 // Shows the rows that match the word after the "@" — every row, when the app answered — or closes the list.
 function renderMention(e, at, appAnswers) {
-    const score = window.sednaUi?._?.score;
+    const score = window.sednaUi._.score;
     let any = false;
     for (const item of mentionItems(e)) {
-        const match = appAnswers || !at.query || !score
+        const match = appAnswers || !at.query
             || score(at.query, mentionLabel(item), 0) >= 0
             || score(at.query, item.getAttribute('data-mention-value') || '', 0) >= 0;
         item.hidden = !match;
@@ -2026,10 +2013,7 @@ function setMentions(e, list) {
 function wireMention(e) {
     if (!e.mention) return;
     e.mention.hidden = true;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     const q = e.quill;
     q.on('text-change', (delta, old, source) => { if (source === 'user') updateMention(e, true, caretAfter(delta)); });
     q.on('selection-change', range => {

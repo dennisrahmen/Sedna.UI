@@ -15,11 +15,11 @@
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b4a400af944090cc",
     "src/Sedna.UI/css-parts/36-modal.css": "d6099aa261e32a04",
     "src/Sedna.UI/css-parts/40-skeleton.css": "33d1ee0284fcf59e",
-    "src/Sedna.UI/css-parts/60-lists.css": "7971254d22a19c81",
-    "src/Sedna.UI/css-parts/63-drawer.css": "3a7221fbe60ce91c",
-    "src/Sedna.UI/js-parts/29-sheet.js": "7541544331abf014",
-    "src/Sedna.UI/js-parts/42-modal-exit.js": "310ae414a1921b0a",
-    "src/Sedna.UI/js-parts/42-modal.js": "13ef1c4a8aabe869"
+    "src/Sedna.UI/css-parts/60-lists.css": "37e5effdab03c237",
+    "src/Sedna.UI/css-parts/63-drawer.css": "4f592463be92e03c",
+    "src/Sedna.UI/js-parts/29-sheet.js": "fb885219d405d8a9",
+    "src/Sedna.UI/js-parts/42-modal-exit.js": "9940b26319a1ab11",
+    "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/modal": {
     "src/Sedna.UI.Catalogue/Components/Pages/Modal.razor": "ad647b5d6e871542",
@@ -39,10 +39,10 @@
     "src/Sedna.UI.Catalogue/Examples/Modal/ScrollingBody.razor": "ebac4d4c817d7d10",
     "src/Sedna.UI.Catalogue/Examples/Modal/Widths.razor": "eb301c8a7abc370f",
     "src/Sedna.UI/css-parts/36-modal.css": "d6099aa261e32a04",
-    "src/Sedna.UI/css-parts/63-drawer.css": "3a7221fbe60ce91c",
-    "src/Sedna.UI/js-parts/29-sheet.js": "7541544331abf014",
-    "src/Sedna.UI/js-parts/42-modal-exit.js": "310ae414a1921b0a",
-    "src/Sedna.UI/js-parts/42-modal.js": "13ef1c4a8aabe869"
+    "src/Sedna.UI/css-parts/63-drawer.css": "4f592463be92e03c",
+    "src/Sedna.UI/js-parts/29-sheet.js": "fb885219d405d8a9",
+    "src/Sedna.UI/js-parts/42-modal-exit.js": "9940b26319a1ab11",
+    "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/palette": {
     "src/Sedna.UI.Catalogue/Components/Pages/Palette.razor": "35bdb469261ab8ca",
@@ -67,6 +67,6 @@
     "src/Sedna.UI.Catalogue/Examples/Spotlight/SpotlightLock.txt": "f2e417ee520aa9ae",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/TourBubble.razor": "bf847b16fe6cbc3e",
     "src/Sedna.UI/css-parts/64-palette-spotlight.css": "ed56f7b7618c7dd9",
-    "src/Sedna.UI/js-parts/41-spotlight.js": "a6e0df6224daba85"
+    "src/Sedna.UI/js-parts/41-spotlight.js": "d1578831b2cefea6"
   }
 }

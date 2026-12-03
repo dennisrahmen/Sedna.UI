@@ -70,17 +70,15 @@
     var formats = {};
 
     /* The formatters for a language, made once. A language the browser does not know
-       falls back to its own, and a browser with no Intl gets plain digits. */
+       falls back to its own. */
     function intl(locale) {
         var key = locale || '';
         if (formats[key]) return formats[key];
-        var made = { number: null, plural: null };
-        if (typeof Intl === 'object' && Intl) {
-            try { made.number = new Intl.NumberFormat(locale || undefined); }
-            catch (e) { try { made.number = new Intl.NumberFormat(); } catch (e2) { made.number = null; } }
-            try { made.plural = new Intl.PluralRules(locale || undefined); }
-            catch (e) { try { made.plural = new Intl.PluralRules(); } catch (e2) { made.plural = null; } }
-        }
+        var made = {};
+        try { made.number = new Intl.NumberFormat(locale || undefined); }
+        catch (e) { made.number = new Intl.NumberFormat(); }
+        try { made.plural = new Intl.PluralRules(locale || undefined); }
+        catch (e) { made.plural = new Intl.PluralRules(); }
         formats[key] = made;
         return made;
     }
@@ -107,13 +105,10 @@
         var tools = intl(host ? host.getAttribute('lang') : '');
         var name = 'data-' + UNITS[unit].name;
         var format = null;
-        if (tools.plural) {
-            var category = tools.plural.select(n);
-            if (CATEGORIES.indexOf(category) >= 0) format = el.getAttribute(name + '-' + category);
-        }
+        var category = tools.plural.select(n);
+        if (CATEGORIES.indexOf(category) >= 0) format = el.getAttribute(name + '-' + category);
         if (format === null) format = el.getAttribute(name);
-        var number = tools.number ? tools.number.format(n) : String(n);
-        return format.split('{n}').join(number);
+        return format.split('{n}').join(tools.number.format(n));
     }
 
     /* What an element shows now, and how long until that changes. */

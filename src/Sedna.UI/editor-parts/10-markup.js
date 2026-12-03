@@ -41,7 +41,7 @@ const warned = new Set();
 function warnOnce(key, message) {
     if (warned.has(key)) return;
     warned.add(key);
-    try { console.warn('Sedna.UI editor: ' + message); } catch (e) { /* ignore */ }
+    console.warn('Sedna.UI editor: ' + message);
 }
 
 // The editor's own controls: inside it, and not inside another editor nested in it.
@@ -84,10 +84,15 @@ function formatsOf(el) {
     return [...wanted];
 }
 
+/* A listener that is taken off again when the editor is disposed. */
+function listen(e, target, type, fn, opts) {
+    target.addEventListener(type, fn, opts);
+    e.cleanups.push(() => target.removeEventListener(type, fn, opts));
+}
+
 /* Whether a key press belongs to an input method that is still composing. The press confirms
    or cancels the composition and is not the reader's command, so every handler of a key that
-   can come from a text field asks first. `keyCode` 229 is what a WebKit keydown that
-   confirms a composition reports with `isComposing` already false. */
+   can come from a text field asks first. The one answer is the main script's. */
 function composing(ev) {
-    return ev.isComposing === true || ev.keyCode === 229;
+    return window.sednaUi._.composing(ev);
 }

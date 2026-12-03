@@ -40,7 +40,7 @@
     };
 
     ui.viewportWidth = function () {
-        return window.innerWidth || document.documentElement.clientWidth || 0;
+        return window.innerWidth;
     };
 
     /* Scrolls the frame's page column back to the top.
@@ -56,7 +56,7 @@
     ui.scrollPageTop = function () {
         var page = document.querySelector('.page');
         if (page) page.scrollTop = 0;
-        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        window.scrollTo(0, 0);
     };
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an
@@ -68,11 +68,10 @@
        question — the cookie is what a server-rendered app's FIRST render reads,
        before there is a circuit to call this from.
 
-       null where Intl is missing or refuses, so a caller falls back to its own
+       null where the zone is not named, so a caller falls back to its own
        configured zone instead of to a wrong one. */
     ui.timeZone = function () {
-        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; }
-        catch (e) { return null; }
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
     };
 
     ui.getItem = function (k) { return readRaw(k); };

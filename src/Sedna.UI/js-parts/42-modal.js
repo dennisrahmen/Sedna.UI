@@ -77,9 +77,8 @@
      <dialog class="modal" closedby="none">             neither does
 
    It is done here, not left to the platform, so the default is the same in every engine and
-   a dialog that says nothing is dismissed by its backdrop. Where the engine implements
-   `closedby` and the dialog says `closedby="any"`, the platform's own light dismiss does it
-   and this stands aside. A dialog opened without a modal (`data-modeless`) has no backdrop
+   a dialog that says nothing is dismissed by its backdrop. A dialog that says
+   `closedby="any"` is left to the platform's own light dismiss, and this stands aside. A dialog opened without a modal (`data-modeless`) has no backdrop
    and is not closed by a click on the page beside it unless it says `closedby="any"`. A
    `.lightbox` fills the screen, so there is no backdrop to click: with `closedby="any"` a
    click on its stage beside the picture stands in.
@@ -192,7 +191,7 @@
            slide and its animations do not advance; the cap covers the rest. */
         idle: function (id) {
             var d = document.getElementById(id);
-            if (!d || d.open || typeof d.getAnimations !== 'function') return Promise.resolve();
+            if (!d || d.open) return Promise.resolve();
             if (document.visibilityState === 'hidden') return Promise.resolve();
 
             // An engine without `overlay` has no closing transition of its own;
@@ -222,8 +221,7 @@
             var open = document.querySelectorAll('dialog:modal');
             d = open.length === 1 ? open[0] : null;
         }
-        return d && d.hasAttribute('data-close-guard') && d.matches(':modal') &&
-            typeof d.requestClose === 'function' ? d : null;
+        return d && d.hasAttribute('data-close-guard') && d.matches(':modal') ? d : null;
     }
 
     // Bubbling, so a combo or a drag that handles its own Escape has cancelled it first.
@@ -246,7 +244,7 @@
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
         e.preventDefault();
-        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+        d.requestClose();
     });
 
     /* The dialog this press would close, or null.
@@ -260,7 +258,7 @@
         if (d.classList.contains('lightbox')) return by === 'any';
         if (!d.matches('.modal, .drawer') || !d.matches(':modal')) return false;
         if (by === 'closerequest' || by === 'none') return false;
-        return !(by === 'any' && 'closedBy' in d);   // the platform does this one
+        return by !== 'any';   // the platform does this one
     }
 
     var besideDown = null;
@@ -289,7 +287,7 @@
         besideDown = null;
         var d = e.button === 0 && !e.defaultPrevented ? beside(e) : null;
         if (!d || d !== was) return;
-        if (typeof d.requestClose === 'function') d.requestClose(); else d.close();
+        d.requestClose();
     });
 
     // A toggle's aria-expanded follows the dialog it controls.
@@ -317,7 +315,7 @@
         }
     }, true);
 
-    // preventDefault() is the standard ask; a returnValue is what older engines read.
+    // preventDefault() asks for the leave-page prompt; the standard still defines a returnValue as the same ask.
     window.addEventListener('beforeunload', function (e) {
         if (!document.querySelector('[data-close-guard][data-dirty]')) return;
         e.preventDefault();

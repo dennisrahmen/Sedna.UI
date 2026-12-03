@@ -85,7 +85,7 @@
             name: control.getAttribute('data-qr-name') || undefined
         }).catch(function (err) {
             // The module has already said so on the code, as `sedna-qr-error`.
-            try { console.error('Sedna.UI qr:', err); } catch (x) { /* ignore */ }
+            console.error('Sedna.UI qr:', err);
         });
     });
 

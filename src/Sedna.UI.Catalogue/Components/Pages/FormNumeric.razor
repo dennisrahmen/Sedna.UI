@@ -1,20 +1,10 @@
 @page "/form-numeric"
 
 <CatHead Title="Ranges and steppers">
-    The controls whose native internals have to be named per engine. Everything here restates one
-    design in several vendor pseudo-elements. Date and time inputs, the other such family, have
+    The controls whose native internals are reached through vendor pseudo-elements. Date and time
+    inputs, the other such family, have
     <a href="/form-datetime">a page of their own</a>.
 </CatHead>
-
-<div class="callout callout--warn">
-    <i class="ri-information-line"></i>
-    <div class="callout-body">
-        <span class="callout-title">One rule per engine, never a shared list</span>
-        The two engines expose different pseudo-elements and cannot be combined into one selector
-        list: an unknown pseudo-element invalidates the whole rule, so a shared
-        <code>::-webkit-…, ::-moz-…</code> list applies in neither browser. Write one rule per engine.
-    </div>
-</div>
 
 <CatGroup Title="Ranges">
     <CatExample TExample="Examples.FormNumeric.Range" Title="One thumb" Demo="ex-demo--block">
@@ -110,9 +100,8 @@
         </p>
         <p>
             Give each button an <code>aria-label</code>: <code>+</code> and <code>&minus;</code> are
-            announced as &ldquo;plus&rdquo; and &ldquo;minus&rdquo; without saying what of. Hiding the
-            native spinner needs both the Firefox property and the WebKit pseudo-element; neither implies
-            the other.
+            announced as &ldquo;plus&rdquo; and &ldquo;minus&rdquo; without saying what of. The native
+            spinner is hidden through its two <code>::-webkit-</code> pseudo-elements.
         </p>
     </CatExample>
 

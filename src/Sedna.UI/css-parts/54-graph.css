@@ -48,8 +48,8 @@
     overflow: hidden;
     border-radius: inherit;
     /* No selection highlight across the toolbar and the labels while dragging the view. */
-    user-select: none;
     -webkit-user-select: none;
+    user-select: none;
 }
 .graph--sm { --graph-height: 18rem; }
 .graph--lg { --graph-height: 38rem; }

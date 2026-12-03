@@ -79,7 +79,7 @@ let registered = false;
 
 function register(blazor) {
     if (blazor) wireStatusBars(blazor);
-    if (registered || !blazor || typeof blazor.registerCustomEventType !== 'function') return;
+    if (registered || !blazor) return;
     registered = true;
     for (const name of events) {
         // Blazor throws on a name registered twice, and an app may have registered one of
@@ -97,8 +97,12 @@ function started() {
     // The surface loader holds graphs and editors only on a page carrying interactive
     // markers, and releases itself after a few seconds if this is never called. One hold
     // serves every surface; each front door hands out the same release.
-    window.sednaUi?.graph?.release?.();
-    window.sednaUi?.editor?.release?.();
+    // A layout that does not load Sedna.UI.js, or a script that failed to load, still gets this
+    // module from Blazor.
+    const ui = window.sednaUi;
+    if (!ui) return;
+    ui.graph.release();
+    ui.editor.release();
 }
 
 // Every hosting model calls a different one of these: a Blazor Web App `afterWebStarted`

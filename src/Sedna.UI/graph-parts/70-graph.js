@@ -317,7 +317,7 @@ function select(g, ele) {
 function open(g, ele, keyboard) {
     const detail = nodeDetail(ele, { keyboard: !!keyboard });
     // The same address rule as every href the main script writes (ui._.safeHref).
-    const href = window.sednaUi?._?.safeHref?.(detail.href);
+    const href = window.sednaUi._.safeHref(detail.href);
     if (!g.emit('sedna-graph-open', detail, true) || !href) return;
     const a = document.createElement('a');
     a.href = href;
@@ -913,7 +913,7 @@ function wire(g) {
 }
 
 function report(e) {
-    try { console.error('Sedna.UI graph:', e); } catch (x) { /* ignore */ }
+    console.error('Sedna.UI graph:', e);
 }
 
 async function start(g) {
@@ -1138,7 +1138,7 @@ function makeApi(g) {
                 data = await fetchData(g.options.src);
             } catch (e) {
                 g.failed = true;
-                try { console.warn('Sedna.UI graph: ' + e.message); } catch (x) { /* ignore */ }
+                console.warn('Sedna.UI graph: ' + e.message);
                 changed(g);
                 return stats(g);
             }

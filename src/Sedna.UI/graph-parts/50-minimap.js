@@ -170,7 +170,7 @@ function minimap(g, canvas) {
         draw();
         // The pointer that pressed is the only one that moves the view.
         dragging = e.pointerId;
-        canvas.setPointerCapture?.(e.pointerId);
+        canvas.setPointerCapture(e.pointerId);
         g.touched = true;
         centreOn(e);
         e.preventDefault();
@@ -179,7 +179,7 @@ function minimap(g, canvas) {
     const onUp = e => {
         if (dragging === false || e.pointerId !== dragging) return;
         dragging = false;
-        canvas.releasePointerCapture?.(e.pointerId);
+        canvas.releasePointerCapture(e.pointerId);
         settle(g);
     };
     const onWheel = e => {

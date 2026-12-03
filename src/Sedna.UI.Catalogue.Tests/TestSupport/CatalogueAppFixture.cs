@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Playwright;
+using Sedna.UI.Tests.TestSupport;
 
 namespace Sedna.UI.Catalogue.Tests.TestSupport;
 
@@ -89,8 +90,9 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
 
         try
         {
-            _playwright = await Playwright.CreateAsync();
-            Browser = await BrowserEngine.Of(_playwright).LaunchAsync(new() { Headless = true });
+            _playwright = await Bounded.Within(Playwright.CreateAsync(), Bounded.Start, "Starting the Playwright driver");
+            Browser = await Bounded.Within(BrowserEngine.Of(_playwright).LaunchAsync(new() { Headless = true, Timeout = (float)Bounded.Start.TotalMilliseconds }),
+                Bounded.Start, $"Launching {BrowserEngine.Name}");
         }
         catch (Exception ex)
         {
@@ -102,10 +104,10 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        if (Browser is not null) await Browser.DisposeAsync();
+        if (Browser is not null) await Bounded.Within(Browser.DisposeAsync().AsTask(), Bounded.Stop, "Closing the browser");
         _playwright?.Dispose();
-        if (_factory is not null) await _factory.DisposeAsync();
-        if (_baseFactory is not null) await _baseFactory.DisposeAsync();
+        if (_factory is not null) await Bounded.Within(_factory.DisposeAsync().AsTask(), Bounded.Stop, "Stopping the catalogue");
+        if (_baseFactory is not null) await Bounded.Within(_baseFactory.DisposeAsync().AsTask(), Bounded.Stop, "Stopping the catalogue's base host");
     }
 
     /// <summary>The absolute URL of a route on the running app.</summary>

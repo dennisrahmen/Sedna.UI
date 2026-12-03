@@ -50,7 +50,7 @@
     var pinned = new WeakSet();   // hover cards a click has pinned open
 
     function isOpen(panel) {
-        try { return panel.matches(':popover-open'); } catch (err) { return false; }
+        return panel.matches(':popover-open');
     }
 
     /* Whether the trigger is a control that opens a panel and can say so: a button, a link or
@@ -64,7 +64,7 @@
     }
 
     function show(panel, trigger) {
-        if (!panel || typeof panel.showPopover !== 'function') return;
+        if (!panel) return;
         var was = triggers.get(panel);
         if (trigger) {
             triggers.set(panel, trigger);
@@ -84,17 +84,15 @@
     }
 
     function hide(panel) {
-        try { if (panel && panel.matches(':popover-open')) panel.hidePopover(); }
-        catch (err) { /* already closed */ }
+        if (panel && panel.matches(':popover-open')) panel.hidePopover();
     }
 
     ui.popover = {
         show: show,
         hide: hide,
         toggle: function (panel, trigger) {
-            var open = false;
-            try { open = panel.matches(':popover-open'); } catch (err) { /* no :popover-open */ }
-            if (open) hide(panel); else show(panel, trigger);
+            if (!panel) return;
+            if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
         },
         /* The element a popover was opened from: the one show() was given, or its
            popovertarget button. 22-anchored.js closes a panel whose trigger scrolled. */
@@ -161,8 +159,7 @@
        Not one it sits inside — it opens as that one's child — and not another hover card,
        which is only a glance and gives way. */
     function blocked(panel, trigger) {
-        var open;
-        try { open = document.querySelectorAll(':popover-open'); } catch (err) { return false; }
+        var open = document.querySelectorAll(':popover-open');
         for (var i = 0; i < open.length; i++) {
             var p = open[i];
             if (p === panel || p.contains(panel)) continue;

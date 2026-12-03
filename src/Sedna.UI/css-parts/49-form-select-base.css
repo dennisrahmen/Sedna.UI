@@ -35,23 +35,13 @@
    render. Nothing in THIS file depends on that: with scripting blocked a select
    still has its theme, its drop-down and its caret, and only the copy is missing.
 
-   ── Why almost none of this is inside @supports ──
-   `::picker(select)`, `::picker-icon` and `::checkmark` are unknown selectors to a
-   browser that cannot do base appearance, and an unknown pseudo-element drops the
-   whole rule. So those rules gate themselves, and only the two `appearance`
-   declarations — which are valid property/value pairs either way — need asking.
-
-   The fallback caret lives in 45-form-controls.css behind `@supports not`, so
-   nothing here has to undo it.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Both halves, or neither. A picker only takes base appearance when its select
    already has it, so opting the select in alone gets a themed box above a
    platform-drawn list — which is worse than not opting in at all. */
-@supports (appearance: base-select) {
-    .form-select { appearance: base-select; }
-    .form-select::picker(select) { appearance: base-select; }
-}
+.form-select { appearance: base-select; }
+.form-select::picker(select) { appearance: base-select; }
 
 /* ── The closed box ─────────────────────────────────────────────────────────
    The field shape is already right: height, surface, border, radius, type and the
@@ -66,24 +56,21 @@
    rather than on `<selectedcontent>` because a select with no `<button>` of its
    own has no `<selectedcontent>` to reach — the browser's is out of the document.
 
-   `padding-inline-end` goes back to the leading side's value: the caret is a real
-   child here, so the 32px the fallback reserves for a painted one would be 32px of
-   empty space beyond it. */
-@supports (appearance: base-select) {
-    .form-select {
-        align-items: center;
-        gap: var(--space-4);
-        padding-inline-end: var(--space-5);
-        white-space: nowrap;
-        overflow: hidden;
-        text-align: start;
-    }
-
-    /* The tiers give the trailing side back too, or a small select keeps the
-       normal one's inline-end padding and comes out lopsided. */
-    .form-select--sm { padding-inline-end: var(--space-4); }
-    .form-select--lg { padding-inline-end: var(--space-7); }
+   `padding-inline-end` is the leading side's value: the caret is a real child here,
+   so no room is reserved beside it. */
+.form-select {
+    align-items: center;
+    gap: var(--space-4);
+    padding-inline-end: var(--space-5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-align: start;
 }
+
+/* The tiers give the trailing side back too, or a small select keeps the
+   normal one's inline-end padding and comes out lopsided. */
+.form-select--sm { padding-inline-end: var(--space-4); }
+.form-select--lg { padding-inline-end: var(--space-7); }
 
 /* The value, when the markup supplies its own button. A clone of the chosen
    option, so it is laid out the same way an option is — and the min-inline-size
@@ -101,20 +88,15 @@
 .form-select selectedcontent .option-hint { display: none; }
 
 /* The base-appearance select lays the label and the hint out itself, so the
-   separator between them is noise here and goes. It exists for the fallback
-   below, where an <option> is one text node and the two would otherwise run
-   together — "Frankfurteu-central-1" — in the list and in the closed box alike. */
-@supports (appearance: base-select) {
-    .form-select .option-sep { display: none; }
-}
+   separator between them is noise here and goes. */
+.form-select .option-sep { display: none; }
 
 /* ── The caret ──────────────────────────────────────────────────────────────
-   The same arrow the fallback paints, drawn once as a box instead of twice as a
-   background: two 5px triangles side by side. `margin-inline-start: auto` is what
+   An arrow drawn once as a box: two 5px triangles side by side. `margin-inline-start: auto` is what
    holds it at the trailing edge — the flex layout is logical, so this is the whole
    of the RTL story for the base-appearance select.
 
-   It turns over when the list is open, which the painted caret could never do. */
+   It turns over when the list is open. */
 .form-select::picker-icon {
     content: '';
     width: 10px;
@@ -189,9 +171,7 @@
     box-shadow: var(--shadow-dropdown);
     color: var(--fg);
     font-size: var(--text-4);
-    /* One edge, because there is only one placement now. `margin-block` on both was
-       the workaround for the UA's fallback list, which flipped the panel above the
-       select without carrying the margin with it and left it sitting flush. */
+    /* One edge, because there is one placement. */
     margin-block-start: var(--space-2);
     opacity: 0;
     /* `display` and `overlay` are discrete, and without allow-discrete the panel
@@ -262,10 +242,9 @@
 
    A margin between adjacent rows, and NOT `display: flex` with a `gap` on the picker,
    which is the obvious way to write it: forcing a display on `::picker(select)`
-   CRASHES the renderer in Chromium 141 — the whole tab, not the control. Fixed by
-   152, but 141 is a version consuming apps are still on. The margin needs no display
-   change and reaches the rows inside an `<optgroup>` for free, which the picker's own
-   gap would not have done anyway. */
+   crashed the renderer in Chromium 141, the whole tab and not the control. The margin
+   needs no display change and reaches the rows inside an `<optgroup>` for free, which
+   the picker's own gap would not do. */
 .form-select option + option { margin-block-start: var(--space-1); }
 
 /* :focus is the option the keyboard is on, which is a different thing from the one
@@ -333,13 +312,12 @@
        <optgroup label="Regions"><legend>Regions</legend> … </optgroup>
 
    The attribute's heading is drawn by the browser outside this document and cannot be
-   themed — the rules below would do nothing to it — so it is what a browser without base
-   appearance shows, and the `<legend>` is what this one does. Keep both.
+   themed — the rules below would do nothing to it — so the `<legend>` is what is drawn
+   here. Keep both.
 
    One line divides two groups, and the CSS draws it: the second group takes a hairline
    and a step of space above it, so there is nothing to write between groups. An `<hr>`
-   between them was the habit, and it drew a second line beside this one, and beside the
-   platform's own in a browser that separates its groups itself — so an `<hr>` that
+   between them was the habit, and it drew a second line beside this one, so an `<hr>` that
    directly precedes a group is the divider and the group draws none. `<hr>` is for the
    place a group is not: between loose options.
 
@@ -373,78 +351,70 @@
    picker to place and no caret to draw. What it needs is `border-box` — base
    appearance hands a list box `content-box`, so a width set on it comes out wider
    than everything beside it — and the row arithmetic below. */
-@supports (appearance: base-select) {
-    .form-select[multiple],
-    .form-select[size]:not([size="1"]) {
-        box-sizing: border-box;
-        --surface-here: var(--bg);
-        --muted-here: var(--muted);
-        white-space: normal;
-        overflow: auto;
-        /* ── The box is measured here, not left to `size` ──
-           A list box the browser sizes is exactly `size` times its own LINE-HEIGHT
-           tall — border and padding included, because everything here is
-           `border-box` — and it decides that before it knows anything about the rows
-           inside. So any block padding came straight out of the rows: `size="4"` drew
-           two and a half of the four rows it had asked for, above a scrollbar it
-           should not have had, and the panel therefore had to keep none. Which is
-           what left every list box's first row flush against its own top border,
-           alone among the panels in this library.
+.form-select[multiple],
+.form-select[size]:not([size="1"]) {
+    box-sizing: border-box;
+    --surface-here: var(--bg);
+    --muted-here: var(--muted);
+    white-space: normal;
+    overflow: auto;
+    /* ── The box is measured here, not left to `size` ──
+       A list box the browser sizes is exactly `size` times its own LINE-HEIGHT
+       tall — border and padding included, because everything here is
+       `border-box` — and it decides that before it knows anything about the rows
+       inside. So any block padding came straight out of the rows: `size="4"` drew
+       two and a half of the four rows it had asked for, above a scrollbar it
+       should not have had, and the panel therefore had to keep none. Which is
+       what left every list box's first row flush against its own top border,
+       alone among the panels in this library.
 
-           `attr()` is what breaks that: the height is declared as the row budget PLUS
-           the padding, so the padding no longer competes with the rows. The row is
-           still built to fit — `2.4`, which lands it on the height a `.menu-item` has
-           — and the arithmetic below is exact rather than approximate.
+       `attr()` is what breaks that: the height is declared as the row budget PLUS
+       the padding, so the padding no longer competes with the rows. The row is
+       still built to fit — `2.4`, which lands it on the height a `.menu-item` has
+       — and the arithmetic below is exact rather than approximate.
 
-           `max(2, …)` is a floor, not a preference: `size="0"` is legal to write and
-           would otherwise compute a box with no height at all. The fallback `4` is for
-           `multiple` with no `size`, which is the number the browser uses too.
+       `max(2, …)` is a floor, not a preference: `size="0"` is legal to write and
+       would otherwise compute a box with no height at all. The default `4` is for
+       `multiple` with no `size`, which is the number the browser uses too. */
+    block-size: calc(max(2, attr(size type(<number>), 4)) * 2.4em + var(--space-2) * 2);
+    /* Both axes now, so a row's rounded hover and `:checked` fill sit at the same
+       inset from the box's border as a `::picker(select)` row does from the
+       panel's. */
+    padding: var(--space-2);
+    /* The row height, the same 2.4 as `block-size` above, so the two cannot disagree. */
+    line-height: 2.4;
+}
+/* Two pixels per row out of the budget, for the gap below it. The box is `size`
+   rows plus the padding, so what has to come out of the rows is exactly the gaps
+   between them — and there is one fewer of those than there are rows, which is
+   what pays for the box's own 2px border. `size` rows in a `size` box therefore
+   fit exactly, with no scrollbar and no sliver of panel under the last one. */
+.form-select[multiple] option,
+.form-select[size]:not([size="1"]) option {
+    padding-block: 0;
+    line-height: calc(2.4em - 2px);
+}
+/* The same gap a `::picker(select)` row gets, and for the same reason now that a
+   chosen row is filled: without it two chosen rows next to each other merged
+   into one tinted block. It has to be paid for out of the `size` budget, which
+   is what the three pixels above are — this is the one measurement in the file
+   where the row height and the gap are a single sum. */
+.form-select[multiple] option + option,
+.form-select[size]:not([size="1"]) option + option {
+    margin-block-start: var(--space-1);
+}
 
-           A browser without typed `attr()` drops the declaration and gets `auto`,
-           which is the browser-sized box above — the rows lose the padding again and
-           the box scrolls one row early. Nothing else changes, and the floor is
-           current Chromium, which has had it since 133. */
-        block-size: calc(max(2, attr(size type(<number>), 4)) * 2.4em + var(--space-2) * 2);
-        /* Both axes now, so a row's rounded hover and `:checked` fill sit at the same
-           inset from the box's border as a `::picker(select)` row does from the
-           panel's. */
-        padding: var(--space-2);
-        /* Only the fallback path reads this — `block-size` above has already decided
-           the height. It is the same 2.4, so the two cannot disagree. */
-        line-height: 2.4;
-    }
-    /* Two pixels per row out of the budget, for the gap below it. The box is `size`
-       rows plus the padding, so what has to come out of the rows is exactly the gaps
-       between them — and there is one fewer of those than there are rows, which is
-       what pays for the box's own 2px border. `size` rows in a `size` box therefore
-       fit exactly, with no scrollbar and no sliver of panel under the last one. */
-    .form-select[multiple] option,
-    .form-select[size]:not([size="1"]) option {
-        padding-block: 0;
-        line-height: calc(2.4em - 2px);
-    }
-    /* The same gap a `::picker(select)` row gets, and for the same reason now that a
-       chosen row is filled: without it two chosen rows next to each other merged
-       into one tinted block. It has to be paid for out of the `size` budget, which
-       is what the three pixels above are — this is the one measurement in the file
-       where the row height and the gap are a single sum. */
-    .form-select[multiple] option + option,
-    .form-select[size]:not([size="1"]) option + option {
-        margin-block-start: var(--space-1);
-    }
+/* A row carrying `.option-text` is two lines and cannot live inside the
+   single-line budget above — squeezed into it, the second line was clipped by
+   the row below. It gets its block padding back and measures itself.
 
-    /* A row carrying `.option-text` is two lines and cannot live inside the
-       single-line budget above — squeezed into it, the second line was clipped by
-       the row below. It gets its block padding back and measures itself.
-
-       The cost is that `size` stops being the number of rows on show: the box is
-       still `size` times the box's own line-height, and these rows are taller than
-       that. Which is the honest outcome — a list of two-line rows has no single row
-       height to divide by — and the box scrolls, as it already does for a list
-       longer than `size`. Set `size` to about half the rows you want visible. */
-    .form-select[multiple] option:has(.option-text),
-    .form-select[size]:not([size="1"]) option:has(.option-text) {
-        padding-block: var(--space-3);
-        line-height: round(1.4em, 2px);
-    }
+   The cost is that `size` stops being the number of rows on show: the box is
+   still `size` times the box's own line-height, and these rows are taller than
+   that. Which is the honest outcome — a list of two-line rows has no single row
+   height to divide by — and the box scrolls, as it already does for a list
+   longer than `size`. Set `size` to about half the rows you want visible. */
+.form-select[multiple] option:has(.option-text),
+.form-select[size]:not([size="1"]) option:has(.option-text) {
+    padding-block: var(--space-3);
+    line-height: round(1.4em, 2px);
 }

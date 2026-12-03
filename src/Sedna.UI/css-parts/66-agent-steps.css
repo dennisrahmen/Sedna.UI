@@ -80,7 +80,6 @@
     list-style: none;
     transition: color var(--motion-fast);
 }
-.reasoning > summary::-webkit-details-marker { display: none; }
 .reasoning > summary:hover { color: var(--fg); }
 .reasoning > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-small); }
 .reasoning-chevron { inline-size: 1.25rem; text-align: center; font-size: var(--text-6); transition: rotate var(--motion-fast); }
@@ -146,7 +145,6 @@
     cursor: pointer;
     list-style: none;
 }
-.agent-step > summary::-webkit-details-marker { display: none; }
 .agent-step-label { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; }
 .agent-step-label > i { color: var(--muted); font-size: var(--text-5); }
 .agent-step-meta { margin-inline-start: auto; color: var(--muted); font-size: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }

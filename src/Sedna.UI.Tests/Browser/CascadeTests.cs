@@ -19,12 +19,6 @@ public class CascadeTests : ScriptTestBase
 
         var (page, problems) = await OpenStyled("<p>fixture</p>");
 
-        // Which of the two selects this engine draws. The caret case below is the one
-        // assertion whose TARGET moves with it: the painted caret and the
-        // ::picker-icon one are the same five pixels, on two different boxes.
-        var baseSelect = await page.EvaluateAsync<bool>(
-            "() => CSS.supports('appearance', 'base-select')");
-
         // Each case is a class whose whole job is one property, placed inside the
         // component that also sets it. This is the shape of every cascade bug this
         // library has had: nothing errors, the class simply loses.
@@ -48,14 +42,9 @@ public class CascadeTests : ScriptTestBase
              // The bar is the cell's ::before, drawn over the lines around the row.
              "#probe", "::before", "backgroundColor", "rgb(255, 107, 74)"),
 
-            // The two carets are mutually exclusive, and this is what says so. Where
-            // base appearance is available the arrow is a real ::picker-icon box, and
-            // 45-form-controls.css's painted one is behind `@supports not` for exactly
-            // that reason — drop the gate and a select grows two arrows, one of them
-            // under the other. In a browser without base appearance the roles swap and
-            // both halves of this still hold.
+            // The caret is a real ::picker-icon box, and no background paints a second one.
             ("<select class='form-input form-select'><option>a</option></select>",
-             "select", baseSelect ? "::picker-icon" : "",
+             "select", "::picker-icon",
              "backgroundSize", "5px 5px, 5px 5px"),
 
             // The input group's inner control must give up its own border, or the

@@ -1,15 +1,12 @@
 /* ── Range, stepper and date/time controls ──────────────────────────────────
-   The three native controls whose internals need naming per engine. Everything here
-   is a restatement of the same design in different vendor pseudo-elements — the
-   duplication is the platform's, not a choice.
+   The three native controls whose internals are reached through vendor
+   pseudo-elements.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* ── Range ──────────────────────────────────────────────────────────────────
    `appearance: none` removes the whole native widget, track included, so the track
-   and thumb are both drawn here. The two engines expose different pseudo-elements
-   and CANNOT be combined into one selector list: an unknown pseudo-element
-   invalidates the entire rule, so a shared `::-webkit-…, ::-moz-…` list would apply
-   in neither browser. Hence two blocks that look copy-pasted.
+   and thumb are both drawn here. Both engines expose the widget through the
+   `::-webkit-slider-*` pseudo-elements.
 
    Every length is logical — inline along the track, block across it — so the same
    rules draw a vertical range, whose writing mode turns both axes.
@@ -56,21 +53,8 @@
     border: none;
     border-radius: 50%;
 }
-.form-range::-moz-range-track {
-    block-size: var(--range-track);
-    background: var(--progress-track);
-    border-radius: var(--radius-pill);
-}
-.form-range::-moz-range-thumb {
-    inline-size: var(--range-thumb);
-    block-size: var(--range-thumb);
-    background: var(--range-on);
-    border: none;
-    border-radius: 50%;
-}
 .form-range:focus-visible { outline: none; }
 .form-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--focus-ring); }
-.form-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--focus-ring); }
 .form-range:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
 /* The value readout beside a range. Tabular and fixed-width, so the track does not
@@ -171,7 +155,6 @@
     z-index: calc(1 + min(1, round(down, var(--range-start) * 2, 1)));
 }
 .form-range-box > .form-range::-webkit-slider-runnable-track { background: none; }
-.form-range-box > .form-range::-moz-range-track { background: none; }
 .form-range-box > .form-range:disabled { opacity: 1; }
 .form-range-box:has(> .form-range:disabled) { opacity: var(--disabled-opacity); }
 
@@ -179,9 +162,7 @@
    only the thumbs take the pointer. A read-only range takes none (69-busy.css). */
 .form-range-box:has(> .form-range ~ .form-range) > .form-range { pointer-events: none; }
 .form-range-box:has(> .form-range ~ .form-range) > .form-range::-webkit-slider-thumb { pointer-events: auto; }
-.form-range-box:has(> .form-range ~ .form-range) > .form-range::-moz-range-thumb { pointer-events: auto; }
 .form-range-box:has(> .form-range ~ .form-range) > .form-range[aria-readonly="true"]::-webkit-slider-thumb { pointer-events: none; }
-.form-range-box:has(> .form-range ~ .form-range) > .form-range[aria-readonly="true"]::-moz-range-thumb { pointer-events: none; }
 
 /* The marks and their labels, in the third row: each option is a zero-width point,
    spread from the thumb's centre at min to its centre at max, with its mark and its
@@ -297,12 +278,10 @@
     text-align: center;
     border-radius: 0;
     font-variant-numeric: tabular-nums;
-    /* Hides the native spinner. Firefox needs the property, WebKit needs the
-       pseudo-element; neither implies the other. */
-    appearance: textfield;
 }
+/* Hides the native spinner. */
 .stepper .form-input::-webkit-outer-spin-button,
-.stepper .form-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper .form-input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 /* The buttons take the input's edge. A `.btn` draws `--border`, the quiet edge of a
    button on its own, and the input draws `--field-border`, the controls' 3:1 edge: side by
    side the one shared line between them was the button's, and the field ran into the

@@ -513,7 +513,7 @@
 .tr-filter .input-affix:first-child + .form-input { padding-inline-start: 0; }
 .tr-filter .input-affix:not(:first-child, :last-child) { padding-inline: 0; }
 .tr-filter .form-input::-webkit-inner-spin-button,
-.tr-filter .form-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tr-filter .form-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 
 /* ── A filtered column ──────────────────────────────────────────────────────
    `.col-filtered` on the header cell of a column whose filter is set, and on its

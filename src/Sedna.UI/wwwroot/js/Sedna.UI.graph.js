@@ -25,7 +25,7 @@ let warned = new Set();
 function warnOnce(key, message) {
     if (warned.has(key)) return;
     warned.add(key);
-    try { console.warn('Sedna.UI graph: ' + message); } catch (e) { /* ignore */ }
+    console.warn('Sedna.UI graph: ' + message);
 }
 function toneOf(value) {
     if (value === undefined || value === null || value === '') return null;
@@ -1360,11 +1360,7 @@ function pixelRatioOf(el) {
     return Math.min(screen * cssZoomOf(el), Math.max(screen, 3));
 }
 function cssZoomOf(el) {
-    if (!el) return 1;
-    if (el.currentCSSZoom > 0) return el.currentCSSZoom;
-    const laid = el.offsetWidth;
-    const drawn = laid > 0 ? el.getBoundingClientRect().width : 0;
-    return drawn > 0 ? drawn / laid : 1;
+    return el ? window.sednaUi._.zoomOf(el) : 1;
 }
 function fitAll(g) {
     g.touched = false;
@@ -1939,7 +1935,7 @@ function minimap(g, canvas) {
         dirty = true;
         draw();
         dragging = e.pointerId;
-        canvas.setPointerCapture?.(e.pointerId);
+        canvas.setPointerCapture(e.pointerId);
         g.touched = true;
         centreOn(e);
         e.preventDefault();
@@ -1948,7 +1944,7 @@ function minimap(g, canvas) {
     const onUp = e => {
         if (dragging === false || e.pointerId !== dragging) return;
         dragging = false;
-        canvas.releasePointerCapture?.(e.pointerId);
+        canvas.releasePointerCapture(e.pointerId);
         settle(g);
     };
     const onWheel = e => {
@@ -2034,7 +2030,7 @@ function tips(g) {
             }
             const d = ele.data();
             const words = ele.isNode() ? [d.label, d.meta].filter(Boolean).join(' — ') : d.label;
-            if (words && window.sednaUi?.tips?.at) window.sednaUi.tips.at(rectOf(ele), words, 'top');
+            if (words) window.sednaUi.tips.at(rectOf(ele), words, 'top');
         };
         if (now) go();
         else timer = setTimeout(go, 120);
@@ -2045,7 +2041,7 @@ function tips(g) {
         showing = null;
         forNodes?.setAttribute('hidden', '');
         forEdges?.setAttribute('hidden', '');
-        window.sednaUi?.tips?.hide?.();
+        window.sednaUi.tips.hide();
     }
     return { show, hide, get showing() { return showing; } };
 }
@@ -3458,7 +3454,7 @@ function select(g, ele) {
 }
 function open(g, ele, keyboard) {
     const detail = nodeDetail(ele, { keyboard: !!keyboard });
-    const href = window.sednaUi?._?.safeHref?.(detail.href);
+    const href = window.sednaUi._.safeHref(detail.href);
     if (!g.emit('sedna-graph-open', detail, true) || !href) return;
     const a = document.createElement('a');
     a.href = href;
@@ -3905,7 +3901,7 @@ function wire(g) {
     }
 }
 function report(e) {
-    try { console.error('Sedna.UI graph:', e); } catch (x) { /* ignore */ }
+    console.error('Sedna.UI graph:', e);
 }
 async function start(g) {
     const el = g.el;
@@ -4104,7 +4100,7 @@ function makeApi(g) {
                 data = await fetchData(g.options.src);
             } catch (e) {
                 g.failed = true;
-                try { console.warn('Sedna.UI graph: ' + e.message); } catch (x) { /* ignore */ }
+                console.warn('Sedna.UI graph: ' + e.message);
                 changed(g);
                 return stats(g);
             }

@@ -401,10 +401,7 @@ function pickedRange(e) {
 
 function wirePick(e) {
     const q = e.quill;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(q.root, 'click', ev => {
         if (!q.isEnabled() || ev.button) return;
         const node = ev.target.closest?.('img, video');
@@ -585,10 +582,7 @@ function wireMedia(e) {
     wirePick(e);
     const panel = e.media;
     if (!panel) return;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     on(panel, 'click', ev => {
         if (ev.target.closest('[data-editor-media-save]')) saveMedia(e);
         else if (ev.target.closest('[data-editor-media-cancel]')) closeMedia(e, true);

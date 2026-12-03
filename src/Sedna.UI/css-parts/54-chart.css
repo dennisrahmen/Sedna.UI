@@ -101,8 +101,8 @@
     font-family: var(--font-sans);
     font-size: var(--text-2);
     font-variant-numeric: tabular-nums;
-    user-select: none;
     -webkit-user-select: none;
+    user-select: none;
 }
 .chart-grid line {
     stroke: var(--border);

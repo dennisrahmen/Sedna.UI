@@ -25,12 +25,11 @@
     var GROUP = '.cal-month, .cal-months, .cal-years';
     var ITEM = 'button.cal-day, button.cal-pick';
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     function groupOf(el) { return el && el.closest ? el.closest(GROUP) : null; }
 
     function itemsOf(group) {
-        return toArray(group.querySelectorAll(ITEM)).filter(function (b) { return groupOf(b) === group; });
+        return Array.from(group.querySelectorAll(ITEM)).filter(function (b) { return groupOf(b) === group; });
     }
 
     // A day the reader cannot choose: disabled, or marked so for assistive technology.
@@ -55,7 +54,7 @@
     }
 
     function init() {
-        toArray(document.querySelectorAll(GROUP)).forEach(function (g) {
+        Array.from(document.querySelectorAll(GROUP)).forEach(function (g) {
             // Where the reader is, the stop stays; elsewhere it follows what is chosen.
             if (g.querySelector(ITEM)) rove(g, g.contains(document.activeElement) ? groupHolds(g) : null);
         });
@@ -123,12 +122,7 @@
         if (group && !off(from)) rove(group, from);
     });
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        (window.queueMicrotask || setTimeout)(function () { queued = false; init(); });
-    }
+    var soon = ui._.coalesce(function () { init(); });
 
     function start() {
         init();

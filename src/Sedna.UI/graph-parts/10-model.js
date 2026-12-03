@@ -57,7 +57,7 @@ let warned = new Set();
 function warnOnce(key, message) {
     if (warned.has(key)) return;
     warned.add(key);
-    try { console.warn('Sedna.UI graph: ' + message); } catch (e) { /* ignore */ }
+    console.warn('Sedna.UI graph: ' + message);
 }
 
 function toneOf(value) {

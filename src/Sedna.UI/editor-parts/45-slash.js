@@ -117,11 +117,11 @@ function updateSlash(e, typed, caret) {
         return;
     }
     if (e.slashDismissed === at.start || (!typed && e.slash.hidden)) return;
-    const score = window.sednaUi?._?.score;
+    const score = window.sednaUi._.score;
     let any = false;
     for (const item of slashItems(e)) {
         const label = (item.getAttribute('data-label') || item.textContent || '').trim();
-        const match = slashUsable(e, item) && (!at.query || !score || score(at.query, label, 0) >= 0);
+        const match = slashUsable(e, item) && (!at.query || score(at.query, label, 0) >= 0);
         item.hidden = !match;
         if (match) any = true;
     }
@@ -189,10 +189,7 @@ function moveSlash(e, step) {
 function wireSlash(e) {
     if (!e.slash) return;
     e.slash.hidden = true;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     const q = e.quill;
     q.on('text-change', (delta, old, source) => { if (source === 'user') updateSlash(e, true, caretAfter(delta)); });
     q.on('selection-change', range => {

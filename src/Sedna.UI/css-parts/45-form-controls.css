@@ -3,17 +3,8 @@
    one resets the browser's native control and redraws it, which is most of the
    code in the family and none of the shape of it.
 
-   This file must stay numbered ABOVE 34: `.form-select` and `.form-input` have
-   equal specificity, so the caret's background-image survives the `background`
-   shorthand in the shared field rule on source order alone. Renumber this below
-   34 and the caret silently disappears.
-
-   The select this file draws is the FALLBACK one — the control a browser without
-   `appearance: base-select` renders, where the option list belongs to the platform
-   and the only part CSS can reach is the closed box. 49-form-select-base.css draws
-   the other one, and the two do not overlap: everything particular to the fallback
-   sits inside the `@supports not` block below, so nothing there has to be undone
-   later.
+   The closed box of the select is drawn by 49-form-select-base.css, which takes the
+   control out of the platform's hands; this file holds the rules the two share.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* `class="form-select"` is the whole class list a dropdown needs. The field shape
@@ -31,47 +22,10 @@
 .form-select[multiple],
 .form-select[size]:not([size="1"]) { cursor: auto; }
 
-/* ── The fallback caret ─────────────────────────────────────────────────────
-   Only for a browser that cannot do base appearance. Where it can, the caret is
-   the real `::picker-icon` pseudo-element in 49-form-select-base.css, and drawing
-   both would put two arrows in the box.
-
-   Two triangular gradients meeting at a point. Not an SVG: this stylesheet loads
-   and inlines nothing, so neither url() nor a data: URI is available. Not a
-   pseudo-element either — without base appearance, ::before / ::after do not
-   render on a <select> at all, in any browser, which is the whole reason this is
-   painted onto the background. */
-@supports not (appearance: base-select) {
-    .form-select {
-        appearance: none;
-        /* Room for the caret plus its 12px inset, so a long option label stops
-           before it rather than running underneath. */
-        padding-inline-end: var(--space-10);
-        background-image:
-            linear-gradient(45deg,  transparent 50%, var(--muted) 50%),
-            linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-        background-position:
-            calc(100% - 17px) calc(50% - 2px),
-            calc(100% - 12px) calc(50% - 2px);
-        background-size: 5px 5px;
-        background-repeat: no-repeat;
-    }
-
-    /* The caret would sit over the first row of a list box. */
-    .form-select[multiple],
-    .form-select[size]:not([size="1"]) {
-        background-image: none;
-        padding-inline-end: var(--space-5);
-    }
-}
-
 /* The same three tiers as .form-input, so a small filter field and the small
    dropdown beside it agree on height. Longhands rather than the `padding`
-   shorthand .form-input--sm uses: the shorthand would reset the fallback caret's
-   room above, which is the one thing that select cannot give up. --space-10
-   therefore stays where the fallback set it, at every tier — and where base
-   appearance is available there is no reserved room to protect, so
-   49-form-select-base.css gives the trailing side back at each tier. */
+   shorthand .form-input--sm uses, because 49-form-select-base.css sets the
+   trailing side at each tier. */
 .form-select--sm {
     min-height: var(--control-height-sm);
     padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
@@ -141,6 +95,7 @@
     gap: var(--space-5);
     font-size: var(--text-4);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 .switch input[type="checkbox"] {
@@ -230,7 +185,6 @@
 /* The swatch is drawn inside the input, one padding and one border in. */
 :where(.form-color) { --inside-radius: var(--radius-control); --inside-gap: calc(var(--space-1) + 1px); }
 .form-color::-webkit-color-swatch { border: none; border-radius: var(--radius-inside); }
-.form-color::-moz-color-swatch { border: none; border-radius: var(--radius-inside); }
 
 /* ── Swatches ───────────────────────────────────────────────────────────────
    A preset palette to pick from — a label's colour, a calendar group's — as a row of
