@@ -43,10 +43,10 @@ public class CascadeTests : ScriptTestBase
             ("<table class='table table--zebra'><tbody>"
              + "<tr><td>a</td></tr><tr aria-selected='true'><td id='probe'>b</td></tr>"
              + "</tbody></table>",
-             // rgb(215, 63, 26) is --brand — coral-600, the SednaUI rebrand's action
-             // colour (was rgb(37, 99, 235), the pre-rebrand blue).
+             // rgb(255, 107, 74) is --selected, which is --brand-soft: Sedna Red itself, the
+             // mark strength of the main colour (the filled step is --brand-solid).
              // The bar is the cell's ::before, drawn over the lines around the row.
-             "#probe", "::before", "backgroundColor", "rgb(215, 63, 26)"),
+             "#probe", "::before", "backgroundColor", "rgb(255, 107, 74)"),
 
             // The two carets are mutually exclusive, and this is what says so. Where
             // base appearance is available the arrow is a real ::picker-icon box, and
@@ -84,6 +84,10 @@ public class CascadeTests : ScriptTestBase
                     return value;
                 }",
                 new[] { c.Markup, c.Selector, c.Pseudo, c.Property });
+
+            // A colour worked out from a main colour is serialised as color() or oklch(): the 8-bit sRGB it paints is compared.
+            if (c.Expected.StartsWith("rgb(", StringComparison.Ordinal))
+                got = await PaintedRgb(page, System.Text.Json.JsonSerializer.Serialize(got));
 
             if (got != c.Expected)
                 problems.Add(

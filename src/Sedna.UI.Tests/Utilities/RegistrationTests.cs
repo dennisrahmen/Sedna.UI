@@ -67,7 +67,7 @@ public class RegistrationTests
         var services = WithJsRuntime();
         services.AddSednaUi(o =>
         {
-            o.Themes = [new SednaTheme("northwind", SednaTheme.Sedna.Palette)];
+            o.Themes = [new SednaTheme("northwind", SednaColours.Sedna)];
             o.Default = "northwind";
         });
 

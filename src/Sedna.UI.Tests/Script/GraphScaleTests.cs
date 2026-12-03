@@ -200,20 +200,10 @@ public class GraphScaleTests : GraphTestBase
         // brought up to date when the view comes near them, not on every step of the zoom.
         var page = await Large();
         var all = await Elements(page);
-        await Js.Run(page, """
-            () => {
-                const cy = cyOf('g');
-                cy.zoom({ level: 2.5, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
-            }
-            """);
+        await Js.Run(page, "() => readerZoom('g', 2.5)");
         await Js.Elapse(page, 500);
         await Js.Run(page, "() => { restyled = 0; }");
-        await Js.Run(page, """
-            () => {
-                const cy = cyOf('g');
-                cy.zoom({ level: 3, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
-            }
-            """);
+        await Js.Run(page, "() => readerZoom('g', 3)");
         await Js.Elapse(page, 500);
         var count = await page.EvaluateAsync<int>("() => restyled");
         Assert.True(count < all / 3, $"A step of the zoom close in restyled {count} of {all} elements.");

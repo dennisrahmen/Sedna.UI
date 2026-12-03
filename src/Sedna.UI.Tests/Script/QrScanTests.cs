@@ -221,7 +221,7 @@ public class QrScanTests : ScriptTestBase
         // What is drawn after a fallback is the stylesheet's dark ink on white.
         foreach (var id in new[] { "pale", "lighter", "clear" })
         {
-            Assert.Equal("rgb(15, 23, 42)", await page.EvaluateAsync<string>($"() => getComputedStyle(document.querySelector('#{id} > svg')).fill"));
+            Assert.Equal("rgb(15, 23, 42)", await PaintedRgb(page, $"getComputedStyle(document.querySelector('#{id} > svg')).fill"));
             Assert.Equal("rgb(255, 255, 255)", await page.EvaluateAsync<string>($"() => getComputedStyle(document.getElementById('{id}')).backgroundColor"));
             Assert.Equal(Url, await QrReader.Scan(page, id));
         }

@@ -168,7 +168,7 @@
     width: 120px;
     margin: 18px 0 4px;
     border-radius: 999px;
-    background: var(--brand);
+    background: var(--brand-solid);
 }
 
 .cat-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 4px; }
@@ -229,11 +229,11 @@
 .cat-tile:hover {
     text-decoration: none;
     transform: translateY(-2px);
-    border-color: var(--brand);
+    border-color: var(--brand-solid);
     background: var(--bg-elevated);
 }
 /* The ring is the library's own, which forced colours restates; this only moves the edge. */
-.cat-tile:focus-visible { border-color: var(--brand); }
+.cat-tile:focus-visible { border-color: var(--brand-solid); }
 .cat-tile-ic {
     flex-shrink: 0;
     width: 38px; height: 38px;
@@ -502,13 +502,13 @@
     color: var(--fg);
     font-size: 13px;
 }
-.cat-guide-goals > li > a:hover { border-color: var(--brand); color: var(--brand-text); text-decoration: none; }
+.cat-guide-goals > li > a:hover { border-color: var(--brand-solid); color: var(--brand-text); text-decoration: none; }
 /* The design guide's goals: one area at a time, a card per goal, two or three across. The card
    a component page links to is outlined, so the reader lands on it rather than near it. */
 /* At least a screen tall, so an area with few goals can still scroll its heading to the top. */
 .cat-goals { margin-top: 16px; align-items: start; min-height: 100dvh; }
 .cat-goal { scroll-margin-top: 16px; }
-.cat-goal:target { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.cat-goal:target { border-color: var(--brand-solid); box-shadow: 0 0 0 1px var(--brand-solid); }
 .cat-goal > .card-body > h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
 .cat-goal > .card-body > p { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--fg-soft); }
 .cat-goal > .card-body > p:last-child { margin-bottom: 0; }

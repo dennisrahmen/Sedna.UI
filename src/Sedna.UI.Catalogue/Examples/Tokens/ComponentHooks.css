@@ -24,7 +24,7 @@
 /* A brand-coloured header in the light variant. */
 :root[data-variant="light"],
 :root [data-variant="light"] {
-    --topbar-bg:    var(--brand);
+    --topbar-bg:    var(--brand-solid);
     --topbar-fg:    var(--on-solid);
     --topbar-muted: var(--on-solid);
     --topbar-hover: var(--brand-hover);

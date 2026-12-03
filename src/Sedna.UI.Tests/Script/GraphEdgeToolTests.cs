@@ -51,6 +51,10 @@ public class GraphEdgeToolTests : GraphTestBase
         return json.RootElement.EnumerateArray().ToDictionary(p => p[0].GetString()!, p => p[1].GetDouble());
     }
 
+    // How far a copy may sit from its link's midpoint, in pixels: a record takes its size from its text, which
+    // each platform measures a pixel or two differently.
+    private const double Within = 2.5;
+
     [Fact]
     public async Task Every_link_on_screen_gets_a_copy_on_its_midpoint_filled_with_its_fields()
     {
@@ -60,7 +64,7 @@ public class GraphEdgeToolTests : GraphTestBase
 
         var at = await CopiesAt(page);
         Assert.Equal(await ShownLinks(page), at.Keys.Order(StringComparer.Ordinal).ToArray());
-        Assert.All(at, p => Assert.InRange(p.Value, 0, 1.5));
+        Assert.All(at, p => Assert.InRange(p.Value, 0, Within));
 
         // The app's slots, filled as text; the template itself is left as it was.
         Assert.Equal("Remove reads", (await page.Locator("#g [data-graph-edge-id=\"api→db\"] button[value=remove]").TextContentAsync())!.Trim());
@@ -78,17 +82,24 @@ public class GraphEdgeToolTests : GraphTestBase
         await Ready(page);
 
         await Js.Run(page, "() => cyOf('g').panBy({ x: 37, y: -21 })");
-        await Js.Run(page, "() => cyOf('g').zoom({ level: cyOf('g').zoom() * 1.4, renderedPosition: { x: 100, y: 80 } })");
-        Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= 1.5, $"{p.Key} is {p.Value}px off its link"));
+        await Js.Run(page, "() => readerZoom('g', cyOf('g').zoom() * 1.4)");
+        await Js.Run(page, "() => resizeDelivered('g', true)");
+        Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= Within, $"{p.Key} is {p.Value}px off its link"));
 
         // Panned far away, every copy is hidden rather than drawn outside the frame.
         await Js.Run(page, "() => cyOf('g').panBy({ x: 5000, y: 0 })");
         Assert.All(await CopiesAt(page), p => Assert.Equal(-1, p.Value));
 
-        // A layout that moves every record takes every copy with it.
+        // A layout that moves every record takes every copy with it, in the view the reader left.
+        await Js.Run(page, "() => cyOf('g').panBy({ x: -5000, y: 0 })");
+        var before = await page.EvaluateAsync<string>("() => JSON.stringify(cyOf('g').nodes().map(n => n.position()))");
         await page.Locator("#arrange").ClickAsync();
-        await page.WaitForFunctionAsync("() => [...document.querySelectorAll('#g [data-graph-edge-id]')].some(c => !c.hidden)");
-        Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= 1.5, $"{p.Key} is {p.Value}px off its link"));
+        await page.WaitForFunctionAsync(
+            "before => JSON.stringify(cyOf('g').nodes().map(n => n.position())) !== before && !cyOf('g').animated() && !cyOf('g').nodes().some(n => n.animated())", before);
+        // The records take their size for the zoom when the view settles, which moves a link's
+        // midpoint by a pixel or two a moment after the layout has stopped.
+        await page.WaitForFunctionAsync($"() => JSON.parse(({Offsets})()).every(p => p[1] === -1 || p[1] <= {Within.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
+        Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= Within, $"{p.Key} is {p.Value}px off its link"));
         AssertQuiet();
     }
 

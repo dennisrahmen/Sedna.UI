@@ -228,6 +228,18 @@ public abstract class ScriptTestBase : BrowserTestBase
         """;
 
     /// <summary>
+    /// The 8-bit sRGB the browser paints for a colour expression, as <c>rgb(r, g, b)</c>: a colour worked
+    /// out from a main colour is serialised as <c>color()</c> or <c>oklch()</c>, not as <c>rgb()</c>.
+    /// </summary>
+    protected static async Task<string> PaintedRgb(IPage page, string colourExpression) =>
+        await page.EvaluateAsync<string>($$"""
+            () => { const k = document.createElement('canvas'); k.width = k.height = 1;
+                    const x = k.getContext('2d', { willReadFrequently: true });
+                    x.fillStyle = {{colourExpression}}; x.fillRect(0, 0, 1, 1);
+                    const d = x.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]}, ${d[1]}, ${d[2]})`; }
+            """);
+
+    /// <summary>
     /// Opens a fixture carrying the shipped stylesheet, and collects console errors.
     /// </summary>
     protected async Task<(IPage Page, List<string> Errors)> OpenStyled(

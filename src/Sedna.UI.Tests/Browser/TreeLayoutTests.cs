@@ -35,7 +35,7 @@ public class TreeLayoutTests : ScriptTestBase
             <li role="treeitem" id="unticked" aria-checked="false">{Row("Unticked", check: true)}</li>
           </ul>
           <div id="probe-tint" style="color: var(--brand-tint)"></div>
-          <div id="probe-brand" style="color: var(--brand)"></div>
+          <div id="probe-brand" style="color: var(--control-on)"></div>
           <div id="probe-bg" style="color: var(--bg)"></div>
         </div>
         """;

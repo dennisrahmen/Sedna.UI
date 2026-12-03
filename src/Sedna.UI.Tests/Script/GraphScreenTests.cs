@@ -262,12 +262,13 @@ public class GraphScreenTests : GraphTestBase
         Assert.True(gap > 0, "The names are too short, or too long, to fall between the two sizes.");
         await Eval<bool>(page, """
             ([gap, zoom]) => {
-                const cy = cyOf('g');
-                cy.getElementById('b').position({ x: gap / zoom, y: 0 });
-                cy.zoom({ level: zoom, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+                cyOf('g').getElementById('b').position({ x: gap / zoom, y: 0 });
                 return true;
             }
             """, new object[] { gap, Zoom });
+        await Js.Run(page, "z => readerZoom('g', z)", Zoom);
+        // A size change of the frame after the zoom must not fit the drawing over it.
+        await Js.Run(page, "() => resizeDelivered('g', true)");
         await page.WaitForFunctionAsync("() => cyOf('g').getElementById('a').data('zoom') < 1.16");
 
         var names = await Names(page, "g");
