@@ -1408,7 +1408,7 @@
     --flow-duration:     1.6s;   /* a .workflow streak, one spacing along its way */
     --roll-duration:     1.2s;   /* a .stat-value--roll counting up to its figure */
     --stagger-step:      30ms;
-    --menu-sub-close-delay: 250ms;  /* a submenu stays after the pointer leaves its row, so a diagonal move can reach it; 0 closes at once */
+    --menu-sub-close-delay: 50ms;   /* how long a pointer may rest, without coming nearer, before a held submenu is let go; 0 closes at once */
     --hover-delay:       400ms;  /* before a hover card opens under a resting pointer */   /* between two rows arriving in .table--stagger, .list--stagger */
 
     /* ── Corner rounding ────────────────────────────────────────────────────
@@ -16620,12 +16620,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    It opens under the pointer and while the focus is inside — Right enters it and Left
    leaves it, in 22-menu.js — beside the item, and flips to the other side where there
    is no room. Anchored and fixed for the reason the dropdown is: a menu scrolls. */
-/* Registered as a time, so the engine resolves what is written — `1.5s`, `calc(1s + 500ms)` — and
+/* How long a pointer may rest, without coming nearer to a held submenu, before it is let go
+   (22-menu.js). Registered as a time, so the engine resolves what is written — `1.5s`, `calc(1s + 500ms)` — and
    22-menu.js reads the result, rather than a string it would have to parse. */
 @property --menu-sub-close-delay {
     syntax: '<time>';
     inherits: true;
-    initial-value: 250ms;
+    initial-value: 50ms;
 }
 .menu-sub-anchor { position: relative; anchor-name: --sedna-submenu; anchor-scope: --sedna-submenu; }
 .menu-sub-anchor > .menu-sub {
@@ -16638,7 +16639,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     z-index: 550;
 }
 .menu-sub-anchor:is(:hover, :focus-within, [data-open], [data-hover]):not([data-closed]) > .menu-sub { display: block; }
-/* While a row keeps its submenu for the close delay (22-menu.js), a neighbouring row's waits,
+/* While a row's submenu is held for a pointer heading for it (22-menu.js), a neighbouring row's waits,
    so the submenu the pointer is heading for stays on top. */
 .menu[data-sub-waiting] > .menu-sub-anchor:not([data-closing], [data-open]) > .menu-sub { display: none; }
 .menu-sub-anchor > .menu-item[data-menu-sub] > :last-child { margin-inline-start: auto; }

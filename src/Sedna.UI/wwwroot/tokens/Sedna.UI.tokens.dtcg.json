@@ -3213,7 +3213,7 @@
     "menu-sub-close-delay": {
       "$type": "duration",
       "$value": {
-        "value": 250,
+        "value": 50,
         "unit": "ms"
       }
     }
