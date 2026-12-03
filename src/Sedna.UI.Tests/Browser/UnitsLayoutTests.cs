@@ -305,4 +305,51 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.InRange(m[1] - m[0], step - 0.6, step + 0.6);
         Assert.Empty(errors);
     }
+
+    private static string Steps(int count) => """<ol class="workflow" id="wf" style="max-inline-size: 60rem">""" + string.Concat(Enumerable.Range(1, count).Select(i => $"""
+        <li class="workflow-step"><article class="workflow-node" id="n{i}"><div class="workflow-node-head"><span class="workflow-node-title">Step {i}</span><span class="workflow-node-meta">Detail of step {i}</span></div></article></li>
+        """)) + "</ol>";
+
+    [Fact]
+    public async Task A_diagram_of_several_hundred_steps_settles_and_stays_still()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Steps(400));
+        await page.WaitForTimeoutAsync(1500);
+        var n = await page.EvaluateAsync<int>("""
+            async () => {
+              let n = 0;
+              const watch = new MutationObserver(records => { n += records.length; });
+              watch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-workflow-away'] });
+              await new Promise(r => setTimeout(r, 1500));
+              const away = document.querySelectorAll('[data-workflow-away]').length;
+              return n * 10000 + away;
+            }
+            """);
+        Assert.Equal(0, n / 10000);
+        Assert.True(n % 10000 > 100, $"Only {n % 10000} of 400 steps were let go.");
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task A_let_go_step_whose_style_is_rewritten_keeps_its_size()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Steps(120));
+        await page.WaitForTimeoutAsync(800);
+        var m = await page.EvaluateAsync<double[]>("""
+            async () => {
+              const away = document.querySelector('#wf > [data-workflow-away]');
+              const before = away.getBoundingClientRect().width;
+              // The app renders its own style onto the part, which replaces the kept size.
+              away.setAttribute('style', '--app-knob: 1');
+              for (let i = 0; i < 6; i++) await new Promise(r => requestAnimationFrame(r));
+              const r = away.getBoundingClientRect();
+              return [before, r.width, r.height, away.hasAttribute('data-workflow-away') ? 1 : 0, away.style.getPropertyValue('contain-intrinsic-size') ? 1 : 0];
+            }
+            """);
+        Assert.True(m[2] > 0 && m[1] > 0, $"The part is {m[1]} by {m[2]} after its style was rewritten (away {m[3]}, kept {m[4]}).");
+        Assert.Equal(m[0], m[1], 1);
+        Assert.Empty(errors);
+    }
 }

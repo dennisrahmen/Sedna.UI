@@ -51,6 +51,34 @@ public class WorkflowStepsTests(CatalogueAppFixture app)
         Assert.True(failures.Count == 0, $"{route}:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
+    [Theory]
+    [InlineData("/workflow")]
+    [InlineData("/workflow-run")]
+    public async Task An_idle_diagram_lets_no_part_go_or_brings_none_back(string route)
+    {
+        if (app.NoBrowser) return;
+        var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
+        try
+        {
+            var page = await context.NewPageAsync();
+            await app.GotoInteractiveAsync(page, route);
+            await Js.Settle(page);
+            // The first sweeps let the parts out of view go; then nothing moves, and nothing is marked or unmarked.
+            var toggles = await page.EvaluateAsync<int>("""
+                async () => {
+                  await new Promise(r => setTimeout(r, 1500));
+                  let n = 0;
+                  const watch = new MutationObserver(records => { n += records.length; });
+                  watch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-workflow-away'] });
+                  await new Promise(r => setTimeout(r, 1500));
+                  return n + watch.takeRecords().length;
+                }
+                """);
+            Assert.True(toggles == 0, $"{route}: data-workflow-away changed {toggles} times in 1.5 s of an idle page.");
+        }
+        finally { await context.CloseAsync(); }
+    }
+
     [Fact]
     public async Task A_mochi_that_has_left_the_view_keeps_its_size()
     {

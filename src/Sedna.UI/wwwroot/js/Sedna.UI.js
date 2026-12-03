@@ -7344,7 +7344,33 @@ window.sednaUi = window.sednaUi || {};
         attributeFilter: ['data-follow']
     });
     var AWAY = 'data-workflow-away';
+    var KEPT = 'contain-intrinsic-size';
     var queued = false;
+    var drawn = new WeakMap();
+    var seen = new WeakMap();
+    var watching = new WeakSet();
+    var own = null;
+    function sizeOf(entry) {
+        var box = entry.borderBoxSize && entry.borderBoxSize[0];
+        return box ? { w: box.inlineSize, h: box.blockSize } : { w: entry.contentRect.width, h: entry.contentRect.height };
+    }
+    var partWatch = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            if (!entries[i].target.hasAttribute(AWAY)) drawn.set(entries[i].target, sizeOf(entries[i]));
+        }
+    });
+    var diagramWatch = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var now = sizeOf(entries[i]), was = seen.get(entries[i].target);
+            seen.set(entries[i].target, now);
+            if (was && (Math.abs(was.w - now.w) > 0.01 || Math.abs(was.h - now.h) > 0.01)) release(entries[i].target);
+        }
+    });
+    function keep(part) {
+        var size = drawn.get(part);
+        if (size) part.style.setProperty(KEPT, size.w + 'px ' + size.h + 'px');
+        else part.style.setProperty(KEPT, part.offsetWidth + 'px ' + part.offsetHeight + 'px');
+    }
     function sweep(diagram) {
         var box = diagram.getBoundingClientRect();
         var vw = window.innerWidth, vh = window.innerHeight;
@@ -7352,22 +7378,27 @@ window.sednaUi = window.sednaUi || {};
         var top = Math.max(box.top, 0) - vh / 2, bottom = Math.min(box.bottom, vh) + vh / 2;
         var items = diagram.children;
         for (var i = 0; i < items.length; i++) {
-            var r = items[i].getBoundingClientRect();
-            if (r.width === 0 && r.height === 0 && !items[i].hasAttribute(AWAY)) continue;
+            var part = items[i];
+            if (!watching.has(part)) { watching.add(part); partWatch.observe(part); }
+            var gone = part.hasAttribute(AWAY);
+            var r = part.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0 && !gone) continue;
             var away = r.right < left || r.left > right || r.bottom < top || r.top > bottom;
-            if (items[i].hasAttribute(AWAY) === away) continue;
-            if (away) items[i].style.setProperty('contain-intrinsic-size', items[i].offsetWidth + 'px ' + items[i].offsetHeight + 'px');
-            else items[i].style.removeProperty('contain-intrinsic-size');
-            items[i].toggleAttribute(AWAY, away);
+            if (gone === away) {
+                if (gone && !part.style.getPropertyValue(KEPT)) { part.removeAttribute(AWAY); soon(); }
+                continue;
+            }
+            if (away) keep(part);
+            else part.style.removeProperty(KEPT);
+            part.toggleAttribute(AWAY, away);
         }
+        if (own) own.takeRecords();
     }
-    var watching = new WeakSet();
-    var resized = new ResizeObserver(function () { release(); });
     function sweepAll() {
         queued = false;
         var all = document.querySelectorAll('.workflow');
         for (var i = 0; i < all.length; i++) {
-            if (!watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
+            if (!watching.has(all[i])) { watching.add(all[i]); diagramWatch.observe(all[i]); }
             sweep(all[i]);
         }
     }
@@ -7376,12 +7407,13 @@ window.sednaUi = window.sednaUi || {};
         queued = true;
         requestAnimationFrame(function () { requestAnimationFrame(sweepAll); });
     }
-    function release() {
-        var gone = document.querySelectorAll('.workflow > [' + AWAY + ']');
+    function release(diagram) {
+        var gone = diagram.querySelectorAll(':scope > [' + AWAY + ']');
         for (var i = 0; i < gone.length; i++) {
             gone[i].removeAttribute(AWAY);
-            gone[i].style.removeProperty('contain-intrinsic-size');
+            gone[i].style.removeProperty(KEPT);
         }
+        if (own) own.takeRecords();
         soon();
     }
     function inDiagram(node) {
@@ -7391,13 +7423,19 @@ window.sednaUi = window.sednaUi || {};
     function watchAll() {
         soon();
         document.addEventListener('scroll', soon, { capture: true, passive: true });
-        window.addEventListener('resize', release, { passive: true });
-        new MutationObserver(release).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
-        new MutationObserver(function (records) {
+        window.addEventListener('resize', soon, { passive: true });
+        own = new MutationObserver(function (records) {
+            var again = false;
             for (var i = 0; i < records.length; i++) {
-                if (inDiagram(records[i].target)) { soon(); return; }
+                var t = records[i].target;
+                if (records[i].attributeName === 'style') {
+                    if (t.hasAttribute && t.hasAttribute(AWAY) && !t.style.getPropertyValue(KEPT)) { t.removeAttribute(AWAY); again = true; }
+                } else if (!again && inDiagram(t)) again = true;
             }
-        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class'] });
+            if (own) own.takeRecords();
+            if (again) soon();
+        });
+        own.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class', 'style'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchAll);
     else watchAll();

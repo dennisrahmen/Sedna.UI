@@ -11538,8 +11538,46 @@ window.sednaUi = window.sednaUi || {};
     // Swept when what is in view can change — a scroll anywhere, a resize, a change
     // inside a diagram — and never while a diagram only sits there moving its light: an
     // observer of every part is checked again on every frame that paints.
+    //
+    // A part let go keeps the size it had, written on it as its `contain-intrinsic-size`: the
+    // border box the browser last gave it, which is fractional, so a diagram with parts let go is
+    // exactly the size it is with none. Only a diagram that changes size without the sweep having
+    // done it — a media query, a font, a panel beside it, the root font size — has its own parts
+    // brought back, and let go again at the size they have then.
     var AWAY = 'data-workflow-away';
+    var KEPT = 'contain-intrinsic-size';
     var queued = false;
+    // A part's border box while it is drawn, and a diagram's as it was last seen.
+    var drawn = new WeakMap();
+    var seen = new WeakMap();
+    var watching = new WeakSet();
+    // The marks and the kept sizes are this script's own writes: what they cause is not looked at.
+    var own = null;
+
+    function sizeOf(entry) {
+        var box = entry.borderBoxSize && entry.borderBoxSize[0];
+        return box ? { w: box.inlineSize, h: box.blockSize } : { w: entry.contentRect.width, h: entry.contentRect.height };
+    }
+
+    var partWatch = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            if (!entries[i].target.hasAttribute(AWAY)) drawn.set(entries[i].target, sizeOf(entries[i]));
+        }
+    });
+
+    var diagramWatch = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var now = sizeOf(entries[i]), was = seen.get(entries[i].target);
+            seen.set(entries[i].target, now);
+            if (was && (Math.abs(was.w - now.w) > 0.01 || Math.abs(was.h - now.h) > 0.01)) release(entries[i].target);
+        }
+    });
+
+    function keep(part) {
+        var size = drawn.get(part);
+        if (size) part.style.setProperty(KEPT, size.w + 'px ' + size.h + 'px');
+        else part.style.setProperty(KEPT, part.offsetWidth + 'px ' + part.offsetHeight + 'px');
+    }
 
     function sweep(diagram) {
         var box = diagram.getBoundingClientRect();
@@ -11549,32 +11587,31 @@ window.sednaUi = window.sednaUi || {};
         var top = Math.max(box.top, 0) - vh / 2, bottom = Math.min(box.bottom, vh) + vh / 2;
         var items = diagram.children;
         for (var i = 0; i < items.length; i++) {
-            var r = items[i].getBoundingClientRect();
+            var part = items[i];
+            if (!watching.has(part)) { watching.add(part); partWatch.observe(part); }
+            var gone = part.hasAttribute(AWAY);
+            var r = part.getBoundingClientRect();
             // A part that has no size has not been drawn: the browser has none of it to keep, and
             // letting it go would fold it to nothing for good. It is left alone until it has one.
-            if (r.width === 0 && r.height === 0 && !items[i].hasAttribute(AWAY)) continue;
+            if (r.width === 0 && r.height === 0 && !gone) continue;
             var away = r.right < left || r.left > right || r.bottom < top || r.top > bottom;
-            if (items[i].hasAttribute(AWAY) === away) continue;
-            // The size it has now is the size it keeps while it is let go: WebKit does not remember one
-            // for itself, and a part with none folds to nothing. In layout pixels, which a CSS zoom on the
-            // page does not scale and a client rectangle does.
-            if (away) items[i].style.setProperty('contain-intrinsic-size', items[i].offsetWidth + 'px ' + items[i].offsetHeight + 'px');
-            else items[i].style.removeProperty('contain-intrinsic-size');
-            items[i].toggleAttribute(AWAY, away);
+            if (gone === away) {
+                // An app's render can rewrite the style attribute and take the kept size with it.
+                if (gone && !part.style.getPropertyValue(KEPT)) { part.removeAttribute(AWAY); soon(); }
+                continue;
+            }
+            if (away) keep(part);
+            else part.style.removeProperty(KEPT);
+            part.toggleAttribute(AWAY, away);
         }
+        if (own) own.takeRecords();
     }
-
-    // A diagram whose own size changes — a media query, a font, a panel beside it — has parts that kept
-    // the size they had; they are brought back and let go again. Its parts hold their sizes while they
-    // are let go, so it only changes by what is outside it or by what is in view.
-    var watching = new WeakSet();
-    var resized = new ResizeObserver(function () { release(); });
 
     function sweepAll() {
         queued = false;
         var all = document.querySelectorAll('.workflow');
         for (var i = 0; i < all.length; i++) {
-            if (!watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
+            if (!watching.has(all[i])) { watching.add(all[i]); diagramWatch.observe(all[i]); }
             sweep(all[i]);
         }
     }
@@ -11588,14 +11625,14 @@ window.sednaUi = window.sednaUi || {};
         requestAnimationFrame(function () { requestAnimationFrame(sweepAll); });
     }
 
-    // What a part kept while it was let go is the size it had then: when the page's own size changes — a
-    // window, the root font size — every part is brought back and let go again at the size it has now.
-    function release() {
-        var gone = document.querySelectorAll('.workflow > [' + AWAY + ']');
+    // The parts of one diagram, brought back: they are let go again at the size they have now.
+    function release(diagram) {
+        var gone = diagram.querySelectorAll(':scope > [' + AWAY + ']');
         for (var i = 0; i < gone.length; i++) {
             gone[i].removeAttribute(AWAY);
-            gone[i].style.removeProperty('contain-intrinsic-size');
+            gone[i].style.removeProperty(KEPT);
         }
+        if (own) own.takeRecords();
         soon();
     }
 
@@ -11607,15 +11644,25 @@ window.sednaUi = window.sednaUi || {};
     function watchAll() {
         soon();
         document.addEventListener('scroll', soon, { capture: true, passive: true });
-        window.addEventListener('resize', release, { passive: true });
-        new MutationObserver(release).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
-        // Parts added or taken away, and a state that resizes a node. The mark itself is
-        // an attribute this does not watch, or it would sweep again on its own sweep.
-        new MutationObserver(function (records) {
+        window.addEventListener('resize', soon, { passive: true });
+        // Parts added or taken away, a state that resizes a node, and an app's own render of a
+        // part's style. The mark itself is an attribute this does not watch, and what the sweep
+        // writes it takes back from the observer, or it would sweep again on its own sweep.
+        own = new MutationObserver(function (records) {
+            var again = false;
             for (var i = 0; i < records.length; i++) {
-                if (inDiagram(records[i].target)) { soon(); return; }
+                var t = records[i].target;
+                if (records[i].attributeName === 'style') {
+                    // A part that is let go and has lost its kept size is brought back, and the sweep lets it
+                    // go again at the size it then has: the browser takes a size given to a part it has already
+                    // folded to nothing for no more than the part it never drew.
+                    if (t.hasAttribute && t.hasAttribute(AWAY) && !t.style.getPropertyValue(KEPT)) { t.removeAttribute(AWAY); again = true; }
+                } else if (!again && inDiagram(t)) again = true;
             }
-        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class'] });
+            if (own) own.takeRecords();
+            if (again) soon();
+        });
+        own.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class', 'style'] });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchAll);
