@@ -19,7 +19,7 @@
     "src/Sedna.UI/css-parts/24-frame-bottombar.css": "4cbe244387117a04",
     "src/Sedna.UI/css-parts/31-badges.css": "220ee6589d0d3960",
     "src/Sedna.UI/css-parts/31-count.css": "67ea1bbe78c68227",
-    "src/Sedna.UI/css-parts/33-buttons.css": "65edde29e9a41e29",
+    "src/Sedna.UI/css-parts/33-buttons.css": "35a7cdf3a4c6219a",
     "src/Sedna.UI/css-parts/69-tone.css": "51f94fb552bda42d",
     "src/Sedna.UI/js-parts/23-nav.js": "e7f8b7ffd2dec846",
     "src/Sedna.UI/js-parts/29-viewport.js": "6d1010fc021a3db3",
@@ -216,7 +216,7 @@
     "src/Sedna.UI.Catalogue/Examples/StatusBar/StatusBar.razor": "08b5a42ff9f26392",
     "src/Sedna.UI/css-parts/06-base-elements.css": "beecf338b89a6c8b",
     "src/Sedna.UI/css-parts/18-frame-status-bar.css": "5780ecb876cfbc38",
-    "src/Sedna.UI/css-parts/33-buttons.css": "65edde29e9a41e29"
+    "src/Sedna.UI/css-parts/33-buttons.css": "35a7cdf3a4c6219a"
   },
   "/topbar": {
     "src/Sedna.UI.Catalogue/Components/Pages/Topbar.razor": "8df01c63433bc025",

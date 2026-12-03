@@ -122,7 +122,7 @@
       { "text": "The state of one live feed on a page", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "show-connection-state" ],
-    "stamp": "0e302532b13089ec"
+    "stamp": "2c5ddc132aacb7a0"
   },
   {
     "page": "/banner",
@@ -139,7 +139,7 @@
       { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
-    "stamp": "2dbfd75076f3e052"
+    "stamp": "9981137fec33ffaf"
   },
   {
     "page": "/hover-hints",

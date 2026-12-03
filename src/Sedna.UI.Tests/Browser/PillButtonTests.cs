@@ -46,8 +46,8 @@ public class PillButtonTests : ScriptTestBase
             const lr = label ? label.getBoundingClientRect() : null;
             const il = icons[0];
             return {
-                height: r.height, width: r.width, h: len('var(--btn-h)'), padX: len('var(--btn-pad-x)'),
-                lh: parseFloat(cs.lineHeight), cap: len('1cap'),
+                height: r.height, width: r.width, h: len('var(--btn-h)'), padX: len('var(--btn-px)'), tierPadX: len('var(--btn-pad-x)'),
+                lh: parseFloat(cs.lineHeight), fontSize: parseFloat(cs.fontSize), cap: len('1cap'),
                 padStart: parseFloat(cs.paddingInlineStart), padEnd: parseFloat(cs.paddingInlineEnd),
                 gap: parseFloat(cs.columnGap),
                 iconFirst: first.tagName === 'I', iconLast: last.tagName === 'I' && kids.length > 1,
@@ -125,6 +125,23 @@ public class PillButtonTests : ScriptTestBase
             Assert.True(Math.Abs(D(m, "gap") - want) <= 0.1, $"#{id}: the gap is {D(m, "gap")}px, not {want}px (h {D(m, "h")}, lh {D(m, "lh")}, cap {D(m, "cap")}, padX {D(m, "padX")}).");
             var seen = B(m, "iconFirst") ? D(m, "labelGapStart") : D(m, "labelGapEnd");
             Assert.True(Math.Abs(seen - want) <= 0.5, $"#{id}: the label is {seen}px from its icon, not {want}px.");
+        }
+    }
+
+    [Fact]
+    public async Task The_gap_and_the_label_padding_follow_the_type_and_not_the_tier()
+    {
+        if (NoBrowser) return;
+        var all = await Read("ltr");
+        foreach (var (a, b, c) in new[] { ("sm-first", "first", "lg-first"), ("sm-last", "last", "lg-last") })
+        {
+            var gaps = new[] { a, b, c }.Select(id => D(all[id], "gap")).ToArray();
+            Assert.True(gaps.Max() - gaps.Min() <= 1.5, $"The gap to the label is {string.Join(" / ", gaps)}px at small, default and large; it should read the same.");
+        }
+        foreach (var id in new[] { "sm-first", "first", "lg-first" })
+        {
+            var m = all[id];
+            Assert.True(Math.Abs(D(m, "padX") - 1.25 * D(m, "fontSize")) <= 0.05, $"#{id}: the text's inline padding is {D(m, "padX")}px, not 1.25em of {D(m, "fontSize")}px.");
         }
     }
 

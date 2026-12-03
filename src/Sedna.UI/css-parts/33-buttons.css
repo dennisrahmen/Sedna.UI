@@ -79,8 +79,11 @@
      much is added to the inline padding and the space to the label reads as the space the
      other tiers give.
    - The gap between an icon and its label is the larger of the block inset and the inline
-     padding less the room a line gives above and below its capitals, so the gap is measured
-     to the letters and not to the line box.
+     padding less the room a line gives above and below its capitals, so the gap is measured to
+     the letters and not to the line box.
+   - The inline padding is the text's, `1.25em`, not the tier's: a larger tier is taller, and its
+     curve is larger, but its label is no further from its icon. The padding, the icon's room
+     and the gap grow with the type.
 
    An icon-only pill is a circle. `--btn-line` is the button's own line height as a length,
    registered so the icon inherits it rather than resolving `1lh` in its own font. */
@@ -89,13 +92,19 @@
     inherits: true;
     initial-value: 0px;
 }
+@property --btn-px {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
 .btn.btn--pill {
     --btn-line: 1lh;
+    --btn-px: 1.25em;
     --btn-r: calc(var(--btn-h) / 2);
     --btn-py: calc((var(--btn-h) - var(--btn-line)) / 2 - 1px);
-    --btn-pill-pad: calc(var(--btn-pad-x) + var(--btn-r) * (1 - pi / 4));
+    --btn-pill-pad: calc(var(--btn-px) + var(--btn-r) * (1 - pi / 4));
     padding-inline: var(--btn-pill-pad);
-    gap: max(var(--btn-py), calc(var(--btn-pad-x) - (1lh - 1cap) / 2));
+    gap: max(var(--btn-py), calc(var(--btn-px) - (1lh - 1cap) / 2));
     border-radius: var(--radius-pill);
 }
 .btn.btn--pill.btn--icon { padding-inline: 0; }
