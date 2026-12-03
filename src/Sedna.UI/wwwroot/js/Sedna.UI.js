@@ -6750,7 +6750,8 @@ window.sednaUi = window.sednaUi || {};
         var block = handle.getAttribute('aria-orientation') !== 'vertical';
         return {
             target: target, measured: measured, block: block,
-            property: properties(handle)[0], key: handle.getAttribute('data-resize-key')
+            property: properties(handle)[0], key: handle.getAttribute('data-resize-key'),
+            step: stepOf(handle)
         };
     }
     function edgeOf(handle, target, property) {
@@ -6792,9 +6793,14 @@ window.sednaUi = window.sednaUi || {};
         var before = (m.left + m.width / 2) <= (h.left + h.width / 2);
         return before ? 1 : -1;
     }
+    function lengthOf(text) {
+        var s = String(text === null || text === undefined ? '' : text).trim();
+        var n = parseFloat(s);
+        return /rem$/.test(s) ? n * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) : n;
+    }
     function bounds(handle) {
-        var min = parseFloat(handle.getAttribute('aria-valuemin'));
-        var max = parseFloat(handle.getAttribute('aria-valuemax'));
+        var min = lengthOf(handle.getAttribute('aria-valuemin'));
+        var max = lengthOf(handle.getAttribute('aria-valuemax'));
         if (isNaN(min) || isNaN(max)) {
             var cs = getComputedStyle(handle);
             if (isNaN(min)) min = parseFloat(cs.getPropertyValue('--resize-min'));
@@ -6803,7 +6809,7 @@ window.sednaUi = window.sednaUi || {};
         return { min: isNaN(min) ? 48 : min, max: isNaN(max) ? Infinity : max };
     }
     function stepOf(handle) {
-        var s = parseFloat(handle.getAttribute('data-resize-step'));
+        var s = lengthOf(handle.getAttribute('data-resize-step'));
         return isNaN(s) || s <= 0 ? 8 : s;
     }
     function apply(a, value) {
@@ -6816,13 +6822,13 @@ window.sednaUi = window.sednaUi || {};
     function done(p, value, folded, panels) {
         var event = new CustomEvent('sedna-resize', {
             bubbles: true,
-            detail: { property: p.property, value: value, folded: !!folded, key: p.key }
+            detail: { property: p.property, value: value, folded: !!folded, key: p.key, step: p.step === undefined ? null : p.step }
         });
         if (panels) event.detail.panels = panels;
         p.target.dispatchEvent(event);
     }
     function foldAt(handle) {
-        var f = parseFloat(handle.getAttribute('data-resize-fold'));
+        var f = lengthOf(handle.getAttribute('data-resize-fold'));
         return isNaN(f) ? null : f;
     }
     function restore(handle, p, before, now) {

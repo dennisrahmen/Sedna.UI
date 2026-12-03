@@ -81,7 +81,8 @@
         var block = handle.getAttribute('aria-orientation') !== 'vertical';
         return {
             target: target, measured: measured, block: block,
-            property: properties(handle)[0], key: handle.getAttribute('data-resize-key')
+            property: properties(handle)[0], key: handle.getAttribute('data-resize-key'),
+            step: stepOf(handle)
         };
     }
 
@@ -139,9 +140,17 @@
     /* `aria-valuemin` and `aria-valuemax`, else the handle's `--resize-min` and
        `--resize-max`: registered lengths, so the browser has already resolved a rem or a
        percentage to pixels, and `none` where nothing set one. */
+    /* A length an app wrote on the handle: pixels, or `rem` — the root's own font size, so a size that
+       holds text, an hour of a calendar, is the same number of lines at any text size. */
+    function lengthOf(text) {
+        var s = String(text === null || text === undefined ? '' : text).trim();
+        var n = parseFloat(s);
+        return /rem$/.test(s) ? n * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) : n;
+    }
+
     function bounds(handle) {
-        var min = parseFloat(handle.getAttribute('aria-valuemin'));
-        var max = parseFloat(handle.getAttribute('aria-valuemax'));
+        var min = lengthOf(handle.getAttribute('aria-valuemin'));
+        var max = lengthOf(handle.getAttribute('aria-valuemax'));
         if (isNaN(min) || isNaN(max)) {
             var cs = getComputedStyle(handle);
             if (isNaN(min)) min = parseFloat(cs.getPropertyValue('--resize-min'));
@@ -151,7 +160,7 @@
     }
 
     function stepOf(handle) {
-        var s = parseFloat(handle.getAttribute('data-resize-step'));
+        var s = lengthOf(handle.getAttribute('data-resize-step'));
         return isNaN(s) || s <= 0 ? 8 : s;
     }
 
@@ -166,7 +175,7 @@
     function done(p, value, folded, panels) {
         var event = new CustomEvent('sedna-resize', {
             bubbles: true,
-            detail: { property: p.property, value: value, folded: !!folded, key: p.key }
+            detail: { property: p.property, value: value, folded: !!folded, key: p.key, step: p.step === undefined ? null : p.step }
         });
         // A panel grid's resize carries the arrangement as well.
         if (panels) event.detail.panels = panels;
@@ -174,7 +183,7 @@
     }
 
     function foldAt(handle) {
-        var f = parseFloat(handle.getAttribute('data-resize-fold'));
+        var f = lengthOf(handle.getAttribute('data-resize-fold'));
         return isNaN(f) ? null : f;
     }
 

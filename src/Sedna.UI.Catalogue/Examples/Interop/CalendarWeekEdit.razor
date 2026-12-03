@@ -6,7 +6,7 @@
    data-drag-drop="{item} moved to {zone}."
    data-drag-cancel="{item} stays at {zone}."></p>
 
-<div class="cal-week" role="group" aria-label="Week of 14 September 2026" style="--cal-days: 4; --cal-hours: @Hours; --cal-hour-height: @(HourHeight / 16)rem"
+<div class="cal-week" role="group" aria-label="Week of 14 September 2026" style="--cal-days: 4; --cal-hours: @Hours; --cal-hour-height: 3rem"
      @onsedna-drop="Drop" @onsedna-resize="Resize">
     <div class="cal-week-head">
         <span></span>
@@ -42,9 +42,9 @@
                     <div class="@($"cal-block {b.Hue}")" tabindex="0" @key="b.Id" data-drag-item="@b.Id" data-drag-label="@b.Title"
                          style="@Style(b, lanes[b.Id])">
                         <span class="cal-event-time">@Clock(b.Start)</span> <span>@b.Title</span>
-                        <div class="cal-resize" data-resize="--cal-height" data-resize-key="@b.Id" data-resize-step="@(HourHeight / 2)"
+                        <div class="cal-resize" data-resize="--cal-height" data-resize-key="@b.Id" data-resize-step="1.5rem"
                              role="separator" aria-orientation="horizontal" aria-label="End of @b.Title"
-                             aria-valuemin="@(HourHeight / 2)" aria-valuenow="@(b.Span * HourHeight)"
+                             aria-valuemin="1.5rem" aria-valuenow="@Rem(b.Span * 3)"
                              aria-valuetext="Ends @Clock(b.Start + b.Span)" tabindex="0"></div>
                     </div>
                 }
@@ -58,9 +58,7 @@
 
     // The axis runs from 07:00 for eleven hours; the site opens an hour in.
     private const int Hours = 11;
-    // An hour is 3rem on the page; the resize handles report pixels, so the arithmetic below is in the
-    // pixels of a browser at its default text size, 16 to the rem.
-    private const int HourHeight = 48;
+    // An hour is 3rem on the page, so half an hour, the grip's step, is 1.5rem.
     private const double Opens = 1;
     private static readonly DateOnly Today = new(2026, 9, 15);
     private static readonly DateOnly[] Days = [new(2026, 9, 14), new(2026, 9, 15), new(2026, 9, 16), new(2026, 9, 17)];
@@ -126,14 +124,17 @@
         _blocks[i] = b with { Day = DateOnly.FromDateTime(start), Start = hours };
     }
 
-    // The grip reports the block's new length in pixels; it becomes an end time, in half hours.
+    private static string Rem(double rem) => rem.ToString("0.###", CultureInfo.InvariantCulture) + "rem";
+
+    // The grip reports the block's new length in pixels and the pixels of one step, half an hour:
+    // their quotient is the length in half hours, whatever the text size.
     private void Resize(SednaResizeEventArgs e)
     {
         var i = _blocks.FindIndex(b => b.Id == e.Key);
-        if (i < 0 || e.Value is not { } pixels) return;
+        if (i < 0 || e.Value is not { } pixels || e.Step is not { } step) return;
 
         var b = _blocks[i];
-        var span = Math.Max(0.5, Math.Round(pixels / HourHeight * 2) / 2);
+        var span = Math.Max(0.5, Math.Round(pixels / step) / 2);
         _blocks[i] = b with { Span = Math.Min(span, Hours - b.Start) };
     }
 }

@@ -270,4 +270,39 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.InRange(m[2], 39, 41);
         Assert.Empty(errors);
     }
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(20)]
+    [InlineData(24)]
+    public async Task A_resize_by_one_step_moves_exactly_one_step_whatever_the_text_size(int root)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <div class="card card--resizable" id="card" style="--card-height: 4.5rem">
+              <div class="card-body">Rows</div>
+              <div class="card-resize" id="h" data-resize="--card-height" role="separator" aria-orientation="horizontal"
+                   data-resize-step="1.5rem" aria-valuemin="3rem" aria-valuemax="30rem" aria-valuenow="90" tabindex="0"></div>
+            </div>
+            <script>window.events = []; document.addEventListener('sedna-resize', e => events.push(e.detail));</script>
+            """);
+        await Root(page, root);
+        await Js.Settle(page);
+
+        var m = await page.EvaluateAsync<double[]>("""
+            () => {
+              const card = document.getElementById('card');
+              const before = card.getBoundingClientRect().height;
+              sednaUi.resize.step(document.getElementById('h'), 1);
+              const after = card.getBoundingClientRect().height;
+              const e = events[events.length - 1];
+              return [before, after, e.value, e.step];
+            }
+            """);
+        var step = 1.5 * root;
+        Assert.Equal(step, m[3], 3);
+        Assert.Equal(m[2] / m[3], Math.Round(m[2] / m[3]), 6);
+        Assert.InRange(m[1] - m[0], step - 0.6, step + 0.6);
+        Assert.Empty(errors);
+    }
 }
