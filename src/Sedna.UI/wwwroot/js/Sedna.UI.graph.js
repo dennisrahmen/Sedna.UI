@@ -2806,13 +2806,13 @@ function edgeTools(g) {
         }
     }
     cy.on('viewport resize', soon);
-    cy.on('position', 'node', soon);
+    cy.on('position data', 'node', soon);
     g.el.addEventListener('click', onClick);
     return {
         sync,
         destroy() {
             cy.off('viewport resize', soon);
-            cy.off('position', 'node', soon);
+            cy.off('position data', 'node', soon);
             g.el.removeEventListener('click', onClick);
             for (const copy of copies.values()) copy.remove();
             copies.clear();
