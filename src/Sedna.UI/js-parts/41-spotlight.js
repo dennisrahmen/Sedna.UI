@@ -94,16 +94,13 @@
         };
     }
 
-    /* Whether the platform is rendering this element in the top layer. Guarded,
-       because a selector a browser does not know throws rather than matching
-       nothing. */
+    /* Whether the platform is rendering this element in the top layer. */
     function isRaised(el) {
-        try { return !!el && el.matches(':popover-open'); } catch (e) { return false; }
+        return !!el && el.matches(':popover-open');
     }
 
     function isModal(dialog) {
-        try { return !!dialog && dialog.isConnected && dialog.matches(':modal'); }
-        catch (e) { return false; }
+        return !!dialog && dialog.isConnected && dialog.matches(':modal');
     }
 
     /* The CSS zoom in force where a box is placed. getBoundingClientRect() reports what is
@@ -111,14 +108,7 @@
        a spotlight inside a zoomed frame — a wall screen scaled up — was off by the factor.
        Every measured distance is divided by this before it is written. */
     function zoomOf(el) {
-        var parent = (el && el.offsetParent) || document.body;
-        if (!parent) return 1;
-        var z = parent.currentCSSZoom;
-        if (typeof z === 'number' && z > 0) return z;
-        // An engine without currentCSSZoom — WebKit on Linux — still draws the zoom, so it
-        // is measured instead: the drawn width over the laid-out one.
-        var drawn = parent.getBoundingClientRect().width;
-        return parent.offsetWidth > 0 && drawn > 0 ? drawn / parent.offsetWidth : 1;
+        return ui._.zoomOf((el && el.offsetParent) || document.body);
     }
 
     function offsetParentRect(el) {
@@ -165,7 +155,7 @@
         var focused = el.contains(document.activeElement) ? document.activeElement : null;
         move();
         if (focused && focused.isConnected && focused !== document.activeElement) {
-            try { focused.focus({ preventScroll: true }); } catch (e) { /* refused */ }
+            focused.focus({ preventScroll: true });
         }
     }
 
@@ -205,7 +195,7 @@
         if (at >= 0) raised.splice(at, 1);
 
         var el = entry.el;
-        try { if (isRaised(el)) el.hidePopover(); } catch (e) { /* already hidden */ }
+        if (isRaised(el)) el.hidePopover();
         if (entry.attr === null) el.removeAttribute('popover');
         else el.setAttribute('popover', entry.attr);
 

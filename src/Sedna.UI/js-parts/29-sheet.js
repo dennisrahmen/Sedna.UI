@@ -91,8 +91,7 @@
         if (ui._.slideFrom) ui._.slideFrom(sheet, sheet.style.transform);
         sheet.classList.remove(DRAGGING);   // the transition comes back…
         sheet.style.transform = '';         // …and the target becomes .sheet's own
-        if (typeof sheet.requestClose === 'function') sheet.requestClose();
-        else sheet.close();                 //    translateY(100%), once [open] goes
+        sheet.requestClose();               //    translateY(100%), once [open] goes
     }
 
     function springBack(sheet) {

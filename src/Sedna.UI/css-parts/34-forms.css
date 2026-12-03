@@ -19,16 +19,8 @@
    measures 36.2px, the token never binds, and the field sits a couple of pixels
    taller than everything beside it.
 
-   `.form-select` IS IN THIS SELECTOR ON PURPOSE, and removing it is a regression
-   that reaches consuming apps. The shape used to be `.form-input`'s alone, and
-   45-form-controls.css only replaced the platform caret — so `.form-select` was a
-   modifier that did nothing legible without `.form-input` beside it. A select
-   carrying `.form-select` alone got `appearance: none` and a caret drawn over the
-   UA's own `Field` background and `ButtonBorder` frame: a light, boxy, native
-   control sitting next to a correctly themed input, with no error anywhere. The
-   library's own examples and at least one app had copied exactly that. Declaring
-   the shape once, for both selectors, is what makes either class list correct
-   rather than making one of them a trap. */
+   `.form-select` is in this selector on purpose: a select carrying `.form-select` alone
+   is a fully shaped, themed field, with or without `.form-input` beside it. */
 .form-input,
 .form-select {
     min-height: var(--control-height);
@@ -111,6 +103,7 @@ textarea.form-input::-webkit-resizer {
     gap: var(--space-4);
     font-size: var(--text-4);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 /* `margin: 0` on every choice control: `appearance: none` keeps the browser's own

@@ -257,20 +257,18 @@
        removed. Started before the events go out, so a handler that renders at once is seen. */
     function hold(s) {
         var grid = s.grid;
-        try {
-            s.observer = new MutationObserver(function (records) {
-                for (var i = 0; i < records.length; i++) {
-                    var r = records[i];
-                    if (r.type === 'childList'
-                            ? r.target === grid || gridAbove(r.target) === grid && r.target.classList.contains('panel-grid-contents')
-                            : gridAbove(r.target) === grid) {
-                        clear(s);
-                        return;
-                    }
+        s.observer = new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'childList'
+                        ? r.target === grid || gridAbove(r.target) === grid && r.target.classList.contains('panel-grid-contents')
+                        : gridAbove(r.target) === grid) {
+                    clear(s);
+                    return;
                 }
-            });
-            s.observer.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-        } catch (e) { clear(s); return; }
+            }
+        });
+        s.observer.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
         s.timer = setTimeout(function () { clear(s); }, HOLD);
         held.push(s);
     }

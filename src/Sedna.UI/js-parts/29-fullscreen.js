@@ -31,16 +31,12 @@
 
     function toggle(element) {
         var target = element || document.documentElement;
-        try {
-            // Kept right from the promise as well as from the event, whichever comes first.
-            if (document.fullscreenElement === target) {
-                return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
-            }
-            if (!target.requestFullscreen) return Promise.resolve(false);
-            return target.requestFullscreen().then(function () { sync(); return true; }, function () { sync(); return false; });
-        } catch (e) {
-            return Promise.resolve(document.fullscreenElement === target);
+        // Kept right from the promise as well as from the event, whichever comes first.
+        if (document.fullscreenElement === target) {
+            return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
         }
+        if (!target.requestFullscreen) return Promise.resolve(false);
+        return target.requestFullscreen().then(function () { sync(); return true; }, function () { sync(); return false; });
     }
 
     ui.fullscreen = {

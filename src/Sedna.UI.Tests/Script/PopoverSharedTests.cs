@@ -205,4 +205,13 @@ public class PopoverSharedTests : ScriptTestBase
         Assert.True(await IsOpen(page, "card"));
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task Show_hide_and_toggle_given_nothing_do_nothing()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Rows);
+        await Js.Run(page, "() => { sednaUi.popover.show(null); sednaUi.popover.hide(null); sednaUi.popover.toggle(null); }");
+        Assert.Empty(errors);
+    }
 }

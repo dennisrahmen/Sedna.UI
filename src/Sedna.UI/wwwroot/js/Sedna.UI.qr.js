@@ -508,7 +508,7 @@ function clear(q, text) {
     }
     el.setAttribute('data-qr-state', text ? 'overflow' : 'empty');
     if (text) {
-        try { console.warn('Sedna.UI qr: the text is longer than a QR code holds at level ' + levelOf(el) + '.'); } catch (e) { /* ignore */ }
+        console.warn('Sedna.UI qr: the text is longer than a QR code holds at level ' + levelOf(el) + '.');
     }
     q.symbol = null;
 }
@@ -648,7 +648,7 @@ function judge(q) {
         q.paper = channels(getComputedStyle(el).backgroundColor);
         if (q.warned !== why) {
             q.warned = why;
-            try { console.warn('Sedna.UI qr: drawn in the safe colours, ' + why + '.'); } catch (e) { /* ignore */ }
+            console.warn('Sedna.UI qr: drawn in the safe colours, ' + why + '.');
         }
     } else {
         q.warned = '';

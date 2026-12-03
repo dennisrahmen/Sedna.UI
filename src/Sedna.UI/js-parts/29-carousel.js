@@ -22,7 +22,6 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var said = new WeakMap();
     // The slide a press has sent the track towards and it has not yet reached, so a second
     // press before it arrives goes on from there instead of from where the track still is.
@@ -136,7 +135,7 @@
         var left = track.scrollLeft + (back ? -by : by);
         // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
-        var smooth = !reduce.matches;
+        var smooth = !ui._.reducedMotion();
         heading.delete(c);
         if (Math.abs(left - track.scrollLeft) < 1) { mark(c, true); return index; }
         // `instant`, not `auto`: an app's `scroll-behavior: smooth` is not asked for here.

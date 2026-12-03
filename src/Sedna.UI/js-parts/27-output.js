@@ -66,12 +66,10 @@
         state.following = following;
         pane.toggleAttribute(PAUSED, enabled && !following);
         if (!changed || !enabled) return;
-        try {
-            pane.dispatchEvent(new CustomEvent('sedna-follow', {
-                bubbles: true,
-                detail: { following: following }
-            }));
-        } catch (e) { /* an old engine without CustomEvent: the mark still says it */ }
+        pane.dispatchEvent(new CustomEvent('sedna-follow', {
+            bubbles: true,
+            detail: { following: following }
+        }));
     }
 
     function bind(pane) {

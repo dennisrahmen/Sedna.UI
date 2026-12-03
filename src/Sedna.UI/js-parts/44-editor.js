@@ -43,7 +43,7 @@
         invoke: function (id, method, args) {
             var el = document.getElementById(id);
             if (!el || !el.matches(SELECTOR)) {
-                try { console.warn('Sedna.UI editor: no [data-editor] element with id "' + id + '".'); } catch (e) { /* ignore */ }
+                console.warn('Sedna.UI editor: no [data-editor] element with id "' + id + '".');
                 return Promise.resolve(null);
             }
             return editors.get(el)

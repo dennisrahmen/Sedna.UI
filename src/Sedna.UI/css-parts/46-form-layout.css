@@ -277,6 +277,7 @@
    the reveal and render then. */
 .secret-value:not([data-sedna-revealed]) {
     -webkit-text-security: disc;
+    -webkit-user-select: none;
     user-select: none;
 }
 [data-reveal]:not(.input-reveal):not([aria-pressed="true"]) > i + i,
@@ -593,7 +594,6 @@ details.form-section--box {
     cursor: pointer;
 }
 details[open].form-section--box > summary { margin-block-end: var(--card-pad-block); }
-.form-section--box > summary::-webkit-details-marker { display: none; }
 .form-section--box > summary:focus-visible { outline: none; }
 .form-section--box > summary:focus-visible > .form-section-legend {
     outline: 2px solid var(--focus-ring);

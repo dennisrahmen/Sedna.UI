@@ -169,6 +169,24 @@ public class DragTests : ScriptTestBase
     // ── Mouse ──────────────────────────────────────────────────────────────────
 
     [Fact]
+    public async Task A_drop_ends_cleanly_when_the_lifted_item_has_lost_its_popover_mid_drag()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDrag(Queue);
+
+        await MouseDrag(page, await Point(page, "[data-drag-item=a]"),
+            await Point(page, "[data-drag-item=c]", fy: 0.8f), release: false);
+        Assert.True(await page.EvaluateAsync<bool>("() => document.querySelector('[data-drag-item=a]').matches(':popover-open')"));
+        // An app render that rewrites the item's attributes takes the popover with it.
+        await Js.Run(page, "() => document.querySelector('[data-drag-item=a]').removeAttribute('popover')");
+        await page.Mouse.UpAsync();
+
+        Assert.Equal(["sedna-dragstart", "sedna-drop", "sedna-dragend"], (await Log(page)).Select(l => l.Name));
+        Assert.False(await page.EvaluateAsync<bool>("() => document.querySelector('[data-drag-item=a]').hasAttribute('data-dragging')"));
+    }
+
+
+    [Fact]
     public async Task A_mouse_drag_reports_the_move_and_moves_no_node()
     {
         if (NoBrowser) return;

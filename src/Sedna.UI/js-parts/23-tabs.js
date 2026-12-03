@@ -16,8 +16,7 @@
 
    The panels a tab hides are `hidden="until-found"`, so the browser's find-in-page
    still searches them and, on a match, shows that panel: `beforematch` selects its tab
-   — a click, in a managed list. An engine without the value hides them as `hidden`
-   does. A text-only panel takes tabindex="0", so the keyboard can reach its text; the script holds that stop to the shown
+   — a click, in a managed list. A text-only panel takes tabindex="0", so the keyboard can reach its text; the script holds that stop to the shown
    panel (a hidden one takes -1), and a panel the tabs hide has no padding, border or margin.
 
    The arrows follow the tablist's `aria-orientation`: Left and Right in a horizontal

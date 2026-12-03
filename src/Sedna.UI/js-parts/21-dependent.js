@@ -72,14 +72,9 @@
         for (var i = 0; i < blocks.length; i++) sync(blocks[i]);
     }
 
-    var queued = false;
-    function soon() {
-        if (queued) return;
-        queued = true;
-        // A radio's siblings change with it, so every block is looked at once the
-        // event or the render has finished, rather than the one next to the target.
-        (window.queueMicrotask || setTimeout)(function () { queued = false; syncAll(document); });
-    }
+    // A radio's siblings change with it, so every block is looked at once the
+    // event or the render has finished, rather than the one next to the target.
+    var soon = ui._.coalesce(function () { syncAll(document); });
 
     function init() {
         syncAll(document);

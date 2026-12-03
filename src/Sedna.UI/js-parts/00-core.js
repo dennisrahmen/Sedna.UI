@@ -235,8 +235,7 @@ window.sednaUi = window.sednaUi || {};
         // nearest scroller, so in a field with a caret to read or edit they do nothing there, at any caret.
         if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
             && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
-        var start, end;
-        try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
+        var start = el.selectionStart, end = el.selectionEnd;
         if (start === null || start === undefined || start !== end) return false;
         var length = String(el.value || '').length;
         if (length === 0) return true;
@@ -292,7 +291,31 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
     document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
 
-    ui._ = { config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* A function that runs `fn` once, in the next microtask, however often it is called before. */
+    function coalesce(fn) {
+        var queued = false;
+        return function () {
+            if (queued) return;
+            queued = true;
+            queueMicrotask(function () { queued = false; fn(); });
+        };
+    }
+
+    /* Whether the reader asked for reduced motion, read when it is needed. */
+    function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+    /* The CSS zoom in force on an element: between the element's own pixels and the viewport's.
+       `currentCSSZoom` where the engine has it. Playwright's Linux WebKit, the engine CI runs,
+       has none, and still draws the zoom, so it is measured instead: the drawn width over the
+       laid-out one. */
+    function zoomOf(el) {
+        var z = el.currentCSSZoom;
+        if (typeof z === 'number' && z > 0) return z;
+        var drawn = el.getBoundingClientRect().width;
+        return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
+    }
+
+    ui._ = { zoomOf: zoomOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

@@ -104,15 +104,9 @@
         var to = style.transform;
         var from = openTransform(d, style);
         var fromOpacity = '1';   // an open dialog is opaque; a modal fades to what the stylesheet puts closed
-        var run;
-        try {
-            run = d.animate(
-                [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
-                { duration: t.duration, easing: t.easing });
-        } catch (err) {
-            release(d);
-            return;
-        }
+        var run = d.animate(
+            [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
+            { duration: t.duration, easing: t.easing });
         var done = function () { release(d); };
         run.onfinish = done;
         run.oncancel = done;

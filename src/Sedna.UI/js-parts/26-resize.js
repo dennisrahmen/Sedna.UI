@@ -64,7 +64,6 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    function toArray(list) { return Array.prototype.slice.call(list); }
 
     /* The properties a handle names: one for an edge, two for a corner. */
     function properties(handle) {
@@ -89,9 +88,9 @@
     /* The handle on the same element as `handle` that writes `property` alone: the edge
        beside a corner, whose bounds, step and value the corner shares. */
     function edgeOf(handle, target, property) {
-        var found = toArray(target.querySelectorAll('[data-resize]'));
+        var found = Array.from(target.querySelectorAll('[data-resize]'));
         if (target.id) {
-            found = found.concat(toArray(document.querySelectorAll('[data-resize-on]')).filter(function (h) {
+            found = found.concat(Array.from(document.querySelectorAll('[data-resize-on]')).filter(function (h) {
                 return h.getAttribute('data-resize-on') === target.id;
             }));
         }

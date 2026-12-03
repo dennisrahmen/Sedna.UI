@@ -137,10 +137,10 @@ function updateMention(e, typed, caret) {
 
 // Shows the rows that match the word after the "@" — every row, when the app answered — or closes the list.
 function renderMention(e, at, appAnswers) {
-    const score = window.sednaUi?._?.score;
+    const score = window.sednaUi._.score;
     let any = false;
     for (const item of mentionItems(e)) {
-        const match = appAnswers || !at.query || !score
+        const match = appAnswers || !at.query
             || score(at.query, mentionLabel(item), 0) >= 0
             || score(at.query, item.getAttribute('data-mention-value') || '', 0) >= 0;
         item.hidden = !match;
@@ -213,10 +213,7 @@ function setMentions(e, list) {
 function wireMention(e) {
     if (!e.mention) return;
     e.mention.hidden = true;
-    const on = (target, type, fn, opts) => {
-        target.addEventListener(type, fn, opts);
-        e.cleanups.push(() => target.removeEventListener(type, fn, opts));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     const q = e.quill;
     q.on('text-change', (delta, old, source) => { if (source === 'user') updateMention(e, true, caretAfter(delta)); });
     q.on('selection-change', range => {

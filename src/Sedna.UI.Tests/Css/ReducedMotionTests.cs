@@ -115,15 +115,8 @@ public class ReducedMotionTests
             $"These switch off motion nothing declares any more: {string.Join(", ", stale)}");
     }
 
-    /// <summary>
-    /// The rules of a part, with those inside an <c>@supports</c> block read as rules of their
-    /// own: a scroll-driven animation is declared only where the engine has one, and its
-    /// off switch is the same selector as anywhere else.
-    /// </summary>
     private static IEnumerable<(string Selector, string Body)> Rules(string css) =>
-        Assets.TopLevelRules(css).SelectMany(r => r.Selector.StartsWith("@supports", StringComparison.Ordinal)
-            ? Rules(r.Body)
-            : [r]);
+        Assets.TopLevelRules(css);
 
     /// <remarks>
     /// The lookahead sits INSIDE the whitespace, not after it. Written as

@@ -57,7 +57,7 @@ function showTip(c, p) {
             : { left: host.left + p.x - 6, top: host.top + p.y - 6, width: 12, height: 12 };
         r.right = r.left + r.width;
         r.bottom = r.top + r.height;
-        if (words && window.sednaUi && window.sednaUi.tips && window.sednaUi.tips.at) window.sednaUi.tips.at(r, words, 'top');
+        if (words) window.sednaUi.tips.at(r, words, 'top');
         return;
     }
     const f = fields(c, p);
@@ -110,5 +110,5 @@ function placeTip(c, tip, p) {
 function hideTip(c) {
     const tip = tipOf(c);
     if (tip) tip.hidden = true;
-    else if (window.sednaUi && window.sednaUi.tips && window.sednaUi.tips.hide) window.sednaUi.tips.hide();
+    else window.sednaUi.tips.hide();
 }

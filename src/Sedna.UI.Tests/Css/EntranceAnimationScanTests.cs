@@ -109,8 +109,8 @@ public class EntranceAnimationScanTests
     }
 
     /// <summary>
-    /// The style rules of the sheet, with those inside a <c>@layer</c>, <c>@media</c> or
-    /// <c>@supports</c> block read as rules of their own.
+    /// The style rules of the sheet, with those inside a <c>@layer</c> or <c>@media</c>
+    /// block read as rules of their own.
     /// </summary>
     private static IEnumerable<(string Selector, string Body)> Rules(string css, bool keepKeyframes = false)
     {

@@ -303,7 +303,7 @@ dialog.drawer[open] { visibility: visible; transform: none; }
    would want to copy is in the body.
    ─────────────────────────────────────────────────────────────────────────── */
 dialog.sheet[data-sheet] > .sheet-handle,
-dialog.sheet[data-sheet] > .drawer-header { touch-action: none; user-select: none; }
+dialog.sheet[data-sheet] > .drawer-header { touch-action: none; -webkit-user-select: none; user-select: none; }
 dialog.sheet[data-sheet] > .drawer-header { cursor: grab; }
 dialog.sheet[data-sheet].sheet--dragging > .drawer-header { cursor: grabbing; }
 /* The drag writes an inline transform each frame, so the transition has to be off

@@ -126,10 +126,7 @@ function act(e, c) {
 }
 
 function wireToolbar(e) {
-    const on = (target, type, fn) => {
-        target.addEventListener(type, fn);
-        e.cleanups.push(() => target.removeEventListener(type, fn));
-    };
+    const on = (target, type, fn, opts) => listen(e, target, type, fn, opts);
     const buttons = () => e.controls.filter(c => c.tagName === 'BUTTON' && e.toolbar && e.toolbar.contains(c));
 
     on(e.el, 'click', ev => {

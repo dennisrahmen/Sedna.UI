@@ -75,6 +75,7 @@
     color: var(--placeholder);
     font-size: var(--text-4);
     pointer-events: none;
+    -webkit-user-select: none;
     user-select: none;
 }
 .form-signature[data-signature-inked] .form-signature-hint { visibility: hidden; }

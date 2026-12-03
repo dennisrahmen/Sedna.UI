@@ -80,7 +80,7 @@ internal sealed record NestedCorner(
             """<input type="file" class="form-input" id="outer" aria-label="File">""", Pseudo: "::file-selector-button"),
         // Neither engine reports the colour swatch's computed corner, so it has no fixture;
         // `ConcentricCornerScanTests` holds the rule that rounds it to the pair its input declares.
-        new("colour swatch", [".form-color::-webkit-color-swatch", ".form-color::-moz-color-swatch"], ""),
+        new("colour swatch", [".form-color::-webkit-color-swatch"], ""),
         new("chat bubble code", [".chat-bubble pre"],
             """<div class="chat-bubble" id="outer" style="width:300px"><pre id="t">npm test</pre></div>"""),
         new("chat quote", [".chat-quote"],

@@ -84,14 +84,9 @@ function pixelRatioOf(el) {
     return Math.min(screen * cssZoomOf(el), Math.max(screen, 3));
 }
 
-/* The CSS zoom in effect on an element. `currentCSSZoom` where the engine has it; Safari
-   does not, and there the drawn width over the laid-out one says the same. */
+/* The CSS zoom in effect on an element. */
 function cssZoomOf(el) {
-    if (!el) return 1;
-    if (el.currentCSSZoom > 0) return el.currentCSSZoom;
-    const laid = el.offsetWidth;
-    const drawn = laid > 0 ? el.getBoundingClientRect().width : 0;
-    return drawn > 0 ? drawn / laid : 1;
+    return el ? window.sednaUi._.zoomOf(el) : 1;
 }
 
 /* The whole drawing, from a button or a call. While the records are still travelling to

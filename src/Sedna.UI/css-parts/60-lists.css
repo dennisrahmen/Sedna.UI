@@ -430,9 +430,7 @@ html { --group-head-h: 2rem; }
    deterministic, not a race, and it appears only once something other than a click
    opens the disclosure.
 
-   The marker is drawn as a rotating caret. `list-style: none` plus
-   `::-webkit-details-marker` is needed because the two engines expose the default
-   triangle differently, and neither alone removes it everywhere. */
+   The marker is drawn as a rotating caret; `list-style: none` removes the default one. */
 .accordion { border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }
 /* Inside a card, edge to edge: the card draws the frame, so the accordion gives up its
    own border and corners, as `.code-block--flush` does. */
@@ -449,9 +447,9 @@ html { --group-head-h: 2rem; }
     font-weight: 500;
     cursor: pointer;
     list-style: none;
+    -webkit-user-select: none;
     user-select: none;
 }
-.accordion summary::-webkit-details-marker { display: none; }
 .accordion summary:hover { background: var(--bg-hover); }
 .accordion summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* The caret goes last so the label starts at the same place whatever the state. */

@@ -113,7 +113,7 @@ function move(p, e) {
     const d = p.drawing;
     if (!d || e.pointerId !== d.id) return;
     e.preventDefault();
-    const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+    const coalesced = e.getCoalescedEvents();
     for (const each of coalesced.length ? coalesced : [e]) extend(p, each);
     paint(p);
 }
@@ -212,7 +212,7 @@ function attach(el) {
     const value = el.querySelector('input[data-signature-value], textarea[data-signature-value]');
     if (!pad || !value) {
         el.setAttribute('data-signature-state', 'error');
-        try { console.warn('Sedna.UI signature: a [data-signature] needs a [data-signature-pad] and an input[data-signature-value] inside it.'); } catch (e) { /* ignore */ }
+        console.warn('Sedna.UI signature: a [data-signature] needs a [data-signature-pad] and an input[data-signature-value] inside it.');
         return null;
     }
     watchTheWorld();

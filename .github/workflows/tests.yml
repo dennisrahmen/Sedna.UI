@@ -35,7 +35,7 @@ jobs:
         id: matrix
         env:
           # The number of shards the catalogue's page scans are split into.
-          SHARDS: '6'
+          SHARDS: '8'
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -124,21 +124,29 @@ jobs:
           SLICE_PROJECT: ${{ matrix.project }}
           SLICE_COV: ${{ matrix.cov }}
           SLUG: ${{ matrix.slug }}
+          LIMIT_MINUTES: ${{ matrix.timeout }}
         run: |
           FILTER="$SLICE_FILTER"
           if [[ "$SITE" != 'true' ]]; then FILTER="${FILTER:+$FILTER&}Scope!=Site"; fi
           ARGS=(-c Release)
           if [[ -n "$FILTER" ]]; then ARGS+=(--filter "$FILTER"); fi
           if [[ -n "$SLICE_SHARD" ]]; then export SEDNA_UI_SHARD="$SLICE_SHARD"; fi
-          # One hung test fails with a dump of where it hung, rather than using up the job.
+          # One hung test fails with a dump of where it hung, rather than using up the job. A
+          # line per test, so the log names the last one that finished before a stall.
           ARGS+=(--blame-hang --blame-hang-timeout 5m
-                 --logger "console;verbosity=minimal" --logger "trx;LogFileName=$SLUG.trx")
+                 --logger "console;verbosity=normal" --logger "trx;LogFileName=$SLUG.trx")
           if [[ "$COLLECT" == 'true' ]]; then
-            bash build/coverage.sh --project "$SLICE_COV" --no-build --out coverage --name "$SLUG" \
-              --results TestResults -- "${ARGS[@]}"
+            CMD=(bash build/coverage.sh --project "$SLICE_COV" --no-build --out coverage --name "$SLUG"
+                 --results TestResults -- "${ARGS[@]}")
           else
-            dotnet test "$SLICE_PROJECT" --no-build --results-directory TestResults "${ARGS[@]}"
+            CMD=(dotnet test "$SLICE_PROJECT" --no-build --results-directory TestResults "${ARGS[@]}")
           fi
+          # A stall that is not a test (a fixture, a browser launch, the server, a teardown) is
+          # not seen by --blame-hang. The watchdog stops a run that goes quiet, or that would
+          # outlive the job, six minutes before the job's own timeout would cancel it with
+          # nothing, and leaves the process list and a dump of the test host in TestResults.
+          bash build/run-watched.sh --idle 420 --limit $(( (LIMIT_MINUTES - 6) * 60 )) \
+            --out TestResults/stall -- "${CMD[@]}"
 
       # The failed tests and their messages, on the run's summary page, so a red slice is
       # read without opening its log.
