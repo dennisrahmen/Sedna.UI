@@ -182,7 +182,7 @@ public class PillButtonTests : ScriptTestBase
         var all = await Read("ltr");
         var m = all["head"];
         var control = all["sm-first"];
-        Assert.True(Math.Abs(D(m, "h") - D(control, "h")) <= 0.01 && D(m, "h") < D(all["first"], "h"),
+        Assert.True(Math.Abs(D(m, "h") - D(control, "h")) <= LayoutUnit.Tolerance && D(m, "h") < D(all["first"], "h"),
             $"The head's button is {D(m, "h")}px, a small one {D(control, "h")}px and a default one {D(all["first"], "h")}px: a default pill in a head takes the head's height.");
         Assert.True(Math.Abs(D(m, "height") - D(m, "h")) <= 0.5, $"The head's button is {D(m, "height")}px tall, not {D(m, "h")}px.");
         Assert.True(Math.Abs(D(m, "insetStart") - D(m, "insetTop")) <= 0.5, $"The head's icon is {D(m, "insetStart")}px from the end and {D(m, "insetTop")}px from the top.");
@@ -391,13 +391,13 @@ public class PillButtonTests : ScriptTestBase
         foreach (var (id, height, start, end, width) in rows)
         {
             var m = await page.EvaluateAsync<JsonElement>(Measure, id);
-            Assert.True(Math.Abs(D(m, "height") - height) <= 0.01, $"#{id}: {D(m, "height")}px tall, not {height}px.");
+            Assert.True(Math.Abs(D(m, "height") - height) <= LayoutUnit.Tolerance, $"#{id}: {D(m, "height")}px tall, not {height}px.");
             Assert.True(Math.Abs(D(m, "padStart") - start) <= 0.01 && Math.Abs(D(m, "padEnd") - end) <= 0.01,
                 $"#{id}: padding {D(m, "padStart")}/{D(m, "padEnd")}px, not {start}/{end}px.");
             Assert.True(Math.Abs(D(m, "gap") - 8) <= 0.01, $"#{id}: gap {D(m, "gap")}px, not 8px.");
             Assert.True(Math.Abs(D(m, "radius") - 5) <= 0.01, $"#{id}: corner {D(m, "radius")}px, not 5px.");
-            if (width > 0) Assert.True(Math.Abs(D(m, "width") - width) <= 0.01, $"#{id}: {D(m, "width")}px wide, not {width}px.");
-            Assert.True(Math.Abs(D(m, "iconW")) <= 0.01 || (Math.Abs(D(m, "iconW") - D(m, "iconH")) <= 0.01 && D(m, "iconW") < D(m, "lh")),
+            if (width > 0) Assert.True(Math.Abs(D(m, "width") - width) <= LayoutUnit.Tolerance, $"#{id}: {D(m, "width")}px wide, not {width}px.");
+            Assert.True(Math.Abs(D(m, "iconW")) <= LayoutUnit.Tolerance || (Math.Abs(D(m, "iconW") - D(m, "iconH")) <= LayoutUnit.Tolerance && D(m, "iconW") < D(m, "lh")),
                 $"#{id}: the icon box is {D(m, "iconW")}×{D(m, "iconH")}px.");
         }
     }

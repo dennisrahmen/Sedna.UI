@@ -181,14 +181,14 @@ public class CellControlHeightTests : ScriptTestBase
         await page.EvaluateAsync<string>("d => document.documentElement.dataset.density = d", density);
 
         var failures = await page.EvaluateAsync<string[]>("""
-            () => {
+            tolerance => {
                 const out = [], row = document.getElementById('row');
                 const box = el => el.getBoundingClientRect();
                 const restRow = box(row).height;
                 const widths = [...row.cells].map(c => box(c).width);
                 const check = (label) => {
-                    if (Math.abs(box(row).height - restRow) > 0.01) out.push(`${label}: the row is ${box(row).height}px, not ${restRow}px`);
-                    [...row.cells].forEach((c, i) => { if (Math.abs(box(c).width - widths[i]) > 0.01) out.push(`${label}: ${c.id} changed width`); });
+                    if (Math.abs(box(row).height - restRow) > tolerance) out.push(`${label}: the row is ${box(row).height}px, not ${restRow}px`);
+                    [...row.cells].forEach((c, i) => { if (Math.abs(box(c).width - widths[i]) > tolerance) out.push(`${label}: ${c.id} changed width`); });
                     for (const c of row.querySelectorAll('td')) {
                         const e = c.querySelector('.cell-editor');
                         if (!e || getComputedStyle(e).display === 'none') continue;
@@ -213,7 +213,7 @@ public class CellControlHeightTests : ScriptTestBase
                 check('the row in edit mode');
                 return out;
             }
-            """);
+            """, LayoutUnit.Tolerance);
 
         Assert.True(failures.Length == 0, $"{Engine}, {density}:\n  " + string.Join("\n  ", failures));
         Assert.Empty(errors);
