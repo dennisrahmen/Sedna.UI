@@ -54,10 +54,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     private sealed record Box(string Kind, string Label, double X, double Y, double W, double H, int K, int[]? Fg = null, double[]? Line = null)
     {
         /// <summary>The same box where its element stands now, <paramref name="dy"/> lower.</summary>
-        public Box Shifted(double dy) => this with { Y = Y + dy, Line = Line is [var t, var b] ? [t + dy, b + dy] : null };
+        public Box Shifted(double dy, double dx = 0) => this with { X = X + dx, Y = Y + dy, Line = Line is [var t, var b] ? [t + dy, b + dy] : null };
     }
     private sealed record Row(string Path, double Centre, Box[] Items);
-    private sealed record Scan(Row[] Rows, Box[] Boxes, string[] Bare, double Height, string Fight);
+    private sealed record Scan(Row[] Rows, Box[] Boxes, string[] Bare, double MaxScroll, string Fight);
 
     /// <summary>How often a page moved while it was measured and was measured again, over the run.</summary>
     private static int _remeasured;
@@ -88,6 +88,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
                 }
                 """);
+            await PageScroll.Install(page);
             var run = page.EvaluateAsync<string>(Scanner, new { density = "comfortable", dir = "ltr" });
             string json;
             try { json = await run.WaitAsync(TimeSpan.FromSeconds(30)); }
@@ -95,6 +96,36 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             var scan = System.Text.Json.JsonSerializer.Deserialize<Scan>(json,
                 new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
             Assert.Equal("p.", scan.Fight);
+        }
+        finally { await context.CloseAsync(); }
+    }
+
+    /// <summary>
+    /// A paragraph in many pieces of text — a label Razor writes in parts — is drawn once when the scan
+    /// starts, which is a pass and not a fight: only text put back round after round is reported.
+    /// </summary>
+    [Fact]
+    public async Task A_still_paragraph_of_many_pieces_of_text_is_not_a_fight()
+    {
+        if (app.NoBrowser) return;
+        var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 }, BypassCSP = true });
+        try
+        {
+            var page = await context.NewPageAsync();
+            await Open(page, "/badge");
+            // Comments between the pieces keep them apart: the scan joins neighbouring text.
+            await Js.Run(page, """
+                () => {
+                  const el = document.createElement('p');
+                  for (let i = 0; i < 60; i++) { el.append(document.createTextNode('piece ' + i + ' ')); el.append(document.createComment('')); }
+                  document.body.prepend(el);
+                }
+                """);
+            await PageScroll.Install(page);
+            var scan = System.Text.Json.JsonSerializer.Deserialize<Scan>(
+                await page.EvaluateAsync<string>(Scanner, new { density = "comfortable", dir = "ltr" }),
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+            Assert.Equal("", scan.Fight);
         }
         finally { await context.CloseAsync(); }
     }
@@ -136,7 +167,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     }
                     clock.Restart();
                     // Back at the top, as a fresh page is: the scan reads where things are from there.
-                    await Js.Run(page, "() => window.scrollTo(0, 0)");
+                    await PageScroll.Install(page);
+                    await Js.Run(page, "() => window.sednaPage.reset()");
                     var scan = System.Text.Json.JsonSerializer.Deserialize<Scan>(
                         await page.EvaluateAsync<string>(Scanner, new { density, dir }),
                         new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
@@ -147,8 +179,13 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     }
                     await Js.Settle(page);
                     var scanned = clock.ElapsedMilliseconds;
-                    (found, moved) = await Measure(page, scan, route);
-                    timing.Add($"{density}/{dir} scan {scanned}ms measure {clock.ElapsedMilliseconds - scanned}ms{(attempt > 0 ? $" (attempt {attempt + 1})" : "")}");
+                    var outcome = await Measure(page, scan, route);
+                    (found, moved) = (outcome.Found, outcome.Moved);
+                    // Every row and box collected was measured or is named with why it cannot be shown, so a scan that stops early fails.
+                    if (found is not null && outcome.Judged + outcome.Unshown!.Count != scan.Rows.Length + scan.Boxes.Length)
+                        found.Add($"{route}: {scan.Rows.Length + scan.Boxes.Length - outcome.Judged - outcome.Unshown.Count} of {scan.Rows.Length + scan.Boxes.Length} rows and boxes were neither measured nor named as never shown");
+                    if (outcome.Unshown!.Count > 0) timing.Add($"{density}/{dir} never shown whole: {string.Join(" | ", outcome.Unshown.Take(3))}");
+                    timing.Add($"{density}/{dir} judged {outcome.Judged} of {scan.Rows.Length + scan.Boxes.Length}, scan {scanned}ms measure {clock.ElapsedMilliseconds - scanned}ms{(attempt > 0 ? $" (attempt {attempt + 1})" : "")}");
                     if (found is not null) found.InsertRange(0, scan.Bare.Select(b => $"{route} {b}: a bare word beside an element"));
                 }
 
@@ -186,22 +223,6 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     private const string Band = $$"""
         () => {
           const nodes = window.__alignNodes, at = window.__alignAt, pinned = window.__alignPinned;
-          // The middle and four points near the corners: something over only part of an item —
-          // a figure hanging over a row, a sticky bar over a scrolled one — still changes what is
-          // drawn there.
-          const points = [[0.5, 0.5], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]];
-          // Wholly inside every scroller around it: a row cut by a scroller's edge a few pixels
-          // from its bottom still passes the five points, and its picture is a cut one.
-          const unclipped = (n, r) => {
-            for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) {
-              const cs = getComputedStyle(e);
-              if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
-              const c = e.getBoundingClientRect();
-              const top = c.top + e.clientTop, left = c.left + e.clientLeft;
-              if (r.top < top - 0.5 || r.bottom > top + e.clientHeight + 0.5 || r.left < left - 0.5 || r.right > left + e.clientWidth + 0.5) return false;
-            }
-            return true;
-          };
           // Any text that still has a letter of its own: the scan draws every one as an H, so one left is a measurement of a word.
           const words = [];
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -209,14 +230,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             if (n.parentElement && n.parentElement.closest('{{Left}}')) continue;
             if (/[^\sH]/.test(n.data)) words.push(n.data.trim().slice(0, 30) + ' in ' + n.parentElement?.tagName.toLowerCase() + '.' + (n.parentElement?.className || ''));
           }
-          return JSON.stringify({ y: scrollY, words, items: nodes.map((n, k) => {
+          return JSON.stringify({ y: window.__alignPos(), words, items: nodes.map((n, k) => {
             const r = n.getBoundingClientRect();
-            const inView = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && unclipped(n, r);
-            const clear = inView && points.every(([fx, fy]) => {
-              const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
-              return !!hit && (n.contains(hit) || hit.contains(n));
-            });
-            return [clear ? 1 : 0, r.top + scrollY - at[k], pinned[k]];
+            return [window.__alignClear(n) ? 1 : 0, r.top + window.__alignPos() - at[k], pinned[k], r.left + scrollX - window.__alignAtX[k]];
           }) });
         }
         """;
@@ -228,7 +244,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// holds. Each element is measured in the first band that shows all of it, uncovered.
     /// </summary>
     /// <summary>What was found, or what moved while it was being measured.</summary>
-    private sealed record Outcome(List<string>? Found, string? Moved);
+    private sealed record Outcome(List<string>? Found, string? Moved, int Judged = 0, List<string>? Unshown = null);
 
     /// <summary>
     /// Decoding a picture and reading the paint out of it is the longest step of a band, and
@@ -248,9 +264,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         var bands = new List<Task<List<string>>>();
         try
         {
-            for (double top = 0; rows.Count > 0 || boxes.Count > 0; top += viewport - 300)
+            double lastOrigin = 0;
+            var judged = 0;
+            // One band: the page scrolled as the script says, and what it shows measured.
+            async Task<Outcome?> Take(string scroll, object at)
             {
-                await Js.Run(page, "y => window.scrollTo(0, y)", top);
+                await Js.Run(page, scroll, at);
                 await Js.Frames(page);
                 async Task<Where> Read() => System.Text.Json.JsonSerializer.Deserialize<Where>(await page.EvaluateAsync<string>(Band), options)!;
                 // The part of the viewport that holds what can be measured in this band, to the
@@ -261,7 +280,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     double x0 = width, y0 = viewport, x1 = 0, y1 = 0;
                     foreach (var b in rows.SelectMany(r => r.Items).Concat(boxes).Where(b => w.Items[b.K][0] > 0))
                     {
-                        var at = b.Shifted(w.Items[b.K][1]);
+                        var at = b.Shifted(w.Items[b.K][1], w.Items[b.K][3]);
                         (x0, y0, x1, y1) = (Math.Min(x0, at.X), Math.Min(y0, at.Y - w.Y), Math.Max(x1, at.X + at.W), Math.Max(y1, at.Y - w.Y + at.H));
                     }
                     x0 = Math.Max(0, Math.Floor(x0) - 4); y0 = Math.Max(0, Math.Floor(y0) - 4);
@@ -285,7 +304,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 (double d, int k) moved = default;
                 for (var take = 0; ; take++)
                 {
-                    shift = before.Items.Zip(after.Items, (b, a) => Math.Abs(b[1] - a[1])).ToArray();
+                    shift = before.Items.Zip(after.Items, (b, a) => Math.Max(Math.Abs(b[1] - a[1]), Math.Abs(b[3] - a[3]))).ToArray();
                     moved = shift.Select((d, k) => (d, k)).Where(x => before.Items[x.k][2] < 0.5).DefaultIfEmpty().MaxBy(x => x.d);
                     if (moved.d <= 0.1) break;
                     if (take == 2)
@@ -305,22 +324,43 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
 
                 bool Clear(Box b) => before.Items[b.K][0] > 0 && shift[b.K] <= 0.1;
                 var origin = before.Y;
+                lastOrigin = origin;
                 var here = before;
                 var picked = rows.Where(r => r.Items.All(Clear)).ToList();
                 rows.RemoveAll(picked.Contains);
                 var boxed = boxes.Where(Clear).ToList();
                 boxes.RemoveAll(boxed.Contains);
+                judged += picked.Count + boxed.Count;
                 bands.Add(Task.Run(async () =>
                 {
                     await Decoding.WaitAsync();
                     try { return Judge(Ink.Png.Decode(shot), clip.X, origin + clip.Y, here, picked, boxed, route); }
                     finally { Decoding.Release(); }
                 }));
-
-                // The last band: what was never wholly shown uncovered is not on screen to measure.
-                if (origin + viewport >= scan.Height - 1) break;
+                return null;
             }
-            return new((await Task.WhenAll(bands)).SelectMany(p => p).ToList(), null);
+
+            // Down the scroller the page scrolls in, a viewport at a time.
+            for (double top = 0; rows.Count > 0 || boxes.Count > 0; top += viewport - 300)
+            {
+                if (await Take("y => window.__alignScrollTo(y)", top) is { } bad) return bad;
+                if (lastOrigin >= scan.MaxScroll - 1) break;
+            }
+            // What the bands left: a row or box inside a scroller of its own, or one a band never showed whole.
+            // Each is brought to the middle of the viewport and measured there, or named with why it cannot be.
+            var unshown = new List<string>();
+            while (rows.Count > 0 || boxes.Count > 0)
+            {
+                var (label, k) = rows.Count > 0 ? (rows[0].Path, rows[0].Items[0].K) : (boxes[0].Label, boxes[0].K);
+                var left = rows.Count + boxes.Count;
+                if (await Take("k => window.__alignShow(k)", k) is { } bad) return bad;
+                if (rows.Count + boxes.Count == left)
+                {
+                    unshown.Add($"{label}: {await page.EvaluateAsync<string>("k => window.__alignWhy(k)", k)}");
+                    if (rows.Count > 0) rows.RemoveAt(0); else boxes.RemoveAt(0);
+                }
+            }
+            return new((await Task.WhenAll(bands)).SelectMany(p => p).ToList(), null, judged, unshown);
         }
         finally
         {
@@ -333,7 +373,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     private static List<string> Judge(Ink.Png image, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route)
     {
         var problems = new List<string>();
-        Box Now(Box b) => b.Shifted(at.Items[b.K][1]);
+        Box Now(Box b) => b.Shifted(at.Items[b.K][1], at.Items[b.K][3]);
         foreach (var row in rows)
         {
             var items = row.Items.Select(Now).ToList();
@@ -410,26 +450,20 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           // the page is reported with the element that fights, instead of the measurement waiting for it for ever.
           const drawnAt = new WeakMap();
           window.__alignFight = '';
-          const drawText = n => {
+          // `redrawn` is given only by the observer: the owners whose text it drew again in this round. The first pass over the page counts nothing.
+          const drawText = (n, redrawn) => {
             if (skipped(n)) return 0;
             const drawn = n.data.replace(/\S/g, 'H');
             if (drawn === n.data) return 0;
-            const owner = n.parentElement;
-            const times = (drawnAt.get(owner) || 0) + 1;
-            drawnAt.set(owner, times);
-            if (times > 50) {
-              if (window.__alignObserver) window.__alignObserver.disconnect();
-              window.__alignFight = owner.tagName.toLowerCase() + '.' + owner.className;
-              return 0;
-            }
+            if (redrawn) redrawn.add(n.parentElement);
             n.data = drawn;
             return 1;
           };
-          const drawTree = root => {
+          const drawTree = (root, redrawn) => {
             let changed = 0;
-            if (root.nodeType === Node.TEXT_NODE) return drawText(root);
+            if (root.nodeType === Node.TEXT_NODE) return drawText(root, redrawn);
             const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-            for (let n = walker.nextNode(); n; n = walker.nextNode()) changed += drawText(n);
+            for (let n = walker.nextNode(); n; n = walker.nextNode()) changed += drawText(n, redrawn);
             return changed;
           };
           const draw = () => {
@@ -442,9 +476,20 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           };
           if (window.__alignObserver) window.__alignObserver.disconnect();
           window.__alignObserver = new MutationObserver(records => {
+            const redrawn = new Set();
             for (const r of records) {
-              if (r.type === 'characterData') drawText(r.target);
-              else for (const added of r.addedNodes) if (added.nodeType === Node.ELEMENT_NODE || added.nodeType === Node.TEXT_NODE) drawTree(added);
+              if (r.type === 'characterData') drawText(r.target, redrawn);
+              else for (const added of r.addedNodes) if (added.nodeType === Node.ELEMENT_NODE || added.nodeType === Node.TEXT_NODE) drawTree(added, redrawn);
+            }
+            // One render that brings back many pieces of text is one round; text put back round after round is a fight.
+            for (const owner of redrawn) {
+              const rounds = (drawnAt.get(owner) || 0) + 1;
+              drawnAt.set(owner, rounds);
+              if (rounds > 50) {
+                window.__alignObserver.disconnect();
+                window.__alignFight = owner.tagName.toLowerCase() + '.' + owner.className;
+                return;
+              }
             }
           });
           window.__alignObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
@@ -456,7 +501,43 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           draw();
           document.body.normalize();
 
-          const sy = window.scrollY, sx = window.scrollX;
+          // The element the page scrolls in, as every scan finds it: bands scroll it and read positions in its own coordinates.
+          const scroller = window.sednaPage.el();
+          window.__alignPos = () => scroller.scrollTop;
+          window.__alignScrollTo = y => { scroller.scrollTop = y; };
+          window.__alignShow = k => window.__alignNodes[k].scrollIntoView({ block: 'center', inline: 'center' });
+          // The middle and four points near the corners: something over only part of an item —
+          // a figure hanging over a row, a sticky bar over a scrolled one — still changes what is
+          // drawn there.
+          const points = [[0.5, 0.5], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]];
+          // Wholly inside every scroller around it: a row cut by a scroller's edge a few pixels
+          // from its bottom still passes the five points, and its picture is a cut one.
+          const unclipped = (n, r) => {
+            for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) {
+              const cs = getComputedStyle(e);
+              if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+              const c = e.getBoundingClientRect();
+              const top = c.top + e.clientTop, left = c.left + e.clientLeft;
+              if (r.top < top - 0.5 || r.bottom > top + e.clientHeight + 0.5 || r.left < left - 0.5 || r.right > left + e.clientWidth + 0.5) return false;
+            }
+            return true;
+          };
+          window.__alignClear = n => {
+            const r = n.getBoundingClientRect();
+            const inView = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && unclipped(n, r);
+            return inView && points.every(([fx, fy]) => {
+              const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+              return !!hit && (n.contains(hit) || hit.contains(n));
+            });
+          };
+          // Why an element that was brought to the middle of the window is still not wholly there and uncovered.
+          window.__alignWhy = k => {
+            const n = window.__alignNodes[k], r = n.getBoundingClientRect();
+            if (r.height > scroller.clientHeight || r.width > innerWidth) return 'larger than the window it is shown in';
+            if (!unclipped(n, r)) return 'clipped by a scroller or an edge around it';
+            return 'covered by another element';
+          };
+          const sy = window.__alignPos(), sx = window.scrollX;
           // The colour a word is drawn in, as [r, g, b], when it is a plain opaque one.
           // A colour worked out from a main colour computes as color() or oklch(), not rgb(): the one reader gives the 8-bit sRGB it paints.
           const ink = el => { const [r, g, b, a] = sednaColour.rgba(getComputedStyle(el).color); return a === 1 ? [r, g, b] : null; };
@@ -589,7 +670,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           const all = [...rows.flatMap(r => r.items), ...boxes];
           all.forEach((it, k) => { it.k = k; });
           window.__alignNodes = all.map(it => it.node);
-          window.__alignAt = all.map(it => it.node.getBoundingClientRect().top + scrollY);
+          window.__alignAt = all.map(it => it.node.getBoundingClientRect().top + window.__alignPos());
+          window.__alignAtX = all.map(it => it.node.getBoundingClientRect().left + scrollX);
           // Pinned — sticky or fixed, or inside something that is: placed by the viewport, so
           // it moves with the scroll, and WebKit moves one pinned to the viewport's bottom while
           // it takes a picture.
@@ -600,8 +682,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             }
             return 0;
           });
-          const height = document.documentElement.scrollHeight;
-          return JSON.stringify({ rows, boxes, bare, height, fight: window.__alignFight });
+          return JSON.stringify({ rows, boxes, bare, maxScroll: scroller.scrollHeight - scroller.clientHeight, fight: window.__alignFight });
         }
         """;
 }

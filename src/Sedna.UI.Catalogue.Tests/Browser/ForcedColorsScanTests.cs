@@ -161,13 +161,14 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                     new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
                 if (items.Count == 0) continue;
 
-                var height = await page.EvaluateAsync<double>("() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)");
+                // The page scrolls in `.page`, not in the window: bands go down that, and what they leave is brought to the middle.
+                await PageScroll.Install(page);
+                var maxScroll = await PageScroll.Max(page);
                 var viewport = page.ViewportSize!.Height;
                 var done = new HashSet<int>();
                 var scan = new List<string>();
-                for (double top = 0; ; top += viewport - 200)
+                async Task Band()
                 {
-                    await Js.Run(page, "y => window.scrollTo(0, y)", top);
                     await Js.Frames(page);
                     await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.None });
                     await Js.Frames(page);
@@ -205,8 +206,26 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                             scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours");
                     }
 
-                    if (top + viewport >= height - 1) break;
                 }
+
+                for (double top = 0; ; top += viewport - 200)
+                {
+                    await PageScroll.To(page, top);
+                    await Band();
+                    if (await page.EvaluateAsync<double>("() => window.sednaPage.pos()") >= maxScroll - 1) break;
+                }
+                // What the bands never showed whole and uncovered — inside a scroller of its own, say — is brought to the middle of the
+                // window and measured there; one that still cannot be is named, so every item collected is measured or accounted for.
+                var unshown = new List<string>();
+                foreach (var item in items.Where(i => !done.Contains(i.K)).ToList())
+                {
+                    await Js.Run(page, "k => window.__fcNodes[k].el.scrollIntoView({ block: 'center', inline: 'center' })", item.K);
+                    await Band();
+                    if (!done.Contains(item.K)) unshown.Add(item.Label);
+                }
+                if (items.Count != items.Count(i => done.Contains(i.K)) + unshown.Count)
+                    scan.Add($"{items.Count - items.Count(i => done.Contains(i.K)) - unshown.Count} of {items.Count} items were neither measured nor named as never shown");
+                if (unshown.Count > 0) output.WriteLine($"{route}: never shown whole: {string.Join(" | ", unshown.Take(3))}");
                 problems.AddRange(scan.Select(p => $"{(scheme == ColorScheme.Dark ? "dark" : "light")}: {p}"));
             }
             finally { await context.CloseAsync(); }
