@@ -92,6 +92,24 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Button.Pill" Title="Pill" Demo="ex-demo--block">
+        <p>
+            <code>.btn--pill</code> rounds both ends to half the button's height, at every size. The icon is
+            one line square and stands concentric in the round end: its distance from the end is its
+            distance from the top and bottom, whichever end it is at, and an icon at both ends is both. The
+            side with the label takes extra padding for the room the curve cuts away, so the space
+            beside the label reads the same as in a square-cornered button, and the gap between an icon and
+            its label is measured to the letters rather than to the line. An icon-only pill is a circle. The
+            icon is an <code>&lt;i&gt;</code> that is a direct child of the button; put the label in a
+            <code>&lt;span&gt;</code> beside it. A pill that fills its row (<code>--fill</code>) keeps its icon in its end cap and centres
+            the label in the whole button, so stacked pills line up with or without an icon; one with only a
+            <code>min-width</code> centres the label between its icons. A pill grows with its type exactly as a plain button
+            of the same tier does; a label that wraps keeps the corner of one line, so it reads as a rounded
+            rectangle. Choose a pill when the app's look is round, for a primary action with an icon or a floating tool; a
+            button without the modifier is unchanged.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Button.NameThatIsReadBut" Title="Name read but not shown">
         <p>
             <code>.visually-hidden</code> takes text out of the rendering and leaves it in the

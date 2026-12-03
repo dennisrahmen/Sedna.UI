@@ -39,6 +39,7 @@
    flex line to centre and `align-items` reaches nothing. Without it the button's
    line box sits at the top of the 36px the control tier reserves and the whole
    control looks lifted: measurably 2px more space above the button than below. */
+:where(.form-input[type="file"]) { --inside-radius: var(--radius-control); --inside-gap: calc(var(--space-1) + 1px); }
 .form-input[type="file"] {
     padding-block: var(--space-1);
     align-content: center;
@@ -49,7 +50,7 @@
     padding: var(--space-2) var(--space-5);
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-inside);
     color: var(--fg);
     font-family: inherit;
     font-size: var(--text-3);
@@ -150,7 +151,7 @@
     padding: var(--space-3) var(--space-4);
     background: var(--surface-soft);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
 }
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
@@ -230,7 +231,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     padding: var(--space-4);
     background: var(--surface-soft);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
 }
 .file-batch-status { flex-shrink: 0; font-size: var(--text-7); color: var(--brand-text); }

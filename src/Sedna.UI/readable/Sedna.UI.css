@@ -1421,7 +1421,6 @@
     --radius-control: 5px;   /* buttons, inputs, the input group */
     --radius-surface: 6px;   /* cards, panels, tips, flyouts, toasts */
     --radius-panel:   8px;   /* the modal — the largest surface */
-    --radius-inner:   4px;   /* nested one border inside a control or surface */
     --radius-small:   3px;   /* inline code, the checkbox */
     --radius-pill:    999px; /* badges, count pills, the progress track, the switch */
 
@@ -1594,6 +1593,40 @@
 :root[dir="rtl"] {
     --safe-inline-start: env(safe-area-inset-right, 0px);
     --safe-inline-end:   env(safe-area-inset-left, 0px);
+}
+
+/* ── Concentric corners ─────────────────────────────────────────────────────
+   A fill or a row inside its parent's padding has the parent's radius less the room between the two,
+   never below zero, so both curves share one centre. The parent names its parts and gives them the two
+   inputs, at no specificity, whatever wraps them, in a scope of its own so that where two parents name
+   one element the nearer parent wins, whichever is later in the stylesheet:
+     @scope (.parent) { :where(.part, .other-part) { --outer-radius: …; --nest-gap: … } }
+   `--outer-radius` is the parent's own radius, `--nest-gap` the padding and border between, the smaller
+   side. The inputs do not inherit, and a part reads only what is declared for it: outside its parent it
+   gets `--radius-small`. `--radius-inner` is worked out on every element from its own inputs, and a part
+   reads it as its `border-radius`. A part that draws a corner inside itself — a pseudo-element, a file
+   input's button — has a second pair, `--inside-radius` and `--inside-gap`, and reads `--radius-inside`,
+   so one element can be both a part of its parent and a parent of its own. Not tokens: an app does not set
+   them; to change how round a part is, change the radius token of the parent it follows. */
+@property --outer-radius {
+    syntax: '*';
+    inherits: false;
+}
+@property --nest-gap {
+    syntax: '*';
+    inherits: false;
+}
+@property --inside-radius {
+    syntax: '*';
+    inherits: false;
+}
+@property --inside-gap {
+    syntax: '*';
+    inherits: false;
+}
+* {
+    --radius-inner: max(0px, calc(var(--outer-radius, var(--radius-small)) - var(--nest-gap, 0px)));
+    --radius-inside: max(0px, calc(var(--inside-radius, var(--radius-small)) - var(--inside-gap, 0px)));
 }
 }
 
@@ -4951,7 +4984,7 @@ html {
 /* ── B · Tint ── */
 .bottombar--tint { --bottombar-height: var(--bottombar-h-tint); }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
-.bottombar--tint .bottombar-item { border-width: 0; border-radius: max(var(--radius-control), calc(var(--bottombar-radius) - var(--space-3))); }
+.bottombar--tint .bottombar-item { border-width: 0; border-radius: var(--radius-control); }
 .bottombar--tint .bottombar-item.active,
 .bottombar--tint .bottombar-item[aria-current="page"] { background: var(--brand-tint); color: var(--brand-text); }
 .bottombar--tint .bottombar-item--end,
@@ -4979,21 +5012,24 @@ html {
     border-radius: var(--bottombar-radius);
     box-shadow: var(--shadow-float);
 }
-.bottombar--card .bottombar-items { gap: var(--space-1); padding: var(--space-2); }
+.bottombar--card .bottombar-items {
+    gap: var(--space-1);
+    padding: var(--space-2);
+}
 /* Inset by the padding and the border, so the block's corner shares the card's centre. */
-.bottombar--card .bottombar-item { border-width: 0; border-radius: max(var(--radius-control), calc(var(--bottombar-radius) - var(--space-2) - 1px)); }
+.bottombar--card .bottombar-item { border-width: 0; border-radius: var(--radius-inner); }
 .bottombar--card .bottombar-item.active,
 .bottombar--card .bottombar-item[aria-current="page"] { background: var(--surface-strong); }
 .bottombar--card .bottombar-item--end,
 .bottombar--card .bottombar-item--start { flex-basis: 2.5rem; border-radius: 0; }
 /* Square on the divider's side, concentric on the card's, so a hover fills the corner. */
 .bottombar--card .bottombar-item--end {
-    border-start-end-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
-    border-end-end-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
+    border-start-end-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-inner);
 }
 .bottombar--card .bottombar-item--start {
-    border-start-start-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
-    border-end-start-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
+    border-start-start-radius: var(--radius-inner);
+    border-end-start-radius: var(--radius-inner);
 }
 .bottombar--card .bottombar-item--end::before,
 .bottombar--card .bottombar-item--start::before { inset-block: var(--space-3); }
@@ -5079,6 +5115,11 @@ html {
     /* Two lines of text take more than the accessory's height where the text is large. */
     .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(var(--bottombar-accessory-h), calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(var(--bottombar-accessory-h), calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
+}
+
+/* A wrapper between the bar and an item changes nothing: the parent names its parts. */
+@scope (.bottombar--card) {
+    :where(.bottombar-item) { --outer-radius: var(--bottombar-radius); --nest-gap: calc(var(--space-2) + 1px); }
 }
 }
 
@@ -5183,8 +5224,9 @@ a.card.card--fill { display: flex; }
     background: var(--card-head-bg);
 }
 .card-head .btn:not(.btn--lg) {
-    min-block-size: var(--card-head-control);
-    padding-block: 0;
+    --btn-h: var(--card-head-control);
+    --btn-pad-y: 0px;
+    min-block-size: var(--btn-h);
 }
 /* The same three declarations the modal and drawer headers make for every heading level, for the
    same reason: a bare <h3> in a head otherwise keeps the UA stylesheet's 1em block
@@ -5256,7 +5298,7 @@ a.card.card--fill { display: flex; }
 .card-resize:hover::before,
 .card-resize:focus-visible::before,
 .card-resize[data-resizing]::before { opacity: 1; background: var(--selected); }
-.card-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.card-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 /* A finger has no hover to show the bar and needs more than a hairline of edge to land on:
    the bar stays drawn, and each grip is as thick as a touch target, over the card's edge. */
 @media (hover: none) {
@@ -5304,6 +5346,10 @@ a.card.card--fill { display: flex; }
 }
 /* Two short strokes along the corner, drawn as the borders of a box set in from it, and
    shown at rest: a corner is found by its mark, as a text area's is. */
+:where(.card) > :where(.card-resize--corner) {
+    --inside-radius: var(--radius-surface);
+    --inside-gap: calc(var(--space-2) + 1px);
+}
 .card-resize--corner::before {
     inset: auto;
     inset-block-end: var(--space-2);
@@ -5314,7 +5360,7 @@ a.card.card--fill { display: flex; }
     border-block-end: 2px solid var(--border-strong);
     border-inline-end: 2px solid var(--border-strong);
     border-radius: 0;
-    border-end-end-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-inside);
     opacity: 1;
 }
 .card-resize--corner:hover::before,
@@ -6017,12 +6063,17 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     /* The room either side of the label, per tier. A leading or trailing icon takes less
        of it on its own side, below. */
     --btn-pad-x: var(--space-7);
+    /* The button's least height, per tier; `.btn--pill` reads it for its round ends. */
+    --btn-h: var(--control-height);
+    /* The room above and below the line: the tier's own, or what the tier's height leaves round the
+       line where a density has made the height smaller than the line and that room come to. */
+    --btn-pad-y: max(0px, min(var(--space-3), calc((var(--btn-h) - 1lh) / 2 - 1px)));
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--btn-gap);
-    min-height: var(--control-height);
-    padding: var(--space-3) var(--btn-pad-x);
+    min-height: var(--btn-h);
+    padding: var(--btn-pad-y) var(--btn-pad-x);
     /* The control edge, as a field's: 3:1 against every surface it sits on, which is what
        says where a control ends (ControlEdgeContrastTests). */
     border: 1px solid var(--control-border);
@@ -6048,9 +6099,9 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 
 /* Three tiers. Each sets its height from the matching token and scales its padding,
    text and icon with it. */
-.btn--sm   { --btn-pad-x: var(--space-5); min-height: var(--control-height-sm); padding-block: var(--space-2); font-size: var(--text-3); }
+.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: max(0px, min(var(--space-2), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
 .btn--sm i { font-size: var(--text-4); }
-.btn--lg   { --btn-pad-x: var(--space-9); min-height: var(--control-height-lg); padding-block: var(--space-4); font-size: var(--text-5); }
+.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: max(0px, min(var(--space-4), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 .btn--lg i { font-size: var(--text-8); }
 
 /* ── The icon and its label ─────────────────────────────────────────────────
@@ -6063,6 +6114,106 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
    padding it was given; put the label in a <span>. */
 .btn:not(.btn--icon):has(> i:first-child:not(:only-child)) { padding-inline-start: calc(var(--btn-pad-x) - var(--space-2)); }
 .btn:not(.btn--icon):has(> i:last-child:not(:only-child))  { padding-inline-end:   calc(var(--btn-pad-x) - var(--space-2)); }
+
+/* ── A pill ─────────────────────────────────────────────────────────────────
+   `.btn--pill` rounds both ends to half the button's height. Four things keep a label and an
+   icon right in it, at every tier, in every density and at any size of type:
+
+   - The icon is one line square, an `<i>`, `<svg>` or `<img>` that is a direct child, and it stands
+     concentric in the round end: its distance from the end equals its distance from the top and
+     bottom, the block inset. Its margin on the side it sits is that inset less the padding on
+     that side, whichever side it is, so an icon first, last or at both ends are all the same.
+   - The side with the label gets more padding, by the room the curve takes away: the two corners
+     cut off, together, as much area as a strip of r × (1 − π/4) is deep, so that much is added
+     to the inline padding.
+   - The gap between an icon and its label is the larger of the block inset and the inline
+     padding less the room a line gives above and below its capitals, so the gap is measured to
+     the letters and not to the line box.
+   - The inline padding is the text's, `1.25em`, not the tier's: a larger tier is taller, and its
+     curve is larger, but its label is no further from its icon.
+
+   The height is the tier's, `--btn-h`, or the line and its border where the type has outgrown the
+   tier: `--btn-hh`, which is what a plain button of the same tier is, side by side at any size of type. The block padding is what that height leaves
+   round the line, and the radius, the inset and an icon-only pill's width follow it. An icon-only
+   pill is a circle. A pill that fills its row keeps its icon in its end cap and centres its label
+   in the whole button; one with only a `min-width` centres the label between its icons. A label
+   that wraps keeps the radius of a single line, so the button reads as a rounded rectangle, and the
+   icon stays in the first line's end cap.
+
+   `--btn-line` is the button's own line height as a length and `--btn-px` its inline padding,
+   registered so what an icon inherits is the length and not `1lh` in the icon's own font. */
+@property --btn-line {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+@property --btn-px {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+@property --btn-pill-gap {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+.btn.btn--pill {
+    --btn-line: 1lh;
+    --btn-px: 1.25em;
+    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2px));
+    --btn-r: calc(var(--btn-hh) / 2);
+    --btn-py: calc((var(--btn-hh) - var(--btn-line)) / 2 - 1px);
+    --btn-pill-pad: calc(var(--btn-px) + var(--btn-r) * (1 - pi / 4));
+    --btn-pill-gap: max(var(--btn-py), calc(var(--btn-px) - (1lh - 1cap) / 2));
+    min-height: var(--btn-hh);
+    padding-block: var(--btn-py);
+    padding-inline: var(--btn-pill-pad);
+    gap: var(--btn-pill-gap);
+    border-radius: var(--btn-r);
+}
+/* Packed at the start, so a pill too narrow for its content overflows at its end with the icon inside the border. */
+.btn.btn--pill:not(.btn--icon) { justify-content: flex-start; }
+.btn.btn--pill.btn--icon { padding-inline: 0; width: var(--btn-hh); }
+.btn.btn--pill:not(.btn--icon):has(> :is(i, svg, img):first-child:not(:only-child)) { padding-inline-start: var(--btn-pill-pad); }
+.btn.btn--pill:not(.btn--icon):has(> :is(i, svg, img):last-child:not(:only-child))  { padding-inline-end:   var(--btn-pill-pad); }
+.btn.btn--pill > :is(i, svg, img) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    align-self: flex-start;
+    inline-size: var(--btn-line);
+    block-size: var(--btn-line);
+}
+.btn.btn--pill > :is(i, svg, img):first-child:not(:only-child) { margin-inline-start: calc(var(--btn-py) - var(--btn-pill-pad)); }
+.btn.btn--pill > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-end:   calc(var(--btn-py) - var(--btn-pill-pad)); }
+.btn.btn--pill > :is(i, svg, img):only-child { align-self: center; }
+/* The label takes the free room on both sides, so in a pill with a minimum width it is centred between its icons. */
+.btn.btn--pill:not(.btn--wrap) > :not(i, svg, img) { margin-inline: auto; }
+
+/* A pill that fills its row centres its label in the whole button, which lines it up with the pills above
+   and below it with or without an icon. The icon stays in its end cap, and the label comes no nearer to
+   it than the gap. Two spacers share the free room round the label; with one icon, the spacer at the end
+   with no icon starts as wide as the icon's side is wider than its own, so the room beyond that is shared
+   equally and the label is in the middle. A count or a second label after the label keeps the gap. */
+.btn.btn--pill.btn--fill:not(.btn--wrap) { gap: 0; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):first-child:not(:only-child) { margin-inline-end: var(--btn-pill-gap); }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-start: var(--btn-pill-gap); order: 4; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :not(i, svg, img) { margin-inline: 0; order: 2; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :not(i, svg, img) ~ :not(i, svg, img) { margin-inline-start: var(--btn-pill-gap); }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap)::after {
+    content: "";
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+/* A label that is only text is an anonymous item, which cannot take an order: it is centred as it is. */
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *)) { justify-content: center; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *))::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *))::after { content: none; }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::before { order: 1; }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::after { order: 3; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after { flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before { flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
 
 /* ── Filling the row ────────────────────────────────────────────────────────
    `--fill` on a control that sits in a row of its own makes it as wide as its
@@ -6164,6 +6315,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .form-select {
     min-height: var(--control-height);
     padding: var(--space-3) var(--space-5);
+    /* The room above and below the line is what the tier's height leaves round it, up to the tier's own. */
+    padding-block: max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px)));
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -6214,8 +6367,8 @@ textarea.form-input::-webkit-resizer {
 
 /* The same three tiers as the button, so a field and the button beside it agree at
    every size. Padding stays under the tier so the tier is what sets the height. */
-.form-input--sm { min-height: var(--control-height-sm); padding: var(--space-2) var(--space-4); font-size: var(--text-3); }
-.form-input--lg { min-height: var(--control-height-lg); padding: var(--space-5) var(--space-7); font-size: var(--text-5); }
+.form-input--sm { min-height: var(--control-height-sm); padding: var(--space-2) var(--space-4); padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
+.form-input--lg { min-height: var(--control-height-lg); padding: var(--space-5) var(--space-7); padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 
 /* A read-only value rendered in the shape of an input — so it takes the input's
    height too, or a form of mixed editable and read-only rows steps up and down. */
@@ -6227,6 +6380,7 @@ textarea.form-input::-webkit-resizer {
     align-items: center;
     min-height: var(--control-height);
     padding: var(--space-3) var(--space-5);
+    padding-block: max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px)));
     background: var(--surface-soft);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -6677,8 +6831,8 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
     background: var(--modal-head-bg);
-    border-start-start-radius: calc(var(--radius-panel) - 1px);
-    border-start-end-radius: calc(var(--radius-panel) - 1px);
+    border-start-start-radius: var(--radius-inner);
+    border-start-end-radius: var(--radius-inner);
 }
 .modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 .modal-close {
@@ -6688,7 +6842,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     width: 1.75rem; height: 1.75rem;
     background: none;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--muted);
     cursor: pointer;
     font-size: var(--text-8);
@@ -6734,8 +6888,8 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     padding: var(--space-7) var(--space-8);
     border-top: 1px solid var(--border);
     background: var(--modal-foot-bg);
-    border-end-start-radius: calc(var(--radius-panel) - 1px);
-    border-end-end-radius: calc(var(--radius-panel) - 1px);
+    border-end-start-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-inner);
 }
 
 
@@ -6846,6 +7000,12 @@ button.deck-dot::before {
 button.deck-dot:hover { background: var(--muted); }
 button.deck-dot[aria-current]:hover { background: var(--brand-soft); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+
+/* The head and the foot follow the panel's corners, one border in. */
+/* The panel names its head and foot, whatever wraps them: a `<form method="dialog">` does. */
+@scope (.modal) {
+    :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+}
 }
 
 /* ── 37-alerts.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -7194,7 +7354,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     background-size: 50% 100%;
     background-repeat: no-repeat;
     background-position: -100% 0;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     animation: sedna-skeleton var(--skeleton-duration) ease-in-out infinite;
 }
 /* A line of text. Two of these with different widths read as a paragraph. */
@@ -7287,7 +7447,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     --bar: 50%;
     flex: 1;
     height: var(--bar);
-    border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+    border-radius: var(--radius-small) var(--radius-small) 0 0;
 }
 
 /* A percentage `background-position` is measured against the box less the band: for a band half
@@ -8050,7 +8210,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .split-resize:hover::before,
 .split-resize:focus-visible::before,
 .split-resize[data-resizing]::before { background: var(--selected); }
-.split-resize:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.split-resize:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 
 /* Two equal columns — a side-by-side comparison, a 50:50 workspace. Each holds at least
    --split-aside, and they stack when two of those no longer fit. */
@@ -8477,7 +8637,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .markdown-body code {
     font-family: var(--font-mono); font-size: 0.9em;
     background: var(--bg-elevated); border: 1px solid var(--border);
-    border-radius: var(--radius-inner); padding: 0.1em 0.35em;
+    border-radius: var(--radius-small); padding: 0.1em 0.35em;
 }
 .markdown-body pre {
     background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-surface);
@@ -8485,7 +8645,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 }
 .markdown-body pre code { background: none; border: none; padding: 0; }
 /* An image or a video in the text is never wider than it, and keeps its proportions. */
-.markdown-body :is(img, video) { max-inline-size: 100%; block-size: auto; border-radius: var(--radius-inner); }
+.markdown-body :is(img, video) { max-inline-size: 100%; block-size: auto; border-radius: var(--radius-small); }
 .markdown-body blockquote {
     border-inline-start: 3px solid var(--border);
     margin: 0.6em 0; padding: 0.2em 0 0.2em 0.8em;
@@ -8654,7 +8814,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     height: 1em;
     vertical-align: -0.15em;
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--bg);
 }
 .editor .ql-editor li[data-list="checked"] > .ql-ui::before {
@@ -8740,14 +8900,14 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     max-inline-size: 100%;
     block-size: auto;
     vertical-align: bottom;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .editor .ql-editor video {
     display: block;
     max-inline-size: 100%;
     block-size: auto;
     margin: 0.8em 0;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--bg-elevated);
 }
 /* The image or video a click chose, which the media form then opens on. An outline rather than a
@@ -8762,7 +8922,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     padding: 0.1em 0.35em;
     background: var(--bg-elevated);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .editor .ql-editor .ql-code-block-container {
     position: relative;
@@ -9091,13 +9251,13 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
    49-form-select-base.css gives the trailing side back at each tier. */
 .form-select--sm {
     min-height: var(--control-height-sm);
-    padding-block: var(--space-2);
+    padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
     padding-inline-start: var(--space-4);
     font-size: var(--text-3);
 }
 .form-select--lg {
     min-height: var(--control-height-lg);
-    padding-block: var(--space-5);
+    padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px)));
     padding-inline-start: var(--space-7);
     font-size: var(--text-5);
 }
@@ -9244,8 +9404,10 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .form-color:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
 .form-color::-webkit-color-swatch-wrapper { padding: 0; }
-.form-color::-webkit-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
-.form-color::-moz-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
+/* The swatch is drawn inside the input, one padding and one border in. */
+:where(.form-color) { --inside-radius: var(--radius-control); --inside-gap: calc(var(--space-1) + 1px); }
+.form-color::-webkit-color-swatch { border: none; border-radius: var(--radius-inside); }
+.form-color::-moz-color-swatch { border: none; border-radius: var(--radius-inside); }
 
 /* ── Swatches ───────────────────────────────────────────────────────────────
    A preset palette to pick from — a label's colour, a calendar group's — as a row of
@@ -9651,8 +9813,8 @@ fieldset.form-field > legend {
 }
 .input-group .form-input:focus,
 .input-group .form-select:focus { box-shadow: none; }
-/* --radius-inner, not --radius-control: the inner corner sits one border-width
-   inside the outer one. */
+/* --radius-inner, not --radius-control: the inner corner is concentric with the outer
+   one, one border-width inside it. */
 .input-group > :first-child { border-start-start-radius: var(--radius-inner); border-end-start-radius: var(--radius-inner); }
 .input-group > :last-child  { border-start-end-radius: var(--radius-inner);   border-end-end-radius: var(--radius-inner); }
 
@@ -10333,6 +10495,11 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     .rule-group-row > :not(:last-child) { grid-column: 1; }
     .rule-group-row > :last-child { grid-column: 2; grid-row: 1; }
 }
+
+/* The group's ends follow its corners, one border in. */
+@scope (.input-group) {
+    :where(:scope > :first-child, :scope > :last-child) { --outer-radius: var(--radius-control); --nest-gap: 1px; }
+}
 }
 
 /* ── 47-form-file.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -10378,6 +10545,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    flex line to centre and `align-items` reaches nothing. Without it the button's
    line box sits at the top of the 36px the control tier reserves and the whole
    control looks lifted: measurably 2px more space above the button than below. */
+:where(.form-input[type="file"]) { --inside-radius: var(--radius-control); --inside-gap: calc(var(--space-1) + 1px); }
 .form-input[type="file"] {
     padding-block: var(--space-1);
     align-content: center;
@@ -10388,7 +10556,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     padding: var(--space-2) var(--space-5);
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-inside);
     color: var(--fg);
     font-family: inherit;
     font-size: var(--text-3);
@@ -10489,7 +10657,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     padding: var(--space-3) var(--space-4);
     background: var(--surface-soft);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
 }
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
@@ -10569,7 +10737,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     padding: var(--space-4);
     background: var(--surface-soft);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
 }
 .file-batch-status { flex-shrink: 0; font-size: var(--text-7); color: var(--brand-text); }
@@ -11807,6 +11975,10 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     cursor: pointer;
 }
 .form-combo-more:hover { background: var(--bg-hover); color: var(--fg); }
+
+@scope (.form-combo-panel) {
+    :where(.form-combo-option, .form-combo-more) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+}
 }
 
 /* ── 49-form-select-base.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -12065,7 +12237,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-4) var(--space-5);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg);
     font-size: var(--text-4);
     cursor: pointer;
@@ -12516,6 +12688,10 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     cursor: not-allowed;
 }
 .choice-tile:has(> input:disabled) :is(.choice-tile-title, .choice-tile-art) { color: var(--disabled-fg); }
+
+@scope (.choice-tile) {
+    :where(.choice-tile-art) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-5) + 1px); }
+}
 }
 
 /* ── 51-rating.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -12825,11 +13001,16 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    is 25px, which clears the 28px tier's 22px of room and would leave the small track
    measuring 31px. */
 .segmented--sm { min-height: var(--control-height-sm); }
-.segmented--sm .segmented-option   { padding-block: var(--space-1); font-size: var(--text-2); }
+.segmented--sm .segmented-option   { padding-block: max(0px, min(var(--space-1), calc((var(--control-height-sm) - 1lh) / 2 - 1px - var(--space-1)))); font-size: var(--text-2); }
 .segmented--sm .segmented-option i { font-size: var(--text-4); }
 .segmented--lg { min-height: var(--control-height-lg); }
-.segmented--lg .segmented-option   { padding-block: var(--space-4); font-size: var(--text-4); }
+.segmented--lg .segmented-option   { padding-block: max(0px, min(var(--space-4), calc((var(--control-height-lg) - 1lh) / 2 - 1px - var(--space-1)))); font-size: var(--text-4); }
 .segmented--lg .segmented-option i { font-size: var(--text-6); }
+
+/* The options' corners follow the track: the parent names its parts, at no specificity (01-tokens.css). */
+@scope (.segmented) {
+    :where(.segmented-option) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }
+}
 }
 
 /* ── 52-avatar.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -13219,6 +13400,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     max-width: 100%;
     min-height: var(--control-height-sm);
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
+    padding-block: max(0px, min(var(--space-1), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
     background: var(--surface-strong);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-pill);
@@ -13226,7 +13408,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     font-size: var(--text-3);
     line-height: round(1.6em, 2px);
 }
-.chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); }
+.chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); padding-block: max(0px, min(var(--space-1), calc((var(--control-height) - 1lh) / 2 - 1px))); }
 /* A step under the default, for a chip inside a dense row or a table cell. */
 .chip--sm { min-height: calc(var(--control-height-sm) - 6px); font-size: var(--text-2); padding-block: 0; padding-inline-start: var(--space-4); }
 .chip--lg .chip-dismiss { width: 1.375rem; height: 1.375rem; }
@@ -13863,7 +14045,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     width: 10px;
     height: 10px;
     flex-shrink: 0;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: currentColor;
     color: var(--viz-1);
 }
@@ -15347,7 +15529,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     margin: var(--space-7) 0;
     background: var(--surface-soft);
     border-inline-start: 3px solid var(--border-strong);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg-soft);
     font-size: var(--text-4);
     --row-line: 1lh;
@@ -15466,7 +15648,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     padding: var(--space-2) var(--space-4);
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--muted);
     font-family: inherit;
     font-size: var(--text-2);
@@ -15904,7 +16086,7 @@ td.diff-gap { background: var(--surface-soft); }
     padding: 0 var(--space-4);
     background: none;
     border: 1px solid transparent;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg-soft);
     font-family: inherit;
     font-size: var(--text-4);
@@ -16053,7 +16235,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    the `/` separator after it. */
 .breadcrumb-item > a:hover { color: var(--fg); text-decoration: none; }
 /* Inside the link, because the link clips what overflows it. */
-.breadcrumb-item > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.breadcrumb-item > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 .breadcrumb-item + .breadcrumb-item::before {
     content: '/' / '';
     flex: none;
@@ -16142,7 +16324,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     cursor: pointer;
     list-style: none;
     user-select: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .page-toc-fold > .page-toc-title::-webkit-details-marker { display: none; }
 .page-toc-fold > .page-toc-title:hover { color: var(--fg); }
@@ -16180,7 +16362,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 .page-toc-list .page-toc-list .page-toc-link { padding-inline-start: calc(var(--space-6) * 2); }
 .page-toc-link:hover { color: var(--fg); text-decoration: none; }
-.page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 .page-toc-link[aria-current="location"] {
     border-inline-start-color: var(--brand-soft);
     color: var(--brand-text);
@@ -16712,7 +16894,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     margin-inline: calc(var(--space-3) * -1);   /* so the text still lines up with its column */
     background: none;
     border: 1px solid transparent;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: inherit;
     font: inherit;
     text-align: start;
@@ -17014,6 +17196,10 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         border: none;
         box-shadow: none;
     }
+}
+
+@scope (.menu) {
+    :where(.menu-item, .form-check) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
 }
 }
 
@@ -18254,6 +18440,10 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 .listbox .option-hint { color: var(--muted); font-size: var(--text-3); }
 .listbox [role="option"][aria-selected="true"] .option-hint { color: var(--brand-text); opacity: 0.8; }
 .listbox [role="option"]:has(.option-text) { padding-block: var(--space-3); }
+
+@scope (.listbox) {
+    :where([role="option"]) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-2) + 1px); }
+}
 }
 
 /* ── 60-lists.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -18650,7 +18840,7 @@ html { --group-head-h: 2rem; }
     padding-inline: var(--space-2);
     background: none;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: inherit;
     font: inherit;
     letter-spacing: inherit;
@@ -18797,7 +18987,7 @@ html { --group-head-h: 2rem; }
     gap: var(--space-3);
     min-width: 0;
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg-soft);
     line-height: round(1.4em, 2px);
     text-decoration: none;
@@ -19360,7 +19550,7 @@ html { --group-head-h: 2rem; }
     align-items: stretch;
     max-width: 100%;
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--surface-here);
     color: inherit;
     text-decoration: none;
@@ -19441,8 +19631,8 @@ html { --group-head-h: 2rem; }
 .prose :is(p, h1, h2, h3, h4, h5, h6, blockquote).ql-indent-7 { padding-inline-start: 21em; }
 .prose :is(p, h1, h2, h3, h4, h5, h6, blockquote).ql-indent-8 { padding-inline-start: 24em; }
 .prose hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
-.prose img { max-width: 100%; height: auto; border-radius: var(--radius-inner); }
-.prose video { display: block; max-width: 100%; height: auto; margin: 1em 0; border-radius: var(--radius-inner); }
+.prose img { max-width: 100%; height: auto; border-radius: var(--radius-small); }
+.prose video { display: block; max-width: 100%; height: auto; margin: 1em 0; border-radius: var(--radius-small); }
 /* How a picture or a video sits against its text — `data-align`, which the rich-text editor writes.
    Logical edges, so a right-to-left document mirrors; below the phone breakpoint a float stacks
    instead of squeezing the text into a column. A block that holds a float contains it. */
@@ -19478,7 +19668,7 @@ html { --group-head-h: 2rem; }
     padding: 1px var(--space-3);
     background: var(--secret-bg);
     border: 1px dashed var(--secret-border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--redacted);
     font-family: var(--font-mono);
     font-size-adjust: 0.52;
@@ -19667,7 +19857,7 @@ html { --group-head-h: 2rem; }
     block-size: var(--qr-size);
     vertical-align: middle;
     background: var(--qr-paper);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .qr > svg:not(.qr-logo) {
     /* The quiet zone's share of the square: its modules over the symbol's and both quiet zones'. */
@@ -20577,7 +20767,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
     flex-shrink: 0;
     width: var(--file-icon-size);
     height: var(--file-icon-size);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--surface-strong);
     color: var(--file-icon-ink);
     overflow: hidden;
@@ -20680,7 +20870,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     flex-shrink: 0;
     width: 3rem;
     height: 3rem;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     overflow: hidden;
     border: 1px solid var(--border);
 }
@@ -20741,7 +20931,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     justify-content: center;
     aspect-ratio: var(--media-ratio, 1);
     overflow: hidden;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--surface-soft);
 }
 .file-tile-thumb > img { width: 100%; height: 100%; object-fit: cover; }
@@ -20814,7 +21004,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     inset-block-end: var(--space-2);
     inset-inline-end: var(--space-2);
     padding: 0 var(--space-3);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--media-scrim);
     color: var(--on-media);
     font-size: var(--text-2);
@@ -21557,6 +21747,11 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 /* A label in a row, trimmed to its capitals with its line in its padding: see "The line a
    row is centred on" in 06-base-elements.css. */
 .spotlight-step { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+
+/* The rows sit in the list's padding, inside the panel's border. */
+@scope (.palette) {
+    :where(.palette-item) { --outer-radius: var(--radius-panel); --nest-gap: calc(var(--space-3) + 1px); }
+}
 }
 
 /* ── 65-app-switcher.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -22509,7 +22704,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     flex: none;
     inline-size: 1.5rem;
     block-size: 1.5rem;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--surface-strong);
     color: var(--muted);
     font-size: var(--text-5);
@@ -23080,7 +23275,7 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
     line-height: var(--cal-event-height);
     white-space: nowrap;
 }
-button.cal-more { background: none; border: none; font-family: inherit; text-align: start; cursor: pointer; border-radius: var(--radius-inner); }
+button.cal-more { background: none; border: none; font-family: inherit; text-align: start; cursor: pointer; border-radius: var(--radius-small); }
 button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 
 /* ── Growing rows ──────────────────────────────────────────────────────────
@@ -23398,8 +23593,8 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .sedna-scroll-x[data-scroll-start] .cal-timeline :is(.cal-timeline-corner, .cal-timeline-label) { box-shadow: none; }
 /* The timeline cannot clip its corners, because a clipping box would stop the label
    pinning; the two pinned cells at the corners follow the radius themselves. */
-.cal-timeline-corner { border-start-start-radius: calc(var(--radius-surface) - 1px); }
-.cal-timeline-row:not(:has(~ .cal-timeline-row)) > .cal-timeline-label { border-end-start-radius: calc(var(--radius-surface) - 1px); }
+.cal-timeline-corner { border-start-start-radius: var(--radius-inner); }
+.cal-timeline-row:not(:has(~ .cal-timeline-row)) > .cal-timeline-label { border-end-start-radius: var(--radius-inner); }
 
 .cal-timeline-col {
     padding: var(--space-3) var(--space-1);
@@ -23491,7 +23686,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     min-height: 0;
     aspect-ratio: 1;
     padding: 0;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;
 }
@@ -23764,7 +23959,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
     padding: var(--space-2);
     background: none;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg);
     font-family: inherit;
     font-size: var(--text-3);
@@ -23816,7 +24011,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 }
 .cal-month--mini .cal-day--range-start { border-start-end-radius: 0; border-end-end-radius: 0; }
 .cal-month--mini .cal-day--range-end { border-start-start-radius: 0; border-end-start-radius: 0; }
-.cal-month--mini .cal-day--range-start.cal-day--range-end { border-radius: var(--radius-inner); }
+.cal-month--mini .cal-day--range-start.cal-day--range-end { border-radius: var(--radius-small); }
 
 /* ── More, opened ──────────────────────────────────────────────────────────
    "+2 more" that shows the rest is a <button class="cal-more"> with `data-popover`, and
@@ -24063,6 +24258,11 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    height, given back by its height. See "The line a row is centred on" in 06-base-elements.css. */
 .cal-day-num:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .cal-holiday-name { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+
+/* The pinned corner and the last label are the timeline's own corners, one border in. */
+@scope (.cal-timeline) {
+    :where(.cal-timeline-corner, .cal-timeline-label) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
+}
 }
 
 /* ── 66-chat.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -24184,7 +24384,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     background: var(--surface-here);
     padding: var(--space-4) var(--space-6);
     border-radius: var(--radius-surface);
-    border-end-start-radius: var(--radius-inner);
+    border-end-start-radius: var(--radius-small);
     color: var(--fg);
     font-size: var(--text-4);
     line-height: 1.5;
@@ -24194,7 +24394,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .chat-message--mine .chat-bubble {
     background: var(--brand-tint);
     border-end-start-radius: var(--radius-surface);
-    border-end-end-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-small);
 }
 :where(.chat-bubble) p { margin: 0; }
 :where(.chat-bubble) p + p { margin-top: var(--space-3); }
@@ -24339,7 +24539,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     width: 2rem;
     height: 2rem;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: none;
     font-size: var(--text-7);
     line-height: 1;
@@ -24432,7 +24632,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     padding: var(--space-2) var(--space-4);
     border-inline-start: 2px solid var(--brand-soft);
     background: var(--surface-soft);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
     color: var(--muted);
 }
@@ -24574,7 +24774,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     flex-direction: row;
     align-items: flex-start;
     padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .chat--flat .chat-message:hover,
 .chat--flat .chat-message:focus-within { background: var(--bg-hover); }
@@ -24699,6 +24899,10 @@ html {
    leading back in its padding. See "The line a row is centred on" in 06-base-elements.css. */
 .chat-bubble:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: calc(var(--space-4) + var(--cap-gap)); }
 .chat--flat .chat-bubble:not(:has(> *)) { padding-block: var(--cap-gap); }
+
+@scope (.chat-bubble) {
+    :where(pre, .chat-quote) { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }
+}
 }
 
 /* ── 66-inbox.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -25632,7 +25836,7 @@ button.inbox-item-title {
     padding: var(--space-4) var(--space-6);
     background: var(--surface-soft);
     border-inline-start: 2px solid var(--border-strong);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg-soft);
     font: inherit;
     white-space: pre-wrap;
@@ -25656,7 +25860,7 @@ button.inbox-item-title {
     display: flex;
     gap: var(--space-1);
     background: var(--bg-elevated);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     box-shadow: var(--shadow-dropdown);
     font-family: var(--font-sans);
     white-space: normal;
@@ -25819,7 +26023,7 @@ button.inbox-item-title {
     transform: rotate(-90deg);
 }
 .output-frames-fold[open] > summary::before { transform: none; }
-.output-frames-fold > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.output-frames-fold > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 
 /* ── Test results ───────────────────────────────────────────────────────────
    A test run: how it went as a whole, then each suite, then each test with how long

@@ -4214,13 +4214,6 @@
         "unit": "px"
       }
     },
-    "radius-inner": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
     "radius-panel": {
       "$type": "dimension",
       "$value": {

@@ -97,8 +97,9 @@ a.card.card--fill { display: flex; }
     background: var(--card-head-bg);
 }
 .card-head .btn:not(.btn--lg) {
-    min-block-size: var(--card-head-control);
-    padding-block: 0;
+    --btn-h: var(--card-head-control);
+    --btn-pad-y: 0px;
+    min-block-size: var(--btn-h);
 }
 /* The same three declarations the modal and drawer headers make for every heading level, for the
    same reason: a bare <h3> in a head otherwise keeps the UA stylesheet's 1em block
@@ -170,7 +171,7 @@ a.card.card--fill { display: flex; }
 .card-resize:hover::before,
 .card-resize:focus-visible::before,
 .card-resize[data-resizing]::before { opacity: 1; background: var(--selected); }
-.card-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.card-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 /* A finger has no hover to show the bar and needs more than a hairline of edge to land on:
    the bar stays drawn, and each grip is as thick as a touch target, over the card's edge. */
 @media (hover: none) {
@@ -218,6 +219,10 @@ a.card.card--fill { display: flex; }
 }
 /* Two short strokes along the corner, drawn as the borders of a box set in from it, and
    shown at rest: a corner is found by its mark, as a text area's is. */
+:where(.card) > :where(.card-resize--corner) {
+    --inside-radius: var(--radius-surface);
+    --inside-gap: calc(var(--space-2) + 1px);
+}
 .card-resize--corner::before {
     inset: auto;
     inset-block-end: var(--space-2);
@@ -228,7 +233,7 @@ a.card.card--fill { display: flex; }
     border-block-end: 2px solid var(--border-strong);
     border-inline-end: 2px solid var(--border-strong);
     border-radius: 0;
-    border-end-end-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-inside);
     opacity: 1;
 }
 .card-resize--corner:hover::before,

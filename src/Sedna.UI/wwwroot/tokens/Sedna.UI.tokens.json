@@ -488,7 +488,6 @@
         "--radius-control": "5px",
         "--radius-surface": "6px",
         "--radius-panel": "8px",
-        "--radius-inner": "4px",
         "--radius-small": "3px",
         "--radius-pill": "999px",
         "--cap-gap": "calc((1lh - 1cap) / 2)",

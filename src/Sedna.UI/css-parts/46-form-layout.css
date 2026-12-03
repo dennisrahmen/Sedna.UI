@@ -155,8 +155,8 @@
 }
 .input-group .form-input:focus,
 .input-group .form-select:focus { box-shadow: none; }
-/* --radius-inner, not --radius-control: the inner corner sits one border-width
-   inside the outer one. */
+/* --radius-inner, not --radius-control: the inner corner is concentric with the outer
+   one, one border-width inside it. */
 .input-group > :first-child { border-start-start-radius: var(--radius-inner); border-end-start-radius: var(--radius-inner); }
 .input-group > :last-child  { border-start-end-radius: var(--radius-inner);   border-end-end-radius: var(--radius-inner); }
 
@@ -836,4 +836,9 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     .rule-group-row { grid-template-columns: minmax(0, 1fr) auto; }
     .rule-group-row > :not(:last-child) { grid-column: 1; }
     .rule-group-row > :last-child { grid-column: 2; grid-row: 1; }
+}
+
+/* The group's ends follow its corners, one border in. */
+@scope (.input-group) {
+    :where(:scope > :first-child, :scope > :last-child) { --outer-radius: var(--radius-control); --nest-gap: 1px; }
 }

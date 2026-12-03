@@ -74,13 +74,13 @@
    49-form-select-base.css gives the trailing side back at each tier. */
 .form-select--sm {
     min-height: var(--control-height-sm);
-    padding-block: var(--space-2);
+    padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
     padding-inline-start: var(--space-4);
     font-size: var(--text-3);
 }
 .form-select--lg {
     min-height: var(--control-height-lg);
-    padding-block: var(--space-5);
+    padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px)));
     padding-inline-start: var(--space-7);
     font-size: var(--text-5);
 }
@@ -227,8 +227,10 @@
 .form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .form-color:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
 .form-color::-webkit-color-swatch-wrapper { padding: 0; }
-.form-color::-webkit-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
-.form-color::-moz-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
+/* The swatch is drawn inside the input, one padding and one border in. */
+:where(.form-color) { --inside-radius: var(--radius-control); --inside-gap: calc(var(--space-1) + 1px); }
+.form-color::-webkit-color-swatch { border: none; border-radius: var(--radius-inside); }
+.form-color::-moz-color-swatch { border: none; border-radius: var(--radius-inside); }
 
 /* ── Swatches ───────────────────────────────────────────────────────────────
    A preset palette to pick from — a label's colour, a calendar group's — as a row of

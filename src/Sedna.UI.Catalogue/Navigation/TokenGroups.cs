@@ -187,7 +187,7 @@ internal static class TokenGroups
         ], Swatch: false),
 
         new("Type, space and shape", "Corner rounding", [
-            "--radius-control", "--radius-surface", "--radius-panel", "--radius-inner",
+            "--radius-control", "--radius-surface", "--radius-panel",
             "--radius-small", "--radius-pill",
         ], Swatch: false),
 
