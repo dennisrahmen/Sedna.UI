@@ -102,7 +102,7 @@
     align-items: stretch;
     max-width: 100%;
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--surface-here);
     color: inherit;
     text-decoration: none;
@@ -181,8 +181,8 @@
 .prose :is(p, h1, h2, h3, h4, h5, h6, blockquote).ql-indent-7 { padding-inline-start: 21em; }
 .prose :is(p, h1, h2, h3, h4, h5, h6, blockquote).ql-indent-8 { padding-inline-start: 24em; }
 .prose hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
-.prose img { max-width: 100%; height: auto; border-radius: var(--radius-inner); }
-.prose video { display: block; max-width: 100%; height: auto; margin: 1em 0; border-radius: var(--radius-inner); }
+.prose img { max-width: 100%; height: auto; border-radius: var(--radius-small); }
+.prose video { display: block; max-width: 100%; height: auto; margin: 1em 0; border-radius: var(--radius-small); }
 /* How a picture or a video sits against its text — `data-align`, which the rich-text editor writes.
    Logical edges, so a right-to-left document mirrors; below the phone breakpoint a float stacks
    instead of squeezing the text into a column. A block that holds a float contains it. */
@@ -218,7 +218,7 @@
     padding: 1px var(--space-3);
     background: var(--secret-bg);
     border: 1px dashed var(--secret-border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--redacted);
     font-family: var(--font-mono);
     font-size: var(--text-3);

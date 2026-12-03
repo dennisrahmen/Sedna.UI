@@ -80,6 +80,12 @@ moves them together.
   has a value an app reasonably changes, it is a custom property — `--page-gap`, `--grid-min`,
   `--split-aside`, `--toolbar-input-width` — set inline on the element. A number with no such knob is a
   request for the library.
+- **A rounded part inside another's padding is concentric with it**: its radius is the parent's less the
+  padding and border between them, never below zero, so the two curves share one centre and a gap
+  as wide as the radius leaves the inner corner square. The library does this for every part that
+  nests a rounded one; an app's own part declares `--outer-radius` and `--nest-gap` on the parent and
+  gives the child `border-radius: var(--radius-inner)`, and a part outside any rounded parent takes
+  `--radius-small`.
 
 ## Colour
 

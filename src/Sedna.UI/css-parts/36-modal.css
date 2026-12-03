@@ -35,6 +35,8 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
+    --outer-radius: var(--radius-panel);
+    --nest-gap: 1px;
     --modal-width: 480px;
     width: 100%;
     max-width: var(--modal-width);
@@ -173,8 +175,8 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
     background: var(--modal-head-bg);
-    border-start-start-radius: calc(var(--radius-panel) - 1px);
-    border-start-end-radius: calc(var(--radius-panel) - 1px);
+    border-start-start-radius: var(--radius-inner);
+    border-start-end-radius: var(--radius-inner);
 }
 .modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 .modal-close {
@@ -184,7 +186,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     width: 28px; height: 28px;
     background: none;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--muted);
     cursor: pointer;
     font-size: var(--text-8);
@@ -230,8 +232,8 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     padding: var(--space-7) var(--space-8);
     border-top: 1px solid var(--border);
     background: var(--modal-foot-bg);
-    border-end-start-radius: calc(var(--radius-panel) - 1px);
-    border-end-end-radius: calc(var(--radius-panel) - 1px);
+    border-end-start-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-inner);
 }
 
 

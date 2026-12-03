@@ -119,6 +119,8 @@
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
+    --outer-radius: var(--radius-control);
+    --nest-gap: 1px;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 /* The group carries the tier, because it is the group that draws the border. Its
@@ -155,8 +157,8 @@
 }
 .input-group .form-input:focus,
 .input-group .form-select:focus { box-shadow: none; }
-/* --radius-inner, not --radius-control: the inner corner sits one border-width
-   inside the outer one. */
+/* --radius-inner, not --radius-control: the inner corner is concentric with the outer
+   one, one border-width inside it. */
 .input-group > :first-child { border-start-start-radius: var(--radius-inner); border-end-start-radius: var(--radius-inner); }
 .input-group > :last-child  { border-start-end-radius: var(--radius-inner);   border-end-end-radius: var(--radius-inner); }
 

@@ -41,6 +41,8 @@
    control looks lifted: measurably 2px more space above the button than below. */
 .form-input[type="file"] {
     padding-block: var(--space-1);
+    --outer-radius: var(--radius-control);
+    --nest-gap: calc(var(--space-1) + 1px);
     align-content: center;
 }
 
@@ -150,7 +152,7 @@
     padding: var(--space-3) var(--space-4);
     background: var(--surface-soft);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
 }
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
@@ -230,7 +232,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     padding: var(--space-4);
     background: var(--surface-soft);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
 }
 .file-batch-status { flex-shrink: 0; font-size: var(--text-7); color: var(--brand-text); }

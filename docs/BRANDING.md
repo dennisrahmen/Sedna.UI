@@ -408,12 +408,35 @@ through one of these.
 | `--radius-control` | `5px` | buttons, inputs, input groups |
 | `--radius-surface` | `6px` | cards, panels, tips, flyouts, toasts |
 | `--radius-panel` | `8px` | the modal — the largest surface |
-| `--radius-inner` | `4px` | anything nested one border inside a control or surface |
-| `--radius-small` | `3px` | inline code, the checkbox |
+| `--radius-inner` | worked out | a part nested inside another's padding and border, see below |
+| `--radius-small` | `3px` | inline code, the checkbox, a part outside any rounded parent |
 | `--radius-pill` | `999px` | badges, count pills, progress track, switch |
 
-The 1px gaps between 3, 4, 5 and 6 are deliberate. A nested element at the same radius as its parent
-reads as misaligned; stepping down one pixel per level is what makes corners look concentric.
+#### Concentric corners
+
+A rounded part inside another's padding and border has the outer radius less the room between the
+two, never below zero, so both curves share one centre: `max(0px, outer − gap)`. The parent declares
+the two inputs for the parts directly inside it, and the part reads the result:
+
+```css
+.panel      { border-radius: var(--radius-surface); padding: var(--space-3);
+              --outer-radius: var(--radius-surface);   /* the parent's own radius */
+              --nest-gap: calc(var(--space-3) + 1px);  /* padding and border, the smaller side */ }
+.panel-item { border-radius: var(--radius-inner); }
+```
+
+`--radius-inner` is worked out on every element from the inputs the element itself declares, so
+what a child reads is its parent's. Both inputs are `0px` where no parent declares them. A gap that
+is as wide as the radius or wider leaves the corner square. A part that is both nested and a parent
+writes its own radius out from its parent's values and declares the inputs for its children, as
+`.card-body > .card` does. A part used outside any rounded parent takes `--radius-small` instead.
+
+The parts that nest a rounded child are listed in `NestedCorner` in the tests, one row each, and a
+test measures every row's corner in both engines: the segmented control's options, a choice tile's
+art, the input group's ends, the modal's head and foot, the items of a menu, a combo panel and a
+listbox, the palette's rows, a chip in a field, a filled part in a card's body, the editor toolbars,
+the calendar timeline's pinned cells, the card bottom bar's items and a bubble's quote and code.
+A new part that nests a rounded child is added there.
 
 ### 5.2 Opacity
 

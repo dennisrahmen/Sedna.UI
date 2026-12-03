@@ -803,7 +803,17 @@
     --radius-control: 5px;   /* buttons, inputs, the input group */
     --radius-surface: 6px;   /* cards, panels, tips, flyouts, toasts */
     --radius-panel:   8px;   /* the modal — the largest surface */
-    --radius-inner:   4px;   /* nested one border inside a control or surface */
+    /* Concentric corners. A rounded part inside another's padding and border has the
+       outer radius less the room between the two, never below zero, so both curves share
+       one centre. The parent declares the two inputs for the parts directly inside it:
+       `--outer-radius` is its own radius, `--nest-gap` the padding and border to the
+       child, the smaller side when they differ. The child reads `--radius-inner`, which
+       is worked out on every element from them (end of this file). Both inputs are 0
+       where no parent declares them, so a part used outside any parent has square corners
+       rather than a guess. A part that is both nested and a parent writes its own radius
+       out from its parent's values and declares the inputs for its children. */
+    --outer-radius:   0px;
+    --nest-gap:       0px;
     --radius-small:   3px;   /* inline code, the checkbox */
     --radius-pill:    999px; /* badges, count pills, the progress track, the switch */
 
@@ -976,4 +986,11 @@
 :root[dir="rtl"] {
     --safe-inline-start: env(safe-area-inset-right, 0px);
     --safe-inline-end:   env(safe-area-inset-left, 0px);
+}
+
+/* The radius of a part nested one level inside an element: that element's `--outer-radius`
+   less its `--nest-gap`, never below zero. Worked out on every element, from the inputs the
+   element itself declares, so what a child reads is its parent's. */
+* {
+    --radius-inner: max(0px, calc(var(--outer-radius) - var(--nest-gap)));
 }

@@ -387,7 +387,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     padding-inline: var(--space-2);
     background: none;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: inherit;
     font: inherit;
     letter-spacing: inherit;

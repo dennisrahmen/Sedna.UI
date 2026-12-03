@@ -225,7 +225,7 @@
     margin: var(--space-7) 0;
     background: var(--surface-soft);
     border-inline-start: 3px solid var(--border-strong);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg-soft);
     font-size: var(--text-4);
     --row-line: 1lh;

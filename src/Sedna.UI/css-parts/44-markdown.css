@@ -40,7 +40,11 @@
     gap: var(--space-1);
     padding: var(--space-2);
     border-bottom: 1px solid var(--divider);
+    --outer-radius: var(--radius-control);
+    --nest-gap: calc(var(--space-2) + 1px);
 }
+/* The first control stands at the frame's corner, so that corner is concentric with it. */
+.editor-toolbar > :first-child { border-start-start-radius: var(--radius-inner); }
 .editor-toolbar [aria-pressed="true"] { background: var(--brand-tint); color: var(--brand-text); }
 /* A select in the toolbar — a text style — is as wide as its words, not the row. */
 .editor-toolbar .form-select { inline-size: auto; flex: none; }
@@ -74,7 +78,10 @@
     padding: var(--space-2) var(--space-3);
     border-bottom: 1px solid var(--border);
     background: var(--bg-elevated);
+    --outer-radius: var(--radius-panel);
+    --nest-gap: calc(var(--space-2) + 1px);
 }
+.md-toolbar > :first-child { border-start-start-radius: var(--radius-inner); }
 .md-tool {
     background: none; border: none; border-radius: var(--radius-control); cursor: pointer;
     color: var(--fg-soft); font-size: var(--text-6);
@@ -232,7 +239,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .markdown-body code {
     font-family: var(--font-mono); font-size: 0.9em;
     background: var(--bg-elevated); border: 1px solid var(--border);
-    border-radius: var(--radius-inner); padding: 0.1em 0.35em;
+    border-radius: var(--radius-small); padding: 0.1em 0.35em;
 }
 .markdown-body pre {
     background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-surface);
@@ -240,7 +247,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 }
 .markdown-body pre code { background: none; border: none; padding: 0; }
 /* An image or a video in the text is never wider than it, and keeps its proportions. */
-.markdown-body :is(img, video) { max-inline-size: 100%; block-size: auto; border-radius: var(--radius-inner); }
+.markdown-body :is(img, video) { max-inline-size: 100%; block-size: auto; border-radius: var(--radius-small); }
 .markdown-body blockquote {
     border-inline-start: 3px solid var(--border);
     margin: 0.6em 0; padding: 0.2em 0 0.2em 0.8em;

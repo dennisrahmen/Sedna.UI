@@ -50,7 +50,7 @@
     block-size: var(--qr-size);
     vertical-align: middle;
     background: var(--qr-paper);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .qr > svg:not(.qr-logo) {
     /* The quiet zone's share of the square: its modules over the symbol's and both quiet zones'. */

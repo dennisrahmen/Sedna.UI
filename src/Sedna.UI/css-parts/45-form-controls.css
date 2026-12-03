@@ -218,6 +218,8 @@
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
+    --outer-radius: var(--radius-control);
+    --nest-gap: calc(var(--space-1) + 1px);
     cursor: pointer;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
@@ -227,8 +229,8 @@
 .form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
 .form-color:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
 .form-color::-webkit-color-swatch-wrapper { padding: 0; }
-.form-color::-webkit-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
-.form-color::-moz-color-swatch { border: none; border-radius: calc(var(--radius-control) - 2px); }
+.form-color::-webkit-color-swatch { border: none; border-radius: var(--radius-inner); }
+.form-color::-moz-color-swatch { border: none; border-radius: var(--radius-inner); }
 
 /* ── Swatches ───────────────────────────────────────────────────────────────
    A preset palette to pick from — a label's colour, a calendar group's — as a row of

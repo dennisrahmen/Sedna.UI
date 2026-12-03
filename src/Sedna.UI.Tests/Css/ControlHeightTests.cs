@@ -37,9 +37,10 @@ public class ControlHeightTests
     /// </remarks>
     public static TheoryData<string, string> Controls() => new()
     {
-        { ".btn", "min-height" },
-        { ".btn--sm", "min-height" },
-        { ".btn--lg", "min-height" },
+        // A button's height is `--btn-h`, which the tiers set from the token, so a pill reads the same number.
+        { ".btn", "--btn-h" },
+        { ".btn--sm", "--btn-h" },
+        { ".btn--lg", "--btn-h" },
         { ".btn--icon", "width" },
         { ".btn--icon.btn--sm", "width" },
         { ".btn--icon.btn--lg", "width" },

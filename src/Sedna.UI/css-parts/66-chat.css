@@ -115,7 +115,9 @@
     background: var(--surface-here);
     padding: var(--space-4) var(--space-6);
     border-radius: var(--radius-surface);
-    border-end-start-radius: var(--radius-inner);
+    --outer-radius: var(--radius-surface);
+    --nest-gap: var(--space-4);
+    border-end-start-radius: var(--radius-small);
     color: var(--fg);
     font-size: var(--text-4);
     line-height: 1.5;
@@ -125,7 +127,7 @@
 .chat-message--mine .chat-bubble {
     background: var(--brand-tint);
     border-end-start-radius: var(--radius-surface);
-    border-end-end-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-small);
 }
 :where(.chat-bubble) p { margin: 0; }
 :where(.chat-bubble) p + p { margin-top: var(--space-3); }
@@ -270,7 +272,7 @@
     width: 32px;
     height: 32px;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: none;
     font-size: var(--text-7);
     line-height: 1;
@@ -363,7 +365,7 @@
     padding: var(--space-2) var(--space-4);
     border-inline-start: 2px solid var(--brand);
     background: var(--surface-soft);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
     color: var(--muted);
 }
@@ -505,7 +507,7 @@
     flex-direction: row;
     align-items: flex-start;
     padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .chat--flat .chat-message:hover,
 .chat--flat .chat-message:focus-within { background: var(--bg-hover); }

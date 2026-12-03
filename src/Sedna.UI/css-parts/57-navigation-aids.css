@@ -25,7 +25,7 @@
     padding: 0 var(--space-4);
     background: none;
     border: 1px solid transparent;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg-soft);
     font-family: inherit;
     font-size: var(--text-4);
@@ -174,7 +174,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    the `/` separator after it. */
 .breadcrumb-item > a:hover { color: var(--fg); text-decoration: none; }
 /* Inside the link, because the link clips what overflows it. */
-.breadcrumb-item > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.breadcrumb-item > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 .breadcrumb-item + .breadcrumb-item::before {
     content: '/' / '';
     flex: none;
@@ -263,7 +263,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     cursor: pointer;
     list-style: none;
     user-select: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .page-toc-fold > .page-toc-title::-webkit-details-marker { display: none; }
 .page-toc-fold > .page-toc-title:hover { color: var(--fg); }
@@ -301,7 +301,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 .page-toc-list .page-toc-list .page-toc-link { padding-inline-start: calc(var(--space-6) * 2); }
 .page-toc-link:hover { color: var(--fg); text-decoration: none; }
-.page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 .page-toc-link[aria-current="location"] {
     border-inline-start-color: var(--brand);
     color: var(--brand-text);

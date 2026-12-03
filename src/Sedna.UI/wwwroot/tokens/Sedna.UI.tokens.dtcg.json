@@ -3047,6 +3047,15 @@
       }
     }
   },
+  "nest": {
+    "nest-gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    }
+  },
   "on": {
     "on-media": {
       "$type": "color",
@@ -3297,6 +3306,15 @@
       }
     }
   },
+  "outer": {
+    "outer-radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    }
+  },
   "overlay": {
     "overlay": {
       "$type": "color",
@@ -3416,13 +3434,6 @@
       "$type": "dimension",
       "$value": {
         "value": 5,
-        "unit": "px"
-      }
-    },
-    "radius-inner": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
         "unit": "px"
       }
     },

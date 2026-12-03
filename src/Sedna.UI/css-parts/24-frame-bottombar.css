@@ -217,7 +217,7 @@
 /* ── B · Tint ── */
 .bottombar--tint { --bottombar-height: 52px; }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
-.bottombar--tint .bottombar-item { border-width: 0; border-radius: max(var(--radius-control), calc(var(--bottombar-radius) - var(--space-3))); }
+.bottombar--tint .bottombar-item { border-width: 0; border-radius: var(--radius-control); }
 .bottombar--tint .bottombar-item.active,
 .bottombar--tint .bottombar-item[aria-current="page"] { background: var(--brand-tint); color: var(--brand-text); }
 .bottombar--tint .bottombar-item--end,
@@ -245,21 +245,26 @@
     border-radius: var(--bottombar-radius);
     box-shadow: var(--shadow-float);
 }
-.bottombar--card .bottombar-items { gap: var(--space-1); padding: var(--space-2); }
+.bottombar--card .bottombar-items {
+    gap: var(--space-1);
+    padding: var(--space-2);
+    --outer-radius: var(--bottombar-radius);
+    --nest-gap: calc(var(--space-2) + 1px);
+}
 /* Inset by the padding and the border, so the block's corner shares the card's centre. */
-.bottombar--card .bottombar-item { border-width: 0; border-radius: max(var(--radius-control), calc(var(--bottombar-radius) - var(--space-2) - 1px)); }
+.bottombar--card .bottombar-item { border-width: 0; border-radius: var(--radius-inner); }
 .bottombar--card .bottombar-item.active,
 .bottombar--card .bottombar-item[aria-current="page"] { background: var(--surface-strong); }
 .bottombar--card .bottombar-item--end,
 .bottombar--card .bottombar-item--start { flex-basis: 40px; border-radius: 0; }
 /* Square on the divider's side, concentric on the card's, so a hover fills the corner. */
 .bottombar--card .bottombar-item--end {
-    border-start-end-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
-    border-end-end-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
+    border-start-end-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-inner);
 }
 .bottombar--card .bottombar-item--start {
-    border-start-start-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
-    border-end-start-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
+    border-start-start-radius: var(--radius-inner);
+    border-end-start-radius: var(--radius-inner);
 }
 .bottombar--card .bottombar-item--end::before,
 .bottombar--card .bottombar-item--start::before { inset-block: var(--space-3); }

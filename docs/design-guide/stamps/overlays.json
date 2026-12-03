@@ -13,9 +13,9 @@
     "src/Sedna.UI.Catalogue/Examples/Interop/ReassignOrder.razor": "e7dc8f6460fc7da3",
     "src/Sedna.UI/css-parts/06-base-elements.css": "beecf338b89a6c8b",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "ae99ca567e324a0e",
-    "src/Sedna.UI/css-parts/36-modal.css": "4e68ae53457f0200",
-    "src/Sedna.UI/css-parts/40-skeleton.css": "ab10b278a6dcc7ac",
-    "src/Sedna.UI/css-parts/60-lists.css": "5978c8885aeb5603",
+    "src/Sedna.UI/css-parts/36-modal.css": "3924f2d856632a68",
+    "src/Sedna.UI/css-parts/40-skeleton.css": "33d1ee0284fcf59e",
+    "src/Sedna.UI/css-parts/60-lists.css": "78291eaad1cd8d19",
     "src/Sedna.UI/css-parts/63-drawer.css": "b296d436b8a8f634",
     "src/Sedna.UI/js-parts/29-sheet.js": "7541544331abf014",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "310ae414a1921b0a",
@@ -38,7 +38,7 @@
     "src/Sedna.UI.Catalogue/Examples/Modal/DialogModal.razor": "6030fbd1f885e098",
     "src/Sedna.UI.Catalogue/Examples/Modal/ScrollingBody.razor": "81bd58fea2f7f1d6",
     "src/Sedna.UI.Catalogue/Examples/Modal/Widths.razor": "eb301c8a7abc370f",
-    "src/Sedna.UI/css-parts/36-modal.css": "4e68ae53457f0200",
+    "src/Sedna.UI/css-parts/36-modal.css": "3924f2d856632a68",
     "src/Sedna.UI/css-parts/63-drawer.css": "b296d436b8a8f634",
     "src/Sedna.UI/js-parts/29-sheet.js": "7541544331abf014",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "310ae414a1921b0a",
@@ -54,7 +54,7 @@
     "src/Sedna.UI.Catalogue/Examples/Palette/PaletteStates.razor": "2300b66e06584aa9",
     "src/Sedna.UI.Catalogue/Examples/Palette/RegisterCommands.txt": "810168287d130e42",
     "src/Sedna.UI/css-parts/31-kbd.css": "e688e111ace655e7",
-    "src/Sedna.UI/css-parts/64-palette-spotlight.css": "b04529f949b84c59",
+    "src/Sedna.UI/css-parts/64-palette-spotlight.css": "2cfa117cbf387d06",
     "src/Sedna.UI/js-parts/24-palette.js": "82f3a481740063f4"
   },
   "/spotlight": {
@@ -66,7 +66,7 @@
     "src/Sedna.UI.Catalogue/Examples/Spotlight/SpotlightDialog.txt": "8ab1ea8d4a38685c",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/SpotlightLock.txt": "f2e417ee520aa9ae",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/TourBubble.razor": "9e2757788b27dda1",
-    "src/Sedna.UI/css-parts/64-palette-spotlight.css": "b04529f949b84c59",
+    "src/Sedna.UI/css-parts/64-palette-spotlight.css": "2cfa117cbf387d06",
     "src/Sedna.UI/js-parts/41-spotlight.js": "a6e0df6224daba85"
   }
 }

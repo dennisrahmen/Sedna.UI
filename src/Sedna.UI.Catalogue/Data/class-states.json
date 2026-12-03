@@ -762,6 +762,7 @@
         "btn--info",
         "btn--lg",
         "btn--outline",
+        "btn--pill",
         "btn--secret",
         "btn--sm",
         "btn--solid",
@@ -784,7 +785,9 @@
         "beam",
         "btn--fill",
         "btn--ghost",
+        "btn--icon",
         "btn--outline",
+        "btn--pill",
         "btn--solid",
         "btn--wrap",
         "count-host",
@@ -819,7 +822,9 @@
     "btn--icon": {
       "family": "btn",
       "combinedWith": [
+        "btn",
         "btn--lg",
+        "btn--pill",
         "btn--sm"
       ]
     },
@@ -841,6 +846,13 @@
       ],
       "combinedWith": [
         "btn"
+      ]
+    },
+    "btn--pill": {
+      "family": "btn",
+      "combinedWith": [
+        "btn",
+        "btn--icon"
       ]
     },
     "btn--secret": {
