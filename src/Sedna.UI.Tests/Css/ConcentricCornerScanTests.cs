@@ -75,19 +75,37 @@ public class ConcentricCornerScanTests
     }
 
     [Fact]
-    public void A_rule_that_declares_a_parents_radius_declares_its_gap_or_inherits_one()
+    public void A_gap_is_declared_beside_the_radius_it_is_taken_from()
     {
-        // `.card-body > .card` declares only its radius: its gap is the card's own, set by `.card`.
-        var outerOnly = Rules()
-            .Where(r => Regex.IsMatch(r.Body, @"--outer-radius\s*:") && !Regex.IsMatch(r.Body, @"--nest-gap\s*:"))
-            .Select(r => r.Selector).ToList();
-        Assert.Equal([".card-body > .card"], outerOnly);
-
         var gapOnly = Rules()
             .Where(r => Regex.IsMatch(r.Body, @"--nest-gap\s*:") && !Regex.IsMatch(r.Body, @"--outer-radius\s*:"))
             .Select(r => r.Selector).ToList();
-        Assert.True(gapOnly.All(s => s is ".card-body--flush" or ".card-resize--corner::before"),
-            "A gap is declared without the radius it is taken from:\n  " + string.Join("\n  ", gapOnly));
+        // The corner grip sits in the card, whose own pair it reads, further in by its inset.
+        Assert.Equal([".card-resize--corner::before"], gapOnly);
+        Assert.Empty(Rules().Where(r => Regex.IsMatch(r.Body, @"--outer-radius\s*:") && !Regex.IsMatch(r.Body, @"--nest-gap\s*:")).Select(r => r.Selector));
+    }
+
+    /// <summary>
+    /// A fill or a row inside its parent's padding is concentric with it. A component placed in
+    /// content keeps its own radius, and a pill keeps its shape: neither reads the nested radius.
+    /// </summary>
+    [Fact]
+    public void A_standalone_component_or_a_pill_never_reads_the_nested_radius()
+    {
+        var standalone = new Regex(@"\.(?:card|alert|callout|code-block|badge|chip|btn|count|stat|popover|modal|drawer)(?![\w-])");
+        var offenders = Rules()
+            .Where(r => r.Body.Contains("var(--radius-inner)", StringComparison.Ordinal))
+            .SelectMany(r => SplitSelectors(r.Selector).Select(sel => (sel, r.Body)))
+            .Where(x => standalone.IsMatch(LastCompound(x.sel)) || x.Body.Contains("var(--radius-pill)", StringComparison.Ordinal))
+            .Select(x => x.sel).Distinct().ToList();
+        Assert.True(offenders.Count == 0,
+            "A standalone component or a pill-shaped part reads --radius-inner. It keeps its own radius token:\n  " + string.Join("\n  ", offenders));
+    }
+
+    private static string LastCompound(string selector)
+    {
+        var parts = Regex.Split(selector, @"\s*[>+~]\s*|\s+");
+        return parts[^1];
     }
 
     [Fact]

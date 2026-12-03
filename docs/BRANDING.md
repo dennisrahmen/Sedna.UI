@@ -427,16 +427,19 @@ the two inputs for the parts directly inside it, and the part reads the result:
 
 `--radius-inner` is worked out on every element from the inputs the element itself declares, so
 what a child reads is its parent's. Both inputs are `0px` where no parent declares them. A gap that
-is as wide as the radius or wider leaves the corner square. A part that is both nested and a parent
-writes its own radius out from its parent's values and declares the inputs for its children, as
-`.card-body > .card` does. A part used outside any rounded parent takes `--radius-small` instead.
+is as wide as the radius or wider leaves the corner square.
+
+**Concentric applies to snug nests only.** A part reads `--radius-inner` when it is a fill or a row
+inside its parent's padding: the items of a menu, a combo panel, a listbox or the palette, a
+segmented control's option, a toolbar's first control, an input group's ends, a modal's head and
+foot, a bottom bar's items, a card's corner grip. A component placed in content keeps its own
+radius token whatever it sits in: a card, an alert, a callout or a code block in a card body is not
+made square by the card's padding. A pill keeps its shape, so a chip in a field stays a capsule. A
+part used outside any rounded parent takes `--radius-small`. A test fails when a card, alert,
+callout, code block, badge, chip or button, or anything pill-shaped, reads `--radius-inner`.
 
 The parts that nest a rounded child are listed in `NestedCorner` in the tests, one row each, and a
-test measures every row's corner in both engines: the segmented control's options, a choice tile's
-art, the input group's ends, the modal's head and foot, the items of a menu, a combo panel and a
-listbox, the palette's rows, a chip in a field, a filled part in a card's body, the editor toolbars,
-the calendar timeline's pinned cells, the card bottom bar's items and a bubble's quote and code.
-A new part that nests a rounded child is added there.
+test measures every row's corner in both engines. A new snug nest is added there.
 
 ### 5.2 Opacity
 

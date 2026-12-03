@@ -11,10 +11,8 @@ namespace Sedna.UI.Tests.TestSupport;
 /// <param name="Html">The fixture. <c>#outer</c> and <c>#t</c> are required; <c>#par</c> defaults to <c>#outer</c>.</param>
 /// <param name="Corner">The corner the part sits at: <c>top-left</c>, <c>bottom-left</c> or <c>bottom-right</c>.</param>
 /// <param name="Pseudo">The pseudo-element of <c>#t</c> that is rounded, or empty.</param>
-/// <param name="Slack">Pixels the real room may exceed the declared gap by, for a part a flex row centres in a taller box.</param>
-/// <param name="Parent">True when the part declares <c>--outer-radius</c> for children of its own.</param>
 internal sealed record NestedCorner(
-    string Name, string[] Selectors, string Html, string Corner = "top-left", string Pseudo = "", bool Parent = false, double Slack = 0)
+    string Name, string[] Selectors, string Html, string Corner = "top-left", string Pseudo = "")
 {
     public override string ToString() => Name;
 
@@ -47,8 +45,6 @@ internal sealed record NestedCorner(
             $"""<div class="form-combo-panel" id="outer" style="{Float}display:block;"><div class="form-combo-option" id="t" role="option">Alex</div></div>"""),
         new("combo more", [".form-combo-more"],
             $"""<div class="form-combo-panel" id="outer" style="{Float}display:block;"><div class="form-combo-option" role="option">Alex</div><button class="form-combo-more" id="t" type="button">More</button></div>""", "bottom-left"),
-        new("combo chip", [".form-combo-box > .chip"],
-            """<div class="form-combo-box" id="outer" style="width:300px"><span class="chip" id="t">Alex</span></div>""", Slack: 1.5),
         new("listbox option", [".listbox [role=\"option\"]"],
             """<div class="listbox" id="outer" role="listbox" aria-label="Pick"><div role="option" id="t">Alex</div><div role="option">Sam</div></div>"""),
         new("palette item", [".palette-item"],
@@ -65,16 +61,6 @@ internal sealed record NestedCorner(
         new("card corner grip", [".card-resize--corner::before"],
             """<div class="card card--resizable" id="outer" style="width:300px;height:120px"><div class="card-body">Body</div><button class="card-resize card-resize--corner" id="t" type="button" aria-label="Resize"></button></div>""",
             "bottom-right", "::before"),
-        new("card body alert", [".card-body > :is(.alert, .callout, .code-block:not(.code-block--flush))"],
-            """<div class="card" id="outer" style="width:360px"><div class="card-body" id="par"><div class="alert" id="t">Saved</div></div></div>"""),
-        new("card body callout", [],
-            """<div class="card" id="outer" style="width:360px"><div class="card-body" id="par"><div class="callout" id="t">Note</div></div></div>"""),
-        new("card body code block", [],
-            """<div class="card" id="outer" style="width:360px"><div class="card-body" id="par"><div class="code-block" id="t"><pre>x</pre></div></div></div>"""),
-        new("card in card body", [".card-body > .card"],
-            """<div class="card" id="outer" style="width:360px"><div class="card-body" id="par"><div class="card" id="t"><div class="card-body">Inner</div></div></div></div>""", Parent: true),
-        new("flush card body alert", [],
-            """<div class="card" id="outer" style="width:360px"><div class="card-body card-body--flush" id="par"><div class="alert" id="t">Saved</div></div></div>"""),
         new("timeline corner", [".cal-timeline-corner"],
             """<div class="cal-timeline" id="outer" style="--cal-columns:3"><div class="cal-timeline-head"><span class="cal-timeline-corner" id="t">Dock</span><span class="cal-timeline-col">1</span><span class="cal-timeline-col">2</span><span class="cal-timeline-col">3</span></div><div class="cal-timeline-row"><span class="cal-timeline-label">Dock 1</span><div class="cal-timeline-cells" aria-hidden="true"><span></span><span></span><span></span></div></div></div>"""),
         new("timeline label", [".cal-timeline-row:not(:has(~ .cal-timeline-row)) > .cal-timeline-label"],

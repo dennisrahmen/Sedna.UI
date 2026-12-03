@@ -51,16 +51,11 @@
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
-    --outer-radius: var(--radius-control);
-    --nest-gap: calc(var(--space-1) + 1px);
     color: var(--fg);
     cursor: text;
     anchor-name: --sedna-combo;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-/* A chip in the field is concentric with it, so its corners stop being the capsule it is
-   on its own. */
-.form-combo-box > .chip { border-radius: var(--radius-inner); }
 .form-combo-box:hover { border-color: var(--border-hover); }
 .form-combo-box:focus-within {
     border-color: var(--field-border-focus);

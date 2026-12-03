@@ -282,18 +282,7 @@ a.card.card--fill { display: flex; }
 
 /* The gutter is --card-pad-block / --card-pad-inline, which [data-density="compact"]
    remaps — so every card part tightens together and stays aligned. */
-.card-body {
-    padding: var(--card-pad-block) var(--card-pad-inline);
-    --outer-radius: var(--radius-surface);
-    --nest-gap: calc(var(--card-pad-block) + 1px);
-}
-/* A filled part standing in the body is concentric with the card. A card in it is a parent
-   as well, so it writes its own radius out and declares it for its children. */
-.card-body > :is(.alert, .callout, .code-block:not(.code-block--flush)) { border-radius: var(--radius-inner); }
-.card-body > .card {
-    border-radius: var(--radius-inner);
-    --outer-radius: max(0px, calc(var(--radius-surface) - var(--card-pad-block) - 1px));
-}
+.card-body { padding: var(--card-pad-block) var(--card-pad-inline); }
 /* The padding is the gutter, so the paragraph, list, key/value list or heading that
    starts or ends the body or a section in it brings no margin of the browser's to add
    to it. At the weight of the element alone, so a classed block keeps its own spacing;
@@ -305,7 +294,7 @@ a.card.card--fill { display: flex; }
    sibling of `.list-row--flush`, and the same reason: the gutter is a gap the
    content then paints over. How tall the content is stays the content's decision;
    this only takes the padding away. */
-.card-body--flush { padding: 0; --nest-gap: 1px; }
+.card-body--flush { padding: 0; }
 
 /* ── A section inside a card body ───────────────────────────────────────────
    Sub-sections stacked in ONE body — details, then attachments, then history —

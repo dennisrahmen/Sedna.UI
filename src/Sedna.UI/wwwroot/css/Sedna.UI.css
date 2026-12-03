@@ -2629,19 +2629,10 @@ a.card.card--fill { display: flex; }
 .card-head--tabs .tab { padding-inline: var(--card-pad-inline); }
 .card-head--tabs .card-head-right { padding-inline-end: var(--card-pad-inline); }
 .card-head--tabs + .card-body > .tab-panel { padding-top: 0; }
-.card-body {
-    padding: var(--card-pad-block) var(--card-pad-inline);
-    --outer-radius: var(--radius-surface);
-    --nest-gap: calc(var(--card-pad-block) + 1px);
-}
-.card-body > :is(.alert, .callout, .code-block:not(.code-block--flush)) { border-radius: var(--radius-inner); }
-.card-body > .card {
-    border-radius: var(--radius-inner);
-    --outer-radius: max(0px, calc(var(--radius-surface) - var(--card-pad-block) - 1px));
-}
+.card-body { padding: var(--card-pad-block) var(--card-pad-inline); }
 :where(.card-body, .card-section) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:first-child) { margin-block-start: 0; }
 :where(.card-body, .card-section) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:last-child) { margin-block-end: 0; }
-.card-body--flush { padding: 0; --nest-gap: 1px; }
+.card-body--flush { padding: 0; }
 .card-section { min-width: 0; }
 * + .card-section {
     margin-block-start: var(--card-pad-block);
@@ -6029,14 +6020,11 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
-    --outer-radius: var(--radius-control);
-    --nest-gap: calc(var(--space-1) + 1px);
     color: var(--fg);
     cursor: text;
     anchor-name: --sedna-combo;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.form-combo-box > .chip { border-radius: var(--radius-inner); }
 .form-combo-box:hover { border-color: var(--border-hover); }
 .form-combo-box:focus-within {
     border-color: var(--field-border-focus);

@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "02bf6d20e0219158"
+    "stamp": "967c2365dcb7f3ce"
   },
   {
     "page": "/stat",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "69c03123078ee8a6"
+    "stamp": "a042e69fd433c891"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "8cfe69f192c30549"
+    "stamp": "c9858fbe6bb3b00f"
   },
   {
     "page": "/graph-plugins",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "341d2e551e06afee"
+    "stamp": "0abb7ed6852447d4"
   }
 ]

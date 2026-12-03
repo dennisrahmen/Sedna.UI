@@ -41,7 +41,6 @@ public class ConcentricCornerTests : ScriptTestBase
                 gapVar: probe(par, '--nest-gap'),
                 box: radius(outer, ''),
                 room: Math.min(dx, dy),
-                own: probe(t, '--outer-radius'),
                 token: probe(par, '--radius-inner'),
             };
         }
@@ -91,7 +90,7 @@ public class ConcentricCornerTests : ScriptTestBase
         var site = NestedCorner.All.Single(s => s.Name == name);
         if (NoBrowser || site.Pseudo.Length > 0) return;
         var m = await Read(site);
-        Assert.True(Math.Abs(D(m, "gapVar") - D(m, "room")) <= 0.5 + site.Slack,
+        Assert.True(Math.Abs(D(m, "gapVar") - D(m, "room")) <= 0.5,
             $"{site}: the part is {D(m, "room")}px from the corner of its box, past its own margin, and the parent declares a gap of {D(m, "gapVar")}px.");
     }
 
@@ -104,16 +103,5 @@ public class ConcentricCornerTests : ScriptTestBase
         var m = await Read(site, "999px");
         Assert.True(D(m, "part") == 0, $"{site}: with a gap of 999px the corner is {D(m, "part")}px, not 0.");
         Assert.True(D(m, "token") == 0, $"{site}: with a gap of 999px --radius-inner is {D(m, "token")}px, not 0; it is a length others compute from.");
-    }
-
-    [Theory]
-    [MemberData(nameof(Sites))]
-    public async Task A_part_that_is_a_parent_declares_its_own_radius_for_its_children(string name)
-    {
-        var site = NestedCorner.All.Single(s => s.Name == name);
-        if (NoBrowser || !site.Parent) return;
-        var m = await Read(site);
-        Assert.True(Math.Abs(D(m, "own") - D(m, "part")) <= 0.05,
-            $"{site}: it is rounded {D(m, "part")}px and declares {D(m, "own")}px as the outer radius of what it holds.");
     }
 }

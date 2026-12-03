@@ -71,7 +71,6 @@
     "src/Sedna.UI.Catalogue/Examples/CodeBlocks/CodeBlocks.razor": "671edcffbb979d18",
     "src/Sedna.UI.Catalogue/Examples/CodeBlocks/FilesInACard.razor": "04c7c5dfc7ca7ad1",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "ae99ca567e324a0e",
-    "src/Sedna.UI/css-parts/30-cards.css": "67b1247b30dde1ab",
     "src/Sedna.UI/css-parts/56-code-block.css": "aebe7906b25b3d18",
     "src/Sedna.UI/js-parts/28-code-block.js": "4bcd34687d4d7dca"
   },
@@ -81,7 +80,7 @@
     "src/Sedna.UI.Catalogue/Examples/Diff/Split.razor": "cd93f737b8313504",
     "src/Sedna.UI.Catalogue/Examples/Diff/Unified.razor": "c43ced030813a160",
     "src/Sedna.UI.Catalogue/Examples/Diff/Wrap.razor": "63ff5b35de3010f3",
-    "src/Sedna.UI/css-parts/30-cards.css": "67b1247b30dde1ab",
+    "src/Sedna.UI/css-parts/56-code-block.css": "aebe7906b25b3d18",
     "src/Sedna.UI/css-parts/56-diff.css": "c0d6109a7b43a234"
   },
   "/editor": {

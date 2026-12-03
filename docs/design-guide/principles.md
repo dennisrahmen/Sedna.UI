@@ -80,12 +80,13 @@ moves them together.
   has a value an app reasonably changes, it is a custom property — `--page-gap`, `--grid-min`,
   `--split-aside`, `--toolbar-input-width` — set inline on the element. A number with no such knob is a
   request for the library.
-- **A rounded part inside another's padding is concentric with it**: its radius is the parent's less the
-  padding and border between them, never below zero, so the two curves share one centre and a gap
-  as wide as the radius leaves the inner corner square. The library does this for every part that
-  nests a rounded one; an app's own part declares `--outer-radius` and `--nest-gap` on the parent and
-  gives the child `border-radius: var(--radius-inner)`, and a part outside any rounded parent takes
-  `--radius-small`.
+- **A fill or a row inside its parent's padding is concentric with it**: its radius is the parent's
+  less the padding and border between them, never below zero, so the two curves share one centre.
+  The library does this for menu, combo, listbox and palette items, a segmented option, an input
+  group's ends, a modal's head and foot and a bottom bar's items. A component placed in content — a
+  card, an alert, a callout — and a pill keep their own radius whatever they sit in. An app's own
+  snug part declares `--outer-radius` and `--nest-gap` on the parent and gives the child
+  `border-radius: var(--radius-inner)`; a part outside any rounded parent takes `--radius-small`.
 
 ## Colour
 
