@@ -89,9 +89,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 }
                 """);
             var run = page.EvaluateAsync<string>(Scanner, new { density = "comfortable", dir = "ltr" });
-            var done = await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(30)));
-            Assert.True(done == run, "the scan did not return: the page is still busy with text put back as it is drawn");
-            var scan = System.Text.Json.JsonSerializer.Deserialize<Scan>(await run,
+            string json;
+            try { json = await run.WaitAsync(TimeSpan.FromSeconds(30)); }
+            catch (TimeoutException) { throw Xunit.Sdk.FailException.ForFailure("the scan did not return: the page is still busy with text put back as it is drawn"); }
+            var scan = System.Text.Json.JsonSerializer.Deserialize<Scan>(json,
                 new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
             Assert.Equal("p.", scan.Fight);
         }
