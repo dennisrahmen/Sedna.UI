@@ -467,8 +467,8 @@ public class FrameLayoutTests : ScriptTestBase
         Assert.Equal("0px", R("round.endLeft"));
         Assert.Equal("13px", R("round.endRight"));
 
-        // Tint has no outer corner; its block follows the same value in by the bar's padding.
-        Assert.Equal("12px", R("tint.active"));
+        // Tint has no outer corner to be concentric with, so its block keeps a control's.
+        Assert.Equal(R("control"), R("tint.active"));
 
         // The set-apart cell rounds the card's side, which mirrors.
         Assert.Equal("13px", R("rtl.endLeft"));

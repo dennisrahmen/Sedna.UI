@@ -22,8 +22,6 @@
     background: var(--surface-raised-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    --outer-radius: var(--radius-surface);
-    --nest-gap: 1px;
     overflow: clip;
     min-inline-size: 0;
     min-block-size: 0;
@@ -101,8 +99,8 @@ a.card.card--fill { display: flex; }
 .card-head .btn:not(.btn--lg) {
     --btn-h: var(--card-head-control);
     min-block-size: var(--btn-h);
-    padding-block: 0;
 }
+.card-head .btn:not(.btn--lg, .btn--pill) { padding-block: 0; }
 /* The same three declarations the modal and drawer headers make for every heading level, for the
    same reason: a bare <h3> in a head otherwise keeps the UA stylesheet's 1em block
    margin and 1.17em size, so the head measures half again as tall as one holding a
@@ -221,6 +219,10 @@ a.card.card--fill { display: flex; }
 }
 /* Two short strokes along the corner, drawn as the borders of a box set in from it, and
    shown at rest: a corner is found by its mark, as a text area's is. */
+.card > .card-resize--corner {
+    --outer-radius: var(--radius-surface);
+    --nest-gap: calc(var(--space-2) + 1px);
+}
 .card-resize--corner::before {
     inset: auto;
     inset-block-end: var(--space-2);
@@ -232,7 +234,6 @@ a.card.card--fill { display: flex; }
     border-inline-end: 2px solid var(--border-strong);
     border-radius: 0;
     border-end-end-radius: var(--radius-inner);
-    --nest-gap: calc(var(--space-2) + 1px);
     opacity: 1;
 }
 .card-resize--corner:hover::before,

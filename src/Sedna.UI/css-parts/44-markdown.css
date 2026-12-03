@@ -40,11 +40,7 @@
     gap: var(--space-1);
     padding: var(--space-2);
     border-bottom: 1px solid var(--divider);
-    --outer-radius: var(--radius-control);
-    --nest-gap: calc(var(--space-2) + 1px);
 }
-/* The first control stands at the frame's corner, so that corner is concentric with it. */
-.editor-toolbar > :first-child { border-start-start-radius: var(--radius-inner); }
 .editor-toolbar [aria-pressed="true"] { background: var(--brand-tint); color: var(--brand-text); }
 /* A select in the toolbar — a text style — is as wide as its words, not the row. */
 .editor-toolbar .form-select { inline-size: auto; flex: none; }
@@ -78,10 +74,7 @@
     padding: var(--space-2) var(--space-3);
     border-bottom: 1px solid var(--border);
     background: var(--bg-elevated);
-    --outer-radius: var(--radius-panel);
-    --nest-gap: calc(var(--space-2) + 1px);
 }
-.md-toolbar > :first-child { border-start-start-radius: var(--radius-inner); }
 .md-tool {
     background: none; border: none; border-radius: var(--radius-control); cursor: pointer;
     color: var(--fg-soft); font-size: var(--text-6);

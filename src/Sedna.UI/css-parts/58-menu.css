@@ -38,8 +38,6 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    --outer-radius: var(--radius-surface);
-    --nest-gap: calc(var(--space-2) + 1px);
     box-shadow: var(--shadow-dropdown);
 }
 
@@ -620,3 +618,5 @@
         box-shadow: none;
     }
 }
+
+.menu > * { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }

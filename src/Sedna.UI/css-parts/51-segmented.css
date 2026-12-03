@@ -45,8 +45,6 @@
     align-items: stretch;
     min-height: var(--control-height);
     padding: var(--space-1);
-    --outer-radius: var(--radius-control);
-    --nest-gap: calc(var(--space-1) + 1px);
     background: var(--surface-strong);
     /* The options draw no edge of their own and their radios none at all: the track's
        is what marks the group as a control, so it is the controls' edge, at 3:1. */
@@ -157,3 +155,7 @@
 .segmented--lg { min-height: var(--control-height-lg); }
 .segmented--lg .segmented-option   { padding-block: var(--space-4); font-size: var(--text-4); }
 .segmented--lg .segmented-option i { font-size: var(--text-6); }
+
+/* The options' corners follow the track: the parent declares the pair on its direct children (01-tokens.css). */
+.segmented > *,
+.segmented > .menu-anchor > * { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }

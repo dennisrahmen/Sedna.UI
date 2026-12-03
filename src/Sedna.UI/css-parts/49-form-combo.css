@@ -248,8 +248,6 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    --outer-radius: var(--radius-surface);
-    --nest-gap: calc(var(--space-2) + 1px);
     box-shadow: var(--shadow-dropdown);
     z-index: 550;
 }
@@ -591,3 +589,6 @@
     cursor: pointer;
 }
 .form-combo-more:hover { background: var(--bg-hover); color: var(--fg); }
+
+.form-combo-panel > *,
+.form-combo-panel > .form-combo-list > * { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }

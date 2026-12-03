@@ -391,29 +391,30 @@ through one of these.
 
 #### Concentric corners
 
-A rounded part inside another's padding and border has the outer radius less the room between the
-two, never below zero, so both curves share one centre: `max(0px, outer − gap)`. The parent declares
-the two inputs for the parts directly inside it, and the part reads the result:
+A fill or a row inside its parent's padding has the parent's radius less the room between the two,
+never below zero, so both curves share one centre: `max(0px, outer − gap)`. The parent declares two
+inputs on its **direct children**, and the part reads the result as its radius:
 
 ```css
-.panel      { border-radius: var(--radius-surface); padding: var(--space-3);
-              --outer-radius: var(--radius-surface);   /* the parent's own radius */
+.panel      { border-radius: var(--radius-surface); padding: var(--space-3); }
+.panel > *  { --outer-radius: var(--radius-surface);   /* the parent's own radius */
               --nest-gap: calc(var(--space-3) + 1px);  /* padding and border, the smaller side */ }
 .panel-item { border-radius: var(--radius-inner); }
 ```
 
-`--radius-inner` is worked out on every element from the inputs the element itself declares, so
-what a child reads is its parent's. Both inputs are `0px` where no parent declares them. A gap that
-is as wide as the radius or wider leaves the corner square.
+`--outer-radius` and `--nest-gap` do not inherit, so a grandchild never reads them, and a part used
+outside its parent reads neither: its `--radius-inner` is `--radius-small`. `--radius-inner` is worked
+out on every element from its own inputs and is not a token, so it is not in the token export and an
+app does not set it. A gap as wide as the radius or wider leaves the corner square.
 
 **Concentric applies to snug nests only.** A part reads `--radius-inner` when it is a fill or a row
 inside its parent's padding: the items of a menu, a combo panel, a listbox or the palette, a
-segmented control's option, a toolbar's first control, an input group's ends, a modal's head and
-foot, a bottom bar's items, a card's corner grip. A component placed in content keeps its own
-radius token whatever it sits in: a card, an alert, a callout or a code block in a card body is not
-made square by the card's padding. A pill keeps its shape, so a chip in a field stays a capsule. A
-part used outside any rounded parent takes `--radius-small`. A test fails when a card, alert,
-callout, code block, badge, chip or button, or anything pill-shaped, reads `--radius-inner`.
+segmented control's option, an input group's ends, a modal's head and foot, a card bottom bar's
+items, a card's corner grip. A component placed in content keeps its own radius token whatever it
+sits in: a card, an alert, a callout or a code block in a card body is not made square by the card's
+padding. A toolbar's buttons are standalone controls and keep `--radius-control`. A pill keeps its
+shape, so a chip in a field stays a capsule. A test fails when a card, alert, callout, code block,
+badge, chip, button or toolbar, or anything pill-shaped, reads `--radius-inner`.
 
 The parts that nest a rounded child are listed in `NestedCorner` in the tests, one row each, and a
 test measures every row's corner in both engines. A new snug nest is added there.

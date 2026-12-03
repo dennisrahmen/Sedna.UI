@@ -35,8 +35,6 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
-    --outer-radius: var(--radius-panel);
-    --nest-gap: 1px;
     --modal-width: 480px;
     width: 100%;
     max-width: var(--modal-width);
@@ -344,3 +342,6 @@ button.deck-dot::before {
 button.deck-dot:hover { background: var(--muted); }
 button.deck-dot[aria-current]:hover { background: var(--brand-soft); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+
+/* The head and the foot follow the panel's corners, one border in. */
+.modal > * { --outer-radius: var(--radius-panel); --nest-gap: 1px; }

@@ -571,8 +571,6 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     min-inline-size: calc(var(--cal-label-width) + var(--cal-columns) * var(--cal-column-min));
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    --outer-radius: var(--radius-surface);
-    --nest-gap: 1px;
     background: var(--card-bg);
     --surface-here: var(--card-bg);
     --muted-here: var(--muted);
@@ -1296,3 +1294,6 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    height, given back by its height. See "The line a row is centred on" in 06-base-elements.css. */
 .cal-day-num:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .cal-holiday-name { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+
+/* The pinned corner and the last label are the timeline's own corners, one border in. */
+.cal-timeline > :is(.cal-timeline-head, .cal-timeline-row) > * { --outer-radius: var(--radius-surface); --nest-gap: 1px; }

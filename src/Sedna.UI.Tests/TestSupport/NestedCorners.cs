@@ -10,10 +10,9 @@ namespace Sedna.UI.Tests.TestSupport;
 /// <param name="Selectors">The selectors the stylesheet reads <c>--radius-inner</c> under, as it ships them.</param>
 /// <param name="Html">The fixture. <c>#outer</c> and <c>#t</c> are required; <c>#par</c> defaults to <c>#outer</c>.</param>
 /// <param name="Corner">The corner the part sits at: <c>top-left</c>, <c>bottom-left</c> or <c>bottom-right</c>.</param>
-/// <param name="BoxIsRounded">False when the box has no corner of its own and only declares the radius its parts follow, as a tint bar does.</param>
 /// <param name="Pseudo">The pseudo-element of <c>#t</c> that is rounded, or empty.</param>
 internal sealed record NestedCorner(
-    string Name, string[] Selectors, string Html, string Corner = "top-left", string Pseudo = "", bool BoxIsRounded = true)
+    string Name, string[] Selectors, string Html, string Corner = "top-left", string Pseudo = "")
 {
     public override string ToString() => Name;
 
@@ -43,13 +42,13 @@ internal sealed record NestedCorner(
         new("menu check", [".menu > .form-check"],
             """<div class="menu" id="outer"><label class="form-check" id="t"><input type="checkbox"> Name</label></div>"""),
         new("combo option", [".form-combo-option"],
-            $"""<div class="form-combo-panel" id="outer" style="{Float}display:block;"><div class="form-combo-option" id="t" role="option">Alex</div></div>"""),
+            $"""<div class="form-combo-panel" id="outer" style="{Float}display:block;"><div class="form-combo-list" role="listbox" aria-label="People"><div class="form-combo-option" id="t" role="option">Alex</div><div class="form-combo-option" role="option">Sam</div></div></div>"""),
         new("combo more", [".form-combo-more"],
-            $"""<div class="form-combo-panel" id="outer" style="{Float}display:block;"><div class="form-combo-option" role="option">Alex</div><button class="form-combo-more" id="t" type="button">More</button></div>""", "bottom-left"),
+            $"""<div class="form-combo-panel" id="outer" style="{Float}display:block;"><div class="form-combo-list" role="listbox" aria-label="People"><div class="form-combo-option" role="option">Alex</div></div><button class="form-combo-more" id="t" type="button">More</button></div>""", "bottom-left"),
         new("listbox option", [".listbox [role=\"option\"]"],
             """<div class="listbox" id="outer" role="listbox" aria-label="Pick"><div role="option" id="t">Alex</div><div role="option">Sam</div></div>"""),
         new("palette item", [".palette-item"],
-            """<div class="palette" id="outer" style="width:420px"><ul class="palette-list"><li class="palette-item" id="t">Open orders</li></ul></div>"""),
+            """<div class="palette" id="outer" style="width:420px"><input class="palette-input" type="text" value="dis" readonly aria-label="Run a command"><ul class="palette-list" role="listbox" aria-label="Commands"><li role="presentation"><div class="palette-group">Orders</div></li><li class="palette-item" id="t" role="option" aria-selected="true"><i class="ri-send-plane-line"></i> <span>Dispatch this order</span></li><li class="palette-item" role="option" aria-selected="false"><span>Discard the draft</span></li></ul><div class="palette-footer"><span>Enter to run</span></div></div>"""),
         new("file selector button", [".form-input::file-selector-button"],
             """<input type="file" class="form-input" id="outer" aria-label="File">""", Pseudo: "::file-selector-button"),
         // Neither engine reports the colour swatch's computed corner, so it has no fixture;
@@ -60,7 +59,7 @@ internal sealed record NestedCorner(
         new("chat quote", [".chat-quote"],
             """<div class="chat-bubble" id="outer" style="width:300px"><span class="chat-quote" id="t"><strong>Sam</strong> Shall we ship?</span>Yes.</div>"""),
         new("card corner grip", [".card-resize--corner::before"],
-            """<div class="card card--resizable" id="outer" style="width:300px;height:120px"><div class="card-body">Body</div><button class="card-resize card-resize--corner" id="t" type="button" aria-label="Resize"></button></div>""",
+            """<div class="card card--resizable" id="outer" style="width:300px;height:120px"><div class="card-body">Body</div><div class="card-resize card-resize--corner" id="t" role="separator" aria-label="Resize" tabindex="0"></div></div>""",
             "bottom-right", "::before"),
         new("timeline corner", [".cal-timeline-corner"],
             """<div class="cal-timeline" id="outer" style="--cal-columns:3"><div class="cal-timeline-head"><span class="cal-timeline-corner" id="t">Dock</span><span class="cal-timeline-col">1</span><span class="cal-timeline-col">2</span><span class="cal-timeline-col">3</span></div><div class="cal-timeline-row"><span class="cal-timeline-label">Dock 1</span><div class="cal-timeline-cells" aria-hidden="true"><span></span><span></span><span></span></div></div></div>"""),
@@ -68,15 +67,9 @@ internal sealed record NestedCorner(
             """<div class="cal-timeline" id="outer" style="--cal-columns:3"><div class="cal-timeline-head"><span class="cal-timeline-corner">Dock</span><span class="cal-timeline-col">1</span><span class="cal-timeline-col">2</span><span class="cal-timeline-col">3</span></div><div class="cal-timeline-row"><span class="cal-timeline-label" id="t">Dock 1</span><div class="cal-timeline-cells" aria-hidden="true"><span></span><span></span><span></span></div></div></div>""", "bottom-left"),
         new("bottom bar item", [".bottombar--card .bottombar-item"],
             """<nav class="bottombar bottombar--card" style="position:static;width:320px" aria-label="Main"><div class="bottombar-items" id="outer"><a class="bottombar-item" id="t" href="#"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a><a class="bottombar-item" href="#"><span class="bottombar-icon"><i class="ri-user-line"></i></span><span class="bottombar-label">You</span></a></div></nav>"""),
-        new("tint bar item", [".bottombar--tint .bottombar-item"],
-            """<nav class="bottombar bottombar--tint" style="position:static;width:320px;--bottombar-radius:18px" aria-label="Main"><div class="bottombar-items" id="outer"><a class="bottombar-item" id="t" href="#"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a><a class="bottombar-item" href="#"><i class="ri-user-line"></i></a></div></nav>""", BoxIsRounded: false),
         new("bottom bar start", [".bottombar--card .bottombar-item--start"],
             """<nav class="bottombar bottombar--card" style="position:static;width:320px" aria-label="Main"><div class="bottombar-items" id="outer"><a class="bottombar-item bottombar-item--start" id="t" href="#"><i class="ri-arrow-left-line"></i></a><a class="bottombar-item" href="#"><i class="ri-user-line"></i></a></div></nav>"""),
         new("bottom bar end", [".bottombar--card .bottombar-item--end"],
             """<nav class="bottombar bottombar--card" style="position:static;width:320px" aria-label="Main"><div class="bottombar-items" id="outer"><a class="bottombar-item" href="#"><i class="ri-user-line"></i></a><a class="bottombar-item bottombar-item--end" id="t" href="#"><i class="ri-arrow-right-line"></i></a></div></nav>""", "bottom-right"),
-        new("editor toolbar", [".editor-toolbar > :first-child"],
-            """<div class="editor" id="outer" style="width:360px"><div class="editor-toolbar" id="par"><button class="btn btn--ghost btn--icon btn--sm" id="t" type="button" aria-label="Bold"><i class="ri-bold"></i></button><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Italic"><i class="ri-italic"></i></button></div><div class="editor-body"><p>Text</p></div></div>"""),
-        new("markdown toolbar", [".md-toolbar > :first-child"],
-            """<div class="md-editor" id="outer" style="width:360px"><div class="md-toolbar" id="par"><button class="md-tool" id="t" type="button" aria-label="Bold"><i class="ri-bold"></i></button><button class="md-tool" type="button" aria-label="Italic"><i class="ri-italic"></i></button></div></div>"""),
     ];
 }

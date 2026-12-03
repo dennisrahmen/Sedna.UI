@@ -119,8 +119,6 @@
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
-    --outer-radius: var(--radius-control);
-    --nest-gap: 1px;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 /* The group carries the tier, because it is the group that draws the border. Its
@@ -839,3 +837,6 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     .rule-group-row > :not(:last-child) { grid-column: 1; }
     .rule-group-row > :last-child { grid-column: 2; grid-row: 1; }
 }
+
+/* The group's ends follow its corners, one border in. */
+.input-group > * { --outer-radius: var(--radius-control); --nest-gap: 1px; }

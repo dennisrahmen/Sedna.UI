@@ -29,8 +29,6 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
-    --outer-radius: var(--radius-panel);
-    --nest-gap: calc(var(--space-3) + 1px);
     box-shadow: var(--shadow-pop);
     color: var(--fg);
 }
@@ -305,3 +303,6 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 /* A label in a row, trimmed to its capitals with its line in its padding: see "The line a
    row is centred on" in 06-base-elements.css. */
 .spotlight-step { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+
+/* The rows sit in the list's padding, inside the panel's border. */
+.palette-list > * { --outer-radius: var(--radius-panel); --nest-gap: calc(var(--space-3) + 1px); }

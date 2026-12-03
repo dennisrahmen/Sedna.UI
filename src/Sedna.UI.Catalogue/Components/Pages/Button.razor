@@ -101,7 +101,10 @@
             beside the label reads the same as in a square-cornered button, and the gap between an icon and
             its label is measured to the letters rather than to the line. An icon-only pill is a circle. The
             icon is an <code>&lt;i&gt;</code> that is a direct child of the button; put the label in a
-            <code>&lt;span&gt;</code> beside it. A button without the modifier is unchanged.
+            <code>&lt;span&gt;</code> beside it. A pill stretched by <code>--fill</code> or a <code>min-width</code> keeps its icon in its
+            end cap and centres the label between; a label that wraps keeps the corner of one line, so it reads as a rounded
+            rectangle. Choose a pill when the app's look is round, for a primary action with an icon or a floating tool; a
+            button without the modifier is unchanged.
         </p>
     </CatExample>
 

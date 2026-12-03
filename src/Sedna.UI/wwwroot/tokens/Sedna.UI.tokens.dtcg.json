@@ -3728,15 +3728,6 @@
       }
     }
   },
-  "nest": {
-    "nest-gap": {
-      "$type": "dimension",
-      "$value": {
-        "value": 0,
-        "unit": "px"
-      }
-    }
-  },
   "on": {
     "on-control": {
       "$type": "color",
@@ -4103,15 +4094,6 @@
         "com.sedna-ui": {
           "css": "color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
         }
-      }
-    }
-  },
-  "outer": {
-    "outer-radius": {
-      "$type": "dimension",
-      "$value": {
-        "value": 0,
-        "unit": "px"
       }
     }
   },

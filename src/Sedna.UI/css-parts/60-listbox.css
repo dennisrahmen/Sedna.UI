@@ -43,8 +43,6 @@
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
-    --outer-radius: var(--radius-control);
-    --nest-gap: calc(var(--space-2) + 1px);
     color: var(--fg);
     font-size: var(--text-4);
     line-height: round(1.4em, 2px);
@@ -114,3 +112,5 @@
 .listbox .option-hint { color: var(--muted); font-size: var(--text-3); }
 .listbox [role="option"][aria-selected="true"] .option-hint { color: var(--brand-text); opacity: 0.8; }
 .listbox [role="option"]:has(.option-text) { padding-block: var(--space-3); }
+
+.listbox > * { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-2) + 1px); }

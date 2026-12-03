@@ -74,15 +74,23 @@ public class ConcentricCornerScanTests
         Assert.Equal(["*"], declarers);
     }
 
+    /// <summary>
+    /// The pair is declared on a parent's direct children (<c>.parent &gt; *</c>), where it does not inherit,
+    /// or on the element a pseudo-element belongs to. Never on the parent for everything below it.
+    /// </summary>
     [Fact]
-    public void A_gap_is_declared_beside_the_radius_it_is_taken_from()
+    public void The_pair_is_declared_together_on_direct_children_or_on_the_element_of_a_pseudo()
     {
-        var gapOnly = Rules()
-            .Where(r => Regex.IsMatch(r.Body, @"--nest-gap\s*:") && !Regex.IsMatch(r.Body, @"--outer-radius\s*:"))
-            .Select(r => r.Selector).ToList();
-        // The corner grip sits in the card, whose own pair it reads, further in by its inset.
-        Assert.Equal([".card-resize--corner::before"], gapOnly);
-        Assert.Empty(Rules().Where(r => Regex.IsMatch(r.Body, @"--outer-radius\s*:") && !Regex.IsMatch(r.Body, @"--nest-gap\s*:")).Select(r => r.Selector));
+        var selfDeclared = new[] { ".form-input[type=\"file\"]", ".form-color", ".card > .card-resize--corner" };
+        var offenders = new List<string>();
+        foreach (var r in Rules().Where(r => Regex.IsMatch(r.Body, @"--(?:outer-radius|nest-gap)\s*:")))
+        {
+            if (!Regex.IsMatch(r.Body, @"--outer-radius\s*:") || !Regex.IsMatch(r.Body, @"--nest-gap\s*:"))
+                offenders.Add($"{r.Selector} — declares one of the pair without the other");
+            foreach (var sel in SplitSelectors(r.Selector).Where(m => !m.EndsWith("> *", StringComparison.Ordinal) && !selfDeclared.Contains(m)))
+                offenders.Add($"{sel} — declares the pair on a parent for everything below it");
+        }
+        Assert.True(offenders.Count == 0, string.Join("\n  ", offenders));
     }
 
     /// <summary>
@@ -92,14 +100,19 @@ public class ConcentricCornerScanTests
     [Fact]
     public void A_standalone_component_or_a_pill_never_reads_the_nested_radius()
     {
-        var standalone = new Regex(@"\.(?:card|alert|callout|code-block|badge|chip|btn|count|stat|popover|modal|drawer)(?![\w-])");
+        var standalone = new Regex(@"\.(?:card|alert|callout|code-block|badge|chip|btn|count|stat|popover|modal|drawer|editor-toolbar|md-toolbar|toolbar)(?![\w-])");
+        // A selector whose subject names no class — `> :first-child` — is a part of whatever its parent holds, so it
+        // is a standalone component or a button as far as this scan can tell; only a group's own ends are allowed.
+        var anyChild = new[] { ".input-group > :first-child", ".input-group > :last-child" };
         var offenders = Rules()
             .Where(r => r.Body.Contains("var(--radius-inner)", StringComparison.Ordinal))
             .SelectMany(r => SplitSelectors(r.Selector).Select(sel => (sel, r.Body)))
-            .Where(x => standalone.IsMatch(LastCompound(x.sel)) || x.Body.Contains("var(--radius-pill)", StringComparison.Ordinal))
+            .Where(x => standalone.IsMatch(LastCompound(x.sel))
+                || (!Regex.IsMatch(LastCompound(x.sel), @"[.\[]|^[a-z]") && !anyChild.Contains(x.sel))
+                || x.Body.Contains("var(--radius-pill)", StringComparison.Ordinal))
             .Select(x => x.sel).Distinct().ToList();
         Assert.True(offenders.Count == 0,
-            "A standalone component or a pill-shaped part reads --radius-inner. It keeps its own radius token:\n  " + string.Join("\n  ", offenders));
+            "A standalone component, a button, a toolbar's control or a pill-shaped part reads --radius-inner. It keeps its own radius token:\n  " + string.Join("\n  ", offenders));
     }
 
     private static string LastCompound(string selector)

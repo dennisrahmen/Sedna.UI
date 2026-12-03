@@ -113,6 +113,16 @@ Two consequences to keep in mind while writing a rule:
   - a leaf component's line height is a whole, even number of pixels — `round(1.4em, 2px)`, never a
     bare multiplier — so a row centres on a pixel. A container that holds an app's own content keeps
     its multiplier, which the app's text inherits as a ratio.
+- **A fill or a row inside its parent's padding takes its radius from the parent's, through the `*` rule
+  at the end of `01-tokens.css`.** The parent declares `--outer-radius` (its own radius) and
+  `--nest-gap` (padding plus border, the smaller side) on its direct children —
+  `.parent > * { … }` — and the part writes `border-radius: var(--radius-inner)`. The two inputs are
+  registered `inherits: false`, so a grandchild and a part outside its parent read neither and get
+  `--radius-small`. That rule sets `--radius-inner` on every element and nothing else may declare it;
+  it is not a token. A standalone component — a card, an alert, a button, a toolbar's control, a
+  pill — never reads it. `NestedCorner` in `src/Sedna.UI.Tests/TestSupport/NestedCorners.cs` lists
+  every reader, one fixture each, and `ConcentricCornerTests` measures them in both engines; add the
+  row in the same edit.
 - **`z-index` comes from the documented scale** in `docs/architecture.md`. A test fails on any other
   value.
 - **Nothing is loaded or inlined.** No `url(`, no `data:` URI. Need a glyph? Use the bundled Remix Icon

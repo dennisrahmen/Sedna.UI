@@ -11,6 +11,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class PillButtonTests : ScriptTestBase
 {
+    private const string Img = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='gray'/%3E%3C/svg%3E";
+    private const string Svg = "<svg viewBox='0 0 10 10' width='12' height='12'><circle cx='5' cy='5' r='4' fill='currentColor'/></svg>";
+
     private static string Page(string dir) => $"""
         <div dir="{dir}" style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;width:420px">
           <button class="btn btn--pill" id="first"><i class="ri-check-line"></i><span>Approve</span></button>
@@ -25,40 +28,49 @@ public class PillButtonTests : ScriptTestBase
           <button class="btn btn--pill btn--lg" id="lg-last"><span>Approve</span><i class="ri-arrow-right-line"></i></button>
           <button class="btn btn--pill btn--lg btn--icon" id="lg-only" aria-label="Approve"><i class="ri-check-line"></i></button>
           <button class="btn btn--pill btn--brand btn--solid" id="brand"><i class="ri-check-line"></i><span>Approve</span></button>
-          <div class="card" style="width:300px"><div class="card-head"><h3>Orders</h3><button class="btn btn--pill btn--sm" id="head"><i class="ri-check-line"></i><span>Approve</span></button></div></div>
+          <button class="btn btn--pill" id="svg-first">{Svg}<span>Approve</span></button>
+          <button class="btn btn--pill" id="img-last"><span>Approve</span><img src="{Img}" alt=""></button>
+          <div class="card" style="width:300px"><div class="card-head"><h3>Orders</h3><button class="btn btn--pill" id="head"><i class="ri-check-line"></i><span>Approve</span></button></div></div>
         </div>
         """;
 
     private static readonly string[] Ids =
-        ["first", "last", "both", "only", "sm-first", "sm-last", "sm-only", "lg-first", "lg-last", "lg-only", "brand", "head"];
+        ["first", "last", "both", "only", "sm-first", "sm-last", "sm-only", "lg-first", "lg-last", "lg-only", "brand", "svg-first", "img-last", "head"];
 
     private const string Measure = """
         id => {
-            const b = document.getElementById(id), cs = getComputedStyle(b), rtl = getComputedStyle(b).direction === 'rtl';
+            const b = document.getElementById(id), cs = getComputedStyle(b), rtl = cs.direction === 'rtl';
             const len = (prop) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;height:1px;width:' + prop; b.append(d); const v = d.getBoundingClientRect().width; d.remove(); return v; };
             const r = b.getBoundingClientRect();
-            const icons = [...b.querySelectorAll(':scope > i')].map(i => i.getBoundingClientRect());
-            const start = e => rtl ? r.right - e.right : e.left - r.left;
-            const end = e => rtl ? e.left - r.left : r.right - e.right;
+            const pos = x => rtl ? r.right - x : x - r.left;
+            const span = e => rtl ? [pos(e.right), pos(e.left)] : [pos(e.left), pos(e.right)];
+            const isIcon = k => ['I', 'svg', 'IMG'].includes(k.tagName);
             const kids = [...b.children];
+            const icons = kids.filter(isIcon).map(k => k.getBoundingClientRect());
             const first = kids[0] || { tagName: '' }, last = kids[kids.length - 1] || { tagName: '' };
-            const label = kids.find(k => k.tagName === 'SPAN');
+            const iconFirst = isIcon(first) && kids.length > 1, iconLast = isIcon(last) && kids.length > 1;
+            const label = kids.find(k => !isIcon(k));
             const lr = label ? label.getBoundingClientRect() : null;
             const il = icons[0];
+            const bw = parseFloat(cs.borderInlineStartWidth), padS = parseFloat(cs.paddingInlineStart), padE = parseFloat(cs.paddingInlineEnd);
+            const leftBound = iconFirst ? span(icons[0])[1] : bw + padS;
+            const rightBound = iconLast ? span(icons[icons.length - 1])[0] : r.width - bw - padE;
             return {
-                height: r.height, width: r.width, h: len('var(--btn-h)'), padX: len('var(--btn-px)'), tierPadX: len('var(--btn-pad-x)'),
+                height: r.height, width: r.width, h: len('var(--btn-h)'), hh: len('var(--btn-hh)'), padX: len('var(--btn-px)'), tierPadX: len('var(--btn-pad-x)'),
                 lh: parseFloat(cs.lineHeight), fontSize: parseFloat(cs.fontSize), cap: len('1cap'),
-                padStart: parseFloat(cs.paddingInlineStart), padEnd: parseFloat(cs.paddingInlineEnd),
-                gap: parseFloat(cs.columnGap),
-                iconFirst: first.tagName === 'I', iconLast: last.tagName === 'I' && kids.length > 1,
+                padStart: padS, padEnd: padE, gap: parseFloat(cs.columnGap),
+                iconFirst, iconLast,
                 iconW: il ? il.width : 0, iconH: il ? il.height : 0,
-                insetStart: il ? start(icons[0]) : null,
-                insetEnd: icons.length ? end(icons[icons.length - 1]) : null,
+                insetStart: il ? span(icons[0])[0] : null,
+                insetEnd: icons.length ? r.width - span(icons[icons.length - 1])[1] : null,
                 insetTop: il ? il.top - r.top : null,
                 insetBottom: il ? r.bottom - il.bottom : null,
-                labelGapStart: lr && icons.length ? (rtl ? icons[0].left - lr.right : lr.left - icons[0].right) : null,
-                labelGapEnd: lr && icons.length ? (rtl ? lr.left - icons[icons.length - 1].right : icons[icons.length - 1].left - lr.right) : null,
+                labelGapStart: lr && iconFirst ? span(lr)[0] - span(icons[0])[1] : null,
+                labelGapEnd: lr && iconLast ? span(icons[icons.length - 1])[0] - span(lr)[1] : null,
+                freeBefore: lr ? span(lr)[0] - leftBound : null,
+                freeAfter: lr ? rightBound - span(lr)[1] : null,
                 radius: parseFloat(cs.borderTopLeftRadius),
+                iconInside: icons.every(i => i.left >= r.left - 0.5 && i.right <= r.right + 0.5 && i.top >= r.top - 0.5 && i.bottom <= r.bottom + 0.5),
             };
         }
         """;
@@ -104,7 +116,7 @@ public class PillButtonTests : ScriptTestBase
         if (NoBrowser) return;
         foreach (var (id, m) in await Read(dir))
         {
-            var want = D(m, "padX") + D(m, "h") / 2 * (1 - Math.PI / 4);
+            var want = D(m, "padX") + D(m, "hh") / 2 * (1 - Math.PI / 4);
             if (id.EndsWith("only", StringComparison.Ordinal)) continue;
             if (!B(m, "iconFirst")) Assert.True(Math.Abs(D(m, "padStart") - want) <= 0.1, $"#{id}: start padding is {D(m, "padStart")}px, not {want}px.");
             if (!B(m, "iconLast")) Assert.True(Math.Abs(D(m, "padEnd") - want) <= 0.1, $"#{id}: end padding is {D(m, "padEnd")}px, not {want}px.");
@@ -120,7 +132,7 @@ public class PillButtonTests : ScriptTestBase
         foreach (var (id, m) in await Read(dir))
         {
             if (id.EndsWith("only", StringComparison.Ordinal) || id == "both") continue;
-            var py = (D(m, "h") - D(m, "lh")) / 2 - 1;
+            var py = (D(m, "hh") - D(m, "lh")) / 2 - 1;
             var want = Math.Max(py, D(m, "padX") - (D(m, "lh") - D(m, "cap")) / 2);
             Assert.True(Math.Abs(D(m, "gap") - want) <= 0.1, $"#{id}: the gap is {D(m, "gap")}px, not {want}px (h {D(m, "h")}, lh {D(m, "lh")}, cap {D(m, "cap")}, padX {D(m, "padX")}).");
             var seen = B(m, "iconFirst") ? D(m, "labelGapStart") : D(m, "labelGapEnd");
@@ -160,13 +172,113 @@ public class PillButtonTests : ScriptTestBase
     }
 
     [Fact]
-    public async Task A_pill_in_a_card_head_follows_the_height_the_head_gives_it()
+    public async Task A_default_pill_in_a_card_head_takes_the_height_the_head_gives_it()
     {
         if (NoBrowser) return;
-        var m = (await Read("ltr"))["head"];
-        var sm = (await Read("ltr"))["sm-first"];
-        Assert.True(Math.Abs(D(m, "h") - D(sm, "h")) <= 0.01, $"The head's button is {D(m, "h")}px, a small one {D(sm, "h")}px.");
+        var all = await Read("ltr");
+        var m = all["head"];
+        var control = all["sm-first"];
+        Assert.True(Math.Abs(D(m, "h") - D(control, "h")) <= 0.01 && D(m, "h") < D(all["first"], "h"),
+            $"The head's button is {D(m, "h")}px, a small one {D(control, "h")}px and a default one {D(all["first"], "h")}px: a default pill in a head takes the head's height.");
         Assert.True(Math.Abs(D(m, "height") - D(m, "h")) <= 0.5, $"The head's button is {D(m, "height")}px tall, not {D(m, "h")}px.");
+        Assert.True(Math.Abs(D(m, "insetStart") - D(m, "insetTop")) <= 0.5, $"The head's icon is {D(m, "insetStart")}px from the end and {D(m, "insetTop")}px from the top.");
+    }
+
+    [Theory]
+    [InlineData("compact")]
+    [InlineData("touch")]
+    public async Task A_pill_is_exactly_its_tier_tall_in_every_density(string density)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Page("ltr"));
+        await Js.Run(page, "d => document.documentElement.setAttribute('data-density', d)", density);
+        foreach (var id in Ids.Where(i => i != "head"))
+        {
+            var m = await page.EvaluateAsync<JsonElement>(Measure, id);
+            Assert.True(Math.Abs(D(m, "height") - D(m, "h")) <= 0.5, $"{density} #{id}: {D(m, "height")}px tall, not the tier's {D(m, "h")}px.");
+            if (id.EndsWith("only", StringComparison.Ordinal))
+                Assert.True(Math.Abs(D(m, "width") - D(m, "height")) <= 0.5, $"{density} #{id}: {D(m, "width")}×{D(m, "height")}px is not a circle.");
+            var block = (D(m, "height") - D(m, "lh")) / 2;
+            Assert.True(Math.Abs(D(m, "insetTop") - block) <= 0.5 && (!B(m, "iconFirst") || Math.Abs(D(m, "insetStart") - block) <= 0.5),
+                $"{density} #{id}: the icon is not concentric.");
+        }
+    }
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(24)]
+    [InlineData(32)]
+    public async Task A_pill_grows_with_type_that_outgrows_its_tier(int size)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;width:600px;font-size:{size}px">
+              <button class="btn btn--pill" id="a" style="font-size:{size}px"><i class="ri-check-line"></i><span>Approve</span></button>
+              <button class="btn btn--pill" id="b" style="font-size:{size}px"><span>Approve</span><i class="ri-arrow-right-line"></i></button>
+              <button class="btn btn--pill btn--icon" id="c" style="font-size:{size}px" aria-label="Approve"><i class="ri-check-line"></i></button>
+            </div>
+            """);
+        foreach (var id in new[] { "a", "b", "c" })
+        {
+            var m = await page.EvaluateAsync<JsonElement>(Measure, id);
+            Assert.True(B(m, "iconInside"), $"{size}px #{id}: the icon is outside the button.");
+            Assert.True(Math.Abs(D(m, "height") - D(m, "hh")) <= 0.5 && D(m, "hh") >= D(m, "lh") + 2 - 0.01, $"{size}px #{id}: {D(m, "height")}px tall, the type needs {D(m, "lh") + 2}px.");
+            Assert.True(Math.Abs(D(m, "radius") - D(m, "height") / 2) <= 0.5, $"{size}px #{id}: its corner is {D(m, "radius")}px, not half its height.");
+            var block = (D(m, "height") - D(m, "lh")) / 2;
+            Assert.True(Math.Abs(D(m, "insetTop") - block) <= 0.5 && Math.Abs(D(m, "insetBottom") - block) <= 0.5, $"{size}px #{id}: the icon is not centred.");
+            if (id == "a") Assert.True(Math.Abs(D(m, "insetStart") - block) <= 0.5, $"{size}px #{id}: {D(m, "insetStart")}px from the end, not {block}px.");
+            if (id == "b") Assert.True(Math.Abs(D(m, "insetEnd") - block) <= 0.5, $"{size}px #{id}: {D(m, "insetEnd")}px from the end, not {block}px.");
+            if (id == "c") Assert.True(Math.Abs(D(m, "width") - D(m, "height")) <= 0.5, $"{size}px #{id}: {D(m, "width")}×{D(m, "height")}px is not a circle.");
+        }
+    }
+
+    [Theory]
+    [InlineData("ltr")]
+    [InlineData("rtl")]
+    public async Task A_stretched_pill_keeps_its_icon_in_the_end_cap_and_centres_the_label_between(string dir)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""
+            <div dir="{dir}" style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;width:420px">
+              <button class="btn btn--pill btn--fill" id="fill-first"><i class="ri-check-line"></i><span>Approve</span></button>
+              <button class="btn btn--pill btn--fill" id="fill-last"><span>Approve</span><i class="ri-arrow-right-line"></i></button>
+              <button class="btn btn--pill btn--fill" id="fill-both"><i class="ri-add-line"></i><span>Approve</span><i class="ri-arrow-right-line"></i></button>
+              <button class="btn btn--pill" id="min-first" style="min-width:300px"><i class="ri-check-line"></i><span>Approve</span></button>
+              <button class="btn btn--pill btn--lg" id="min-last" style="min-width:300px"><span>Approve</span><i class="ri-arrow-right-line"></i></button>
+            </div>
+            """);
+        foreach (var id in new[] { "fill-first", "fill-last", "fill-both", "min-first", "min-last" })
+        {
+            var m = await page.EvaluateAsync<JsonElement>(Measure, id);
+            var block = (D(m, "height") - D(m, "lh")) / 2;
+            Assert.True(D(m, "width") > 250, $"#{id}: not stretched ({D(m, "width")}px).");
+            if (B(m, "iconFirst")) Assert.True(Math.Abs(D(m, "insetStart") - block) <= 0.5, $"#{id}: the first icon is {D(m, "insetStart")}px from the end, not {block}px.");
+            if (B(m, "iconLast")) Assert.True(Math.Abs(D(m, "insetEnd") - block) <= 0.5, $"#{id}: the last icon is {D(m, "insetEnd")}px from the end, not {block}px.");
+            // The room beyond the gap and the end padding is shared equally by both sides of the label.
+            var before = D(m, "freeBefore") - (B(m, "iconFirst") ? D(m, "gap") : 0);
+            var after = D(m, "freeAfter") - (B(m, "iconLast") ? D(m, "gap") : 0);
+            Assert.True(Math.Abs(before - after) <= 0.5, $"#{id}: the label has {before}px of spare room before it and {after}px after it.");
+            Assert.True(before >= -0.5, $"#{id}: the label is closer to its icon than the gap of {D(m, "gap")}px.");
+        }
+    }
+
+    [Fact]
+    public async Task A_pill_whose_label_wraps_keeps_the_radius_of_one_line_and_its_icon_in_the_first_line()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <div style="padding:16px;width:260px">
+              <button class="btn btn--pill btn--wrap" id="w" style="width:220px"><i class="ri-user-line"></i><span>Shared mailbox for the regional fulfilment team</span></button>
+              <button class="btn btn--pill" id="one"><i class="ri-user-line"></i><span>Shared mailbox</span></button>
+            </div>
+            """);
+        var w = await page.EvaluateAsync<JsonElement>(Measure, "w");
+        var one = await page.EvaluateAsync<JsonElement>(Measure, "one");
+        Assert.True(D(w, "height") > D(one, "height") + 10, $"The label did not wrap: {D(w, "height")}px.");
+        Assert.True(Math.Abs(D(w, "radius") - D(one, "height") / 2) <= 0.5, $"A wrapped pill is rounded {D(w, "radius")}px, not the single line's {D(one, "height") / 2}px.");
+        var block = (D(one, "height") - D(one, "lh")) / 2;
+        Assert.True(Math.Abs(D(w, "insetTop") - block) <= 0.5 && Math.Abs(D(w, "insetStart") - block) <= 0.5,
+            $"The wrapped pill's icon is {D(w, "insetTop")}px from the top and {D(w, "insetStart")}px from the end, not {block}px.");
     }
 
     [Fact]

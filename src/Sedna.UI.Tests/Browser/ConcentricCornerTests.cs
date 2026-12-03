@@ -4,16 +4,17 @@ using Sedna.UI.Tests.TestSupport;
 namespace Sedna.UI.Tests;
 
 /// <summary>
-/// A rounded part inside another's padding and border has the outer radius less the room
-/// between them, never below zero, so the two curves share one centre. The parent declares
-/// <c>--outer-radius</c> and <c>--nest-gap</c>; the part reads <c>--radius-inner</c>.
+/// A fill or a row inside its parent's padding has the parent's radius less the room between the two,
+/// never below zero, so the two curves share one centre. The parent declares <c>--outer-radius</c> and
+/// <c>--nest-gap</c> on its direct children and the part reads <c>--radius-inner</c>; a part outside its
+/// parent takes <c>--radius-small</c>.
 /// </summary>
 /// <remarks>
-/// Measured in the browser from the computed corner, not from the rule: the part's corner is
-/// the parent's declared outer radius less its declared gap; the outer radius is the radius of
-/// the box the part is in; and the gap is the real distance from that box's corner to the part, past the part's own
-/// margin, the smaller side — so a parent that declares a number that is not its padding and
-/// border fails too.
+/// Measured in the browser from the computed corner, not from the rule: the part's corner is the declared
+/// outer radius less the declared gap; the outer radius is the radius of the box the part is in; and the
+/// gap is the real distance from that box's corner to the part, past the part's own margin, the smaller
+/// side. A part with a pseudo-element corner is read on the element the pseudo belongs to, and its room
+/// is where the pseudo is drawn.
 /// </remarks>
 public class ConcentricCornerTests : ScriptTestBase
 {
@@ -22,7 +23,7 @@ public class ConcentricCornerTests : ScriptTestBase
     private const string Measure = """
         ([corner, pseudo]) => {
             const q = id => document.getElementById(id);
-            const t = q('t') || q('outer'), outer = q('outer'), par = q('par') || outer;
+            const t = q('t') || q('outer'), outer = q('outer');
             const probe = (el, prop) => {
                 const was = el.style.outlineOffset;
                 el.style.outlineOffset = 'var(' + prop + ')';
@@ -33,21 +34,56 @@ public class ConcentricCornerTests : ScriptTestBase
             const r = t.getBoundingClientRect(), o = outer.getBoundingClientRect();
             // The room is the padding and border, so the part's own margin is not part of it.
             const m = getComputedStyle(t), side = n => parseFloat(m['margin' + n]);
-            const dx = corner.endsWith('left') ? r.left - o.left - side('Left') : o.right - r.right - side('Right');
-            const dy = corner.startsWith('top') ? r.top - o.top - side('Top') : o.bottom - r.bottom - side('Bottom');
+            const left = corner.endsWith('left'), top = corner.startsWith('top');
+            let dx = left ? r.left - o.left - side('Left') : o.right - r.right - side('Right');
+            let dy = top ? r.top - o.top - side('Top') : o.bottom - r.bottom - side('Bottom');
+            if (pseudo) {
+                const p = getComputedStyle(t, pseudo);
+                const bx = parseFloat(m[left ? 'borderLeftWidth' : 'borderRightWidth']), by = parseFloat(m[top ? 'borderTopWidth' : 'borderBottomWidth']);
+                if (p.position === 'absolute') {
+                    dx += bx + parseFloat(p[left ? 'left' : 'right']);
+                    dy += by + parseFloat(p[top ? 'top' : 'bottom']);
+                } else {
+                    dx += bx + parseFloat(m[left ? 'paddingLeft' : 'paddingRight']);
+                    dy += by + parseFloat(m[top ? 'paddingTop' : 'paddingBottom']);
+                }
+            }
             return {
                 part: radius(t, pseudo),
-                outerVar: probe(par, '--outer-radius'),
-                gapVar: probe(par, '--nest-gap'),
+                outerVar: probe(t, '--outer-radius'),
+                gapVar: probe(t, '--nest-gap'),
                 box: radius(outer, ''),
                 room: Math.min(dx, dy),
-                token: probe(par, '--radius-inner'),
+                token: probe(t, '--radius-inner'),
             };
         }
         """;
 
     private const string Widen = """
-        gap => { const p = document.getElementById('par') || document.getElementById('outer'); p.style.setProperty('--nest-gap', gap); }
+        gap => { (document.getElementById('t') || document.getElementById('outer')).style.setProperty('--nest-gap', gap); }
+        """;
+
+    /// <summary>The part on its own, in a card's body and in a modal's body, where no parent declares anything for it.</summary>
+    private const string Alone = """
+        ([corner, pseudo]) => {
+            const t = document.getElementById('t') || document.getElementById('outer');
+            const out = {};
+            const hosts = {
+                card: '<div class="card" style="width:400px"><div class="card-body" data-host></div></div>',
+                modal: '<dialog class="modal" open style="position:static;margin:0;inset:auto"><div class="modal-body" data-host></div></dialog>',
+            };
+            for (const [name, html] of Object.entries(hosts)) {
+                const wrap = document.createElement('div'); wrap.innerHTML = html; document.body.append(wrap);
+                const clone = t.cloneNode(true); clone.removeAttribute('id'); clone.style.position = 'static';
+                wrap.querySelector('[data-host]').append(clone);
+                out[name] = parseFloat(getComputedStyle(clone, pseudo).getPropertyValue('border-' + corner + '-radius'));
+                const was = clone.style.outlineOffset; clone.style.outlineOffset = 'var(--radius-inner)';
+                out[name + 'Token'] = parseFloat(getComputedStyle(clone).outlineOffset);
+            }
+            const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--radius-small)'; document.body.append(probe);
+            out.small = probe.getBoundingClientRect().width;
+            return out;
+        }
         """;
 
     private async Task<JsonElement> Read(NestedCorner site, string? gap = null)
@@ -59,13 +95,14 @@ public class ConcentricCornerTests : ScriptTestBase
     }
 
     private static double D(JsonElement e, string n) => e.GetProperty(n).GetDouble();
+    private static NestedCorner Site(string name) => NestedCorner.All.Single(s => s.Name == name);
 
     [Theory]
     [MemberData(nameof(Sites))]
     public async Task A_nested_corner_is_the_outer_radius_less_the_gap(string name)
     {
         if (NoBrowser) return;
-        var site = NestedCorner.All.Single(s => s.Name == name);
+        var site = Site(name);
         var m = await Read(site);
         var want = Math.Max(0, D(m, "outerVar") - D(m, "gapVar"));
         Assert.True(Math.Abs(D(m, "part") - want) <= 0.05,
@@ -76,8 +113,8 @@ public class ConcentricCornerTests : ScriptTestBase
     [MemberData(nameof(Sites))]
     public async Task The_declared_outer_radius_is_the_radius_of_the_box_the_part_is_in(string name)
     {
-        var site = NestedCorner.All.Single(s => s.Name == name);
-        if (NoBrowser || !site.BoxIsRounded) return;
+        if (NoBrowser) return;
+        var site = Site(name);
         var m = await Read(site);
         Assert.True(Math.Abs(D(m, "outerVar") - D(m, "box")) <= 0.05,
             $"{site}: the parent declares an outer radius of {D(m, "outerVar")}px but the box it is in is rounded {D(m, "box")}px.");
@@ -87,8 +124,8 @@ public class ConcentricCornerTests : ScriptTestBase
     [MemberData(nameof(Sites))]
     public async Task The_declared_gap_is_the_room_the_part_has_from_the_corner(string name)
     {
-        var site = NestedCorner.All.Single(s => s.Name == name);
-        if (NoBrowser || site.Pseudo.Length > 0) return;
+        if (NoBrowser) return;
+        var site = Site(name);
         var m = await Read(site);
         Assert.True(Math.Abs(D(m, "gapVar") - D(m, "room")) <= 0.5,
             $"{site}: the part is {D(m, "room")}px from the corner of its box, past its own margin, and the parent declares a gap of {D(m, "gapVar")}px.");
@@ -99,9 +136,29 @@ public class ConcentricCornerTests : ScriptTestBase
     public async Task A_gap_wider_than_the_radius_leaves_the_corner_square(string name)
     {
         if (NoBrowser) return;
-        var site = NestedCorner.All.Single(s => s.Name == name);
+        var site = Site(name);
         var m = await Read(site, "999px");
         Assert.True(D(m, "part") == 0, $"{site}: with a gap of 999px the corner is {D(m, "part")}px, not 0.");
         Assert.True(D(m, "token") == 0, $"{site}: with a gap of 999px --radius-inner is {D(m, "token")}px, not 0; it is a length others compute from.");
+    }
+
+    [Theory]
+    [MemberData(nameof(Sites))]
+    public async Task A_part_outside_its_parent_takes_the_small_radius(string name)
+    {
+        if (NoBrowser) return;
+        var site = Site(name);
+        // A pseudo-element's pair is its own element's, declared on the form control that draws it.
+        if (site.Pseudo.Length > 0 && site.Name != "card corner grip") return;
+        var (page, _) = await OpenStyled(site.Html);
+        var m = await page.EvaluateAsync<JsonElement>(Alone, new[] { site.Corner, site.Pseudo });
+        foreach (var host in new[] { "card", "modal" })
+        {
+            Assert.True(Math.Abs(D(m, host + "Token") - D(m, "small")) <= 0.05,
+                $"{site}: in a {host} --radius-inner is {D(m, host + "Token")}px, not --radius-small ({D(m, "small")}px); it took a pair that is not its parent's.");
+            if (site.Pseudo.Length == 0)
+                Assert.True(Math.Abs(D(m, host) - D(m, "small")) <= 0.05 || D(m, host) == 0,
+                    $"{site}: in a {host} its corner is {D(m, host)}px, not --radius-small ({D(m, "small")}px).");
+        }
     }
 }

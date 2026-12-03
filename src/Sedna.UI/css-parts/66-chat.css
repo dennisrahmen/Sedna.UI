@@ -115,8 +115,6 @@
     background: var(--surface-here);
     padding: var(--space-4) var(--space-6);
     border-radius: var(--radius-surface);
-    --outer-radius: var(--radius-surface);
-    --nest-gap: var(--space-4);
     border-end-start-radius: var(--radius-small);
     color: var(--fg);
     font-size: var(--text-4);
@@ -626,3 +624,5 @@
    leading back in its padding. See "The line a row is centred on" in 06-base-elements.css. */
 .chat-bubble:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: calc(var(--space-4) + var(--cap-gap)); }
 .chat--flat .chat-bubble:not(:has(> *)) { padding-block: var(--cap-gap); }
+
+.chat-bubble > * { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }
