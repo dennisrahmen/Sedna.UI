@@ -57,12 +57,46 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         public Box Shifted(double dy) => this with { Y = Y + dy, Line = Line is [var t, var b] ? [t + dy, b + dy] : null };
     }
     private sealed record Row(string Path, double Centre, Box[] Items);
-    private sealed record Scan(Row[] Rows, Box[] Boxes, string[] Bare, double Height);
+    private sealed record Scan(Row[] Rows, Box[] Boxes, string[] Bare, double Height, string Fight);
 
     /// <summary>How often a page moved while it was measured and was measured again, over the run.</summary>
     private static int _remeasured;
 
     private static void CountMeasuredAgain() => Interlocked.Increment(ref _remeasured);
+
+    /// <summary>
+    /// Text that something puts back whenever it differs from its value, as a slider's readout is, is
+    /// drawn and put back without end. The scan stops drawing it and names it, within seconds, rather
+    /// than leaving the page's script busy for ever.
+    /// </summary>
+    [Fact]
+    public async Task Text_that_is_put_back_as_fast_as_it_is_drawn_is_named_and_does_not_hang_the_scan()
+    {
+        if (app.NoBrowser) return;
+        var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 }, BypassCSP = true });
+        try
+        {
+            var page = await context.NewPageAsync();
+            await Open(page, "/badge");
+            await Js.Run(page, """
+                () => {
+                  const el = document.createElement('p');
+                  el.id = 'alignment-fight';
+                  el.textContent = '85';
+                  document.body.prepend(el);
+                  new MutationObserver(() => { if (el.textContent !== '85') el.textContent = '85'; })
+                    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+                }
+                """);
+            var run = page.EvaluateAsync<string>(Scanner, new { density = "comfortable", dir = "ltr" });
+            var done = await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(30)));
+            Assert.True(done == run, "the scan did not return: the page is still busy with text put back as it is drawn");
+            var scan = System.Text.Json.JsonSerializer.Deserialize<Scan>(await run,
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+            Assert.Equal("p.", scan.Fight);
+        }
+        finally { await context.CloseAsync(); }
+    }
 
     [Theory]
     [MemberData(nameof(Pages))]
@@ -105,6 +139,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     var scan = System.Text.Json.JsonSerializer.Deserialize<Scan>(
                         await page.EvaluateAsync<string>(Scanner, new { density, dir }),
                         new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+                    if (scan.Fight.Length > 0)
+                    {
+                        found = [$"{route}: text is rewritten as fast as the scan draws it, by {scan.Fight}"];
+                        break;
+                    }
                     await Js.Settle(page);
                     var scanned = clock.ElapsedMilliseconds;
                     (found, moved) = await Measure(page, scan, route);
@@ -140,7 +179,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// </summary>
     private sealed record Where(double Y, double[][] Items, string[] Words);
 
-    private const string Band = """
+    /// <summary>What is not drawn as H, and not counted as a word: text the page's own script keeps equal to a value.</summary>
+    private const string Left = "script, style, pre, code, textarea, svg, [data-range-value], time[data-relative], time[data-countdown]";
+
+    private const string Band = $$"""
         () => {
           const nodes = window.__alignNodes, at = window.__alignAt, pinned = window.__alignPinned;
           // The middle and four points near the corners: something over only part of an item —
@@ -163,7 +205,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           const words = [];
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
           for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-            if (n.parentElement && n.parentElement.closest('script, style, pre, code, textarea, svg')) continue;
+            if (n.parentElement && n.parentElement.closest('{{Left}}')) continue;
             if (/[^\sH]/.test(n.data)) words.push(n.data.trim().slice(0, 30) + ' in ' + n.parentElement?.tagName.toLowerCase() + '.' + (n.parentElement?.className || ''));
           }
           return JSON.stringify({ y: scrollY, words, items: nodes.map((n, k) => {
@@ -343,7 +385,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// Sets the variant, draws every letter as H and every icon as a circle, and returns the
     /// rows that centre their items and the boxes that hold one line of text, in page pixels.
     /// </summary>
-    private const string Scanner = """
+    private const string Scanner = $$"""
         async ({ density, dir }) => {
           const root = document.documentElement;
           if (density === 'comfortable') root.removeAttribute('data-density'); else root.setAttribute('data-density', density);
@@ -361,11 +403,24 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           // Every letter is drawn as an H, from here until the measurement ends: a page that renders its text again — a
           // virtual list that takes the density's row height, Blazor's first round trip — brings the words back, and
           // the observer draws what is added or changed as it arrives.
-          const skipped = n => n.parentElement && n.parentElement.closest('script, style, pre, code, textarea, svg');
+          // A slider's readout and a relative time are written by the library from their value each time it differs, so they are left as they are.
+          const skipped = n => n.parentElement && n.parentElement.closest('{{Left}}');
+          // Text that something rewrites as often as it is drawn is a fight the scan would never end: the observer stops and
+          // the page is reported with the element that fights, instead of the measurement waiting for it for ever.
+          const drawnAt = new WeakMap();
+          window.__alignFight = '';
           const drawText = n => {
             if (skipped(n)) return 0;
             const drawn = n.data.replace(/\S/g, 'H');
             if (drawn === n.data) return 0;
+            const owner = n.parentElement;
+            const times = (drawnAt.get(owner) || 0) + 1;
+            drawnAt.set(owner, times);
+            if (times > 50) {
+              if (window.__alignObserver) window.__alignObserver.disconnect();
+              window.__alignFight = owner.tagName.toLowerCase() + '.' + owner.className;
+              return 0;
+            }
             n.data = drawn;
             return 1;
           };
@@ -545,7 +600,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             return 0;
           });
           const height = document.documentElement.scrollHeight;
-          return JSON.stringify({ rows, boxes, bare, height });
+          return JSON.stringify({ rows, boxes, bare, height, fight: window.__alignFight });
         }
         """;
 }
