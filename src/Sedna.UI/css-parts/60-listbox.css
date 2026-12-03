@@ -113,4 +113,4 @@
 .listbox [role="option"][aria-selected="true"] .option-hint { color: var(--brand-text); opacity: 0.8; }
 .listbox [role="option"]:has(.option-text) { padding-block: var(--space-3); }
 
-.listbox > * { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-2) + 1px); }
+:where(.listbox) :where([role="option"]) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-2) + 1px); }

@@ -156,6 +156,5 @@
 .segmented--lg .segmented-option   { padding-block: var(--space-4); font-size: var(--text-4); }
 .segmented--lg .segmented-option i { font-size: var(--text-6); }
 
-/* The options' corners follow the track: the parent declares the pair on its direct children (01-tokens.css). */
-.segmented > *,
-.segmented > .menu-anchor > * { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }
+/* The options' corners follow the track: the parent names its parts, at no specificity (01-tokens.css). */
+:where(.segmented) :where(.segmented-option) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }

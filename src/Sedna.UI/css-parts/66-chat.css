@@ -625,4 +625,4 @@
 .chat-bubble:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: calc(var(--space-4) + var(--cap-gap)); }
 .chat--flat .chat-bubble:not(:has(> *)) { padding-block: var(--cap-gap); }
 
-.chat-bubble > * { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }
+:where(.chat-bubble) :where(pre, .chat-quote) { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }

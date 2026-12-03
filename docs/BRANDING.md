@@ -392,20 +392,30 @@ through one of these.
 #### Concentric corners
 
 A fill or a row inside its parent's padding has the parent's radius less the room between the two,
-never below zero, so both curves share one centre: `max(0px, outer − gap)`. The parent declares two
-inputs on its **direct children**, and the part reads the result as its radius:
+never below zero, so both curves share one centre: `max(0px, outer − gap)`. The parent names its
+parts and gives them two inputs, at no specificity, whatever wraps them; the part reads the result as
+its radius:
 
 ```css
 .panel      { border-radius: var(--radius-surface); padding: var(--space-3); }
-.panel > *  { --outer-radius: var(--radius-surface);   /* the parent's own radius */
+:where(.panel) :where(.panel-item) {
+              --outer-radius: var(--radius-surface);   /* the parent's own radius */
               --nest-gap: calc(var(--space-3) + 1px);  /* padding and border, the smaller side */ }
 .panel-item { border-radius: var(--radius-inner); }
 ```
 
-`--outer-radius` and `--nest-gap` do not inherit, so a grandchild never reads them, and a part used
-outside its parent reads neither: its `--radius-inner` is `--radius-small`. `--radius-inner` is worked
-out on every element from its own inputs and is not a token, so it is not in the token export and an
-app does not set it. A gap as wide as the radius or wider leaves the corner square.
+The library's own parents write it that way, so a `<form>` or a `<div>` between a modal and its head
+changes nothing, and a part's own declaration, an app's and a nested parent's all outrank it. An
+app's parent with a fixed child list may write `:where(.panel) > :where(*)` the same way.
+`--outer-radius` and `--nest-gap` do not inherit and are declared for named parts only, so a part used
+outside its parent reads neither: its `--radius-inner` is `--radius-small`. A part that draws a corner
+inside itself, such as a file input's button or a colour input's swatch, has a second pair,
+`--inside-radius` and `--inside-gap`, and reads `--radius-inside`, so one element can be a part of its
+parent and a parent of its own. `--radius-inner` and `--radius-inside` are worked out on every element
+and are not tokens: they are not in the token export and an app does not set them. There is no token
+for an item's radius either: to round the items of a menu more or less, change `--radius-surface`,
+`--radius-panel` or `--radius-control`, whichever the parent is. A gap as wide as the radius or wider
+leaves the corner square.
 
 **Concentric applies to snug nests only.** A part reads `--radius-inner` when it is a fill or a row
 inside its parent's padding: the items of a menu, a combo panel, a listbox or the palette, a

@@ -39,10 +39,9 @@
    flex line to centre and `align-items` reaches nothing. Without it the button's
    line box sits at the top of the 36px the control tier reserves and the whole
    control looks lifted: measurably 2px more space above the button than below. */
+:where(.form-input[type="file"]) { --inside-radius: var(--radius-control); --inside-gap: calc(var(--space-1) + 1px); }
 .form-input[type="file"] {
     padding-block: var(--space-1);
-    --outer-radius: var(--radius-control);
-    --nest-gap: calc(var(--space-1) + 1px);
     align-content: center;
 }
 
@@ -51,7 +50,7 @@
     padding: var(--space-2) var(--space-5);
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-inside);
     color: var(--fg);
     font-family: inherit;
     font-size: var(--text-3);

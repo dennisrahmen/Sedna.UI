@@ -344,4 +344,5 @@ button.deck-dot[aria-current]:hover { background: var(--brand-soft); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
 
 /* The head and the foot follow the panel's corners, one border in. */
-.modal > * { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+/* The panel names its head and foot, whatever wraps them: a `<form method="dialog">` does. */
+:where(.modal) :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }

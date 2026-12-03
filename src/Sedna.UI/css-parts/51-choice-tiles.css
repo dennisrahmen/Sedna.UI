@@ -97,4 +97,4 @@
 }
 .choice-tile:has(> input:disabled) :is(.choice-tile-title, .choice-tile-art) { color: var(--disabled-fg); }
 
-.choice-tile > * { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-5) + 1px); }
+:where(.choice-tile) :where(.choice-tile-art) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-5) + 1px); }

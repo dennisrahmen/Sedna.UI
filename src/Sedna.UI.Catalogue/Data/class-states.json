@@ -803,7 +803,8 @@
     "btn--fill": {
       "family": "btn",
       "combinedWith": [
-        "btn"
+        "btn",
+        "btn--pill"
       ]
     },
     "btn--ghost": {
@@ -852,6 +853,7 @@
       "family": "btn",
       "combinedWith": [
         "btn",
+        "btn--fill",
         "btn--icon"
       ]
     },

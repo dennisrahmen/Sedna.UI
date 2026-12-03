@@ -22,7 +22,7 @@
     "src/Sedna.UI.Catalogue/Examples/UtilityScroll/Horizontal.razor": "dfc82cd1005ed17b",
     "src/Sedna.UI.Catalogue/Examples/UtilityScroll/Vertical.razor": "cc4e353e09cbd9e5",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "67242786f5c35974",
-    "src/Sedna.UI/css-parts/46-form-layout.css": "f49f2303fdba85ec",
+    "src/Sedna.UI/css-parts/46-form-layout.css": "8faccc9be3269865",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "a3885991a46a89cb",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "72880d6c21ac76e2",
     "src/Sedna.UI/js-parts/29-sticky.js": "349d3b67771178ae"
@@ -39,7 +39,7 @@
     "src/Sedna.UI.Catalogue/Examples/UtilityText/Overflow.razor": "f70f4e98b833c308",
     "src/Sedna.UI.Catalogue/Examples/UtilityText/ShowMore.razor": "d48dd1a07a592ecc",
     "src/Sedna.UI.Catalogue/Examples/UtilityText/Tone.razor": "505d4cbd32d21663",
-    "src/Sedna.UI/css-parts/46-form-layout.css": "f49f2303fdba85ec",
+    "src/Sedna.UI/css-parts/46-form-layout.css": "8faccc9be3269865",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "a3885991a46a89cb",
     "src/Sedna.UI/css-parts/80-utilities.css": "dec6cfb53f592f33",
     "src/Sedna.UI/js-parts/28-clamp.js": "d08f5ffffa9b6072"

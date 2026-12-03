@@ -19,12 +19,14 @@
     --btn-pad-x: var(--space-7);
     /* The button's least height, per tier; `.btn--pill` reads it for its round ends. */
     --btn-h: var(--control-height);
+    /* The room above and below the line, per tier; a pill grows with its type by the same amount. */
+    --btn-pad-y: var(--space-3);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--btn-gap);
     min-height: var(--btn-h);
-    padding: var(--space-3) var(--btn-pad-x);
+    padding: var(--btn-pad-y) var(--btn-pad-x);
     /* The control edge, as a field's: 3:1 against every surface it sits on, which is what
        says where a control ends (ControlEdgeContrastTests). */
     border: 1px solid var(--control-border);
@@ -50,9 +52,9 @@
 
 /* Three tiers. Each sets its height from the matching token and scales its padding,
    text and icon with it. */
-.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); padding-block: var(--space-2); font-size: var(--text-3); }
+.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: var(--space-2); font-size: var(--text-3); }
 .btn--sm i { font-size: var(--text-4); }
-.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); padding-block: var(--space-4); font-size: var(--text-5); }
+.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: var(--space-4); font-size: var(--text-5); }
 .btn--lg i { font-size: var(--text-8); }
 
 /* ── The icon and its label ─────────────────────────────────────────────────
@@ -83,13 +85,14 @@
    - The inline padding is the text's, `1.25em`, not the tier's: a larger tier is taller, and its
      curve is larger, but its label is no further from its icon.
 
-   The height is the tier's, `--btn-h`, or the line and its border where the type has outgrown the
-   tier: `--btn-hh`. The block padding is what that height leaves round the line, so a button is
-   exactly that tall in any density, and the radius, the inset and an icon-only pill's width all
-   follow it. An icon-only pill is a circle. A pill stretched by `--fill` or a `min-width` keeps its
-   icon in its end cap and centres the label in the room between. A label that wraps keeps the
-   radius of a single line, so the button reads as a rounded rectangle, and the icon stays in the
-   first line's end cap.
+   The height is the tier's, `--btn-h`, or the line, the tier's room above and below it and the
+   border where the type has outgrown the tier: `--btn-hh`, which is what a plain button of the
+   same tier is, side by side at any size of type. The block padding is what that height leaves
+   round the line, and the radius, the inset and an icon-only pill's width follow it. An icon-only
+   pill is a circle. A pill that fills its row keeps its icon in its end cap and centres its label
+   in the whole button; one with only a `min-width` centres the label between its icons. A label
+   that wraps keeps the radius of a single line, so the button reads as a rounded rectangle, and the
+   icon stays in the first line's end cap.
 
    `--btn-line` is the button's own line height as a length and `--btn-px` its inline padding,
    registered so what an icon inherits is the length and not `1lh` in the icon's own font. */
@@ -103,17 +106,23 @@
     inherits: true;
     initial-value: 0px;
 }
+@property --btn-pill-gap {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
 .btn.btn--pill {
     --btn-line: 1lh;
     --btn-px: 1.25em;
-    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2px));
+    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2 * var(--btn-pad-y) + 2px));
     --btn-r: calc(var(--btn-hh) / 2);
     --btn-py: calc((var(--btn-hh) - var(--btn-line)) / 2 - 1px);
     --btn-pill-pad: calc(var(--btn-px) + var(--btn-r) * (1 - pi / 4));
+    --btn-pill-gap: max(var(--btn-py), calc(var(--btn-px) - (1lh - 1cap) / 2));
     min-height: var(--btn-hh);
     padding-block: var(--btn-py);
     padding-inline: var(--btn-pill-pad);
-    gap: max(var(--btn-py), calc(var(--btn-px) - (1lh - 1cap) / 2));
+    gap: var(--btn-pill-gap);
     border-radius: var(--btn-r);
 }
 .btn.btn--pill.btn--icon { padding-inline: 0; width: var(--btn-hh); }
@@ -130,8 +139,32 @@
 .btn.btn--pill > :is(i, svg, img):first-child:not(:only-child) { margin-inline-start: calc(var(--btn-py) - var(--btn-pill-pad)); }
 .btn.btn--pill > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-end:   calc(var(--btn-py) - var(--btn-pill-pad)); }
 .btn.btn--pill > :is(i, svg, img):only-child { align-self: center; }
-/* The label takes the free room on both sides, so in a stretched pill it is centred between the icons. */
+/* The label takes the free room on both sides, so in a pill with a minimum width it is centred between its icons. */
 .btn.btn--pill:not(.btn--wrap) > :not(i, svg, img) { margin-inline: auto; }
+
+/* A pill that fills its row centres its label in the whole button, which lines it up with the pills above
+   and below it with or without an icon. The icon stays in its end cap, and the label comes no nearer to
+   it than the gap. With one icon, two spacers share the free room round the label; the one at the end with
+   no icon starts as wide as the icon's side is wider than its own, so the room beyond that is shared
+   equally and the label is in the middle. With an icon at both ends the label is centred between them. */
+.btn.btn--pill.btn--fill:not(.btn--wrap) { gap: 0; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):first-child:not(:only-child) { margin-inline-end: var(--btn-pill-gap); }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-start: var(--btn-pill-gap); }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child))) > :not(i, svg, img),
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child))) > :not(i, svg, img) { margin-inline: 0; order: 2; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after,
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::after {
+    content: "";
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::before { order: 1; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after { order: 3; flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before { order: 1; flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::after { order: 3; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child))) > :is(i, svg, img):last-child { order: 4; }
 
 /* ── Filling the row ────────────────────────────────────────────────────────
    `--fill` on a control that sits in a row of its own makes it as wide as its

@@ -1296,4 +1296,4 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .cal-holiday-name { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* The pinned corner and the last label are the timeline's own corners, one border in. */
-.cal-timeline > :is(.cal-timeline-head, .cal-timeline-row) > * { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
+:where(.cal-timeline) :where(.cal-timeline-corner, .cal-timeline-label) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }

@@ -350,4 +350,5 @@
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
 }
 
-.bottombar--card .bottombar-items > * { --outer-radius: var(--bottombar-radius); --nest-gap: calc(var(--space-2) + 1px); }
+/* A wrapper between the bar and an item changes nothing: the parent names its parts. */
+:where(.bottombar--card) :where(.bottombar-item) { --outer-radius: var(--bottombar-radius); --nest-gap: calc(var(--space-2) + 1px); }

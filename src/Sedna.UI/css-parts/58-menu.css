@@ -619,4 +619,4 @@
     }
 }
 
-.menu > * { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+:where(.menu) :where(.menu-item, .form-check) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }

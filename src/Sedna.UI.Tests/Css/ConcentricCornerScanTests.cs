@@ -16,6 +16,24 @@ public class ConcentricCornerScanTests
         @"border(?:-(?:start|end)-(?:start|end))?-radius\s*:[^;]*(?:calc\(\s*var\(--radius-[a-z]+\)\s*[-+]|max\(\s*var\(--radius-)",
         RegexOptions.Compiled);
 
+    private static bool Reads(string body) =>
+        body.Contains("var(--radius-inner)", StringComparison.Ordinal) || body.Contains("var(--radius-inside)", StringComparison.Ordinal);
+
+    /// <summary>A selector's specificity is zero when everything in it but combinators and `*` sits inside :where().</summary>
+    private static bool HasNoSpecificity(string selector)
+    {
+        var left = new System.Text.StringBuilder();
+        var depth = 0; var inWhere = false;
+        for (var i = 0; i < selector.Length; i++)
+        {
+            if (depth == 0 && selector.AsSpan(i).StartsWith(":where(", StringComparison.Ordinal)) { inWhere = true; depth = 1; i += ":where(".Length - 1; continue; }
+            if (depth > 0) { if (selector[i] == '(') depth++; else if (selector[i] == ')') { depth--; if (depth == 0) inWhere = false; } continue; }
+            left.Append(selector[i]);
+        }
+        _ = inWhere;
+        return Regex.IsMatch(left.ToString(), @"^[\s>*+~]*$");
+    }
+
     private static IEnumerable<(string Selector, string Body)> Rules() =>
         Rule.Matches(Assets.StripComments(Assets.Css))
             .Select(m => (Assets.Squash(m.Groups["selector"].Value), m.Groups["body"].Value));
@@ -41,7 +59,7 @@ public class ConcentricCornerScanTests
     {
         var registered = NestedCorner.All.SelectMany(s => s.Selectors).ToHashSet();
         var readers = Rules()
-            .Where(r => r.Body.Contains("var(--radius-inner)", StringComparison.Ordinal))
+            .Where(r => Reads(r.Body))
             .SelectMany(r => SplitSelectors(r.Selector))
             .ToList();
 
@@ -69,27 +87,28 @@ public class ConcentricCornerScanTests
     public void Only_the_token_block_declares_the_nested_radius()
     {
         var declarers = Rules()
-            .Where(r => Regex.IsMatch(r.Body, @"(?<![\w-])--radius-inner\s*:"))
+            .Where(r => Regex.IsMatch(r.Body, @"(?<![\w-])--radius-(?:inner|inside)\s*:"))
             .Select(r => r.Selector).ToList();
         Assert.Equal(["*"], declarers);
     }
 
     /// <summary>
-    /// The pair is declared on a parent's direct children (<c>.parent &gt; *</c>), where it does not inherit,
-    /// or on the element a pseudo-element belongs to. Never on the parent for everything below it.
+    /// A parent names its parts and gives them the pair at no specificity, so a part's own declaration, an app's and
+    /// a nested parent's all outrank it, and a wrapper between the parent and the part changes nothing.
     /// </summary>
     [Fact]
-    public void The_pair_is_declared_together_on_direct_children_or_on_the_element_of_a_pseudo()
+    public void A_pair_is_declared_together_for_named_parts_at_no_specificity()
     {
-        var selfDeclared = new[] { ".form-input[type=\"file\"]", ".form-color", ".card > .card-resize--corner" };
         var offenders = new List<string>();
-        foreach (var r in Rules().Where(r => Regex.IsMatch(r.Body, @"--(?:outer-radius|nest-gap)\s*:")))
+        foreach (var r in Rules().Where(r => Regex.IsMatch(r.Body, @"--(?:outer-radius|nest-gap|inside-radius|inside-gap)\s*:")))
         {
-            if (!Regex.IsMatch(r.Body, @"--outer-radius\s*:") || !Regex.IsMatch(r.Body, @"--nest-gap\s*:"))
-                offenders.Add($"{r.Selector} — declares one of the pair without the other");
-            foreach (var sel in SplitSelectors(r.Selector).Where(m => !m.EndsWith("> *", StringComparison.Ordinal) && !selfDeclared.Contains(m)))
-                offenders.Add($"{sel} — declares the pair on a parent for everything below it");
+            var outer = Regex.IsMatch(r.Body, @"--outer-radius\s*:") && Regex.IsMatch(r.Body, @"--nest-gap\s*:");
+            var inside = Regex.IsMatch(r.Body, @"--inside-radius\s*:") && Regex.IsMatch(r.Body, @"--inside-gap\s*:");
+            if (!outer && !inside) offenders.Add($"{r.Selector} — declares half a pair");
+            foreach (var sel in SplitSelectors(r.Selector).Where(m => !HasNoSpecificity(m)))
+                offenders.Add($"{sel} — declares a pair with specificity; write it :where(.parent) :where(.part)");
         }
+        Assert.True(Rules().Any(r => Regex.IsMatch(r.Body, @"--outer-radius\s*:")), "No rule declares a pair.");
         Assert.True(offenders.Count == 0, string.Join("\n  ", offenders));
     }
 
@@ -105,7 +124,7 @@ public class ConcentricCornerScanTests
         // is a standalone component or a button as far as this scan can tell; only a group's own ends are allowed.
         var anyChild = new[] { ".input-group > :first-child", ".input-group > :last-child" };
         var offenders = Rules()
-            .Where(r => r.Body.Contains("var(--radius-inner)", StringComparison.Ordinal))
+            .Where(r => Reads(r.Body))
             .SelectMany(r => SplitSelectors(r.Selector).Select(sel => (sel, r.Body)))
             .Where(x => standalone.IsMatch(LastCompound(x.sel))
                 || (!Regex.IsMatch(LastCompound(x.sel), @"[.\[]|^[a-z]") && !anyChild.Contains(x.sel))
@@ -124,8 +143,8 @@ public class ConcentricCornerScanTests
     [Fact]
     public void The_colour_swatch_is_rounded_to_the_pair_its_input_declares()
     {
-        var input = string.Concat(Rules().Where(r => r.Selector == ".form-color").Select(r => r.Body));
-        Assert.Contains("--outer-radius: var(--radius-control)", input, StringComparison.Ordinal);
-        Assert.Contains("--nest-gap: calc(var(--space-1) + 1px)", input, StringComparison.Ordinal);
+        var input = string.Concat(Rules().Where(r => r.Selector == ":where(.form-color)").Select(r => r.Body));
+        Assert.Contains("--inside-radius: var(--radius-control)", input, StringComparison.Ordinal);
+        Assert.Contains("--inside-gap: calc(var(--space-1) + 1px)", input, StringComparison.Ordinal);
     }
 }
