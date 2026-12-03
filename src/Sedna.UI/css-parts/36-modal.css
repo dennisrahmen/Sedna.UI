@@ -173,8 +173,8 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
     background: var(--modal-head-bg);
-    border-start-start-radius: calc(var(--radius-panel) - 1px);
-    border-start-end-radius: calc(var(--radius-panel) - 1px);
+    border-start-start-radius: var(--radius-inner);
+    border-start-end-radius: var(--radius-inner);
 }
 .modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
 .modal-close {
@@ -184,7 +184,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     width: 1.75rem; height: 1.75rem;
     background: none;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--muted);
     cursor: pointer;
     font-size: var(--text-8);
@@ -230,8 +230,8 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     padding: var(--space-7) var(--space-8);
     border-top: 1px solid var(--border);
     background: var(--modal-foot-bg);
-    border-end-start-radius: calc(var(--radius-panel) - 1px);
-    border-end-end-radius: calc(var(--radius-panel) - 1px);
+    border-end-start-radius: var(--radius-inner);
+    border-end-end-radius: var(--radius-inner);
 }
 
 
@@ -342,3 +342,9 @@ button.deck-dot::before {
 button.deck-dot:hover { background: var(--muted); }
 button.deck-dot[aria-current]:hover { background: var(--brand-soft); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+
+/* The head and the foot follow the panel's corners, one border in. */
+/* The panel names its head and foot, whatever wraps them: a `<form method="dialog">` does. */
+@scope (.modal) {
+    :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+}

@@ -31,6 +31,13 @@ public class ColourRecalcTests : ScriptTestBase
                 return (performance.now() - t) / 10;
               };
               const registered = measure();
+              // An ordinary style change of the same page, for WebKit to be measured against.
+              const dens = (n) => { root.setAttribute('data-density', n % 2 ? 'compact' : 'comfortable'); getComputedStyle(document.body).color; document.body.offsetHeight; };
+              for (let i = 0; i < 3; i++) dens(i);
+              const t2 = performance.now();
+              for (let i = 0; i < 10; i++) dens(i);
+              const density = (performance.now() - t2) / 10;
+              root.removeAttribute('data-density');
               // The stylesheet again, without its @property rules, in place of the linked one.
               const css = await (await fetch('/css/Sedna.UI.css')).text();
               const style = document.createElement('style');
@@ -38,14 +45,15 @@ public class ColourRecalcTests : ScriptTestBase
               document.head.appendChild(style);
               document.querySelector('link[href$="Sedna.UI.css"]').disabled = true;
               getComputedStyle(document.body).color;
-              return [registered, measure()];
+              return [registered, measure(), density];
             }
             """);
 
-        // WebKit takes the formulas as fast either way, so it keeps an absolute bound; Chromium is measured
-        // against itself, so the bound does not depend on how fast the machine is.
+        // Each engine is measured against the same page, so no bound depends on how fast the machine is: Chromium
+        // against the stylesheet without its registrations; WebKit, which takes the formulas as fast either way,
+        // against an ordinary style change (a density flip), which a variant flip must not clearly outweigh.
         if (BrowserEngine.IsWebKit)
-            Assert.True(ms[0] < 150, $"[{Engine}] a variant flip took {ms[0]:0} ms on 400 cards, over 150 ms.");
+            Assert.True(ms[0] < ms[2] * WebKitRatio, $"[{Engine}] a variant flip took {ms[0]:0} ms on 400 cards, over {WebKitRatio}x the {ms[2]:0} ms a density flip takes.");
         else
             Assert.True(ms[0] < ms[1] * Ratio,
                 $"[{Engine}] a variant flip took {ms[0]:0} ms on 400 cards registered and {ms[1]:0} ms without the registrations: "
@@ -54,4 +62,7 @@ public class ColourRecalcTests : ScriptTestBase
 
     // Unregistered, Chromium takes two to three times as long; half again leaves room for a loaded machine.
     private const double Ratio = 0.67;
+
+    // Measured at 1 to 2 times a density flip, quiet or loaded.
+    private const double WebKitRatio = 3;
 }

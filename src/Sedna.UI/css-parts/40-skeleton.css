@@ -22,7 +22,7 @@
     background-size: 50% 100%;
     background-repeat: no-repeat;
     background-position: -100% 0;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     animation: sedna-skeleton var(--skeleton-duration) ease-in-out infinite;
 }
 /* A line of text. Two of these with different widths read as a paragraph. */
@@ -115,7 +115,7 @@
     --bar: 50%;
     flex: 1;
     height: var(--bar);
-    border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+    border-radius: var(--radius-small) var(--radius-small) 0 0;
 }
 
 /* A percentage `background-position` is measured against the box less the band: for a band half

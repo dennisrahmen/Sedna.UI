@@ -454,10 +454,11 @@ public class FrameLayoutTests : ScriptTestBase
             """);
         string R(string key) => json.GetProperty(key).GetString()!;
 
-        // The default: the card at the surface radius, the current item at a control's.
+        // The default: the card at the surface radius, the current item concentric with it, in by the
+        // 4px padding and the 1px border (the surface radius is 6px).
         Assert.Equal(R("surface"), R("card.items"));
         Assert.Equal(R("surface"), R("card.accessory"));
-        Assert.Equal(R("control"), R("card.active"));
+        Assert.Equal("1px", R("card.active"));
 
         // 18px: both cards take it; inside, 18 less the 4px padding and 1px border.
         Assert.Equal("18px", R("round.items"));
@@ -466,8 +467,8 @@ public class FrameLayoutTests : ScriptTestBase
         Assert.Equal("0px", R("round.endLeft"));
         Assert.Equal("13px", R("round.endRight"));
 
-        // Tint has no outer corner; its block follows the same value in by the bar's padding.
-        Assert.Equal("12px", R("tint.active"));
+        // Tint has no outer corner to be concentric with, so its block keeps a control's.
+        Assert.Equal(R("control"), R("tint.active"));
 
         // The set-apart cell rounds the card's side, which mirrors.
         Assert.Equal("13px", R("rtl.endLeft"));

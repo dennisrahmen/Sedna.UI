@@ -808,7 +808,6 @@
     --radius-control: 5px;   /* buttons, inputs, the input group */
     --radius-surface: 6px;   /* cards, panels, tips, flyouts, toasts */
     --radius-panel:   8px;   /* the modal — the largest surface */
-    --radius-inner:   4px;   /* nested one border inside a control or surface */
     --radius-small:   3px;   /* inline code, the checkbox */
     --radius-pill:    999px; /* badges, count pills, the progress track, the switch */
 
@@ -981,4 +980,38 @@
 :root[dir="rtl"] {
     --safe-inline-start: env(safe-area-inset-right, 0px);
     --safe-inline-end:   env(safe-area-inset-left, 0px);
+}
+
+/* ── Concentric corners ─────────────────────────────────────────────────────
+   A fill or a row inside its parent's padding has the parent's radius less the room between the two,
+   never below zero, so both curves share one centre. The parent names its parts and gives them the two
+   inputs, at no specificity, whatever wraps them, in a scope of its own so that where two parents name
+   one element the nearer parent wins, whichever is later in the stylesheet:
+     @scope (.parent) { :where(.part, .other-part) { --outer-radius: …; --nest-gap: … } }
+   `--outer-radius` is the parent's own radius, `--nest-gap` the padding and border between, the smaller
+   side. The inputs do not inherit, and a part reads only what is declared for it: outside its parent it
+   gets `--radius-small`. `--radius-inner` is worked out on every element from its own inputs, and a part
+   reads it as its `border-radius`. A part that draws a corner inside itself — a pseudo-element, a file
+   input's button — has a second pair, `--inside-radius` and `--inside-gap`, and reads `--radius-inside`,
+   so one element can be both a part of its parent and a parent of its own. Not tokens: an app does not set
+   them; to change how round a part is, change the radius token of the parent it follows. */
+@property --outer-radius {
+    syntax: '*';
+    inherits: false;
+}
+@property --nest-gap {
+    syntax: '*';
+    inherits: false;
+}
+@property --inside-radius {
+    syntax: '*';
+    inherits: false;
+}
+@property --inside-gap {
+    syntax: '*';
+    inherits: false;
+}
+* {
+    --radius-inner: max(0px, calc(var(--outer-radius, var(--radius-small)) - var(--nest-gap, 0px)));
+    --radius-inside: max(0px, calc(var(--inside-radius, var(--radius-small)) - var(--inside-gap, 0px)));
 }

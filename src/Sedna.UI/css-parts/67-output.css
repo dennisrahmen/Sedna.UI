@@ -185,7 +185,7 @@
     padding: var(--space-4) var(--space-6);
     background: var(--surface-soft);
     border-inline-start: 2px solid var(--border-strong);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg-soft);
     font: inherit;
     white-space: pre-wrap;
@@ -209,7 +209,7 @@
     display: flex;
     gap: var(--space-1);
     background: var(--bg-elevated);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     box-shadow: var(--shadow-dropdown);
     font-family: var(--font-sans);
     white-space: normal;
@@ -372,7 +372,7 @@
     transform: rotate(-90deg);
 }
 .output-frames-fold[open] > summary::before { transform: none; }
-.output-frames-fold > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.output-frames-fold > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 
 /* ── Test results ───────────────────────────────────────────────────────────
    A test run: how it went as a whole, then each suite, then each test with how long

@@ -311,7 +311,7 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
     line-height: var(--cal-event-height);
     white-space: nowrap;
 }
-button.cal-more { background: none; border: none; font-family: inherit; text-align: start; cursor: pointer; border-radius: var(--radius-inner); }
+button.cal-more { background: none; border: none; font-family: inherit; text-align: start; cursor: pointer; border-radius: var(--radius-small); }
 button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 
 /* ── Growing rows ──────────────────────────────────────────────────────────
@@ -629,8 +629,8 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .sedna-scroll-x[data-scroll-start] .cal-timeline :is(.cal-timeline-corner, .cal-timeline-label) { box-shadow: none; }
 /* The timeline cannot clip its corners, because a clipping box would stop the label
    pinning; the two pinned cells at the corners follow the radius themselves. */
-.cal-timeline-corner { border-start-start-radius: calc(var(--radius-surface) - 1px); }
-.cal-timeline-row:not(:has(~ .cal-timeline-row)) > .cal-timeline-label { border-end-start-radius: calc(var(--radius-surface) - 1px); }
+.cal-timeline-corner { border-start-start-radius: var(--radius-inner); }
+.cal-timeline-row:not(:has(~ .cal-timeline-row)) > .cal-timeline-label { border-end-start-radius: var(--radius-inner); }
 
 .cal-timeline-col {
     padding: var(--space-3) var(--space-1);
@@ -722,7 +722,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     min-height: 0;
     aspect-ratio: 1;
     padding: 0;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;
 }
@@ -995,7 +995,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
     padding: var(--space-2);
     background: none;
     border: none;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: var(--fg);
     font-family: inherit;
     font-size: var(--text-3);
@@ -1047,7 +1047,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 }
 .cal-month--mini .cal-day--range-start { border-start-end-radius: 0; border-end-end-radius: 0; }
 .cal-month--mini .cal-day--range-end { border-start-start-radius: 0; border-end-start-radius: 0; }
-.cal-month--mini .cal-day--range-start.cal-day--range-end { border-radius: var(--radius-inner); }
+.cal-month--mini .cal-day--range-start.cal-day--range-end { border-radius: var(--radius-small); }
 
 /* ── More, opened ──────────────────────────────────────────────────────────
    "+2 more" that shows the rest is a <button class="cal-more"> with `data-popover`, and
@@ -1294,3 +1294,8 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    height, given back by its height. See "The line a row is centred on" in 06-base-elements.css. */
 .cal-day-num:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .cal-holiday-name { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+
+/* The pinned corner and the last label are the timeline's own corners, one border in. */
+@scope (.cal-timeline) {
+    :where(.cal-timeline-corner, .cal-timeline-label) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
+}

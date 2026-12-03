@@ -317,7 +317,7 @@
     margin-inline: calc(var(--space-3) * -1);   /* so the text still lines up with its column */
     background: none;
     border: 1px solid transparent;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     color: inherit;
     font: inherit;
     text-align: start;
@@ -619,4 +619,8 @@
         border: none;
         box-shadow: none;
     }
+}
+
+@scope (.menu) {
+    :where(.menu-item, .form-check) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
 }

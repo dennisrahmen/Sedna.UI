@@ -1,7 +1,7 @@
 [
   {
     "page": "/button",
-    "useFor": "Every action the reader takes, chosen by what it does and how loudly it should speak: a tone, an emphasis, three sizes, icon-only, in flight, in a line of text, and the floating button on a phone, in the button's tones and three sizes.",
+    "useFor": "Every action the reader takes, chosen by what it does and how loudly it should speak: a tone, an emphasis, three sizes, icon-only, in flight, in a line of text, and the floating button on a phone, in the button's tones and three sizes, and the pill, for a rounded action with an icon at either end where the app's look is round.",
     "combineWith": [
       { "page": "/structure#title-and-actions", "how": "In .page-head-actions for what applies to the whole page, end-aligned with the primary last." },
       { "page": "/card#head-body-and-foot", "how": "In .card-foot for what decides the card's content, the primary last." },
@@ -18,7 +18,7 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "373624fae8485947"
+    "stamp": "1927a1de5871d980"
   },
   {
     "page": "/button-group",
@@ -34,7 +34,7 @@
       { "text": "Paging through a list of results", "instead": "/pager#numbered-pages" }
     ],
     "goals": [ "join-related-actions", "offer-variants-of-an-action" ],
-    "stamp": "17b9239097278d1e"
+    "stamp": "ab1f430cd5c3e6ef"
   },
   {
     "page": "/toolbar",
@@ -55,7 +55,7 @@
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
     "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "6e68f3d8e0aa9928"
+    "stamp": "b1f3c8e40e1b376d"
   },
   {
     "page": "/menu",
@@ -77,7 +77,7 @@
       { "text": "Searching every command in the app", "instead": "/palette" }
     ],
     "goals": [ "save-a-view", "choose-table-columns", "offer-variants-of-an-action", "act-on-a-selection", "fold-actions-into-a-menu", "open-a-menu-of-actions", "open-a-context-menu", "find-an-action-in-a-long-menu", "change-a-value-in-place", "catch-up-on-notifications", "mention-someone", "see-who-is-signed-in", "write-a-prompt", "insert-blocks-with-a-slash", "open-a-panel-upward" ],
-    "stamp": "ed13a2ceb3e0c35e"
+    "stamp": "8fa4af8179201a86"
   },
   {
     "page": "/popover",
@@ -96,7 +96,7 @@
       { "text": "A record's whole detail beside the list", "instead": "/drawer#record-detail" }
     ],
     "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "open-a-panel-upward" ],
-    "stamp": "771f6d1a8c6284f6"
+    "stamp": "da1c28769ea5cb87"
   },
   {
     "page": "/drag-drop",
@@ -115,6 +115,6 @@
       { "text": "Choosing several rows to act on", "instead": "/toolbar#with-a-selection" }
     ],
     "goals": [ "reschedule-by-dragging", "reorder-by-dragging", "move-cards-between-columns", "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "fc60eba3ca8ab229"
+    "stamp": "a95b46d05b518f00"
   }
 ]

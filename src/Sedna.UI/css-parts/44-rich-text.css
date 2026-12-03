@@ -144,7 +144,7 @@
     height: 1em;
     vertical-align: -0.15em;
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--bg);
 }
 .editor .ql-editor li[data-list="checked"] > .ql-ui::before {
@@ -230,14 +230,14 @@
     max-inline-size: 100%;
     block-size: auto;
     vertical-align: bottom;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .editor .ql-editor video {
     display: block;
     max-inline-size: 100%;
     block-size: auto;
     margin: 0.8em 0;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
     background: var(--bg-elevated);
 }
 /* The image or video a click chose, which the media form then opens on. An outline rather than a
@@ -252,7 +252,7 @@
     padding: 0.1em 0.35em;
     background: var(--bg-elevated);
     border: 1px solid var(--border);
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-small);
 }
 .editor .ql-editor .ql-code-block-container {
     position: relative;

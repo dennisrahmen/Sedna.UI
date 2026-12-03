@@ -238,7 +238,7 @@
 .split-resize:hover::before,
 .split-resize:focus-visible::before,
 .split-resize[data-resizing]::before { background: var(--selected); }
-.split-resize:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
+.split-resize:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 
 /* Two equal columns — a side-by-side comparison, a 50:50 workspace. Each holds at least
    --split-aside, and they stack when two of those no longer fit. */

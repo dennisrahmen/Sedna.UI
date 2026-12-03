@@ -385,12 +385,57 @@ through one of these.
 | `--radius-control` | `5px` | buttons, inputs, input groups |
 | `--radius-surface` | `6px` | cards, panels, tips, flyouts, toasts |
 | `--radius-panel` | `8px` | the modal — the largest surface |
-| `--radius-inner` | `4px` | anything nested one border inside a control or surface |
-| `--radius-small` | `3px` | inline code, the checkbox |
+| `--radius-inner` | worked out | a part nested inside another's padding and border, see below |
+| `--radius-small` | `3px` | inline code, the checkbox, a part outside any rounded parent |
 | `--radius-pill` | `999px` | badges, count pills, progress track, switch |
 
-The 1px gaps between 3, 4, 5 and 6 are deliberate. A nested element at the same radius as its parent
-reads as misaligned; stepping down one pixel per level is what makes corners look concentric.
+#### Concentric corners
+
+A fill or a row inside its parent's padding has the parent's radius less the room between the two,
+never below zero, so both curves share one centre: `max(0px, outer − gap)`. The parent names its
+parts and gives them two inputs, at no specificity, whatever wraps them; the part reads the result as
+its radius:
+
+```css
+.panel      { border-radius: var(--radius-surface); padding: var(--space-3); }
+@scope (.panel) {
+  :where(.panel-item) {
+    --outer-radius: var(--radius-surface);   /* the parent's own radius */
+    --nest-gap: calc(var(--space-3) + 1px);  /* padding and border, the smaller side */
+  }
+}
+.panel-item { border-radius: var(--radius-inner); }
+```
+
+The library's own parents write it that way. The part is named at no specificity, so a `<form>` or a
+`<div>` between a modal and its head changes nothing, and a part's own declaration, an app's and a
+nested parent's all outrank it. The `@scope` makes the nearer parent win where two name one element: a
+choice row first in an input group inside a menu follows the group, not the menu. An app must not write
+the pattern with a descendant `*` — `.panel *` or `.panel > *` — because an app's stylesheet is unlayered and
+beats the library's named parts on specificity and on layer, and a bare `:where(*)` in a scope reaches every
+element in it, the library's own parts included. Name the parts, or for a fixed list of children write
+`@scope (.panel) { :scope > :where(*) { … } }`.
+`--outer-radius` and `--nest-gap` do not inherit and are declared for named parts only, so a part used
+outside its parent reads neither: its `--radius-inner` is `--radius-small`. A part that draws a corner
+inside itself, such as a file input's button or a colour input's swatch, has a second pair,
+`--inside-radius` and `--inside-gap`, and reads `--radius-inside`, so one element can be a part of its
+parent and a parent of its own. `--radius-inner` and `--radius-inside` are worked out on every element
+and are not tokens: they are not in the token export and an app does not set them. There is no token
+for an item's radius either: to round the items of a menu more or less, change `--radius-surface`,
+`--radius-panel` or `--radius-control`, whichever the parent is. A gap as wide as the radius or wider
+leaves the corner square.
+
+**Concentric applies to snug nests only.** A part reads `--radius-inner` when it is a fill or a row
+inside its parent's padding: the items of a menu, a combo panel, a listbox or the palette, a
+segmented control's option, an input group's ends, a modal's head and foot, a card bottom bar's
+items, a card's corner grip. A component placed in content keeps its own radius token whatever it
+sits in: a card, an alert, a callout or a code block in a card body is not made square by the card's
+padding. A toolbar's buttons are standalone controls and keep `--radius-control`. A pill keeps its
+shape, so a chip in a field stays a capsule. A test fails when a card, alert, callout, code block,
+badge, chip, button or toolbar, or anything pill-shaped, reads `--radius-inner`.
+
+The parts that nest a rounded child are listed in `NestedCorner` in the tests, one row each, and a
+test measures every row's corner in both engines. A new snug nest is added there.
 
 ### 5.2 Opacity
 
