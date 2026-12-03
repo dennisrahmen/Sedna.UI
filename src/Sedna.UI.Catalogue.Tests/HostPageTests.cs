@@ -289,7 +289,7 @@ public class HostPageTests(CatalogueAppFixture app)
     public async Task The_documented_brand_block_keeps_a_radius_in_forced_colours_and_gives_way_in_high_contrast()
     {
         if (app.NoBrowser) return;
-        var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand-text').trim(), c.getPropertyValue('--brand-soft').trim(), c.getPropertyValue('--accent').trim()]; }";
+        var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand').trim(), c.getPropertyValue('--accent').trim()]; }";
         var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active, BypassCSP = true } : new() { BypassCSP = true });
         try
         {
