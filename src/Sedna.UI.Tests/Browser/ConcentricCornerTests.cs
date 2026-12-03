@@ -76,8 +76,8 @@ public class ConcentricCornerTests : ScriptTestBase
     [MemberData(nameof(Sites))]
     public async Task The_declared_outer_radius_is_the_radius_of_the_box_the_part_is_in(string name)
     {
-        if (NoBrowser) return;
         var site = NestedCorner.All.Single(s => s.Name == name);
+        if (NoBrowser || !site.BoxIsRounded) return;
         var m = await Read(site);
         Assert.True(Math.Abs(D(m, "outerVar") - D(m, "box")) <= 0.05,
             $"{site}: the parent declares an outer radius of {D(m, "outerVar")}px but the box it is in is rounded {D(m, "box")}px.");

@@ -10,9 +10,10 @@ namespace Sedna.UI.Tests.TestSupport;
 /// <param name="Selectors">The selectors the stylesheet reads <c>--radius-inner</c> under, as it ships them.</param>
 /// <param name="Html">The fixture. <c>#outer</c> and <c>#t</c> are required; <c>#par</c> defaults to <c>#outer</c>.</param>
 /// <param name="Corner">The corner the part sits at: <c>top-left</c>, <c>bottom-left</c> or <c>bottom-right</c>.</param>
+/// <param name="BoxIsRounded">False when the box has no corner of its own and only declares the radius its parts follow, as a tint bar does.</param>
 /// <param name="Pseudo">The pseudo-element of <c>#t</c> that is rounded, or empty.</param>
 internal sealed record NestedCorner(
-    string Name, string[] Selectors, string Html, string Corner = "top-left", string Pseudo = "")
+    string Name, string[] Selectors, string Html, string Corner = "top-left", string Pseudo = "", bool BoxIsRounded = true)
 {
     public override string ToString() => Name;
 
@@ -67,6 +68,8 @@ internal sealed record NestedCorner(
             """<div class="cal-timeline" id="outer" style="--cal-columns:3"><div class="cal-timeline-head"><span class="cal-timeline-corner">Dock</span><span class="cal-timeline-col">1</span><span class="cal-timeline-col">2</span><span class="cal-timeline-col">3</span></div><div class="cal-timeline-row"><span class="cal-timeline-label" id="t">Dock 1</span><div class="cal-timeline-cells" aria-hidden="true"><span></span><span></span><span></span></div></div></div>""", "bottom-left"),
         new("bottom bar item", [".bottombar--card .bottombar-item"],
             """<nav class="bottombar bottombar--card" style="position:static;width:320px" aria-label="Main"><div class="bottombar-items" id="outer"><a class="bottombar-item" id="t" href="#"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a><a class="bottombar-item" href="#"><span class="bottombar-icon"><i class="ri-user-line"></i></span><span class="bottombar-label">You</span></a></div></nav>"""),
+        new("tint bar item", [".bottombar--tint .bottombar-item"],
+            """<nav class="bottombar bottombar--tint" style="position:static;width:320px;--bottombar-radius:18px" aria-label="Main"><div class="bottombar-items" id="outer"><a class="bottombar-item" id="t" href="#"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a><a class="bottombar-item" href="#"><i class="ri-user-line"></i></a></div></nav>""", BoxIsRounded: false),
         new("bottom bar start", [".bottombar--card .bottombar-item--start"],
             """<nav class="bottombar bottombar--card" style="position:static;width:320px" aria-label="Main"><div class="bottombar-items" id="outer"><a class="bottombar-item bottombar-item--start" id="t" href="#"><i class="ri-arrow-left-line"></i></a><a class="bottombar-item" href="#"><i class="ri-user-line"></i></a></div></nav>"""),
         new("bottom bar end", [".bottombar--card .bottombar-item--end"],

@@ -2373,8 +2373,13 @@ a.topbar-version--pre:hover {
 .bottombar[data-away] .bottombar-items { height: 0; }
 .bottombar[data-away] .bottombar-accessory { border-bottom-color: transparent; }
 .bottombar--tint { --bottombar-height: 52px; }
-.bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
-.bottombar--tint .bottombar-item { border-width: 0; border-radius: var(--radius-control); }
+.bottombar--tint .bottombar-items {
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-3);
+    --outer-radius: var(--bottombar-radius);
+    --nest-gap: var(--space-3);
+}
+.bottombar--tint .bottombar-item { border-width: 0; border-radius: var(--radius-inner); }
 .bottombar--tint .bottombar-item.active,
 .bottombar--tint .bottombar-item[aria-current="page"] { background: var(--brand-tint); color: var(--brand-text); }
 .bottombar--tint .bottombar-item--end,
