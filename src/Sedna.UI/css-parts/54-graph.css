@@ -213,6 +213,7 @@
 .graph-tip-meta { color: var(--muted); }
 .graph-tip-ref {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     color: var(--muted);
 }

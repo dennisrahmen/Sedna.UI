@@ -400,6 +400,32 @@ public class UnitsTests
         Assert.Contains(Declarations(), d => d.Selector == "pre code" && d.Property == "font-size-adjust" && d.Value == "none");
     }
 
+    /// <summary>
+    /// Monospace set in a block of its own: a code block, a pane of output, a diff, a field of code. Its
+    /// columns are the font's own and nothing sits beside it in a sentence.
+    /// </summary>
+    [Fact]
+    public void Every_monospace_part_that_sits_beside_text_carries_the_same_x_height()
+    {
+        var rules = Declarations()
+            .GroupBy(d => d.Selector)
+            .Where(g => g.Any(d => d.Property == "font-family" && d.Value == "var(--font-mono)"))
+            .ToList();
+        Assert.NotEmpty(rules);
+
+        var block = new Regex(@"(^|[\s>,])(pre|textarea|input|\.code-block|\.form-code|\.output|\.diff|\.md-editor|\.editor-body|\.ql-editor|\.test-case-detail)\b|\.output-|\.diff-|\.test-time|\.test-caret|\.workflow|\.chat-code", RegexOptions.Compiled);
+        var missing = rules
+            .Where(g => !block.IsMatch(g.Key))
+            .Where(g => !g.Key.EndsWith(" code", StringComparison.Ordinal))
+            .Where(g => !g.Any(d => d.Property == "font-size-adjust" && (d.Value == "0.52" || d.Value == "none")))
+            .Select(g => g.Key)
+            .ToList();
+
+        Assert.True(missing.Count == 0,
+            "A monospace part beside running text carries `font-size-adjust: 0.52`, so it keeps the text's x-height. " +
+            $"Monospace in a block of its own is told apart by the guard's list of blocks:{Environment.NewLine}{string.Join(Environment.NewLine, missing)}");
+    }
+
     [Theory]
     [InlineData(".text-mono")]
     [InlineData(".kbd")]
@@ -409,7 +435,7 @@ public class UnitsTests
     [InlineData(".topbar-version")]
     public void Every_monospace_part_set_beside_text_carries_the_same_x_height(string selector)
     {
-        // `.text-code` is not one of them: it is a display of code, not code inside a sentence.
+        // `.text-code` is a display of code, a line of its own, and is covered by the derived guard above.
         Assert.Contains(Declarations(), d => d.Selector == selector && d.Property == "font-size-adjust" && d.Value == "0.52");
     }
 }

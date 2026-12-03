@@ -226,4 +226,48 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.InRange(large[0] / small[0], 1.8, 2.2);
         Assert.True(large[0] >= large[1] + 28, $"A box is {large[0]}px wide for text {large[1]}px wide after the root grew.");
     }
+
+    [Fact]
+    public async Task The_x_height_adjustment_reaches_monospace_text_and_not_the_icons_or_sans_parts_inside_it()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <span class="badge badge--mono" id="badge"><i class="ri-file-copy-line" id="badge-icon"></i><span>ORD-1</span></span>
+            <kbd class="kbd" id="kbd"><i class="ri-arrow-up-line" id="kbd-icon"></i> K</kbd>
+            <dl class="kv"><dt class="k">Order</dt><dd class="v" id="v"><span class="badge badge--go" id="v-badge">Open</span> ORD-1</dd></dl>
+            <dl class="kv kv--text"><dt class="k">Note</dt><dd class="v" id="text-v">Plain words</dd></dl>
+            <p>Text with <code id="code">code <a href="#" id="code-link">link</a></code></p>
+            """);
+        var adjust = await page.EvaluateAsync<Dictionary<string, string>>("""
+            () => Object.fromEntries(['badge','badge-icon','kbd','kbd-icon','v','v-badge','text-v','code'].map(id => [id, getComputedStyle(document.getElementById(id)).fontSizeAdjust]))
+            """);
+        foreach (var id in new[] { "badge", "kbd", "v", "code" }) Assert.Equal("0.52", adjust[id]);
+        foreach (var id in new[] { "badge-icon", "kbd-icon", "v-badge", "text-v" }) Assert.Equal("none", adjust[id]);
+        Assert.Empty(errors);
+    }
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(24)]
+    public async Task The_chat_flyover_sits_a_gap_above_the_launcher_and_leaves_the_top_edge_clear(int root)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <button class="chat-launcher" id="launcher" type="button" aria-label="Chat"><i class="ri-chat-3-line"></i></button>
+            <div class="chat-flyover" id="flyover" popover="manual" role="dialog" aria-label="Chat"><div class="chat-flyover-head"><strong>Alex Fischer</strong></div><div class="chat"></div></div>
+            """);
+        await page.SetViewportSizeAsync(900, 500);
+        await Root(page, root);
+        await Js.Run(page, "() => document.getElementById('flyover').showPopover()");
+        await Js.Settle(page);
+
+        var m = await page.EvaluateAsync<double[]>("""
+            () => { const l = document.getElementById('launcher').getBoundingClientRect(), f = document.getElementById('flyover').getBoundingClientRect();
+                    return [l.top, f.bottom, f.top, parseFloat(getComputedStyle(document.documentElement).fontSize)]; }
+            """);
+        // The gap between them is the space-4 step, 8px; the flyover keeps two space-8 steps, 40px, clear of the top.
+        Assert.InRange(m[0] - m[1], 7, 9);
+        Assert.InRange(m[2], 39, 41);
+        Assert.Empty(errors);
+    }
 }

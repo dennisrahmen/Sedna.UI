@@ -454,6 +454,7 @@
     margin-inline-start: auto;
     color: var(--muted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     white-space: nowrap;
 }

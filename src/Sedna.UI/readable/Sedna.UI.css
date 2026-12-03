@@ -2165,11 +2165,12 @@ a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.na
 code {
     font-family: var(--font-mono);
     font-size: var(--text-4);
-    /* Code beside running text keeps the text's x-height. Measured in Chromium and WebKit: on Apple the
-       stack resolves to SF (0.51 of the font size) and Menlo (0.55); on the Linux test image to Liberation
-       Sans (0.54) and WenQuanYi Zen Hei Mono (0.55); Windows' Segoe UI (0.50) and Consolas (0.49) are
-       from their published metrics. 0.52 is the middle: Menlo is drawn 5% smaller and so matches SF, and
-       the others stay within 4% of their text. The parts below carry the same value. */
+    /* Code beside running text keeps the text's x-height. Measured as 1ex at a font size of 100px, in
+       Chromium on the Linux test image: the sans stack (Liberation Sans) is 0.528 and the mono stack
+       (WenQuanYi Zen Hei Mono) 0.523, and the mono stack at 0.52 is 0.5225, within 1.5% of the text.
+       On Apple, measured as the height of an x on a canvas: SF is 0.508 and Menlo 0.547, so Menlo is
+       drawn 5% smaller and lands within 2% of SF. Windows' Segoe UI (0.50) and Consolas (0.49) are
+       from their published metrics, not measured. The parts below carry the same value. */
     font-size-adjust: 0.52;
     color: var(--code-fg);
     background: var(--code-bg);
@@ -2179,6 +2180,9 @@ code {
 }
 /* A block of code is not beside text: its columns are the font's own. */
 pre code { font-size-adjust: none; }
+/* The adjustment is inherited, and belongs to the monospace text: an icon, which is a font of its own, and
+   a sans part set inside monospace — a badge, a button — are drawn at their own size. */
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version) :is([class^="ri-"], [class*=" ri-"], .badge, .btn, .chip, .avatar, .count-badge) { font-size-adjust: none; }
 
 /* What changed between two versions of a text: the words added and the words removed,
    in running text, prose, a Markdown preview or a table cell alike, so a word diff
@@ -5209,7 +5213,7 @@ a.card.card--fill { display: flex; }
 .kv > * { min-width: 0; overflow-wrap: anywhere; }
 /* A value that is prose — a role, a date, a name: the body font, broken only where a
    single word is wider than the row. */
-.kv--text .v { font-family: var(--font-sans); overflow-wrap: break-word; }
+.kv--text .v { font-family: var(--font-sans); font-size-adjust: none; overflow-wrap: break-word; }
 /* A row of a definition list — `<dl>`, a `<div class="kv">` round each `<dt class="k">`
    and `<dd class="v">` — is a row like any other: a <dd> loses the indent the platform
    gives a quotation. */
@@ -7257,6 +7261,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .empty-state-detail {
     max-width: 44ch;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     color: var(--muted);
     overflow-wrap: anywhere;
@@ -7302,6 +7307,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
    the sentence that says what to do next. */
 .empty-state-code {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -8454,7 +8460,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .editor .ql-editor .ql-size-small { font-size: 0.75em; }
 .editor .ql-editor .ql-size-large { font-size: 1.5em; }
 .editor .ql-editor .ql-size-huge { font-size: 2.5em; }
-.editor .ql-editor .ql-font-monospace { font-family: var(--font-mono); }
+.editor .ql-editor .ql-font-monospace { font-family: var(--font-mono); font-size-adjust: 0.52; }
 .editor .ql-editor .ql-video { display: block; max-width: 100%; }
 /* An image sits in its line and a video is a block of its own; neither is wider than the
    document, and both keep their proportions when a width is written on them. */
@@ -10216,7 +10222,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 }
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
 .file-item-name { flex: 1; }
-.file-item-size { color: var(--muted); font-family: var(--font-mono); flex-shrink: 0; }
+.file-item-size { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; flex-shrink: 0; }
 /* Failed upload or a rejected type. The icon carries it too, so it is not colour
    alone. */
 .file-item--error { border-color: var(--danger-border); color: var(--danger-fg); }
@@ -10562,6 +10568,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     --code-group-gap: 0.6em;
     position: relative;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-10);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -11390,6 +11397,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     margin-inline-start: auto;
     color: var(--muted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     white-space: nowrap;
 }
@@ -14200,6 +14208,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .graph-tip-meta { color: var(--muted); }
 .graph-tip-ref {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     color: var(--muted);
 }
@@ -15012,6 +15021,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     gap: var(--space-4);
     margin: var(--space-2) 0 0;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-9);
     font-weight: 700;
 }
@@ -19198,6 +19208,7 @@ html { --group-head-h: 2rem; }
     border-radius: var(--radius-inner);
     color: var(--redacted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     user-select: none;
 }
@@ -20895,6 +20906,7 @@ dialog.lightbox::before {
     background: none;
     color: var(--brand-text);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -22130,7 +22142,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     font-size: var(--text-4);
     font-variant-numeric: tabular-nums;
 }
-.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size: var(--text-3); overflow-wrap: anywhere; }
+.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); overflow-wrap: anywhere; }
 .agent-approval-change > s,
 .agent-approval-change > i { color: var(--muted); }
 .agent-approval-change > strong { color: var(--fg); }
@@ -25608,7 +25620,7 @@ button.inbox-item-title {
 .test-case--skip > i { color: var(--muted); }
 
 .test-suite-name,
-.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-3); }
+.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); }
 .test-suite-count { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; }
 .test-time { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; font-variant-numeric: tabular-nums; }
 .test-suite-name,
@@ -30158,7 +30170,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     --page-rhythm: var(--space-5);
     --page-pad: var(--space-7);
     --page-banner-pad-block: var(--space-3);
-    --control-height-sm: 1.5rem;
+    --control-height-sm: max(24px, 1.5rem);
     --control-height: 1.875rem;
     --control-height-lg: 2.375rem;
 }

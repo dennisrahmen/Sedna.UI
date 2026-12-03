@@ -1051,6 +1051,7 @@ code {
     overflow-wrap: anywhere;
 }
 pre code { font-size-adjust: none; }
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version) :is([class^="ri-"], [class*=" ri-"], .badge, .btn, .chip, .avatar, .count-badge) { font-size-adjust: none; }
 ins,
 del {
     padding-inline: var(--space-1);
@@ -2669,7 +2670,7 @@ a.card.card--fill { display: flex; }
 .kv .k { color: var(--muted); flex-shrink: 0; max-width: 50%; overflow-wrap: break-word; }
 .kv .v { font-family: var(--font-mono); font-size-adjust: 0.52; }
 .kv > * { min-width: 0; overflow-wrap: anywhere; }
-.kv--text .v { font-family: var(--font-sans); overflow-wrap: break-word; }
+.kv--text .v { font-family: var(--font-sans); font-size-adjust: none; overflow-wrap: break-word; }
 .kv > :is(dt, dd) { margin: 0; }
 :has(> .kv > .kv-action) > .kv {
     container: sedna-kv / inline-size;
@@ -3783,6 +3784,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .empty-state-detail {
     max-width: 44ch;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     color: var(--muted);
     overflow-wrap: anywhere;
@@ -3802,6 +3804,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .empty-state--page.empty-state--pending > .spinner--lg { width: 56px; height: 56px; border-width: 4px; }
 .empty-state-code {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -4498,7 +4501,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .editor .ql-editor .ql-size-small { font-size: 0.75em; }
 .editor .ql-editor .ql-size-large { font-size: 1.5em; }
 .editor .ql-editor .ql-size-huge { font-size: 2.5em; }
-.editor .ql-editor .ql-font-monospace { font-family: var(--font-mono); }
+.editor .ql-editor .ql-font-monospace { font-family: var(--font-mono); font-size-adjust: 0.52; }
 .editor .ql-editor .ql-video { display: block; max-width: 100%; }
 .editor .ql-editor img {
     max-inline-size: 100%;
@@ -5530,7 +5533,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 }
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
 .file-item-name { flex: 1; }
-.file-item-size { color: var(--muted); font-family: var(--font-mono); flex-shrink: 0; }
+.file-item-size { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; flex-shrink: 0; }
 .file-item--error { border-color: var(--danger-border); color: var(--danger-fg); }
 .file-item--error > i { color: var(--danger-fg); }
 .file-item-main {
@@ -5731,6 +5734,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     --code-group-gap: 0.6em;
     position: relative;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-10);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -6279,6 +6283,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     margin-inline-start: auto;
     color: var(--muted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     white-space: nowrap;
 }
@@ -7899,6 +7904,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .graph-tip-meta { color: var(--muted); }
 .graph-tip-ref {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     color: var(--muted);
 }
@@ -8379,6 +8385,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     gap: var(--space-4);
     margin: var(--space-2) 0 0;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-9);
     font-weight: 700;
 }
@@ -10694,6 +10701,7 @@ html { --group-head-h: 2rem; }
     border-radius: var(--radius-inner);
     color: var(--redacted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     user-select: none;
 }
@@ -11747,6 +11755,7 @@ dialog.lightbox::before {
     background: none;
     color: var(--brand-text);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -12526,7 +12535,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     font-size: var(--text-4);
     font-variant-numeric: tabular-nums;
 }
-.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size: var(--text-3); overflow-wrap: anywhere; }
+.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); overflow-wrap: anywhere; }
 .agent-approval-change > s,
 .agent-approval-change > i { color: var(--muted); }
 .agent-approval-change > strong { color: var(--fg); }
@@ -14739,7 +14748,7 @@ button.inbox-item-title {
 .test-suite--skip > summary > i,
 .test-case--skip > i { color: var(--muted); }
 .test-suite-name,
-.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-3); }
+.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); }
 .test-suite-count { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; }
 .test-time { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; font-variant-numeric: tabular-nums; }
 .test-suite-name,
@@ -17598,7 +17607,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     --page-rhythm: var(--space-5);
     --page-pad: var(--space-7);
     --page-banner-pad-block: var(--space-3);
-    --control-height-sm: 1.5rem;
+    --control-height-sm: max(24px, 1.5rem);
     --control-height: 1.875rem;
     --control-height-lg: 2.375rem;
 }

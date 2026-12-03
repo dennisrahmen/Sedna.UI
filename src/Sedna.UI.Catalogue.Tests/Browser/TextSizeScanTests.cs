@@ -19,7 +19,7 @@ namespace Sedna.UI.Catalogue.Tests;
 /// past the viewport's edge that no scroller of its own contains.
 /// </para>
 /// <para>
-/// A calendar event is as tall as it is long, so only a first line wholly outside it is judged. Left out because the box is cut by design: a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
+/// A calendar event is as tall as it is long, so only a first line cut by it is judged. Left out because the box is cut by design: a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
 /// count badge is drawn over the corner of what it marks, and a sticky save bar and a spotlight's tip are drawn over the page, toasts stack over one another, a sticky or fixed part is drawn over what scrolls under it, a guard is drawn over what it guards, the jump-to-new pill floats over a conversation, a workflow's label sits on its wire, and a count badge hangs off the corner of its host.
 /// </para>
 /// <para>
@@ -43,6 +43,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
             const cls = typeof el.className === 'string' ? el.className.split(/\s+/).filter(c => c && !c.includes('--')).join('.') : '';
             return el.tagName.toLowerCase() + (cls ? '.' + cls : '');
           };
+          const capCtx = document.createElement('canvas').getContext('2d');
           const hidesOverflow = v => v === 'hidden' || v === 'clip';
           const painted = cs => (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
             ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none');
@@ -69,12 +70,17 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 const cs = getComputedStyle(a);
                 const x = hidesOverflow(cs.overflowX), y = hidesOverflow(cs.overflowY);
                 const ar = a.getBoundingClientRect();
-                if ((x || y) && !(cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || a.matches('.visually-hidden, .code-block pre, pre.code-block')) && (ar.width || ar.height) &&
-                    ((x && (vis.right > ar.right + (a.matches('.cal-block') ? slack * 2 : 1.5) || vis.left < ar.left - 1.5)) ||
-                     // A calendar event is as tall as it is long and shows what fits: what it must show is
-                     // its first line, so only a first line that is wholly outside the block is a finding.
-                     (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack) &&
-                      (!a.matches('.cal-block') || (vis.top < ar.top + (parseFloat(cs.lineHeight) || 20) && vis.top >= ar.bottom - 1)))))
+                // An ellipsis cuts the end of a line, the inline axis only; a line clamp cuts the lines after the
+                // last one, the block axis only. Nothing else a box hides is meant to be hidden.
+                const meantInline = cs.textOverflow === 'ellipsis' || a.matches('.visually-hidden, .code-block pre, pre.code-block');
+                const meantBlock = (cs.webkitLineClamp !== 'none' && cs.webkitLineClamp !== '') || a.matches('.visually-hidden, .code-block pre, pre.code-block');
+                // A calendar event is as tall as it is long and shows what fits: what it must show is its first
+                // line, so only a first line cut by its block is a finding, and the sideways slack is one value.
+                const event = a.matches('.cal-block');
+                const across = x && !meantInline && (vis.right > ar.right + (event ? 3 : 1.5) || vis.left < ar.left - (event ? 3 : 1.5));
+                const down = y && !meantBlock && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack) &&
+                    (!event || vis.top < ar.top + (parseFloat(cs.lineHeight) || 20));
+                if ((ar.width || ar.height) && (across || down))
                   found.add(where + 'clipped: ' + label + ' by ' + name(a));
                 // The nearest box that is drawn round the text — a button, a badge, a card — which the text
                 // must stay inside even where nothing clips it.
@@ -95,12 +101,16 @@ public class TextSizeScanTests(CatalogueAppFixture app)
               if (!el || hiddenAway(el) || skip?.has(el)) continue;
               range.selectNodeContents(node);
               const label = name(el) + '|' + text.slice(0, 24);
-              // A trimmed line (text-box: trim-both) is drawn inside its line box: the box's ends are not ink.
+              // A trimmed line (text-box: trim-both) is drawn inside its line box: what is not ink at its ends is
+              // what the font's capital letters leave of the box, measured, not guessed.
               const own = getComputedStyle(el);
-              const slack = own.textBoxTrim && own.textBoxTrim !== 'none' ? parseFloat(own.fontSize) * 0.5 : 1.5;
+              const trimmed = own.textBoxTrim && own.textBoxTrim !== 'none';
+              if (trimmed) { capCtx.font = own.fontStyle + ' ' + own.fontWeight + ' ' + own.fontSize + ' ' + own.fontFamily; }
+              const cap = trimmed ? capCtx.measureText('H').actualBoundingBoxAscent : 0;
               // One box per line of the text: a wrapped phrase is not one rectangle.
               for (const r of range.getClientRects()) {
                 if (r.width < 1 || r.height < 1) continue;
+                const slack = trimmed ? Math.max(1.5, (r.height - cap) / 2) : 1.5;
                 const vis = judge(el, r, label, slack, false);
                 if (vis.right - vis.left >= 1 && vis.bottom - vis.top >= 1) items.push({ el, r: { ...vis, width: vis.right - vis.left, height: vis.bottom - vis.top }, label });
               }

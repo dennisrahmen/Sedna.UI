@@ -219,7 +219,7 @@
     font-size: var(--text-4);
     font-variant-numeric: tabular-nums;
 }
-.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size: var(--text-3); overflow-wrap: anywhere; }
+.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); overflow-wrap: anywhere; }
 .agent-approval-change > s,
 .agent-approval-change > i { color: var(--muted); }
 .agent-approval-change > strong { color: var(--fg); }

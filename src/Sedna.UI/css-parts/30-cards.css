@@ -399,7 +399,7 @@ a.card.card--fill { display: flex; }
 .kv > * { min-width: 0; overflow-wrap: anywhere; }
 /* A value that is prose — a role, a date, a name: the body font, broken only where a
    single word is wider than the row. */
-.kv--text .v { font-family: var(--font-sans); overflow-wrap: break-word; }
+.kv--text .v { font-family: var(--font-sans); font-size-adjust: none; overflow-wrap: break-word; }
 /* A row of a definition list — `<dl>`, a `<div class="kv">` round each `<dt class="k">`
    and `<dd class="v">` — is a row like any other: a <dd> loses the indent the platform
    gives a quotation. */

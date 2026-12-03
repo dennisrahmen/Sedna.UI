@@ -128,6 +128,7 @@
     --code-group-gap: 0.6em;
     position: relative;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-10);
     font-weight: 600;
     font-variant-numeric: tabular-nums;

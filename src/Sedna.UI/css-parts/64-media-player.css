@@ -158,6 +158,7 @@
     background: none;
     color: var(--brand-text);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;
     cursor: pointer;

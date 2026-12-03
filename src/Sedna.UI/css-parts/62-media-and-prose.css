@@ -223,6 +223,7 @@
     border-radius: var(--radius-inner);
     color: var(--redacted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     user-select: none;
 }

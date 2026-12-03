@@ -446,7 +446,7 @@
 .test-case--skip > i { color: var(--muted); }
 
 .test-suite-name,
-.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-3); }
+.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); }
 .test-suite-count { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; }
 .test-time { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; font-variant-numeric: tabular-nums; }
 .test-suite-name,
