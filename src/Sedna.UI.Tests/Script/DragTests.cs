@@ -92,9 +92,9 @@ public class DragTests : ScriptTestBase
 
     private sealed record Logged(string Name, JsonElement Detail);
 
-    private async Task<IPage> OpenDrag(string body, bool hasTouch = false)
+    private async Task<IPage> OpenDrag(string body, bool hasTouch = false, DateTime? clockPausedAt = null)
     {
-        var page = await Open(body, head: StylesheetTag, hasTouch: hasTouch);
+        var page = await Open(body, head: StylesheetTag, hasTouch: hasTouch, clockPausedAt: clockPausedAt);
         await Js.Run(page, """
             () => {
                 window.dragLog = [];
@@ -394,13 +394,14 @@ public class DragTests : ScriptTestBase
     {
         // Raw touch input needs CDP (see BrowserEngine).
         if (NoBrowser || !BrowserEngine.HasRawTouch) return;
-        var page = await OpenDrag(Queue, hasTouch: true);
+        // The hold is a timer of the page's clock, paused: the test runs the time the hold would have taken.
+        var page = await OpenDrag(Queue, hasTouch: true, clockPausedAt: new DateTime(2030, 1, 1));
         var cdp = await page.Context.NewCDPSessionAsync(page);
 
         var from = await Point(page, "[data-drag-item=a]");
         await Touch(cdp, "touchStart", from);
         await TouchMove(cdp, from, (from.X, from.Y + 60), steps: 6);
-        await Js.Elapse(page, 450);
+        await page.Clock.RunForAsync(450);
         await Touch(cdp, "touchEnd", null);
 
         Assert.Empty(await Log(page));

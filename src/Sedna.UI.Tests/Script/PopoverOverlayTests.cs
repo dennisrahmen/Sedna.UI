@@ -19,13 +19,16 @@ public partial class PopoverOverlayTests : ScriptTestBase
         <div class="popover" id="card" popover><p>Summary</p></div>
         """;
 
+    // The page's clock is paused where a test waits for a hover delay or for a card to stay: the test runs the time.
+    private static readonly DateTime Epoch = new(2030, 1, 1);
+
     [Fact]
     public async Task Only_a_control_that_opens_its_panel_says_so_and_a_hover_only_trigger_does_not()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Body);
+        var (page, errors) = await OpenStyled(Body, clockPausedAt: Epoch);
         await page.FocusAsync("#hover");
-        await Js.Elapse(page, 700);
+        await page.Clock.RunForAsync(700);
         Assert.Null(await page.GetAttributeAsync("#hover", "aria-expanded"));
         Assert.Null(await page.GetAttributeAsync("#hover", "aria-controls"));
 
@@ -37,6 +40,7 @@ public partial class PopoverOverlayTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#plain")).ToHaveAttributeAsync("aria-expanded", "false");
 
         await page.HoverAsync("#row");
+        await page.Clock.RunForAsync(700);   // the hover delay
         await Assertions.Expect(page.Locator("#card")).ToBeVisibleAsync();
         Assert.Null(await page.GetAttributeAsync("#row", "aria-expanded"));
         Assert.Null(await page.GetAttributeAsync("#row", "aria-controls"));
@@ -72,13 +76,14 @@ public partial class PopoverOverlayTests : ScriptTestBase
               </div>
             </div>
             <div class="popover" id="card" popover style="--hover-delay: 50ms"><p>Summary</p></div>
-            """);
+            """, clockPausedAt: Epoch);
         await page.HoverAsync("#title");
+        await page.Clock.RunForAsync(700);
         await Assertions.Expect(page.Locator("#card")).ToBeVisibleAsync();
         var before = await page.EvaluateAsync<double>("() => document.getElementById('card').getBoundingClientRect().left");
 
         await page.HoverAsync("#inner");
-        await Js.Elapse(page, 800);
+        await page.Clock.RunForAsync(800);
         var after = await page.EvaluateAsync<double>("() => document.getElementById('card').getBoundingClientRect().left");
         Assert.True(Math.Abs(before - after) < 1, $"The card moved from {before} to {after}.");
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('card').matches(':popover-open')"));

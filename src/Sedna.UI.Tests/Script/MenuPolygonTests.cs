@@ -44,13 +44,18 @@ public class MenuPolygonTests : ScriptTestBase
             </div>
             """;
 
+    private static readonly DateTime Epoch = new(2030, 1, 1);
+
     public static TheoryData<bool, bool> Cases() => new() { { false, false }, { false, true }, { true, false }, { true, true } };
 
     private static async Task<IPage> Opened(MenuPolygonTests t, bool atPointer, bool rtl, string delay)
     {
-        var (page, _) = await t.OpenStyled(Page(atPointer, rtl, delay));
+        // The page's clock is paused: a rest timeout or a hover delay runs only when the test runs the clock,
+        // so no machine is too slow for a glide, or fast enough to cut one short.
+        var (page, _) = await t.OpenStyled(Page(atPointer, rtl, delay), clockPausedAt: Epoch);
         if (atPointer) await page.Mouse.ClickAsync(rtl ? 700 : 500, 60, new() { Button = MouseButton.Right });
         else await page.ClickAsync("#t");
+        await page.Clock.RunForAsync(10);   // a menu at the pointer is placed on a timer of zero
         return page;
     }
 
@@ -63,14 +68,14 @@ public class MenuPolygonTests : ScriptTestBase
     private static Task<bool> Shown(IPage page, string id) =>
         page.EvaluateAsync<bool>($"() => getComputedStyle(document.getElementById('{id}')).display !== 'none'");
 
-    // Moves the pointer in even steps, each in view of the page for `pauseMs` of its own time.
+    // Moves the pointer in even steps, each followed by `pauseMs` of the page's own time, which the test runs.
     private static async Task Glide(IPage page, (float X, float Y) from, (float X, float Y) to, int steps, int pauseMs, Func<Task>? each = null)
     {
         for (var i = 1; i <= steps; i++)
         {
             await page.Mouse.MoveAsync(from.X + (to.X - from.X) * i / steps, from.Y + (to.Y - from.Y) * i / steps);
             if (each is not null) await each();
-            await Js.Elapse(page, pauseMs);
+            await page.Clock.RunForAsync(pauseMs);
         }
     }
 
@@ -128,6 +133,9 @@ public class MenuPolygonTests : ScriptTestBase
         var s2 = await page.Locator("#s2").BoundingBoxAsync();
         await page.Mouse.MoveAsync(rtl ? s2!.X + 4 : s2!.X + s2.Width - 4, s2.Y + s2.Height / 2);
         Assert.True(await Shown(page, "m1"), "The submenu went before the pointer had rested.");
+        await page.Clock.RunForAsync(150);
+        Assert.True(await Shown(page, "m1"), "The submenu went before the rest was over.");
+        await page.Clock.RunForAsync(100);
         await page.WaitForFunctionAsync("() => getComputedStyle(document.getElementById('m1')).display === 'none'");
         await page.WaitForFunctionAsync("() => getComputedStyle(document.getElementById('m2')).display !== 'none'");
         Assert.Equal("false", await page.GetAttributeAsync("#s1", "aria-expanded"));
