@@ -11491,14 +11491,14 @@ window.sednaUi = window.sednaUi || {};
     // A diagram whose own size changes — a media query, a font, a panel beside it — has parts that kept
     // the size they had; they are brought back and let go again. Its parts hold their sizes while they
     // are let go, so it only changes by what is outside it or by what is in view.
-    var watching = typeof WeakSet === 'function' ? new WeakSet() : null;
-    var resized = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { release(); }) : null;
+    var watching = new WeakSet();
+    var resized = new ResizeObserver(function () { release(); });
 
     function sweepAll() {
         queued = false;
         var all = document.querySelectorAll('.workflow');
         for (var i = 0; i < all.length; i++) {
-            if (resized && watching && !watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
+            if (!watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
             sweep(all[i]);
         }
     }

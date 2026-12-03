@@ -7299,13 +7299,13 @@ window.sednaUi = window.sednaUi || {};
             items[i].toggleAttribute(AWAY, away);
         }
     }
-    var watching = typeof WeakSet === 'function' ? new WeakSet() : null;
-    var resized = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { release(); }) : null;
+    var watching = new WeakSet();
+    var resized = new ResizeObserver(function () { release(); });
     function sweepAll() {
         queued = false;
         var all = document.querySelectorAll('.workflow');
         for (var i = 0; i < all.length; i++) {
-            if (resized && watching && !watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
+            if (!watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
             sweep(all[i]);
         }
     }

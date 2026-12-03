@@ -172,7 +172,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "97b347ec0d6da7c0"
+    "stamp": "4dc003ab1fba950d"
   },
   {
     "page": "/calendar-agenda",
@@ -189,7 +189,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "74b71648505f4362"
+    "stamp": "b6b07ad29d73ef32"
   },
   {
     "page": "/pager",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "b19c8a508ee7593e"
+    "stamp": "1b2f762e3ecddc92"
   },
   {
     "page": "/graph-blazor",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "a9ad5dd3218ffa14"
+    "stamp": "79f34731e79c9a09"
   },
   {
     "page": "/workflow-run",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "c7848353c0ba87f4"
+    "stamp": "3405fcce8d88e976"
   }
 ]

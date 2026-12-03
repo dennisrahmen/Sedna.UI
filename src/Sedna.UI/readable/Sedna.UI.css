@@ -22957,8 +22957,6 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     --cal-height: initial;
     --cal-length: var(--cal-height, calc(var(--cal-span) * var(--cal-hour-height)));
     block-size: calc(var(--cal-length) - var(--space-1));
-    /* An event is as tall as it is long, and never shorter than the one line it has to show. */
-    min-block-size: var(--cal-event-height, 1.25rem);
     z-index: 1;
     padding: var(--space-1) var(--space-3);
     /* The tint laid over the calendar's own surface rather than over whatever is behind

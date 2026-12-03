@@ -6,7 +6,7 @@
    data-drag-drop="{item} moved to {zone}."
    data-drag-cancel="{item} stays at {zone}."></p>
 
-<div class="cal-week" role="group" aria-label="Week of 14 September 2026" style="--cal-days: 4; --cal-hours: @Hours; --cal-hour-height: @(HourHeight)px"
+<div class="cal-week" role="group" aria-label="Week of 14 September 2026" style="--cal-days: 4; --cal-hours: @Hours; --cal-hour-height: @(HourHeight / 16)rem"
      @onsedna-drop="Drop" @onsedna-resize="Resize">
     <div class="cal-week-head">
         <span></span>
@@ -58,6 +58,8 @@
 
     // The axis runs from 07:00 for eleven hours; the site opens an hour in.
     private const int Hours = 11;
+    // An hour is 3rem on the page; the resize handles report pixels, so the arithmetic below is in the
+    // pixels of a browser at its default text size, 16 to the rem.
     private const int HourHeight = 48;
     private const double Opens = 1;
     private static readonly DateOnly Today = new(2026, 9, 15);
