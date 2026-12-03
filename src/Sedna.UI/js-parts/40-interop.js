@@ -68,11 +68,10 @@
        question — the cookie is what a server-rendered app's FIRST render reads,
        before there is a circuit to call this from.
 
-       null where Intl is missing or refuses, so a caller falls back to its own
+       null where the zone is not named, so a caller falls back to its own
        configured zone instead of to a wrong one. */
     ui.timeZone = function () {
-        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; }
-        catch (e) { return null; }
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
     };
 
     ui.getItem = function (k) { return readRaw(k); };

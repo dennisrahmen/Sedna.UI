@@ -312,8 +312,7 @@ window.sednaUi = window.sednaUi || {};
         // nearest scroller, so in a field with a caret to read or edit they do nothing there, at any caret.
         if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
             && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
-        var start, end;
-        try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
+        var start = el.selectionStart, end = el.selectionEnd;
         if (start === null || start === undefined || start !== end) return false;
         var length = String(el.value || '').length;
         if (length === 0) return true;
@@ -448,7 +447,7 @@ window.sednaUi = window.sednaUi || {};
             var focused = node.contains(document.activeElement) ? document.activeElement : null;
             parent.appendChild(node);
             if (focused && focused !== document.activeElement) {
-                try { focused.focus({ preventScroll: true }); } catch (e) { /* refused */ }
+                focused.focus({ preventScroll: true });
             }
         }
         if (!node.hasAttribute('popover')) node.setAttribute('popover', 'manual');
@@ -805,13 +804,8 @@ window.sednaUi = window.sednaUi || {};
         if (!document.hidden) schedule();
     });
 
-    try {
-        new MutationObserver(onMutations)
-            .observe(document.documentElement, { childList: true, subtree: true });
-    } catch (e) {
-        // No observer: the load-time pass still ran, and an app can call
-        // sednaUi.select.refresh() itself.
-    }
+    new MutationObserver(onMutations)
+        .observe(document.documentElement, { childList: true, subtree: true });
 
 })(window.sednaUi);
 
@@ -3274,8 +3268,7 @@ window.sednaUi = window.sednaUi || {};
        close it here, and the platform's light dismiss never runs.
 
        A panel that is drawn in the flow — the sheet on a phone — is left where it is: the
-       top layer would take it out of the flow it is drawn in. Where the browser has no
-       popover the panel stays as it was. */
+       top layer would take it out of the flow it is drawn in. */
     function raise(panel, open) {
         if (!panel) return;
         try {
@@ -3414,7 +3407,7 @@ window.sednaUi = window.sednaUi || {};
         // Focus goes back to the control that opened it. Without this, focus is left
         // on a node that has just been hidden and the next Tab starts from the top
         // of the document.
-        try { open.focus(); } catch (err) { /* detached */ }
+        open.focus();
     });
 
     /* ── Tab leaves a menu ─────────────────────────────────────────────────
@@ -3615,7 +3608,7 @@ window.sednaUi = window.sednaUi || {};
         } else {
             applyFilter(filter);
         }
-        try { filter.focus(); } catch (err) { /* not focusable */ }
+        filter.focus();
         return true;
     }
 
@@ -4047,6 +4040,7 @@ window.sednaUi = window.sednaUi || {};
         show: show,
         hide: hide,
         toggle: function (panel, trigger) {
+            if (!panel) return;
             if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
         },
         /* The element a popover was opened from: the one show() was given, or its
@@ -4573,8 +4567,8 @@ window.sednaUi = window.sednaUi || {};
 
     // The selection as this part understands it, or null for none worth a toolbar.
     function read() {
-        var sel = window.getSelection ? window.getSelection() : null;
-        if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+        var sel = window.getSelection();
+        if (!sel.rangeCount || sel.isCollapsed) return null;
         var host = hostOf(sel.anchorNode);
         if (!host || hostOf(sel.focusNode) !== host) return null;
         // A field's own selection is the field's, and its menu is the platform's.
@@ -4647,10 +4641,8 @@ window.sednaUi = window.sednaUi || {};
         if (isOpen(was.bar)) was.bar.hidePopover();
         if (restore && inside) {
             var back = was.from && was.from.isConnected && was.from !== document.body ? was.from : null;
-            try {
-                if (back) back.focus({ preventScroll: true });
-                else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-            } catch (e) { /* refused */ }
+            if (back) back.focus({ preventScroll: true });
+            else document.activeElement.blur();
         }
     }
 
@@ -4709,7 +4701,7 @@ window.sednaUi = window.sednaUi || {};
             if (!first) return;
             e.preventDefault();
             if (!bar.contains(document.activeElement)) open.from = document.activeElement;
-            try { first.focus({ preventScroll: true }); } catch (err) { /* refused */ }
+            first.focus({ preventScroll: true });
             return;
         }
         // The arrows, Home and End inside it are the toolbar part's (22-toolbar.js).
@@ -5072,7 +5064,7 @@ window.sednaUi = window.sednaUi || {};
     function multi(tree) { return tree.getAttribute('aria-multiselectable') === 'true'; }
 
     function rtl(tree) {
-        try { return getComputedStyle(tree).direction === 'rtl'; } catch (e) { return false; }
+        return getComputedStyle(tree).direction === 'rtl';
     }
 
     /* Every item the reader can see, in order: not filtered out, and inside no closed
@@ -5651,7 +5643,7 @@ window.sednaUi = window.sednaUi || {};
         var picker = area.closest(PICKER);
         if (!picker) return;
         e.preventDefault();
-        try { area.focus({ preventScroll: true }); } catch (err) { area.focus(); }
+        area.focus({ preventScroll: true });
         try { area.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
         drag = { area: area, picker: picker, id: e.pointerId, moved: false };
         var changed = moveTo(area, e.clientX, e.clientY);
@@ -7217,7 +7209,7 @@ window.sednaUi = window.sednaUi || {};
         }
         if (item) {
             field.setAttribute('aria-activedescendant', item.id);
-            try { item.scrollIntoView({ block: 'nearest' }); } catch (err) { /* detached */ }
+            item.scrollIntoView({ block: 'nearest' });
         } else {
             field.removeAttribute('aria-activedescendant');
         }
@@ -7690,8 +7682,7 @@ window.sednaUi = window.sednaUi || {};
 
    The panels a tab hides are `hidden="until-found"`, so the browser's find-in-page
    still searches them and, on a match, shows that panel: `beforematch` selects its tab
-   — a click, in a managed list. An engine without the value hides them as `hidden`
-   does. A text-only panel takes tabindex="0", so the keyboard can reach its text; the script holds that stop to the shown
+   — a click, in a managed list. A text-only panel takes tabindex="0", so the keyboard can reach its text; the script holds that stop to the shown
    panel (a hidden one takes -1), and a panel the tabs hide has no padding, border or margin.
 
    The arrows follow the tablist's `aria-orientation`: Left and Right in a horizontal
@@ -9002,7 +8993,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function rtl(zone) {
-        try { return getComputedStyle(zone).direction === 'rtl'; } catch (e) { return false; }
+        return getComputedStyle(zone).direction === 'rtl';
     }
 
     /* The item a press on `target` would lift, or null. A control inside the item stays a
@@ -9390,7 +9381,7 @@ window.sednaUi = window.sednaUi || {};
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
         if (d.lifted) {
-            d.item.hidePopover();
+            if (d.item.matches(':popover-open')) d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
@@ -9478,10 +9469,8 @@ window.sednaUi = window.sednaUi || {};
             return false;
         }
 
-        try {
-            observer = new MutationObserver(function () { if (attempt()) done(); });
-            observer.observe(document.body, { childList: true, subtree: true });
-        } catch (e) { done(); }
+        observer = new MutationObserver(function () { if (attempt()) done(); });
+        observer.observe(document.body, { childList: true, subtree: true });
         // A handler that re-rendered synchronously has already moved it.
         setTimeout(function () { if (attempt()) done(); }, 0);
     }
@@ -10439,20 +10428,18 @@ window.sednaUi = window.sednaUi || {};
        removed. Started before the events go out, so a handler that renders at once is seen. */
     function hold(s) {
         var grid = s.grid;
-        try {
-            s.observer = new MutationObserver(function (records) {
-                for (var i = 0; i < records.length; i++) {
-                    var r = records[i];
-                    if (r.type === 'childList'
-                            ? r.target === grid || gridAbove(r.target) === grid && r.target.classList.contains('panel-grid-contents')
-                            : gridAbove(r.target) === grid) {
-                        clear(s);
-                        return;
-                    }
+        s.observer = new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'childList'
+                        ? r.target === grid || gridAbove(r.target) === grid && r.target.classList.contains('panel-grid-contents')
+                        : gridAbove(r.target) === grid) {
+                    clear(s);
+                    return;
                 }
-            });
-            s.observer.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-        } catch (e) { clear(s); return; }
+            }
+        });
+        s.observer.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
         s.timer = setTimeout(function () { clear(s); }, HOLD);
         held.push(s);
     }
@@ -12203,16 +12190,12 @@ window.sednaUi = window.sednaUi || {};
 
     function toggle(element) {
         var target = element || document.documentElement;
-        try {
-            // Kept right from the promise as well as from the event, whichever comes first.
-            if (document.fullscreenElement === target) {
-                return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
-            }
-            if (!target.requestFullscreen) return Promise.resolve(false);
-            return target.requestFullscreen().then(function () { sync(); return true; }, function () { sync(); return false; });
-        } catch (e) {
-            return Promise.resolve(document.fullscreenElement === target);
+        // Kept right from the promise as well as from the event, whichever comes first.
+        if (document.fullscreenElement === target) {
+            return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
         }
+        if (!target.requestFullscreen) return Promise.resolve(false);
+        return target.requestFullscreen().then(function () { sync(); return true; }, function () { sync(); return false; });
     }
 
     ui.fullscreen = {
@@ -12565,7 +12548,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function scrollerOf(el) {
-        return ui._.scrollerOf ? ui._.scrollerOf(el) : null;
+        return ui._.scrollerOf(el);
     }
 
     function scrollingElement(spy) {
@@ -12603,11 +12586,7 @@ window.sednaUi = window.sednaUi || {};
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
         var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
         var smooth = !always && !ui._.reducedMotion();
-        try {
-            box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
-        } catch (e) {
-            box.scrollTop = top;
-        }
+        box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
     }
 
     function mark(spy, index) {
@@ -14929,11 +14908,10 @@ window.sednaUi = window.sednaUi || {};
        question — the cookie is what a server-rendered app's FIRST render reads,
        before there is a circuit to call this from.
 
-       null where Intl is missing or refuses, so a caller falls back to its own
+       null where the zone is not named, so a caller falls back to its own
        configured zone instead of to a wrong one. */
     ui.timeZone = function () {
-        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; }
-        catch (e) { return null; }
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
     };
 
     ui.getItem = function (k) { return readRaw(k); };
@@ -15142,7 +15120,7 @@ window.sednaUi = window.sednaUi || {};
         var focused = el.contains(document.activeElement) ? document.activeElement : null;
         move();
         if (focused && focused.isConnected && focused !== document.activeElement) {
-            try { focused.focus({ preventScroll: true }); } catch (e) { /* refused */ }
+            focused.focus({ preventScroll: true });
         }
     }
 
@@ -15756,15 +15734,9 @@ window.sednaUi = window.sednaUi || {};
         var to = style.transform;
         var from = openTransform(d, style);
         var fromOpacity = '1';   // an open dialog is opaque; a modal fades to what the stylesheet puts closed
-        var run;
-        try {
-            run = d.animate(
-                [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
-                { duration: t.duration, easing: t.easing });
-        } catch (err) {
-            release(d);
-            return;
-        }
+        var run = d.animate(
+            [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
+            { duration: t.duration, easing: t.easing });
         var done = function () { release(d); };
         run.onfinish = done;
         run.oncancel = done;
@@ -15865,9 +15837,8 @@ window.sednaUi = window.sednaUi || {};
      <dialog class="modal" closedby="none">             neither does
 
    It is done here, not left to the platform, so the default is the same in every engine and
-   a dialog that says nothing is dismissed by its backdrop. Where the engine implements
-   `closedby` and the dialog says `closedby="any"`, the platform's own light dismiss does it
-   and this stands aside. A dialog opened without a modal (`data-modeless`) has no backdrop
+   a dialog that says nothing is dismissed by its backdrop. A dialog that says
+   `closedby="any"` is left to the platform's own light dismiss, and this stands aside. A dialog opened without a modal (`data-modeless`) has no backdrop
    and is not closed by a click on the page beside it unless it says `closedby="any"`. A
    `.lightbox` fills the screen, so there is no backdrop to click: with `closedby="any"` a
    click on its stage beside the picture stands in.
@@ -16146,8 +16117,7 @@ window.sednaUi = window.sednaUi || {};
     // Read while this script is running: currentScript is null once it has finished,
     // and a module is found relative to wherever the app serves this file from.
     var here = (function () {
-        try { return document.currentScript && document.currentScript.src ? document.currentScript.src : null; }
-        catch (e) { return null; }
+        return document.currentScript && document.currentScript.src ? document.currentScript.src : null;
     })();
 
     var surfaces = [];

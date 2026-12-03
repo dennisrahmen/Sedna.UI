@@ -100,8 +100,7 @@ window.sednaUi = window.sednaUi || {};
         if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
         if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
             && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
-        var start, end;
-        try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
+        var start = el.selectionStart, end = el.selectionEnd;
         if (start === null || start === undefined || start !== end) return false;
         var length = String(el.value || '').length;
         if (length === 0) return true;
@@ -174,7 +173,7 @@ window.sednaUi = window.sednaUi || {};
             var focused = node.contains(document.activeElement) ? document.activeElement : null;
             parent.appendChild(node);
             if (focused && focused !== document.activeElement) {
-                try { focused.focus({ preventScroll: true }); } catch (e) { /* refused */ }
+                focused.focus({ preventScroll: true });
             }
         }
         if (!node.hasAttribute('popover')) node.setAttribute('popover', 'manual');
@@ -371,11 +370,8 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) schedule();
     });
-    try {
-        new MutationObserver(onMutations)
-            .observe(document.documentElement, { childList: true, subtree: true });
-    } catch (e) {
-    }
+    new MutationObserver(onMutations)
+        .observe(document.documentElement, { childList: true, subtree: true });
 })(window.sednaUi);
 (function (ui) {
     ui.tips = (function () {
@@ -2055,7 +2051,7 @@ window.sednaUi = window.sednaUi || {};
         if (!open) return;
         e.preventDefault();
         closeAll(null);
-        try { open.focus(); } catch (err) { /* detached */ }
+        open.focus();
     });
     function outermost(el) {
         var menu = el.closest('.menu');
@@ -2200,7 +2196,7 @@ window.sednaUi = window.sednaUi || {};
         } else {
             applyFilter(filter);
         }
-        try { filter.focus(); } catch (err) { /* not focusable */ }
+        filter.focus();
         return true;
     }
     document.addEventListener('input', function (e) {
@@ -2484,6 +2480,7 @@ window.sednaUi = window.sednaUi || {};
         show: show,
         hide: hide,
         toggle: function (panel, trigger) {
+            if (!panel) return;
             if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
         },
         triggerOf: function (panel) {
@@ -2806,8 +2803,8 @@ window.sednaUi = window.sednaUi || {};
         return bar.matches(':popover-open');
     }
     function read() {
-        var sel = window.getSelection ? window.getSelection() : null;
-        if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+        var sel = window.getSelection();
+        if (!sel.rangeCount || sel.isCollapsed) return null;
         var host = hostOf(sel.anchorNode);
         if (!host || hostOf(sel.focusNode) !== host) return null;
         var active = document.activeElement;
@@ -2867,10 +2864,8 @@ window.sednaUi = window.sednaUi || {};
         if (isOpen(was.bar)) was.bar.hidePopover();
         if (restore && inside) {
             var back = was.from && was.from.isConnected && was.from !== document.body ? was.from : null;
-            try {
-                if (back) back.focus({ preventScroll: true });
-                else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-            } catch (e) { /* refused */ }
+            if (back) back.focus({ preventScroll: true });
+            else document.activeElement.blur();
         }
     }
     function update() {
@@ -2917,7 +2912,7 @@ window.sednaUi = window.sednaUi || {};
             if (!first) return;
             e.preventDefault();
             if (!bar.contains(document.activeElement)) open.from = document.activeElement;
-            try { first.focus({ preventScroll: true }); } catch (err) { /* refused */ }
+            first.focus({ preventScroll: true });
             return;
         }
     }, true);
@@ -3119,7 +3114,7 @@ window.sednaUi = window.sednaUi || {};
     function checkable(item) { return item.hasAttribute('aria-checked'); }
     function multi(tree) { return tree.getAttribute('aria-multiselectable') === 'true'; }
     function rtl(tree) {
-        try { return getComputedStyle(tree).direction === 'rtl'; } catch (e) { return false; }
+        return getComputedStyle(tree).direction === 'rtl';
     }
     function visible(tree) {
         var out = [];
@@ -3559,7 +3554,7 @@ window.sednaUi = window.sednaUi || {};
         var picker = area.closest(PICKER);
         if (!picker) return;
         e.preventDefault();
-        try { area.focus({ preventScroll: true }); } catch (err) { area.focus(); }
+        area.focus({ preventScroll: true });
         try { area.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
         drag = { area: area, picker: picker, id: e.pointerId, moved: false };
         var changed = moveTo(area, e.clientX, e.clientY);
@@ -4633,7 +4628,7 @@ window.sednaUi = window.sednaUi || {};
         }
         if (item) {
             field.setAttribute('aria-activedescendant', item.id);
-            try { item.scrollIntoView({ block: 'nearest' }); } catch (err) { /* detached */ }
+            item.scrollIntoView({ block: 'nearest' });
         } else {
             field.removeAttribute('aria-activedescendant');
         }
@@ -5621,7 +5616,7 @@ window.sednaUi = window.sednaUi || {};
         return null;
     }
     function rtl(zone) {
-        try { return getComputedStyle(zone).direction === 'rtl'; } catch (e) { return false; }
+        return getComputedStyle(zone).direction === 'rtl';
     }
     function liftable(target) {
         if (!(target instanceof Element)) return null;
@@ -5891,7 +5886,7 @@ window.sednaUi = window.sednaUi || {};
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
         if (d.lifted) {
-            d.item.hidePopover();
+            if (d.item.matches(':popover-open')) d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
@@ -5962,10 +5957,8 @@ window.sednaUi = window.sednaUi || {};
             }
             return false;
         }
-        try {
-            observer = new MutationObserver(function () { if (attempt()) done(); });
-            observer.observe(document.body, { childList: true, subtree: true });
-        } catch (e) { done(); }
+        observer = new MutationObserver(function () { if (attempt()) done(); });
+        observer.observe(document.body, { childList: true, subtree: true });
         setTimeout(function () { if (attempt()) done(); }, 0);
     }
     function zoneAt(x, y) {
@@ -6618,20 +6611,18 @@ window.sednaUi = window.sednaUi || {};
     }
     function hold(s) {
         var grid = s.grid;
-        try {
-            s.observer = new MutationObserver(function (records) {
-                for (var i = 0; i < records.length; i++) {
-                    var r = records[i];
-                    if (r.type === 'childList'
-                            ? r.target === grid || gridAbove(r.target) === grid && r.target.classList.contains('panel-grid-contents')
-                            : gridAbove(r.target) === grid) {
-                        clear(s);
-                        return;
-                    }
+        s.observer = new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                if (r.type === 'childList'
+                        ? r.target === grid || gridAbove(r.target) === grid && r.target.classList.contains('panel-grid-contents')
+                        : gridAbove(r.target) === grid) {
+                    clear(s);
+                    return;
                 }
-            });
-            s.observer.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-        } catch (e) { clear(s); return; }
+            }
+        });
+        s.observer.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
         s.timer = setTimeout(function () { clear(s); }, HOLD);
         held.push(s);
     }
@@ -7760,15 +7751,11 @@ window.sednaUi = window.sednaUi || {};
     }
     function toggle(element) {
         var target = element || document.documentElement;
-        try {
-            if (document.fullscreenElement === target) {
-                return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
-            }
-            if (!target.requestFullscreen) return Promise.resolve(false);
-            return target.requestFullscreen().then(function () { sync(); return true; }, function () { sync(); return false; });
-        } catch (e) {
-            return Promise.resolve(document.fullscreenElement === target);
+        if (document.fullscreenElement === target) {
+            return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
         }
+        if (!target.requestFullscreen) return Promise.resolve(false);
+        return target.requestFullscreen().then(function () { sync(); return true; }, function () { sync(); return false; });
     }
     ui.fullscreen = {
         toggle: toggle,
@@ -7951,7 +7938,7 @@ window.sednaUi = window.sednaUi || {};
         return { links: links, targets: targets };
     }
     function scrollerOf(el) {
-        return ui._.scrollerOf ? ui._.scrollerOf(el) : null;
+        return ui._.scrollerOf(el);
     }
     function scrollingElement(spy) {
         return spy.root || document.scrollingElement || document.documentElement;
@@ -7981,11 +7968,7 @@ window.sednaUi = window.sednaUi || {};
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
         var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
         var smooth = !always && !ui._.reducedMotion();
-        try {
-            box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
-        } catch (e) {
-            box.scrollTop = top;
-        }
+        box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
     }
     function mark(spy, index) {
         var changed = spy.marked !== index;
@@ -9658,8 +9641,7 @@ window.sednaUi = window.sednaUi || {};
         window.scrollTo(0, 0);
     };
     ui.timeZone = function () {
-        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; }
-        catch (e) { return null; }
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
     };
     ui.getItem = function (k) { return readRaw(k); };
     ui.setItem = function (k, value) {
@@ -9755,7 +9737,7 @@ window.sednaUi = window.sednaUi || {};
         var focused = el.contains(document.activeElement) ? document.activeElement : null;
         move();
         if (focused && focused.isConnected && focused !== document.activeElement) {
-            try { focused.focus({ preventScroll: true }); } catch (e) { /* refused */ }
+            focused.focus({ preventScroll: true });
         }
     }
     function modalDialog(el) {
@@ -10112,15 +10094,9 @@ window.sednaUi = window.sednaUi || {};
         var to = style.transform;
         var from = openTransform(d, style);
         var fromOpacity = '1';   // an open dialog is opaque; a modal fades to what the stylesheet puts closed
-        var run;
-        try {
-            run = d.animate(
-                [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
-                { duration: t.duration, easing: t.easing });
-        } catch (err) {
-            release(d);
-            return;
-        }
+        var run = d.animate(
+            [{ transform: from, opacity: fromOpacity, visibility: 'visible' }, { transform: to, opacity: style.opacity, visibility: 'visible' }],
+            { duration: t.duration, easing: t.easing });
         var done = function () { release(d); };
         run.onfinish = done;
         run.oncancel = done;
@@ -10297,8 +10273,7 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     var here = (function () {
-        try { return document.currentScript && document.currentScript.src ? document.currentScript.src : null; }
-        catch (e) { return null; }
+        return document.currentScript && document.currentScript.src ? document.currentScript.src : null;
     })();
     var surfaces = [];
     var held = false;

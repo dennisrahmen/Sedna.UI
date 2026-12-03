@@ -49,7 +49,7 @@
             var focused = node.contains(document.activeElement) ? document.activeElement : null;
             parent.appendChild(node);
             if (focused && focused !== document.activeElement) {
-                try { focused.focus({ preventScroll: true }); } catch (e) { /* refused */ }
+                focused.focus({ preventScroll: true });
             }
         }
         if (!node.hasAttribute('popover')) node.setAttribute('popover', 'manual');

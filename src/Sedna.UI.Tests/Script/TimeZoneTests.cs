@@ -50,19 +50,4 @@ public class TimeZoneTests : ScriptTestBase
         Assert.Equal($"tz={Zone}", cookie);
         Assert.Equal(Zone, reported);
     }
-
-    [Fact]
-    public async Task A_browser_that_will_not_answer_gets_null_rather_than_a_guess()
-    {
-        if (NoBrowser) return;
-        // Fail soft, and fail visibly: null is the signal for the app's own configured
-        // fallback zone. A guessed zone — the server's, or an offset — renders plausible
-        // times that are wrong, which is worse than rendering none.
-        var page = await Open("<p>x</p>", timeZone: Zone);
-
-        var reported = await page.EvaluateAsync<string?>(
-            "() => { window.Intl = undefined; return sednaUi.timeZone(); }");
-
-        Assert.Null(reported);
-    }
 }

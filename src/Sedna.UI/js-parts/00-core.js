@@ -235,8 +235,7 @@ window.sednaUi = window.sednaUi || {};
         // nearest scroller, so in a field with a caret to read or edit they do nothing there, at any caret.
         if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
             && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
-        var start, end;
-        try { start = el.selectionStart; end = el.selectionEnd; } catch (x) { return false; }
+        var start = el.selectionStart, end = el.selectionEnd;
         if (start === null || start === undefined || start !== end) return false;
         var length = String(el.value || '').length;
         if (length === 0) return true;

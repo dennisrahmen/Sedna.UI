@@ -91,6 +91,7 @@
         show: show,
         hide: hide,
         toggle: function (panel, trigger) {
+            if (!panel) return;
             if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
         },
         /* The element a popover was opened from: the one show() was given, or its

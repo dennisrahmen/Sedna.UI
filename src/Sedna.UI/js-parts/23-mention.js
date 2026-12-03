@@ -74,7 +74,7 @@
         }
         if (item) {
             field.setAttribute('aria-activedescendant', item.id);
-            try { item.scrollIntoView({ block: 'nearest' }); } catch (err) { /* detached */ }
+            item.scrollIntoView({ block: 'nearest' });
         } else {
             field.removeAttribute('aria-activedescendant');
         }

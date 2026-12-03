@@ -54,7 +54,7 @@
     }
 
     function scrollerOf(el) {
-        return ui._.scrollerOf ? ui._.scrollerOf(el) : null;
+        return ui._.scrollerOf(el);
     }
 
     function scrollingElement(spy) {
@@ -92,11 +92,7 @@
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
         var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
         var smooth = !always && !ui._.reducedMotion();
-        try {
-            box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
-        } catch (e) {
-            box.scrollTop = top;
-        }
+        box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
     }
 
     function mark(spy, index) {

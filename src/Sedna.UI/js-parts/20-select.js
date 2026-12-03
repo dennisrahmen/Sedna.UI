@@ -88,12 +88,7 @@
         if (!document.hidden) schedule();
     });
 
-    try {
-        new MutationObserver(onMutations)
-            .observe(document.documentElement, { childList: true, subtree: true });
-    } catch (e) {
-        // No observer: the load-time pass still ran, and an app can call
-        // sednaUi.select.refresh() itself.
-    }
+    new MutationObserver(onMutations)
+        .observe(document.documentElement, { childList: true, subtree: true });
 
 })(window.sednaUi);

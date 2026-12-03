@@ -77,9 +77,8 @@
      <dialog class="modal" closedby="none">             neither does
 
    It is done here, not left to the platform, so the default is the same in every engine and
-   a dialog that says nothing is dismissed by its backdrop. Where the engine implements
-   `closedby` and the dialog says `closedby="any"`, the platform's own light dismiss does it
-   and this stands aside. A dialog opened without a modal (`data-modeless`) has no backdrop
+   a dialog that says nothing is dismissed by its backdrop. A dialog that says
+   `closedby="any"` is left to the platform's own light dismiss, and this stands aside. A dialog opened without a modal (`data-modeless`) has no backdrop
    and is not closed by a click on the page beside it unless it says `closedby="any"`. A
    `.lightbox` fills the screen, so there is no backdrop to click: with `closedby="any"` a
    click on its stage beside the picture stands in.

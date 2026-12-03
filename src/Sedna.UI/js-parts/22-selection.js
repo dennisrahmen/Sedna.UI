@@ -66,8 +66,8 @@
 
     // The selection as this part understands it, or null for none worth a toolbar.
     function read() {
-        var sel = window.getSelection ? window.getSelection() : null;
-        if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+        var sel = window.getSelection();
+        if (!sel.rangeCount || sel.isCollapsed) return null;
         var host = hostOf(sel.anchorNode);
         if (!host || hostOf(sel.focusNode) !== host) return null;
         // A field's own selection is the field's, and its menu is the platform's.
@@ -140,10 +140,8 @@
         if (isOpen(was.bar)) was.bar.hidePopover();
         if (restore && inside) {
             var back = was.from && was.from.isConnected && was.from !== document.body ? was.from : null;
-            try {
-                if (back) back.focus({ preventScroll: true });
-                else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-            } catch (e) { /* refused */ }
+            if (back) back.focus({ preventScroll: true });
+            else document.activeElement.blur();
         }
     }
 
@@ -202,7 +200,7 @@
             if (!first) return;
             e.preventDefault();
             if (!bar.contains(document.activeElement)) open.from = document.activeElement;
-            try { first.focus({ preventScroll: true }); } catch (err) { /* refused */ }
+            first.focus({ preventScroll: true });
             return;
         }
         // The arrows, Home and End inside it are the toolbar part's (22-toolbar.js).

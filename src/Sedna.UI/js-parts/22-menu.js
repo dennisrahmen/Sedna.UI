@@ -38,8 +38,7 @@
        close it here, and the platform's light dismiss never runs.
 
        A panel that is drawn in the flow — the sheet on a phone — is left where it is: the
-       top layer would take it out of the flow it is drawn in. Where the browser has no
-       popover the panel stays as it was. */
+       top layer would take it out of the flow it is drawn in. */
     function raise(panel, open) {
         if (!panel) return;
         try {
@@ -178,7 +177,7 @@
         // Focus goes back to the control that opened it. Without this, focus is left
         // on a node that has just been hidden and the next Tab starts from the top
         // of the document.
-        try { open.focus(); } catch (err) { /* detached */ }
+        open.focus();
     });
 
     /* ── Tab leaves a menu ─────────────────────────────────────────────────
@@ -379,7 +378,7 @@
         } else {
             applyFilter(filter);
         }
-        try { filter.focus(); } catch (err) { /* not focusable */ }
+        filter.focus();
         return true;
     }
 

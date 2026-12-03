@@ -155,7 +155,7 @@
         var focused = el.contains(document.activeElement) ? document.activeElement : null;
         move();
         if (focused && focused.isConnected && focused !== document.activeElement) {
-            try { focused.focus({ preventScroll: true }); } catch (e) { /* refused */ }
+            focused.focus({ preventScroll: true });
         }
     }
 

@@ -236,7 +236,7 @@
         var picker = area.closest(PICKER);
         if (!picker) return;
         e.preventDefault();
-        try { area.focus({ preventScroll: true }); } catch (err) { area.focus(); }
+        area.focus({ preventScroll: true });
         try { area.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
         drag = { area: area, picker: picker, id: e.pointerId, moved: false };
         var changed = moveTo(area, e.clientX, e.clientY);

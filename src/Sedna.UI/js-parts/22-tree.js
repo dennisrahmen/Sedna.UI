@@ -127,7 +127,7 @@
     function multi(tree) { return tree.getAttribute('aria-multiselectable') === 'true'; }
 
     function rtl(tree) {
-        try { return getComputedStyle(tree).direction === 'rtl'; } catch (e) { return false; }
+        return getComputedStyle(tree).direction === 'rtl';
     }
 
     /* Every item the reader can see, in order: not filtered out, and inside no closed

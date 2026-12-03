@@ -30,8 +30,7 @@
     // Read while this script is running: currentScript is null once it has finished,
     // and a module is found relative to wherever the app serves this file from.
     var here = (function () {
-        try { return document.currentScript && document.currentScript.src ? document.currentScript.src : null; }
-        catch (e) { return null; }
+        return document.currentScript && document.currentScript.src ? document.currentScript.src : null;
     })();
 
     var surfaces = [];

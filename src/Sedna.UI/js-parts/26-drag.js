@@ -266,7 +266,7 @@
     }
 
     function rtl(zone) {
-        try { return getComputedStyle(zone).direction === 'rtl'; } catch (e) { return false; }
+        return getComputedStyle(zone).direction === 'rtl';
     }
 
     /* The item a press on `target` would lift, or null. A control inside the item stays a
@@ -654,7 +654,7 @@
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
         if (d.lifted) {
-            d.item.hidePopover();
+            if (d.item.matches(':popover-open')) d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
@@ -742,10 +742,8 @@
             return false;
         }
 
-        try {
-            observer = new MutationObserver(function () { if (attempt()) done(); });
-            observer.observe(document.body, { childList: true, subtree: true });
-        } catch (e) { done(); }
+        observer = new MutationObserver(function () { if (attempt()) done(); });
+        observer.observe(document.body, { childList: true, subtree: true });
         // A handler that re-rendered synchronously has already moved it.
         setTimeout(function () { if (attempt()) done(); }, 0);
     }
