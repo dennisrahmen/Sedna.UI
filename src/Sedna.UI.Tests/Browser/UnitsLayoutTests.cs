@@ -199,7 +199,7 @@ public class UnitsLayoutTests : GraphTestBase
         await Ready(page);
 
         var m = await Eval<double[]>(page, BoxText);
-        Assert.True(m[0] >= m[1] + 14 * root / 16.0, $"A box is {m[0]}px wide for text {m[1]}px wide at a root of {root}px.");
+        Assert.True(m[0] >= m[1] + 14.0 * root / 16, $"A box is {m[0]}px wide for text {m[1]}px wide at a root of {root}px.");
         Assert.InRange(m[2] / (12.5 * root / 16), 0.99, 1.01);
     }
 
