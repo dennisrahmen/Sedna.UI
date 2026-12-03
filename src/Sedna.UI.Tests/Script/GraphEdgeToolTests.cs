@@ -78,16 +78,23 @@ public class GraphEdgeToolTests : GraphTestBase
         await Ready(page);
 
         await Js.Run(page, "() => cyOf('g').panBy({ x: 37, y: -21 })");
-        await Js.Run(page, "() => cyOf('g').zoom({ level: cyOf('g').zoom() * 1.4, renderedPosition: { x: 100, y: 80 } })");
+        await Js.Run(page, "() => readerZoom('g', cyOf('g').zoom() * 1.4)");
+        await Js.Run(page, "() => resizeDelivered('g', true)");
         Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= 1.5, $"{p.Key} is {p.Value}px off its link"));
 
         // Panned far away, every copy is hidden rather than drawn outside the frame.
         await Js.Run(page, "() => cyOf('g').panBy({ x: 5000, y: 0 })");
         Assert.All(await CopiesAt(page), p => Assert.Equal(-1, p.Value));
 
-        // A layout that moves every record takes every copy with it.
+        // A layout that moves every record takes every copy with it, in the view the reader left.
+        await Js.Run(page, "() => cyOf('g').panBy({ x: -5000, y: 0 })");
+        var before = await page.EvaluateAsync<string>("() => JSON.stringify(cyOf('g').nodes().map(n => n.position()))");
         await page.Locator("#arrange").ClickAsync();
-        await page.WaitForFunctionAsync("() => [...document.querySelectorAll('#g [data-graph-edge-id]')].some(c => !c.hidden)");
+        await page.WaitForFunctionAsync(
+            "before => JSON.stringify(cyOf('g').nodes().map(n => n.position())) !== before && !cyOf('g').animated() && !cyOf('g').nodes().some(n => n.animated())", before);
+        // The records take their size for the zoom when the view settles, which moves a link's
+        // midpoint by a pixel or two a moment after the layout has stopped.
+        await page.WaitForFunctionAsync($"() => JSON.parse(({Offsets})()).every(p => p[1] === -1 || p[1] <= 1.5)");
         Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= 1.5, $"{p.Key} is {p.Value}px off its link"));
         AssertQuiet();
     }

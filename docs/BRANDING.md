@@ -199,8 +199,8 @@ The only change that is forced rather than chosen. The old `--danger-solid` `#DC
 in OKLCH; the brand coral sits at 34°. Seven degrees apart at similar lightness, they are effectively
 the same colour — "Delete" and "Save" would be indistinguishable at a glance.
 
-Sedna's danger main colour is therefore **crimson** at hue 2°, and its filled step slightly darker than the
-brand's, so the two separate on two axes at once:
+Sedna's danger main colour is therefore **crimson** at hue 2°. Its filled step is step 600 at the same luminance as the
+brand's, so the two separate by hue and chroma, not by lightness.
 
 The Theme builder's hue check measures `--brand-solid` against each family's fill for any colours; for
 Sedna, brand and danger sit well over 15° apart and the rejected `#DC2626` sat 7° from the brand.

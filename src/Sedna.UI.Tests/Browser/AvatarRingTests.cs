@@ -52,20 +52,18 @@ public class AvatarRingTests : ScriptTestBase
 
         foreach (var (id, surface) in new[] { ("on-card", "card"), ("on-page", "page") })
         {
-            // One pixel out from the avatar's right edge, on its horizontal centre line:
-            // inside the 2px gap, where the surface must show through.
+            // The first pixel out from the avatar's right edge, on its horizontal centre line:
+            // inside the 2px gap, where the surface shows through exactly in both engines.
             var sample = await page.EvaluateAsync<double[]>("""
                 id => { const r = document.getElementById(id).getBoundingClientRect();
-                        return [r.right + 1, r.top + r.height / 2]; }
+                        return [r.right, r.top + r.height / 2]; }
                 """, id);
             var gap = await Pixel(page, sample[0], sample[1]);
             var bg = await page.EvaluateAsync<double[]>("""
                 id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + 4, r.top + 4]; }
                 """, surface);
             var ground = await Pixel(page, bg[0], bg[1]);
-            // A pixel 1px off a 2px gap still takes a few per cent of the ring beside it, and how much depends on the ring's colour,
-            // which is worked out from a main colour.
-            Assert.True(Distance(gap, ground) < 24,
+            Assert.True(Distance(gap, ground) < 3,
                 $"#{id}: the gap is rgb({string.Join(", ", gap)}) on a surface of rgb({string.Join(", ", ground)}).");
         }
     }

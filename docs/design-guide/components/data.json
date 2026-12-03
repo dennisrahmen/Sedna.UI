@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "846a54b6e923f8ac"
+    "stamp": "28d383890cddd7a0"
   },
   {
     "page": "/graph-layouts",
@@ -288,7 +288,7 @@
       { "text": "Reordering items in a list by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records" ],
-    "stamp": "2c3a13d4c0552490"
+    "stamp": "9ce381a6aa1ea7f6"
   },
   {
     "page": "/graph-gallery",
@@ -318,7 +318,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "bdbd214475a2a18b"
+    "stamp": "e66b6a58c656b41b"
   },
   {
     "page": "/workflow",

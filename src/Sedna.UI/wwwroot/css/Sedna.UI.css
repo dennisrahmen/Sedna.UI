@@ -530,7 +530,7 @@
     --warn-hover:      var(--amber-700);
     --warn-active:     var(--amber-800);
     --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
-    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
+    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 24%, transparent);
     --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
     --warn-ring-solid: color-mix(in srgb, var(--amber-500) 50%, transparent);
     --reconnect-warn-bg:     color-mix(in srgb, var(--amber-900) 72%, var(--slate-950));
