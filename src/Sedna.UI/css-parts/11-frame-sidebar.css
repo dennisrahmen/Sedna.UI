@@ -128,7 +128,7 @@
 /* Count pill on a nav link (pending items, unread, …). */
 .nav-count {
     margin-inline-start: auto;
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     border-radius: var(--radius-pill);
     font-size: var(--text-2); font-weight: 600; line-height: round(1.6em, 2px);
@@ -179,14 +179,14 @@
 .nav-status-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-3); font-weight: 500; }
 .nav-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--border-hover); }
 .nav-status-state { flex: 1; }
-.nav-status-card--ok   { border-inline-start-color: var(--go-solid); }
-.nav-status-card--ok   .nav-status-dot   { background: var(--go-solid); box-shadow: 0 0 5px var(--go-ring); }
+.nav-status-card--ok   { border-inline-start-color: var(--go-mark); }
+.nav-status-card--ok   .nav-status-dot   { background: var(--go-mark); box-shadow: 0 0 5px var(--go-ring); }
 .nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
-.nav-status-card--warn { border-inline-start-color: var(--warn-solid); }
-.nav-status-card--warn .nav-status-dot   { background: var(--warn-solid); }
+.nav-status-card--warn { border-inline-start-color: var(--warn-mark); }
+.nav-status-card--warn .nav-status-dot   { background: var(--warn-mark); }
 .nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
-.nav-status-card--fail { border-inline-start-color: var(--danger-solid); }
-.nav-status-card--fail .nav-status-dot   { background: var(--danger-solid); }
+.nav-status-card--fail { border-inline-start-color: var(--danger-mark); }
+.nav-status-card--fail .nav-status-dot   { background: var(--danger-mark); }
 .nav-status-card--fail .nav-status-state { color: var(--danger-fg); }
 
 /* ── A word on its own ─────────────────────────────────────────────────────

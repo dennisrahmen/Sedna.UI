@@ -208,10 +208,10 @@
 [data-chart-tone="4"] { --chart-tip-tone: var(--viz-4); }
 [data-chart-tone="5"] { --chart-tip-tone: var(--viz-5); }
 [data-chart-tone="6"] { --chart-tip-tone: var(--viz-6); }
-[data-chart-tone="go"] { --chart-tip-tone: var(--go-solid); }
-[data-chart-tone="warn"] { --chart-tip-tone: var(--warn-solid); }
-[data-chart-tone="danger"] { --chart-tip-tone: var(--danger-solid); }
-[data-chart-tone="info"] { --chart-tip-tone: var(--info-solid); }
+[data-chart-tone="go"] { --chart-tip-tone: var(--go-mark); }
+[data-chart-tone="warn"] { --chart-tip-tone: var(--warn-mark); }
+[data-chart-tone="danger"] { --chart-tip-tone: var(--danger-mark); }
+[data-chart-tone="info"] { --chart-tip-tone: var(--info-mark); }
 [data-chart-tone="muted"] { --chart-tip-tone: var(--muted); }
 
 /* ── Waiting, empty, failed ───────────────────────────────────────────────────── */

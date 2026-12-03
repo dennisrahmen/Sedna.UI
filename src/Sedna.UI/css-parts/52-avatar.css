@@ -61,7 +61,7 @@
    unreadable, and white fails on the dark theme's light steps. */
 /* The first series colour is the brand, whose measured ink is white (4.55:1);
    the dark ink lands under the floor on it. */
-.avatar--viz-1 { background: var(--viz-1); color: var(--on-solid); }
+.avatar--viz-1 { background: var(--viz-1); color: var(--on-viz-1); }
 .avatar--viz-2 { background: var(--viz-2); color: var(--on-viz-2); }
 .avatar--viz-3 { background: var(--viz-3); color: var(--on-viz); }
 .avatar--viz-4 { background: var(--viz-4); color: var(--on-viz); }
@@ -89,13 +89,13 @@
    which is drawn for a plain avatar; ring a single avatar or an `.avatar-pair`. */
 .avatar--ring,
 .avatar--ring-warn {
-    --avatar-ring: var(--brand);
+    --avatar-ring: var(--brand-soft);
     --avatar-ring-width: 2px;
     --avatar-ring-offset: 2px;
     outline: var(--avatar-ring-width) solid var(--avatar-ring);
     outline-offset: var(--avatar-ring-offset);
 }
-.avatar--ring-warn { --avatar-ring: var(--warn-solid); }
+.avatar--ring-warn { --avatar-ring: var(--warn-mark); }
 
 /* ── Presence ───────────────────────────────────────────────────────────────
    Whether the person can be reached, as a mark on the avatar's corner. A wrapper
@@ -167,7 +167,7 @@
             calc(var(--presence-size) * 0.2) calc(var(--presence-size) * 0.42) / calc(var(--presence-size) * 0.3) calc(var(--presence-size) * 0.3) no-repeat,
         linear-gradient(-45deg, transparent calc(50% - var(--presence-stroke) / 2), var(--presence-knockout) 0 calc(50% + var(--presence-stroke) / 2), transparent 0)
             calc(var(--presence-size) * 0.38) calc(var(--presence-size) * 0.24) / calc(var(--presence-size) * 0.44) calc(var(--presence-size) * 0.44) no-repeat,
-        var(--go-solid);
+        var(--go-mark);
 }
 .avatar-presence--away::after {
     background:
@@ -177,19 +177,19 @@
         linear-gradient(var(--presence-knockout), var(--presence-knockout))
             calc(var(--presence-size) / 2 - var(--presence-stroke) / 2) calc(var(--presence-size) / 2 - var(--presence-stroke) / 2)
             / calc(var(--presence-size) * 0.28 + var(--presence-stroke) / 2) var(--presence-stroke) no-repeat,
-        var(--warn-solid);
+        var(--warn-mark);
 }
-.avatar-presence--busy::after { background: var(--danger-solid); }
+.avatar-presence--busy::after { background: var(--danger-mark); }
 .avatar-presence--do-not-disturb::after {
     background:
         linear-gradient(var(--presence-knockout), var(--presence-knockout))
             center / calc(var(--presence-size) * 0.6) var(--presence-stroke) no-repeat,
-        var(--danger-solid);
+        var(--danger-mark);
 }
 .avatar-presence--meeting::after {
     background:
         radial-gradient(circle calc(var(--presence-size) * 0.2), var(--presence-knockout) 100%, transparent 100%),
-        var(--danger-solid);
+        var(--danger-mark);
 }
 /* A 60° wedge from a point on the right, cut off at the left: a play mark whose
    centroid sits on the dot's centre. */
@@ -198,7 +198,7 @@
         conic-gradient(from 240deg at 100% 50%, var(--presence-knockout) 0 60deg, transparent 0)
             calc(var(--presence-size) * 0.34) calc(var(--presence-size) * 0.27)
             / calc(var(--presence-size) * 0.42) calc(var(--presence-size) * 0.46) no-repeat,
-        var(--danger-solid);
+        var(--danger-mark);
 }
 /* An arrowhead — a right-angled wedge opening to the right — and a shaft behind it. */
 .avatar-presence--out-of-office::after {

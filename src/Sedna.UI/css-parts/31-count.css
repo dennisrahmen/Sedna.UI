@@ -69,7 +69,7 @@
     min-height: var(--count-size, 0.875rem);
     padding: 0 var(--count-pad, var(--space-2));
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     /* The system stack, not the host's: a `<button>` does not inherit its parent's font, so a
        count on a bare button was set in the browser's own button font. */

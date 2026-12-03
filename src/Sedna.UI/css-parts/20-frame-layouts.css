@@ -128,7 +128,7 @@
        corner reads as a stray button. */
     padding-block-start: calc(var(--space-5) + var(--safe-block-start));
     padding-inline-start: calc(var(--space-7) + var(--safe-inline-start));
-    background: var(--brand);
+    background: var(--brand-solid);
     border-end-end-radius: var(--radius-surface);
     color: var(--on-solid);
     font-size: var(--text-4);

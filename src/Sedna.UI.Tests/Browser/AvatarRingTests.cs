@@ -52,18 +52,18 @@ public class AvatarRingTests : ScriptTestBase
 
         foreach (var (id, surface) in new[] { ("on-card", "card"), ("on-page", "page") })
         {
-            // One pixel out from the avatar's right edge, on its horizontal centre line:
-            // inside the 2px gap, where the surface must show through.
+            // The first pixel out from the avatar's right edge, on its horizontal centre line:
+            // inside the 2px gap, where the surface shows through exactly in both engines.
             var sample = await page.EvaluateAsync<double[]>("""
                 id => { const r = document.getElementById(id).getBoundingClientRect();
-                        return [r.right + 1, r.top + r.height / 2]; }
+                        return [r.right, r.top + r.height / 2]; }
                 """, id);
             var gap = await Pixel(page, sample[0], sample[1]);
             var bg = await page.EvaluateAsync<double[]>("""
                 id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + 4, r.top + 4]; }
                 """, surface);
             var ground = await Pixel(page, bg[0], bg[1]);
-            Assert.True(Distance(gap, ground) < 12,
+            Assert.True(Distance(gap, ground) < 3,
                 $"#{id}: the gap is rgb({string.Join(", ", gap)}) on a surface of rgb({string.Join(", ", ground)}).");
         }
     }
@@ -138,7 +138,11 @@ public class AvatarRingTests : ScriptTestBase
                 const el = document.getElementById(id);
                 const r = el.getBoundingClientRect();
                 const s = getComputedStyle(el);
-                const rgb = s.outlineColor.match(/[\d.]+/g).map(Number);
+                // Whatever the browser serialised, as 8-bit sRGB: a colour worked out from a main colour is not rgb().
+                const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+                const cx = cv.getContext('2d', { willReadFrequently: true });
+                cx.fillStyle = s.outlineColor; cx.fillRect(0, 0, 1, 1);
+                const rgb = Array.from(cx.getImageData(0, 0, 1, 1).data);
                 const reach = parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth);
                 return [r.left, r.top, r.width, r.height, rgb[0], rgb[1], rgb[2], reach];
             }

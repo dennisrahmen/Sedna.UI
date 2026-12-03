@@ -17,7 +17,7 @@
       { "text": "Looking at one picture large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large" ],
-    "stamp": "881b91282f9184f9"
+    "stamp": "7ebd35fb24b496f9"
   },
   {
     "page": "/drawer",
@@ -37,7 +37,7 @@
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
     "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant" ],
-    "stamp": "49a395fb566b5c1e"
+    "stamp": "01436041959bcdd1"
   },
   {
     "page": "/palette",
@@ -52,7 +52,7 @@
       { "text": "Moving between the app's pages with a pointer", "instead": "/nav" }
     ],
     "goals": [ "run-a-command-by-name" ],
-    "stamp": "b3d09b23d1beb8fa"
+    "stamp": "adc2c6a84380bad7"
   },
   {
     "page": "/spotlight",
@@ -68,6 +68,6 @@
       { "text": "Detail about a control the reader asked for", "instead": "/popover" }
     ],
     "goals": [ "take-a-guided-tour", "point-out-something-new", "welcome-a-new-user" ],
-    "stamp": "c0d1a078d773e699"
+    "stamp": "31b64902ccb3910f"
   }
 ]

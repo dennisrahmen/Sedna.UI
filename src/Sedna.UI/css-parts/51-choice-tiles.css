@@ -81,7 +81,7 @@
     block-size: 18px;
     border-radius: 50%;
     background: var(--selected);
-    color: var(--on-solid);
+    color: var(--on-selected);
     font-size: var(--text-2);
     font-weight: 700;
     line-height: 1;

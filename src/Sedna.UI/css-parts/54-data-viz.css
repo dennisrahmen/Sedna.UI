@@ -543,8 +543,8 @@
 .series-4 { color: var(--viz-4); }
 .series-5 { color: var(--viz-5); }
 .series-6 { color: var(--viz-6); }
-.series-go     { color: var(--go-solid); }
-.series-warn   { color: var(--warn-solid); }
-.series-danger { color: var(--danger-solid); }
-.series-info   { color: var(--info-solid); }
+.series-go     { color: var(--go-mark); }
+.series-warn   { color: var(--warn-mark); }
+.series-danger { color: var(--danger-mark); }
+.series-info   { color: var(--info-mark); }
 .series-muted  { color: var(--muted); }

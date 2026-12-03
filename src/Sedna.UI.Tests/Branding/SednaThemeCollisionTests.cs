@@ -7,11 +7,9 @@ namespace Sedna.UI.Tests;
 /// Makes <c>docs/BRANDING.md</c> §3.3's rule real instead of advisory: "a theme whose brand hue
 /// lands within ~15° of a semantic family must move that family." Every built-in theme's brand
 /// (the <c>coral</c> ramp) is measured in OKLCH against every family it did — or did not — move,
-/// using the real, gamut-clamped colours <see cref="SednaRamp"/> actually emits rather than the
-/// raw anchor hue. A raw-anchor check would have missed cobalt's collision entirely: its anchor's
-/// hue sits ~26–28° from Orbit Blue, comfortably over the threshold, but <see
-/// cref="SednaRamp.FromAnchor"/> clamps out-of-gamut steps into sRGB, which does not preserve
-/// hue — the theme's lightest generated steps drift toward Orbit Blue and close to within 5°.
+/// using the colours <see cref="SednaRamp"/> actually works out rather than the main colour's hue:
+/// a ramp's steps are not all the hue of the colour they come from, and a collision anywhere
+/// either family is rendered is a real one.
 /// </summary>
 public class SednaThemeCollisionTests
 {
@@ -29,7 +27,8 @@ public class SednaThemeCollisionTests
         ("warn", "amber", p => p.Amber),
         ("danger", "crimson", p => p.Crimson),
         ("secret", "violet", p => p.Violet),
-        ("accent/info", "orbit", p => p.Orbit),
+        ("accent", "orbit", p => p.Orbit),
+        ("info", "sky", p => p.Sky),
     ];
 
     [Theory]
@@ -71,9 +70,8 @@ public class SednaThemeCollisionTests
     /// The minimum OKLCH hue distance between any referenced step of <paramref name="brand"/>
     /// and any referenced step of <paramref name="family"/> — the worst case, since a collision
     /// anywhere either family is actually rendered is a real collision. Reads the ramps'
-    /// real, generated colours rather than an anchor hex, so out-of-gamut clamping in
-    /// <see cref="SednaRamp.FromAnchor"/> (which does not preserve hue) cannot hide a collision
-    /// the anchor alone would miss.
+    /// real, worked-out colours rather than a main colour's hex, so a step that drifts from its
+    /// colour's hue cannot hide a collision the main colour alone would miss.
     /// </summary>
     private static double WorstCaseHueDistance(
         SednaRamp brand, IReadOnlyList<int> brandSteps,
@@ -127,6 +125,10 @@ public class SednaThemeCollisionTests
         return VarUsage.Matches(css)
             .Where(m => m.Groups[1].Value == family)
             .Select(m => int.Parse(m.Groups[2].Value))
+            // The steps that read as the family: a tint towards white or black is mostly the
+            // canvas, and its hue, which mixing with white moves, tells nothing about which
+            // family a filled control or a text colour reads as.
+            .Where(step => step is >= 400 and <= 800)
             .Distinct()
             .ToList();
     }

@@ -114,21 +114,69 @@
         "hero-scrim-end": "initial",
         "hero-scrim-hold": "initial",
         "hero-text-shadow": "none",
+        "ink": "round(clamp(0, (0.1833 - var(--lum)) * 1000000, 1), 1)",
         "kv-key-width": "30%",
         "level": "initial",
+        "lift-100": "max(0, (0.86 - var(--lum)) / (1 - var(--lum)))",
+        "lift-200": "max(0, (0.7 - var(--lum)) / (1 - var(--lum)))",
+        "lift-300": "max(0, (0.56 - var(--lum)) / (1 - var(--lum)))",
+        "lift-400": "max(0, (0.46 - var(--lum)) / (1 - var(--lum)))",
+        "lift-50": "max(0, (0.93 - var(--lum)) / (1 - var(--lum)))",
+        "lift-500": "max(0, (0.26 - var(--lum)) / (1 - var(--lum)))",
+        "lum": "(0.2126 * r + 0.7152 * g + 0.0722 * b)",
         "panel-placement": "block-end",
         "safe-block-end": "env(safe-area-inset-bottom, 0px)",
         "safe-block-start": "env(safe-area-inset-top, 0px)",
         "safe-inline-end": "env(safe-area-inset-right, 0px)",
         "safe-inline-start": "env(safe-area-inset-left, 0px)",
         "scrollbar-width": "auto",
+        "sink-600": "min(1, 0.1783 / var(--lum))",
+        "sink-700": "min(1, 0.135 / var(--lum))",
+        "sink-800": "min(1, 0.105 / var(--lum))",
+        "sink-900": "min(1, 0.062 / var(--lum))",
+        "sink-950": "min(1, 0.03 / var(--lum))",
+        "sink-base": "min(1, 0.012 / var(--lum))",
         "state-motion": "paused",
-        "text-field-touch": "max(16px, 1rem)"
+        "text-field-touch": "max(16px, 1rem)",
+        "vivid-600": "(1 + 0.25 * clamp(0, (var(--lum) / 0.1783 - 0.999) * 1000, 1))",
+        "vivid-700": "(1 + 0.25 * clamp(0, (var(--lum) / 0.135 - 0.999) * 1000, 1))",
+        "vivid-800": "(1 + 0.25 * clamp(0, (var(--lum) / 0.105 - 0.999) * 1000, 1))",
+        "vivid-900": "(1 + 0.25 * clamp(0, (var(--lum) / 0.062 - 0.999) * 1000, 1))",
+        "vivid-950": "(1 + 0.25 * clamp(0, (var(--lum) / 0.03 - 0.999) * 1000, 1))"
       }
     }
   },
   "accent": {
     "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.349,
+          0.7647,
+          1.0
+        ],
+        "hex": "#59c3ff"
+      }
+    },
+    "accent-in": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.349,
+          0.7647,
+          1.0
+        ],
+        "hex": "#59c3ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--accent) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    },
+    "accent-text": {
       "$type": "color",
       "$value": "{orbit.orbit-400}"
     }
@@ -233,12 +281,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.5647,
-          0.8235,
+          0.5198,
+          0.8053,
           1.0
         ],
         "alpha": 0.55,
-        "hex": "#90d2ff"
+        "hex": "#85cdff"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -329,12 +377,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.2275,
-          0.6588,
-          0.8863
+          0.349,
+          0.7647,
+          1.0
         ],
         "alpha": 0.55,
-        "hex": "#3aa8e2"
+        "hex": "#59c3ff"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -525,9 +573,9 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9725,
-          0.9804,
-          0.9882
+          0.9726,
+          0.9805,
+          0.9883
         ],
         "alpha": 0.3,
         "hex": "#f8fafc"
@@ -540,16 +588,38 @@
     }
   },
   "amber": {
+    "amber-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9904,
+          0.924,
+          0.8815
+        ],
+        "hex": "#fdece1"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
+      }
+    },
     "amber-200": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          0.8353,
-          0.6353
+          0.9793,
+          0.8256,
+          0.7133
         ],
-        "hex": "#ffd5a2"
+        "hex": "#fad3b6"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
       }
     },
     "amber-300": {
@@ -557,11 +627,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9961,
-          0.7294,
-          0.3804
+          0.9694,
+          0.7247,
+          0.5047
         ],
-        "hex": "#feba61"
+        "hex": "#f7b981"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
       }
     },
     "amber-400": {
@@ -569,11 +644,33 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9412,
-          0.6235,
-          0.1412
+          0.9623,
+          0.6395,
+          0.2233
         ],
-        "hex": "#f09f24"
+        "hex": "#f5a339"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
+      }
+    },
+    "amber-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9952,
+          0.963,
+          0.9432
+        ],
+        "hex": "#fef6f1"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
       }
     },
     "amber-500": {
@@ -586,6 +683,11 @@
           0.0431
         ],
         "hex": "#f59e0b"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
       }
     },
     "amber-600": {
@@ -593,11 +695,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7216,
-          0.451,
+          0.6741,
+          0.3913,
           0.0
         ],
-        "hex": "#b87300"
+        "hex": "#ac6400"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
       }
     },
     "amber-700": {
@@ -605,11 +712,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.6,
-          0.3686,
+          0.5943,
+          0.3424,
           0.0
         ],
-        "hex": "#995e00"
+        "hex": "#985700"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
       }
     },
     "amber-800": {
@@ -617,11 +729,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4784,
-          0.2863,
+          0.5297,
+          0.3029,
           0.0
         ],
-        "hex": "#7a4900"
+        "hex": "#874d00"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
       }
     },
     "amber-900": {
@@ -629,11 +746,33 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3647,
-          0.2039,
+          0.4145,
+          0.2324,
           0.0
         ],
-        "hex": "#5d3400"
+        "hex": "#6a3b00"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
+      }
+    },
+    "amber-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2919,
+          0.1574,
+          0.0
+        ],
+        "hex": "#4a2800"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
+        }
       }
     }
   },
@@ -971,6 +1110,37 @@
       }
     }
   },
+  "base": {
+    "base": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0588,
+          0.0902,
+          0.1647
+        ],
+        "hex": "#0f172a"
+      }
+    },
+    "base-in": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0588,
+          0.0902,
+          0.1647
+        ],
+        "hex": "#0f172a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--base) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    }
+  },
   "bg": {
     "bg": {
       "$type": "color",
@@ -1016,7 +1186,15 @@
   "brand": {
     "brand": {
       "$type": "color",
-      "$value": "{coral.coral-600}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.4196,
+          0.2902
+        ],
+        "hex": "#ff6b4a"
+      }
     },
     "brand-active": {
       "$type": "color",
@@ -1031,16 +1209,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8431,
-          0.2471,
-          0.102
+          0.8244,
+          0.2647,
+          0.0351
         ],
         "alpha": 0.18,
-        "hex": "#d73f1a"
+        "hex": "#d24409"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand) 18%, transparent)"
+          "css": "color-mix(in srgb, var(--brand-solid) 18%, transparent)"
         }
       }
     },
@@ -1048,21 +1226,38 @@
       "$type": "color",
       "$value": "{coral.coral-700}"
     },
+    "brand-in": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.4196,
+          0.2902
+        ],
+        "hex": "#ff6b4a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    },
     "brand-ring": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8431,
-          0.2471,
-          0.102
+          0.8244,
+          0.2647,
+          0.0351
         ],
         "alpha": 0.5,
-        "hex": "#d73f1a"
+        "hex": "#d24409"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand) 50%, transparent)"
+          "css": "color-mix(in srgb, var(--brand-solid) 50%, transparent)"
         }
       }
     },
@@ -1071,16 +1266,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8431,
-          0.2471,
-          0.102
+          0.8244,
+          0.2647,
+          0.0351
         ],
         "alpha": 0.35,
-        "hex": "#d73f1a"
+        "hex": "#d24409"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand) 35%, transparent)"
+          "css": "color-mix(in srgb, var(--brand-solid) 35%, transparent)"
         }
       }
     },
@@ -1089,22 +1284,26 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8431,
-          0.2471,
-          0.102
+          0.8244,
+          0.2647,
+          0.0351
         ],
         "alpha": 0.4,
-        "hex": "#d73f1a"
+        "hex": "#d24409"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand) 40%, transparent)"
+          "css": "color-mix(in srgb, var(--brand-solid) 40%, transparent)"
         }
       }
     },
     "brand-soft": {
       "$type": "color",
       "$value": "{coral.coral-500}"
+    },
+    "brand-solid": {
+      "$type": "color",
+      "$value": "{coral.coral-600}"
     },
     "brand-text": {
       "$type": "color",
@@ -1115,16 +1314,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8431,
-          0.2471,
-          0.102
+          0.8244,
+          0.2647,
+          0.0351
         ],
         "alpha": 0.14,
-        "hex": "#d73f1a"
+        "hex": "#d24409"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand) 14%, transparent)"
+          "css": "color-mix(in srgb, var(--brand-solid) 14%, transparent)"
         }
       }
     },
@@ -1133,16 +1332,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8431,
-          0.2471,
-          0.102
+          0.8244,
+          0.2647,
+          0.0351
         ],
         "alpha": 0.24,
-        "hex": "#d73f1a"
+        "hex": "#d24409"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand) 24%, transparent)"
+          "css": "color-mix(in srgb, var(--brand-solid) 24%, transparent)"
         }
       }
     }
@@ -1179,9 +1378,9 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9725,
-          0.9804,
-          0.9882
+          0.9726,
+          0.9805,
+          0.9883
         ],
         "alpha": 0.07,
         "hex": "#f8fafc"
@@ -1344,7 +1543,7 @@
     },
     "control-on": {
       "$type": "color",
-      "$value": "{brand.brand}"
+      "$value": "{brand.brand-soft}"
     }
   },
   "coral": {
@@ -1354,10 +1553,15 @@
         "colorSpace": "srgb",
         "components": [
           1.0,
-          0.9137,
-          0.8902
+          0.9181,
+          0.9101
         ],
-        "hex": "#ffe9e3"
+        "hex": "#ffeae8"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
       }
     },
     "coral-200": {
@@ -1366,10 +1570,15 @@
         "colorSpace": "srgb",
         "components": [
           1.0,
-          0.8196,
-          0.7725
+          0.8107,
+          0.7902
         ],
-        "hex": "#ffd1c5"
+        "hex": "#ffcfca"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
       }
     },
     "coral-300": {
@@ -1378,10 +1587,15 @@
         "colorSpace": "srgb",
         "components": [
           1.0,
-          0.7059,
-          0.6275
+          0.6985,
+          0.6613
         ],
-        "hex": "#ffb4a0"
+        "hex": "#ffb2a9"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
       }
     },
     "coral-400": {
@@ -1390,10 +1604,15 @@
         "colorSpace": "srgb",
         "components": [
           1.0,
-          0.5608,
-          0.4549
+          0.6012,
+          0.5443
         ],
-        "hex": "#ff8f74"
+        "hex": "#ff998b"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
       }
     },
     "coral-50": {
@@ -1402,10 +1621,15 @@
         "colorSpace": "srgb",
         "components": [
           1.0,
-          0.9569,
-          0.9451
+          0.9602,
+          0.9564
         ],
-        "hex": "#fff4f1"
+        "hex": "#fff5f4"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
       }
     },
     "coral-500": {
@@ -1418,6 +1642,11 @@
           0.2902
         ],
         "hex": "#ff6b4a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
       }
     },
     "coral-600": {
@@ -1425,11 +1654,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8431,
-          0.2471,
-          0.102
+          0.8244,
+          0.2647,
+          0.0351
         ],
-        "hex": "#d73f1a"
+        "hex": "#d24409"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
       }
     },
     "coral-700": {
@@ -1437,11 +1671,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7451,
-          0.1804,
-          0.0235
+          0.7282,
+          0.2297,
+          0.0266
         ],
-        "hex": "#be2e06"
+        "hex": "#ba3b07"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
       }
     },
     "coral-800": {
@@ -1449,11 +1688,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.6353,
-          0.1255,
-          0.0
+          0.6503,
+          0.2014,
+          0.0207
         ],
-        "hex": "#a22000"
+        "hex": "#a63305"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
       }
     },
     "coral-900": {
@@ -1461,11 +1705,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4824,
-          0.0784,
-          0.0118
+          0.5113,
+          0.1509,
+          0.0122
         ],
-        "hex": "#7b1403"
+        "hex": "#822603"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
       }
     },
     "coral-950": {
@@ -1473,25 +1722,52 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3451,
-          0.0,
-          0.0
+          0.3635,
+          0.0971,
+          0.0059
         ],
-        "hex": "#580000"
+        "hex": "#5d1902"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
+        }
       }
     }
   },
   "crimson": {
+    "crimson-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9921,
+          0.9182,
+          0.9352
+        ],
+        "hex": "#fdeaee"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
+      }
+    },
     "crimson-200": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          0.8078,
-          0.8549
+          0.983,
+          0.8109,
+          0.8529
         ],
-        "hex": "#ffceda"
+        "hex": "#fbcfd9"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
       }
     },
     "crimson-300": {
@@ -1499,11 +1775,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          0.6863,
-          0.7686
+          0.9749,
+          0.6988,
+          0.7712
         ],
-        "hex": "#ffafc4"
+        "hex": "#f9b2c5"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
       }
     },
     "crimson-400": {
@@ -1511,11 +1792,33 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          0.5294,
-          0.6706
+          0.9691,
+          0.6016,
+          0.7051
         ],
-        "hex": "#ff87ab"
+        "hex": "#f799b4"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
+      }
+    },
+    "crimson-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9961,
+          0.9602,
+          0.9683
+        ],
+        "hex": "#fef5f7"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
       }
     },
     "crimson-500": {
@@ -1523,11 +1826,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9569,
-          0.2706,
-          0.5333
+          0.9573,
+          0.2907,
+          0.5406
         ],
-        "hex": "#f44588"
+        "hex": "#f44a8a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
       }
     },
     "crimson-600": {
@@ -1535,11 +1843,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.851,
-          0.1686,
-          0.451
+          0.8826,
+          0.0855,
+          0.4524
         ],
-        "hex": "#d92b73"
+        "hex": "#e11673"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
       }
     },
     "crimson-700": {
@@ -1547,11 +1860,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7804,
-          0.1333,
-          0.4078
+          0.78,
+          0.0701,
+          0.3969
         ],
-        "hex": "#c72268"
+        "hex": "#c71265"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
       }
     },
     "crimson-800": {
@@ -1559,11 +1877,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.651,
-          0.0235,
-          0.3255
+          0.697,
+          0.0577,
+          0.3519
         ],
-        "hex": "#a60653"
+        "hex": "#b20f5a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
       }
     },
     "crimson-900": {
@@ -1571,11 +1894,33 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.502,
-          0.0,
-          0.2392
+          0.5488,
+          0.0356,
+          0.2717
         ],
-        "hex": "#80003d"
+        "hex": "#8c0945"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
+      }
+    },
+    "crimson-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3912,
+          0.0172,
+          0.1865
+        ],
+        "hex": "#640430"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
+        }
       }
     }
   },
@@ -1678,34 +2023,33 @@
     }
   },
   "danger": {
-    "danger-active": {
+    "danger": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8353,
-          0.2324,
-          0.4735
+          0.9569,
+          0.2706,
+          0.5333
         ],
-        "hex": "#d53b79"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--danger-solid), var(--danger-fg) 25%)"
-        }
+        "hex": "#f44588"
       }
+    },
+    "danger-active": {
+      "$type": "color",
+      "$value": "{crimson.crimson-800}"
     },
     "danger-bg": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.502,
-          0.0,
-          0.2392
+          0.5488,
+          0.0356,
+          0.2717
         ],
         "alpha": 0.15,
-        "hex": "#80003d"
+        "hex": "#8c0945"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -1718,12 +2062,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.651,
-          0.0235,
-          0.3255
+          0.697,
+          0.0577,
+          0.3519
         ],
         "alpha": 0.35,
-        "hex": "#a60653"
+        "hex": "#b20f5a"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -1736,12 +2080,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.651,
-          0.0235,
-          0.3255
+          0.697,
+          0.0577,
+          0.3519
         ],
         "alpha": 0.25,
-        "hex": "#a60653"
+        "hex": "#b20f5a"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -1754,12 +2098,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.651,
-          0.0235,
-          0.3255
+          0.697,
+          0.0577,
+          0.3519
         ],
         "alpha": 0.6,
-        "hex": "#a60653"
+        "hex": "#b20f5a"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -1777,26 +2121,9 @@
     },
     "danger-hover": {
       "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8133,
-          0.1927,
-          0.4473
-        ],
-        "hex": "#cf3172"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--danger-solid), var(--danger-fg) 15%)"
-        }
-      }
+      "$value": "{crimson.crimson-700}"
     },
-    "danger-on-solid": {
-      "$type": "color",
-      "$value": "{on.on-solid}"
-    },
-    "danger-ring": {
+    "danger-in": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
@@ -1805,8 +2132,46 @@
           0.2706,
           0.5333
         ],
-        "alpha": 0.4,
         "hex": "#f44588"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    },
+    "danger-mark": {
+      "$type": "color",
+      "$value": "{crimson.crimson-500}"
+    },
+    "danger-on-solid": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
+    },
+    "danger-ring": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9573,
+          0.2907,
+          0.5406
+        ],
+        "alpha": 0.4,
+        "hex": "#f44a8a"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -1816,7 +2181,7 @@
     },
     "danger-solid": {
       "$type": "color",
-      "$value": "{crimson.crimson-700}"
+      "$value": "{crimson.crimson-600}"
     }
   },
   "diff": {
@@ -1953,9 +2318,21 @@
     }
   },
   "go": {
+    "go": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1333,
+          0.7725,
+          0.3686
+        ],
+        "hex": "#22c55e"
+      }
+    },
     "go-active": {
       "$type": "color",
-      "$value": "{green.green-900}"
+      "$value": "{green.green-800}"
     },
     "go-bg": {
       "$type": "color",
@@ -1981,11 +2358,11 @@
         "colorSpace": "srgb",
         "components": [
           0.0432,
-          0.6003,
-          0.2547
+          0.6119,
+          0.2079
         ],
         "alpha": 0.296,
-        "hex": "#0b9941"
+        "hex": "#0b9c35"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -1999,11 +2376,11 @@
         "colorSpace": "srgb",
         "components": [
           0.0624,
-          0.637,
-          0.2789
+          0.6461,
+          0.2421
         ],
         "alpha": 0.2256,
-        "hex": "#10a247"
+        "hex": "#10a53e"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -2021,11 +2398,45 @@
     },
     "go-hover": {
       "$type": "color",
-      "$value": "{green.green-800}"
+      "$value": "{green.green-700}"
+    },
+    "go-in": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1333,
+          0.7725,
+          0.3686
+        ],
+        "hex": "#22c55e"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    },
+    "go-mark": {
+      "$type": "color",
+      "$value": "{green.green-500}"
     },
     "go-on-solid": {
       "$type": "color",
-      "$value": "{on.on-solid}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
     },
     "go-ring": {
       "$type": "color",
@@ -2047,20 +2458,42 @@
     },
     "go-solid": {
       "$type": "color",
-      "$value": "{green.green-700}"
+      "$value": "{green.green-600}"
     }
   },
   "green": {
+    "green-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8892,
+          0.9524,
+          0.9008
+        ],
+        "hex": "#e3f3e6"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
+      }
+    },
     "green-200": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.6353,
-          0.9569,
-          0.7137
+          0.7347,
+          0.8938,
+          0.766
         ],
-        "hex": "#a2f4b6"
+        "hex": "#bbe4c3"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
       }
     },
     "green-300": {
@@ -2068,11 +2501,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4588,
-          0.898,
-          0.5804
+          0.5518,
+          0.838,
+          0.6154
         ],
-        "hex": "#75e594"
+        "hex": "#8dd69d"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
       }
     },
     "green-400": {
@@ -2080,11 +2518,33 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.2667,
-          0.8235,
-          0.4471
+          0.3461,
+          0.7949,
+          0.4686
         ],
-        "hex": "#44d272"
+        "hex": "#58cb77"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
+      }
+    },
+    "green-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9467,
+          0.9766,
+          0.9521
+        ],
+        "hex": "#f1f9f3"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
       }
     },
     "green-500": {
@@ -2097,6 +2557,11 @@
           0.3686
         ],
         "hex": "#22c55e"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
       }
     },
     "green-600": {
@@ -2105,10 +2570,15 @@
         "colorSpace": "srgb",
         "components": [
           0.0,
-          0.6275,
-          0.2627
+          0.5349,
+          0.1308
         ],
-        "hex": "#00a043"
+        "hex": "#008821"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
       }
     },
     "green-700": {
@@ -2117,10 +2587,15 @@
         "colorSpace": "srgb",
         "components": [
           0.0,
-          0.5176,
-          0.2
+          0.4703,
+          0.1105
         ],
-        "hex": "#008433"
+        "hex": "#00781c"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
       }
     },
     "green-800": {
@@ -2129,10 +2604,15 @@
         "colorSpace": "srgb",
         "components": [
           0.0,
-          0.4118,
-          0.1412
+          0.4181,
+          0.094
         ],
-        "hex": "#006924"
+        "hex": "#006b18"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
       }
     },
     "green-900": {
@@ -2141,10 +2621,32 @@
         "colorSpace": "srgb",
         "components": [
           0.0,
-          0.3059,
-          0.0863
+          0.3248,
+          0.0647
         ],
-        "hex": "#004e16"
+        "hex": "#005310"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
+      }
+    },
+    "green-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.2257,
+          0.0337
+        ],
+        "hex": "#003a09"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
+        }
       }
     }
   },
@@ -2155,15 +2657,54 @@
     },
     "heat-1": {
       "$type": "color",
-      "$value": "{orbit.orbit-800}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2009,
+          0.3782,
+          0.5081
+        ],
+        "hex": "#336082"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color-mix(in srgb, var(--orbit-400) 36%, var(--card-bg))"
+        }
+      }
     },
     "heat-2": {
       "$type": "color",
-      "$value": "{orbit.orbit-600}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2518,
+          0.5111,
+          0.6772
+        ],
+        "hex": "#4082ad"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color-mix(in srgb, var(--orbit-400) 58%, var(--card-bg))"
+        }
+      }
     },
     "heat-3": {
       "$type": "color",
-      "$value": "{orbit.orbit-400}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3027,
+          0.6439,
+          0.8463
+        ],
+        "hex": "#4da4d8"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color-mix(in srgb, var(--orbit-400) 80%, var(--card-bg))"
+        }
+      }
     },
     "heat-4": {
       "$type": "color",
@@ -2265,16 +2806,50 @@
     }
   },
   "indigo": {
+    "indigo": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5216,
+          0.5647,
+          0.9922
+        ],
+        "hex": "#8590fd"
+      }
+    },
+    "indigo-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9272,
+          0.9316,
+          0.9984
+        ],
+        "hex": "#eceeff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
+      }
+    },
     "indigo-200": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8314,
-          0.8588,
-          1.0
+          0.8335,
+          0.8444,
+          0.9965
         ],
-        "hex": "#d4dbff"
+        "hex": "#d5d7fe"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
       }
     },
     "indigo-300": {
@@ -2282,11 +2857,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7333,
-          0.7725,
-          1.0
+          0.7383,
+          0.7568,
+          0.9949
         ],
-        "hex": "#bbc5ff"
+        "hex": "#bcc1fe"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
       }
     },
     "indigo-400": {
@@ -2294,11 +2874,33 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.6235,
-          0.6706,
-          1.0
+          0.6591,
+          0.6852,
+          0.9938
         ],
-        "hex": "#9fabff"
+        "hex": "#a8affd"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
+      }
+    },
+    "indigo-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9645,
+          0.9666,
+          0.9992
+        ],
+        "hex": "#f6f6ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
       }
     },
     "indigo-500": {
@@ -2311,6 +2913,11 @@
           0.9922
         ],
         "hex": "#8590fd"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
       }
     },
     "indigo-600": {
@@ -2318,11 +2925,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4353,
-          0.4745,
-          0.8784
+          0.3791,
+          0.4229,
+          0.8204
         ],
-        "hex": "#6f79e0"
+        "hex": "#616cd1"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
       }
     },
     "indigo-700": {
@@ -2330,11 +2942,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3529,
-          0.3804,
-          0.749
+          0.3315,
+          0.3706,
+          0.7246
         ],
-        "hex": "#5a61bf"
+        "hex": "#555fb9"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
       }
     },
     "indigo-800": {
@@ -2342,11 +2959,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.2745,
-          0.2941,
-          0.6078
+          0.2931,
+          0.3283,
+          0.6471
         ],
-        "hex": "#464b9b"
+        "hex": "#4b54a5"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
       }
     },
     "indigo-900": {
@@ -2354,31 +2976,69 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1961,
-          0.2157,
-          0.4667
+          0.2245,
+          0.2528,
+          0.5087
         ],
-        "hex": "#323777"
+        "hex": "#394082"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
       }
-    }
-  },
-  "info": {
-    "info-active": {
+    },
+    "indigo-950": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1412,
-          0.5559,
-          0.7353
+          0.1516,
+          0.1724,
+          0.3616
         ],
-        "hex": "#248ebc"
+        "hex": "#272c5c"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--info-solid), var(--info-fg) 25%)"
+          "css": "color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
         }
       }
+    },
+    "indigo-in": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5216,
+          0.5647,
+          0.9922
+        ],
+        "hex": "#8590fd"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--indigo) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    }
+  },
+  "info": {
+    "info": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.349,
+          0.7647,
+          1.0
+        ],
+        "hex": "#59c3ff"
+      }
+    },
+    "info-active": {
+      "$type": "color",
+      "$value": "{sky.sky-800}"
     },
     "info-bg": {
       "$type": "color",
@@ -2394,7 +3054,7 @@
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--orbit-400) 12%, transparent)"
+          "css": "color-mix(in srgb, var(--sky-400) 12%, transparent)"
         }
       }
     },
@@ -2403,12 +3063,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1132,
-          0.5633,
-          0.7615
+          0.1259,
+          0.5806,
+          0.7819
         ],
         "alpha": 0.296,
-        "hex": "#1d90c2"
+        "hex": "#2094c7"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -2421,12 +3081,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1634,
-          0.6062,
-          0.8123
+          0.1733,
+          0.6197,
+          0.8283
         ],
         "alpha": 0.2256,
-        "hex": "#2a9bcf"
+        "hex": "#2c9ed3"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -2436,32 +3096,53 @@
     },
     "info-border": {
       "$type": "color",
-      "$value": "{orbit.orbit-800}"
+      "$value": "{sky.sky-800}"
     },
     "info-fg": {
       "$type": "color",
-      "$value": "{orbit.orbit-300}"
+      "$value": "{sky.sky-300}"
     },
     "info-hover": {
+      "$type": "color",
+      "$value": "{sky.sky-700}"
+    },
+    "info-in": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0847,
-          0.5202,
-          0.7
+          0.349,
+          0.7647,
+          1.0
         ],
-        "hex": "#1685b3"
+        "hex": "#59c3ff"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--info-solid), var(--info-fg) 15%)"
+          "css": "color(from var(--info) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
         }
       }
     },
+    "info-mark": {
+      "$type": "color",
+      "$value": "{sky.sky-500}"
+    },
     "info-on-solid": {
       "$type": "color",
-      "$value": "{on.on-solid}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--info-solid) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
     },
     "info-ring": {
       "$type": "color",
@@ -2477,13 +3158,13 @@
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--orbit-400) 50%, transparent)"
+          "css": "color-mix(in srgb, var(--sky-400) 50%, transparent)"
         }
       }
     },
     "info-solid": {
       "$type": "color",
-      "$value": "{orbit.orbit-700}"
+      "$value": "{sky.sky-600}"
     }
   },
   "list": {
@@ -3043,17 +3724,81 @@
     }
   },
   "on": {
+    "on-control": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--control-on) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
+    },
     "on-media": {
       "$type": "color",
-      "$value": "{on.on-solid}"
+      "$value": "{white.white}"
+    },
+    "on-selected": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--selected) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
     },
     "on-solid": {
       "$type": "color",
-      "$value": "{white.white}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--brand-solid) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
     },
     "on-viz": {
       "$type": "color",
       "$value": "{slate.slate-900}"
+    },
+    "on-viz-1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--viz-1) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
     },
     "on-viz-2": {
       "$type": "color",
@@ -3164,11 +3909,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8784,
-          0.9451,
+          0.8839,
+          0.9438,
           1.0
         ],
-        "hex": "#e0f1ff"
+        "hex": "#e1f1ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
       }
     },
     "orbit-200": {
@@ -3176,11 +3926,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7412,
-          0.8902,
+          0.72,
+          0.8735,
           1.0
         ],
-        "hex": "#bde3ff"
+        "hex": "#b8dfff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
       }
     },
     "orbit-300": {
@@ -3188,11 +3943,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.5647,
-          0.8235,
+          0.5198,
+          0.8053,
           1.0
         ],
-        "hex": "#90d2ff"
+        "hex": "#85cdff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
       }
     },
     "orbit-400": {
@@ -3205,6 +3965,11 @@
           1.0
         ],
         "hex": "#59c3ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
       }
     },
     "orbit-50": {
@@ -3212,11 +3977,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9373,
-          0.9725,
+          0.9443,
+          0.9724,
           1.0
         ],
-        "hex": "#eff8ff"
+        "hex": "#f1f8ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
       }
     },
     "orbit-500": {
@@ -3224,11 +3994,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.2275,
-          0.6588,
-          0.8863
+          0.349,
+          0.7647,
+          1.0
         ],
-        "hex": "#3aa8e2"
+        "hex": "#59c3ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
       }
     },
     "orbit-600": {
@@ -3236,11 +4011,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0824,
-          0.5608,
-          0.7765
+          0.0188,
+          0.4922,
+          0.6772
         ],
-        "hex": "#158fc6"
+        "hex": "#057ead"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
       }
     },
     "orbit-700": {
@@ -3248,11 +4028,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0,
-          0.4667,
-          0.6471
+          0.0142,
+          0.4323,
+          0.597
         ],
-        "hex": "#0077a5"
+        "hex": "#046e98"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
       }
     },
     "orbit-800": {
@@ -3260,11 +4045,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0,
-          0.3686,
-          0.5098
+          0.011,
+          0.3838,
+          0.5322
         ],
-        "hex": "#005e82"
+        "hex": "#036288"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
       }
     },
     "orbit-900": {
@@ -3272,11 +4062,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0,
-          0.2745,
-          0.3804
+          0.0065,
+          0.2973,
+          0.4165
         ],
-        "hex": "#004661"
+        "hex": "#024c6a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
       }
     },
     "orbit-950": {
@@ -3284,11 +4079,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0,
-          0.1725,
-          0.2471
+          0.0032,
+          0.2054,
+          0.2934
         ],
-        "hex": "#002c3f"
+        "hex": "#01344b"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
+        }
       }
     }
   },
@@ -3393,15 +4193,15 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3794,
-          0.1112,
-          0.0459
+          0.371,
+          0.1191,
+          0.0158
         ],
-        "hex": "#611c0c"
+        "hex": "#5f1e04"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--brand) 45%, var(--black))"
+          "css": "color-mix(in srgb, var(--brand-solid) 45%, var(--black))"
         }
       }
     }
@@ -3466,11 +4266,11 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3658,
-          0.0077,
-          0.2019
+          0.3995,
+          0.0333,
+          0.2253
         ],
-        "hex": "#5d0233"
+        "hex": "#660839"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -3491,11 +4291,11 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.267,
-          0.1545,
+          0.3028,
+          0.175,
           0.0296
         ],
-        "hex": "#442708"
+        "hex": "#4d2d08"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -3582,17 +4382,29 @@
     }
   },
   "secret": {
+    "secret": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6353,
+          0.5137,
+          1.0
+        ],
+        "hex": "#a283ff"
+      }
+    },
     "secret-active": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7869,
-          0.7348,
-          0.9988
+          0.7817,
+          0.7255,
+          0.9938
         ],
         "alpha": 0.78,
-        "hex": "#c9bbff"
+        "hex": "#c7b9fd"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -3605,12 +4417,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.5569,
-          0.3804,
-          0.9686
+          0.5,
+          0.3779,
+          0.8386
         ],
         "alpha": 0.12,
-        "hex": "#8e61f7"
+        "hex": "#8060d6"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -3623,12 +4435,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7115,
-          0.6187,
-          0.9889
+          0.6894,
+          0.6116,
+          0.9429
         ],
         "alpha": 0.2784,
-        "hex": "#b59efc"
+        "hex": "#b09cf0"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -3641,12 +4453,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.6719,
-          0.5576,
-          0.9837
+          0.6409,
+          0.5517,
+          0.9162
         ],
         "alpha": 0.208,
-        "hex": "#ab8efb"
+        "hex": "#a38dea"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -3667,24 +4479,45 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7911,
-          0.7414,
-          0.9993
+          0.7869,
+          0.7319,
+          0.9967
         ],
         "alpha": 0.868,
-        "hex": "#cabdff"
+        "hex": "#c9bbfe"
       },
       "$extensions": {
         "com.sedna-ui": {
           "css": "color-mix(in srgb, var(--secret-fg), var(--secret-bg) 15%)"
         }
       }
+    },
+    "secret-in": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6353,
+          0.5137,
+          1.0
+        ],
+        "hex": "#a283ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    },
+    "secret-mark": {
+      "$type": "color",
+      "$value": "{violet.violet-500}"
     }
   },
   "selected": {
     "selected": {
       "$type": "color",
-      "$value": "{brand.brand}"
+      "$value": "{brand.brand-soft}"
     }
   },
   "sev": {
@@ -3698,7 +4531,20 @@
     },
     "sev-1-fg": {
       "$type": "color",
-      "$value": "{on.on-solid}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--sev-1-bg) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
     },
     "sev-1-solid": {
       "$type": "color",
@@ -3778,21 +4624,21 @@
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--orbit-400) 13%, transparent)"
+          "css": "color-mix(in srgb, var(--sky-400) 13%, transparent)"
         }
       }
     },
     "sev-4-border": {
       "$type": "color",
-      "$value": "{orbit.orbit-800}"
+      "$value": "{sky.sky-800}"
     },
     "sev-4-fg": {
       "$type": "color",
-      "$value": "{orbit.orbit-300}"
+      "$value": "{sky.sky-300}"
     },
     "sev-4-solid": {
       "$type": "color",
-      "$value": "{orbit.orbit-500}"
+      "$value": "{sky.sky-500}"
     },
     "sev-5-bg": {
       "$type": "color",
@@ -3800,7 +4646,7 @@
         "colorSpace": "srgb",
         "components": [
           0.5804,
-          0.6392,
+          0.6393,
           0.7216
         ],
         "alpha": 0.08,
@@ -4232,7 +5078,7 @@
   "sidebar": {
     "sidebar-active": {
       "$type": "color",
-      "$value": "{coral.coral-600}"
+      "$value": "{brand.brand-soft}"
     },
     "sidebar-bg": {
       "$type": "color",
@@ -4300,6 +5146,195 @@
       }
     }
   },
+  "sky": {
+    "sky-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8839,
+          0.9438,
+          1.0
+        ],
+        "hex": "#e1f1ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
+      }
+    },
+    "sky-200": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.72,
+          0.8735,
+          1.0
+        ],
+        "hex": "#b8dfff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
+      }
+    },
+    "sky-300": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5198,
+          0.8053,
+          1.0
+        ],
+        "hex": "#85cdff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
+      }
+    },
+    "sky-400": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.349,
+          0.7647,
+          1.0
+        ],
+        "hex": "#59c3ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
+      }
+    },
+    "sky-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9443,
+          0.9724,
+          1.0
+        ],
+        "hex": "#f1f8ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
+      }
+    },
+    "sky-500": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.349,
+          0.7647,
+          1.0
+        ],
+        "hex": "#59c3ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
+      }
+    },
+    "sky-600": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0188,
+          0.4922,
+          0.6772
+        ],
+        "hex": "#057ead"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
+      }
+    },
+    "sky-700": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0142,
+          0.4323,
+          0.597
+        ],
+        "hex": "#046e98"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
+      }
+    },
+    "sky-800": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.011,
+          0.3838,
+          0.5322
+        ],
+        "hex": "#036288"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
+      }
+    },
+    "sky-900": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0065,
+          0.2973,
+          0.4165
+        ],
+        "hex": "#024c6a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
+      }
+    },
+    "sky-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0032,
+          0.2054,
+          0.2934
+        ],
+        "hex": "#01344b"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
+        }
+      }
+    }
+  },
   "slate": {
     "slate-100": {
       "$type": "color",
@@ -4307,10 +5342,15 @@
         "colorSpace": "srgb",
         "components": [
           0.9333,
-          0.9569,
+          0.9568,
           0.9843
         ],
         "hex": "#eef4fb"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.9646 min(calc(c * 0.2855), 0.0135) calc(h - 13.67))"
+        }
       }
     },
     "slate-200": {
@@ -4320,9 +5360,14 @@
         "components": [
           0.8667,
           0.9059,
-          0.9529
+          0.953
         ],
         "hex": "#dde7f3"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.9240 min(calc(c * 0.4907), 0.03) calc(h - 12.87))"
+        }
       }
     },
     "slate-300": {
@@ -4335,6 +5380,11 @@
           0.898
         ],
         "hex": "#c8d5e5"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.8680 min(calc(c * 0.6600), 0.052) calc(h - 12.17))"
+        }
       }
     },
     "slate-400": {
@@ -4343,10 +5393,15 @@
         "colorSpace": "srgb",
         "components": [
           0.5804,
-          0.6392,
+          0.6393,
           0.7216
         ],
         "hex": "#94a3b8"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.7107 min(calc(c * 0.8817), 0.12) calc(h - 8.97))"
+        }
       }
     },
     "slate-50": {
@@ -4354,11 +5409,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.9725,
-          0.9804,
-          0.9882
+          0.9726,
+          0.9805,
+          0.9883
         ],
         "hex": "#f8fafc"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.9842 min(calc(c * 0.0857), 0.006) calc(h - 17.90))"
+        }
       }
     },
     "slate-500": {
@@ -4367,10 +5427,15 @@
         "colorSpace": "srgb",
         "components": [
           0.4392,
-          0.4941,
+          0.4942,
           0.5765
         ],
         "hex": "#707e93"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.5892 min(calc(c * 0.9108), 0.17) calc(h - 7.39))"
+        }
       }
     },
     "slate-600": {
@@ -4378,11 +5443,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3176,
+          0.3177,
           0.3686,
           0.4471
         ],
         "hex": "#515e72"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.4786 min(calc(c * 0.9096), 0.14) calc(h - 6.84))"
+        }
       }
     },
     "slate-700": {
@@ -4395,6 +5465,11 @@
           0.3333
         ],
         "hex": "#354255"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.3757 min(calc(c * 0.9274), 0.11) calc(h - 7.97))"
+        }
       }
     },
     "slate-750": {
@@ -4402,11 +5477,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1647,
+          0.1648,
           0.2118,
           0.2863
         ],
         "hex": "#2a3649"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.3307 min(calc(c * 0.9426), 0.1) calc(h - 6.32))"
+        }
       }
     },
     "slate-800": {
@@ -4414,11 +5494,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1176,
+          0.1177,
           0.1608,
           0.2314
         ],
         "hex": "#1e293b"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.2795 min(calc(c * 0.9253), 0.09) calc(h - 5.72))"
+        }
       }
     },
     "slate-850": {
@@ -4431,6 +5516,11 @@
           0.2
         ],
         "hex": "#162033"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.2441 min(calc(c * 0.9866), 0.09) calc(h - 3.17))"
+        }
       }
     },
     "slate-900": {
@@ -4443,6 +5533,11 @@
           0.1647
         ],
         "hex": "#0f172a"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--base-in) srgb-linear calc(r * var(--sink-base)) calc(g * var(--sink-base)) calc(b * var(--sink-base)))"
+        }
       }
     },
     "slate-925": {
@@ -4455,6 +5550,11 @@
           0.1451
         ],
         "hex": "#0a1225"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.1860 min(calc(c * 1.0248), 0.1) calc(h - 0.34))"
+        }
       }
     },
     "slate-950": {
@@ -4463,10 +5563,15 @@
         "colorSpace": "srgb",
         "components": [
           0.0157,
-          0.0275,
+          0.0274,
           0.1059
         ],
         "hex": "#04071b"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "oklch(from var(--slate-900) 0.1395 min(calc(c * 1.1129), 0.07) calc(h + 4.87))"
+        }
       }
     }
   },
@@ -4565,7 +5670,7 @@
         "colorSpace": "srgb",
         "components": [
           0.0157,
-          0.0275,
+          0.0274,
           0.1059
         ],
         "alpha": 0.62,
@@ -4590,7 +5695,7 @@
   "state": {
     "state-accent": {
       "$type": "color",
-      "$value": "{brand.brand}"
+      "$value": "{brand.brand-soft}"
     }
   },
   "surface": {
@@ -4658,7 +5763,7 @@
   "switch": {
     "switch-knob-off": {
       "$type": "color",
-      "$value": "{on.on-solid}"
+      "$value": "{white.white}"
     }
   },
   "tab": {
@@ -4921,16 +6026,38 @@
     }
   },
   "violet": {
+    "violet-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9406,
+          0.9275,
+          1.0
+        ],
+        "hex": "#f0edff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)))"
+        }
+      }
+    },
     "violet-200": {
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.8706,
-          0.8431,
+          0.866,
+          0.8341,
           1.0
         ],
-        "hex": "#ded7ff"
+        "hex": "#ddd5ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)))"
+        }
       }
     },
     "violet-300": {
@@ -4938,11 +6065,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7961,
-          0.749,
+          0.7929,
+          0.7394,
           1.0
         ],
-        "hex": "#cbbfff"
+        "hex": "#cabdff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)))"
+        }
       }
     },
     "violet-400": {
@@ -4950,11 +6082,33 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.7137,
-          0.6353,
+          0.7348,
+          0.6605,
           1.0
         ],
-        "hex": "#b6a2ff"
+        "hex": "#bba8ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)))"
+        }
+      }
+    },
+    "violet-50": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9709,
+          0.9646,
+          1.0
+        ],
+        "hex": "#f8f6ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)))"
+        }
       }
     },
     "violet-500": {
@@ -4967,6 +6121,11 @@
           1.0
         ],
         "hex": "#a283ff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)))"
+        }
       }
     },
     "violet-600": {
@@ -4974,11 +6133,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.5569,
-          0.3804,
-          0.9686
+          0.5,
+          0.3779,
+          0.8386
         ],
-        "hex": "#8e61f7"
+        "hex": "#8060d6"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)))"
+        }
       }
     },
     "violet-700": {
@@ -4986,11 +6150,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4588,
-          0.2941,
-          0.8275
+          0.4393,
+          0.3305,
+          0.7408
         ],
-        "hex": "#754bd3"
+        "hex": "#7054bd"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)))"
+        }
       }
     },
     "violet-800": {
@@ -4998,11 +6167,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.3647,
-          0.2157,
-          0.6784
+          0.3901,
+          0.2922,
+          0.6617
         ],
-        "hex": "#5d37ad"
+        "hex": "#634ba9"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)))"
+        }
       }
     },
     "violet-900": {
@@ -5010,18 +6184,40 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.2706,
-          0.149,
-          0.5216
+          0.3024,
+          0.2238,
+          0.5204
         ],
-        "hex": "#452685"
+        "hex": "#4d3985"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)))"
+        }
+      }
+    },
+    "violet-950": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2091,
+          0.151,
+          0.3702
+        ],
+        "hex": "#35275e"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)))"
+        }
       }
     }
   },
   "viz": {
     "viz-1": {
       "$type": "color",
-      "$value": "{brand.brand}"
+      "$value": "{brand.brand-soft}"
     },
     "viz-2": {
       "$type": "color",
@@ -5029,7 +6225,7 @@
     },
     "viz-3": {
       "$type": "color",
-      "$value": "{orange.orange-400}"
+      "$value": "{orange.orange-300}"
     },
     "viz-4": {
       "$type": "color",
@@ -5049,9 +6245,21 @@
     }
   },
   "warn": {
+    "warn": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9608,
+          0.6196,
+          0.0431
+        ],
+        "hex": "#f59e0b"
+      }
+    },
     "warn-active": {
       "$type": "color",
-      "$value": "{amber.amber-900}"
+      "$value": "{amber.amber-800}"
     },
     "warn-bg": {
       "$type": "color",
@@ -5080,12 +6288,12 @@
           0.6196,
           0.0431
         ],
-        "alpha": 0.28,
+        "alpha": 0.24,
         "hex": "#f59e0b"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--amber-500) 28%, transparent)"
+          "css": "color-mix(in srgb, var(--amber-500) 24%, transparent)"
         }
       }
     },
@@ -5117,11 +6325,45 @@
     },
     "warn-hover": {
       "$type": "color",
-      "$value": "{amber.amber-800}"
+      "$value": "{amber.amber-700}"
+    },
+    "warn-in": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9608,
+          0.6196,
+          0.0431
+        ],
+        "hex": "#f59e0b"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))"
+        }
+      }
+    },
+    "warn-mark": {
+      "$type": "color",
+      "$value": "{amber.amber-500}"
     },
     "warn-on-solid": {
       "$type": "color",
-      "$value": "{on.on-solid}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
     },
     "warn-ring": {
       "$type": "color",
@@ -5161,7 +6403,7 @@
     },
     "warn-solid": {
       "$type": "color",
-      "$value": "{amber.amber-700}"
+      "$value": "{amber.amber-600}"
     }
   },
   "white": {

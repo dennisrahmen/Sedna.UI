@@ -89,7 +89,7 @@
 .btn-bare:disabled { cursor: not-allowed; }
 /* Link-coloured, for an identifier that goes somewhere. It underlines on hover
    because that is where a reader looks for the affordance an <a> would have. */
-.btn-bare--link { color: var(--accent); }
+.btn-bare--link { color: var(--accent-text); }
 .btn-bare--link:hover { text-decoration: underline; }
 
 /* ── Floating action button ─────────────────────────────────────────────────
@@ -116,7 +116,7 @@
     --fab-size: 3rem;
     min-height: var(--fab-size);
     padding: 0 var(--space-8);
-    background: var(--brand);
+    background: var(--brand-solid);
     border: 1px solid var(--brand-edge);
     border-radius: var(--radius-pill);
     color: var(--on-solid);

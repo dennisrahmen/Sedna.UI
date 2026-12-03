@@ -186,7 +186,7 @@ button.inbox-item-title {
     height: 6px;
     margin-inline-end: var(--space-3);
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-soft);
     vertical-align: calc((1cap - 6px) / 2);
 }
 

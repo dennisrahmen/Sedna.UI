@@ -373,8 +373,9 @@ Remix Icon is bundled in the package. Link `_content/Sedna.UI/lib/remixicon/remi
 ### CSS variables
 
 The only file in this project that may contain `:root { --… }` is `wwwroot/css/brand.css`, and it may
-only **redefine tokens the library already declares** — normally `--brand*`, `--accent` and
-`--sidebar-active`.
+only **redefine tokens the library already declares** — normally the main colours — `--brand`, `--accent`, `--info`, `--go`, `--warn`, `--danger`, `--secret` and
+`--base` — from which every shade, text colour, edge, tint and ring follows. A role (`--brand-hover`, `--go-fg`) is set
+only when the one worked out is not wanted.
 
 Every colour token it redefines sits inside the two `@media (forced-colors: none) and …` blocks of the
 library's getting-started page — not in the system's high contrast, and not in the app's `data-contrast="more"`;
@@ -439,11 +440,11 @@ That makes discipline the only thing left protecting the shared design:
 - **A band that keeps its own variant is `data-variant="dark"` (or `"light"`) on its element.** Everything
   inside reads as that variant — text, `.btn`, `.btn--ghost`, badges, links, fields — in the colour-blind
   palette and high contrast too, and keeps the page's density and this app's tokens that do not differ by
-  variant. This app's override of a token that differs by variant (`--brand`, `--brand-text`, `--accent`
+  variant. This app's override of a token that differs by variant (`--brand-text`, `--accent-text`
   and most colour roles) names the subtree in its selector: `:root, :root :where([data-variant="dark"]) { … }`
   for the dark value and `:root[data-variant="light"], :root [data-variant="light"] { … }` for the light
-  one. A token that is the same in both variants (a radius, a font, a duration) needs only `:root`. A palette
-  set through a registered theme needs nothing.
+  one. A token that is the same in both variants (a radius, a font, a duration) needs only `:root`. The main colours
+  and a registered theme need nothing.
 - **Never use `!important` against the library.** Layer order inverts for important declarations, so it
   is not needed and makes the result harder to reason about, not easier.
 - **To change this app's background, register a theme — do not override `--bg`.**

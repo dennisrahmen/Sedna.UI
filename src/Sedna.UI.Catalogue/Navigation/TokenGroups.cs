@@ -55,7 +55,7 @@ internal static class TokenGroups
         new("Colour roles", "Surfaces, text, lines", [
             "--bg", "--bg-elevated", "--bg-hover", "--fg", "--fg-soft", "--muted", "--placeholder",
             "--border", "--border-strong", "--border-hover", "--divider", "--card-bg",
-            "--surface-soft", "--surface-strong", "--on-solid", "--on-media", "--on-viz", "--on-viz-2", "--redacted",
+            "--surface-soft", "--surface-strong", "--on-solid", "--on-control", "--on-viz-1", "--on-selected", "--on-media", "--on-viz", "--on-viz-2", "--redacted",
         ]),
 
         new("Colour roles", "Named surfaces and elevation", [
@@ -64,10 +64,10 @@ internal static class TokenGroups
         ]),
 
         new("Colour roles", "Brand", [
-            "--brand", "--brand-hover", "--brand-active", "--brand-soft", "--brand-text",
+            "--brand-solid", "--brand-hover", "--brand-active", "--brand-soft", "--brand-text",
             "--brand-tint", "--brand-tint-strong",
             "--brand-ring", "--brand-ring-soft", "--brand-ring-check",
-            "--brand-glow", "--brand-edge", "--accent",
+            "--brand-glow", "--brand-edge", "--accent-text",
             // The deep shade of the brand a QR code is inked with: dark on every theme, because a camera reads dark on light.
             "--qr-brand-ink",
             // The accent inside a state illustration. It lives with the brand tokens
@@ -108,23 +108,23 @@ internal static class TokenGroups
         new("Controls and chrome", "Panel bars", ["--modal-head-bg", "--modal-foot-bg", "--card-head-bg"]),
 
         new("Status", "Go (sends outward)", [
-            "--go-solid", "--go-on-solid", "--go-hover", "--go-active", "--go-bg", "--go-bg-hover", "--go-bg-active",
+            "--go-solid", "--go-on-solid", "--go-mark", "--go-hover", "--go-active", "--go-bg", "--go-bg-hover", "--go-bg-active",
             "--go-border", "--go-fg", "--go-ring",
         ]),
 
         new("Status", "Warn (control changes)", [
-            "--warn-solid", "--warn-on-solid", "--warn-hover", "--warn-active", "--warn-bg", "--warn-bg-hover",
+            "--warn-solid", "--warn-on-solid", "--warn-mark", "--warn-hover", "--warn-active", "--warn-bg", "--warn-bg-hover",
             "--warn-bg-active", "--warn-border", "--warn-fg", "--warn-ring", "--warn-ring-solid",
         ]),
 
         new("Status", "Danger", [
-            "--danger-solid", "--danger-on-solid", "--danger-hover", "--danger-active", "--danger-bg", "--danger-bg-hover", "--danger-bg-active",
+            "--danger-solid", "--danger-on-solid", "--danger-mark", "--danger-hover", "--danger-active", "--danger-bg", "--danger-bg-hover", "--danger-bg-active",
             "--danger-border", "--danger-border-strong", "--danger-fg", "--danger-ring",
         ]),
 
         new("Status", "Info and secret", [
             "--info-bg", "--info-bg-hover", "--info-bg-active", "--info-border", "--info-fg",
-            "--info-solid", "--info-on-solid", "--info-hover", "--info-active", "--info-ring",
+            "--info-solid", "--info-on-solid", "--info-mark", "--secret-mark", "--info-hover", "--info-active", "--info-ring",
             "--secret-bg", "--secret-bg-hover", "--secret-bg-active", "--secret-border", "--secret-fg",
             "--secret-hover", "--secret-active",
         ]),
@@ -302,40 +302,46 @@ internal static class TokenGroups
         new("Palette", "White and black", [
             "--white", "--black"
         ]),
+        // The colours an app sets. Every other palette token and every role is worked out from them.
+        new("Palette", "Main colours", [
+            "--base", "--brand", "--accent", "--info", "--go", "--warn", "--danger", "--secret", "--indigo"
+        ]),
+        // The pieces of the ramps' formulas, held as text. They mean something only inside a relative
+        // colour, and an app does not set them.
+        new("Palette", "How the ramps are worked out", [
+            "--base-in", "--brand-in", "--accent-in", "--info-in", "--go-in", "--warn-in", "--danger-in", "--secret-in", "--indigo-in", "--lum", "--lift-50", "--lift-100", "--lift-200", "--lift-300", "--lift-400", "--lift-500",
+            "--sink-base", "--sink-600", "--sink-700", "--sink-800", "--sink-900", "--sink-950",
+            "--vivid-600", "--vivid-700", "--vivid-800", "--vivid-900", "--vivid-950", "--ink"
+        ], Swatch: false, Note: "Not for an app to set: each holds a piece of the formula that works a ramp out of a main colour."),
         new("Palette", "Slate (the neutral spine)", [
             "--slate-50", "--slate-100", "--slate-200", "--slate-300", "--slate-400",
             "--slate-500", "--slate-600", "--slate-700", "--slate-750", "--slate-800",
             "--slate-850", "--slate-900", "--slate-925", "--slate-950"
         ]),
         new("Palette", "Coral (the brand ramp)", [
-            "--coral-50", "--coral-100", "--coral-200", "--coral-300", "--coral-400",
-            "--coral-500", "--coral-600", "--coral-700", "--coral-800", "--coral-900",
-            "--coral-950"
+            "--coral-50", "--coral-100", "--coral-200", "--coral-300", "--coral-400", "--coral-500", "--coral-600", "--coral-700", "--coral-800", "--coral-900", "--coral-950"
         ]),
-        new("Palette", "Orbit (accent and information)", [
-            "--orbit-50", "--orbit-100", "--orbit-200", "--orbit-300", "--orbit-400",
-            "--orbit-500", "--orbit-600", "--orbit-700", "--orbit-800", "--orbit-900",
-            "--orbit-950"
+        new("Palette", "Orbit (accent)", [
+            "--orbit-50", "--orbit-100", "--orbit-200", "--orbit-300", "--orbit-400", "--orbit-500", "--orbit-600", "--orbit-700", "--orbit-800", "--orbit-900", "--orbit-950"
+        ]),
+        new("Palette", "Sky (information)", [
+            "--sky-50", "--sky-100", "--sky-200", "--sky-300", "--sky-400", "--sky-500", "--sky-600", "--sky-700", "--sky-800", "--sky-900", "--sky-950"
         ]),
         new("Palette", "Navy (mark and illustration only)", [
             "--navy-50", "--navy-100", "--navy-200", "--navy-300", "--navy-400", "--navy-500",
             "--navy-600", "--navy-700", "--navy-800", "--navy-900", "--navy-950"
         ]),
         new("Palette", "Green (go)", [
-            "--green-200", "--green-300", "--green-400", "--green-500", "--green-600",
-            "--green-700", "--green-800", "--green-900"
+            "--green-50", "--green-100", "--green-200", "--green-300", "--green-400", "--green-500", "--green-600", "--green-700", "--green-800", "--green-900", "--green-950"
         ]),
         new("Palette", "Amber (warn)", [
-            "--amber-200", "--amber-300", "--amber-400", "--amber-500", "--amber-600",
-            "--amber-700", "--amber-800", "--amber-900"
+            "--amber-50", "--amber-100", "--amber-200", "--amber-300", "--amber-400", "--amber-500", "--amber-600", "--amber-700", "--amber-800", "--amber-900", "--amber-950"
         ]),
         new("Palette", "Crimson (danger)", [
-            "--crimson-200", "--crimson-300", "--crimson-400", "--crimson-500",
-            "--crimson-600", "--crimson-700", "--crimson-800", "--crimson-900"
+            "--crimson-50", "--crimson-100", "--crimson-200", "--crimson-300", "--crimson-400", "--crimson-500", "--crimson-600", "--crimson-700", "--crimson-800", "--crimson-900", "--crimson-950"
         ]),
         new("Palette", "Violet (secret)", [
-            "--violet-200", "--violet-300", "--violet-400", "--violet-500", "--violet-600",
-            "--violet-700", "--violet-800", "--violet-900"
+            "--violet-50", "--violet-100", "--violet-200", "--violet-300", "--violet-400", "--violet-500", "--violet-600", "--violet-700", "--violet-800", "--violet-900", "--violet-950"
         ]),
         new("Palette", "Cyan", [
             "--cyan-200", "--cyan-300", "--cyan-400", "--cyan-500", "--cyan-600", "--cyan-700",
@@ -350,8 +356,7 @@ internal static class TokenGroups
             "--teal-800", "--teal-900"
         ]),
         new("Palette", "Indigo (inline code)", [
-            "--indigo-200", "--indigo-300", "--indigo-400", "--indigo-500", "--indigo-600",
-            "--indigo-700", "--indigo-800", "--indigo-900"
+            "--indigo-50", "--indigo-100", "--indigo-200", "--indigo-300", "--indigo-400", "--indigo-500", "--indigo-600", "--indigo-700", "--indigo-800", "--indigo-900", "--indigo-950"
         ]),
     ];
 

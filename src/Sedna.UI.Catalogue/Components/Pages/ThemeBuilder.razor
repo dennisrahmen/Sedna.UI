@@ -8,9 +8,9 @@
 
 <CatHead Title="Theme builder">
     Every token an app may redefine, in dark and light, with this page taking each change on as you
-    make it. Start from a brand colour, change anything else one token at a time, and copy the
+    make it. Set the main colours, change anything else one token at a time, and copy the
     <code>brand.css</code> at the bottom: it holds only what you changed. The registered themes this
-    site switches between, and how to pin a colour a brand guide mandates, are on the same page.
+    site switches between are on the same page.
 </CatHead>
 
 @* The generated brand.css, applied to this page as it is. Rendered by Blazor from state, so
@@ -27,10 +27,10 @@
 <p class="cat-lede">
     Four themes are registered on this site, applied by flipping <code>data-theme</code> and
     <code>data-variant</code> on <code>&lt;html&gt;</code> for the rest of this site.
-    <strong>Forest</strong> moves both halves, brand and base ramp; <strong>Cobalt</strong> moves the
-    brand only; <strong>Graphite</strong> the base only. A brand hue landing within ~15° of a
-    semantic family has to move that family — which is why Forest also moves <code>go</code> and
-    Cobalt moves <code>orbit</code>. Cobalt moves <code>indigo</code> as well, because its blue
+    <strong>Forest</strong> moves the base and the brand; <strong>Cobalt</strong> moves the brand;
+    <strong>Graphite</strong> the base only. A brand hue landing within ~15° of a
+    semantic family has to move that family — which is why Forest also moves <code>--go</code> and
+    Cobalt moves <code>--accent</code> and <code>--info</code>. Cobalt moves <code>--indigo</code> as well, because its blue
     brand is the first series colour and indigo the sixth.
 </p>
 
@@ -123,61 +123,34 @@
 </CatGroup>
 
 <CatGroup Title="Build a theme">
-<h3 id="quick-start">Quick start <CatAnchor Id="quick-start" /></h3>
+<h3 id="quick-start">Main colours <CatAnchor Id="quick-start" /></h3>
 
 <p class="cat-lede">
-    Three colours generate whole ramps, the way the built-in themes are made: every brand role, tint,
-    ring and glow points at the brand ramp, links and the info family at the accent ramp, and every
-    surface, border and grey text at the base ramp, in both variants.
+    One colour per family. Every shade, text colour, edge, tint and ring of a family is worked out
+    from its main colour, in both variants, with the contrast each needs: a main colour is used as it
+    is wherever it already reads, and moved only as far as the text or edge on it requires. The base
+    is the dark canvas; the cards, borders, grey text and the light variant follow from it.
 </p>
 
 <div class="card">
     <div class="card-body">
-        <div class="sedna-grid sedna-grid--fit">
-            <div class="form-field">
-                <label class="form-label" for="theme-brand">Brand colour</label>
-                <div class="sedna-row sedna-gap-12">
-                    <input class="form-color" id="theme-brand" type="color"
-                           value="@brand" @oninput="BrandChanged" />
-                    <input class="form-input" type="text" value="@brand" @onchange="BrandChanged"
-                           aria-label="Brand colour as hex" spellcheck="false" id="theme-brand-hex" />
+        <div class="sedna-grid sedna-grid--fit" id="theme-mains">
+            @foreach (var main in BrandCssBuilder.Mains)
+            {
+                var id = "theme-main-" + main.Token[2..];
+                var shown = given.GetValueOrDefault(main.Token) ?? main.Sedna;
+                <div class="form-field">
+                    <label class="form-label" for="@id">@main.Name <span class="text-mono text-sm text-muted">@main.Token</span></label>
+                    <div class="sedna-row sedna-gap-12">
+                        <input class="form-color" id="@id" type="color" value="@shown"
+                               @oninput="e => MainChanged(main.Token, e.Value?.ToString())" />
+                        <input class="form-input" type="text" value="@shown" id="@(id)-hex"
+                               @onchange="e => MainChanged(main.Token, e.Value?.ToString())"
+                               aria-label="@($"{main.Name} as hex")" spellcheck="false" />
+                    </div>
+                    <p class="form-hint">@main.Reads</p>
                 </div>
-                <p class="form-hint">
-                    The colour your brand is seen in. The step buttons fill with is solved from it
-                    for white text.
-                </p>
-            </div>
-
-            <div class="form-field">
-                <label class="form-check">
-                    <input type="checkbox" checked="@changeAccent" @onchange="AccentToggled" id="theme-accent-on" />
-                    <span>Change the accent</span>
-                </label>
-                <div class="sedna-row sedna-gap-12">
-                    <input class="form-color" id="theme-accent" type="color" value="@accent"
-                           @oninput="AccentChanged" disabled="@(!changeAccent)" aria-label="Accent colour" />
-                    <input class="form-input" type="text" value="@accent" @onchange="AccentChanged"
-                           aria-label="Accent colour as hex" spellcheck="false" disabled="@(!changeAccent)" />
-                </div>
-                <p class="form-hint">Links, and the info family.</p>
-            </div>
-
-            <div class="form-field">
-                <label class="form-check">
-                    <input type="checkbox" checked="@changeCanvas" @onchange="CanvasToggled" id="theme-canvas-on" />
-                    <span>Change the base</span>
-                </label>
-                <div class="sedna-row sedna-gap-12">
-                    <input class="form-color" id="theme-canvas" type="color" value="@canvas"
-                           @oninput="CanvasChanged" disabled="@(!changeCanvas)" aria-label="Canvas colour" />
-                    <input class="form-input" type="text" value="@canvas" @onchange="CanvasChanged"
-                           aria-label="Canvas colour as hex" spellcheck="false" disabled="@(!changeCanvas)" />
-                </div>
-                <p class="form-hint">
-                    The dark canvas. The cards, borders, grey text and the whole light variant
-                    follow from it.
-                </p>
-            </div>
+            }
         </div>
     </div>
 </div>
@@ -196,8 +169,8 @@
 <h3 id="tokens">Every token <CatAnchor Id="tokens" /></h3>
 
 <p class="cat-lede">
-    A value left empty keeps what is shown in grey: the library's own, or what the quick start
-    generated. A <strong>role</strong> is what the stylesheet paints with, and can differ between
+    A value left empty keeps what is shown in grey: the library's own, or what the main colours
+    work out to. A <strong>role</strong> is what the stylesheet paints with, and can differ between
     dark and light; a <strong>palette</strong> step is one colour in both, and every role pointing at
     it follows. Type any CSS value &mdash; a colour, <code>var(--coral-700)</code>, a
     <code>color-mix()</code>, a length.
@@ -430,7 +403,7 @@
 <p class="cat-lede">
     Colour says what a thing means before anyone reads it. A brand within 15&deg; of hue of a status
     family reads as that status &mdash; a red brand beside a red danger button says &ldquo;danger&rdquo;
-    twice. The distance is measured in OKLCH hue, between <code>--brand</code> and each family's fill.
+    twice. The distance is measured in OKLCH hue, between <code>--brand-solid</code> and each family's fill.
 </p>
 
 <div class="card" id="theme-hue">
@@ -461,14 +434,48 @@
     </table>
 </div>
 
+<h3 id="ramps">Shades <CatAnchor Id="ramps" /></h3>
+
+<p class="cat-lede">
+    What each main colour works out to, step 50 (lightest) to 950. Every step has the same relative
+    luminance for every hue, so the steps roles point at carry their contrast whatever you choose:
+    600 is the filled step, white text on it at 4.6:1; 400 and 500 are the text and edge steps on a
+    dark surface, 800 the text step on a light one.
+</p>
+
+<div class="card" id="theme-ramps">
+    <table class="table table--stack">
+        <thead><tr><th>Family</th><th>Shades</th></tr></thead>
+        <tbody>
+            @foreach (var family in RampFamilies)
+            {
+                <tr>
+                    <td data-label="Family"><span class="text-mono">@family.Token</span></td>
+                    <td data-label="Shades">
+                        <span class="cat-pair">
+                            @foreach (var step in SednaRamp.StandardSteps)
+                            {
+                                var name = $"--{family.Ramp}-{step}";
+                                if (result.DarkColours.TryGetValue(name, out var chip))
+                                {
+                                    <span class="cat-pair-chip" style="background:@chip.Hex" title="@($"{name} {chip.Hex}")"></span>
+                                }
+                            }
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
 <h3 id="brand-css">Your brand.css <CatAnchor Id="brand-css" /></h3>
 
 <p class="cat-lede">
     Load it after <code>Sedna.UI.css</code> &mdash; <a href="/getting-started">Getting started</a> has
-    the host page. The palette steps carry every role that points at them; a role you set yourself is
-    written for each variant it differs in. To register the ramps as a selectable theme in C# instead,
-    pass the same colours to <code>SednaRamp.FromAnchor</code> and <code>SednaRamp.Surface</code>;
-    <a href="#exact-brand">Pin a mandated colour</a>, below, shows how.
+    the host page. The main colours carry every role worked out from them; a role you set yourself is
+    written for each variant it differs in. To register the same colours as a selectable theme in C#
+    instead, pass them to <code>SednaColours</code> in a <code>SednaTheme</code>.
 </p>
 
 <div class="sedna-row sedna-gap-20 sedna-wrap sedna-mb-24" id="theme-summary">
@@ -486,49 +493,9 @@
 
 </CatGroup>
 
-<CatGroup Title="Exact brand colour">
-<h3 id="exact-brand">Pin a mandated colour <CatAnchor Id="exact-brand" /></h3>
-
-<p class="cat-lede">
-    <code>SednaRamp.FromAnchor</code> takes the anchor's hue and chroma and reads its
-    <em>lightness</em> off the curve every family shares, so the step you anchored comes back a
-    different colour — close, deliberate, and wrong for a corporate design that mandates a hex.
-    <code>exactAnchor: true</code> keeps that one step verbatim and still generates the rest around
-    it.
-</p>
-
-<div class="cat-swatches">
-    @foreach (var step in PinnedSteps)
-    {
-        <div class="cat-swatch">
-            <span class="cat-chip" style="background: @Pinned[step]"></span>
-            <div class="cat-swatch-text">
-                <div class="cat-swatch-name">Step @step</div>
-                <div class="cat-swatch-value">@Pinned[step] — from the curve: @Curve[step]</div>
-            </div>
-        </div>
-    }
-</div>
-
-<CatSnippet Name="Branding/ExactAnchor.txt" Title="Pinned anchor step">
-    <p>
-        With <code>exactAnchor: true</code>, step 600 above is the anchor itself; its neighbours are
-        the ordinary generated steps. Use it for the one colour a brand guide names, not for a whole
-        ramp — pinning every step by hand is what the dictionary constructor is for.
-    </p>
-</CatSnippet>
-
-<CatSnippet Name="Branding/WithStep.txt" Title="Step from another colour">
-    <p>
-        <code>exactAnchor</code> keeps the colour a ramp is generated from, so its hue reaches every
-        step. When the hue comes from one colour and the mandated step from another, generate from
-        the first and pin the second with <code>WithStep</code>.
-    </p>
-</CatSnippet>
-
-</CatGroup>
-
 @code {
+    private readonly Dictionary<string, string> given = new(StringComparer.Ordinal);
+
     [CascadingParameter] private HttpContext? Http { get; set; }
 
     /// <summary>
@@ -537,19 +504,12 @@
     /// the router brought the page up inside a circuit with no request of its own.
     /// </summary>
     [PersistentState] public string? Nonce { get; set; }
-
-    private string brand = BrandCssBuilder.SednaRed;
-    private string accent = BrandCssBuilder.OrbitBlue;
-    private string canvas = BrandCssBuilder.DeepSpace;
-    private bool changeAccent;
-    private bool changeCanvas;
-
     private readonly Dictionary<string, string> dark = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> light = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> problems = new(StringComparer.Ordinal);
     private HashSet<string> changedNames = new(StringComparer.Ordinal);
 
-    private QuickStart start = BrandCssBuilder.Ramps(BrandCssBuilder.SednaRed);
+    private MainColours start = BrandCssBuilder.Choose(new Dictionary<string, string>());
     private ThemeResult result = default!;
     private string groupSlug = "";
     private string filter = "";
@@ -572,15 +532,13 @@
     private bool IsCompact => Settings.Current.Density == "compact";
     private bool IsRtl => Settings.Current.Direction == "rtl";
 
-    /// <summary>
-    /// A neutral red standing in for a mandated corporate brand colour, generated both ways so the
-    /// difference at the anchor step is visible rather than described.
-    /// </summary>
-    private const string MandatedBrand = "#D62828";
-
-    private static readonly int[] PinnedSteps = [500, 600, 700];
-    private static readonly SednaRamp Curve = SednaRamp.FromAnchor(MandatedBrand, 600);
-    private static readonly SednaRamp Pinned = SednaRamp.FromAnchor(MandatedBrand, 600, exactAnchor: true);
+    /// <summary>The ramps of the families, with the main colour each is worked out from.</summary>
+    private static readonly (string Token, string Ramp)[] RampFamilies =
+    [
+        ("--base", "slate"), ("--brand", "coral"), ("--accent", "orbit"), ("--info", "sky"),
+        ("--go", "green"), ("--warn", "amber"), ("--danger", "crimson"), ("--secret", "violet"),
+        ("--indigo", "indigo"),
+    ];
 
     private bool IsLight => Settings.Current.Variant == "light";
     private bool IsDark => !IsLight;
@@ -589,7 +547,7 @@
     {
         // The brand group first: it is where most themes start.
         Nonce ??= ContentSecurityPolicy.NonceOf(Http);
-        groupSlug = (Library.Groups.FirstOrDefault(g => g.Tokens.Any(t => t.Name == "--brand")) ?? Library.Groups[0]).Slug;
+        groupSlug = (Library.Groups.FirstOrDefault(g => g.Tokens.Any(t => t.Name == "--brand-solid")) ?? Library.Groups[0]).Slug;
         Settings.Changed += Refresh;
         Rebuild();
     }
@@ -751,52 +709,23 @@
         dark.Clear();
         light.Clear();
         problems.Clear();
-        brand = BrandCssBuilder.SednaRed;
-        accent = BrandCssBuilder.OrbitBlue;
-        canvas = BrandCssBuilder.DeepSpace;
-        changeAccent = false;
-        changeCanvas = false;
+        given.Clear();
         Restart();
     }
 
-    private void BrandChanged(ChangeEventArgs e)
+    private void MainChanged(string token, string? value)
     {
-        brand = e.Value?.ToString() ?? brand;
+        given[token] = value?.Trim() ?? "";
         Restart();
     }
 
-    private void AccentChanged(ChangeEventArgs e)
-    {
-        accent = e.Value?.ToString() ?? accent;
-        Restart();
-    }
-
-    private void AccentToggled(ChangeEventArgs e)
-    {
-        changeAccent = e.Value is true;
-        Restart();
-    }
-
-    private void CanvasChanged(ChangeEventArgs e)
-    {
-        canvas = e.Value?.ToString() ?? canvas;
-        Restart();
-    }
-
-    private void CanvasToggled(ChangeEventArgs e)
-    {
-        changeCanvas = e.Value is true;
-        Restart();
-    }
-
-    /// <summary>Regenerates the ramps from the quick start's colours, then the CSS.</summary>
+    /// <summary>Takes the main colours as given, then rebuilds the CSS.</summary>
     private void Restart()
     {
-        start = BrandCssBuilder.Ramps(brand, changeAccent ? accent : null, changeCanvas ? canvas : null);
+        start = BrandCssBuilder.Choose(given);
         // A hex that was refused shows the colour that was used instead.
-        brand = start.Brand;
-        if (start.Accent is not null) accent = start.Accent;
-        if (start.Canvas is not null) canvas = start.Canvas;
+        foreach (var main in BrandCssBuilder.Mains)
+            if (given.ContainsKey(main.Token)) given[main.Token] = start.Chosen.GetValueOrDefault(main.Token) ?? main.Sedna;
         Rebuild();
     }
 

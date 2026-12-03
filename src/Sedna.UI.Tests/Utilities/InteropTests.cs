@@ -259,7 +259,7 @@ public class InteropTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
 
-        var northwind = new SednaTheme("northwind", SednaTheme.Sedna.Palette);
+        var northwind = new SednaTheme("northwind", SednaColours.Sedna);
 
         await Wrapper(new SednaUiOptions
         {

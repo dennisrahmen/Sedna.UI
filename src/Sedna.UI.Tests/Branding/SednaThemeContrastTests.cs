@@ -9,9 +9,9 @@ namespace Sedna.UI.Tests;
 /// <para>
 /// Sedna's own <c>coral-600</c> clears it (barely) only because <c>docs/BRANDING.md</c> §3.1 says
 /// it was hand-solved for the boundary: "the darkest-chroma point on the Sedna Red hue that still
-/// carries white text at AA". <see cref="SednaRamp.FromAnchor"/> does not do that — it takes
+/// carries white text at AA". A ramp indexed by OKLCH lightness does not do that — it takes
 /// lightness from a fixed per-step curve shared by every hue, with no per-hue contrast check at
-/// all. Two different hues at the same OKLCH lightness can sit far apart in WCAG relative
+/// all; <see cref="SednaRamp.FromMain"/> indexes its steps by relative luminance instead. Two different hues at the same OKLCH lightness can sit far apart in WCAG relative
 /// luminance (which weights R/G/B 0.2126/0.7152/0.0722, not evenly), so a curve fit to clear AA
 /// for one hue has no reason to clear it for another.
 /// </para>
@@ -54,10 +54,11 @@ public class SednaThemeContrastTests
     {
         foreach (var theme in new[] { SednaTheme.Sedna, SednaTheme.Forest, SednaTheme.Cobalt })
         {
-            yield return [theme, "--brand", "coral", 600];
-            yield return [theme, "--go-solid", "green", 700];
-            yield return [theme, "--warn-solid", "amber", 700];
-            yield return [theme, "--danger-solid", "crimson", 700];
+            yield return [theme, "--brand-solid", "coral", 600];
+            yield return [theme, "--go-solid", "green", 600];
+            yield return [theme, "--warn-solid", "amber", 600];
+            yield return [theme, "--danger-solid", "crimson", 600];
+            yield return [theme, "--info-solid", "sky", 600];
         }
     }
 

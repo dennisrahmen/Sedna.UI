@@ -54,7 +54,7 @@ body {
     overflow-wrap: break-word;
 }
 
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
 /* A link in running text is told from the words round it by more than its colour: the accent
    against body text is under 3:1 in the dark variant (WCAG 1.4.1). It is every link that is not

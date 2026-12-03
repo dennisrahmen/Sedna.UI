@@ -128,7 +128,7 @@ function styleFor(colours, icons, options, extra) {
     const edgeTone = e => c(tokenOfTone(e.data('tone')), p.line);
     const edgeWidth = e => (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1);
     // A run's colours (43-run.js): the agent's for what is running now, the semantic ones for the rest.
-    const run = { agent: c('--agent-to', p.brand), go: c('--go-solid', p.line), warn: c('--warn-solid', p.line), danger: c('--danger-solid', p.line) };
+    const run = { agent: c('--agent-to', p.brand), go: c('--go-mark', p.line), warn: c('--warn-mark', p.line), danger: c('--danger-mark', p.line) };
     const lineIn = colour => ({ 'line-color': colour, 'target-arrow-color': colour, 'source-arrow-color': colour });
     const arrows = a => ({
         'target-arrow-shape': a === 'both' || a === 'target' ? 'triangle' : 'none',
