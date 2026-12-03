@@ -345,4 +345,6 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 
 /* The head and the foot follow the panel's corners, one border in. */
 /* The panel names its head and foot, whatever wraps them: a `<form method="dialog">` does. */
-:where(.modal) :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+@scope (.modal) {
+    :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+}

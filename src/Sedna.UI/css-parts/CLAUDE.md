@@ -115,10 +115,10 @@ Two consequences to keep in mind while writing a rule:
     its multiplier, which the app's text inherits as a ratio.
 - **A fill or a row inside its parent's padding takes its radius from the parent's, through the `*` rule
   at the end of `01-tokens.css`.** The parent names its parts and declares `--outer-radius` (its own
-  radius) and `--nest-gap` (padding plus border, the smaller side) for them at no specificity —
-  `:where(.parent) :where(.part, .other-part) { … }` — and the part writes
-  `border-radius: var(--radius-inner)`. A wrapper between them changes nothing, and a part's own
-  declaration outranks it. The inputs are registered `inherits: false`, so a part outside its parent
+  radius) and `--nest-gap` (padding plus border, the smaller side) for them at no specificity, in a
+  scope of its own — `@scope (.parent) { :where(.part, .other-part) { … } }` — and the part writes
+  `border-radius: var(--radius-inner)`. A wrapper between them changes nothing, the nearer of two parents that name one part wins, and a
+  part's own declaration outranks it. The inputs are registered `inherits: false`, so a part outside its parent
   reads neither and gets `--radius-small`. A corner an element draws inside itself — a pseudo-element —
   uses `--inside-radius` and `--inside-gap` and reads `--radius-inside`. Those rules set both
   derived properties on every element and nothing else may declare them; they are not tokens. A

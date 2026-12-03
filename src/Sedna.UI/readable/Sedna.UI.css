@@ -1595,8 +1595,9 @@
 /* ── Concentric corners ─────────────────────────────────────────────────────
    A fill or a row inside its parent's padding has the parent's radius less the room between the two,
    never below zero, so both curves share one centre. The parent names its parts and gives them the two
-   inputs, at no specificity, whatever wraps them:
-     :where(.parent) :where(.part, .other-part) { --outer-radius: …; --nest-gap: … }
+   inputs, at no specificity, whatever wraps them, in a scope of its own so that where two parents name
+   one element the nearer parent wins, whichever is later in the stylesheet:
+     @scope (.parent) { :where(.part, .other-part) { --outer-radius: …; --nest-gap: … } }
    `--outer-radius` is the parent's own radius, `--nest-gap` the padding and border between, the smaller
    side. The inputs do not inherit, and a part reads only what is declared for it: outside its parent it
    gets `--radius-small`. `--radius-inner` is worked out on every element from its own inputs, and a part
@@ -5093,7 +5094,9 @@ a.topbar-version--pre:hover {
 }
 
 /* A wrapper between the bar and an item changes nothing: the parent names its parts. */
-:where(.bottombar--card) :where(.bottombar-item) { --outer-radius: var(--bottombar-radius); --nest-gap: calc(var(--space-2) + 1px); }
+@scope (.bottombar--card) {
+    :where(.bottombar-item) { --outer-radius: var(--bottombar-radius); --nest-gap: calc(var(--space-2) + 1px); }
+}
 }
 
 /* ── 30-cards.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -6141,6 +6144,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     gap: var(--btn-pill-gap);
     border-radius: var(--btn-r);
 }
+/* Packed at the start, so a pill too narrow for its content overflows at its end with the icon inside the border. */
+.btn.btn--pill:not(.btn--icon) { justify-content: flex-start; }
 .btn.btn--pill.btn--icon { padding-inline: 0; width: var(--btn-hh); }
 .btn.btn--pill:not(.btn--icon):has(> :is(i, svg, img):first-child:not(:only-child)) { padding-inline-start: var(--btn-pill-pad); }
 .btn.btn--pill:not(.btn--icon):has(> :is(i, svg, img):last-child:not(:only-child))  { padding-inline-end:   var(--btn-pill-pad); }
@@ -6160,27 +6165,28 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 
 /* A pill that fills its row centres its label in the whole button, which lines it up with the pills above
    and below it with or without an icon. The icon stays in its end cap, and the label comes no nearer to
-   it than the gap. With one icon, two spacers share the free room round the label; the one at the end with
-   no icon starts as wide as the icon's side is wider than its own, so the room beyond that is shared
-   equally and the label is in the middle. With an icon at both ends the label is centred between them. */
+   it than the gap. Two spacers share the free room round the label; with one icon, the spacer at the end
+   with no icon starts as wide as the icon's side is wider than its own, so the room beyond that is shared
+   equally and the label is in the middle. A count or a second label after the label keeps the gap. */
 .btn.btn--pill.btn--fill:not(.btn--wrap) { gap: 0; }
 .btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):first-child:not(:only-child) { margin-inline-end: var(--btn-pill-gap); }
-.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-start: var(--btn-pill-gap); }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child))) > :not(i, svg, img),
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child))) > :not(i, svg, img) { margin-inline: 0; order: 2; }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::before,
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after,
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before,
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::after {
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-start: var(--btn-pill-gap); order: 4; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :not(i, svg, img) { margin-inline: 0; order: 2; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :not(i, svg, img) ~ :not(i, svg, img) { margin-inline-start: var(--btn-pill-gap); }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap)::after {
     content: "";
     flex: 1 1 0;
     min-inline-size: 0;
 }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::before { order: 1; }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after { order: 3; flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before { order: 1; flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::after { order: 3; }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child))) > :is(i, svg, img):last-child { order: 4; }
+/* A label that is only text is an anonymous item, which cannot take an order: it is centred as it is. */
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *)) { justify-content: center; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *))::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *))::after { content: none; }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::before { order: 1; }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::after { order: 3; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after { flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before { flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
 
 /* ── Filling the row ────────────────────────────────────────────────────────
    `--fill` on a control that sits in a row of its own makes it as wide as its
@@ -6967,7 +6973,9 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 
 /* The head and the foot follow the panel's corners, one border in. */
 /* The panel names its head and foot, whatever wraps them: a `<form method="dialog">` does. */
-:where(.modal) :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+@scope (.modal) {
+    :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+}
 }
 
 /* ── 37-alerts.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -10457,7 +10465,9 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 }
 
 /* The group's ends follow its corners, one border in. */
-:where(.input-group) > :where(:first-child, :last-child) { --outer-radius: var(--radius-control); --nest-gap: 1px; }
+@scope (.input-group) {
+    :where(:scope > :first-child, :scope > :last-child) { --outer-radius: var(--radius-control); --nest-gap: 1px; }
+}
 }
 
 /* ── 47-form-file.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -11930,7 +11940,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 }
 .form-combo-more:hover { background: var(--bg-hover); color: var(--fg); }
 
-:where(.form-combo-panel) :where(.form-combo-option, .form-combo-more) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+@scope (.form-combo-panel) {
+    :where(.form-combo-option, .form-combo-more) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+}
 }
 
 /* ── 49-form-select-base.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -12641,7 +12653,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 }
 .choice-tile:has(> input:disabled) :is(.choice-tile-title, .choice-tile-art) { color: var(--disabled-fg); }
 
-:where(.choice-tile) :where(.choice-tile-art) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-5) + 1px); }
+@scope (.choice-tile) {
+    :where(.choice-tile-art) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-5) + 1px); }
+}
 }
 
 /* ── 51-rating.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -12958,7 +12972,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .segmented--lg .segmented-option i { font-size: var(--text-6); }
 
 /* The options' corners follow the track: the parent names its parts, at no specificity (01-tokens.css). */
-:where(.segmented) :where(.segmented-option) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }
+@scope (.segmented) {
+    :where(.segmented-option) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }
+}
 }
 
 /* ── 52-avatar.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -17138,7 +17154,9 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     }
 }
 
-:where(.menu) :where(.menu-item, .form-check) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+@scope (.menu) {
+    :where(.menu-item, .form-check) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+}
 }
 
 /* ── 59-table-extensions.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -18379,7 +18397,9 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 .listbox [role="option"][aria-selected="true"] .option-hint { color: var(--brand-text); opacity: 0.8; }
 .listbox [role="option"]:has(.option-text) { padding-block: var(--space-3); }
 
-:where(.listbox) :where([role="option"]) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-2) + 1px); }
+@scope (.listbox) {
+    :where([role="option"]) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-2) + 1px); }
+}
 }
 
 /* ── 60-lists.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -21680,7 +21700,9 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 .spotlight-step { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* The rows sit in the list's padding, inside the panel's border. */
-:where(.palette) :where(.palette-item) { --outer-radius: var(--radius-panel); --nest-gap: calc(var(--space-3) + 1px); }
+@scope (.palette) {
+    :where(.palette-item) { --outer-radius: var(--radius-panel); --nest-gap: calc(var(--space-3) + 1px); }
+}
 }
 
 /* ── 65-app-switcher.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -24188,7 +24210,9 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .cal-holiday-name { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* The pinned corner and the last label are the timeline's own corners, one border in. */
-:where(.cal-timeline) :where(.cal-timeline-corner, .cal-timeline-label) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
+@scope (.cal-timeline) {
+    :where(.cal-timeline-corner, .cal-timeline-label) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
+}
 }
 
 /* ── 66-chat.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -24820,7 +24844,9 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .chat-bubble:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: calc(var(--space-4) + var(--cap-gap)); }
 .chat--flat .chat-bubble:not(:has(> *)) { padding-block: var(--cap-gap); }
 
-:where(.chat-bubble) :where(pre, .chat-quote) { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }
+@scope (.chat-bubble) {
+    :where(pre, .chat-quote) { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }
+}
 }
 
 /* ── 66-inbox.css → @layer sedna.paint ──────────────────────────────────────────────── */

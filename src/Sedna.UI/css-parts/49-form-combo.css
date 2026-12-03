@@ -590,4 +590,6 @@
 }
 .form-combo-more:hover { background: var(--bg-hover); color: var(--fg); }
 
-:where(.form-combo-panel) :where(.form-combo-option, .form-combo-more) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+@scope (.form-combo-panel) {
+    :where(.form-combo-option, .form-combo-more) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+}

@@ -196,4 +196,25 @@ public class ConcentricCornerTests : ScriptTestBase
         Assert.True(D(m, "gapVar") > 0 && Math.Abs(D(m, "part") - want) <= 0.05 && Math.Abs(D(m, "part") - D(plain, "part")) <= 0.05,
             $"{site}: with a div and a form round it the corner is {D(m, "part")}px (pair {D(m, "outerVar")} − {D(m, "gapVar")}), not the {D(plain, "part")}px it is without.");
     }
+
+    /// <summary>Where two parents name one element, the nearer parent's pair is the one it takes, whichever is later in the stylesheet.</summary>
+    [Fact]
+    public async Task Where_two_parents_name_one_part_the_nearer_parent_wins()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <div class="menu" style="width:300px"><div class="input-group"><label class="form-check" id="check"><input type="checkbox"> Name</label><input class="form-input" aria-label="x"></div></div>
+            <div class="menu" style="width:300px"><label class="form-check" id="plain-check"><input type="checkbox"> Name</label></div>
+            <div class="listbox" role="listbox" aria-label="Pick"><div class="form-combo-panel" style="position:static;display:block"><div class="form-combo-option" id="option" role="option">Alex</div></div></div>
+            <div class="form-combo-panel" style="position:static;display:block"><div class="listbox" role="listbox" aria-label="Pick"><div class="form-combo-option" id="option2" role="option">Alex</div></div></div>
+            """);
+        async Task<double> Radius(string id) => await page.EvaluateAsync<double>(
+            "id => { const e = document.getElementById(id); e.style.outlineOffset = 'var(--radius-inner)'; return parseFloat(getComputedStyle(e).outlineOffset); }", id);
+        // A choice row first in an input group in a menu follows the group (5px control radius less the 1px border), not the menu.
+        Assert.Equal(4, await Radius("check"));
+        Assert.Equal(1, await Radius("plain-check"));
+        // A combo option in a combo panel inside a listbox follows the panel; in a listbox inside a panel it follows the listbox.
+        Assert.Equal(1, await Radius("option"));
+        Assert.Equal(0, await Radius("option2"));
+    }
 }

@@ -983,8 +983,9 @@
 /* ── Concentric corners ─────────────────────────────────────────────────────
    A fill or a row inside its parent's padding has the parent's radius less the room between the two,
    never below zero, so both curves share one centre. The parent names its parts and gives them the two
-   inputs, at no specificity, whatever wraps them:
-     :where(.parent) :where(.part, .other-part) { --outer-radius: …; --nest-gap: … }
+   inputs, at no specificity, whatever wraps them, in a scope of its own so that where two parents name
+   one element the nearer parent wins, whichever is later in the stylesheet:
+     @scope (.parent) { :where(.part, .other-part) { --outer-radius: …; --nest-gap: … } }
    `--outer-radius` is the parent's own radius, `--nest-gap` the padding and border between, the smaller
    side. The inputs do not inherit, and a part reads only what is declared for it: outside its parent it
    gets `--radius-small`. `--radius-inner` is worked out on every element from its own inputs, and a part

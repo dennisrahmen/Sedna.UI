@@ -305,4 +305,6 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 .spotlight-step { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* The rows sit in the list's padding, inside the panel's border. */
-:where(.palette) :where(.palette-item) { --outer-radius: var(--radius-panel); --nest-gap: calc(var(--space-3) + 1px); }
+@scope (.palette) {
+    :where(.palette-item) { --outer-radius: var(--radius-panel); --nest-gap: calc(var(--space-3) + 1px); }
+}

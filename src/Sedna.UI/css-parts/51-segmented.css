@@ -157,4 +157,6 @@
 .segmented--lg .segmented-option i { font-size: var(--text-6); }
 
 /* The options' corners follow the track: the parent names its parts, at no specificity (01-tokens.css). */
-:where(.segmented) :where(.segmented-option) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }
+@scope (.segmented) {
+    :where(.segmented-option) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-1) + 1px); }
+}

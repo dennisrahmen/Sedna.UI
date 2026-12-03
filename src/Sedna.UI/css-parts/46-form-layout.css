@@ -839,4 +839,6 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 }
 
 /* The group's ends follow its corners, one border in. */
-:where(.input-group) > :where(:first-child, :last-child) { --outer-radius: var(--radius-control); --nest-gap: 1px; }
+@scope (.input-group) {
+    :where(:scope > :first-child, :scope > :last-child) { --outer-radius: var(--radius-control); --nest-gap: 1px; }
+}

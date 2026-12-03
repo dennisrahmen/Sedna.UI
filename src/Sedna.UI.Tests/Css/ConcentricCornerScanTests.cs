@@ -113,6 +113,35 @@ public class ConcentricCornerScanTests
     }
 
     /// <summary>
+    /// A parent's pair for its named parts sits in an <c>@scope (.parent)</c>, so where two parents name one element
+    /// the nearer scope root wins whatever the source order; and a pair is never declared outside one, bar a part's
+    /// own corner (<c>--inside-*</c>).
+    /// </summary>
+    [Fact]
+    public void A_parents_pair_for_its_parts_is_declared_inside_its_scope()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var stack = new Stack<string>();
+        var offenders = new List<string>();
+        var scopes = 0;
+        var header = new System.Text.StringBuilder();
+        for (var i = 0; i < css.Length; i++)
+        {
+            var c = css[i];
+            if (c == '{') { stack.Push(Assets.Squash(header.ToString())); header.Clear(); }
+            else if (c == '}') { if (stack.Count > 0) stack.Pop(); header.Clear(); }
+            else if (c == ';') header.Clear();
+            else header.Append(c);
+            if (c == '{' && stack.Peek().StartsWith("@scope (", StringComparison.Ordinal)) scopes++;
+            if (c == ':' && css.AsSpan(Math.Max(0, i - "--outer-radius".Length), "--outer-radius".Length).SequenceEqual("--outer-radius")
+                && !stack.Any(h => h.StartsWith("@scope (", StringComparison.Ordinal)))
+                offenders.Add($"--outer-radius declared outside an @scope at {stack.Peek()}");
+        }
+        Assert.True(scopes > 0, "No parent declares its pair inside an @scope.");
+        Assert.True(offenders.Count == 0, string.Join("\n  ", offenders));
+    }
+
+    /// <summary>
     /// A fill or a row inside its parent's padding is concentric with it. A component placed in
     /// content keeps its own radius, and a pill keeps its shape: neither reads the nested radius.
     /// </summary>

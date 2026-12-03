@@ -398,15 +398,22 @@ its radius:
 
 ```css
 .panel      { border-radius: var(--radius-surface); padding: var(--space-3); }
-:where(.panel) :where(.panel-item) {
-              --outer-radius: var(--radius-surface);   /* the parent's own radius */
-              --nest-gap: calc(var(--space-3) + 1px);  /* padding and border, the smaller side */ }
+@scope (.panel) {
+  :where(.panel-item) {
+    --outer-radius: var(--radius-surface);   /* the parent's own radius */
+    --nest-gap: calc(var(--space-3) + 1px);  /* padding and border, the smaller side */
+  }
+}
 .panel-item { border-radius: var(--radius-inner); }
 ```
 
-The library's own parents write it that way, so a `<form>` or a `<div>` between a modal and its head
-changes nothing, and a part's own declaration, an app's and a nested parent's all outrank it. An
-app's parent with a fixed child list may write `:where(.panel) > :where(*)` the same way.
+The library's own parents write it that way. The part is named at no specificity, so a `<form>` or a
+`<div>` between a modal and its head changes nothing, and a part's own declaration, an app's and a
+nested parent's all outrank it. The `@scope` makes the nearer parent win where two name one element: a
+choice row first in an input group inside a menu follows the group, not the menu. An app must not write
+the pattern with a descendant `*` — `.panel *` or `.panel > *` — because an app's stylesheet is unlayered and
+beats the library's named parts on specificity and on layer: name the parts, or write
+`@scope (.panel) { :where(*) { … } }`.
 `--outer-radius` and `--nest-gap` do not inherit and are declared for named parts only, so a part used
 outside its parent reads neither: its `--radius-inner` is `--radius-small`. A part that draws a corner
 inside itself, such as a file input's button or a colour input's swatch, has a second pair,

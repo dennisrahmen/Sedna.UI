@@ -85,7 +85,7 @@ moves them together.
   The library does this for menu, combo, listbox and palette items, a segmented option, an input
   group's ends, a modal's head and foot and a bottom bar's items. A component placed in content — a
   card, an alert, a callout — and a pill keep their own radius whatever they sit in. An app's own
-  snug part is named by its parent, `:where(.parent) :where(.part) { --outer-radius: …; --nest-gap: … }`, and
+  snug part is named by its parent, `@scope (.parent) { :where(.part) { --outer-radius: …; --nest-gap: … } }`, and
   takes `border-radius: var(--radius-inner)`; a part outside its parent takes `--radius-small`.
 
 ## Colour

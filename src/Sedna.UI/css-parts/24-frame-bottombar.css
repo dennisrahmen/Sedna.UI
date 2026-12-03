@@ -351,4 +351,6 @@
 }
 
 /* A wrapper between the bar and an item changes nothing: the parent names its parts. */
-:where(.bottombar--card) :where(.bottombar-item) { --outer-radius: var(--bottombar-radius); --nest-gap: calc(var(--space-2) + 1px); }
+@scope (.bottombar--card) {
+    :where(.bottombar-item) { --outer-radius: var(--bottombar-radius); --nest-gap: calc(var(--space-2) + 1px); }
+}

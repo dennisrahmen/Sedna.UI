@@ -279,6 +279,56 @@ public class PillButtonTests : ScriptTestBase
     [Theory]
     [InlineData("ltr")]
     [InlineData("rtl")]
+    public async Task A_pill_that_fills_its_row_keeps_the_gap_to_a_count_or_a_second_label(string dir)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""
+            <div dir="{dir}" style="display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;width:420px">
+              <button class="btn btn--pill btn--fill" id="plain-count"><span>Inbox</span><span class="count">3</span></button>
+              <button class="btn btn--pill btn--fill" id="icon-count"><i class="ri-mail-line"></i><span>Inbox</span><span class="count">3</span></button>
+              <button class="btn btn--pill btn--fill" id="icon-last-count"><span>Inbox</span><span class="count">3</span><i class="ri-arrow-right-line"></i></button>
+              <button class="btn btn--pill" id="natural-count" style="align-self:flex-start"><span>Inbox</span><span class="count">3</span></button>
+            </div>
+            """);
+        foreach (var id in new[] { "plain-count", "icon-count", "icon-last-count", "natural-count" })
+        {
+            var r = await page.EvaluateAsync<JsonElement>("""
+                id => {
+                    const b = document.getElementById(id), rtl = getComputedStyle(b).direction === 'rtl';
+                    const [a, c] = [...b.querySelectorAll(':scope > span')].map(e => e.getBoundingClientRect());
+                    return { distance: rtl ? a.left - c.right : c.left - a.right, gap: parseFloat(getComputedStyle(b).getPropertyValue('--btn-pill-gap')) || 0 };
+                }
+                """, id);
+            var want = await page.EvaluateAsync<double>("""
+                id => { const b = document.getElementById(id); const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:var(--btn-pill-gap)'; b.append(d); const w = d.getBoundingClientRect().width; d.remove(); return w; }
+                """, id);
+            Assert.True(Math.Abs(D(r, "distance") - want) <= 0.5, $"#{id}: the label is {D(r, "distance")}px from the count, not the gap of {want}px.");
+        }
+    }
+
+    [Fact]
+    public async Task A_pill_narrower_than_its_content_overflows_at_its_end_with_the_icon_inside_the_border()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;width:300px">
+              <button class="btn btn--pill btn--fill" id="fill" style="width:70px"><i class="ri-check-line"></i><span>Approve</span></button>
+              <button class="btn btn--pill" id="plain" style="width:70px"><i class="ri-check-line"></i><span>Approve</span></button>
+              <button class="btn btn--pill btn--fill" id="last" style="width:70px"><span>Approve</span><i class="ri-arrow-right-line"></i></button>
+            </div>
+            """);
+        foreach (var id in new[] { "fill", "plain" })
+        {
+            var m = await page.EvaluateAsync<JsonElement>(Measure, id);
+            Assert.True(B(m, "iconInside"), $"#{id}: the icon is outside the button (first icon {D(m, "insetStart")}px from the end).");
+            var block = (D(m, "height") - D(m, "lh")) / 2;
+            Assert.True(Math.Abs(D(m, "insetStart") - block) <= 0.5, $"#{id}: the icon is {D(m, "insetStart")}px from the end, not {block}px.");
+        }
+    }
+
+    [Theory]
+    [InlineData("ltr")]
+    [InlineData("rtl")]
     public async Task A_pill_with_a_minimum_width_keeps_its_icon_in_the_end_cap_and_centres_its_label_between_its_icons(string dir)
     {
         if (NoBrowser) return;

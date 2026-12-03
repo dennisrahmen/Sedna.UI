@@ -125,6 +125,8 @@
     gap: var(--btn-pill-gap);
     border-radius: var(--btn-r);
 }
+/* Packed at the start, so a pill too narrow for its content overflows at its end with the icon inside the border. */
+.btn.btn--pill:not(.btn--icon) { justify-content: flex-start; }
 .btn.btn--pill.btn--icon { padding-inline: 0; width: var(--btn-hh); }
 .btn.btn--pill:not(.btn--icon):has(> :is(i, svg, img):first-child:not(:only-child)) { padding-inline-start: var(--btn-pill-pad); }
 .btn.btn--pill:not(.btn--icon):has(> :is(i, svg, img):last-child:not(:only-child))  { padding-inline-end:   var(--btn-pill-pad); }
@@ -144,27 +146,28 @@
 
 /* A pill that fills its row centres its label in the whole button, which lines it up with the pills above
    and below it with or without an icon. The icon stays in its end cap, and the label comes no nearer to
-   it than the gap. With one icon, two spacers share the free room round the label; the one at the end with
-   no icon starts as wide as the icon's side is wider than its own, so the room beyond that is shared
-   equally and the label is in the middle. With an icon at both ends the label is centred between them. */
+   it than the gap. Two spacers share the free room round the label; with one icon, the spacer at the end
+   with no icon starts as wide as the icon's side is wider than its own, so the room beyond that is shared
+   equally and the label is in the middle. A count or a second label after the label keeps the gap. */
 .btn.btn--pill.btn--fill:not(.btn--wrap) { gap: 0; }
 .btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):first-child:not(:only-child) { margin-inline-end: var(--btn-pill-gap); }
-.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-start: var(--btn-pill-gap); }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child))) > :not(i, svg, img),
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child))) > :not(i, svg, img) { margin-inline: 0; order: 2; }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::before,
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after,
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before,
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::after {
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :is(i, svg, img):last-child:not(:only-child)  { margin-inline-start: var(--btn-pill-gap); order: 4; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :not(i, svg, img) { margin-inline: 0; order: 2; }
+.btn.btn--pill.btn--fill:not(.btn--wrap) > :not(i, svg, img) ~ :not(i, svg, img) { margin-inline-start: var(--btn-pill-gap); }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap)::after {
     content: "";
     flex: 1 1 0;
     min-inline-size: 0;
 }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::before { order: 1; }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after { order: 3; flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before { order: 1; flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::after { order: 3; }
-.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child))) > :is(i, svg, img):last-child { order: 4; }
+/* A label that is only text is an anonymous item, which cannot take an order: it is centred as it is. */
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *)) { justify-content: center; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *))::before,
+.btn.btn--pill.btn--fill:not(.btn--wrap):not(:has(> *))::after { content: none; }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::before { order: 1; }
+.btn.btn--pill.btn--fill:not(.btn--wrap)::after { order: 3; }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):first-child:not(:only-child)):not(:has(> :is(i, svg, img):last-child:not(:only-child)))::after { flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
+.btn.btn--pill.btn--fill:not(.btn--wrap):has(> :is(i, svg, img):last-child:not(:only-child)):not(:has(> :is(i, svg, img):first-child:not(:only-child)))::before { flex-basis: max(0px, calc(var(--btn-py) + var(--btn-line) + var(--btn-pill-gap) - var(--btn-pill-pad))); }
 
 /* ── Filling the row ────────────────────────────────────────────────────────
    `--fill` on a control that sits in a row of its own makes it as wide as its
