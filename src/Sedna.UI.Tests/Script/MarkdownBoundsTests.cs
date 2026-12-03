@@ -26,6 +26,8 @@ public class MarkdownBoundsTests : ScriptTestBase
             'a heading closed by hashes':     n => '# a' + ' '.repeat(n) + '#',
             'a link destination that never ends': n => '[a]('.repeat(n),
             'a link title that never ends':   n => '[a](x "'.repeat(n),
+            'a link title closed once at the end': n => '[a](x ('.repeat(n) + ')z',
+            'a link title in quotes closed once':  n => '[a](x "'.repeat(n) + '"z',
             'an address followed by parentheses': n => 'http://a.b/' + ')'.repeat(n * 4),
             'an address followed by dots':    n => 'www.' + '.'.repeat(n * 4),
             'brackets that close in a stack': n => '['.repeat(n) + ']'.repeat(n),
@@ -112,6 +114,7 @@ public class MarkdownBoundsTests : ScriptTestBase
                     'images':                             n => '![a](x) '.repeat(n),
                     'emphasis':                           n => '*a* '.repeat(n) + '**b** '.repeat(n),
                     'code spans':                         n => '`a` '.repeat(n),
+                    'many small tables':                  n => ('|' + 'h|'.repeat(74) + '\n|' + ':-:|'.repeat(74) + '\n' + '|x|\n'.repeat(222) + '\n').repeat(Math.max(1, Math.floor(n / 100))),
                     'table cells':                        n => '|a|b|\n|-|-|\n' + '|x|y|\n'.repeat(n),
                     'line breaks':                        n => 'a  \n'.repeat(n),
                     'angle brackets':                     n => '< > <a '.repeat(n),
@@ -120,7 +123,7 @@ public class MarkdownBoundsTests : ScriptTestBase
                     for (const n of [200, 2000, 20000]) {
                         const src = make(n);
                         const out = sednaUi.md.render(src).length;
-                        if (out > src.length * 64 + 262144) bad.push(`${name}: ${out} characters of output from ${src.length} of source`);
+                        if (out > src.length * 64 + 4194304) bad.push(`${name}: ${out} characters of output from ${src.length} of source`);
                     }
                 }
                 return bad;
@@ -128,6 +131,28 @@ public class MarkdownBoundsTests : ScriptTestBase
             """);
 
         Assert.True(found.Length == 0, string.Join("\n", found));
+    }
+
+    [Fact]
+    public async Task A_document_that_uses_one_reference_often_or_holds_a_large_table_renders_whole()
+    {
+        if (NoBrowser) return;
+        var page = await Open(Fixture);
+
+        var result = await page.EvaluateAsync<int[]>("""
+            () => {
+                const refs = '[a]: https://example.com/a/rather/long/address/of/some/page?with=a&query=string "and a title"\n\n' + 'See [a] for more. '.repeat(400);
+                const links = (sednaUi.md.render(refs).match(/<a /g) || []).length;
+                const head = '|' + Array.from({ length: 50 }, (_, i) => 'h' + i + '|').join('') + '\n|' + ':-|'.repeat(50) + '\n';
+                const table = head + Array.from({ length: 400 }, (_, i) => '|r' + i + '|').join('\n');
+                const html = sednaUi.md.render(table);
+                return [refs.length, links, (html.match(/<tr>/g) || []).length, html.includes('|r399|') ? 1 : 0];
+            }
+            """);
+
+        Assert.Equal(400, result[1]);
+        Assert.Equal(401, result[2]);
+        Assert.Equal(0, result[3]);
     }
 
     [Fact]

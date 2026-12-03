@@ -103,15 +103,18 @@ public class NameKeyTests : ScriptTestBase
     [Fact]
     public void A_table_declared_as_a_plain_object_is_one_of_fixed_keys()
     {
-        var declared = new System.Text.RegularExpressions.Regex(@"^\s*(?:const|let|var)\s+(\w+)\s*=\s*\{\s*\}\s*[;,]", System.Text.RegularExpressions.RegexOptions.Multiline, TimeSpan.FromSeconds(5));
+        // Every declarator of every const, let and var statement, on one line or across several.
+        var statement = new System.Text.RegularExpressions.Regex(@"\b(?:const|let|var)\s[^;]*;", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
+        var plain = new System.Text.RegularExpressions.Regex(@"(?<![\w.$])(\w+)\s*=\s*\{\s*\}\s*(?=[,;])", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
         var unknown = new List<string>();
         foreach (var dir in new[] { "js-parts", "graph-parts", "editor-parts", "chart-parts" })
             foreach (var path in Directory.GetFiles(Path.Combine(Assets.ProjectDir, dir), "*.js"))
-                foreach (System.Text.RegularExpressions.Match m in declared.Matches(File.ReadAllText(path)))
-                {
-                    var key = dir + "/" + Path.GetFileName(path) + ":" + m.Groups[1].Value;
-                    if (!FixedKeys.Contains(key)) unknown.Add(key);
-                }
+                foreach (System.Text.RegularExpressions.Match st in statement.Matches(File.ReadAllText(path)))
+                    foreach (System.Text.RegularExpressions.Match m in plain.Matches(st.Value))
+                    {
+                        var key = dir + "/" + Path.GetFileName(path) + ":" + m.Groups[1].Value;
+                        if (!FixedKeys.Contains(key)) unknown.Add(key);
+                    }
 
         Assert.True(unknown.Count == 0, "Declared as {} and not listed as a table of fixed keys: " + string.Join(", ", unknown));
     }

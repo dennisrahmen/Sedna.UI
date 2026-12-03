@@ -8634,9 +8634,9 @@ window.sednaUi = window.sednaUi || {};
     var MAX_LABEL = 999;
     var WORK_PER_CHAR = 32;
     var WORK_FLOOR = 4096;
-    var MAX_PADDED = 16384;
+    var PAD_FLOOR = 40000;
     var EXPANSION = 2;
-    var EXPANSION_FLOOR = 65536;
+    var EXPANSION_FLOOR = 1048576;
     var NAMED = {
         amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®',
         trade: '™', hellip: '…', mdash: '—', ndash: '–', lsquo: '‘', rsquo: '’',
@@ -8731,6 +8731,7 @@ window.sednaUi = window.sednaUi || {};
         j = skipWs(src, j + 1);
         if (src.charAt(j) === '<') {
             for (k = j + 1; k < n; k++) {
+                if (--meter.work < 0) return null;
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === '>') break;
@@ -8761,6 +8762,7 @@ window.sednaUi = window.sednaUi || {};
             if (meter.noTitle[close]) return null;
             buf = '';
             for (k = j + 1; k < n; k++) {
+                if (--meter.work < 0) return null;
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === close) break;
@@ -9115,17 +9117,17 @@ window.sednaUi = window.sednaUi || {};
         }
         return { node: list, next: i };
     }
-    function parseTable(lines, i) {
+    function parseTable(lines, i, st) {
         var head = splitRow(lines[i]), delim = splitRow(lines[i + 1]);
         var aligns = delim.map(function (c) {
             var l = c.charAt(0) === ':', r = c.charAt(c.length - 1) === ':';
             return l && r ? 'center' : l ? 'left' : r ? 'right' : '';
         });
-        var rows = [], j = i + 2, padded = 0;
+        var rows = [], j = i + 2;
         while (j < lines.length && !BLANK.test(lines[j]) && !startsBlock(lines[j], true)) {
             var cells = splitRow(lines[j]);
-            padded += Math.max(0, head.length - cells.length);
-            if (padded > MAX_PADDED) break;
+            st.padded += Math.max(0, head.length - cells.length);
+            if (st.padded > st.padAllowed) break;
             while (cells.length < head.length) cells.push('');
             rows.push(cells.slice(0, head.length));
             j++;
@@ -9191,7 +9193,7 @@ window.sednaUi = window.sednaUi || {};
                 continue;
             }
             if (isTableStart(line, lines[i + 1])) {
-                var tb = parseTable(lines, i);
+                var tb = parseTable(lines, i, st);
                 add(tb.node); i = tb.next;
                 continue;
             }
@@ -9283,7 +9285,7 @@ window.sednaUi = window.sednaUi || {};
     md.render = function (src) {
         if (!src) return '';
         src = String(src).replace(/\r\n?|[\u2028\u2029]/g, '\n').replace(/\u0000/g, '�');
-        var st = { refs: Object.create(null), written: 0, allowed: Math.max(EXPANSION_FLOOR, EXPANSION * src.length) };
+        var st = { refs: Object.create(null), written: 0, allowed: Math.max(EXPANSION_FLOOR, EXPANSION * src.length), padded: 0, padAllowed: Math.max(PAD_FLOOR, src.length) };
         var nodes = parseBlocks(src.split('\n').map(expandTabs), st, 0);
         return renderBlocks(nodes, false, st);
     };
