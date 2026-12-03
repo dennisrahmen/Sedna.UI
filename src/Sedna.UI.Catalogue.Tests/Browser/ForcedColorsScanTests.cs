@@ -219,6 +219,7 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                 var unshown = new List<string>();
                 foreach (var item in items.Where(i => !done.Contains(i.K)).ToList())
                 {
+                    if (done.Contains(item.K)) continue;
                     await Js.Run(page, "k => window.__fcNodes[k].el.scrollIntoView({ block: 'center', inline: 'center' })", item.K);
                     await Js.Frames(page);
                     // Not wholly there and uncovered even in the middle of the window: named, with no pictures taken.
