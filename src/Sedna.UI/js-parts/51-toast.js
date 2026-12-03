@@ -208,8 +208,8 @@
     // A modal opening or closing moves a stack that is showing toasts with it.
     layer.onChange(function (closing) { if (host && host.children.length) raise(closing); });
 
-    var live = {};       // id -> { el, remove, timer, waiters }
-    var ended = {};      // id -> how a toast that has gone ended, for a result() asked late
+    var live = Object.create(null);       // id -> { el, remove, timer, waiters }
+    var ended = Object.create(null);      // id -> how a toast that has gone ended, for a result() asked late
     var endedOrder = [];
     var REGION_SETTLE_MS = 150;
     var nextId = 1;
@@ -507,7 +507,7 @@
     ui.toast.present = function (template, data, opts) {
         opts = opts || {};
         var t = typeof template === 'string' ? document.getElementById(template) : template;
-        var slots = {}, href = null;
+        var slots = Object.create(null), href = null;
         Object.keys(data || {}).forEach(function (k) {
             if (k === 'href') href = data[k]; else slots[k] = data[k];
         });

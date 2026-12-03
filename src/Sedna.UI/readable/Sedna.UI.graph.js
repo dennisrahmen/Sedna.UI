@@ -108,6 +108,21 @@ const SHAPES = {
 const LINES = new Set(['solid', 'dashed', 'dotted']);
 // A lookup that answers only for its own keys: `data-tone="constructor"` is not a tone.
 const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
+
+// A key the app's data names becomes an own property of the table, whatever it is called: plain
+// assignment of "__proto__" would change the table's prototype instead.
+const put = (table, key, value) => Object.defineProperty(table, key, { value, enumerable: true, writable: true, configurable: true });
+
+// The app's own fields of a record: the ones in `fields` and every plain value the record
+// carries that the model does not read itself.
+function fieldsOf(raw, kept) {
+    const fields = {};
+    for (const [k, v] of Object.entries(raw.fields || {})) put(fields, k, v);
+    for (const [k, v] of Object.entries(raw)) {
+        if (!kept.has(k) && (typeof v !== 'object' || v === null)) put(fields, k, v);
+    }
+    return fields;
+}
 const ARROWS = new Set(['none', 'target', 'source', 'both']);
 const WEIGHTS = { light: 0.6, thin: 0.6, normal: 1, heavy: 2, strong: 2, bold: 2.6 };
 // Where a run has got to (43-run.js). A record with none is a step the run has not reached.
@@ -178,12 +193,9 @@ function node(raw) {
     const tones = {};
     for (const [k, v] of Object.entries(raw.tones || {})) {
         const t = toneOf(v);
-        if (t) tones[camel(k)] = t;
+        if (t) put(tones, camel(k), t);
     }
-    const fields = Object.assign({}, raw.fields || {});
-    for (const [k, v] of Object.entries(raw)) {
-        if (!NODE_KEYS.has(k) && (typeof v !== 'object' || v === null)) fields[k] = v;
-    }
+    const fields = fieldsOf(raw, NODE_KEYS);
     const shape = text(raw.shape);
     if (shape && !own(SHAPES, shape)) warnOnce('shape:' + shape, `"${shape}" is not a shape; drawing a circle.`);
     const display = text(raw.display);
@@ -228,10 +240,7 @@ function edge(raw, seen) {
         seen.set(base, n);
         id = n === 1 ? base : base + '#' + n;
     }
-    const fields = Object.assign({}, raw.fields || {});
-    for (const [k, v] of Object.entries(raw)) {
-        if (!EDGE_KEYS.has(k) && (typeof v !== 'object' || v === null)) fields[k] = v;
-    }
+    const fields = fieldsOf(raw, EDGE_KEYS);
     const line = text(raw.line);
     const arrow = text(raw.arrow);
     const w = raw.weight;
@@ -351,11 +360,11 @@ function readMarkup(el) {
 /* Whether a node or an edge matches a filter's field: the named property, else the
    field of that name, else its camelCase form — `data-team-lead` is `teamLead`. */
 function valueOf(item, field) {
-    if (field in item && field !== 'fields') return item[field];
+    if (field !== 'fields' && Object.hasOwn(item, field)) return item[field];
     const f = item.fields || {};
-    if (field in f) return f[field];
+    if (Object.hasOwn(f, field)) return f[field];
     const c = camel(field);
-    return c in f ? f[c] : undefined;
+    return Object.hasOwn(f, c) ? f[c] : undefined;
 }
 
 /* ── 20-tokens.js ──────────────────────────────────────────────── */
@@ -653,7 +662,7 @@ const labelSide = options => (options.nodes !== 'box' && (options.layout === 'tr
    (`data-graph-colour="team"` reads `data-tone-team`), else its own, else the brand. */
 function nodeTone(n, options) {
     const key = options.colourBy;
-    const alt = key && key !== 'tone' ? (n.data('tones') || {})[camel(key)] : null;
+    const alt = key && key !== 'tone' ? own(n.data('tones') || {}, camel(key)) : null;
     return tokenOfTone(alt ?? n.data('tone') ?? (n.data('muted') || n.data('placeholder') ? 'muted' : '1'));
 }
 
@@ -2271,7 +2280,7 @@ const resting = g => (g.keyed && g.keyed.nonempty() ? g.keyed : g.selected && g.
 function filterOf(spec) {
     const s = spec || {};
     const fields = o => {
-        const out = {};
+        const out = Object.create(null);
         for (const [k, v] of Object.entries(o || {})) {
             if (v === undefined || v === null) continue;
             out[k] = new Set((Array.isArray(v) ? v : [v]).map(String));

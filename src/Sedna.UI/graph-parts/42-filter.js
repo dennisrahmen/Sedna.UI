@@ -32,7 +32,7 @@
 function filterOf(spec) {
     const s = spec || {};
     const fields = o => {
-        const out = {};
+        const out = Object.create(null);
         for (const [k, v] of Object.entries(o || {})) {
             if (v === undefined || v === null) continue;
             out[k] = new Set((Array.isArray(v) ? v : [v]).map(String));

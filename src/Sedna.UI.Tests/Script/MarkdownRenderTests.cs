@@ -100,12 +100,12 @@ public class MarkdownRenderTests : ScriptTestBase
             sources => {
                 const quiet = [];
                 const attributes = {
-                    A: ['href', 'title', 'target', 'rel'], IMG: ['src', 'alt', 'title', 'loading'],
-                    VIDEO: ['controls', 'preload', 'src', 'aria-label', 'title'], OL: ['start'],
+                    A: ['href', 'title', 'target', 'rel'], IMG: ['src', 'alt', 'title', 'loading', 'referrerpolicy'],
+                    VIDEO: ['controls', 'preload', 'referrerpolicy', 'src', 'aria-label', 'title'], OL: ['start'],
                     LI: ['class'], INPUT: ['type', 'disabled', 'checked'], TH: ['align'], TD: ['align'],
-                    TABLE: ['role', 'tabindex'], CODE: ['class'],
+                    TABLE: ['role', 'tabindex'], PRE: ['tabindex'], CODE: ['class'],
                 };
-                const bare = ['UL', 'LABEL', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'HR', 'PRE', 'EM', 'STRONG', 'DEL',
+                const bare = ['UL', 'LABEL', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'HR', 'EM', 'STRONG', 'DEL',
                     'BR', 'THEAD', 'TBODY', 'TR'];
                 const keptAddress = /^(?:https?:|mailto:|tel:|[^:\/?#]*(?:[\/?#]|$))/i;
                 const found = [];
@@ -122,7 +122,9 @@ public class MarkdownRenderTests : ScriptTestBase
                             else if (a.name === 'class' && !/^(?:language-[\w#+.\-]+|task-list-item)$/.test(a.value)) found.push(where + ' = ' + a.value);
                         }
                         if (el.tagName === 'A' && el.getAttribute('target') !== '_blank') found.push('link without target');
-                        if (el.tagName === 'A' && !/noopener/.test(el.getAttribute('rel') || '')) found.push('link without noopener');
+                        if (el.tagName === 'A' && el.getAttribute('rel') !== 'noopener noreferrer') found.push('link without noopener noreferrer');
+                        if ((el.tagName === 'IMG' || el.tagName === 'VIDEO') && el.getAttribute('referrerpolicy') !== 'no-referrer') found.push('media without a referrer policy');
+                        if (el.tagName === 'PRE' && el.getAttribute('tabindex') !== '0') found.push('code block without a tab stop');
                     }
                 }
                 return found;
