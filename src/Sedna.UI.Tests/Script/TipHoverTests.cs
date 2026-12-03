@@ -16,22 +16,27 @@ public class TipHoverTests : ScriptTestBase
         </div>
         """;
 
+    // The page's clock is paused where a test waits for a hint's delay or for it to stay: the test runs the time.
+    private static readonly DateTime Epoch = new(2030, 1, 1);
+
     private static string Visible => "() => !!document.querySelector('.sedna-tip--visible')";
 
     [Fact]
     public async Task The_pointer_can_move_onto_the_bubble_without_it_going()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Body);
+        var (page, errors) = await OpenStyled(Body, clockPausedAt: Epoch);
         await page.Locator("#b").HoverAsync();
+        await page.Clock.RunForAsync(600);
         await Assertions.Expect(page.Locator(".sedna-tip--visible")).ToBeVisibleAsync();
 
         var tip = await page.Locator(".sedna-tip").BoundingBoxAsync();
         await page.Mouse.MoveAsync(tip!.X + tip.Width / 2, tip.Y + tip.Height / 2, new() { Steps = 8 });
-        await Js.Elapse(page, 500);
+        await page.Clock.RunForAsync(500);
         Assert.True(await page.EvaluateAsync<bool>(Visible), "The bubble went while the pointer was on it.");
 
         await page.Mouse.MoveAsync(5, 5);
+        await page.Clock.RunForAsync(600);
         await Assertions.Expect(page.Locator(".sedna-tip--visible")).ToHaveCountAsync(0);
         Assert.Empty(errors);
     }
@@ -58,11 +63,11 @@ public class TipHoverTests : ScriptTestBase
     public async Task A_click_does_not_show_the_hint_it_is_about_to_dismiss()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Body);
+        var (page, errors) = await OpenStyled(Body, clockPausedAt: Epoch);
         var box = await page.Locator("#b").BoundingBoxAsync();
         await page.Mouse.MoveAsync(box!.X + 5, box.Y + 5);
         await page.Mouse.DownAsync();
-        await Js.Elapse(page, 300);
+        await page.Clock.RunForAsync(600);
         Assert.False(await page.EvaluateAsync<bool>(Visible));
         await page.Mouse.UpAsync();
         Assert.False(await page.EvaluateAsync<bool>(Visible));
@@ -110,9 +115,9 @@ public class TipHoverTests : ScriptTestBase
     public async Task An_expanded_rail_shows_no_hint_that_repeats_its_visible_label()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Rail.Replace("sidebar collapsed", "sidebar", StringComparison.Ordinal));
+        var (page, errors) = await OpenStyled(Rail.Replace("sidebar collapsed", "sidebar", StringComparison.Ordinal), clockPausedAt: Epoch);
         await page.Locator("#q").HoverAsync();
-        await Js.Elapse(page, 400);
+        await page.Clock.RunForAsync(600);
         Assert.False(await page.EvaluateAsync<bool>(Visible), "A hint repeated the label the link shows.");
         Assert.Empty(errors);
     }
