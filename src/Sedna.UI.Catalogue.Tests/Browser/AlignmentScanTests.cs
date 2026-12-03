@@ -297,6 +297,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 // measured in a later band: WebKit moves one pinned to the viewport's bottom while it
                 // takes the picture.
                 var before = await Read();
+                // Nothing in this band is wholly shown and uncovered: there is no picture to take.
+                if (!rows.SelectMany(r => r.Items).Concat(boxes).Any(b => before.Items[b.K][0] > 0))
+                {
+                    lastOrigin = before.Y;
+                    return null;
+                }
                 var clip = ClipOf(before);
                 var shot = await Shoot(before);
                 var after = await Read();

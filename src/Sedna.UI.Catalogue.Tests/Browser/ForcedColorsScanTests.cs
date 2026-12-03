@@ -220,6 +220,9 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                 foreach (var item in items.Where(i => !done.Contains(i.K)).ToList())
                 {
                     await Js.Run(page, "k => window.__fcNodes[k].el.scrollIntoView({ block: 'center', inline: 'center' })", item.K);
+                    await Js.Frames(page);
+                    // Not wholly there and uncovered even in the middle of the window: named, with no pictures taken.
+                    if (!(await ReadAsync(page)).Clear[item.K]) { unshown.Add(item.Label); continue; }
                     await Band();
                     if (!done.Contains(item.K)) unshown.Add(item.Label);
                 }
