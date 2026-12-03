@@ -14,6 +14,13 @@ window.sednaUi = window.sednaUi || {};
     function readRaw(k) {
         try { return localStorage.getItem(k); } catch (e) { return null; }
     }
+    var LANGUAGE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,6}$/;
+    function language(v) {
+        return typeof v === 'string' && v.length <= 35 && LANGUAGE.test(v) ? v : '';
+    }
+    function cookieTail() {
+        return ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+    }
     function score(needle, haystack, penalty) {
         if (!needle) return 1;
         if (!haystack) return -1;
@@ -127,7 +134,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
     document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
     document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
-    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    ui._ = { config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -256,7 +263,7 @@ window.sednaUi = window.sednaUi || {};
         load: function () {
             var g = function (k) { return readRaw(key(k)); };
             return {
-                lang:    g('lang') || document.documentElement.lang
+                lang:    core.language(g('lang')) || document.documentElement.lang
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
@@ -268,11 +275,12 @@ window.sednaUi = window.sednaUi || {};
             };
         },
         save: function (k, value) {
+            if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }
             if (k === 'lang') {
                 if (config.langCookie) {
                     try {
-                        document.cookie = key('lang') + '=' + value + ';path=/;max-age=31536000;SameSite=Lax';
+                        document.cookie = key('lang') + '=' + value + core.cookieTail();
                     } catch (e) { /* ignore */ }
                 }
                 document.documentElement.lang = value;
@@ -8471,6 +8479,26 @@ window.sednaUi = window.sednaUi || {};
         }
         return { words: words, characters: chars, lines: text ? text.split('\n').length : 0 };
     }
+    var policy = null;
+    md.policyName = 'sedna-ui-markdown';
+    function trusted(source) {
+        if (!policy) policy = window.trustedTypes.createPolicy(md.policyName, { createHTML: md.render });
+        return policy.createHTML(source);
+    }
+    md._paint = function (host, source) {
+        var template = document.createElement('template');
+        template.innerHTML = trusted(source);
+        var next = Array.prototype.slice.call(template.content.childNodes);
+        var old = Array.prototype.slice.call(host.childNodes);
+        var head = 0;
+        while (head < old.length && head < next.length && old[head].isEqualNode(next[head])) head++;
+        var tail = 0;
+        while (tail < old.length - head && tail < next.length - head
+            && old[old.length - 1 - tail].isEqualNode(next[next.length - 1 - tail])) tail++;
+        var after = old[old.length - tail] || null;
+        for (var i = head; i < old.length - tail; i++) host.removeChild(old[i]);
+        for (var j = head; j < next.length - tail; j++) host.insertBefore(next[j], after);
+    };
     md._initOne = function (root) {
         if (!root || root.dataset.mdReady === '1') return;
         root.dataset.mdReady = '1';
@@ -8478,11 +8506,16 @@ window.sednaUi = window.sednaUi || {};
         var preview = root.querySelector('[data-md-preview]');
         if (!ta) return;
         var timer = 0;
-        var renderPreview = function () {
-            if (preview) preview.innerHTML = md.render(ta.value);
+        var rendered = null;
+        var showing = function () { return (root.getAttribute('data-md-view') || 'write') !== 'write'; };
+        var renderPreview = function (force) {
+            clearTimeout(timer);
+            if (!preview || (!force && !showing()) || ta.value === rendered) return;
+            rendered = ta.value;
+            md._paint(preview, ta.value);
         };
         var update = function () {
-            if (ta.value.length > 30000) {
+            if (ta.value.length > 30000 && showing()) {
                 clearTimeout(timer);
                 timer = setTimeout(renderPreview, 120);
             } else {
@@ -8510,10 +8543,10 @@ window.sednaUi = window.sednaUi || {};
             var was = root.getAttribute('data-md-view') || 'write';
             if (view === was) return;
             if (view === 'preview') {
-                renderPreview();
+                renderPreview(true);
                 if (preview && was === 'write') preview.style.height = ta.offsetHeight + 'px';
             } else if (view === 'split') {
-                renderPreview();
+                renderPreview(true);
                 if (preview) preview.style.height = '';
                 if (was === 'preview' && preview && preview.offsetHeight) ta.style.height = preview.offsetHeight + 'px';
             } else {
@@ -8539,6 +8572,8 @@ window.sednaUi = window.sednaUi || {};
             var from = ta.scrollHeight - ta.clientHeight, to = preview.scrollHeight - preview.clientHeight;
             if (from > 0 && to > 0) preview.scrollTop = ta.scrollTop / from * to;
         });
+        new MutationObserver(function () { renderPreview(); })
+            .observe(root, { attributes: true, attributeFilter: ['data-md-view'] });
         ta.addEventListener('input', update);
         update();
         md._wire(root, ta);

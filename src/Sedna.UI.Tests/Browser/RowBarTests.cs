@@ -69,7 +69,7 @@ public class RowBarTests : ScriptTestBase
         var info = await page.EvaluateAsync<double[]>("""
             () => { const r = document.getElementById('t').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }
             """);
-        var barPaint = await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#row > td'), '::before').backgroundColor");
+        var barPaint = await PaintedRgb(page, "getComputedStyle(document.querySelector('#row > td'), '::before').backgroundColor");
         var shot = Ink.Png.Decode(await page.ScreenshotAsync(new() { Clip = new() { X = (float)info[0], Y = (float)info[1], Width = (float)info[2], Height = (float)info[3] } }));
         var barColour = Rgb(barPaint);
 

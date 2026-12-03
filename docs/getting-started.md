@@ -19,6 +19,7 @@ library stylesheet, and the `<base>` must come before all of them.
 ```html
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
 
     <base href="/" />
 
@@ -46,6 +47,11 @@ An app that shows [Mochi](https://www.sedna-ui.com/mochi), the agent's character
 
 `Sedna.UI.boot.js` applies the stored theme name and variant before first paint. Load it in
 `<head>`.
+
+The `color-scheme` meta tells the browser which schemes the page has before its stylesheet has arrived,
+so the canvas, the scrollbars and a form control are not drawn light for a frame first. The first value
+is the one it paints with: `dark light` for an app whose default variant is dark, `light dark` for one
+whose default is light. The stylesheet sets the property itself from the variant once it loads.
 
 ### `<base href="/">`
 
@@ -101,12 +107,14 @@ carries the render mode:
 - **`#components-reconnect-modal`**, holding one `.status-bar` row per state. Supply
   `.status-bar--reconnecting`, `.status-bar--failed` and `.status-bar--expired`; `.status-bar--paused`
   is optional and falls back to the reconnecting row, and `.status-bar--resume-failed` falls back to
-  the failed row. The actions call `Blazor.resumeCircuit()` and `Blazor.reconnect()`, which keep the
-  reader's state, and reload only when those fail. Blazor puts its state classes on the id and the
+  the failed row. Each action button carries `data-status-action` — `resume`, `retry` or `reload` — which
+  the library's Blazor initializer wires, so it works with the circuit down and under a policy without
+  `'unsafe-inline'`. `resume` and `retry` call `Blazor.resumeCircuit()` and `Blazor.reconnect()`, which keep
+  the reader's state, and reload only when those fail. Blazor puts its state classes on the id and the
   stylesheet shows one row at a time — omit a required row and that state renders as an empty strip.
 - **`#blazor-error-ui`**, the unhandled-error bar: `.status-bar--error` on a strip *inside* the id.
   Blazor reveals the id with an inline `display: block`, which beats every rule, so a bar on the id
-  itself lays out as inline text.
+  itself lays out as inline text. Its buttons are `data-status-action="reload"` and `"dismiss"`.
 
 In both, the bar is a child of the id, never the id itself.
 
@@ -252,67 +260,61 @@ Create `wwwroot/css/brand.css` and redefine the brand tokens:
     --radius-control: 10px;
 }
 
-/* Colours stand aside for the reader's own (forced colours) and for high contrast, whose roles the
-   library has measured: the app's setting (data-contrast="more"), the system's, and unless
-   data-contrast="off". */
+/* The main colours. Every shade, hover, text colour, tint and ring follows them, in both variants and in
+   high contrast; forced colours ignore them. */
+:root {
+    --brand:  #d62828;
+    --accent: #ff7a70;
+}
+```
+
+The main colours are the colours. Set `--brand`, `--accent`, `--info`, `--go`, `--warn`, `--danger`,
+`--secret` and `--base` (the dark canvas), and every shade, hover and active step, text colour, edge, tint,
+ring and label follows, readable and with contrast, in both variants, the colour-blind palette and high
+contrast: each is worked out from its main colour in the stylesheet, and a main colour is used as it is
+wherever it already reads. Leave a family out and it keeps Sedna's. `--brand` is the colour your brand is
+seen in; the filled step buttons take, `--brand-solid`, is that colour darkened only as far as its label
+needs, and the label (`--on-solid`) is white or black, whichever reads on it.
+
+A role you set yourself still wins over the one worked out: set `--brand-text` or `--go-fg` by hand. A role is a
+colour the library has measured in high contrast and in the reader's own palette, so it stands aside for both: it goes
+inside `@media (forced-colors: none) and (not (prefers-contrast: more))` (the first block below), and again inside
+`@media (forced-colors: none) and (prefers-contrast: more)` with `[data-contrast="off"]` in place of
+`:not([data-contrast="more"])`, which applies only when the app has set `data-contrast="off"`. A subtree that carries
+its own `data-variant` redeclares the roles that differ by variant, so the selector names it:
+
+```css
 @media (forced-colors: none) and (not (prefers-contrast: more)) {
     :root:not([data-contrast="more"]),
     :root:not([data-contrast="more"]) :where([data-variant="dark"]) {
-        --brand:          #d62828;
-        --brand-hover:    #b81f1f;
-        --brand-active:   #8f1818;
-        --brand-soft:     #ff7a70;
-        --brand-text:     #ff9b93;
-        --accent:         #ff7a70;
-        --sidebar-active: #d62828;
+        --brand-text: #ff9b93;
+        --go-fg:      #7ee2a8;
     }
 
     :root[data-variant="light"]:not([data-contrast="more"]),
     :root:not([data-contrast="more"]) [data-variant="light"] {
-        --brand-soft: #d62828;
         --brand-text: #b81f1f;
-        --accent:     #b81f1f;
-    }
-}
-
-@media (forced-colors: none) and (prefers-contrast: more) {
-    :root[data-contrast="off"],
-    :root[data-contrast="off"] :where([data-variant="dark"]) {
-        --brand:          #d62828;
-        --brand-hover:    #b81f1f;
-        --brand-active:   #8f1818;
-        --brand-soft:     #ff7a70;
-        --brand-text:     #ff9b93;
-        --accent:         #ff7a70;
-        --sidebar-active: #d62828;
-    }
-
-    :root[data-variant="light"][data-contrast="off"],
-    :root[data-contrast="off"] [data-variant="light"] {
-        --brand-soft: #d62828;
-        --brand-text: #b81f1f;
-        --accent:     #b81f1f;
+        --go-fg:      #0b6b3a;
     }
 }
 ```
 
-The two `@media` blocks are part of the colours' block, and only colours go in them. When a reader's
-system forces its own colours, or asks for more contrast, the library maps every colour token to its own
-measured or system value, and an unlayered token of yours would take that back: a solid button would lose
-its fill, a switch that is on would look off, and a brand text colour would sit under the contrast the
-library solved for. The first block is everything but the system's high contrast, and the second is
-the system's, which applies only when the app has set `data-contrast="off"`. A radius, a width or a font
-goes outside them, because a Windows contrast theme does not change it. The theme builder writes exactly
-this.
+The main colours themselves are the same in both variants and need only `:root`.
 
-Each block names a subtree that carries its own `data-variant` as well as the page: such a subtree
-redeclares every token that differs by variant, so a value written for `:root` alone is replaced by the
-library's inside it. A token that is the same in both variants (`--radius-control`, a font, a
-duration) needs only `:root`.
+The main colours are written plain, at `:root`: forced colours map every colour role to the reader's own
+palette and never read them, and in high contrast the library's roles are worked out from them and stay
+readable. A radius, a width or a font goes outside any wrapper. The theme builder writes exactly this. Set the main
+colours on `:root` (or `<html>`), not on a descendant: the ramps are worked out at `:root`.
 
-`--brand-tint`, `--brand-ring`, `--brand-ring-soft`, `--brand-ring-check` and `--brand-glow` are mixed
-from `--brand` and follow it automatically, in both themes — set them only to override the alpha the
-library chose. The five values above are hues, not opacities, which is why they are still stated.
+The main colours themselves are the same in both variants and need only `:root`.
+
+The main colours go inside `@media (forced-colors: none)`: when a reader's system forces its own colours,
+the library maps every colour token to the reader's palette. They apply in high contrast too, because the
+high-contrast roles are worked out from them and stay readable. A role you set by hand takes the two
+blocks `@media (forced-colors: none) and (not (prefers-contrast: more))` and
+`@media (forced-colors: none) and (prefers-contrast: more)` (the second with `[data-contrast="off"]`), since
+the library has measured the high-contrast roles. A radius, a width or a font goes outside them. The theme
+builder writes exactly this.
 
 Redefine only tokens the library already declares. **Never declare a new `--` name the library does not
 define** — a future version may introduce that name with a different meaning and your app breaks on
@@ -360,47 +362,25 @@ builder.Services.AddSednaUi(o =>
 </head>
 ```
 
-`SednaBrandStyle` reads the registered themes from DI and writes the palette CSS into `<head>` —
+`SednaBrandStyle` reads the registered themes from DI and writes the main colours into `<head>` —
 `:root { … }` for `Default`, `[data-theme="<name>"] { … }` for every other registered theme.
-`SednaTheme.Sedna` is the built-in; a new theme supplies a `SednaPalette` for each of `Dark` and
-`Light` — both are required, so a theme cannot omit one. A ramp is either supplied whole, step by
-step, or generated from a single anchor colour:
+`SednaTheme.Sedna` is the built-in; a new theme is a name and its colours, and both variants follow from
+them:
 
 ```csharp
-var ramp = SednaRamp.FromAnchor("#2f6fed", anchorStep: 500);
+var forest = new SednaTheme("forest", new SednaColours { Base = "#101b0d", Brand = "#16a34a", Go = "#0a8c8c" });
 ```
 
-The anchor gives the ramp its hue and chroma; every step's lightness, including the anchor's own,
-comes from the shared curve — so `ramp[500]` is **not** `#2f6fed`. When a brand colour is mandated
-exactly, keep it and let the rest generate around it:
-
-```csharp
-var ramp = SednaRamp.FromAnchor("#D62828", anchorStep: 600, exactAnchor: true);
-```
-
-See [architecture](architecture.md#branding) for what `FromAnchor` follows and what
-`SednaUiBrand.ToCss` emits.
+A colour left out keeps Sedna's. A role the main colours cannot express goes in `DarkRoles` and
+`LightRoles`. See [architecture](architecture.md#branding) for what `SednaUiBrand.ToCss` emits.
 
 The catalogue's own `App.razor` registers `SednaTheme.Sedna`, `.Forest`, `.Cobalt` and `.Graphite`
 exactly this way, so the [Theme builder](https://www.sedna-ui.com/theme-builder) page's live switch has
 several palettes to move between.
 
-To change the **background** rather than the brand, generate the base ramp from the colour the
-canvas should be:
-
-```csharp
-var palette = new SednaPalette(slate: SednaRamp.Surface("#18181b"), coral: sedna.Coral, …);
-```
-
-A grey the design mandates exactly — a logo grey at step 500 — is kept with
-`SednaRamp.Surface("#7B7B7A", anchorStep: 500, exactAnchor: true)`; without it, the step takes the
-profile's lightness. That grey is then the ramp's hue source too. To keep the hue of a different
-colour, generate from that colour and pin the grey into it:
-`SednaRamp.Surface("#171717").WithStep(500, "#7B7B7A")`.
-
-That moves the canvas, the chrome, the cards and all three elevation levels together — see
-[branding §4.5](BRANDING.md#45-changing-the-base). `SednaRamp.FromAnchor` is for brand hues and is
-the wrong tool here: its curve puts step 900 at more than half lightness.
+To change the **background** rather than the brand, set `Base` to the colour the canvas should be: the
+chrome, the cards, the borders, the grey text and all three elevation levels follow, and so does the light
+variant — see [branding §4.5](BRANDING.md#45-changing-the-base).
 
 ## Icons
 
@@ -419,6 +399,16 @@ Then use the classes on an `<i>`:
 ```
 
 Browse the full set at <https://remixicon.com>. Every catalogue example uses these class names.
+
+An icon is a private-use character drawn by the font, and the bundled stylesheet gives each one an empty
+alternative text, so it adds nothing to the accessible name of the button or link that holds it. A
+control that shows only an icon still needs a name of its own — `aria-label`, as above. The font is
+declared with `font-display: block`: the icon stays invisible for a moment instead of showing a
+fallback box, and an app that wants it ready sooner preloads it:
+
+```html
+<link rel="preload" href="_content/Sedna.UI/lib/remixicon/remixicon.woff2" as="font" type="font/woff2" crossorigin />
+```
 
 The icons are licensed under the **Remix Icon License v1.0**, not this project's Apache-2.0. Displaying
 them in an application requires nothing of you; see
@@ -516,7 +506,7 @@ style-src-attr 'unsafe-inline';
 img-src 'self' data: blob:;
 font-src 'self';
 connect-src 'self' wss:;
-object-src 'none';
+object-src 'self';
 base-uri 'self';
 frame-ancestors 'none'
 ```
@@ -525,8 +515,23 @@ frame-ancestors 'none'
 - `style-src-attr 'unsafe-inline'` is for the app's own `style="…"` attributes — the knobs the
   catalogue sets inline, such as `style="--modal-width: 720px"`. Drop it if the app writes none, or
   moves each into a class of its own.
+- The policy blocks an inline event handler such as `onclick="…"`. A button that opens or closes a
+  `<dialog>` is `command="show-modal" commandfor="id"` and `command="close" commandfor="id"` — the
+  browser's own, with nothing to wire — and the reconnect and error bars use `data-status-action`. Any
+  other call into `sednaUi` is made from the app's own script file or, in Blazor, from an `@onclick`.
+- The catalogue serves exactly this policy, with a nonce of its own for each response and its one
+  photograph host added to `img-src`, and a test fails on any violation of it on any page.
+- `object-src 'self'` is for a PDF drawn in an `<object>`, as the PDF frame does. An app that shows none sets it to `'none'`.
 - `wss:` is the interactive server circuit; name the host instead of the scheme where it is known.
 - `img-src data: blob:` is for an image pasted into the rich-text editor before the app has stored it.
+- Trusted Types cannot be enforced on a Blazor Web App page: `blazor.web.js` writes the rendered document
+  into the page with `innerHTML` and a string, so with `require-trusted-types-for 'script'` the circuit fails
+  on its first batch, whatever policy names are listed. What an app can use is report-only mode,
+  `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types sedna-ui-markdown`,
+  which reports every sink on the page — Blazor's among them — and none of the library's: the Markdown
+  editor's preview is drawn through the policy `sednaUi.md.policyName`, `sedna-ui-markdown`, and the
+  catalogue tests this. A page the app serves without Blazor, which shows `sednaUi.md.render` output
+  through the preview, can enforce with that one name listed.
 
 ## Writing pages
 

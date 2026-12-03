@@ -20,7 +20,7 @@
       { "text": "A block of code or output to copy", "instead": "/code-blocks" }
     ],
     "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
-    "stamp": "7a1dd5dbf02df2ef"
+    "stamp": "71e945f8c201c29f"
   },
   {
     "page": "/page-navigation",
@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "995a0770a9c2729d"
+    "stamp": "bf0def0f23c63f14"
   },
   {
     "page": "/breadcrumbs",
@@ -49,7 +49,7 @@
       { "text": "The steps of a form", "instead": "/form-flow" }
     ],
     "goals": [ "show-where-a-page-sits", "browse-a-folder", "head-a-page", "say-a-page-was-not-found", "read-a-record" ],
-    "stamp": "8d8f72b36af01bc7"
+    "stamp": "ec00482ee0b26dc8"
   },
   {
     "page": "/card",
@@ -72,7 +72,7 @@
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
     "goals": [ "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers" ],
-    "stamp": "937008fbcd640f3b"
+    "stamp": "1ba18f56912a626c"
   },
   {
     "page": "/grid",
@@ -91,7 +91,7 @@
       { "text": "The app's frame: sidebar, topbar and page", "instead": "/frame" }
     ],
     "goals": [ "lay-out-a-dashboard", "work-beside-a-side-panel", "show-a-key-figure", "jump-to-a-section", "fill-in-a-form", "see-how-things-stand", "read-a-record", "work-through-records", "keep-generated-work-open", "open-a-page-from-a-card" ],
-    "stamp": "6c1141224e625068"
+    "stamp": "64e9a4066569f0a2"
   },
   {
     "page": "/panel-grid",
@@ -108,7 +108,7 @@
       { "text": "Reordering a list", "instead": "/drag-drop" }
     ],
     "goals": [ "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "7197d65519078ee9"
+    "stamp": "9b2062a88b774d1a"
   },
   {
     "page": "/list",
@@ -129,7 +129,7 @@
       { "text": "A list of files", "instead": "/files#file-list" }
     ],
     "goals": [ "open-an-item-from-a-list", "group-a-list-under-headings", "choose-from-an-action-sheet", "list-running-jobs", "explain-an-empty-view", "finish-parts-in-any-order", "show-a-score", "work-through-records", "list-people", "pick-a-conversation" ],
-    "stamp": "bec94b9eeb3281c8"
+    "stamp": "8cfa4d2234d8d7be"
   },
   {
     "page": "/collections",
@@ -147,7 +147,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
-    "stamp": "914e8f80b23d66bb"
+    "stamp": "328c716067891713"
   },
   {
     "page": "/tree",
@@ -164,7 +164,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "a9d2d3926fe744b6"
+    "stamp": "b82192ebcce0ea09"
   },
   {
     "page": "/timeline",
@@ -183,7 +183,7 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "see-what-happened-to-a-record", "open-a-record-beside-the-list" ],
-    "stamp": "8a4ba629d737002b"
+    "stamp": "7b3c0f0e3903efc1"
   },
   {
     "page": "/tabs",
@@ -202,6 +202,6 @@
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything" ],
-    "stamp": "dd09f34a72d3ca9e"
+    "stamp": "d52d161cb0eb479f"
   }
 ]

@@ -151,7 +151,7 @@ public class BrandTextContrastTests
         [".table th.col-filtered"] = (Ink.Text, ["--table-head-bg"]),
         [".th-filter--active"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
         [".th-filter--active:hover"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
-        [".steps > li[data-state=\"current\"]::before"] = (Ink.Text, []),
+        [".steps > li[aria-current=\"step\"]::before"] = (Ink.Text, []),
         // A tree's picked or current row, on the tint it fills with.
         [".tree [aria-selected=\"true\"] > .tree-row"] = (Ink.Text, ["--brand-tint"]),
         [".tree [aria-current]:not([aria-current=\"false\"]) > .tree-row"] = (Ink.Text, ["--brand-tint"]),
@@ -164,7 +164,7 @@ public class BrandTextContrastTests
         [".cal-pick:where([aria-current]:not([aria-current=\"false\"]))"] = (Ink.Text, []),
         [".cal-week-head .cal-weekday[aria-current=\"date\"]"] = (Ink.Text, []),
         [".cal-timeline-col[aria-current=\"date\"]"] = (Ink.Text, []),
-        [".timeline > li[data-state=\"current\"] > .timeline-mark"] = (Ink.Icon, []),
+        [".timeline > li[aria-current=\"step\"] > .timeline-mark"] = (Ink.Icon, []),
     };
 
     /// <summary>
@@ -179,30 +179,29 @@ public class BrandTextContrastTests
     /// </remarks>
     public static IEnumerable<object[]> ThemesAndVariants()
     {
-        var themes = new (string Name, SednaPalette Palette)[]
+        var themes = new (string Name, SednaColours Colours)[]
         {
-            ("sedna", SednaTheme.Sedna.Palette),
-            ("forest", SednaTheme.Forest.Palette),
-            ("cobalt", SednaTheme.Cobalt.Palette),
-            ("graphite", SednaTheme.Graphite.Palette),
-            ("generated", WithBrand(SednaRamp.FromAnchor("#d62828", 500,
-                contrastSolvedStep: new ContrastSolvedStep(600, "#ffffff", 4.6)))),
-            ("generated-exact", WithBrand(SednaRamp.FromAnchor("#d62828", 600, exactAnchor: true))),
+            ("sedna", SednaTheme.Sedna.Colours),
+            ("forest", SednaTheme.Forest.Colours),
+            ("cobalt", SednaTheme.Cobalt.Colours),
+            ("graphite", SednaTheme.Graphite.Colours),
+            ("generated", new SednaColours { Brand = "#d62828" }),
+            ("generated-light-brand", new SednaColours { Brand = "#ffd60a" }),
         };
 
-        foreach (var (name, palette) in themes)
+        foreach (var (name, colours) in themes)
         {
-            yield return [name, palette, Tokens.Dark];
-            yield return [name, palette, Tokens.Light];
+            yield return [name, colours, Tokens.Dark];
+            yield return [name, colours, Tokens.Light];
         }
     }
 
     [Theory]
     [MemberData(nameof(ThemesAndVariants))]
     public void Every_brand_coloured_rule_clears_its_floor_on_the_surface_it_sits_on(
-        string theme, SednaPalette palette, string variant)
+        string theme, SednaColours colours, string variant)
     {
-        var tokens = Tokens.Resolved(variant, palette);
+        var tokens = Tokens.Resolved(variant, colours);
         var failures = new List<string>();
 
         foreach (var (selector, token) in BrandColouredRules())
@@ -321,10 +320,4 @@ public class BrandTextContrastTests
     }
 
     /// <summary>Sedna's palette with one ramp swapped in for coral — how a themed brand arrives.</summary>
-    private static SednaPalette WithBrand(SednaRamp coral)
-    {
-        var s = SednaTheme.Sedna.Palette;
-        return new SednaPalette(s.Slate, coral, s.Orbit, s.Navy, s.Green, s.Amber, s.Crimson,
-            s.Violet, s.Cyan, s.Orange, s.Teal, s.Indigo);
-    }
 }

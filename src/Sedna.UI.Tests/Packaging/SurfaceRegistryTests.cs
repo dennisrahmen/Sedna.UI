@@ -151,7 +151,7 @@ public class SurfaceRegistryTests
     {
         // Contract rule 2: the frame around a surface is the app's markup, filled with textContent.
         // The one string of markup a surface writes is a document rendered from the app's own text,
-        // escaped first — the Markdown preview's `innerHTML = render(…)`.
+        // escaped first — the Markdown preview, written into a detached template from a Trusted Types policy.
         var problems = new List<string>();
         foreach (var s in Surfaces.All)
             foreach (var file in ScriptFiles(s))
@@ -162,7 +162,7 @@ public class SurfaceRegistryTests
                     var line = lines[i];
                     if (Regex.IsMatch(line, @"outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|DOMParser"))
                         problems.Add($"{s.Name}: {Path.GetFileName(file)}:{i + 1}: {line.Trim()}");
-                    else if (Regex.IsMatch(line, @"\.innerHTML\s*[+]?=") && !Regex.IsMatch(line, @"\.innerHTML\s*=\s*[\w.]*\brender\("))
+                    else if (Regex.IsMatch(line, @"\.innerHTML\s*[+]?=") && !Regex.IsMatch(line, @"\btemplate\.innerHTML\s*=\s*trusted\("))
                         problems.Add($"{s.Name}: {Path.GetFileName(file)}:{i + 1}: {line.Trim()}");
                 }
             }

@@ -2,8 +2,8 @@
 import cytoscape from '../lib/cytoscape/cytoscape.js';
 const TONE_TOKENS = {
     '1': '--viz-1', '2': '--viz-2', '3': '--viz-3', '4': '--viz-4', '5': '--viz-5', '6': '--viz-6',
-    go: '--go-solid', warn: '--warn-solid', danger: '--danger-solid', info: '--info-solid',
-    muted: '--muted', brand: '--brand', accent: '--accent',
+    go: '--go-mark', warn: '--warn-mark', danger: '--danger-mark', info: '--info-mark',
+    muted: '--muted', brand: '--brand-soft', accent: '--accent-text',
 };
 const SHAPES = {
     circle: 'ellipse', dot: 'ellipse', ellipse: 'ellipse',
@@ -309,9 +309,9 @@ function palette(colours) {
         muted: c('--muted', fg),
         line: c('--border-strong', fg),
         border: c('--border', fg),
-        brand: c('--brand', fg),
-        selected: c('--selected', c('--brand', fg)),
-        accent: c('--accent', fg),
+        brand: c('--brand-soft', fg),
+        selected: c('--selected', c('--brand-soft', fg)),
+        accent: c('--accent-text', fg),
         ring: c('--brand-ring', fg),
         raised: c('--surface-raised-2', c('--card-bg')),
         tint: c('--brand-tint', c('--card-bg')),
@@ -379,6 +379,14 @@ function iconPainter(host) {
         remove: () => probe.remove(),
     };
 }
+const ENGINE_STYLE_ID = '__________cytoscape_stylesheet';
+function declareEngineStyle() {
+    if (document.getElementById(ENGINE_STYLE_ID)) return;
+    const marker = document.createElement('meta');
+    marker.id = ENGINE_STYLE_ID;
+    marker.name = 'sedna-ui-engine-style';
+    document.head.append(marker);
+}
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GLIDE_LIMIT = 12000;
 const glides = g => !reducedMotion() && document.visibilityState === 'visible' && g.cy.elements().length <= GLIDE_LIMIT;
@@ -433,7 +441,7 @@ function styleFor(colours, icons, options, extra) {
     const nameOf = n => (box(n) ? n.data('boxLabel') : n.data('label')) || '';
     const edgeTone = e => c(tokenOfTone(e.data('tone')), p.line);
     const edgeWidth = e => (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1);
-    const run = { agent: c('--agent-to', p.brand), go: c('--go-solid', p.line), warn: c('--warn-solid', p.line), danger: c('--danger-solid', p.line) };
+    const run = { agent: c('--agent-to', p.brand), go: c('--go-mark', p.line), warn: c('--warn-mark', p.line), danger: c('--danger-mark', p.line) };
     const lineIn = colour => ({ 'line-color': colour, 'target-arrow-color': colour, 'source-arrow-color': colour });
     const arrows = a => ({
         'target-arrow-shape': a === 'both' || a === 'target' ? 'triangle' : 'none',
@@ -3895,6 +3903,7 @@ async function start(g) {
     if (g.model.nodes.some(n => n.icon)) await Promise.race([g.icons.ready(), new Promise(r => setTimeout(r, 1500))]);
     if (g.disposed) return;
     const count = g.model.nodes.length + g.model.edges.length;
+    declareEngineStyle();
     g.cy = cytoscape({
         headless: true,
         styleEnabled: true,

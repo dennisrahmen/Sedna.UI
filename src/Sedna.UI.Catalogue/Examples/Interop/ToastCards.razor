@@ -1,3 +1,5 @@
+@inject ISednaUi Ui
+
 <!-- The cards, written once as templates. Every element and every word is yours. -->
 <template id="toast-assigned">
     <div class="toast toast--info">
@@ -25,16 +27,16 @@
 <div class="sedna-col sedna-gap-24" style="max-width:420px">
     <div class="sedna-row-wrap">
         <button class="btn" type="button"
-                onclick="sednaUi.toast.present('toast-assigned', { title: 'Assigned to you', text: 'ORD-4182 · Northwind Retail, by Alex Fischer', href: '/toast' }, { timeout: 0 })">
+                @onclick="Assigned">
             <i class="ri-user-received-line"></i> <span>Show an assignment</span>
         </button>
         <button class="btn" type="button"
-                onclick="sednaUi.toast.result(sednaUi.toast.present('toast-review', { title: 'Retention set to 400 days', text: 'Saved. Usually it is 30 to 365.' }, { timeout: 0 })).then(v => { if (v === 'review') sednaUi.toast('Opened the retention setting.', { kind: 'go' }); })">
+                @onclick="Review">
             <i class="ri-alert-line"></i> <span>Show a value to check</span>
         </button>
     </div>
 
-    <!-- What they look like, for reading before a script runs. -->
+    <!-- What they look like, for reading before the circuit connects. -->
     <div class="toast-stack" style="position:static; inset:auto">
         <div class="toast toast--info">
             <i class="ri-user-received-line" aria-hidden="true"></i>
@@ -54,3 +56,24 @@
         </div>
     </div>
 </div>
+
+@code {
+    private Task Assigned() => Ui.PresentToastAsync("toast-assigned", new Dictionary<string, string?>
+    {
+        ["title"] = "Assigned to you",
+        ["text"] = "ORD-4182 · Northwind Retail, by Alex Fischer",
+        ["href"] = "/toast",
+    }, timeoutMs: 0);
+
+    // The control the reader presses ends the toast with its data-toast-value.
+    private async Task Review()
+    {
+        var toast = await Ui.PresentToastAsync("toast-review", new Dictionary<string, string?>
+        {
+            ["title"] = "Retention set to 400 days",
+            ["text"] = "Saved. Usually it is 30 to 365.",
+        }, timeoutMs: 0);
+        if (toast is not null && await toast.ResultAsync() == "review")
+            await Ui.ToastAsync("Opened the retention setting.", ToastKind.Go);
+    }
+}

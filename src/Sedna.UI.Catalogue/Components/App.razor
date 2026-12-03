@@ -3,14 +3,16 @@
    app's own brand.css. HostPageTests asserts the two agree — so the block every
    consuming app copies is executed on every CI run rather than merely scanned.
 
-   Plain _content/Sedna.UI/… hrefs, deliberately not @@Assets[…]: a
-   fingerprinted URL would make the page that documents the load order differ from
-   the page anyone can paste. *@
+   Every local asset is written as @@Assets["…"], which resolves to the asset's
+   fingerprinted URL, so a deploy replaces what a browser has cached at once instead of
+   after a lifetime. The documented block names the plain path and HostPageTests reads
+   this page with each @@Assets["x"] as x, so the two are compared line for line. *@
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
 
     @* Before every relative URL below, or it does not apply to them. Without it a
        browser resolves them against the current path rather than the root, so a
@@ -19,19 +21,22 @@
        direct hit, never when the router navigated there. *@
     <base href="/" />
 
-    <script src="_content/Sedna.UI/js/Sedna.UI.boot.js"></script>
+    <script src="@Assets["_content/Sedna.UI/js/Sedna.UI.boot.js"]"></script>
 
-    <link rel="stylesheet" href="_content/Sedna.UI/lib/remixicon/remixicon.css" />
-    <link rel="stylesheet" href="_content/Sedna.UI/css/Sedna.UI.css" />
-    <link rel="stylesheet" href="catalogue.css" />
+    <link rel="stylesheet" href="@Assets["_content/Sedna.UI/lib/remixicon/remixicon.css"]" />
+    @* The icon font, asked for with the page instead of when the first icon is drawn. The address is
+       the one remixicon.css names, not a fingerprinted one, or the browser would fetch it twice. *@
+    <link rel="preload" href="_content/Sedna.UI/lib/remixicon/remixicon.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="@Assets["_content/Sedna.UI/css/Sedna.UI.css"]" />
+    <link rel="stylesheet" href="@Assets["catalogue.css"]" />
 
-    <link rel="icon" href="favicon.ico" />
+    <link rel="icon" href="@Assets["favicon.ico"]" />
 
     @* Forest and Cobalt's palettes, so the Theme builder's live switcher has more
        than one to move between. Sedna's own needs no block here — it already ships
        as literals in Sedna.UI.css — so this is invisible until that page's switch
        is used. *@
-    <SednaBrandStyle />
+    <SednaBrandStyle Nonce="@Nonce" />
     @* Interactive, like the router: a static outlet keeps the first page's title,
        description and canonical through every navigation the router makes. *@
     <HeadOutlet @rendermode="InteractiveServer" />
@@ -65,25 +70,25 @@
             <i class="ri-pause-circle-line"></i>
             <span>Paused. Your work is held on the server.</span>
             @* Resume keeps the reader's state; a reload is the fallback. *@
-            <button class="status-bar-action" type="button" onclick="Blazor.resumeCircuit().then(ok => ok || location.reload(), () => location.reload())">
+            <button class="status-bar-action" type="button" data-status-action="resume">
                 <i class="ri-play-circle-line"></i> <span>Resume</span>
             </button>
         </div>
         <div class="status-bar status-bar--failed">
             <i class="ri-close-circle-line"></i><span>Could not reconnect.</span>
-            <button class="status-bar-action" type="button" onclick="Blazor.reconnect().then(ok => ok || Blazor.resumeCircuit()).then(ok => ok || location.reload(), () => location.reload())">
+            <button class="status-bar-action" type="button" data-status-action="retry">
                 <i class="ri-refresh-line"></i> <span>Retry</span>
             </button>
         </div>
         <div class="status-bar status-bar--resume-failed">
             <i class="ri-close-circle-line"></i><span>Could not resume the session.</span>
-            <button class="status-bar-action" type="button" onclick="Blazor.resumeCircuit().then(ok => ok || location.reload(), () => location.reload())">
+            <button class="status-bar-action" type="button" data-status-action="resume">
                 <i class="ri-play-circle-line"></i> <span>Resume</span>
             </button>
         </div>
         <div class="status-bar status-bar--expired">
             <i class="ri-error-warning-line"></i><span>This session has expired on the server.</span>
-            <button class="status-bar-action" type="button" onclick="location.reload()">
+            <button class="status-bar-action" type="button" data-status-action="reload">
                 <i class="ri-refresh-line"></i> <span>Reload</span>
             </button>
         </div>
@@ -96,11 +101,11 @@
         <div class="status-bar status-bar--error">
             <i class="ri-alert-line"></i>
             <span>Something went wrong. Reload the page to carry on.</span>
-            <button class="status-bar-action" type="button" onclick="location.reload()">
+            <button class="status-bar-action" type="button" data-status-action="reload">
                 <i class="ri-refresh-line"></i> <span>Reload</span>
             </button>
             <button class="status-bar-dismiss" type="button" aria-label="Dismiss this message"
-                    onclick="this.closest('#blazor-error-ui').style.display='none'">
+                    data-status-action="dismiss">
                 <i class="ri-close-line"></i>
             </button>
         </div>
@@ -113,8 +118,16 @@
 
     @* Sedna.UI.js before blazor.web.js, so window.sednaUi exists before an
        interactive component can call into it. *@
-    <script src="_content/Sedna.UI/js/Sedna.UI.js"></script>
-    <script src="catalogue.js"></script>
-    <script src="_framework/blazor.web.js"></script>
+    <script src="@Assets["_content/Sedna.UI/js/Sedna.UI.js"]"></script>
+    <script src="@Assets["catalogue.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 </html>
+
+@code {
+    // The host page is rendered on the server for every request, where the response's nonce is
+    // known; the one inline element, SednaBrandStyle's <style>, takes it.
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    private string? Nonce => Sedna.UI.Catalogue.Http.ContentSecurityPolicy.NonceOf(Http);
+}

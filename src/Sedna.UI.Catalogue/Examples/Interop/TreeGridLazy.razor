@@ -1,7 +1,7 @@
 <table class="table" role="treegrid" aria-label="Orders by year and month"
        @onsedna-tree-expand="Expand" @onsedna-tree-collapse="Collapse">
     <thead>
-        <tr><th>Period</th><th class="col-num">Orders</th><th class="col-num">Revenue (EUR)</th></tr>
+        <tr><th scope="col">Period</th><th scope="col" class="col-num">Orders</th><th scope="col" class="col-num">Revenue (EUR)</th></tr>
     </thead>
     <tbody>
         @foreach (var year in _years)

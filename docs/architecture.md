@@ -420,11 +420,10 @@ Two consequences for a rule that sets a control's height:
   it exists for: a stored preference of `"system"` follows the OS while the page is open, and an app
   that only called `LoadSettingsAsync` once never hears about it.
 
-The **base** — canvas, chrome, cards, borders, muted text — is the `slate` ramp, so a theme changes
-it like any other ramp. `SednaRamp.Surface(anchor)` generates all fourteen surface steps from the
-colour the canvas should be, because `FromAnchor`'s curve is fit to brand hues and puts step 900 at
-more than half lightness. `SednaTheme.Graphite` is the shipped example. The named surface roles
-(`--surface-app`, `--surface-chrome`, `--surface-content`) and the elevation ladder
+The **base** — canvas, chrome, cards, borders, muted text — is the `slate` ramp, worked out from the
+`--base` colour. `SednaRamp.Surface(base)` works all fourteen surface steps out of it, because `FromMain`'s
+steps are indexed by luminance and lose chroma towards white. `SednaTheme.Graphite` is the shipped example.
+The named surface roles (`--surface-app`, `--surface-chrome`, `--surface-content`) and the elevation ladder
 (`--surface-raised-1/-2/-3`, applied automatically to a card inside a card) resolve through that
 ramp, so they follow a themed base with no rule changed.
 
@@ -435,6 +434,11 @@ writes `Intl.DateTimeFormat().resolvedOptions().timeZone` to the cookie named, a
 differs from the one already there. Both are written before first paint. The first request of a session
 carries neither, so an app needs a configured fallback and must **not** reload to obtain one: the next
 navigation already carries it.
+
+The language is a language tag — a two- or three-letter language and up to six subtags of letters and
+digits, 35 characters at most — or it is not used: `settings.save('lang', …)` ignores any other value, and
+`boot.js` and `settings.load()` ignore a stored one that is not a tag. A cookie the scripts write is for
+the whole site, a year and `SameSite=Lax`, and carries `Secure` where the page is served over HTTPS.
 
 **`ISednaUi.GetTimeZoneAsync()` is the same zone from a circuit**, read from `Intl` at call time and
 stored nowhere. The cookie answers the first *server render*; this answers the first *session*, where
@@ -509,53 +513,27 @@ when a smaller field takes focus.
 
 ## Branding
 
-A theme is data, not a stylesheet. `SednaTheme` names a palette for each of the two variants —
-`Dark` and `Light` — and both are required constructor arguments, so a one-variant theme cannot
-be constructed. `SednaTheme.Sedna` is the built-in, built from the literal values in
-`00-palette.css`; `SednaThemeTests` asserts the two never drift apart. For Sedna itself the two
-variants are the same palette object, because tier 1 is not remapped by variant (see
-[Theming](#theming) above) — a theme whose brand needs different anchors per variant supplies
-two different palettes instead.
+A theme is data, not a stylesheet: a name and a `SednaColours`, the eight main colours (`Base`, `Brand`,
+`Accent`, `Info`, `Go`, `Warn`, `Danger`, `Secret`) and a ninth categorical hue, `Indigo`. The stylesheet
+works every ramp step and role out of them, in both variants, so a theme names no step and both variants
+exist by construction. `SednaTheme.Sedna` is `SednaColours.Sedna`; `SednaThemeTests` asserts it matches
+the literals in `00-palette.css`.
 
-A `SednaPalette` holds the twelve ramps `00-palette.css` declares — `Slate`, `Coral`, `Orbit`,
-`Navy` and the eight support hues — each a `SednaRamp`. Build a `SednaRamp` from an
-already-designed set of steps, taken verbatim, or generate one from a single anchor colour:
+`SednaPalette(colours)` works the same ramps out in C#, for reading what a theme resolves to — in a test,
+a contrast tool, the theme builder. Each `SednaRamp` comes from one colour:
 
 ```csharp
-var ramp = SednaRamp.FromAnchor("#2f6fed", anchorStep: 500);
+var ramp = SednaRamp.FromMain("#2f6fed");
 ```
 
-`FromAnchor` follows `docs/BRANDING.md` §2.1 — a lightness curve shared across every generated
-ramp, and a chroma bell that peaks at the anchor step. It is implemented over a direct sRGB ⇄
-OKLCH conversion, not a package: the library takes no third-party dependency (see
-[the token contract](#the-token-contract) above).
+`FromMain` follows `docs/BRANDING.md` §2: step N has the same relative luminance for every hue, a main
+colour is kept wherever it already reads, and the algorithm is the stylesheet's own, held equal to it by
+`ColourFormulaTests` in both engines. It is implemented over a direct sRGB ⇄ OKLCH conversion, not a
+package: the library takes no third-party dependency (see [the token contract](#the-token-contract) above).
+`SednaRamp.Surface(base)` is the neutral spine. Neither pins a step: a colour the design mandates is the
+main colour itself, and is used as it is.
 
-**The anchor step is not the anchor colour.** The anchor supplies hue and chroma; its lightness
-comes from the shared curve like every other step's. For a brand colour that is mandated rather
-than chosen, pin it:
-
-```csharp
-var ramp = SednaRamp.FromAnchor("#D62828", anchorStep: 600, exactAnchor: true);
-```
-
-Only that step is pinned — the rest are still generated around it. The anchor has to fit where it is
-pinned, lighter than the step below and darker than the step above, or it is rejected naming the step
-it does fit: the semantic tier reads neighbouring steps as hover and active states of one another,
-and a reversed ramp ships a hover state lighter than its resting state. `exactAnchor` and
-`contrastSolvedStep` cannot claim the same step, because they decide it by opposite rules.
-
-`SednaRamp.Surface` works the same way: the anchor sets the base ramp's hue and chroma, each step's
-lightness comes from the measured surface profile, and `exactAnchor: true` pins a mandated grey —
-`SednaRamp.Surface("#7B7B7A", anchorStep: 500, exactAnchor: true)` — under the same fit rule.
-
-`exactAnchor` keeps the colour the ramp is generated from, so its hue and chroma reach every step.
-When the hue comes from one colour and an exact step from another — a neutral canvas and a logo grey
-with a trace of warmth — generate from the first and pin the second with `WithStep`, which replaces
-one step and nothing else, under the same fit rule:
-
-```csharp
-var slate = SednaRamp.Surface("#171717").WithStep(500, "#7B7B7A");
-```
+A role a ramp cannot express goes in `DarkRoles` and `LightRoles`, as before.
 
 Register themes and emit the palette CSS:
 
@@ -575,9 +553,9 @@ builder.Services.AddSednaUi(o =>
 ```
 
 `SednaBrandStyle` reads the registered themes from DI and renders one `<style>`: `:root { … }`
-for `Default`'s palette, then `[data-theme="<name>"] { … }` for every other registered theme —
-palette tokens only, never the semantic tier, which already ships in the stylesheet and already
-points at the palette. It renders as part of the server-rendered document rather than being
+for `Default`'s main colours, then `[data-theme="<name>"] { … }` for every other registered theme —
+the main colours only, never a ramp step or the semantic tier, which already ship in the stylesheet and are
+worked out from them. It renders as part of the server-rendered document rather than being
 injected by JavaScript, so no page flashes the wrong colours before the theme applies.
 `SednaUiBrand.ToCss(SednaUiOptions)` is the static method behind it, for an app that wants to
 emit the CSS itself — per-request multi-tenant branding, for instance.
@@ -745,6 +723,7 @@ Two things the flat list does not say:
 | `carousel` | The behaviour behind a `.carousel` with `data-carousel`. `data-carousel-prev` / `data-carousel-next` move one slide, `data-carousel-to="n"` goes to slide n counted from 1 — smoothly, at once under reduced motion. The slide in view (the track's element child whose inline start is nearest the track's) and its dot carry `aria-current="true"`, and the previous or next button with nowhere to go `aria-disabled="true"`, staying focusable. On the focused `.carousel-track` ← → move a slide, mirrored right to left, and Home / End go to the ends. Once the track comes to rest on another slide, the app's `[data-carousel-live]` region gets its `data-carousel-say` sentence with `{position}`, `{count}` and `{label}` filled in, else the slide's `aria-label`; nothing is said on load. It never moves on a timer. `go(el, index)`, `next(el)`, `prev(el)` return the index gone to, `current(el)` the one in view, counted from 0, or -1 A press before the track arrives goes on from the slide it is heading for; with several slides to a view the last is the one in view at the end |
 | — | `29-fragment.js` adds no member. A click on a link written as a bare fragment (`href="#main"`) whose target is on the page is cancelled, and the target is scrolled to and focused — under `<base href="/">` the link would otherwise open the start page, and Blazor's own same-page jump never moves focus. `#top`, where no element has that id, scrolls the scroller the link is in — `.page`, a `.sedna-scroll` or the document — back to its start and focuses it. A modified click, a click another handler already cancelled, and a fragment naming no element are left alone. The address does not change |
 | — | `29-spy.js` adds no member. A nav carrying `data-spy` lists the page's sections as bare fragment links, and the link to the section the reader is in carries `aria-current="location"`: the one whose heading most recently came into the top two fifths of what scrolls it — the frame's `.page`, a `.sedna-scroll` or the document — as an `IntersectionObserver` reports, the first link before any heading has arrived and the last once the scroller is at its end. A click on one of the links makes it current until the reader scrolls again. Where the nav scrolls on its own — a `.page-toc` held beside the page, or its rail opened — the current link is kept in view inside it, never by moving the page. Lists and headings a render adds or replaces are picked up as they land |
+| — | `Sedna.UI.lib.module.js`, the Blazor initializer, wires `data-status-action` — `resume`, `retry`, `reload` or `dismiss` — in the reconnect and error bars with one delegated click handler: `resume` and `retry` call `resumeCircuit()` and `reconnect()` on the object the framework handed the initializer and reload when they fail, `dismiss` hides the `#blazor-error-ui` it is in. It works while the circuit is down and under a Content Security Policy without `'unsafe-inline'` |
 | — | `29-sticky.js` adds no member. It measures the sticky parts and writes each size, as a `-measured` property that the stylesheet's own height token is made of (`--table-head-height` is `--table-head-measured`), so a height an app sets itself is not replaced, on the element whose contents the part covers: a `.toolbar--sticky`'s height as `--toolbar-sticky-measured` on its parent (which `--toolbar-sticky-measured`, `--toolbar-sticky-reach`, and so a `.table--sticky` head in that parent, read), a form actions row's as `--form-actions-measured`, a `.table--sticky` head, filter row, group row and foot as `--table-head-measured`, `--table-filter-measured`, `--table-group-measured` and `--table-foot-measured` on the table, the foot of the lowest `.sticky-group-head` as `--group-head-measured`, and `.cal-agenda-head` and `.chat-day` heights. Each part states how far it reaches as `--sticky-reach-start` / `--sticky-reach-end`, which every focusable element and every `[id]` inside takes as `scroll-margin-block`, so focus and a link to a heading stop short of the part. It measures again when a part changes size, when content lands, and when a render puts a host's `style` back, and takes a value off a host whose part has gone. Without it the stylesheet assumes one line of each |
 | — | `29-time.js` adds no member. It keeps every `<time datetime>` with `data-relative` (time since) or `data-countdown` (time left) current from one timer, which sleeps until the soonest element changes — the next whole unit, or the next unit taking over — and not at all while the page is hidden. The words are the app's: a format per unit — `data-seconds`, `data-minutes`, `data-hours`, `data-days`, `data-weeks`, `data-months`, `data-years` — with `{n}` where the number goes, and optionally one per plural category of the nearest `lang`, `data-minutes-one` and `-two`, `-few`, `-many`, `-zero`. The script picks the unit, formats the number with `Intl.NumberFormat` and writes the result into the element's own text node; a unit with no format is counted in the next smaller one that has one, and an element with no formats is left alone. Counts are whole units rounded down; a countdown never shows zero before it is zero, and at zero dispatches a bubbling `sedna-countdown-end` with `detail.until` once per element and `datetime`. Elements a render adds, and a `datetime`, format or `lang` it changes, are picked up as they land |
 | `spotlight` | Tour geometry and the input model, not the sequence. `at(hole, target, { pad, include, scroll })` positions `.spotlight-hole` over an element, a list of them or a selector — correctly inside a CSS-zoomed frame — and returns the rectangle; `scroll: 'nearest'` or `'center'` brings the target into view first, once per step under `follow` — `null` when nothing visible is left; `tipAt(tip, rect, { placement, gap, margin, boundary })` places the bubble on any of the four sides, flips it when the side does not fit, clamps it into the viewport — or into `boundary` — and reports the side used; `follow(hole, target, opts)` keeps both attached across scroll, resize, re-render and a dialog opening or closing, `focus: true` moves the keyboard focus into the bubble and back at `stop()`; returning `{ update, stop, side }`; `lock(opts)` / `unlock()` make the rest of the page inert and gate hover hints. A step whose target is inside an open modal `<dialog>` raises the hole and the bubble into the top layer after it and moves the bubble inside, and puts both back when the step leaves or the dialog closes. The steps, the copy and the order stay the app's |
@@ -756,7 +735,7 @@ Two things the flat list does not say:
 | `qr` | The QR code's front door. It registers `[data-qr]` with the surface loader, which imports `Sedna.UI.qr.js` the first time a page shows one, and gives each code `role="img"` the moment it is found. The app's `aria-label` names it, and its attributes drive it — see [qr.md](qr.md). `get(el or id)` → a promise of the code's handle (`version`, `level`, `mask`, `modules`, `mode`, `redraw()`, `toSvg(options)`, `toBlob(options)`, `download(options)`); `download(target, { format: 'svg' \| 'png', size, name })` → a promise of what was saved, which rejects with the reason; `init(root)` → a promise of how many codes it started. Every `[data-qr-download]` control the app wrote is delegated from `document`, and a save says how it went with the bubbling events `sedna-qr-download` and `sedna-qr-error` |
 | — | `46-mochi.js` adds no member. It watches every `.mochi` and marks one more than a little way out of the viewport `data-mochi-away`, which holds all its loops and skips rendering the drawing until it comes back — a drawing nobody can see costs nothing. Mochi needs no script; without this one, its loops simply run |
 | — | `42-surfaces.js` adds no public member. It is the loader every shipped surface's front door registers with — `ui._.surface(spec)` — which finds the surface's elements, holds them on a prerendered Blazor page until `Sedna.UI.lib.module.js` releases it, imports the surface's module relative to this script as one comes within a screen of the viewport, and disposes one whose element has gone |
-| `md` | Markdown editor, in three parts: `30-markdown.js` wires it, `31-markdown-render.js` is the renderer and `32-markdown-edit.js` holds the commands and keys. `init(root?)` wires every `.md-editor` in `root` (the document by default) and is idempotent per editor; it sets `data-md-view` (`write`, `preview` or `split`) from the Write/Preview/Split radios, keeps the preview and every `[data-md-count="words|characters|lines"]` current, and runs full-screen (`data-md-fullscreen` on the root, the page behind it `inert`, Escape leaves). `apply(textarea, cmd)` runs a command on the selection and returns whether `cmd` is one: `bold` `italic` `strike` `code` `codeblock` `h1`–`h6` `ul` `ol` `task` `quote` `hr` `table` `link` `image` `video` `indent` `outdent` `undo` `redo`; `data-md-cmd` on an element of the editor calls it, and `fullscreen` is the one command that is not the textarea's. `insert(textarea, text)` replaces the selection with the app's own text — a link from its picker — and leaves the caret after it. Every edit is typed with `document.execCommand('insertText')`, so the browser's undo steps back over it one command at a time, and reaches the textarea as one bubbling `input` event, which `@bind:event="oninput"` picks up; focus returns to the textarea. A textarea keeps its selection while focus is elsewhere, so `insert` called after a dialog from the toolbar closes lands where the caret was. On the textarea: Ctrl/Cmd+B, I, K, E, Shift+X, Shift+7/8/9, Alt+1–6 and Alt+C run commands; Enter goes on with a list, task or quote and an empty item ends it; Tab and Shift+Tab indent and outdent list items and move through a table's cells, only where they can, and otherwise leave the field; an address pasted over a selection makes it a link; `data-md-keys="off"` on the root turns all of it off. A file pasted (with no text) or dropped sends `sedna-md-file`, bubbling and cancelable, with `{ files: [{ id, name, type, size }], index }`; `file(textarea, id)` is the `File`, kept for the last twenty; a file nobody takes shows `[data-md-file-notice]`. `render(src)` — CommonMark and the GitHub extensions; see below |
+| `md` | Markdown editor, in three parts: `30-markdown.js` wires it, `31-markdown-render.js` is the renderer and `32-markdown-edit.js` holds the commands and keys. `init(root?)` wires every `.md-editor` in `root` (the document by default) and is idempotent per editor; it sets `data-md-view` (`write`, `preview` or `split`) from the Write/Preview/Split radios, keeps the preview — drawn only while the view shows it, and settled one top-level block at a time so the blocks a keystroke leaves alone stay the same nodes, a playing video among them — and every `[data-md-count="words|characters|lines"]` current, and runs full-screen (`data-md-fullscreen` on the root, the page behind it `inert`, Escape leaves). `apply(textarea, cmd)` runs a command on the selection and returns whether `cmd` is one: `bold` `italic` `strike` `code` `codeblock` `h1`–`h6` `ul` `ol` `task` `quote` `hr` `table` `link` `image` `video` `indent` `outdent` `undo` `redo`; `data-md-cmd` on an element of the editor calls it, and `fullscreen` is the one command that is not the textarea's. `insert(textarea, text)` replaces the selection with the app's own text — a link from its picker — and leaves the caret after it. Every edit is typed with `document.execCommand('insertText')`, so the browser's undo steps back over it one command at a time, and reaches the textarea as one bubbling `input` event, which `@bind:event="oninput"` picks up; focus returns to the textarea. A textarea keeps its selection while focus is elsewhere, so `insert` called after a dialog from the toolbar closes lands where the caret was. On the textarea: Ctrl/Cmd+B, I, K, E, Shift+X, Shift+7/8/9, Alt+1–6 and Alt+C run commands; Enter goes on with a list, task or quote and an empty item ends it; Tab and Shift+Tab indent and outdent list items and move through a table's cells, only where they can, and otherwise leave the field; an address pasted over a selection makes it a link; `data-md-keys="off"` on the root turns all of it off. A file pasted (with no text) or dropped sends `sedna-md-file`, bubbling and cancelable, with `{ files: [{ id, name, type, size }], index }`; `file(textarea, id)` is the `File`, kept for the last twenty; a file nobody takes shows `[data-md-file-notice]`. `render(src)` — CommonMark and the GitHub extensions; see below |
 | `copyText` (the Clipboard API on a secure context, false elsewhere), `openTab` (http, https, relative — resolved against the document's base — and `blob:` addresses; false for any other and for an empty one, which `ISednaUi.OpenTabAsync` returns as a bool), `viewportWidth`, `scrollPageTop`, `timeZone` | Interop helpers. `scrollPageTop` resets `.page`, which is the only scroll container the frame has and therefore the one navigation leaves where it was. `timeZone()` reads the browser's IANA zone from `Intl` at call time — an id, never an offset, and null where the browser refuses |
 | `getItem`, `setItem` | `localStorage` access |
 | `watchSettings`, `unwatchSettings` | The Blazor bridge for `settings.onChange`: takes a `DotNetObjectReference` and returns an id to unwatch with. `ISednaSettings` is the C# side; nothing else should call these |
@@ -798,11 +777,19 @@ leaves `data-search` off, and this file stays out of the way.
 
 `sednaUi.md.render()` never writes markup the source supplied. Every `<` is text; each element, attribute, class and value in the output is written from a fixed list, text and attribute values go through one escape function, and an address goes through `ui._.safeHref()` — links keep `http:`, `https:`, `mailto:`, `tel:` and relative addresses, images and videos `http:`, `https:` and relative ones. `MarkdownRenderTests` holds this: it renders a matrix of constructs against exact HTML, and parses what comes out for a list of hostile sources and fails on any element, attribute or scheme outside the set. It reads blocks (paragraphs, ATX and setext headings, quotes, nested tight and loose lists, task lists, fenced and indented code, rules, tables with alignment) and inline syntax (emphasis, strong, strikethrough, code spans, links with titles, autolinks, bare addresses, references, images, videos, hard and soft breaks, escapes and character references). Left out: raw HTML, footnotes, definition lists, math, emoji codes, heading ids, front matter, and reference definitions over more than one line. Blockquote and list nesting is cut off at 24 levels and the work is linear in the length of the source. Sanitise untrusted input server-side as well.
 
+**Trusted Types.** The editor's preview is the one place the script turns a string into markup, and it does so through a Trusted Types policy named `sedna-ui-markdown` whose `createHTML` is `sednaUi.md.render`; the name is `sednaUi.md.policyName` and a contract: it changes only in a major version. The policy is created the first time a preview is drawn, so a page without an editor never creates it, and the script creates no other. It matters where Trusted Types are checked: a page served without Blazor that enforces `require-trusted-types-for 'script'` lists the name in `trusted-types` and the editor works, and a Blazor Web App page, which cannot enforce them because `blazor.web.js` assigns `innerHTML` with strings, can run the policy in report-only mode and see that the library reports no sink. The rich-text editor's and the graph's engines are not covered by the policy.
+
 ## Icons
 
 [Remix Icon](https://remixicon.com) 4.9.1 is bundled at `_content/Sedna.UI/lib/remixicon/`. It is the
 only icon set; the library styles `i` elements (`.btn i`, `.nav-link i`) and the icon classes come from
 this font.
+
+The stylesheet is upstream's with three changes, each stated in its header and made by
+`build/vendor-remixicon.sh`: `woff2` only in `src`, `font-display: block`, and an empty alternative
+text on every glyph's `content`, which keeps the private-use character out of an accessible name.
+`build/vendor-remixicon.sh --check` vendors the pinned version into a temporary folder and fails when the
+committed files differ.
 
 Only `woff2` is shipped. Upstream also carries eot, woff, ttf and svg for IE and iOS 4, which no browser
 running Blazor Server needs.

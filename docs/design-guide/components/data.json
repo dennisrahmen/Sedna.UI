@@ -19,7 +19,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "09c17dbe34d20189"
+    "stamp": "7e12ecf263c38817"
   },
   {
     "page": "/table-editing",
@@ -36,7 +36,7 @@
       { "text": "A hierarchy of rows", "instead": "/table-large#tree-grid" }
     ],
     "goals": [ "edit-cells-in-place", "work-in-a-grid" ],
-    "stamp": "17fa023f11001124"
+    "stamp": "752657832fa19987"
   },
   {
     "page": "/table-large",
@@ -53,7 +53,7 @@
       { "text": "A table of a few dozen rows", "instead": "/table" }
     ],
     "goals": [ "filter-table-columns", "browse-thousands-of-rows", "expand-a-hierarchy-in-a-table" ],
-    "stamp": "cee76161f8722a34"
+    "stamp": "cb20d68eb4e3a912"
   },
   {
     "page": "/table-columns",
@@ -69,7 +69,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "ceed79de64b9ade5"
+    "stamp": "a077470b44f5d083"
   },
   {
     "page": "/filtering",
@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "e87bf53bfd649ffc"
+    "stamp": "b5d7992f9428fc7d"
   },
   {
     "page": "/stat",
@@ -105,7 +105,7 @@
       { "text": "A figure over time", "instead": "/chart" }
     ],
     "goals": [ "show-a-key-figure", "show-usage-against-a-limit", "compare-with-last-period", "show-a-trend", "keep-working-through-an-outage", "see-how-things-stand", "lay-out-a-dashboard", "open-a-page-from-a-card" ],
-    "stamp": "0958c7f4432d6441"
+    "stamp": "fae1bdb31b374f0e"
   },
   {
     "page": "/bars",
@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "095d2e98621235c6"
+    "stamp": "73381d4f9b5c622e"
   },
   {
     "page": "/sparkline",
@@ -136,7 +136,7 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "show-a-key-figure", "show-a-trend" ],
-    "stamp": "a6b7360e4f231d9e"
+    "stamp": "d142d65eab299121"
   },
   {
     "page": "/tracker",
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "221d826a885d1f49"
+    "stamp": "8fac662f1997b8aa"
   },
   {
     "page": "/calendar",
@@ -172,7 +172,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "c3e69ac36b0415bf"
+    "stamp": "b630a4a45bebd72b"
   },
   {
     "page": "/calendar-agenda",
@@ -189,7 +189,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "28694c0715d53aab"
+    "stamp": "0f27283d0e7c8faf"
   },
   {
     "page": "/pager",
@@ -206,7 +206,7 @@
       { "text": "Saying where a page sits in a hierarchy", "instead": "/breadcrumbs" }
     ],
     "goals": [ "compare-records", "page-through-results", "find-a-record-on-a-list-page", "search-everything" ],
-    "stamp": "8652b39cd3d0e487"
+    "stamp": "1170fe2d62bae5e2"
   },
   {
     "page": "/chart",
@@ -224,7 +224,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "5c1456f46110f437"
+    "stamp": "873fcd642a2a5203"
   },
   {
     "page": "/graph",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "3ac7d22f5b0a52ba"
+    "stamp": "8b2bf827af391de1"
   },
   {
     "page": "/graph-layouts",
@@ -257,7 +257,7 @@
       { "text": "A strict parent and child hierarchy read in order", "instead": "/tree" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart" ],
-    "stamp": "83717f964f8727cb"
+    "stamp": "a961f86bcb666bbc"
   },
   {
     "page": "/graph-exploring",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "19e0d5c44949f409"
+    "stamp": "3ed79c90995428e4"
   },
   {
     "page": "/graph-plugins",
@@ -288,7 +288,7 @@
       { "text": "Reordering items in a list by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records" ],
-    "stamp": "19511033e3bcbe14"
+    "stamp": "fdba2e1583739607"
   },
   {
     "page": "/graph-gallery",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "be3958e3bb4ea7d8"
+    "stamp": "bc4de6b77dba6814"
   },
   {
     "page": "/graph-blazor",
@@ -318,7 +318,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "7ba16c3452ed6ee9"
+    "stamp": "f3f422d7bba3d6d8"
   },
   {
     "page": "/workflow",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "5cae951331ef64ab"
+    "stamp": "79367e5c8a0cfe90"
   },
   {
     "page": "/workflow-run",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "dd14238c81e08a77"
+    "stamp": "8c3002b92e2423bc"
   }
 ]

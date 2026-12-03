@@ -1,4 +1,4 @@
-<ol class="workflow workflow--sm" tabindex="0" aria-label="The agent could not fix it on the call, so it opened a ticket">
+<ol role="list" class="workflow workflow--sm" tabindex="0" aria-label="The agent could not fix it on the call, so it opened a ticket">
     <li class="workflow-step" data-state="done">
         <article class="workflow-node workflow-node--agent">
             <header class="workflow-node-head">
@@ -11,7 +11,7 @@
     <li class="workflow-fork workflow-fork--decision">
         <div class="workflow-branch" data-state="skipped">
             <span class="workflow-label">Yes</span>
-            <ol class="workflow-path">
+            <ol role="list" class="workflow-path">
                 <li class="workflow-step">
                     <article class="workflow-node">
                         <header class="workflow-node-head">
@@ -25,7 +25,7 @@
         </div>
         <div class="workflow-branch" data-state="taken">
             <span class="workflow-label">No</span>
-            <ol class="workflow-path">
+            <ol role="list" class="workflow-path">
                 <li class="workflow-step" data-state="done">
                     <article class="workflow-node">
                         <header class="workflow-node-head">

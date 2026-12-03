@@ -129,7 +129,7 @@
     height: 16px;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     font-size: var(--text-1);
     font-weight: 700;

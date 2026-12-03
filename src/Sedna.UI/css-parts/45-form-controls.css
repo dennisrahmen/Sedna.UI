@@ -166,7 +166,7 @@
     inset-inline-start: 2px;
     width: 13px;
     height: 13px;
-    background: var(--on-solid);
+    background: var(--on-control);
     border-radius: 50%;
     transition: transform var(--motion-fast) ease;
 }

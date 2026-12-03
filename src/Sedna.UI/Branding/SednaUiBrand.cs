@@ -10,7 +10,7 @@ public static class SednaUiBrand
 {
     /// <summary>
     /// The palette CSS for every theme in <paramref name="options"/> — <c>:root { … }</c> for
-    /// <see cref="SednaUiOptions.Default"/>, then <c>[data-theme="&lt;name&gt;"] { … }</c> for
+    /// <see cref="SednaUiOptions.Default"/>, then <c>:root[data-theme="&lt;name&gt;"] { … }</c> for
     /// each other registered theme.
     /// </summary>
     /// <remarks>
@@ -55,15 +55,15 @@ public static class SednaUiBrand
 
         css.Append(":root{");
         AppendAbsolutes(css);
-        AppendPalette(css, defaultTheme.Palette);
+        AppendColours(css, defaultTheme.Colours);
         css.Append('}');
 
         foreach (var theme in themes)
         {
             if (theme.Name == options.Default) continue;
 
-            css.Append("[data-theme=\"").Append(theme.Name).Append("\"]{");
-            AppendPalette(css, theme.Palette);
+            css.Append(":root[data-theme=\"").Append(theme.Name).Append("\"]{");
+            AppendColours(css, theme.Colours);
             css.Append('}');
         }
 
@@ -118,10 +118,9 @@ public static class SednaUiBrand
         css.Append("--white:#ffffff;--black:#000000;");
     }
 
-    private static void AppendPalette(StringBuilder css, SednaPalette palette)
+    private static void AppendColours(StringBuilder css, SednaColours colours)
     {
-        foreach (var (family, ramp) in palette.Ramps())
-            foreach (var step in ramp.Steps)
-                css.Append("--").Append(family).Append('-').Append(step).Append(':').Append(ramp[step]).Append(';');
+        foreach (var (token, hex) in colours.Mains())
+            css.Append(token).Append(':').Append(hex).Append(';');
     }
 }

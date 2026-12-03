@@ -18,7 +18,7 @@
       { "text": "Whether a connection or a feed is live", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "compare-records", "show-a-status", "label-a-category", "show-a-priority", "mark-ai-generated-values", "finish-parts-in-any-order", "show-a-service-phase", "read-a-record-s-fields", "open-an-item-from-a-list", "mark-ai-generated-content" ],
-    "stamp": "52983dfd18780ac3"
+    "stamp": "f75f6448a4d8adf2"
   },
   {
     "page": "/chip",
@@ -35,7 +35,7 @@
       { "text": "A choice between a few views or settings", "instead": "/segmented#one-choice-of-a-few" }
     ],
     "goals": [ "narrow-a-long-list", "search-a-list", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "pick-several-as-chips", "find-a-record-on-a-list-page", "approve-an-agent-action" ],
-    "stamp": "e778bc667b1fba2c"
+    "stamp": "151890a6ea305e90"
   },
   {
     "page": "/avatar",
@@ -53,7 +53,7 @@
       { "text": "What a person did, in order", "instead": "/timeline#avatar-markers" }
     ],
     "goals": [ "change-a-value-in-place", "show-who", "show-several-people", "show-presence", "show-acting-as", "list-people", "manage-their-account", "chat-with-people", "pick-a-conversation" ],
-    "stamp": "3962f01738e26815"
+    "stamp": "05e77593ff8c070a"
   },
   {
     "page": "/status-dot",
@@ -69,7 +69,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-connection-state" ],
-    "stamp": "5bd1f457718cd564"
+    "stamp": "d1d9b85d3dde6997"
   },
   {
     "page": "/count",
@@ -85,7 +85,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [],
-    "stamp": "015b3182448dadc0"
+    "stamp": "73fe599255e677b2"
   },
   {
     "page": "/kbd",
@@ -99,7 +99,7 @@
       { "text": "Code or a value the reader copies", "instead": "/badge#identifiers" }
     ],
     "goals": [],
-    "stamp": "d91d34f1db8d2e56"
+    "stamp": "6c4a403628c0a48f"
   },
   {
     "page": "/ribbon",
@@ -113,6 +113,6 @@
       { "text": "A condition that needs a sentence", "instead": "/alert#every-tone" }
     ],
     "goals": [],
-    "stamp": "24680e6a710f1f6e"
+    "stamp": "39f527b087f01a52"
   }
 ]

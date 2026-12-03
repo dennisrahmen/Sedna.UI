@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using Sedna.UI.Catalogue.Navigation;
 using ModelContextProtocol;
@@ -19,7 +20,6 @@ namespace Sedna.UI.Catalogue.Mcp;
 [McpServerToolType]
 internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versions, ApiReference api)
 {
-    private const int MaxMarkupLength = 64 * 1024;
     private const int MaxApiNames = 10;
     private const int MaxListed = 400;
 
@@ -30,7 +30,7 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
     private static readonly char[] Whitespace = [' ', '\t', '\n', '\r'];
 
     private static readonly Regex ClassAttribute = new(
-        @"\bclass\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)')", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        @"\bclass\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)')", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
 
     [McpServerTool(Name = "check_markup", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -42,16 +42,16 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object CheckMarkup(
         [Description("The HTML or Razor markup to check, up to 64 KB.")]
-        string markup,
+        [MaxLength(McpLimits.Markup)] string markup,
         [Description("The Sedna.UI version your app has installed, e.g. \"0.30.0\". "
                      + "Supplying it also reports classes that version does not have.")]
-        string? installedVersion = null)
+        [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (string.IsNullOrWhiteSpace(markup))
             throw new McpException("markup is required: the HTML or Razor markup to check.");
-        if (markup.Length > MaxMarkupLength)
+        if (markup.Length > McpLimits.Markup)
             throw new McpException(
-                $"markup is {markup.Length / 1024} KB; the limit is {MaxMarkupLength / 1024} KB. Check one page or one component at a time.");
+                $"markup is {markup.Length / 1024} KB; the limit is {McpLimits.Markup / 1024} KB. Check one page or one component at a time.");
 
         var used = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var dynamic = new SortedSet<string>(StringComparer.Ordinal);
@@ -67,6 +67,10 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
                     continue;
                 }
                 used[token] = used.GetValueOrDefault(token) + 1;
+                if (used.Count > McpLimits.MarkupClasses)
+                    throw new McpException(
+                        $"markup uses more than {McpLimits.MarkupClasses} distinct classes, which is more than one page or component holds. "
+                        + "Check one component at a time.");
             }
         }
 
@@ -77,6 +81,7 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
         var gone = versions.Gone("classes").ToDictionary(g => g.Name, StringComparer.Ordinal);
 
         var unknown = new List<object>();
+        var suggested = 0;
         var renamed = new List<object>();
         var later = new List<object>();
         var icons = new List<string>();
@@ -127,7 +132,11 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
                 name = "." + name,
                 count,
                 removedIn = removal.Name is null ? null : removal.Removed ?? "unreleased",
-                nearest = Nearest(name, index.Classes.Select(c => c.Name)).Select(n => "." + n),
+                // A nearest name costs a comparison against every class, so only the first
+                // few unknown ones get one; the rest are listed as they are.
+                nearest = suggested++ < McpLimits.MarkupSuggestions
+                    ? Nearest(name, index.Classes.Select(c => c.Name)).Select(n => "." + n)
+                    : Enumerable.Empty<string>(),
             });
         }
 
@@ -198,12 +207,12 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object GetChanges(
         [Description("The version the app has now, e.g. \"0.22.0\".")]
-        string from,
+        [MaxLength(McpLimits.Short)] string from,
         [Description("The version to upgrade to, e.g. \"0.30.0\". Omit for the latest release; "
                      + "\"main\" includes what is merged and in no release yet.")]
-        string? to = null,
+        [MaxLength(McpLimits.Short)] string? to = null,
         [Description("Restrict to one of: classes, tokens, csharp. Omit for all three.")]
-        string? kind = null)
+        [MaxLength(McpLimits.Short)] string? kind = null)
     {
         if (string.IsNullOrWhiteSpace(from))
             throw new McpException("from is required: the version the app has now, e.g. \"0.22.0\".");
@@ -291,9 +300,9 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object DescribeApi(
         [Description("API names, at most 10, e.g. [\"ISednaOverlays.ShowAsync\", \"sednaUi.modal\"].")]
-        string[] names,
+        [MaxLength(MaxApiNames)] string[] names,
         [Description("The Sedna.UI version your app has installed.")]
-        string? installedVersion = null)
+        [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (names is null || names.Length == 0)
             throw new McpException("names is required: one or more API names, e.g. [\"ISednaUi.ShowModalAsync\"].");

@@ -9,6 +9,7 @@
    Contents, in cascade order:
      00-header.css
      00-palette.css
+     00-register.css
      01-tokens.css
      02-theme-light.css
      03-theme-colour-blind.css
@@ -189,26 +190,67 @@
 /* ───────────────────────────────────────────────────────────────────────────
    TIER 1 — THE PALETTE
    ───────────────────────────────────────────────────────────────────────────
-   Ramps. Nothing in the library styles anything with these directly; they are
-   the raw material the semantic tokens in 01-tokens.css point at.
+   Eight main colours and one categorical hue, and the ramps worked out from them. An app sets a main
+   colour and every shade, text colour, edge, tint and ring follows it. Nothing in
+   the library styles anything with a ramp step directly; they are the raw
+   material the roles in 01-tokens.css point at.
+
+   THE MAIN COLOURS. One per family, and the only literals in this part that an app
+   is meant to set:
+
+     --base    the dark canvas; the neutral spine and every surface come from it
+     --brand   the brand colour you see; its filled step, hover, text, tint and ring
+     --accent  links and decorative icons
+     --info    information
+     --go      the action that sends something outward
+     --warn    the action that changes who is in control
+     --danger  destructive and failed
+     --secret  sensitive values
+     --indigo  the sixth series and inline code; the one categorical hue a theme moves,
+               off its brand's
+
+   THE RAMPS are luminance-indexed: step N of every family has the relative
+   luminance the table below gives it, whatever the hue, so a step carries the same
+   contrast against a surface for every colour and a role reads a step by what it
+   has to clear:
+
+     600       at most 0.1783: white reads on it at 4.6:1 — the filled step
+     400       at least 0.46: text on a dark surface and on a tint over one
+     500       at least 0.26: an edge or a ring on a dark surface, 3:1
+     800       at most 0.105: text on a light surface and on a tint over one
+
+   A step lighter than 600 lifts the main colour towards white in linear light until
+   it has the table's luminance, and leaves it alone when it is already lighter, so a
+   main colour is used as it is wherever it already reads. A step from 600 on
+   darkens it to the table's luminance, keeps it from going dull by pushing its
+   channels apart by up to a quarter, and darkens again to hold the luminance; a
+   colour already darker is left alone. Luminance is the one thing WCAG measures,
+   which is why the steps are indexed by it and not by OKLCH lightness — two hues
+   at one OKLCH lightness sit far apart in luminance (docs/BRANDING.md §3.1).
+
+   The base is the exception in how it is drawn, not in what it promises: its steps
+   keep Sedna's slate lightness and a chroma and hue drift that follow the main
+   colour, so greys stay tinted the way the main colour tints them. The main colour
+   is darkened to a relative luminance of at most 0.012 first, which is what keeps
+   every text colour readable on the canvas.
+
+   Helper tokens (--lum, --lift-*, --sink-*, --vivid-*, --ink) hold the pieces of
+   those formulas as text and mean something only inside a relative colour: --lum
+   is the luminance of whatever colour the formula starts from. They are not for an
+   app to set.
 
    Two rules make the tier split worth having, and a guard enforces each:
 
-   1. A palette token holds a LITERAL. It never references another token. If a
-      ramp step could point at a role, the tiers would invert and "what colour
-      is this" would stop having an answer.
+   1. A palette token is a main colour (a literal), a helper or a ramp step drawn from
+      a main colour. It never references a role. If a ramp step could point at a
+      role, the tiers would invert and "what colour is this" would stop having
+      an answer.
    2. A palette token is declared ONCE, here, at :root. It is not remapped by
-      variant, colour-vision or contrast — a ramp step is a colour, not a
-      decision. Every remap belongs in tier 2, where the roles live.
+      variant, colour-vision or contrast — a ramp step is a colour, not a decision.
+      Every remap belongs in tier 2, where the roles live.
 
-   Generated in OKLCH with a fixed hue per family, a lightness curve shared
-   across all families, and a chroma bell peaking at the anchor. That is why
-   step 600 of any two families carries the same visual weight: a green badge
-   and a violet badge sit at the same optical level, which HSL cannot deliver.
-
-   The brand anchors appear at their published values, unrounded. Do not round
-   them and do not "tidy" a step by eye — docs/BRANDING.md §7.1 names six pairs
-   sitting within 0.3 of the WCAG AA floor, and a nudge takes one below it.
+   The other categorical ramps (navy, cyan, orange, teal) are not families: they
+   have no main colour, hold literals, and are the same in every theme.
 
    Full tables, with the measured contrast for every step:
    docs/BRANDING.md §2.
@@ -219,71 +261,182 @@
        Neither is a ramp step: the slate ramp runs 50 (#f8fafc, Ice White) to
        950 (#04071b), and both ends are deliberately short of the extremes.
 
-       They are here so tier 2 never has to carry a raw literal. That matters
-       most for --on-solid, which is the "white" in "white on --brand" — the
-       4.55:1 pair that sets where --brand sits. Substituting slate-50 there
-       would quietly lower every white-on-solid ratio the manual quotes, which
-       is the exact failure the tier rules exist to prevent.
+       They are here so tier 2 never has to carry a raw literal.
 
        High contrast also needs true black-on-white and white-on-black; that is
        the mode's whole point, not a gap in the ramps. */
     --white: #ffffff;
     --black: #000000;
 
-    /* ── Slate — the neutral spine ─────────────────────────────────────────
+    /* ── The main colours ──────────────────────────────────────────────── */
+    --base:   #0f172a;   /* Deep Space */
+    --brand:  #ff6b4a;   /* Sedna Red */
+    --accent: #59c3ff;   /* Orbit Blue */
+    --info:   #59c3ff;
+    --go:     #22c55e;
+    --warn:   #f59e0b;
+    --danger: #f44588;
+    --secret: #a283ff;
+    --indigo: #8590fd;   /* the one categorical hue a theme moves, off its brand's */
+
+    /* ── How the ramps are worked out ─────────────────────────────────────
+       Each main colour is first clamped into the sRGB gamut, so a colour outside it — a wide-gamut
+       value, a channel over 1 — gives the ramp a colour that can be shown. */
+    --base-in: color(from var(--base) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --brand-in: color(from var(--brand) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --accent-in: color(from var(--accent) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --info-in: color(from var(--info) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --go-in: color(from var(--go) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --warn-in: color(from var(--warn) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --danger-in: color(from var(--danger) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --secret-in: color(from var(--secret) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --indigo-in: color(from var(--indigo) srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1));
+    --lum: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+    --lift-50: max(0, (0.93 - var(--lum)) / (1 - var(--lum)));
+    --lift-100: max(0, (0.86 - var(--lum)) / (1 - var(--lum)));
+    --lift-200: max(0, (0.7 - var(--lum)) / (1 - var(--lum)));
+    --lift-300: max(0, (0.56 - var(--lum)) / (1 - var(--lum)));
+    --lift-400: max(0, (0.46 - var(--lum)) / (1 - var(--lum)));
+    --lift-500: max(0, (0.26 - var(--lum)) / (1 - var(--lum)));
+    --sink-600: min(1, 0.1783 / var(--lum));
+    --vivid-600: (1 + 0.25 * clamp(0, (var(--lum) / 0.1783 - 0.999) * 1000, 1));
+    --sink-700: min(1, 0.135 / var(--lum));
+    --vivid-700: (1 + 0.25 * clamp(0, (var(--lum) / 0.135 - 0.999) * 1000, 1));
+    --sink-800: min(1, 0.105 / var(--lum));
+    --vivid-800: (1 + 0.25 * clamp(0, (var(--lum) / 0.105 - 0.999) * 1000, 1));
+    --sink-900: min(1, 0.062 / var(--lum));
+    --vivid-900: (1 + 0.25 * clamp(0, (var(--lum) / 0.062 - 0.999) * 1000, 1));
+    --sink-950: min(1, 0.03 / var(--lum));
+    --vivid-950: (1 + 0.25 * clamp(0, (var(--lum) / 0.03 - 0.999) * 1000, 1));
+    --ink: round(clamp(0, (0.1833 - var(--lum)) * 1000000, 1), 1);
+    --sink-base: min(1, 0.012 / var(--lum));
+
+    /* ── Slate — the neutral spine, from --base ────────────────────────────
        Four of the seven core brand colours are steps on this one ramp:
        50 Ice White, 400 Dust Gray, 800 Navy Slate, 900 Deep Space. */
-    --slate-50: #f8fafc;
-    --slate-100: #eef4fb;
-    --slate-200: #dde7f3;
-    --slate-300: #c8d5e5;
-    --slate-400: #94a3b8;
-    --slate-500: #707e93;
-    --slate-600: #515e72;
-    --slate-700: #354255;
-    --slate-750: #2a3649;
-    --slate-800: #1e293b;
-    --slate-850: #162033;
-    --slate-900: #0f172a;
-    --slate-925: #0a1225;
-    --slate-950: #04071b;
+    --slate-50: oklch(from var(--slate-900) 0.9842 min(calc(c * 0.0857), 0.006) calc(h - 17.90));
+    --slate-100: oklch(from var(--slate-900) 0.9646 min(calc(c * 0.2855), 0.0135) calc(h - 13.67));
+    --slate-200: oklch(from var(--slate-900) 0.9240 min(calc(c * 0.4907), 0.03) calc(h - 12.87));
+    --slate-300: oklch(from var(--slate-900) 0.8680 min(calc(c * 0.6600), 0.052) calc(h - 12.17));
+    --slate-400: oklch(from var(--slate-900) 0.7107 min(calc(c * 0.8817), 0.12) calc(h - 8.97));
+    --slate-500: oklch(from var(--slate-900) 0.5892 min(calc(c * 0.9108), 0.17) calc(h - 7.39));
+    --slate-600: oklch(from var(--slate-900) 0.4786 min(calc(c * 0.9096), 0.14) calc(h - 6.84));
+    --slate-700: oklch(from var(--slate-900) 0.3757 min(calc(c * 0.9274), 0.11) calc(h - 7.97));
+    --slate-750: oklch(from var(--slate-900) 0.3307 min(calc(c * 0.9426), 0.1) calc(h - 6.32));
+    --slate-800: oklch(from var(--slate-900) 0.2795 min(calc(c * 0.9253), 0.09) calc(h - 5.72));
+    --slate-850: oklch(from var(--slate-900) 0.2441 min(calc(c * 0.9866), 0.09) calc(h - 3.17));
+    --slate-900: color(from var(--base-in) srgb-linear calc(r * var(--sink-base)) calc(g * var(--sink-base)) calc(b * var(--sink-base)));
+    --slate-925: oklch(from var(--slate-900) 0.1860 min(calc(c * 1.0248), 0.1) calc(h - 0.34));
+    --slate-950: oklch(from var(--slate-900) 0.1395 min(calc(c * 1.1129), 0.07) calc(h + 4.87));
 
-    /* ── Coral — the brand ramp ────────────────────────────────────────────
-       500 is Sedna Red, the brand you SEE. 600 is the brand you CLICK: the
-       darkest-chroma point on this hue that still carries white text at AA
-       (4.55:1). See docs/BRANDING.md §3.1 — that gap is a constraint, not a
-       preference. */
-    --coral-50: #fff4f1;
-    --coral-100: #ffe9e3;
-    --coral-200: #ffd1c5;
-    --coral-300: #ffb4a0;
-    --coral-400: #ff8f74;
-    --coral-500: #ff6b4a;
-    --coral-600: #d73f1a;
-    --coral-700: #be2e06;
-    --coral-800: #a22000;
-    --coral-900: #7b1403;
-    --coral-950: #580000;
+    /* ── Coral — the brand ramp ─────────────────────────────────────── */
+    --coral-50: color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --coral-100: color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --coral-200: color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --coral-300: color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --coral-400: color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --coral-500: color(from var(--brand-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --coral-600: color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --coral-700: color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --coral-800: color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --coral-900: color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --coral-950: color(from color(from color(from var(--brand-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
 
-    /* ── Orbit — accent and information ───────────────────────────────────
-       400 is Orbit Blue. Links and info own blue outright now that the brand
-       is coral (§3.2). */
-    --orbit-50: #eff8ff;
-    --orbit-100: #e0f1ff;
-    --orbit-200: #bde3ff;
-    --orbit-300: #90d2ff;
-    --orbit-400: #59c3ff;
-    --orbit-500: #3aa8e2;
-    --orbit-600: #158fc6;
-    --orbit-700: #0077a5;
-    --orbit-800: #005e82;
-    --orbit-900: #004661;
-    --orbit-950: #002c3f;
+    /* ── Orbit — accent ─────────────────────────────────────────────── */
+    --orbit-50: color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --orbit-100: color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --orbit-200: color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --orbit-300: color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --orbit-400: color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --orbit-500: color(from var(--accent-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --orbit-600: color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --orbit-700: color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --orbit-800: color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --orbit-900: color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --orbit-950: color(from color(from color(from var(--accent-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Sky — information ──────────────────────────────────────────── */
+    --sky-50: color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --sky-100: color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --sky-200: color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --sky-300: color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --sky-400: color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --sky-500: color(from var(--info-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --sky-600: color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --sky-700: color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --sky-800: color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --sky-900: color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --sky-950: color(from color(from color(from var(--info-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Green — go ─────────────────────────────────────────────────── */
+    --green-50: color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --green-100: color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --green-200: color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --green-300: color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --green-400: color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --green-500: color(from var(--go-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --green-600: color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --green-700: color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --green-800: color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --green-900: color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --green-950: color(from color(from color(from var(--go-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Amber — warn ───────────────────────────────────────────────── */
+    --amber-50: color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --amber-100: color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --amber-200: color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --amber-300: color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --amber-400: color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --amber-500: color(from var(--warn-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --amber-600: color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --amber-700: color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --amber-800: color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --amber-900: color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --amber-950: color(from color(from color(from var(--warn-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Crimson — danger ───────────────────────────────────────────── */
+    --crimson-50: color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --crimson-100: color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --crimson-200: color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --crimson-300: color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --crimson-400: color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --crimson-500: color(from var(--danger-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --crimson-600: color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --crimson-700: color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --crimson-800: color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --crimson-900: color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --crimson-950: color(from color(from color(from var(--danger-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Violet — secret ────────────────────────────────────────────── */
+    --violet-50: color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --violet-100: color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --violet-200: color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --violet-300: color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --violet-400: color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --violet-500: color(from var(--secret-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --violet-600: color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --violet-700: color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --violet-800: color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --violet-900: color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --violet-950: color(from color(from color(from var(--secret-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
+
+    /* ── Indigo — the sixth series and inline code ──────────────────── */
+    --indigo-50: color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-50)) calc(g + (1 - g) * var(--lift-50)) calc(b + (1 - b) * var(--lift-50)));
+    --indigo-100: color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-100)) calc(g + (1 - g) * var(--lift-100)) calc(b + (1 - b) * var(--lift-100)));
+    --indigo-200: color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-200)) calc(g + (1 - g) * var(--lift-200)) calc(b + (1 - b) * var(--lift-200)));
+    --indigo-300: color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-300)) calc(g + (1 - g) * var(--lift-300)) calc(b + (1 - b) * var(--lift-300)));
+    --indigo-400: color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-400)) calc(g + (1 - g) * var(--lift-400)) calc(b + (1 - b) * var(--lift-400)));
+    --indigo-500: color(from var(--indigo-in) srgb-linear calc(r + (1 - r) * var(--lift-500)) calc(g + (1 - g) * var(--lift-500)) calc(b + (1 - b) * var(--lift-500)));
+    --indigo-600: color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600))) srgb-linear max(0, var(--lum) + var(--vivid-600) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-600) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-600)) calc(g * var(--sink-600)) calc(b * var(--sink-600)));
+    --indigo-700: color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700))) srgb-linear max(0, var(--lum) + var(--vivid-700) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-700) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-700)) calc(g * var(--sink-700)) calc(b * var(--sink-700)));
+    --indigo-800: color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800))) srgb-linear max(0, var(--lum) + var(--vivid-800) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-800) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-800)) calc(g * var(--sink-800)) calc(b * var(--sink-800)));
+    --indigo-900: color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900))) srgb-linear max(0, var(--lum) + var(--vivid-900) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-900) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-900)) calc(g * var(--sink-900)) calc(b * var(--sink-900)));
+    --indigo-950: color(from color(from color(from var(--indigo-in) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950))) srgb-linear max(0, var(--lum) + var(--vivid-950) * (r - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (g - var(--lum))) max(0, var(--lum) + var(--vivid-950) * (b - var(--lum)))) srgb-linear calc(r * var(--sink-950)) calc(g * var(--sink-950)) calc(b * var(--sink-950)));
 
     /* ── Navy — the mark, illustration, marketing ─────────────────────────
-       Deliberately NOT consumed by any semantic token. It exists so diagrams,
-       spot illustration and the mark itself have a governed range; 900 is the
-       orbit stroke in the logo. */
+       The colour-blind palette's go family reads it, because go there is a blue that is
+       not an app's family; otherwise it is for diagrams, spot illustration and the mark
+       itself. 900 is the orbit stroke in the logo. */
     --navy-50: #f4f7fc;
     --navy-100: #e9eff9;
     --navy-200: #d4def0;
@@ -295,52 +448,6 @@
     --navy-800: #35548f;
     --navy-900: #17346e;
     --navy-950: #0e2450;
-
-    /* ── Green — go ───────────────────────────────────────────────────────
-       The filled step is 700, not 500: --on-solid is white and the mid tone
-       cannot carry it at AA. Every filled family follows that rule. */
-    --green-200: #a2f4b6;
-    --green-300: #75e594;
-    --green-400: #44d272;
-    --green-500: #22c55e;
-    --green-600: #00a043;
-    --green-700: #008433;
-    --green-800: #006924;
-    --green-900: #004e16;
-
-    /* ── Amber — warn ─────────────────────────────────────────────────────── */
-    --amber-200: #ffd5a2;
-    --amber-300: #feba61;
-    --amber-400: #f09f24;
-    --amber-500: #f59e0b;
-    --amber-600: #b87300;
-    --amber-700: #995e00;
-    --amber-800: #7a4900;
-    --amber-900: #5d3400;
-
-    /* ── Crimson — danger ─────────────────────────────────────────────────
-       Danger is crimson rather than red because red sits 7° from the coral
-       brand in OKLCH: a Delete button and a Save button would be the same
-       colour at a glance. Crimson is 32° away and slightly darker, so the two
-       separate on hue AND lightness. §3.3 — this one is forced. */
-    --crimson-200: #ffceda;
-    --crimson-300: #ffafc4;
-    --crimson-400: #ff87ab;
-    --crimson-500: #f44588;
-    --crimson-600: #d92b73;
-    --crimson-700: #c72268;
-    --crimson-800: #a60653;
-    --crimson-900: #80003d;
-
-    /* ── Violet — secret ─────────────────────────────────────────────────── */
-    --violet-200: #ded7ff;
-    --violet-300: #cbbfff;
-    --violet-400: #b6a2ff;
-    --violet-500: #a283ff;
-    --violet-600: #8e61f7;
-    --violet-700: #754bd3;
-    --violet-800: #5d37ad;
-    --violet-900: #452685;
 
     /* ── Cyan, Orange, Teal — categorical badge hues, no meaning ─────────── */
     --cyan-200: #9cecfc;
@@ -369,17 +476,136 @@
     --teal-700: #007f72;
     --teal-800: #00645a;
     --teal-900: #004b42;
-
-    /* ── Indigo — inline code ─────────────────────────────────────────────── */
-    --indigo-200: #d4dbff;
-    --indigo-300: #bbc5ff;
-    --indigo-400: #9fabff;
-    --indigo-500: #8590fd;
-    --indigo-600: #6f79e0;
-    --indigo-700: #5a61bf;
-    --indigo-800: #464b9b;
-    --indigo-900: #323777;
 }
+}
+
+/* ── 00-register.css → @layer sedna.tokens ──────────────────────────────────────────────── */
+@layer sedna.tokens {
+/* ───────────────────────────────────────────────────────────────────────────
+   The ramp steps, registered as colours.
+   ───────────────────────────────────────────────────────────────────────────
+   A ramp step is a long relative-colour formula over its main colour. Registered as a <color> that
+   inherits, the browser works each one out once, where it is declared, and every element below reads the
+   result; unregistered, each reader substitutes the formula's text and works it out again, which made
+   style recalculation two to three times slower. A registered property does not change what a step is
+   or who may set it.
+
+   The labels worked out from a fill (--on-solid and its kin) are registered the same way: each is a
+   formula over its fill, and every button, badge and control reads it.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+@property --slate-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-750 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-850 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-925 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --slate-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --coral-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orbit-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sky-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --green-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --amber-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --crimson-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --violet-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-50 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-100 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-200 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-300 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-400 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-500 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-600 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-700 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-800 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-900 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --indigo-950 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+@property --on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --go-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --warn-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --danger-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --info-on-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --on-control { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --on-viz-1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --on-selected { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sev-1-fg { syntax: '<color>'; inherits: true; initial-value: transparent; }
 }
 
 /* ── 01-tokens.css → @layer sedna.tokens ──────────────────────────────────────────────── */
@@ -496,24 +722,29 @@
     --surface-raised-1: var(--card-bg);
     --surface-raised-2: var(--slate-750);
     --surface-raised-3: var(--slate-700);
-    /* Pure white, deliberately, and not the slate ramp's lightest step — that
-       is Ice White (#f8fafc), which is measurably darker. This token is the
-       "white" in "white on --brand" (4.55:1), one of the six pairs sitting
-       within 0.3 of the AA floor in docs/BRANDING.md §7.1, and it is shared by
-       every filled control. Ice White here would lower all six ratios at once,
-       which is why --white exists in the palette as an absolute. */
-    --on-solid:        var(--white);          /* text on any filled/solid button */
+    /* White is not the slate ramp's lightest step either: Ice White (#f8fafc) is measurably darker,
+       and a label that is white is held at 4.5:1 on the filled step, which is worked out for pure
+       white. --white is in the palette as an absolute for that reason. */
+    /* The label on the brand's filled step: white where white reads on it at 4.5:1, black
+       where it does not. Worked out from the fill itself, so a fill an app sets by hand, or a
+       contrast mode puts in its place, gets the label that reads on it (--ink, 00-palette.css). */
+    --on-solid:        color(from var(--brand-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     /* The label on each semantic family's own solid, as --info-on-solid is the info family's:
        a family whose fill moves — a theme, a contrast mode, the reader's own forced palette —
-       moves its label with it. Each follows --on-solid until something says otherwise. */
-    --go-on-solid:     var(--on-solid);
-    --warn-on-solid:   var(--on-solid);
-    --danger-on-solid: var(--on-solid);
+       moves its label with it. Each is worked out from its own fill, as --on-solid is from the brand's. */
+    /* The mark a control draws on --control-on, and the initials on the first series: worked out from the fill
+       they are on, which is the display strength of the brand and so can be light. */
+    --on-control:      color(from var(--control-on) srgb-linear var(--ink) var(--ink) var(--ink));
+    --on-viz-1:        color(from var(--viz-1) srgb-linear var(--ink) var(--ink) var(--ink));
+    --on-selected:     color(from var(--selected) srgb-linear var(--ink) var(--ink) var(--ink));
+    --go-on-solid:     color(from var(--go-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --warn-on-solid:   color(from var(--warn-solid) srgb-linear var(--ink) var(--ink) var(--ink));
+    --danger-on-solid: color(from var(--danger-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     /* A switch's knob while it is off, on the control edge's colour; on, it is --on-solid on --control-on. */
-    --switch-knob-off: var(--on-solid);
+    --switch-knob-off: var(--white);
     /* Text and glyphs over a picture's scrim — a video's duration, the lightbox's chrome. A picture has no
        palette, so the scrim and this ink are a pair of their own: white on a dark scrim in every variant. */
-    --on-media:        var(--on-solid);
+    --on-media:        var(--white);
     /* Hover and press steps of the tones that had none, mixed from their own roles so
        every theme and variant moves them too (69-tone.css). */
     --badge-cyan-active: color-mix(in srgb, var(--badge-cyan-fg), var(--badge-cyan-bg) 25%);
@@ -528,14 +759,14 @@
     --badge-teal-bg-active: color-mix(in srgb, var(--badge-teal-bg), var(--badge-teal-fg) 18%);
     --badge-teal-bg-hover: color-mix(in srgb, var(--badge-teal-bg), var(--badge-teal-fg) 10%);
     --badge-teal-hover: color-mix(in srgb, var(--badge-teal-fg), var(--badge-teal-bg) 15%);
-    --danger-active: color-mix(in srgb, var(--danger-solid), var(--danger-fg) 25%);
-    --danger-hover: color-mix(in srgb, var(--danger-solid), var(--danger-fg) 15%);
+    --danger-active: var(--crimson-800);
+    --danger-hover: var(--crimson-700);
     --go-bg-active: color-mix(in srgb, var(--go-bg), var(--go-solid) 20%);
     --go-bg-hover: color-mix(in srgb, var(--go-bg), var(--go-solid) 12%);
-    --info-active: color-mix(in srgb, var(--info-solid), var(--info-fg) 25%);
+    --info-active: var(--sky-800);
     --info-bg-active: color-mix(in srgb, var(--info-bg), var(--info-solid) 20%);
     --info-bg-hover: color-mix(in srgb, var(--info-bg), var(--info-solid) 12%);
-    --info-hover: color-mix(in srgb, var(--info-solid), var(--info-fg) 15%);
+    --info-hover: var(--sky-700);
     --secret-active: color-mix(in srgb, var(--secret-fg), var(--secret-bg) 25%);
     --secret-bg-active: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 18%);
     --secret-bg-hover: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 10%);
@@ -549,32 +780,30 @@
     --on-viz-2:        var(--slate-900);
     --redacted:        var(--crimson-400);
 
-    /* ── Brand — THE app override point ─────────────────────────────────────
-       An app redefines this family (and --accent / --sidebar-active) in its own
-       override file, or supplies a whole theme; nothing else needs touching.
-       The four ring tokens are separate because the alphas differ per control.
+    /* ── Brand — worked out from the main colour --brand ────────────────────
+       An app sets --brand (00-palette.css) and every role below follows; it sets a role here only
+       when the one worked out is not wanted. The four ring tokens are separate because the alphas
+       differ per control.
 
-       --brand is NOT Sedna Red (coral-500) — Sedna Red is a display colour.
-       White text on coral-500 is 2.82:1, far under the 4.5:1 a .btn label
-       needs. coral-600 is the darkest-chroma point on the Sedna Red hue that
-       still carries white text at AA (4.55:1): solved for maximum chroma at
-       the contrast boundary, not "coral, darkened" — a naive darkening goes
-       brick and dull. Sedna Red itself survives everywhere it can be seen at
-       full strength: --brand-soft, tints, glows, the sidebar indicator. See
-       docs/BRANDING.md §4.1. */
-    --brand:            var(--coral-600);
+       --brand is the colour the brand is seen in, Sedna Red by default, and is a display colour:
+       white on it can be under the 4.5:1 a .btn label needs. --brand-solid is the filled step,
+       ramp step 600, held to a luminance that carries white at 4.6:1 for any hue
+       (docs/BRANDING.md §2.1, §3.1). The mark roles (--brand-soft, --selected, --control-on,
+       --sidebar-active, --viz-1, --state-accent) read a step solved for 3:1 against the surface. */
+    --brand-solid:            var(--coral-600);
     --brand-hover:      var(--coral-700);
     --brand-active:     var(--coral-800);
-    /* --brand-soft is a DISPLAY role, never a text one: icons, spinners and focus
-       borders, where 3:1 is the requirement. Its light value is the step solved for
-       white text on it, which says nothing about reading it as text on the canvas —
+    /* --brand-soft is a DISPLAY role, never a text one: icons, spinners, focus
+       borders and the marks of what is chosen, where 3:1 is the requirement: step 500, held to
+       3:1 on the dark surfaces, in dark, and the filled step in light — which says nothing
+       about reading it as text on the canvas —
        so text in brand colour takes --brand-text, the role measured against the
        surface it renders on. BrandTextContrastTests measures every brand-coloured
        rule in the sheet, in both variants, for every built-in and generated theme. */
     --brand-soft:       var(--coral-500);         /* icons/spinners/focus borders — Sedna Red at full strength */
     --brand-text:       var(--coral-400);         /* readable brand text on the theme bg */
-    --qr-brand-ink:     color-mix(in srgb, var(--brand) 45%, var(--black));   /* the QR code's ink in the brand, dark on every theme */
-    /* Mixed from --brand rather than restated as literals, so redefining --brand
+    --qr-brand-ink:     color-mix(in srgb, var(--brand-solid) 45%, var(--black));   /* the QR code's ink in the brand, dark on every theme */
+    /* Mixed from --brand-solid rather than restated as literals, so setting --brand
        alone carries the tint and every focus ring with it. An app may still pin any
        of them.
 
@@ -586,7 +815,7 @@
        --brand, because the block the drawing sits in re-points it — .empty-state--failed
        moves it into the danger ramp — and the sprite reads it through the <use> shadow
        tree without knowing which state it is drawing. */
-    --state-accent:     var(--brand);
+    --state-accent:     var(--brand-soft);
 
     /* ── Data visualisation ────────────────────────────────────────────────
        Six series colours for parts of a chart that are merely different from each
@@ -600,9 +829,9 @@
        and violet sit deeper than teal and indigo; the light block has its own order.
        SeriesSeparationTests measures every pair, in both variants and every built-in
        theme; take a step it accepts, not one by eye. */
-    --viz-1: var(--brand);
+    --viz-1: var(--brand-soft);
     --viz-2: var(--cyan-600);
-    --viz-3: var(--orange-400);
+    --viz-3: var(--orange-300);
     --viz-4: var(--teal-400);
     --viz-5: var(--violet-500);
     --viz-6: var(--indigo-300);
@@ -619,32 +848,32 @@
        adjacent steps apart, the empty cell included, and HeatmapStepTests measures them
        in every palette and every built-in theme. */
     --heat-0: var(--progress-track);
-    --heat-1: var(--orbit-800);
-    --heat-2: var(--orbit-600);
-    --heat-3: var(--orbit-400);
+    --heat-1: color-mix(in srgb, var(--orbit-400) 36%, var(--card-bg));
+    --heat-2: color-mix(in srgb, var(--orbit-400) 58%, var(--card-bg));
+    --heat-3: color-mix(in srgb, var(--orbit-400) 80%, var(--card-bg));
     --heat-4: var(--orbit-200);
-    --brand-tint:      color-mix(in srgb, var(--brand) 14%, transparent);
+    --brand-tint:      color-mix(in srgb, var(--brand-solid) 14%, transparent);
     /* One step up from --brand-tint, for hovering something already tinted by it.
        Pointing at a chosen row must not replace its tint with the neutral hover:
        that erases the state under the pointer. Both move together — a tint remapped
        without its pair jumps between two unrelated strengths. */
-    --brand-tint-strong: color-mix(in srgb, var(--brand) 24%, transparent);
+    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 24%, transparent);
     /* THE focus indicator, on every control: opaque, so it clears 3:1 against every
        surface in every theme (FocusRingContrastTests). The translucent rings below were
        the indicator once and measured 1.4–2.1:1; they are kept for glows and halos. */
     --focus-ring:       var(--brand-soft);
-    --brand-ring:       color-mix(in srgb, var(--brand) 50%, transparent);  /* filled primary focus ring */
-    --brand-ring-soft:  color-mix(in srgb, var(--brand) 40%, transparent);  /* neutral button / card focus */
-    --brand-ring-check: color-mix(in srgb, var(--brand) 35%, transparent);  /* checkbox focus */
-    --brand-glow:       color-mix(in srgb, var(--brand) 18%, transparent);  /* text-input focus glow */
-    /* The edge of a brand-filled control — .btn--brand.btn--solid's border. --brand is solved for
-       white text on it, which puts it at 2.9:1 against the dark card: under the 3:1 a
+    --brand-ring:       color-mix(in srgb, var(--brand-solid) 50%, transparent);  /* filled primary focus ring */
+    --brand-ring-soft:  color-mix(in srgb, var(--brand-solid) 40%, transparent);  /* neutral button / card focus */
+    --brand-ring-check: color-mix(in srgb, var(--brand-solid) 35%, transparent);  /* checkbox focus */
+    --brand-glow:       color-mix(in srgb, var(--brand-solid) 18%, transparent);  /* text-input focus glow */
+    /* The edge of a brand-filled control — .btn--brand.btn--solid's border. --brand-solid carries
+       white text and can sit under 3:1 against the dark card, the floor a
        control's boundary needs. The edge takes the display strength instead, so the
        button's outline clears 3:1 while its fill still carries the label. In the light
        variant the fill itself clears 3:1 against white and the edge is the fill.
        ButtonEdgeContrastTests measures it in every palette and built-in theme. */
     --brand-edge:       var(--brand-soft);
-    --accent:           var(--orbit-400);         /* links, decorative icons — Orbit Blue, unmodified */
+    --accent-text:      var(--orbit-400);         /* links, decorative icons — Orbit Blue, unmodified */
 
     /* ── Selection ──────────────────────────────────────────────────────────
        The mark on the one that is chosen or on show: a selected row's leading bar, a
@@ -659,7 +888,7 @@
        --tab-indicator is the line under the current tab, the current area in the
        topbar and the current item in the bottom bar — where you are, rather than what
        you picked. It follows --selected unless an app separates the two. */
-    --selected:         var(--brand);
+    --selected:         var(--brand-soft);
     --tab-indicator:    var(--selected);
 
     /* ── Fields ─────────────────────────────────────────────────────────────
@@ -685,7 +914,7 @@
        dark card — a rejected field lost its outline. StateContrastTests holds both. */
     --field-border-danger: var(--crimson-500);
     --field-border-warn:   var(--amber-500);
-    --control-on:         var(--brand);
+    --control-on:         var(--brand-soft);
     /* A rating's lit stars and the outline of the rest (51-rating.css). Both are the
        graphic a reader reads the score from, so both hold 3:1: the lit star rides the
        unusual field's amber, which every theme already keeps at that, and the outline
@@ -710,7 +939,7 @@
        a tool link. An alias of --muted, so nothing moves until an app gives the sidebar a
        colour of its own and sets this beside --sidebar-fg. */
     --sidebar-muted:   var(--muted);
-    --sidebar-active:  var(--coral-600);
+    --sidebar-active:  var(--brand-soft);
     /* The nav's hover surface has to be its own token rather than --bg-elevated,
        which is what it used to be. Elevation runs the other way in the light
        theme: there --sidebar-bg and --bg-elevated are both true white, so the
@@ -748,28 +977,31 @@
        "info", "secret" — informational and sensitive-value surfaces
        [data-cvd="1"] swaps ONLY the go family to blue, so go-vs-danger reads as
        blue-vs-red for deuteranopia/protanopia. Amber and brand keep their roles. */
-    /* The go and warn solids are one ramp step darker than the palette's own mid
-       tone, because --on-solid is white: the 500/600 mid tones do not clear AA for
-       the 13px/500 label a .btn renders, while step 700 does. White on every solid:
-       go 4.83 · warn 5.31 (docs/BRANDING.md §6). Do not lighten them without
-       re-running the contrast audit in docs/accessibility.md. */
-    --go-solid:   var(--green-700);
-    --go-hover:   var(--green-800);
-    --go-active:  var(--green-900);
+    /* Every family's solid is ramp step 600, held to a luminance that carries white at 4.6:1 for
+       any hue, with hover at 700 and active at 800 so a label holds on them too; the label itself is
+       worked out from the fill (--go-on-solid and the others), so it follows a fill that is not white. */
+    --go-solid:   var(--green-600);
+    --go-hover:   var(--green-700);
+    --go-active:  var(--green-800);
+    /* What a family draws as a mark — a dot, a bar, a ring, a series: step 500, held to 3:1 on the dark
+       surfaces and on a progress track, where the fill carries the label and may be darker than that. */
+    --go-mark:    var(--green-500);
+    --warn-mark:  var(--amber-500);
+    --danger-mark: var(--crimson-500);
+    --info-mark:  var(--sky-500);
+    --secret-mark: var(--violet-500);
     --go-bg:      color-mix(in srgb, var(--green-500) 12%, transparent);
     --go-border:  var(--green-800);
     --go-fg:      var(--green-400);
     --go-ring:    color-mix(in srgb, var(--green-500) 50%, transparent);
-    --warn-solid:      var(--amber-700);
+    --warn-solid:      var(--amber-600);
     --warn-bg:         color-mix(in srgb, var(--amber-500) 12%, transparent);
     --warn-border:     var(--amber-800);
     --warn-fg:         var(--amber-300);
-    /* crimson-700, not the old #dc2626: that red sits 7° from the Sedna Red brand
-       in OKLCH — a Delete button and a Save button would read as the same colour
-       at a glance. crimson-700 is 32° away and slightly darker, so the two separate
-       on hue AND lightness (docs/BRANDING.md §4.3 — this one is forced, not
-       cosmetic). It still carries white text at AA: 4.61:1, both themes. */
-    --danger-solid:         var(--crimson-700);
+    /* Danger is its own main colour, crimson by default and not red: red sits 7° from the Sedna Red
+       brand in OKLCH, so a Delete button and a Save button would read as the same colour at a glance
+       (docs/BRANDING.md §3.3). Its solid carries white text at AA, in both themes. */
+    --danger-solid:         var(--crimson-600);
     --danger-bg:            color-mix(in srgb, var(--crimson-900) 15%, transparent);
     --danger-bg-hover:      color-mix(in srgb, var(--crimson-800) 25%, transparent);
     --danger-bg-active:     color-mix(in srgb, var(--crimson-800) 35%, transparent);
@@ -777,12 +1009,12 @@
     --danger-border-strong: var(--crimson-800);
     --danger-fg:            var(--crimson-400);
     --danger-ring:          color-mix(in srgb, var(--crimson-500) 40%, transparent);   /* focus ring on a danger control */
-    --info-bg:      color-mix(in srgb, var(--orbit-400) 12%, transparent);
-    --info-border:  var(--orbit-800);
-    --info-fg:      var(--orbit-300);
-    --info-solid:   var(--orbit-700);                     /* a filled info dot or bar */
-    --info-on-solid: var(--on-solid);                     /* a label on it — dark where the fill is light */
-    --info-ring:    color-mix(in srgb, var(--orbit-400) 50%, transparent);     /* its glow */
+    --info-bg:      color-mix(in srgb, var(--sky-400) 12%, transparent);
+    --info-border:  var(--sky-800);
+    --info-fg:      var(--sky-300);
+    --info-solid:   var(--sky-600);                       /* a filled info dot or bar */
+    --info-on-solid: color(from var(--info-solid) srgb-linear var(--ink) var(--ink) var(--ink));   /* a label on it — dark where the fill is light */
+    --info-ring:    color-mix(in srgb, var(--sky-400) 50%, transparent);     /* its glow */
     /* Data in motion: the light running into a .workflow's step at work, the line it
        runs on, and that step's ring and glow. The info colours, so every theme moves
        them with info; forced colours points the light at Highlight. */
@@ -832,7 +1064,7 @@
     --sev-1-solid:  var(--crimson-800);
     --sev-1-bg:     var(--crimson-800);
     --sev-1-border: var(--crimson-700);
-    --sev-1-fg:     var(--on-solid);
+    --sev-1-fg:     color(from var(--sev-1-bg) srgb-linear var(--ink) var(--ink) var(--ink));
     --sev-2-solid:  var(--orange-700);
     --sev-2-bg:     color-mix(in srgb, var(--orange-400) 28%, transparent);
     --sev-2-border: var(--orange-700);
@@ -841,10 +1073,10 @@
     --sev-3-bg:     color-mix(in srgb, var(--amber-500) 20%, transparent);
     --sev-3-border: var(--amber-800);
     --sev-3-fg:     var(--amber-300);
-    --sev-4-solid:  var(--orbit-500);
-    --sev-4-bg:     color-mix(in srgb, var(--orbit-400) 13%, transparent);
-    --sev-4-border: var(--orbit-800);
-    --sev-4-fg:     var(--orbit-300);
+    --sev-4-solid:  var(--sky-500);
+    --sev-4-bg:     color-mix(in srgb, var(--sky-400) 13%, transparent);
+    --sev-4-border: var(--sky-800);
+    --sev-4-fg:     var(--sky-300);
     --sev-5-solid:  var(--slate-400);
     --sev-5-bg:     color-mix(in srgb, var(--slate-400) 8%, transparent);
     --sev-5-border: var(--slate-700);
@@ -942,10 +1174,10 @@
     --media-scrim:   color-mix(in srgb, var(--black) 62%, transparent);
     --field-border:       var(--slate-500);
     --control-border:     var(--field-border);
-    --warn-hover:      var(--amber-800);
-    --warn-active:     var(--amber-900);
+    --warn-hover:      var(--amber-700);
+    --warn-active:     var(--amber-800);
     --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
-    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 28%, transparent);
+    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 24%, transparent);
     --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
     --warn-ring-solid: color-mix(in srgb, var(--amber-500) 50%, transparent);
     --reconnect-warn-bg:     color-mix(in srgb, var(--amber-900) 72%, var(--slate-950));
@@ -963,19 +1195,16 @@
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: "SF Mono", Menlo, Consolas, monospace;
 
-    /* ── Brand — THE app override point ─────────────────────────────────────
-       An app redefines this family (and --accent / --sidebar-active) in its own
-       override file, or supplies a whole theme; nothing else needs touching.
-       The four ring tokens are separate because the alphas differ per control.
+    /* ── Brand — worked out from the main colour --brand ────────────────────
+       An app sets --brand (00-palette.css) and every role below follows; it sets a role here only
+       when the one worked out is not wanted. The four ring tokens are separate because the alphas
+       differ per control.
 
-       --brand is NOT Sedna Red (coral-500) — Sedna Red is a display colour.
-       White text on coral-500 is 2.82:1, far under the 4.5:1 a .btn label
-       needs. coral-600 is the darkest-chroma point on the Sedna Red hue that
-       still carries white text at AA (4.55:1): solved for maximum chroma at
-       the contrast boundary, not "coral, darkened" — a naive darkening goes
-       brick and dull. Sedna Red itself survives everywhere it can be seen at
-       full strength: --brand-soft, tints, glows, the sidebar indicator. See
-       docs/BRANDING.md §4.1. */
+       --brand is the colour the brand is seen in, Sedna Red by default, and is a display colour:
+       white on it can be under the 4.5:1 a .btn label needs. --brand-solid is the filled step,
+       ramp step 600, held to a luminance that carries white at 4.6:1 for any hue
+       (docs/BRANDING.md §2.1, §3.1). The mark roles (--brand-soft, --selected, --control-on,
+       --sidebar-active, --viz-1, --state-accent) read a step solved for 3:1 against the surface. */
     /* Whether a drawing's moving part moves. `paused` here, `running` from
        .state-art--live or .empty-state--pending; the sprite's motion classes read it as
        their play state, and the reduced-motion block removes the animations outright. */
@@ -1416,24 +1645,19 @@
     --brand-soft: var(--coral-600);
     /* Step 800, not 700. Brand text in this variant is read on the canvas — and on a
        brand tint over it, which is where it is dimmest — so the step has to clear AA
-       there rather than against white. 700 does that for Sedna's own coral, whose
-       steps were solved by hand, and for a GENERATED ramp it does not: the shared
-       lightness curve puts step 700 at one lightness for every hue, and WCAG luminance
-       weights hues differently, so a green brand measured 4.03:1 and a blue one 4.47:1
-       on the tint. 800 clears it for both, and for the library's own brand. The same
-       reasoning as --brand taking step 600 against white (docs/BRANDING.md §3.1), one
-       step further along because the surface underneath is a tinted canvas rather
-       than plain white. */
+       there rather than against white. Step 800 is held to a luminance (docs/BRANDING.md §2.1)
+       that does, for every hue: one step further along than the filled step, because the
+       surface underneath is a tinted canvas rather than plain white. */
     --brand-text: var(--coral-800);
-    --brand-tint: color-mix(in srgb, var(--brand) 10%, transparent);
+    --brand-tint: color-mix(in srgb, var(--brand-solid) 10%, transparent);
     /* Lower than the dark variant's 24%: a tint darkens a light canvas, so the text on
        it — --brand-text — loses contrast as this rises. The strong tint is bounded by
        that pairing in either variant; BrandTextContrastTests is the measurement. */
-    --brand-tint-strong: color-mix(in srgb, var(--brand) 20%, transparent);
+    --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 16%, transparent);
     /* The fill already clears 3:1 against a white card — it is solved for white text —
        so the edge is the fill and nothing changes here. */
-    --brand-edge: var(--brand);
-    --accent:     var(--orbit-700);
+    --brand-edge: var(--brand-solid);
+    --accent-text:     var(--orbit-700);
 
     --sidebar-bg:     var(--white);
     --sidebar-border: var(--slate-200);
@@ -1442,6 +1666,12 @@
        hover has to go darker; the dark theme's value goes lighter. */
     --sidebar-hover:  var(--slate-100);
 
+    /* In light the filled step already clears 3:1 on a white card and on a track. */
+    --go-mark:    var(--green-600);
+    --warn-mark:  var(--amber-600);
+    --danger-mark: var(--crimson-600);
+    --info-mark:  var(--sky-600);
+    --secret-mark: var(--violet-600);
     --go-bg:     color-mix(in srgb, var(--green-500) 10%, transparent);
     --go-border: var(--green-300);
     --go-fg:     var(--green-800);
@@ -1453,15 +1683,15 @@
        SeriesSeparationTests measures it for every built-in theme. */
     --viz-2: var(--cyan-600);
     --viz-3: var(--orange-800);
-    --viz-4: var(--teal-900);
+    --viz-4: var(--teal-800);
     --viz-5: var(--violet-900);
-    --viz-6: var(--indigo-700);
+    --viz-6: var(--indigo-600);
     --viz-previous: var(--slate-500);
     --on-viz: var(--white);
     /* Darker with intensity here: the surface is light, so "more" moves down the ramp. */
-    --heat-1: var(--orbit-300);
-    --heat-2: var(--orbit-500);
-    --heat-3: var(--orbit-700);
+    --heat-1: color-mix(in srgb, var(--orbit-700) 36%, var(--card-bg));
+    --heat-2: color-mix(in srgb, var(--orbit-700) 58%, var(--card-bg));
+    --heat-3: color-mix(in srgb, var(--orbit-700) 80%, var(--card-bg));
     --heat-4: var(--orbit-900);
 
     --warn-bg:     color-mix(in srgb, var(--amber-500) 10%, transparent);
@@ -1473,8 +1703,8 @@
        remapped without its hover pair jumps between two unrelated reds. */
     --danger-solid: var(--crimson-700);
     --danger-bg:            color-mix(in srgb, var(--crimson-700) 8%, transparent);
-    --danger-bg-hover:      color-mix(in srgb, var(--crimson-700) 14%, transparent);
-    --danger-bg-active:     color-mix(in srgb, var(--crimson-700) 20%, transparent);
+    --danger-bg-hover:      color-mix(in srgb, var(--crimson-700) 11%, transparent);
+    --danger-bg-active:     color-mix(in srgb, var(--crimson-700) 14%, transparent);
     --danger-border:        var(--crimson-300);
     --danger-border-strong: var(--crimson-700);
     --field-border-danger:  var(--crimson-700);
@@ -1482,15 +1712,24 @@
     --danger-fg:            var(--crimson-800);
     --danger-ring:          color-mix(in srgb, var(--crimson-700) 35%, transparent);
 
-    --info-bg:     color-mix(in srgb, var(--orbit-400) 8%, transparent);
-    --info-border: var(--orbit-300);
-    --info-fg:     var(--orbit-800);
-    --info-solid:  var(--orbit-700);
-    --info-ring:   color-mix(in srgb, var(--orbit-400) 40%, transparent);
+    --info-bg:     color-mix(in srgb, var(--sky-400) 8%, transparent);
+    --info-border: var(--sky-300);
+    --info-fg:     var(--sky-800);
+    --info-solid:  var(--sky-600);
+    --info-ring:   color-mix(in srgb, var(--sky-400) 40%, transparent);
+    /* The pressed tints stay light enough for their text: the strength of a tint lowers the contrast of what is on it. */
+    --info-bg-hover:   color-mix(in srgb, var(--sky-400) 11%, transparent);
+    --info-bg-active:  color-mix(in srgb, var(--sky-400) 14%, transparent);
+    --go-bg-hover:     color-mix(in srgb, var(--green-500) 11%, transparent);
+    --go-bg-active:    color-mix(in srgb, var(--green-500) 14%, transparent);
+    --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 11%, transparent);
+    --warn-bg-active:  color-mix(in srgb, var(--amber-500) 14%, transparent);
+    --secret-bg-hover:  color-mix(in srgb, var(--violet-600) 11%, transparent);
+    --secret-bg-active: color-mix(in srgb, var(--violet-600) 14%, transparent);
 
     --secret-bg:     color-mix(in srgb, var(--violet-600) 8%, transparent);
     --secret-border: var(--violet-300);
-    --secret-fg:     var(--violet-700);
+    --secret-fg:     var(--violet-800);
 
     --badge-cyan-bg:     color-mix(in srgb, var(--cyan-400) 8%, transparent);
     --badge-cyan-border: var(--cyan-300);
@@ -1505,14 +1744,13 @@
     /* The severity ramp, on a light canvas. The ladder is the same shape — an
        opaque step 1, then tints weakening 0.22 → 0.18 → 0.14 → 0.10 — carried
        at higher alphas because a tint has less room to read against white.
-       Step 1 takes crimson-700 for the same reason --danger-solid does: 4.61:1
-       for white in both variants. Each step's text is one step darker than its
+       Step 1 takes crimson-700, darker than --danger-solid, so its white label has room. Each step's text is one step darker than its
        solid, because it is read on its own tint, not on the canvas —
        BadgeContrastTests measures it there. */
     --sev-1-solid:  var(--crimson-700);
     --sev-1-bg:     var(--crimson-700);
     --sev-1-border: var(--crimson-700);
-    --sev-1-fg:     var(--on-solid);
+    --sev-1-fg:     color(from var(--sev-1-bg) srgb-linear var(--ink) var(--ink) var(--ink));
 
     --sev-2-solid:  var(--orange-700);
     --sev-2-bg:     color-mix(in srgb, var(--orange-500) 22%, transparent);
@@ -1524,10 +1762,10 @@
     --sev-3-border: var(--amber-300);
     --sev-3-fg:     var(--amber-800);
 
-    --sev-4-solid:  var(--orbit-600);
-    --sev-4-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
-    --sev-4-border: var(--orbit-300);
-    --sev-4-fg:     var(--orbit-800);
+    --sev-4-solid:  var(--sky-600);
+    --sev-4-bg:     color-mix(in srgb, var(--sky-400) 14%, transparent);
+    --sev-4-border: var(--sky-300);
+    --sev-4-fg:     var(--sky-800);
 
     --sev-5-solid:  var(--slate-500);
     --sev-5-bg:     color-mix(in srgb, var(--slate-400) 10%, transparent);
@@ -1590,16 +1828,19 @@
    unavailable (docs/BRANDING.md §9.2). */
 :root[data-cvd="1"] :where([data-variant]),
 :root[data-cvd="1"] {
-    --go-solid:  var(--orbit-700);
-    --go-hover:  var(--orbit-800);
-    --go-active: var(--orbit-900);
-    --go-bg:     color-mix(in srgb, var(--orbit-400) 14%, transparent);
-    --go-border: var(--orbit-800);
-    --go-fg:     var(--orbit-300);
-    --go-ring:   color-mix(in srgb, var(--orbit-400) 50%, transparent);
+    --go-mark:   var(--navy-400);
+    --go-solid:  var(--navy-800);
+    --go-hover:  var(--navy-900);
+    --go-active: var(--navy-950);
+    --go-bg:     color-mix(in srgb, var(--navy-400) 14%, transparent);
+    --go-border: var(--navy-800);
+    --go-fg:     var(--navy-300);
+    --go-ring:   color-mix(in srgb, var(--navy-400) 50%, transparent);
 
     /* Added for SednaUI: separate danger from the coral brand by lightness. */
-    --danger-solid: var(--crimson-800);
+    --danger-solid: var(--crimson-700);
+    --danger-hover:  var(--crimson-800);
+    --danger-active: var(--crimson-900);
     --danger-fg:    var(--crimson-300);
 
     /* The severity ramp needs no rescue for its ORDER — that is carried by the
@@ -1624,9 +1865,10 @@
 }
 :root[data-cvd="1"] [data-variant="light"],
 :root[data-variant="light"][data-cvd="1"] {
-    --go-bg:     color-mix(in srgb, var(--orbit-400) 8%, transparent);
-    --go-border: var(--orbit-300);
-    --go-fg:     var(--orbit-800);
+    --go-mark:   var(--navy-800);
+    --go-bg:     color-mix(in srgb, var(--navy-400) 8%, transparent);
+    --go-border: var(--navy-300);
+    --go-fg:     var(--navy-800);
     --danger-fg: var(--crimson-800);
 
     --sev-2-bg:     color-mix(in srgb, var(--violet-700) 22%, transparent);
@@ -1705,9 +1947,14 @@
 
     --brand-soft:      var(--coral-400);
     --brand-text:      var(--coral-300);
+    --go-mark: var(--green-400);
+    --warn-mark: var(--amber-400);
+    --danger-mark: var(--crimson-400);
+    --info-mark: var(--sky-400);
+    --secret-mark: var(--violet-400);
     --brand-tint:      var(--coral-950);
     --brand-tint-strong: var(--coral-900);
-    --accent:          var(--orbit-300);
+    --accent-text:          var(--orbit-300);
 
     --sidebar-bg:      var(--black);
     --sidebar-border:  var(--slate-400);
@@ -1729,14 +1976,17 @@
     --field-border-danger:  var(--crimson-300);
     --field-border-warn:    var(--amber-300);
     --danger-fg:            var(--crimson-300);
-    --info-bg:     var(--orbit-950);
-    --info-border: var(--orbit-300);
-    --info-fg:     var(--orbit-200);
-    --info-solid:  var(--orbit-300);
-    --info-on-solid: var(--black);
+    --info-bg:     var(--sky-950);
+    --info-border: var(--sky-300);
+    --info-fg:     var(--sky-200);
+    --info-solid:  var(--sky-300);
+    --info-hover:  var(--sky-200);
+    --info-active: var(--sky-100);
     --secret-bg:     var(--violet-900);
     --secret-border: var(--violet-300);
     --secret-fg:     var(--violet-200);
+    --secret-bg-hover:  var(--violet-800);
+    --secret-bg-active: var(--violet-800);
 
     /* The severity ramp loses its ordering channel here, and that is the trade
        this mode makes everywhere: a tint whose strength carried the order has an
@@ -1757,10 +2007,10 @@
     --sev-3-bg:     var(--amber-900);
     --sev-3-border: var(--amber-400);
     --sev-3-fg:     var(--amber-300);
-    --sev-4-solid:  var(--orbit-300);
-    --sev-4-bg:     var(--orbit-950);
-    --sev-4-border: var(--orbit-300);
-    --sev-4-fg:     var(--orbit-200);
+    --sev-4-solid:  var(--sky-300);
+    --sev-4-bg:     var(--sky-950);
+    --sev-4-border: var(--sky-300);
+    --sev-4-fg:     var(--sky-200);
     --sev-5-solid:  var(--slate-300);
     --sev-5-bg:     var(--slate-800);
     --sev-5-border: var(--slate-300);
@@ -1776,10 +2026,10 @@
     --skeleton-sheen: var(--slate-700);
     --progress-track: var(--slate-700);
     /* The track is solid here, so the first step clears it by a step of its own. */
-    --heat-1:         var(--orbit-700);
-    --heat-2:         var(--orbit-500);
-    --heat-3:         var(--orbit-300);
-    --heat-4:         var(--orbit-100);
+    --heat-1:         color-mix(in srgb, var(--orbit-200) 50%, var(--card-bg));
+    --heat-2:         color-mix(in srgb, var(--orbit-200) 68%, var(--card-bg));
+    --heat-3:         color-mix(in srgb, var(--orbit-200) 84%, var(--card-bg));
+    --heat-4:         var(--orbit-50);
     --btn-active-bg:  var(--slate-700);
     --code-fg:        var(--indigo-200);
     --code-bg:        var(--indigo-900);
@@ -1812,9 +2062,14 @@
        to be more contrast than the variant it composes with, not the same value
        restated — and a token that stopped moving here would look deliberate. */
     --brand-text:      var(--coral-900);
+    --go-mark: var(--green-700);
+    --warn-mark: var(--amber-700);
+    --danger-mark: var(--crimson-700);
+    --info-mark: var(--sky-700);
+    --secret-mark: var(--violet-700);
     --brand-tint:      var(--coral-200);
     --brand-tint-strong: var(--coral-300);
-    --accent:          var(--orbit-800);
+    --accent-text:          var(--orbit-800);
 
     --sidebar-bg:      var(--white);
     --sidebar-border:  var(--slate-600);
@@ -1833,14 +2088,17 @@
     --field-border-danger:  var(--crimson-900);
     --field-border-warn:    var(--amber-900);
     --danger-fg:            var(--crimson-900);
-    --info-bg:     var(--orbit-100);
-    --info-border: var(--orbit-800);
-    --info-fg:     var(--orbit-900);
-    --info-solid:  var(--orbit-900);
-    --info-on-solid: var(--on-solid);
+    --info-bg:     var(--sky-100);
+    --info-border: var(--sky-800);
+    --info-fg:     var(--sky-900);
+    --info-solid:  var(--sky-900);
+    --info-hover:  var(--sky-950);
+    --info-active: var(--sky-950);
     --secret-bg:     var(--violet-200);
     --secret-border: var(--violet-800);
     --secret-fg:     var(--violet-900);
+    --secret-bg-hover:  var(--violet-300);
+    --secret-bg-active: var(--violet-300);
 
     --sev-1-solid:  var(--crimson-800);
     --sev-1-bg:     var(--crimson-800);
@@ -1854,10 +2112,10 @@
     --sev-3-bg:     var(--amber-200);
     --sev-3-border: var(--amber-800);
     --sev-3-fg:     var(--amber-900);
-    --sev-4-solid:  var(--orbit-900);
-    --sev-4-bg:     var(--orbit-100);
-    --sev-4-border: var(--orbit-800);
-    --sev-4-fg:     var(--orbit-900);
+    --sev-4-solid:  var(--sky-900);
+    --sev-4-bg:     var(--sky-100);
+    --sev-4-border: var(--sky-800);
+    --sev-4-fg:     var(--sky-900);
     --sev-5-solid:  var(--slate-700);
     --sev-5-bg:     var(--slate-200);
     --sev-5-border: var(--slate-600);
@@ -1873,9 +2131,9 @@
     --skeleton-sheen: var(--slate-300);
     --progress-track: var(--slate-300);
     --viz-previous:   var(--slate-600);
-    --heat-1:         var(--orbit-400);
-    --heat-2:         var(--orbit-600);
-    --heat-3:         var(--orbit-800);
+    --heat-1:         color-mix(in srgb, var(--orbit-900) 46%, var(--card-bg));
+    --heat-2:         color-mix(in srgb, var(--orbit-900) 66%, var(--card-bg));
+    --heat-3:         color-mix(in srgb, var(--orbit-900) 84%, var(--card-bg));
     --heat-4:         var(--orbit-950);
     --btn-active-bg:  var(--slate-400);
     --code-fg:        var(--indigo-900);
@@ -1918,9 +2176,14 @@
         --surface-strong:  var(--slate-800);
         --brand-soft:      var(--coral-400);
         --brand-text:      var(--coral-300);
+        --go-mark: var(--green-400);
+        --warn-mark: var(--amber-400);
+        --danger-mark: var(--crimson-400);
+        --info-mark: var(--sky-400);
+        --secret-mark: var(--violet-400);
         --brand-tint:      var(--coral-950);
         --brand-tint-strong: var(--coral-900);
-        --accent:          var(--orbit-300);
+        --accent-text:          var(--orbit-300);
         --sidebar-bg:      var(--black);
         --sidebar-border:  var(--slate-400);
         --sidebar-fg:      var(--white);
@@ -1937,14 +2200,17 @@
         --field-border-danger:  var(--crimson-300);
         --field-border-warn:    var(--amber-300);
         --danger-fg:            var(--crimson-300);
-        --info-bg:     var(--orbit-950);
-        --info-border: var(--orbit-300);
-        --info-fg:     var(--orbit-200);
-        --info-solid:  var(--orbit-300);
-        --info-on-solid: var(--black);
+        --info-bg:     var(--sky-950);
+        --info-border: var(--sky-300);
+        --info-fg:     var(--sky-200);
+        --info-solid:  var(--sky-300);
+        --info-hover:  var(--sky-200);
+        --info-active: var(--sky-100);
         --secret-bg:     var(--violet-900);
         --secret-border: var(--violet-300);
         --secret-fg:     var(--violet-200);
+        --secret-bg-hover:  var(--violet-800);
+        --secret-bg-active: var(--violet-800);
         --sev-1-solid:  var(--crimson-800);
         --sev-1-bg:     var(--crimson-800);
         --sev-1-border: var(--crimson-300);
@@ -1957,10 +2223,10 @@
         --sev-3-bg:     var(--amber-900);
         --sev-3-border: var(--amber-400);
         --sev-3-fg:     var(--amber-300);
-        --sev-4-solid:  var(--orbit-300);
-        --sev-4-bg:     var(--orbit-950);
-        --sev-4-border: var(--orbit-300);
-        --sev-4-fg:     var(--orbit-200);
+        --sev-4-solid:  var(--sky-300);
+        --sev-4-bg:     var(--sky-950);
+        --sev-4-border: var(--sky-300);
+        --sev-4-fg:     var(--sky-200);
         --sev-5-solid:  var(--slate-300);
         --sev-5-bg:     var(--slate-800);
         --sev-5-border: var(--slate-300);
@@ -1973,10 +2239,10 @@
         --skeleton-bg:    var(--slate-800);
         --skeleton-sheen: var(--slate-700);
         --progress-track: var(--slate-700);
-        --heat-1:         var(--orbit-700);
-        --heat-2:         var(--orbit-500);
-        --heat-3:         var(--orbit-300);
-        --heat-4:         var(--orbit-100);
+        --heat-1:         color-mix(in srgb, var(--orbit-200) 50%, var(--card-bg));
+        --heat-2:         color-mix(in srgb, var(--orbit-200) 68%, var(--card-bg));
+        --heat-3:         color-mix(in srgb, var(--orbit-200) 84%, var(--card-bg));
+        --heat-4:         var(--orbit-50);
         --btn-active-bg:  var(--slate-700);
         --code-fg:        var(--indigo-200);
         --code-bg:        var(--indigo-900);
@@ -2004,9 +2270,14 @@
         --surface-strong:  var(--slate-200);
         --brand-soft:      var(--coral-700);
         --brand-text:      var(--coral-900);
+        --go-mark: var(--green-700);
+        --warn-mark: var(--amber-700);
+        --danger-mark: var(--crimson-700);
+        --info-mark: var(--sky-700);
+        --secret-mark: var(--violet-700);
         --brand-tint:      var(--coral-200);
         --brand-tint-strong: var(--coral-300);
-        --accent:          var(--orbit-800);
+        --accent-text:          var(--orbit-800);
         --sidebar-bg:      var(--white);
         --sidebar-border:  var(--slate-600);
         --sidebar-fg:      var(--black);
@@ -2023,14 +2294,17 @@
         --field-border-danger:  var(--crimson-900);
         --field-border-warn:    var(--amber-900);
         --danger-fg:            var(--crimson-900);
-        --info-bg:     var(--orbit-100);
-        --info-border: var(--orbit-800);
-        --info-fg:     var(--orbit-900);
-        --info-solid:  var(--orbit-900);
-        --info-on-solid: var(--on-solid);
+        --info-bg:     var(--sky-100);
+        --info-border: var(--sky-800);
+        --info-fg:     var(--sky-900);
+        --info-solid:  var(--sky-900);
+        --info-hover:  var(--sky-950);
+        --info-active: var(--sky-950);
         --secret-bg:     var(--violet-200);
         --secret-border: var(--violet-800);
         --secret-fg:     var(--violet-900);
+        --secret-bg-hover:  var(--violet-300);
+        --secret-bg-active: var(--violet-300);
         --sev-1-solid:  var(--crimson-800);
         --sev-1-bg:     var(--crimson-800);
         --sev-1-border: var(--crimson-900);
@@ -2043,10 +2317,10 @@
         --sev-3-bg:     var(--amber-200);
         --sev-3-border: var(--amber-800);
         --sev-3-fg:     var(--amber-900);
-        --sev-4-solid:  var(--orbit-900);
-        --sev-4-bg:     var(--orbit-100);
-        --sev-4-border: var(--orbit-800);
-        --sev-4-fg:     var(--orbit-900);
+        --sev-4-solid:  var(--sky-900);
+        --sev-4-bg:     var(--sky-100);
+        --sev-4-border: var(--sky-800);
+        --sev-4-fg:     var(--sky-900);
         --sev-5-solid:  var(--slate-700);
         --sev-5-bg:     var(--slate-200);
         --sev-5-border: var(--slate-600);
@@ -2060,9 +2334,9 @@
         --skeleton-sheen: var(--slate-300);
         --progress-track: var(--slate-300);
         --viz-previous:   var(--slate-600);
-        --heat-1:         var(--orbit-400);
-        --heat-2:         var(--orbit-600);
-        --heat-3:         var(--orbit-800);
+        --heat-1:         color-mix(in srgb, var(--orbit-900) 46%, var(--card-bg));
+        --heat-2:         color-mix(in srgb, var(--orbit-900) 66%, var(--card-bg));
+        --heat-3:         color-mix(in srgb, var(--orbit-900) 84%, var(--card-bg));
         --heat-4:         var(--orbit-950);
         --btn-active-bg:  var(--slate-400);
         --code-fg:        var(--indigo-900);
@@ -2102,6 +2376,9 @@ html {
     /* A phone turned to landscape does not enlarge text on its own: sizes are the page's. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* The native part of a control that is not redrawn — a range's filled track, a progress bar, a
+       checkbox in a stylesheet-less region — takes the colour of "on" the library's own controls use. */
+    accent-color: var(--control-on);
 }
 * { scrollbar-width: var(--scrollbar-width); }
 /* A control is pressed, not zoomed: two quick taps on one — a stepper, a pager, a carousel's
@@ -2133,7 +2410,7 @@ body {
     overflow-wrap: break-word;
 }
 
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
 /* A link in running text is told from the words round it by more than its colour: the accent
    against body text is under 3:1 in the dark variant (WCAG 1.4.1). It is every link that is not
@@ -2189,6 +2466,8 @@ del {
 ins { color: var(--go-fg); background: var(--go-bg); text-decoration-line: underline; }
 del { color: var(--danger-fg); background: var(--danger-bg); text-decoration-line: line-through; }
 
+/* A title that wraps breaks into lines of a like length: no single word alone on the last line. */
+:is(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
 h1 { font-size: var(--text-9); margin: 0 0 var(--space-4); }
 h2 { font-size: var(--text-7); margin: var(--space-9) 0 var(--space-4); }
 p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
@@ -2469,7 +2748,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 /* Count pill on a nav link (pending items, unread, …). */
 .nav-count {
     margin-inline-start: auto;
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     border-radius: var(--radius-pill);
     font-size: var(--text-2); font-weight: 600; line-height: round(1.6em, 2px);
@@ -2520,14 +2799,14 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .nav-status-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-3); font-weight: 500; }
 .nav-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--border-hover); }
 .nav-status-state { flex: 1; }
-.nav-status-card--ok   { border-inline-start-color: var(--go-solid); }
-.nav-status-card--ok   .nav-status-dot   { background: var(--go-solid); box-shadow: 0 0 5px var(--go-ring); }
+.nav-status-card--ok   { border-inline-start-color: var(--go-mark); }
+.nav-status-card--ok   .nav-status-dot   { background: var(--go-mark); box-shadow: 0 0 5px var(--go-ring); }
 .nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
-.nav-status-card--warn { border-inline-start-color: var(--warn-solid); }
-.nav-status-card--warn .nav-status-dot   { background: var(--warn-solid); }
+.nav-status-card--warn { border-inline-start-color: var(--warn-mark); }
+.nav-status-card--warn .nav-status-dot   { background: var(--warn-mark); }
 .nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
-.nav-status-card--fail { border-inline-start-color: var(--danger-solid); }
-.nav-status-card--fail .nav-status-dot   { background: var(--danger-solid); }
+.nav-status-card--fail { border-inline-start-color: var(--danger-mark); }
+.nav-status-card--fail .nav-status-dot   { background: var(--danger-mark); }
 .nav-status-card--fail .nav-status-state { color: var(--danger-fg); }
 
 /* ── A word on its own ─────────────────────────────────────────────────────
@@ -2998,6 +3277,9 @@ a.topbar-version--pre:hover {
     padding-block-end: calc(var(--page-pad) + var(--safe-block-end));
     flex: 1;
     overflow-y: auto;
+    /* Room for a classic scrollbar kept clear whether or not the page scrolls, so a page that grows past
+       the window does not move sideways by the bar's width. Overlay scrollbars take none. */
+    scrollbar-gutter: stable;
     min-height: 0;
     position: relative;
     /* Where a box that sticks to the top of the page meets the page's edge, as a top
@@ -3339,6 +3621,7 @@ a.topbar-version--pre:hover {
 .page-banner-body > * { margin-block: 0; }
 .page-banner-body > * + * { margin-block-start: var(--space-3); }
 .page-banner-title {
+    text-wrap: balance;
     display: block;
     color: var(--fg);
     font-size: inherit;
@@ -3993,7 +4276,7 @@ a.topbar-version--pre:hover {
        corner reads as a stray button. */
     padding-block-start: calc(var(--space-5) + var(--safe-block-start));
     padding-inline-start: calc(var(--space-7) + var(--safe-inline-start));
-    background: var(--brand);
+    background: var(--brand-solid);
     border-end-end-radius: var(--radius-surface);
     color: var(--on-solid);
     font-size: var(--text-4);
@@ -4556,7 +4839,7 @@ a.topbar-version--pre:hover {
     height: 16px;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     font-size: var(--text-1);
     font-weight: 700;
@@ -5244,7 +5527,7 @@ a.card.card--fill { display: flex; }
     --ribbon-inset: 30px;
     --ribbon-pad-block: var(--space-1);
     --ribbon-pad-inline: var(--space-3);
-    --ribbon-bg: var(--brand);
+    --ribbon-bg: var(--brand-solid);
     position: absolute;
     inset-block-start: var(--ribbon-inset);
     inset-inline-end: var(--ribbon-inset);
@@ -5548,7 +5831,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     height: var(--count-size, 14px);
     padding: 0 var(--count-pad, var(--space-2));
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     /* The system stack, not the host's: a `<button>` does not inherit its parent's font, so a
        count on a bare button was set in the browser's own button font. */
@@ -5981,7 +6264,7 @@ textarea.form-input::-webkit-resizer {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--on-solid);
+    background: var(--on-control);
     mask-image:
         linear-gradient(45deg, transparent calc(50% - 4.5px), currentColor calc(50% - 3.5px),
             currentColor calc(50% + 5.5px), transparent calc(50% + 6.5px)),
@@ -6012,7 +6295,7 @@ textarea.form-input::-webkit-resizer {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--on-solid);
+    background: var(--on-control);
     mask-image: linear-gradient(currentColor, currentColor);
     mask-size: 7px 2px;
     mask-position: 50% 50%;
@@ -6506,7 +6789,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
 /* Wider as well as brand-coloured: the current slide has to be findable without
    reading colour at all. */
 .deck-dot--active,
-.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand); }
+.deck-dot[aria-current] { width: 18px; border-radius: var(--radius-pill); background: var(--brand-soft); }
 
 /* ── A dot that jumps ───────────────────────────────────────────────────────
    `<button class="deck-dot">` is a control, so it needs the button reset, a
@@ -6534,7 +6817,7 @@ button.deck-dot::before {
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
-button.deck-dot[aria-current]:hover { background: var(--brand); }
+button.deck-dot[aria-current]:hover { background: var(--brand-soft); }
 button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
 }
 
@@ -7007,15 +7290,15 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .progress-bar {
     display: block;
     height: 100%;
-    background: var(--brand);
+    background: var(--brand-soft);
     border-radius: inherit;
     transition: width var(--motion-slow) ease;
 }
-.progress-bar--go     { background: var(--go-solid); }
-.progress-bar--warn   { background: var(--warn-solid); }
-.progress-bar--danger { background: var(--danger-solid); }
+.progress-bar--go     { background: var(--go-mark); }
+.progress-bar--warn   { background: var(--warn-mark); }
+.progress-bar--danger { background: var(--danger-mark); }
 
-/* Neutral. The base bar is var(--brand), which reads as an alarm wherever the
+/* Neutral. The base bar is var(--brand-solid), which reads as an alarm wherever the
    brand is a red — and "nowhere near the threshold" is neither a warning nor a
    failure. Any bar measuring progress TOWARDS a threshold rather than the
    completion of a task wants this. */
@@ -7111,7 +7394,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: conic-gradient(var(--brand) var(--progress), var(--progress-track) 0);
+    background: conic-gradient(var(--brand-soft) var(--progress), var(--progress-track) 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--progress-ring-width)), currentColor calc(100% - var(--progress-ring-width) + 0.5px));
 }
 .progress-ring--sm { --progress-ring-size: 24px; --progress-ring-width: 3px; font-size: var(--text-1); }
@@ -7124,8 +7407,8 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .progress-ring--round::before {
     background:
         radial-gradient(circle at 50% calc(var(--progress-ring-width) / 2),
-            var(--brand) calc(var(--progress-ring-width) / 2 - 0.5px), transparent calc(var(--progress-ring-width) / 2)),
-        conic-gradient(var(--brand) var(--progress), var(--progress-track) 0);
+            var(--brand-soft) calc(var(--progress-ring-width) / 2 - 0.5px), transparent calc(var(--progress-ring-width) / 2)),
+        conic-gradient(var(--brand-soft) var(--progress), var(--progress-track) 0);
 }
 .progress-ring--round::after {
     --progress-ring-turn: calc(progress(var(--progress), 0%, 100%) * 360deg);
@@ -7138,7 +7421,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     inline-size: var(--progress-ring-width);
     block-size: var(--progress-ring-width);
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-soft);
 }
 }
 
@@ -7170,7 +7453,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .state-art,
 .state-icon { margin-bottom: var(--space-4); }
 
-.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); }
+.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); text-wrap: balance; }
 .empty-state p     { margin: 0; font-size: var(--text-4); max-width: 44ch; }
 /* The action is a separate decision from the sentence above it, so it gets more air
    than the lines of text get between themselves. */
@@ -7908,7 +8191,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     content: "";
     grid-column: calc(var(--panel-drop-x) + 1) / span var(--panel-drop-w);
     grid-row: calc(var(--panel-drop-y) + 1 + var(--panel-row-offset)) / span var(--panel-drop-h);
-    border: 2px dashed var(--brand);
+    border: 2px dashed var(--brand-soft);
     border-radius: var(--radius-surface);
     background: var(--brand-tint);
     pointer-events: none;
@@ -8129,6 +8412,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .markdown-body h5 { font-size: 0.9em; }
 .markdown-body h6 { font-size: 0.9em; color: var(--muted); }
 .markdown-body p  { margin: 0.5em 0; }
+.markdown-body :is(p, li) { text-wrap: pretty; }
 .markdown-body ul, .markdown-body ol { margin: 0.5em 0; padding-inline-start: 1.5em; }
 .markdown-body li { margin: 0.15em 0; }
 /* A nested list sits tight under its item; a loose item's paragraphs keep their space. */
@@ -8352,9 +8636,9 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand);
-    background: var(--brand);
-    color: var(--on-solid);
+    border-color: var(--control-on);
+    background: var(--control-on);
+    color: var(--on-control);
 }
 .editor .ql-editor li[data-list="checked"] { color: var(--muted); text-decoration: line-through; }
 .editor .ql-container:not(.ql-disabled) li:is([data-list="checked"], [data-list="unchecked"]) > .ql-ui { cursor: pointer; }
@@ -8464,7 +8748,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     overflow-y: hidden;
 }
 .editor .ql-editor .ql-code-block-container .ql-ui { top: var(--space-2); inset-inline-end: var(--space-2); }
-.editor .ql-editor a { color: var(--accent); text-decoration: underline; }
+.editor .ql-editor a { color: var(--accent-text); text-decoration: underline; }
 
 /* ── The link form and the media form ───────────────────────────────────────
    The app's forms for a link's address, `[data-editor-link]`, and for an image's or a
@@ -8870,7 +9154,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     inset-inline-start: 2px;
     width: 13px;
     height: 13px;
-    background: var(--on-solid);
+    background: var(--on-control);
     border-radius: 50%;
     transition: transform var(--motion-fast) ease;
 }
@@ -10280,12 +10564,12 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .file-batch--paused .file-batch-status { color: var(--muted); }
 .file-batch--paused .progress-bar { background: var(--muted); }
 .file-batch--done .file-batch-status { color: var(--go-fg); }
-.file-batch--done .progress-bar { background: var(--go-solid); }
+.file-batch--done .progress-bar { background: var(--go-mark); }
 .file-batch--warn .file-batch-status { color: var(--warn-fg); }
-.file-batch--warn .progress-bar { background: var(--warn-solid); }
+.file-batch--warn .progress-bar { background: var(--warn-mark); }
 .file-batch--error { border-color: var(--danger-border); }
 .file-batch--error .file-batch-status { color: var(--danger-fg); }
-.file-batch--error .progress-bar { background: var(--danger-solid); }
+.file-batch--error .progress-bar { background: var(--danger-mark); }
 }
 
 /* ── 47-form-signature.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -11068,7 +11352,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    and clicks its dismiss button on the second, so holding Backspace to fix a typo
    never eats the picks in front of it. */
 .form-combo-box > .chip[data-armed] {
-    border-color: var(--brand);
+    border-color: var(--brand-soft);
     box-shadow: 0 0 0 2px var(--focus-ring);
     color: var(--fg);
 }
@@ -11340,11 +11624,11 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     border-radius: var(--radius-small);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::before {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--control-on);
+    border-color: var(--control-on);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::after {
-    background: var(--on-solid);
+    background: var(--on-control);
 }
 
 .form-combo-option-text { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
@@ -12184,7 +12468,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     block-size: 18px;
     border-radius: 50%;
     background: var(--selected);
-    color: var(--on-solid);
+    color: var(--on-selected);
     font-size: var(--text-2);
     font-weight: 700;
     line-height: 1;
@@ -12580,7 +12864,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    unreadable, and white fails on the dark theme's light steps. */
 /* The first series colour is the brand, whose measured ink is white (4.55:1);
    the dark ink lands under the floor on it. */
-.avatar--viz-1 { background: var(--viz-1); color: var(--on-solid); }
+.avatar--viz-1 { background: var(--viz-1); color: var(--on-viz-1); }
 .avatar--viz-2 { background: var(--viz-2); color: var(--on-viz-2); }
 .avatar--viz-3 { background: var(--viz-3); color: var(--on-viz); }
 .avatar--viz-4 { background: var(--viz-4); color: var(--on-viz); }
@@ -12608,13 +12892,13 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    which is drawn for a plain avatar; ring a single avatar or an `.avatar-pair`. */
 .avatar--ring,
 .avatar--ring-warn {
-    --avatar-ring: var(--brand);
+    --avatar-ring: var(--brand-soft);
     --avatar-ring-width: 2px;
     --avatar-ring-offset: 2px;
     outline: var(--avatar-ring-width) solid var(--avatar-ring);
     outline-offset: var(--avatar-ring-offset);
 }
-.avatar--ring-warn { --avatar-ring: var(--warn-solid); }
+.avatar--ring-warn { --avatar-ring: var(--warn-mark); }
 
 /* ── Presence ───────────────────────────────────────────────────────────────
    Whether the person can be reached, as a mark on the avatar's corner. A wrapper
@@ -12686,7 +12970,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
             calc(var(--presence-size) * 0.2) calc(var(--presence-size) * 0.42) / calc(var(--presence-size) * 0.3) calc(var(--presence-size) * 0.3) no-repeat,
         linear-gradient(-45deg, transparent calc(50% - var(--presence-stroke) / 2), var(--presence-knockout) 0 calc(50% + var(--presence-stroke) / 2), transparent 0)
             calc(var(--presence-size) * 0.38) calc(var(--presence-size) * 0.24) / calc(var(--presence-size) * 0.44) calc(var(--presence-size) * 0.44) no-repeat,
-        var(--go-solid);
+        var(--go-mark);
 }
 .avatar-presence--away::after {
     background:
@@ -12696,19 +12980,19 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
         linear-gradient(var(--presence-knockout), var(--presence-knockout))
             calc(var(--presence-size) / 2 - var(--presence-stroke) / 2) calc(var(--presence-size) / 2 - var(--presence-stroke) / 2)
             / calc(var(--presence-size) * 0.28 + var(--presence-stroke) / 2) var(--presence-stroke) no-repeat,
-        var(--warn-solid);
+        var(--warn-mark);
 }
-.avatar-presence--busy::after { background: var(--danger-solid); }
+.avatar-presence--busy::after { background: var(--danger-mark); }
 .avatar-presence--do-not-disturb::after {
     background:
         linear-gradient(var(--presence-knockout), var(--presence-knockout))
             center / calc(var(--presence-size) * 0.6) var(--presence-stroke) no-repeat,
-        var(--danger-solid);
+        var(--danger-mark);
 }
 .avatar-presence--meeting::after {
     background:
         radial-gradient(circle calc(var(--presence-size) * 0.2), var(--presence-knockout) 100%, transparent 100%),
-        var(--danger-solid);
+        var(--danger-mark);
 }
 /* A 60° wedge from a point on the right, cut off at the left: a play mark whose
    centroid sits on the dot's centre. */
@@ -12717,7 +13001,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
         conic-gradient(from 240deg at 100% 50%, var(--presence-knockout) 0 60deg, transparent 0)
             calc(var(--presence-size) * 0.34) calc(var(--presence-size) * 0.27)
             / calc(var(--presence-size) * 0.42) calc(var(--presence-size) * 0.46) no-repeat,
-        var(--danger-solid);
+        var(--danger-mark);
 }
 /* An arrowhead — a right-angled wedge opening to the right — and a shaft behind it. */
 .avatar-presence--out-of-office::after {
@@ -13246,10 +13530,10 @@ a.chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 [data-chart-tone="4"] { --chart-tip-tone: var(--viz-4); }
 [data-chart-tone="5"] { --chart-tip-tone: var(--viz-5); }
 [data-chart-tone="6"] { --chart-tip-tone: var(--viz-6); }
-[data-chart-tone="go"] { --chart-tip-tone: var(--go-solid); }
-[data-chart-tone="warn"] { --chart-tip-tone: var(--warn-solid); }
-[data-chart-tone="danger"] { --chart-tip-tone: var(--danger-solid); }
-[data-chart-tone="info"] { --chart-tip-tone: var(--info-solid); }
+[data-chart-tone="go"] { --chart-tip-tone: var(--go-mark); }
+[data-chart-tone="warn"] { --chart-tip-tone: var(--warn-mark); }
+[data-chart-tone="danger"] { --chart-tip-tone: var(--danger-mark); }
+[data-chart-tone="info"] { --chart-tip-tone: var(--info-mark); }
 [data-chart-tone="muted"] { --chart-tip-tone: var(--muted); }
 
 /* ── Waiting, empty, failed ───────────────────────────────────────────────────── */
@@ -13936,10 +14220,10 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .series-4 { color: var(--viz-4); }
 .series-5 { color: var(--viz-5); }
 .series-6 { color: var(--viz-6); }
-.series-go     { color: var(--go-solid); }
-.series-warn   { color: var(--warn-solid); }
-.series-danger { color: var(--danger-solid); }
-.series-info   { color: var(--info-solid); }
+.series-go     { color: var(--go-mark); }
+.series-warn   { color: var(--warn-mark); }
+.series-danger { color: var(--danger-mark); }
+.series-info   { color: var(--info-mark); }
 .series-muted  { color: var(--muted); }
 }
 
@@ -14960,7 +15244,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     overflow-wrap: anywhere;
     print-color-adjust: exact;
 }
-.confirmation-panel-title { margin: 0; color: inherit; font-size: var(--text-10); }
+.confirmation-panel-title { margin: 0; color: inherit; font-size: var(--text-10); text-wrap: balance; }
 .confirmation-panel > p:not(.confirmation-panel-ref) { margin: var(--space-6) 0 0; font-size: var(--text-7); }
 /* The reference and its copy button, centred together; the reference is set in the
    mono face so a 0 cannot be read as an O. */
@@ -15860,7 +16144,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .page-toc-link:hover { color: var(--fg); text-decoration: none; }
 .page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-inner); }
 .page-toc-link[aria-current="location"] {
-    border-inline-start-color: var(--brand);
+    border-inline-start-color: var(--brand-soft);
     color: var(--brand-text);
 }
 /* The section the current sub-section belongs to reads as the one the reader is in. */
@@ -15974,7 +16258,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
             border-block-start: 3px solid var(--border-strong);
             border-radius: 2px;
         }
-        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand); }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand-soft); }
 
         /* P — over the content, from the aside's edge toward the page. A panel takes no
            fade: the mask would take its edge and shadow with it, and its scrollbar shows. */
@@ -16291,7 +16575,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 
 /* ── A submenu ──────────────────────────────────────────────────────────────
    An item that opens a further menu beside it: `.menu-sub-anchor` holds the item, which
-   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens.
+   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens. There is no
+   `aria-haspopup`: its values name a role, and a menu panel has none.
    It opens under the pointer and while the focus is inside — Right enters it and Left
    leaves it, in 22-menu.js — beside the item, and flips to the other side where there
    is no room. Anchored and fixed for the reason the dropdown is: a menu scrolls. */
@@ -17224,9 +17509,9 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    inset shadow so it does not change the header's height, and restated for
    `.table--sticky`, whose header already draws its bottom hairline the same way. */
 .table th.col-filtered { color: var(--brand-text); }
-.table thead tr:not(.tr-filter) > th.col-filtered { box-shadow: inset 0 -2px 0 var(--brand); }
+.table thead tr:not(.tr-filter) > th.col-filtered { box-shadow: inset 0 -2px 0 var(--brand-soft); }
 .table--sticky thead tr:not(.tr-filter) > th.col-filtered {
-    box-shadow: inset 0 -2px 0 var(--brand), 0 -1px 0 var(--bg-elevated);
+    box-shadow: inset 0 -2px 0 var(--brand-soft), 0 -1px 0 var(--bg-elevated);
 }
 .tr-filter > th.col-filtered :is(.form-input, .form-select, .input-group, .segmented) {
     border-color: var(--brand-soft);
@@ -17286,7 +17571,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-soft);
 }
 
 /* ── Nothing here, and still loading ────────────────────────────────────────
@@ -17683,7 +17968,7 @@ tr[data-drag-zone] > [data-drop-edge]::before {
     width: 0;
     height: auto;
     border-top: 0;
-    border-inline-start: 3px solid var(--brand);
+    border-inline-start: 3px solid var(--brand-soft);
 }
 tr[data-drag-zone] > [data-drop-edge="before"]::before { inset-inline-start: 0; }
 tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
@@ -18121,7 +18406,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    name that runs to two. */
 .list--tasks { --list-lines: none; }
 .list--tasks > li > .list-row > :is(.list-main, .list-status) { align-self: baseline; }
-.list--tasks > li > a.list-row .list-title { color: var(--accent); }
+.list--tasks > li > a.list-row .list-title { color: var(--accent-text); }
 .list-status {
     flex-shrink: 0;
     margin-inline-start: auto;
@@ -18204,10 +18489,10 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-color: var(--go-solid);
     color: var(--go-on-solid);
 }
-.steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-solid); }
-.steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.steps > li[data-state="current"]::before {
-    border-color: var(--brand);
+.steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-mark); }
+.steps > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.steps > li[aria-current="step"]::before {
+    border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
@@ -18621,8 +18906,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-radius: var(--radius-small);
 }
 .tree :is([aria-checked="true"], [aria-checked="mixed"]) > .tree-row > .tree-check {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--control-on);
+    border-color: var(--control-on);
 }
 /* The tick is drawn with the one in 34-forms.css, over the box's padding box. */
 .tree [aria-checked="mixed"] > .tree-row > .tree-check::after {
@@ -18631,7 +18916,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     inset-inline: 3px;
     top: calc(50% - 1px);
     height: 2px;
-    background: var(--on-solid);
+    background: var(--on-control);
 }
 .tree [aria-disabled="true"] > .tree-row > .tree-check { opacity: 0.5; }
 }
@@ -18729,7 +19014,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .btn-bare:disabled { cursor: not-allowed; }
 /* Link-coloured, for an identifier that goes somewhere. It underlines on hover
    because that is where a reader looks for the affordance an <a> would have. */
-.btn-bare--link { color: var(--accent); }
+.btn-bare--link { color: var(--accent-text); }
 .btn-bare--link:hover { text-decoration: underline; }
 
 /* ── Floating action button ─────────────────────────────────────────────────
@@ -18756,7 +19041,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     --fab-size: 48px;
     min-height: var(--fab-size);
     padding: 0 var(--space-8);
-    background: var(--brand);
+    background: var(--brand-solid);
     border: 1px solid var(--brand-edge);
     border-radius: var(--radius-pill);
     color: var(--on-solid);
@@ -19078,6 +19363,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     line-height: 1.65;
     max-width: var(--prose-measure);
 }
+/* Running text avoids a last line of a single word, at the cost of a little work in the engine. */
+.prose :is(p, li, blockquote) { text-wrap: pretty; }
 .prose > :first-child { margin-top: 0; }
 .prose > :last-child { margin-bottom: 0; }
 .prose h1, .prose h2, .prose h3, .prose h4 { color: var(--fg); line-height: 1.3; margin: 1.4em 0 0.4em; }
@@ -19086,14 +19373,14 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .prose h3 { font-size: 1.1em; }
 .prose p, .prose ul, .prose ol { margin: 0.8em 0; }
 .prose li { margin: 0.3em 0; }
-.prose a { color: var(--accent); text-decoration: underline; }
+.prose a { color: var(--accent-text); text-decoration: underline; }
 .prose blockquote {
     margin: 1em 0;
     padding: 0.2em 0 0.2em 1em;
     border-inline-start: 3px solid var(--border);
     color: var(--muted);
 }
-.prose data[value] { color: var(--accent); font-weight: 500; }
+.prose data[value] { color: var(--accent-text); font-weight: 500; }
 /* What the rich-text editor writes for alignment, direction and the indent of a paragraph — classes
    of its own, so the HTML it posts reads the same where it is shown. `right` is the physical edge
    Quill stores; it is the end edge, and in a right-to-left block the start. */
@@ -19360,7 +19647,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .qr--go     { --qr-ink: var(--green-900); }
 .qr--warn   { --qr-ink: var(--amber-900); }
 .qr--danger { --qr-ink: var(--crimson-900); }
-.qr--info   { --qr-ink: var(--orbit-900); }
+.qr--info   { --qr-ink: var(--sky-900); }
 .qr--secret { --qr-ink: var(--violet-900); }
 .qr--cyan   { --qr-ink: var(--cyan-900); }
 .qr--orange { --qr-ink: var(--orange-900); }
@@ -19617,7 +19904,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 [data-drag-zone]:has(> [data-drag-item]) > .drag-empty { display: none; }
 [data-drop-state="valid"][data-drop-over] > .drag-empty {
-    border-color: var(--brand);
+    border-color: var(--brand-soft);
     color: var(--brand-text);
 }
 
@@ -19674,7 +19961,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 /* Picked up from the keyboard: it stays where it is, and the ring says it is held. An
    outline, so it is painted in forced colours as it is. */
 [data-dragging="keyboard"] {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--brand-soft);
     outline-offset: 2px;
     box-shadow: var(--shadow-dropdown);
 }
@@ -19698,7 +19985,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     padding-inline: var(--space-2);
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     box-shadow: var(--shadow-dropdown);
     font-size: var(--text-2);
@@ -19716,7 +20003,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    item's text. Selected items carried with it keep their look rather than fading, because
    none of them is leaving. */
 [data-drag-copy] {
-    outline: 2px dashed var(--brand);
+    outline: 2px dashed var(--brand-soft);
     outline-offset: 2px;
 }
 [data-drag-carried][data-drag-copy] { opacity: 1; }
@@ -19738,7 +20025,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     padding: var(--space-2) var(--space-4);
     overflow: hidden;
     background: var(--card-bg);
-    border: 1px solid var(--brand);
+    border: 1px solid var(--brand-soft);
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-float);
     color: var(--fg);
@@ -19765,7 +20052,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 [data-drop-state="valid"][data-drop-over] {
     outline-style: solid;
-    outline-color: var(--brand);
+    outline-color: var(--brand-soft);
     background-color: var(--brand-tint);
 }
 [data-drop-state="invalid"] {
@@ -19789,7 +20076,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     position: absolute;
     inset-inline: 0;
     height: 0;
-    border-top: 3px solid var(--brand);
+    border-top: 3px solid var(--brand-soft);
     border-radius: var(--radius-pill);
     pointer-events: none;
 }
@@ -19803,7 +20090,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     width: 0;
     height: auto;
     border-top: 0;
-    border-inline-start: 3px solid var(--brand);
+    border-inline-start: 3px solid var(--brand-soft);
 }
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge="before"]::before {
     top: 0;
@@ -20541,7 +20828,7 @@ dialog.lightbox {
     --lightbox-bar: 56px;   /* the head's and the caption's height, which the stage keeps clear */
     inset: 0;
     margin: 0;
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
     max-width: none;
     max-height: none;
@@ -20908,7 +21195,7 @@ dialog.lightbox::before {
     background: var(--muted);
     opacity: 0.6;
 }
-.audio-wave-bars > .audio-wave-heard { background: var(--brand); opacity: 1; }
+.audio-wave-bars > .audio-wave-heard { background: var(--brand-soft); opacity: 1; }
 .audio-wave-time {
     flex-shrink: 0;
     white-space: nowrap;
@@ -21910,9 +22197,9 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 
    ── Plan ──
    What the agent means to do and how far it got: `data-state` on each <li> — done,
-   current, skipped, or none for one still to come.
+   skipped, or none for one still to come — and `aria-current="step"` on the one in hand.
 
-   Plan states: done, current, skipped.
+   Plan states: done, skipped.
 
    `.agent-plan--todo` is a list the reader works through with the agent — a todo list,
    the messages queued behind the one being answered: a done item is struck through as
@@ -22031,8 +22318,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 }
 .agent-plan > li[data-state="done"] { color: var(--muted); }
 .agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--go-on-solid); box-shadow: none; }
-.agent-plan > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.agent-plan > li[data-state="current"] .agent-plan-mark { box-shadow: none; }
+.agent-plan > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.agent-plan > li[aria-current="step"] .agent-plan-mark { box-shadow: none; }
 .agent-plan > li[data-state="skipped"] { color: var(--muted); }
 .agent-plan > li[data-state="skipped"] .agent-plan-label { text-decoration: line-through; }
 .agent-plan > li[data-state="skipped"] .agent-plan-mark { box-shadow: inset 0 0 0 1.5px var(--border); }
@@ -22290,7 +22577,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .cal-agenda {
     --cal-agenda-time: 8.5rem;
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand);
+    --cal-accent: var(--brand-soft);
     --cal-solid: var(--brand-text);
     container: cal-agenda / inline-size;
     border: 1px solid var(--border);
@@ -22351,7 +22638,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     border-inline-start: 3px solid transparent;
 }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head { color: var(--brand-text); }
-.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand); }
+.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand-soft); }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head > .cal-agenda-date { color: var(--brand-text); }
 
 .cal-agenda-events {
@@ -22557,7 +22844,7 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
     position: relative;
     z-index: 1;
 }
-.cal-day[aria-current="date"] .cal-day-num { background: var(--brand); color: var(--on-solid); }
+.cal-day[aria-current="date"] .cal-day-num { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-tint); }
 
 /* The week number: muted, and outside the days, so it never reads as a date. A
@@ -22602,7 +22889,7 @@ button.cal-weeknum:focus-visible { outline: none; box-shadow: inset 0 0 0 2px va
 .cal-event,
 .cal-block {
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand);
+    --cal-accent: var(--brand-soft);
     --cal-solid: var(--brand-text);
     /* A tint is lighter or darker than the cell behind it, and the rounding of its corners shows
        the cell as a wedge in the colour the fill is not. Two pixels keeps the pill and leaves a
@@ -23174,8 +23461,8 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     line-height: 1;
 }
 .cal-month--mini .cal-day--weekend { background: none; color: var(--fg-soft); }
-.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand-text); font-weight: 600; }
-.cal-month--mini .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand); color: var(--on-solid); }
+.cal-month--mini .cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--brand-soft); color: var(--brand-text); font-weight: 600; }
+.cal-month--mini .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day--marked::after {
     content: '';
     position: absolute;
@@ -23197,7 +23484,7 @@ button.cal-day {
 }
 button.cal-day:hover { background: var(--bg-hover); }
 button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
-.cal-month--mini button.cal-day[aria-pressed="true"]:hover { background: var(--brand); }
+.cal-month--mini button.cal-day[aria-pressed="true"]:hover { background: var(--brand-solid); }
 .cal-day:disabled,
 .cal-day[aria-disabled="true"] {
     color: var(--muted);
@@ -23443,9 +23730,9 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 .cal-pick--outside { color: var(--muted); }
 /* `:where()` keeps "now" at one class of weight, so "chosen" below outranks it when a
    pick is both, and this month chosen is on-solid text on the fill, not brand on brand. */
-.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand-text); font-weight: 600; }
+.cal-pick:where([aria-current]:not([aria-current="false"])) { box-shadow: inset 0 0 0 1px var(--brand-soft); color: var(--brand-text); font-weight: 600; }
 .cal-pick[aria-pressed="true"],
-.cal-pick[aria-pressed="true"]:hover { background: var(--brand); color: var(--on-solid); }
+.cal-pick[aria-pressed="true"]:hover { background: var(--brand-solid); color: var(--on-solid); }
 .cal-pick:disabled,
 .cal-pick[aria-disabled="true"] {
     color: var(--muted);
@@ -23478,7 +23765,7 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 }
 .cal-month--mini .cal-day--range-start,
 .cal-month--mini .cal-day--range-end {
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
 }
 .cal-month--mini .cal-day--range-start { border-start-end-radius: 0; border-end-end-radius: 0; }
@@ -23675,7 +23962,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    the one under the event, and the zones the events come from stay as they are. */
 :is(.cal-day, .cal-slot)[data-drop-state] { outline: none; }
 :is(.cal-day, .cal-slot)[data-drop-state="valid"][data-drop-over] {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--brand-soft);
     outline-offset: -2px;
     background-color: var(--brand-tint);
 }
@@ -23796,7 +24083,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     background: var(--divider);
 }
 .chat-unread { color: var(--brand-text); }
-.chat-unread::before, .chat-unread::after { background: var(--brand); opacity: 0.5; }
+.chat-unread::before, .chat-unread::after { background: var(--brand-soft); opacity: 0.5; }
 
 /* Something the app did, told in the thread: joined, renamed, pinned. */
 .chat-system {
@@ -24097,7 +24384,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
-    border-inline-start: 2px solid var(--brand);
+    border-inline-start: 2px solid var(--brand-soft);
     background: var(--surface-soft);
     border-radius: var(--radius-inner);
     font-size: var(--text-3);
@@ -24276,7 +24563,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     height: 52px;
     border: none;
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-solid);
     color: var(--on-solid);
     font-size: var(--text-8);
     box-shadow: var(--shadow-float);
@@ -24293,7 +24580,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--danger-solid);
-    color: var(--on-solid);
+    color: var(--danger-on-solid);
     font-size: var(--text-2);
     font-weight: 600;
     line-height: 20px;
@@ -24552,7 +24839,7 @@ button.inbox-item-title {
     height: 6px;
     margin-inline-end: var(--space-3);
     border-radius: 50%;
-    background: var(--brand);
+    background: var(--brand-soft);
     vertical-align: calc((1cap - 6px) / 2);
 }
 
@@ -24674,17 +24961,17 @@ button.inbox-item-title {
 }
 
 .health-badge--live       { color: var(--go-fg); }
-.health-badge--live       .health-dot { background: var(--go-solid); box-shadow: 0 0 6px var(--go-ring); }
+.health-badge--live       .health-dot { background: var(--go-mark); box-shadow: 0 0 6px var(--go-ring); }
 .health-badge--streaming  { color: var(--info-fg); }
-.health-badge--streaming  .health-dot { background: var(--info-solid); box-shadow: 0 0 6px var(--info-ring); }
+.health-badge--streaming  .health-dot { background: var(--info-mark); box-shadow: 0 0 6px var(--info-ring); }
 .health-badge--connecting { color: var(--warn-fg); }
-.health-badge--connecting .health-dot { background: var(--warn-solid); }
+.health-badge--connecting .health-dot { background: var(--warn-mark); }
 .health-badge--idle       { color: var(--muted); }
 .health-badge--idle       .health-dot { background: var(--border-hover); }
 .health-badge--degraded   { color: var(--warn-fg); }
-.health-badge--degraded   .health-dot { background: var(--warn-solid); }
+.health-badge--degraded   .health-dot { background: var(--warn-mark); }
 .health-badge--down       { color: var(--danger-fg); }
-.health-badge--down       .health-dot { background: var(--danger-solid); }
+.health-badge--down       .health-dot { background: var(--danger-mark); }
 
 /* The active states. One animation, three selectors, so the rhythm is identical
    across a page showing several connections at once. */
@@ -24696,7 +24983,7 @@ button.inbox-item-title {
    `--live` in new markup. */
 .health-badge--healthy { color: var(--go-fg); }
 .health-badge--healthy .health-dot {
-    background: var(--go-solid);
+    background: var(--go-mark);
     box-shadow: 0 0 6px var(--go-ring);
     animation: sedna-pulse var(--pulse-duration) ease-in-out infinite;
 }
@@ -24857,7 +25144,7 @@ button.inbox-item-title {
     transition: background var(--motion-fast), color var(--motion-fast);
 }
 .citation:hover,
-.citation:focus-visible { background: var(--agent-tint); color: var(--accent); outline: none; }
+.citation:focus-visible { background: var(--agent-tint); color: var(--accent-text); outline: none; }
 .citation:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
 .source-card {
@@ -25457,7 +25744,7 @@ button.inbox-item-title {
     padding-inline-start: var(--space-7);
 }
 .output-frame > :first-child { flex: 1 1 24ch; min-width: 0; overflow-wrap: anywhere; }
-.output-frame-loc { flex: none; margin-inline-start: auto; color: var(--accent); white-space: nowrap; }
+.output-frame-loc { flex: none; margin-inline-start: auto; color: var(--accent-text); white-space: nowrap; }
 .output-frame--external { color: var(--muted); }
 .output-frame--external > .output-frame-loc { color: var(--muted); }
 .output-frames-fold > summary {
@@ -25645,8 +25932,8 @@ button.inbox-item-title {
 .btn-mic { border-radius: 50%; transition: box-shadow 80ms linear, background var(--motion-fast), color var(--motion-fast); }
 .btn-mic[data-state="listening"],
 .btn-mic[data-state="listening"]:hover {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
     color: var(--on-solid);
     box-shadow: 0 0 0 calc(2px + var(--level, 0) * 8px) var(--brand-tint-strong);
 }
@@ -26186,7 +26473,7 @@ button.inbox-item-title {
 .sedna-mochi-arc-2 { animation-delay: 0.25s; }
 .sedna-mochi-pop   { stroke: var(--mochi-ink); stroke-width: 3; stroke-linecap: round; transform-origin: 80px 60px; animation: var(--a-pop) cubic-bezier(.34, 1.4, .5, 1) infinite; animation-duration: 2.6s; }
 .sedna-mochi-check { transform-box: fill-box; transform-origin: 50% 50%; animation: var(--a-check) cubic-bezier(.34, 1.5, .5, 1) infinite; animation-duration: 2.6s; }
-.sedna-mochi-check-bg   { fill: var(--go-solid); }
+.sedna-mochi-check-bg   { fill: var(--go-mark); }
 .sedna-mochi-check-mark { fill: none; stroke: var(--on-solid); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .sedna-mochi-heart      { fill: var(--mochi-tongue); transform-box: fill-box; transform-origin: 50% 50%; animation: var(--a-heart) ease-in-out infinite; animation-duration: 0.9s; }
 .sedna-mochi-float-heart   { fill: var(--mochi-tongue); transform-box: fill-box; transform-origin: 50% 50%; animation: var(--a-float) ease-out infinite; animation-duration: 2.6s; }
@@ -26431,7 +26718,7 @@ button.inbox-item-title {
     --workflow-surface: var(--surface-here, var(--bg));
     /* The colours: the trail behind the step at work, and the data on its way into
        it — a light on a line, and the step at work's edge and ring. */
-    --workflow-trail: var(--go-solid);
+    --workflow-trail: var(--go-mark);
     --workflow-flow: var(--flow-light);
     --workflow-flow-line: var(--flow-line);
     --workflow-flow-tint: var(--flow-tint);
@@ -26509,6 +26796,10 @@ button.inbox-item-title {
        page does. */
     overflow-y: auto;
     overscroll-behavior-x: contain;
+    /* A diagonal drag pans both ways at once, as a canvas does, instead of locking to the first axis
+       it moves along. Chromium is the only engine that has the property; Safari ignores the line and keeps its
+       own lock, which is the behaviour before it. */
+    scroll-axis-lock: none;
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;
 }
@@ -26844,8 +27135,8 @@ button.inbox-item-title {
     border-block-start-color: var(--agent-to);
 }
 .workflow-step[data-state="waiting"] > .workflow-node::before {
-    border-color: var(--warn-solid);
-    background: var(--warn-solid);
+    border-color: var(--warn-mark);
+    background: var(--warn-mark);
     animation: sedna-pulse var(--pulse-duration) ease-in-out infinite;
 }
 /* Two bars: paused, not stopped. */
@@ -26854,8 +27145,8 @@ button.inbox-item-title {
         linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% - 2px) 50% / 2px 40% no-repeat,
         linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% + 2px) 50% / 2px 40% no-repeat;
 }
-.workflow-step[data-state="done"] > .workflow-node::before { border-color: var(--go-solid); background: var(--go-solid); }
-.workflow-step[data-state="failed"] > .workflow-node::before { border-color: var(--danger-solid); background: var(--danger-solid); }
+.workflow-step[data-state="done"] > .workflow-node::before { border-color: var(--go-mark); background: var(--go-mark); }
+.workflow-step[data-state="failed"] > .workflow-node::before { border-color: var(--danger-mark); background: var(--danger-mark); }
 /* The cross: two bars, turned. */
 .workflow-step[data-state="failed"] > .workflow-node::after {
     background:
@@ -27370,7 +27661,7 @@ button.inbox-item-title {
 .workflow-loop[data-state="running"],
 .workflow-loop[data-state="waiting"] { --workflow-loop-colour: var(--workflow-flow); }
 .workflow-loop[data-state="done"] { --workflow-loop-colour: var(--workflow-trail); }
-.workflow-loop[data-state="failed"] { --workflow-loop-colour: var(--danger-solid); }
+.workflow-loop[data-state="failed"] { --workflow-loop-colour: var(--danger-mark); }
 .workflow-loop::after {
     content: '';
     position: absolute;
@@ -27840,15 +28131,15 @@ button.inbox-item-title {
     border-radius: 50%;
 }
 .workflow-decision > li::before { border: 2px solid var(--border-strong); }
-.workflow-decision > [data-state="chosen"]::before { border-color: var(--go-solid); background: var(--go-solid); }
+.workflow-decision > [data-state="chosen"]::before { border-color: var(--go-mark); background: var(--go-mark); }
 .workflow-decision > [data-state="chosen"]::after { translate: 0 -1px; }
 .workflow-decision > [data-state="rejected"] { color: var(--muted); }
 .workflow-decision > [data-state="rejected"]::before { border-color: var(--border); }
 .workflow-decision-option { grid-column: 2; grid-row: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .workflow-decision > [data-state="chosen"] .workflow-decision-option { font-weight: 600; }
 .workflow-decision > li > .meter { grid-column: 3; grid-row: 1; block-size: 6px; }
-.workflow-decision > li > .meter > .meter-fill { color: var(--info-solid); }
-.workflow-decision > [data-state="chosen"] > .meter > .meter-fill { color: var(--go-solid); }
+.workflow-decision > li > .meter > .meter-fill { color: var(--info-mark); }
+.workflow-decision > [data-state="chosen"] > .meter > .meter-fill { color: var(--go-mark); }
 .workflow-decision > [data-state="rejected"] > .meter > .meter-fill { color: var(--border-strong); }
 .workflow-decision-score {
     grid-column: 4;
@@ -28173,29 +28464,29 @@ button.inbox-item-title {
 }
 .timeline-what { color: var(--fg-soft); font-size: var(--text-4); }
 
-.timeline > li[data-kind="go"]::before     { background: var(--go-solid); }
-.timeline > li[data-kind="warn"]::before   { background: var(--warn-solid); }
-.timeline > li[data-kind="danger"]::before { background: var(--danger-solid); }
-.timeline > li[data-kind="info"]::before   { background: var(--info-solid); }
+.timeline > li[data-kind="go"]::before     { background: var(--go-mark); }
+.timeline > li[data-kind="warn"]::before   { background: var(--warn-mark); }
+.timeline > li[data-kind="danger"]::before { background: var(--danger-mark); }
+.timeline > li[data-kind="info"]::before   { background: var(--info-mark); }
 
 /* ── The entry that is still happening ──────────────────────────────────────
    The head of a live record — a job still running, a reply still being drafted.
-   `data-state` rather than a modifier class for the reason `.steps` uses one: an
-   entry has exactly one state and an attribute cannot accidentally carry two.
+   `aria-current="step"`, the one name for the current item in `.steps`, `.agent-plan`
+   and here: it is what a screen reader reads, and the styling reads the same attribute.
 
    A ring, not an animation. A record that pulses is a record nobody can read, and a
    ring survives greyscale, forced colours and the colour-blind palette, where a
    colour change on its own does not. */
-.timeline > li[data-state="current"]::before {
-    background: var(--brand);
+.timeline > li[aria-current="step"]::before {
+    background: var(--brand-soft);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-mark {
-    border-color: var(--brand);
+.timeline > li[aria-current="step"] > .timeline-mark {
+    border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-what { color: var(--fg); font-weight: 500; }
+.timeline > li[aria-current="step"] > .timeline-what { color: var(--fg); font-weight: 500; }
 
 /* ── An entry with more than a line in it ───────────────────────────────────
    The supporting block under the headline — the error a retry returned, the fields
@@ -28415,8 +28706,8 @@ button.inbox-item-title {
     --tone-bg-hover: var(--brand-tint-strong);
     --tone-bg-active: var(--brand-tint-strong);
     --tone-border: var(--brand-soft);
-    --tone-border-strong: var(--brand);
-    --tone-solid: var(--brand);
+    --tone-border-strong: var(--brand-soft);
+    --tone-solid: var(--brand-solid);
     --tone-solid-hover: var(--brand-hover);
     --tone-solid-active: var(--brand-active);
     --tone-solid-edge: var(--brand-edge);
@@ -28988,6 +29279,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --cal-weekend-bg:  Canvas;
         --cal-holiday-bg:  Canvas;
         --on-solid:        HighlightText;
+        --on-control:      HighlightText;
+        --on-viz-1:        HighlightText;
+        --on-selected:     HighlightText;
         --on-viz:          CanvasText;
         --on-viz-2:        CanvasText;
         /* A semantic solid collapses to CanvasText below, so its label is the reader's own
@@ -29004,14 +29298,14 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --on-media:        CanvasText;
         --media-scrim:     Canvas;
 
-        --brand:           Highlight;
+        --brand-solid:           Highlight;
         --brand-hover:     Highlight;
         --brand-active:    Highlight;
         --brand-soft:      Highlight;
         --brand-text:      LinkText;
         --brand-tint:      Canvas;
         --brand-tint-strong: Canvas;
-        --accent:          LinkText;
+        --accent-text:          LinkText;
 
         --sidebar-bg:      Canvas;
         --sidebar-border:   CanvasText;
@@ -29037,6 +29331,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --field-border-danger: CanvasText; --field-border-warn: CanvasText;
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
         --info-solid: CanvasText; --info-hover: CanvasText; --info-active: CanvasText;
+        --go-mark: CanvasText; --warn-mark: CanvasText; --danger-mark: CanvasText; --info-mark: CanvasText; --secret-mark: CanvasText;
         --info-bg-hover: Canvas;  --info-bg-active: Canvas;  --info-ring: CanvasText;
         /* The categorical hues are labels and nothing else, so they collapse as the
            semantic ones do. */
@@ -29064,7 +29359,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
            resolves to one of these. */
         --surface-raised-2: Canvas;
         --surface-raised-3: Canvas;
-        --secret-bg: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
+        --secret-bg: Canvas; --secret-bg-hover: Canvas; --secret-bg-active: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
 
         --badge-bg: Canvas;
         --table-head-bg: Canvas;

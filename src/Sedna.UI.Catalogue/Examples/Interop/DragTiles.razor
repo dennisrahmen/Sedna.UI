@@ -4,7 +4,7 @@
    data-drag-drop="{item} dropped at tile {position} of {count}."
    data-drag-cancel="Cancelled. {item} is back at tile {position}."></p>
 
-<ul class="drag-grid" data-drag-zone="dashboard" data-drag-axis="grid" aria-label="Dashboard tiles"
+<ul role="list" class="drag-grid" data-drag-zone="dashboard" data-drag-axis="grid" aria-label="Dashboard tiles"
     @onsedna-drop="Drop">
     @foreach (var tile in _tiles)
     {

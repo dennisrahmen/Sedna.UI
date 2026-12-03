@@ -45,7 +45,7 @@ public class QuietTextPaintTests : ScriptTestBase
 
         var ratios = await page.EvaluateAsync<Ratios>("""
             () => {
-                const rgb = c => (c.match(/[\d.]+/g) || []).map(Number).slice(0, 3);
+                const rgb = c => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return Array.from(x.getImageData(0, 0, 1, 1).data).slice(0, 3); };
                 const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
                     .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
                 const ratio = (a, b) => { const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };

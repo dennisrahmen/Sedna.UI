@@ -186,7 +186,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    name that runs to two. */
 .list--tasks { --list-lines: none; }
 .list--tasks > li > .list-row > :is(.list-main, .list-status) { align-self: baseline; }
-.list--tasks > li > a.list-row .list-title { color: var(--accent); }
+.list--tasks > li > a.list-row .list-title { color: var(--accent-text); }
 .list-status {
     flex-shrink: 0;
     margin-inline-start: auto;
@@ -269,10 +269,10 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-color: var(--go-solid);
     color: var(--go-on-solid);
 }
-.steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-solid); }
-.steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.steps > li[data-state="current"]::before {
-    border-color: var(--brand);
+.steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-mark); }
+.steps > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.steps > li[aria-current="step"]::before {
+    border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }

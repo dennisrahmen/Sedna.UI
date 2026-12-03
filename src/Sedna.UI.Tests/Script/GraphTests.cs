@@ -298,7 +298,7 @@ public class GraphTests : GraphTestBase
                 return { label: d.label, kind: d.kind, tone: d.tone, tones: d.tones, shape: n.style('shape'), icon: d.icon,
                          image: String(n.style('background-image')), group: d.group, cluster: d.cluster, root: d.root,
                          weight: n.width(), fontWeight: n.style('font-weight'), href: d.href, meta: d.meta, tags: d.tags,
-                         fields: d.fields, border: flat(n.style('border-color')), brand: paintOf('var(--brand)') };
+                         fields: d.fields, border: flat(n.style('border-color')), brand: paintOf('var(--selected)') };
             }
             """);
         Assert.Equal("Orders API", api.GetProperty("label").GetString());
@@ -310,7 +310,7 @@ public class GraphTests : GraphTestBase
         Assert.StartsWith("data:image/png", api.GetProperty("image").GetString(), StringComparison.Ordinal);
         Assert.Equal("orders", api.GetProperty("group").GetString());
         Assert.Equal("shop", api.GetProperty("cluster").GetString());
-        // The root is ringed in the brand colour, and a hub is named in bold.
+        // The root is ringed in the selection colour, and a hub is named in bold.
         Assert.True(api.GetProperty("root").GetBoolean());
         Assert.Equal(api.GetProperty("brand").GetString(), api.GetProperty("border").GetString());
         Assert.Equal("600", api.GetProperty("fontWeight").GetString());
@@ -366,7 +366,7 @@ public class GraphTests : GraphTestBase
         var reads = await page.EvaluateAsync<JsonElement>("""
             () => {
                 const e = cyOf('g').getElementById('reads');
-                return { label: e.data('label'), kind: e.data('kind'), colour: flat(e.style('line-color')), danger: paintOf('var(--danger-solid)'),
+                return { label: e.data('label'), kind: e.data('kind'), colour: flat(e.style('line-color')), danger: paintOf('var(--danger-mark)'),
                          line: e.style('line-style'), weight: e.data('weight'), source: e.style('source-arrow-shape'),
                          target: e.style('target-arrow-shape'), muted: e.data('muted'), via: e.data('fields').via };
             }
@@ -615,7 +615,7 @@ public class GraphTests : GraphTestBase
         foreach (var pair in pairs) Assert.True(pair[1] == pair[2], $"Tone {pair[0]} was painted {pair[1]}, its swatch {pair[2]}.");
         var named = await Eval<string[]>(page, """
             () => ['brand', 'accent', 'none'].map(t => flat(cyOf('g').getElementById('r-' + t).style('background-color')))
-                .concat([paintOf('var(--brand)'), paintOf('var(--accent)'), paintOf(getComputedStyle(document.getElementById('s-1')).color)])
+                .concat([paintOf('var(--brand-soft)'), paintOf('var(--accent-text)'), paintOf(getComputedStyle(document.getElementById('s-1')).color)])
             """);
         Assert.Equal(named[3], named[0]);
         Assert.Equal(named[4], named[1]);
