@@ -76,7 +76,16 @@ public class PdfPageTests(CatalogueAppFixture app)
                         if (Math.abs(f.height / f.width - 297 / 210) > 0.01) out.push(`#${i} page ratio ${f.height / f.width}`);
                     } else {
                         // The default height, or the one the app set with --pdf-height.
-                        const set = parseFloat(frame.style.getPropertyValue('--pdf-height'));
+                        // A length in rem or px: laid out on a probe, so it is read in pixels whichever unit the app wrote.
+                        const written = frame.style.getPropertyValue('--pdf-height');
+                        let set = NaN;
+                        if (written) {
+                            const probe = document.createElement('div');
+                            probe.style.height = written;
+                            document.body.appendChild(probe);
+                            set = probe.getBoundingClientRect().height;
+                            probe.remove();
+                        }
                         const expected = Number.isNaN(set) ? Math.min(innerHeight * 0.8, 960) : set;
                         if (Math.abs(f.height - expected) > 1) out.push(`#${i} height ${f.height}, expected ${expected}`);
                     }
