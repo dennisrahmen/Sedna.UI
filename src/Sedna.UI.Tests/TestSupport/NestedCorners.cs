@@ -24,6 +24,26 @@ internal sealed record NestedCorner(
     /// <c>--radius-inner</c> and is not named here fails <c>ConcentricCornerScanTests</c>, and a row
     /// here fails <c>ConcentricCornerTests</c> unless its corner is <c>max(0, outer − gap)</c>.
     /// </summary>
+    /// <summary>
+    /// Which parts each parent's <c>@scope</c> may name. A parent that names a part the table does not give it fails
+    /// <c>ConcentricCornerScanTests</c>, so one parent cannot take over another's part, and the table is kept
+    /// with the fixtures that measure them.
+    /// </summary>
+    public static readonly Dictionary<string, string[]> NamedParts = new(StringComparer.Ordinal)
+    {
+        [".bottombar--card"] = [".bottombar-item"],
+        [".modal"] = [".modal-header", ".modal-footer"],
+        [".input-group"] = [":scope > :first-child", ":scope > :last-child"],
+        [".segmented"] = [".segmented-option"],
+        [".form-combo-panel"] = [".form-combo-option", ".form-combo-more"],
+        [".choice-tile"] = [".choice-tile-art"],
+        [".listbox"] = ["[role=\"option\"]"],
+        [".menu"] = [".menu-item", ".form-check"],
+        [".palette"] = [".palette-item"],
+        [".chat-bubble"] = ["pre", ".chat-quote"],
+        [".cal-timeline"] = [".cal-timeline-corner", ".cal-timeline-label"],
+    };
+
     public static readonly NestedCorner[] All =
     [
         new("segmented option", [".segmented-option"],

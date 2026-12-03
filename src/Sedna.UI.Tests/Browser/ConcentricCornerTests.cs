@@ -217,4 +217,19 @@ public class ConcentricCornerTests : ScriptTestBase
         Assert.Equal(1, await Radius("option"));
         Assert.Equal(0, await Radius("option2"));
     }
+
+    /// <summary>The input group names its two ends, not every first or last child inside it.</summary>
+    [Fact]
+    public async Task A_part_nested_deeper_in_an_input_group_gets_nothing_from_it()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <div class="input-group" style="width:320px"><div class="form-combo"><div class="form-combo-box"><span class="chip" id="deep-first">Alex</span></div></div><span class="input-affix" id="end">.com</span></div>
+            """);
+        async Task<double> Radius(string id) => await page.EvaluateAsync<double>(
+            "id => { const e = document.getElementById(id); e.style.outlineOffset = 'var(--radius-inner)'; return parseFloat(getComputedStyle(e).outlineOffset); }", id);
+        Assert.Equal(4, await Radius("end"));
+        // First child of its own parent, three levels in: no pair, so the small radius.
+        Assert.Equal(3, await Radius("deep-first"));
+    }
 }

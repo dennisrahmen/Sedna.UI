@@ -19,7 +19,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "42a66a1581775926"
+    "stamp": "8172fa0367673009"
   },
   {
     "page": "/table-editing",
@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "e9e832e1b6414229"
+    "stamp": "c6aa380db02167e2"
   },
   {
     "page": "/stat",

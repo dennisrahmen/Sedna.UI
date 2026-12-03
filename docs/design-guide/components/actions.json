@@ -18,7 +18,7 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "b31413128ccb230d"
+    "stamp": "1927a1de5871d980"
   },
   {
     "page": "/button-group",
@@ -34,7 +34,7 @@
       { "text": "Paging through a list of results", "instead": "/pager#numbered-pages" }
     ],
     "goals": [ "join-related-actions", "offer-variants-of-an-action" ],
-    "stamp": "c58dfebe514a3758"
+    "stamp": "ab1f430cd5c3e6ef"
   },
   {
     "page": "/toolbar",

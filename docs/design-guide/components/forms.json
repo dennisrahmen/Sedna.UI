@@ -17,7 +17,7 @@
       { "text": "The fields of one record, only read", "instead": "/card#key-value-rows" }
     ],
     "goals": [ "fill-in-a-form", "group-settings-in-boxes", "keep-save-in-reach", "enter-a-short-text", "write-a-longer-text", "take-the-main-action", "create-or-edit-a-record", "change-settings", "edit-in-a-dialog", "write-formatted-text" ],
-    "stamp": "8884288ce6ace3e9"
+    "stamp": "a5f96d7fdbfba0af"
   },
   {
     "page": "/form-validation",
@@ -157,7 +157,7 @@
       { "text": "Actions on a record", "instead": "/menu" }
     ],
     "goals": [ "pick-one-from-a-short-list", "move-rows-between-two-lists", "pick-a-microphone", "open-a-panel-upward" ],
-    "stamp": "dacb448cf41b6ff6"
+    "stamp": "b2d4be9a79e438b9"
   },
   {
     "page": "/form-combo",
@@ -192,7 +192,7 @@
       { "text": "Filters that narrow a list", "instead": "/chip#filter-sets" }
     ],
     "goals": [ "turn-a-setting-on-or-off", "tick-an-option", "choose-one-of-a-few", "choose-between-pictures", "show-dependent-options", "answer-an-agents-question" ],
-    "stamp": "0b1cfb2318931c7d"
+    "stamp": "37b79f4574931da8"
   },
   {
     "page": "/form-check-list",
@@ -210,7 +210,7 @@
       { "text": "A long set the reader builds up row by row", "instead": "/form-select#moving-rows-between-two-lists" }
     ],
     "goals": [ "pick-a-set-from-a-list" ],
-    "stamp": "00b37c6b7c61ea8a"
+    "stamp": "57436b558880ed54"
   },
   {
     "page": "/segmented",
@@ -228,7 +228,7 @@
       { "text": "A setting that is on or off", "instead": "/form-choice#switches" }
     ],
     "goals": [ "switch-a-view-setting", "build-a-query", "write-markdown" ],
-    "stamp": "74b4de38cdc53e45"
+    "stamp": "b875a6165a0d97db"
   },
   {
     "page": "/form-rating",
@@ -288,7 +288,7 @@
       { "text": "A category told apart by colour", "instead": "/chip" }
     ],
     "goals": [ "pick-any-colour", "pick-a-preset-colour" ],
-    "stamp": "2393e2c74dda9be3"
+    "stamp": "d54b1e72e2ad2fcb"
   },
   {
     "page": "/form-signature",

@@ -202,6 +202,6 @@
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything" ],
-    "stamp": "9c3f4c2f15f1b89f"
+    "stamp": "ec56f0091085e0b0"
   }
 ]

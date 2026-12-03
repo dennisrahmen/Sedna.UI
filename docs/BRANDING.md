@@ -412,8 +412,9 @@ The library's own parents write it that way. The part is named at no specificity
 nested parent's all outrank it. The `@scope` makes the nearer parent win where two name one element: a
 choice row first in an input group inside a menu follows the group, not the menu. An app must not write
 the pattern with a descendant `*` — `.panel *` or `.panel > *` — because an app's stylesheet is unlayered and
-beats the library's named parts on specificity and on layer: name the parts, or write
-`@scope (.panel) { :where(*) { … } }`.
+beats the library's named parts on specificity and on layer, and a bare `:where(*)` in a scope reaches every
+element in it, the library's own parts included. Name the parts, or for a fixed list of children write
+`@scope (.panel) { :scope > :where(*) { … } }`.
 `--outer-radius` and `--nest-gap` do not inherit and are declared for named parts only, so a part used
 outside its parent reads neither: its `--radius-inner` is `--radius-small`. A part that draws a corner
 inside itself, such as a file input's button or a colour input's swatch, has a second pair,

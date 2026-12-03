@@ -74,13 +74,13 @@
    49-form-select-base.css gives the trailing side back at each tier. */
 .form-select--sm {
     min-height: var(--control-height-sm);
-    padding-block: var(--space-2);
+    padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
     padding-inline-start: var(--space-4);
     font-size: var(--text-3);
 }
 .form-select--lg {
     min-height: var(--control-height-lg);
-    padding-block: var(--space-5);
+    padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px)));
     padding-inline-start: var(--space-7);
     font-size: var(--text-5);
 }

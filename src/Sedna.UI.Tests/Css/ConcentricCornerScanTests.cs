@@ -141,6 +141,25 @@ public class ConcentricCornerScanTests
         Assert.True(offenders.Count == 0, string.Join("\n  ", offenders));
     }
 
+    /// <summary>Each parent's scope names exactly the parts the table gives it: no extra, none missing.</summary>
+    [Fact]
+    public void Each_parent_names_the_parts_the_table_gives_it_and_no_others()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var found = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (Match m in Regex.Matches(css, @"@scope \((?<parent>[^)]+)\)\s*\{\s*:where\((?<parts>[^{}]*)\)\s*\{\s*--outer-radius"))
+            found[m.Groups["parent"].Value.Trim()] = SplitSelectors(m.Groups["parts"].Value).ToArray();
+        Assert.Equal(NestedCorner.NamedParts.Keys.OrderBy(k => k, StringComparer.Ordinal), found.Keys.OrderBy(k => k, StringComparer.Ordinal));
+        var offenders = new List<string>();
+        foreach (var (parent, parts) in found)
+        {
+            var allowed = NestedCorner.NamedParts[parent];
+            foreach (var extra in parts.Except(allowed, StringComparer.Ordinal)) offenders.Add($"@scope ({parent}) names {extra}, which the table does not give it");
+            foreach (var gone in allowed.Except(parts, StringComparer.Ordinal)) offenders.Add($"@scope ({parent}) no longer names {gone}");
+        }
+        Assert.True(offenders.Count == 0, string.Join("\n  ", offenders));
+    }
+
     /// <summary>
     /// A fill or a row inside its parent's padding is concentric with it. A component placed in
     /// content keeps its own radius, and a pill keeps its shape: neither reads the nested radius.
