@@ -29,10 +29,11 @@
     --snap: var(--sidebar-snap) var(--motion-mid);
 }
 /* The columns hold their expanded width while the sidebar narrows over them; the
-   collapsed rules release it once the width has arrived. */
+   collapsed rules release it once the width has arrived. The width is the sidebar's inside,
+   which the 1px edge it draws takes from: a column held at the full width ran under the edge. */
 .sidebar > .brand,
 .sidebar > .nav,
-.sidebar > .nav-tools { min-width: var(--sidebar-width); }
+.sidebar > .nav-tools { min-width: calc(var(--sidebar-width) - 1px); }
 
 /* flex-shrink: 0 because the sidebar is a flex column and the brand is the only
    item in it that can shrink. A nav taller than the viewport — a collapsed rail

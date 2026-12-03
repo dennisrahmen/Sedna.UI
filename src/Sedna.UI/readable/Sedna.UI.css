@@ -2602,7 +2602,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
 
-:where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
+:where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, code, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
@@ -2694,10 +2694,11 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     --snap: var(--sidebar-snap) var(--motion-mid);
 }
 /* The columns hold their expanded width while the sidebar narrows over them; the
-   collapsed rules release it once the width has arrived. */
+   collapsed rules release it once the width has arrived. The width is the sidebar's inside,
+   which the 1px edge it draws takes from: a column held at the full width ran under the edge. */
 .sidebar > .brand,
 .sidebar > .nav,
-.sidebar > .nav-tools { min-width: var(--sidebar-width); }
+.sidebar > .nav-tools { min-width: calc(var(--sidebar-width) - 1px); }
 
 /* flex-shrink: 0 because the sidebar is a flex column and the brand is the only
    item in it that can shrink. A nav taller than the viewport — a collapsed rail
@@ -4667,7 +4668,7 @@ a.topbar-version--pre:hover {
 
 /* The panel. Its width is what the sidebar leaves beside the rail, and it holds that width
    while the sidebar closes over it (11-frame-sidebar.css). */
-.sidebar--areas > .nav { flex: 1; min-width: calc(var(--sidebar-width) - var(--nav-areas-width)); }
+.sidebar--areas > .nav { flex: 1; min-width: calc(var(--sidebar-width) - var(--nav-areas-width) - 1px); }
 
 /* The panel's heading sits on the brand's line, so the two columns share one
    divider across the top of the sidebar. */
@@ -21526,6 +21527,8 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     gap: var(--space-5);
     padding: var(--space-6) var(--space-7) 0;
 }
+/* The head centres its title and its exit on one line, so the title gives up the margin it keeps when it stands above a line of prose. */
+.spotlight-tip-head .spotlight-tip-title { margin: 0; }
 .spotlight-tip-body { padding: var(--space-4) var(--space-7) var(--space-6); line-height: 1.55; }
 .spotlight-tip-body strong { color: var(--fg); }
 .spotlight-tip:has(.spotlight-tip-head) .spotlight-tip-actions {
@@ -25584,6 +25587,9 @@ button.inbox-item-title {
     padding: 0 var(--space-6);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    /* The capitals of a tinted or hovered line sit on its middle, and the line is as tall as it was. */
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
 }
 .output-line:hover { background: var(--bg-hover); }
 

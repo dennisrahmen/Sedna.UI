@@ -209,6 +209,8 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     gap: var(--space-5);
     padding: var(--space-6) var(--space-7) 0;
 }
+/* The head centres its title and its exit on one line, so the title gives up the margin it keeps when it stands above a line of prose. */
+.spotlight-tip-head .spotlight-tip-title { margin: 0; }
 .spotlight-tip-body { padding: var(--space-4) var(--space-7) var(--space-6); line-height: 1.55; }
 .spotlight-tip-body strong { color: var(--fg); }
 .spotlight-tip:has(.spotlight-tip-head) .spotlight-tip-actions {
