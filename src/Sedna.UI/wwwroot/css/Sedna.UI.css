@@ -17625,7 +17625,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     --page-banner-pad-block: var(--space-5);
     --control-height-sm: 1.75rem;
     --control-height: 2.25rem;
-    --control-height-lg: 2.75rem;
+    --control-height-lg: max(44px, 2.75rem);
 }
 @media (pointer: coarse) {
     :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"],

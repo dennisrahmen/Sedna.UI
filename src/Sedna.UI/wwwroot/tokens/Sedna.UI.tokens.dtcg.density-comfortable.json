@@ -7,7 +7,9 @@
       "load": [
         "Sedna.UI.tokens.dtcg.json"
       ],
-      "cssOnly": {}
+      "cssOnly": {
+        "control-height-lg": "max(44px, 2.75rem)"
+      }
     }
   },
   "card": {
@@ -41,13 +43,6 @@
       "$type": "dimension",
       "$value": {
         "value": 2.25,
-        "unit": "rem"
-      }
-    },
-    "control-height-lg": {
-      "$type": "dimension",
-      "$value": {
-        "value": 2.75,
         "unit": "rem"
       }
     },

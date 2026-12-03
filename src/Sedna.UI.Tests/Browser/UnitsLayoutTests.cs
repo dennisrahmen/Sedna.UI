@@ -10,7 +10,7 @@ namespace Sedna.UI.Tests;
 public class UnitsLayoutTests : GraphTestBase
 {
     private static Task Root(IPage page, int px) =>
-        page.EvaluateAsync("px => document.documentElement.style.fontSize = px + 'px'", px);
+        Js.Run(page, $"() => {{ document.documentElement.style.fontSize = '{px}px'; }}");
 
     [Theory]
     [InlineData(16)]

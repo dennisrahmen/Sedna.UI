@@ -1283,7 +1283,7 @@
         "--page-banner-pad-block": "var(--space-5)",
         "--control-height-sm": "1.75rem",
         "--control-height": "2.25rem",
-        "--control-height-lg": "2.75rem"
+        "--control-height-lg": "max(44px, 2.75rem)"
       }
     }
   ]
