@@ -20,6 +20,9 @@ html {
     /* A phone turned to landscape does not enlarge text on its own: sizes are the page's. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* The native part of a control that is not redrawn — a range's filled track, a progress bar, a
+       checkbox in a stylesheet-less region — takes the colour of "on" the library's own controls use. */
+    accent-color: var(--control-on);
 }
 * { scrollbar-width: var(--scrollbar-width); }
 /* A control is pressed, not zoomed: two quick taps on one — a stepper, a pager, a carousel's
@@ -107,6 +110,8 @@ del {
 ins { color: var(--go-fg); background: var(--go-bg); text-decoration-line: underline; }
 del { color: var(--danger-fg); background: var(--danger-bg); text-decoration-line: line-through; }
 
+/* A title that wraps breaks into lines of a like length: no single word alone on the last line. */
+:is(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
 h1 { font-size: var(--text-9); margin: 0 0 var(--space-4); }
 h2 { font-size: var(--text-7); margin: var(--space-9) 0 var(--space-4); }
 p.lede { color: var(--muted); margin: 0 0 var(--space-7); }

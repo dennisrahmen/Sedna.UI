@@ -218,7 +218,8 @@
 
 /* ── A submenu ──────────────────────────────────────────────────────────────
    An item that opens a further menu beside it: `.menu-sub-anchor` holds the item, which
-   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens.
+   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens. There is no
+   `aria-haspopup`: its values name a role, and a menu panel has none.
    It opens under the pointer and while the focus is inside — Right enters it and Left
    leaves it, in 22-menu.js — beside the item, and flips to the other side where there
    is no room. Anchored and fixed for the reason the dropdown is: a menu scrolls. */

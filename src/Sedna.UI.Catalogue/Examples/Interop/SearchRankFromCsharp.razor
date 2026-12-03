@@ -13,7 +13,7 @@
         <p class="text-muted">@(_pages is null ? "Pages like it appear once the page is live." : $"{_pages.Count} pages match. The closest:")</p>
         @if (_pages is { Count: > 0 })
         {
-            <ul class="list list--cards" aria-label="Pages like it">
+            <ul role="list" class="list list--cards" aria-label="Pages like it">
                 @foreach (var match in _pages.Take(3))
                 {
                     <li>

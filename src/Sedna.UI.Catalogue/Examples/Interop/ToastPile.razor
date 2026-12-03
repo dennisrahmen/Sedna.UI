@@ -1,16 +1,17 @@
+@inject ISednaUi Ui
+@inject SednaUiOptions Options
+
 <div class="sedna-col sedna-gap-40">
     <div class="sedna-row-wrap">
-        <button class="btn" type="button"
-                onclick="sednaUi.configure({ toastPile: true, toastLimit: 3 }); ['ORD-4182', 'ORD-4209', 'ORD-4244', 'ORD-4250'].forEach(o => sednaUi.toast(o + ' is on its way to EU-West.', { kind: 'go', title: 'Order dispatched', timeout: 8000 }))">
+        <button class="btn" type="button" @onclick="Pile">
             <i class="ri-stack-line"></i> <span>Dispatch four, piled</span>
         </button>
-        <button class="btn" type="button"
-                onclick="sednaUi.configure({ toastPile: false, toastLimit: 0 }); sednaUi.toast('Every toast stands in its own place again.')">
+        <button class="btn" type="button" @onclick="Column">
             <span>Show them in a column</span>
         </button>
     </div>
 
-    <!-- What it looks like, for reading before a script runs. Rest the pointer on it.
+    <!-- What it looks like, for reading before the circuit connects. Rest the pointer on it.
          The box is as tall as the opened pile and holds it at its foot, so it opens upward
          the way it does in a corner of the screen, and nothing under it moves. -->
     <div class="sedna-row sedna-end" style="min-block-size:13rem">
@@ -33,3 +34,23 @@
         </div>
     </div>
 </div>
+
+@code {
+    // The pile and the limit are options, pushed to the script with ConfigureAsync.
+    private async Task Pile()
+    {
+        Options.ToastPile = true;
+        Options.ToastLimit = 3;
+        await Ui.ConfigureAsync();
+        foreach (var order in new[] { "ORD-4182", "ORD-4209", "ORD-4244", "ORD-4250" })
+            await Ui.ToastAsync(order + " is on its way to EU-West.", ToastKind.Go, title: "Order dispatched", timeoutMs: 8000);
+    }
+
+    private async Task Column()
+    {
+        Options.ToastPile = false;
+        Options.ToastLimit = 0;
+        await Ui.ConfigureAsync();
+        await Ui.ToastAsync("Every toast stands in its own place again.");
+    }
+}

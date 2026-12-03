@@ -53,11 +53,14 @@
         <code>retrying</code> is added <em>alongside</em> <code>show</code> and only reveals the
         counter; <code>.status-bar--paused</code> is optional and falls back to the reconnecting
         row, and <code>.status-bar--resume-failed</code> to the failed row, but the other three are
-        not — omit one and that state renders as an empty strip. The buttons are plain
-        <code>onclick</code> handlers, because the circuit is gone in those states and a Blazor
-        handler cannot run. Resume calls <code>Blazor.resumeCircuit()</code> and Retry
-        <code>Blazor.reconnect()</code>, then a resume, so the reader keeps their state whenever the
-        server still holds it; each falls back to a reload.
+        not — omit one and that state renders as an empty strip. The buttons carry
+        <code>data-status-action</code>, which the library's Blazor initializer wires,
+        because the circuit is gone in those states and a Blazor handler cannot run — and because an
+        inline <code>onclick</code> is blocked by a Content Security Policy without
+        <code>'unsafe-inline'</code>. <code>resume</code> calls <code>Blazor.resumeCircuit()</code> and
+        <code>retry</code> <code>Blazor.reconnect()</code>, then a resume, so the reader keeps their state
+        whenever the server still holds it; each falls back to a reload, which is also
+        <code>reload</code>. <code>dismiss</code> hides the error bar it is in.
     </p>
 </CatSnippet>
 

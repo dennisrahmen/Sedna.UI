@@ -7,13 +7,13 @@
     <div class="drawer-header">
         <h3 id="order-actions-title">ORD-4209</h3>
         <button class="modal-close" type="button" aria-label="Close"
-                onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
+                command="close" commandfor="order-actions"><i class="ri-close-line"></i></button>
     </div>
     <div class="drawer-body drawer-body--flush">
-        <ul class="list">
+        <ul role="list" class="list">
             <li>
                 <button autofocus class="list-row" type="button"
-                        onclick="this.closest('dialog').close()">
+                        command="close" commandfor="order-actions">
                     <i class="ri-send-plane-line"></i>
                     <span class="list-main">
                         <span class="list-title">Dispatch what is reserved</span>
@@ -23,7 +23,7 @@
             </li>
             <li>
                 <button class="list-row" type="button"
-                        onclick="this.closest('dialog').close()">
+                        command="close" commandfor="order-actions">
                     <i class="ri-user-shared-line"></i>
                     <span class="list-main">
                         <span class="list-title">Reassign</span>
@@ -33,7 +33,7 @@
             </li>
             <li>
                 <button class="list-row" type="button"
-                        onclick="this.closest('dialog').close()">
+                        command="close" commandfor="order-actions">
                     <i class="ri-timer-line"></i>
                     <span class="list-main">
                         <span class="list-title">Hold for stock</span>

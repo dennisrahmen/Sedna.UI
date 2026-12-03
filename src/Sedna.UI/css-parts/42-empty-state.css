@@ -24,7 +24,7 @@
 .state-art,
 .state-icon { margin-bottom: var(--space-4); }
 
-.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); }
+.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); text-wrap: balance; }
 .empty-state p     { margin: 0; font-size: var(--text-4); max-width: 44ch; }
 /* The action is a separate decision from the sentence above it, so it gets more air
    than the lines of text get between themselves. */

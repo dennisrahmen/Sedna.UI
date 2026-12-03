@@ -4,7 +4,7 @@
    data-drag-drop="{item} dropped in {zone} at position {position}."
    data-drag-cancel="Cancelled. {item} is back in {zone}."></p>
 
-<ul class="drag-list" data-drag-zone="stages" data-drag-group="plan" data-drag-accept="stage"
+<ul role="list" class="drag-list" data-drag-zone="stages" data-drag-group="plan" data-drag-accept="stage"
     data-drag-label="Stages" @onsedna-drop="Drop">
     @foreach (var stage in _stages)
     {
@@ -19,7 +19,7 @@
                 <span class="badge">@stage.Steps.Count</span>
             </div>
             <div class="card-body">
-                <ul class="drag-list" data-drag-zone="@stage.Id" data-drag-group="plan" data-drag-accept="task"
+                <ul role="list" class="drag-list" data-drag-zone="@stage.Id" data-drag-group="plan" data-drag-accept="task"
                     data-drag-label="@stage.Title">
                     @foreach (var step in stage.Steps)
                     {

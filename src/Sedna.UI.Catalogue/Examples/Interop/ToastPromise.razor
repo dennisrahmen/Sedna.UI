@@ -1,0 +1,53 @@
+@inject ISednaUi Ui
+
+<!-- The toast for work still running, written once. No close button: the work's outcome replaces it. -->
+<template id="toast-saving">
+    <div class="toast">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="toast-body"><strong data-title></strong><span data-text></span></div>
+    </div>
+</template>
+
+<div class="sedna-col sedna-gap-12">
+    <div class="sedna-row-wrap">
+        <button class="btn" type="button"
+                @onclick="Save">
+            <i class="ri-route-line"></i> <span>Save the route plan</span>
+        </button>
+        <button class="btn" type="button"
+                @onclick="SaveAndFail">
+            <span>Save, and fail</span>
+        </button>
+    </div>
+
+    <!-- The failure stays on the page, beside the work, until a save succeeds. -->
+    @if (_failed)
+    {
+        <div class="alert alert--danger">
+            <i class="ri-error-warning-line"></i>
+            <span>Route plan 14 is not saved: the planner did not answer. Your changes are still here; save again.</span>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _failed;
+
+    private Task Save() => Run(succeeds: true);
+    private Task SaveAndFail() => Run(succeeds: false);
+
+    // One toast for the work: it says "saving" while it runs and is replaced in place by the outcome.
+    private async Task Run(bool succeeds)
+    {
+        var data = new Dictionary<string, string?> { ["title"] = "Saving route plan 14", ["text"] = "6 stops, 2 drivers." };
+        var toast = await Ui.PresentToastAsync("toast-saving", data, timeoutMs: 0);
+        await Task.Delay(1500);     // the work
+
+        _failed = !succeeds;
+        if (toast is null) return;
+        if (succeeds)
+            await toast.ReplaceAsync("Route plan 14 goes out with the 14:30 run.", ToastKind.Go, title: "Saved");
+        else
+            await toast.ReplaceAsync("The planner did not answer. Nothing was saved.", ToastKind.Danger, title: "Not saved");
+    }
+}

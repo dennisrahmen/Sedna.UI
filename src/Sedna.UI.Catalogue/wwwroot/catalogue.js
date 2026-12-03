@@ -28,8 +28,16 @@ window.sednaUiCatalogue = (function () {
         return out;
     }
 
+    /* The nonce of the page's Content Security Policy, as the brand <style> in the head carries it:
+       the one the response was made with, for an inline <style> a component draws later. */
+    function nonce() {
+        var style = document.querySelector('style[nonce]');
+        return style && style.nonce ? style.nonce : null;
+    }
+
     return {
-        readTokenValues: readTokenValues
+        readTokenValues: readTokenValues,
+        nonce: nonce
     };
 
 })();

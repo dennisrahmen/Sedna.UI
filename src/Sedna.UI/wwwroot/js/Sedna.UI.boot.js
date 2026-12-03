@@ -95,6 +95,12 @@
     var fallback = (el && el.dataset.variantDefault) || 'dark';
     var themeFallback = (el && el.dataset.themeDefault) || 'sedna';
     var appNames = ((el && el.dataset.appAttrs) || '').split(/\s+/);
+    // The language is a tag or it is not used: it goes into a cookie and onto <html lang>. The main
+    // script holds the same pattern (ui._.language); a test keeps the two equal.
+    var language = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,6}$/;
+    // A cookie the script writes is for the whole site and, where the page is served over HTTPS,
+    // for HTTPS only.
+    var cookieTail = ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
 
     try {
         var get = function (k) { return localStorage.getItem(prefix + k); };
@@ -139,10 +145,10 @@
         // for every screen reader, translation prompt and search crawler the moment
         // somebody visits with a German browser — and it did.
         var lang = get('lang');
-        if (lang) {
+        if (lang && language.test(lang) && lang.length <= 35) {
             root.lang = lang;
             if (wantCookie) {
-                document.cookie = prefix + 'lang=' + lang + ';path=/;max-age=31536000;SameSite=Lax';
+                document.cookie = prefix + 'lang=' + lang + cookieTail;
             }
         }
     } catch (e) {
@@ -187,7 +193,7 @@
                 // a semicolon, so nothing else can forge the probe either.
                 var probe = '; ' + tzCookie + '=' + zone;
                 if (('; ' + document.cookie).indexOf(probe) === -1) {
-                    document.cookie = tzCookie + '=' + zone + ';path=/;max-age=31536000;SameSite=Lax';
+                    document.cookie = tzCookie + '=' + zone + cookieTail;
                 }
             }
         } catch (e) {

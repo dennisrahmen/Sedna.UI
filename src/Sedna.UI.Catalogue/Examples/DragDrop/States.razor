@@ -1,7 +1,7 @@
 <div class="sedna-grid sedna-grid--sm sedna-grid--fit">
     <div class="sedna-col sedna-gap-12">
         <span class="form-label">Items</span>
-        <ul class="drag-list">
+        <ul role="list" class="drag-list">
             <li class="drag-item"><span>Whole row drags</span></li>
             <li class="drag-item">
                 <span class="drag-handle" aria-hidden="true"><i class="ri-draggable"></i></span>
@@ -20,19 +20,19 @@
 
     <div class="sedna-col sedna-gap-12">
         <span class="form-label">Zones</span>
-        <ul class="drag-list" data-drop-state="valid">
+        <ul role="list" class="drag-list" data-drop-state="valid">
             <li class="drag-item">Can take it</li>
         </ul>
-        <ul class="drag-list" data-drop-state="valid" data-drop-over>
+        <ul role="list" class="drag-list" data-drop-state="valid" data-drop-over>
             <li class="drag-item">Can take it, and the pointer is over it</li>
         </ul>
-        <ul class="drag-list" data-drop-state="invalid">
+        <ul role="list" class="drag-list" data-drop-state="invalid">
             <li class="drag-item">Refuses it</li>
         </ul>
-        <ul class="drag-list" data-drop-state="invalid" data-drop-over>
+        <ul role="list" class="drag-list" data-drop-state="invalid" data-drop-over>
             <li class="drag-item">Refuses it, and the pointer is over it</li>
         </ul>
-        <ul class="drag-list" data-drag-zone="states-empty">
+        <ul role="list" class="drag-list" data-drag-zone="states-empty">
             <li class="drag-empty">Empty. Drop a card to move it in.</li>
         </ul>
     </div>

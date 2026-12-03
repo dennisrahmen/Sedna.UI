@@ -1,4 +1,6 @@
-<button class="btn" type="button" onclick="sednaUi.modal.show('art-doc')">
+@inject ISednaUi Ui
+
+<button class="btn" type="button" @onclick="Open">
     <i class="ri-file-text-line"></i> <span>Open the incident summary</span>
 </button>
 
@@ -20,7 +22,7 @@
                 </button>
                 <a class="btn btn--sm btn--ghost btn--icon" href="#" download="incident-summary.md" aria-label="Download the summary"><i class="ri-download-2-line"></i></a>
                 <button autofocus class="btn btn--sm btn--ghost btn--icon" type="button" aria-label="Close the summary"
-                        onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
+                        command="close" commandfor="art-doc"><i class="ri-close-line"></i></button>
             </div>
         </header>
         <div class="artifact-body">
@@ -36,3 +38,7 @@
     </section>
 </dialog>
 <span class="visually-hidden" id="copy-say-artifactdrawer" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>
+
+@code {
+    private Task Open() => Ui.ShowModalAsync("art-doc");
+}

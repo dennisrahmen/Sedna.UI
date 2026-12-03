@@ -2,7 +2,7 @@
     <details open>
         <summary><span>Queued messages</span><span class="badge badge--sm">3</span></summary>
         <div class="accordion-body">
-            <ul class="agent-plan agent-plan--todo" aria-label="Queued messages">
+            <ul role="list" class="agent-plan agent-plan--todo" aria-label="Queued messages">
                 <li>
                     <span class="agent-plan-mark"><i class="ri-time-line"></i></span>
                     <span class="agent-plan-label">Also check the EU-North sync</span>
@@ -36,10 +36,10 @@
     <details open>
         <summary><span>Todo</span><span class="text-muted text-sm text-nums">2/5</span></summary>
         <div class="accordion-body">
-            <ul class="agent-plan agent-plan--todo" aria-label="Todo">
-                <li data-state="done"><span class="agent-plan-mark"><i class="ri-check-line"></i></span><span class="agent-plan-label">Find when the sync stopped</span></li>
-                <li data-state="done"><span class="agent-plan-mark"><i class="ri-check-line"></i></span><span class="agent-plan-label">Find what held the lock</span></li>
-                <li data-state="current" aria-current="step"><span class="agent-plan-mark"><span class="orb orb--sm" data-orb="working" role="img" aria-label="In progress"></span></span><span class="agent-plan-label">Draft a new maintenance window</span></li>
+            <ul role="list" class="agent-plan agent-plan--todo" aria-label="Todo">
+                <li data-state="done"><span class="visually-hidden">Completed: </span><span class="agent-plan-mark"><i class="ri-check-line"></i></span><span class="agent-plan-label">Find when the sync stopped</span></li>
+                <li data-state="done"><span class="visually-hidden">Completed: </span><span class="agent-plan-mark"><i class="ri-check-line"></i></span><span class="agent-plan-label">Find what held the lock</span></li>
+                <li aria-current="step"><span class="agent-plan-mark"><span class="orb orb--sm" data-orb="working" role="img" aria-label="In progress"></span></span><span class="agent-plan-label">Draft a new maintenance window</span></li>
                 <li>
                     <span class="agent-plan-mark"></span>
                     <span class="agent-plan-label">Ask for approval</span>

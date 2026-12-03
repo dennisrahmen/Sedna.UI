@@ -12,7 +12,7 @@
             </span>
         </div>
         <button class="modal-close" type="button" aria-label="Close"
-                onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
+                command="close" commandfor="order-detail"><i class="ri-close-line"></i></button>
     </div>
     <div class="drawer-body">
         <div class="kv"><span class="k">State</span><span class="v"><span class="badge badge--warn">Pending</span></span></div>
@@ -20,7 +20,7 @@
         <div class="kv"><span class="k">Reserved</span><span class="v">3 of 5</span></div>
         <div class="kv"><span class="k">Raised</span><span class="v">31 Jul 2026, 09:14</span></div>
         <hr class="divider" />
-        <ol class="timeline">
+        <ol role="list" class="timeline">
             <li>
                 <span class="timeline-when">09:14</span>
                 <span class="timeline-what">Order received from the storefront.</span>
@@ -36,8 +36,8 @@
         </ol>
     </div>
     <div class="drawer-footer">
-        <button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button>
-        <button autofocus class="btn btn--go btn--solid" type="button" onclick="this.closest('dialog').close()">
+        <button class="btn" type="button" command="close" commandfor="order-detail">Close</button>
+        <button autofocus class="btn btn--go btn--solid" type="button" command="close" commandfor="order-detail">
             <i class="ri-check-line"></i> <span>Dispatch what is reserved</span>
         </button>
     </div>
