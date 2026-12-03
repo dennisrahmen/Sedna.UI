@@ -48,7 +48,7 @@
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b4a400af944090cc",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "7475c6aa04aff79a",
     "src/Sedna.UI/css-parts/66-calendar-agenda.css": "589026f3d49df597",
-    "src/Sedna.UI/css-parts/66-calendar.css": "1506f0bb05a9471e",
+    "src/Sedna.UI/css-parts/66-calendar.css": "9408982b1ba40e82",
     "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/22-popover.js": "06e4cef76b8bd47d",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "72880d6c21ac76e2"
@@ -67,7 +67,7 @@
     "src/Sedna.UI/css-parts/46-form-layout.css": "539d7adf8c7cb5cd",
     "src/Sedna.UI/css-parts/65-popover.css": "baa4d6a243bf27bc",
     "src/Sedna.UI/css-parts/66-calendar-agenda.css": "589026f3d49df597",
-    "src/Sedna.UI/css-parts/66-calendar.css": "1506f0bb05a9471e",
+    "src/Sedna.UI/css-parts/66-calendar.css": "9408982b1ba40e82",
     "src/Sedna.UI/js-parts/22-popover.js": "06e4cef76b8bd47d",
     "src/Sedna.UI/js-parts/22-tree.js": "0a9333e6eb06f5c7",
     "src/Sedna.UI/js-parts/26-drag.js": "ca8d04bf0d7b51ac",
@@ -263,7 +263,7 @@
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
     "src/Sedna.UI/graph-parts/56-edge-tools.js": "f9d3478cbdf0c1d5",
     "src/Sedna.UI/graph-parts/70-graph.js": "a4c87795d4f9f347",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1b618e1af09311b0",
+    "src/Sedna.UI/js-parts/27-workflow.js": "4965991300e870a0",
     "src/Sedna.UI/js-parts/43-graph.js": "4975e3a7312c8122"
   },
   "/graph-layouts": {
@@ -493,7 +493,7 @@
     "src/Sedna.UI/css-parts/66-orb.css": "be43df8e3190da88",
     "src/Sedna.UI/css-parts/68-workflow.css": "583dfeffd5a323ab",
     "src/Sedna.UI/js-parts/27-output.js": "32769fc034f87eac",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1b618e1af09311b0"
+    "src/Sedna.UI/js-parts/27-workflow.js": "4965991300e870a0"
   },
   "/workflow-run": {
     "src/Sedna.UI.Catalogue/Components/Pages/WorkflowRun.razor": "60c4c8f8dc2c8a3a",
@@ -509,7 +509,7 @@
     "src/Sedna.UI/css-parts/68-workflow.css": "583dfeffd5a323ab",
     "src/Sedna.UI/editor-parts/10-markup.js": "f869881b503b1403",
     "src/Sedna.UI/js-parts/27-output.js": "32769fc034f87eac",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1b618e1af09311b0",
+    "src/Sedna.UI/js-parts/27-workflow.js": "4965991300e870a0",
     "src/Sedna.UI/js-parts/29-fullscreen.js": "8053a6338ae20819"
   }
 }

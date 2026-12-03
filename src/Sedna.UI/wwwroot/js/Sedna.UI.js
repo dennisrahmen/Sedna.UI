@@ -7294,20 +7294,33 @@ window.sednaUi = window.sednaUi || {};
             if (r.width === 0 && r.height === 0 && !items[i].hasAttribute(AWAY)) continue;
             var away = r.right < left || r.left > right || r.bottom < top || r.top > bottom;
             if (items[i].hasAttribute(AWAY) === away) continue;
-            if (away) items[i].style.setProperty('contain-intrinsic-size', Math.round(r.width) + 'px ' + Math.round(r.height) + 'px');
+            if (away) items[i].style.setProperty('contain-intrinsic-size', items[i].offsetWidth + 'px ' + items[i].offsetHeight + 'px');
             else items[i].style.removeProperty('contain-intrinsic-size');
             items[i].toggleAttribute(AWAY, away);
         }
     }
+    var watching = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var resized = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { release(); }) : null;
     function sweepAll() {
         queued = false;
         var all = document.querySelectorAll('.workflow');
-        for (var i = 0; i < all.length; i++) sweep(all[i]);
+        for (var i = 0; i < all.length; i++) {
+            if (resized && watching && !watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
+            sweep(all[i]);
+        }
     }
     function soon() {
         if (queued) return;
         queued = true;
         requestAnimationFrame(function () { requestAnimationFrame(sweepAll); });
+    }
+    function release() {
+        var gone = document.querySelectorAll('.workflow > [' + AWAY + ']');
+        for (var i = 0; i < gone.length; i++) {
+            gone[i].removeAttribute(AWAY);
+            gone[i].style.removeProperty('contain-intrinsic-size');
+        }
+        soon();
     }
     function inDiagram(node) {
         var el = node.nodeType === 1 ? node : node.parentElement;
@@ -7316,7 +7329,8 @@ window.sednaUi = window.sednaUi || {};
     function watchAll() {
         soon();
         document.addEventListener('scroll', soon, { capture: true, passive: true });
-        window.addEventListener('resize', soon, { passive: true });
+        window.addEventListener('resize', release, { passive: true });
+        new MutationObserver(release).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 if (inDiagram(records[i].target)) { soon(); return; }

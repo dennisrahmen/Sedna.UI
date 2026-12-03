@@ -34,7 +34,7 @@
       { "text": "A file turned away from an upload", "instead": "/form-file#limits-and-a-refused-file" }
     ],
     "goals": [ "fill-in-a-form", "show-field-errors", "summarise-form-errors", "create-or-edit-a-record" ],
-    "stamp": "b56f1ad6aaca551d"
+    "stamp": "36401d11eb7e386f"
   },
   {
     "page": "/form-flow",
@@ -139,7 +139,7 @@
       { "text": "Upcoming events read as a list", "instead": "/calendar-agenda" }
     ],
     "goals": [ "pick-a-date", "pick-a-date-range", "set-a-time-range-for-a-dashboard", "enter-a-date-of-birth" ],
-    "stamp": "33c2ab6d625ea958"
+    "stamp": "be2c8b2b8a2d9a33"
   },
   {
     "page": "/form-select",
@@ -274,7 +274,7 @@
       { "text": "An exact amount typed with its unit", "instead": "/form-text#kinds-of-affix" }
     ],
     "goals": [ "choose-a-value-on-a-slider", "choose-a-span-of-values", "step-a-count" ],
-    "stamp": "a183b1bdf99de3e8"
+    "stamp": "f5576b2c46d306c0"
   },
   {
     "page": "/form-color",

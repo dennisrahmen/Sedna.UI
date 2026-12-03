@@ -254,17 +254,27 @@
             var away = r.right < left || r.left > right || r.bottom < top || r.top > bottom;
             if (items[i].hasAttribute(AWAY) === away) continue;
             // The size it has now is the size it keeps while it is let go: WebKit does not remember one
-            // for itself, and a part with none folds to nothing.
-            if (away) items[i].style.setProperty('contain-intrinsic-size', Math.round(r.width) + 'px ' + Math.round(r.height) + 'px');
+            // for itself, and a part with none folds to nothing. In layout pixels, which a CSS zoom on the
+            // page does not scale and a client rectangle does.
+            if (away) items[i].style.setProperty('contain-intrinsic-size', items[i].offsetWidth + 'px ' + items[i].offsetHeight + 'px');
             else items[i].style.removeProperty('contain-intrinsic-size');
             items[i].toggleAttribute(AWAY, away);
         }
     }
 
+    // A diagram whose own size changes — a media query, a font, a panel beside it — has parts that kept
+    // the size they had; they are brought back and let go again. Its parts hold their sizes while they
+    // are let go, so it only changes by what is outside it or by what is in view.
+    var watching = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var resized = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { release(); }) : null;
+
     function sweepAll() {
         queued = false;
         var all = document.querySelectorAll('.workflow');
-        for (var i = 0; i < all.length; i++) sweep(all[i]);
+        for (var i = 0; i < all.length; i++) {
+            if (resized && watching && !watching.has(all[i])) { watching.add(all[i]); resized.observe(all[i]); }
+            sweep(all[i]);
+        }
     }
 
     // Two frames on, and a part with a size only: a part has to be drawn once before it is let go,
@@ -276,6 +286,17 @@
         requestAnimationFrame(function () { requestAnimationFrame(sweepAll); });
     }
 
+    // What a part kept while it was let go is the size it had then: when the page's own size changes — a
+    // window, the root font size — every part is brought back and let go again at the size it has now.
+    function release() {
+        var gone = document.querySelectorAll('.workflow > [' + AWAY + ']');
+        for (var i = 0; i < gone.length; i++) {
+            gone[i].removeAttribute(AWAY);
+            gone[i].style.removeProperty('contain-intrinsic-size');
+        }
+        soon();
+    }
+
     function inDiagram(node) {
         var el = node.nodeType === 1 ? node : node.parentElement;
         return !!(el && el.closest && (el.closest('.workflow') || el.querySelector('.workflow')));
@@ -284,7 +305,8 @@
     function watchAll() {
         soon();
         document.addEventListener('scroll', soon, { capture: true, passive: true });
-        window.addEventListener('resize', soon, { passive: true });
+        window.addEventListener('resize', release, { passive: true });
+        new MutationObserver(release).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
         // Parts added or taken away, and a state that resizes a node. The mark itself is
         // an attribute this does not watch, or it would sweep again on its own sweep.
         new MutationObserver(function (records) {

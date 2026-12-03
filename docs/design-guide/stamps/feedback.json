@@ -51,7 +51,7 @@
     "src/Sedna.UI/css-parts/67-output.css": "0c192e54eabc1a3b",
     "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/27-output.js": "32769fc034f87eac",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1b618e1af09311b0",
+    "src/Sedna.UI/js-parts/27-workflow.js": "4965991300e870a0",
     "src/Sedna.UI/js-parts/29-time.js": "9ef69063416a9f97"
   },
   "/logs": {
@@ -101,7 +101,7 @@
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/23-combo.js": "a8f1d4f90967e071",
     "src/Sedna.UI/js-parts/27-output.js": "32769fc034f87eac",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1b618e1af09311b0"
+    "src/Sedna.UI/js-parts/27-workflow.js": "4965991300e870a0"
   },
   "/notifications": {
     "src/Sedna.UI.Catalogue/Components/Pages/Notifications.razor": "77e518dd0540b500",
