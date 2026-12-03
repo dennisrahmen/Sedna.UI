@@ -19,8 +19,9 @@
     --btn-pad-x: var(--space-7);
     /* The button's least height, per tier; `.btn--pill` reads it for its round ends. */
     --btn-h: var(--control-height);
-    /* The room above and below the line, per tier; a pill grows with its type by the same amount. */
-    --btn-pad-y: var(--space-3);
+    /* The room above and below the line: the tier's own, or what the tier's height leaves round the
+       line where a density has made the height smaller than the line and that room come to. */
+    --btn-pad-y: max(0px, min(var(--space-3), calc((var(--btn-h) - 1lh) / 2 - 1px)));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -52,9 +53,9 @@
 
 /* Three tiers. Each sets its height from the matching token and scales its padding,
    text and icon with it. */
-.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: var(--space-2); font-size: var(--text-3); }
+.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: max(0px, min(var(--space-2), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
 .btn--sm i { font-size: var(--text-4); }
-.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: var(--space-4); font-size: var(--text-5); }
+.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: max(0px, min(var(--space-4), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 .btn--lg i { font-size: var(--text-8); }
 
 /* ── The icon and its label ─────────────────────────────────────────────────
@@ -85,9 +86,8 @@
    - The inline padding is the text's, `1.25em`, not the tier's: a larger tier is taller, and its
      curve is larger, but its label is no further from its icon.
 
-   The height is the tier's, `--btn-h`, or the line, the tier's room above and below it and the
-   border where the type has outgrown the tier: `--btn-hh`, which is what a plain button of the
-   same tier is, side by side at any size of type. The block padding is what that height leaves
+   The height is the tier's, `--btn-h`, or the line and its border where the type has outgrown the
+   tier: `--btn-hh`, which is what a plain button of the same tier is, side by side at any size of type. The block padding is what that height leaves
    round the line, and the radius, the inset and an icon-only pill's width follow it. An icon-only
    pill is a circle. A pill that fills its row keeps its icon in its end cap and centres its label
    in the whole button; one with only a `min-width` centres the label between its icons. A label
@@ -114,7 +114,7 @@
 .btn.btn--pill {
     --btn-line: 1lh;
     --btn-px: 1.25em;
-    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2 * var(--btn-pad-y) + 2px));
+    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2px));
     --btn-r: calc(var(--btn-hh) / 2);
     --btn-py: calc((var(--btn-hh) - var(--btn-line)) / 2 - 1px);
     --btn-pill-pad: calc(var(--btn-px) + var(--btn-r) * (1 - pi / 4));

@@ -3237,7 +3237,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .btn {
     --btn-pad-x: var(--space-7);
     --btn-h: var(--control-height);
-    --btn-pad-y: var(--space-3);
+    --btn-pad-y: max(0px, min(var(--space-3), calc((var(--btn-h) - 1lh) / 2 - 1px)));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3262,9 +3262,9 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .btn:active        { background: var(--btn-active-bg); }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .btn:disabled      { cursor: not-allowed; }
-.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: var(--space-2); font-size: var(--text-3); }
+.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: max(0px, min(var(--space-2), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
 .btn--sm i { font-size: var(--text-4); }
-.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: var(--space-4); font-size: var(--text-5); }
+.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: max(0px, min(var(--space-4), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 .btn--lg i { font-size: var(--text-8); }
 .btn:not(.btn--icon):has(> i:first-child:not(:only-child)) { padding-inline-start: calc(var(--btn-pad-x) - var(--space-2)); }
 .btn:not(.btn--icon):has(> i:last-child:not(:only-child))  { padding-inline-end:   calc(var(--btn-pad-x) - var(--space-2)); }
@@ -3286,7 +3286,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .btn.btn--pill {
     --btn-line: 1lh;
     --btn-px: 1.25em;
-    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2 * var(--btn-pad-y) + 2px));
+    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2px));
     --btn-r: calc(var(--btn-hh) / 2);
     --btn-py: calc((var(--btn-hh) - var(--btn-line)) / 2 - 1px);
     --btn-pill-pad: calc(var(--btn-px) + var(--btn-r) * (1 - pi / 4));
@@ -3374,6 +3374,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .form-select {
     min-height: var(--control-height);
     padding: var(--space-3) var(--space-5);
+    padding-block: max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px)));
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -3399,13 +3400,14 @@ textarea.form-input::-webkit-resizer {
     background: linear-gradient(-45deg, transparent 0 4px, var(--scrollbar) 4px 5px,
                 transparent 5px 7px, var(--scrollbar) 7px 8px, transparent 8px);
 }
-.form-input--sm { min-height: var(--control-height-sm); padding: var(--space-2) var(--space-4); font-size: var(--text-3); }
-.form-input--lg { min-height: var(--control-height-lg); padding: var(--space-5) var(--space-7); font-size: var(--text-5); }
+.form-input--sm { min-height: var(--control-height-sm); padding: var(--space-2) var(--space-4); padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
+.form-input--lg { min-height: var(--control-height-lg); padding: var(--space-5) var(--space-7); padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 .form-value-display {
     display: flex;
     align-items: center;
     min-height: var(--control-height);
     padding: var(--space-3) var(--space-5);
+    padding-block: max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px)));
     background: var(--surface-soft);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -7427,6 +7429,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     max-width: 100%;
     min-height: var(--control-height-sm);
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
+    padding-block: max(0px, min(var(--space-1), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
     background: var(--surface-strong);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-pill);
@@ -7434,7 +7437,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     font-size: var(--text-3);
     line-height: round(1.6em, 2px);
 }
-.chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); }
+.chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); padding-block: max(0px, min(var(--space-1), calc((var(--control-height) - 1lh) / 2 - 1px))); }
 .chip--sm { min-height: calc(var(--control-height-sm) - 6px); font-size: var(--text-2); padding-block: 0; padding-inline-start: var(--space-4); }
 .chip--lg .chip-dismiss { width: 1.375rem; height: 1.375rem; }
 .chip:not(:has(.chip-dismiss)) { padding-inline-end: var(--space-5); }

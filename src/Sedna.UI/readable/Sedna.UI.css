@@ -6065,8 +6065,9 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     --btn-pad-x: var(--space-7);
     /* The button's least height, per tier; `.btn--pill` reads it for its round ends. */
     --btn-h: var(--control-height);
-    /* The room above and below the line, per tier; a pill grows with its type by the same amount. */
-    --btn-pad-y: var(--space-3);
+    /* The room above and below the line: the tier's own, or what the tier's height leaves round the
+       line where a density has made the height smaller than the line and that room come to. */
+    --btn-pad-y: max(0px, min(var(--space-3), calc((var(--btn-h) - 1lh) / 2 - 1px)));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -6098,9 +6099,9 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 
 /* Three tiers. Each sets its height from the matching token and scales its padding,
    text and icon with it. */
-.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: var(--space-2); font-size: var(--text-3); }
+.btn--sm   { --btn-pad-x: var(--space-5); --btn-h: var(--control-height-sm); --btn-pad-y: max(0px, min(var(--space-2), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
 .btn--sm i { font-size: var(--text-4); }
-.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: var(--space-4); font-size: var(--text-5); }
+.btn--lg   { --btn-pad-x: var(--space-9); --btn-h: var(--control-height-lg); --btn-pad-y: max(0px, min(var(--space-4), calc((var(--btn-h) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 .btn--lg i { font-size: var(--text-8); }
 
 /* ── The icon and its label ─────────────────────────────────────────────────
@@ -6131,9 +6132,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
    - The inline padding is the text's, `1.25em`, not the tier's: a larger tier is taller, and its
      curve is larger, but its label is no further from its icon.
 
-   The height is the tier's, `--btn-h`, or the line, the tier's room above and below it and the
-   border where the type has outgrown the tier: `--btn-hh`, which is what a plain button of the
-   same tier is, side by side at any size of type. The block padding is what that height leaves
+   The height is the tier's, `--btn-h`, or the line and its border where the type has outgrown the
+   tier: `--btn-hh`, which is what a plain button of the same tier is, side by side at any size of type. The block padding is what that height leaves
    round the line, and the radius, the inset and an icon-only pill's width follow it. An icon-only
    pill is a circle. A pill that fills its row keeps its icon in its end cap and centres its label
    in the whole button; one with only a `min-width` centres the label between its icons. A label
@@ -6160,7 +6160,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .btn.btn--pill {
     --btn-line: 1lh;
     --btn-px: 1.25em;
-    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2 * var(--btn-pad-y) + 2px));
+    --btn-hh: max(var(--btn-h), calc(var(--btn-line) + 2px));
     --btn-r: calc(var(--btn-hh) / 2);
     --btn-py: calc((var(--btn-hh) - var(--btn-line)) / 2 - 1px);
     --btn-pill-pad: calc(var(--btn-px) + var(--btn-r) * (1 - pi / 4));
@@ -6315,6 +6315,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .form-select {
     min-height: var(--control-height);
     padding: var(--space-3) var(--space-5);
+    /* The room above and below the line is what the tier's height leaves round it, up to the tier's own. */
+    padding-block: max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px)));
     background: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -6365,8 +6367,8 @@ textarea.form-input::-webkit-resizer {
 
 /* The same three tiers as the button, so a field and the button beside it agree at
    every size. Padding stays under the tier so the tier is what sets the height. */
-.form-input--sm { min-height: var(--control-height-sm); padding: var(--space-2) var(--space-4); font-size: var(--text-3); }
-.form-input--lg { min-height: var(--control-height-lg); padding: var(--space-5) var(--space-7); font-size: var(--text-5); }
+.form-input--sm { min-height: var(--control-height-sm); padding: var(--space-2) var(--space-4); padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
+.form-input--lg { min-height: var(--control-height-lg); padding: var(--space-5) var(--space-7); padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 
 /* A read-only value rendered in the shape of an input — so it takes the input's
    height too, or a form of mixed editable and read-only rows steps up and down. */
@@ -6378,6 +6380,7 @@ textarea.form-input::-webkit-resizer {
     align-items: center;
     min-height: var(--control-height);
     padding: var(--space-3) var(--space-5);
+    padding-block: max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px)));
     background: var(--surface-soft);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -13397,6 +13400,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     max-width: 100%;
     min-height: var(--control-height-sm);
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
+    padding-block: max(0px, min(var(--space-1), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
     background: var(--surface-strong);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-pill);
@@ -13404,7 +13408,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     font-size: var(--text-3);
     line-height: round(1.6em, 2px);
 }
-.chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); }
+.chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); padding-block: max(0px, min(var(--space-1), calc((var(--control-height) - 1lh) / 2 - 1px))); }
 /* A step under the default, for a chip inside a dense row or a table cell. */
 .chip--sm { min-height: calc(var(--control-height-sm) - 6px); font-size: var(--text-2); padding-block: 0; padding-inline-start: var(--space-4); }
 .chip--lg .chip-dismiss { width: 1.375rem; height: 1.375rem; }
