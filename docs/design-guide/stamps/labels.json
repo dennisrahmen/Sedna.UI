@@ -15,10 +15,10 @@
     "src/Sedna.UI/css-parts/06-base-elements.css": "7b9a27ca32c21a0d",
     "src/Sedna.UI/css-parts/15-frame-user-widget.css": "23f7a39610b7a444",
     "src/Sedna.UI/css-parts/31-count.css": "92bd85d615a1a5dd",
-    "src/Sedna.UI/css-parts/52-avatar.css": "876b250254ac5b05",
-    "src/Sedna.UI/css-parts/58-menu.css": "61c119a0da00aede",
+    "src/Sedna.UI/css-parts/52-avatar.css": "e85825a71cfc682c",
+    "src/Sedna.UI/css-parts/58-menu.css": "94137c15b377ea10",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "4ef17866a45d32aa",
-    "src/Sedna.UI/css-parts/60-lists.css": "3a654751abd02cc7",
+    "src/Sedna.UI/css-parts/60-lists.css": "37e5effdab03c237",
     "src/Sedna.UI/css-parts/69-tone.css": "dce149ae48fc976d",
     "src/Sedna.UI/css-parts/71-forced-colors.css": "83f06924d8b9660c"
   },
@@ -41,8 +41,8 @@
     "src/Sedna.UI/css-parts/13-frame-topbar.css": "0bcb50535ad4ee44",
     "src/Sedna.UI/css-parts/31-badges.css": "e4015faea2b5d2b5",
     "src/Sedna.UI/css-parts/35-toolbar.css": "9a9dd21f42fcb218",
-    "src/Sedna.UI/css-parts/46-form-layout.css": "e4ecdd6c6fdfe15c",
-    "src/Sedna.UI/css-parts/52-avatar.css": "876b250254ac5b05",
+    "src/Sedna.UI/css-parts/46-form-layout.css": "c79728bf74a76445",
+    "src/Sedna.UI/css-parts/52-avatar.css": "e85825a71cfc682c",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "4ef17866a45d32aa",
     "src/Sedna.UI/css-parts/65-popover.css": "baa4d6a243bf27bc",
     "src/Sedna.UI/css-parts/66-agent-activity.css": "8d42190b2588c0eb",
@@ -61,7 +61,7 @@
     "src/Sedna.UI.Catalogue/Examples/Chip/Views.razor": "2539d5aa052b6219",
     "src/Sedna.UI/css-parts/31-count.css": "92bd85d615a1a5dd",
     "src/Sedna.UI/css-parts/33-buttons.css": "639c09078e043a74",
-    "src/Sedna.UI/css-parts/52-avatar.css": "876b250254ac5b05",
+    "src/Sedna.UI/css-parts/52-avatar.css": "e85825a71cfc682c",
     "src/Sedna.UI/css-parts/53-chip.css": "7a6817c147a57107"
   },
   "/count": {
@@ -77,7 +77,7 @@
     "src/Sedna.UI/css-parts/31-count.css": "92bd85d615a1a5dd",
     "src/Sedna.UI/css-parts/33-buttons.css": "639c09078e043a74",
     "src/Sedna.UI/css-parts/50-tabs.css": "c3a89891ad9e1411",
-    "src/Sedna.UI/css-parts/52-avatar.css": "876b250254ac5b05"
+    "src/Sedna.UI/css-parts/52-avatar.css": "e85825a71cfc682c"
   },
   "/kbd": {
     "src/Sedna.UI.Catalogue/Components/Pages/Kbd.razor": "199a1c4f6f4affbb",
