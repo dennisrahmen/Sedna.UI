@@ -51,9 +51,9 @@ function fitOf(g, nodes) {
     // name's width on that side — never more than a fraction of a narrow frame, where the
     // drawing would otherwise shrink to a speck.
     const side = g.options.nodes === 'box' ? null : labelSide(g.options);
-    const sideRoom = side && side !== 'bottom' ? Math.min((labelMaxPx() * 0.8 + 16) * s, cy.width() * 0.3) : 0;
+    const sideRoom = side && side !== 'bottom' ? Math.min((labelMaxPx(g.options.textScale) * 0.8 + 16) * s, cy.width() * 0.3) : 0;
     const labelRoom = g.options.nodes === 'box' ? Math.min(48 * s, cy.width() * 0.2)
-        : sideRoom || Math.min((labelMaxPx() + 32) * s, cy.width() * 0.2);
+        : sideRoom || Math.min((labelMaxPx(g.options.textScale) + 32) * s, cy.width() * 0.2);
     const room = {
         w: Math.max(cy.width() - labelRoom, cy.width() / 2),
         h: Math.max(cy.height() - Math.min((g.options.nodes === 'box' ? 48 : sideRoom ? 32 : 88) * s, cy.height() * 0.2), cy.height() / 2),
@@ -240,9 +240,9 @@ function placeNames(g, all) {
         const x = at.x * zoom + pan.x;
         const y = at.y * zoom + pan.y;
         const r = ((n.data('size') || 20) * held(n) * zoom) / 2;
-        const px = labelPx(n) * drawn;
+        const px = labelPx(n, g.options.textScale) * drawn;
         const bold = n.data('hub') || n.data('root') || n.hasClass('focus');
-        const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx() * drawn) + 8 * s;
+        const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx(g.options.textScale) * drawn) + 8 * s;
         const box = side === 'right' ? { x1: x + r + 3 * s, x2: x + r + 3 * s + w, y1: y - px * 0.85, y2: y + px * 0.85 }
             : side === 'left' ? { x1: x - r - 3 * s - w, x2: x - r - 3 * s, y1: y - px * 0.85, y2: y + px * 0.85 }
                 : { x1: x - w / 2, x2: x + w / 2, y1: y + r + 2 * s, y2: y + r + 2 * s + px * 1.7 };

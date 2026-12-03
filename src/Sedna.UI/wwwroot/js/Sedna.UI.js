@@ -6855,8 +6855,8 @@ window.sednaUi = window.sednaUi || {};
         return /rem$/.test(s) ? n * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) : n;
     }
     function bounds(handle) {
-        var min = lengthOf(handle.getAttribute('aria-valuemin'));
-        var max = lengthOf(handle.getAttribute('aria-valuemax'));
+        var min = parseFloat(handle.getAttribute('aria-valuemin'));
+        var max = parseFloat(handle.getAttribute('aria-valuemax'));
         if (isNaN(min) || isNaN(max)) {
             var cs = getComputedStyle(handle);
             if (isNaN(min)) min = parseFloat(cs.getPropertyValue('--resize-min'));

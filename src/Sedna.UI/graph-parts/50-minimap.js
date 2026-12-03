@@ -44,8 +44,8 @@ function minimap(g, canvas) {
             const { x, y } = n.position();
             const d = n.data();
             const box = (d.display || g.options.nodes) === 'box';
-            const hw = (box ? d.boxW || 120 * textScale() : (d.size || 20) * held(n)) / 2;
-            const hh = box ? (d.boxH || 36 * textScale()) / 2 : hw;
+            const hw = (box ? d.boxW || 120 * g.options.textScale : (d.size || 20) * held(n)) / 2;
+            const hh = box ? (d.boxH || 36 * g.options.textScale) / 2 : hw;
             if (x - hw < bb.x1) bb.x1 = x - hw;
             if (x + hw > bb.x2) bb.x2 = x + hw;
             if (y - hh < bb.y1) bb.y1 = y - hh;
@@ -90,7 +90,7 @@ function minimap(g, canvas) {
         nodes.forEach(n => {
             const pos = n.position();
             const box = (n.data('display') || g.options.nodes) === 'box';
-            const width = box ? (n.data('boxW') || 120 * textScale()) : (n.data('size') || 20) * held(n);
+            const width = box ? (n.data('boxW') || 120 * g.options.textScale) : (n.data('size') || 20) * held(n);
             const r = Math.max(1.5 * dpr, Math.min(width * scale / 2, 6 * dpr));
             const alpha = n.hasClass('dim') ? 0.25 : n.data('muted') ? 0.5 : 1;
             const colour = toneOf(n);

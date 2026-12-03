@@ -42,9 +42,9 @@
                     <div class="@($"cal-block {b.Hue}")" tabindex="0" @key="b.Id" data-drag-item="@b.Id" data-drag-label="@b.Title"
                          style="@Style(b, lanes[b.Id])">
                         <span class="cal-event-time">@Clock(b.Start)</span> <span>@b.Title</span>
-                        <div class="cal-resize" data-resize="--cal-height" data-resize-key="@b.Id" data-resize-step="1.5rem"
+                        <div class="cal-resize" data-resize="--cal-height" data-resize-key="@b.Id" data-resize-step="1.5rem" style="--resize-min: 1.5rem"
                              role="separator" aria-orientation="horizontal" aria-label="End of @b.Title"
-                             aria-valuemin="1.5rem" aria-valuenow="@Rem(b.Span * 3)"
+                             aria-valuenow="@(b.Span * 2)"
                              aria-valuetext="Ends @Clock(b.Start + b.Span)" tabindex="0"></div>
                     </div>
                 }
@@ -124,7 +124,6 @@
         _blocks[i] = b with { Day = DateOnly.FromDateTime(start), Start = hours };
     }
 
-    private static string Rem(double rem) => rem.ToString("0.###", CultureInfo.InvariantCulture) + "rem";
 
     // The grip reports the block's new length in pixels and the pixels of one step, half an hour:
     // their quotient is the length in half hours, whatever the text size.

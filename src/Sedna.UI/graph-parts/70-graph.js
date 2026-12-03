@@ -152,12 +152,11 @@ function optionsFromControls(g) {
 }
 
 let boxCtx = null;
-function boxMetrics(node, font) {
+function boxMetrics(node, font, k) {
     boxCtx = boxCtx || document.createElement('canvas').getContext('2d');
     const label = node.meta ? node.label + '\n' + node.meta : node.label;
     // At the text size of 16 a record's text is 12.5px, a line 17px and the padding 14 and 28; at any
     // other the same, times the page's own scale.
-    const k = textScale();
     const iconRoom = node.icon ? 24 * k : 0;
     const maxText = 200 * k;
     let widest = 0, lines = 0;
@@ -179,7 +178,6 @@ function boxMetrics(node, font) {
    link crosses between islands, and the state of a run it is drawn in — its own, else
    skipped when it leaves a step that was skipped, else its target's. */
 function toElements(g) {
-    readTextScale();
     const { nodes, edges } = g.model;
     const degree = new Map();
     edges.forEach(e => {
@@ -206,7 +204,7 @@ function toElements(g) {
             marked: !!n.hub,
             display,
             zoom: g.step || 1,
-        }, display === 'box' ? boxMetrics(n, font) : { boxLabel: n.label, boxW: null, boxH: null });
+        }, display === 'box' ? boxMetrics(n, font, g.options.textScale) : { boxLabel: n.label, boxW: null, boxH: null });
         if (!data.parent) delete data.parent;
         const el = { group: 'nodes', data };
         if (n.x !== null && n.y !== null) el.position = { x: n.x, y: n.y };
@@ -227,14 +225,13 @@ function toElements(g) {
 }
 
 function measureBoxes(g) {
-    readTextScale();
     const font = g.colours.font();
     const byId = new Map(g.model.nodes.map(m => [m.id, m]));
     g.cy.batch(() => g.cy.nodes().forEach(n => {
         const model = byId.get(n.id());
         if (!model) return;
         const mode = model.display || g.options.nodes;
-        const next = Object.assign({ display: mode }, mode === 'box' ? boxMetrics(model, font) : { boxLabel: model.label });
+        const next = Object.assign({ display: mode }, mode === 'box' ? boxMetrics(model, font, g.options.textScale) : { boxLabel: model.label });
         // Only what changed: this runs on every unfolding, and data set is a restyle.
         if (!sameData(n.data(), next)) n.data(next);
     }));
@@ -640,11 +637,21 @@ async function setData(g, data, opts = {}) {
    larger boxes need. */
 function rescale(g) {
     if (g.disposed || !g.cy) return;
-    const before = textScale();
-    if (readTextScale() === before) return;
+    const before = g.options.textScale, next = rootScale();
+    if (next === before) return;
+    g.options.textScale = next;
+    // The reader's arrangement stays: every record keeps its place relative to the others, the whole
+    // drawing growing or shrinking about its centre with the text, and the boxes are measured again.
+    const cy = g.cy, ratio = next / before;
+    const box = cy.nodes().boundingBox({ includeLabels: false });
+    const cx = (box.x1 + box.x2) / 2, cyy = (box.y1 + box.y2) / 2;
+    cy.batch(() => cy.nodes().forEach(n => {
+        const p = n.position();
+        n.position({ x: cx + (p.x - cx) * ratio, y: cyy + (p.y - cyy) * ratio });
+    }));
     measureBoxes(g);
     restyle(g, true);
-    if (g.model?.nodes.some(n => (n.display || g.options.nodes) === 'box')) arrange(g, false).catch(report);
+    if (!g.touched) fitView(g, null, false);
     declutter(g);
 }
 
@@ -1176,6 +1183,7 @@ function attach(el, given) {
             observers: [],
         };
         g.options = readOptions(el, g.given.options);
+        g.options.textScale = rootScale();
         g.emit = (name, detail, cancelable) =>
             el.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail }));
         g.set = (data, opts) => setData(g, data, opts);

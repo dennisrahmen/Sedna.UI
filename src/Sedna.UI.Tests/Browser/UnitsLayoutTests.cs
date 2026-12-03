@@ -209,7 +209,8 @@ public class UnitsLayoutTests : GraphTestBase
         if (NoBrowser) return;
         var dots = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-edge-labels=\"always\""));
         await Ready(dots);
-        const string Names = "() => { const cy = cyOf('g'); return [parseFloat(cy.nodes().filter(x => !x.isParent()).first().style('font-size')), parseFloat(cy.edges().filter('[?label]').first().style('font-size'))]; }";
+        // What a name draws at on the screen: its style, times the zoom the drawing is seen at.
+        const string Names = "() => { const cy = cyOf('g'); const on = e => parseFloat(e.style('font-size')) * (e.data('zoom') ?? 1); return [on(cy.nodes().filter(x => !x.isParent()).first()), on(cy.edges().filter('[?label]').first())]; }";
         var before = await Eval<double[]>(dots, Names);
         await Root(dots, 32);
         await dots.WaitForFunctionAsync("() => parseFloat(cyOf('g').nodes().filter(x => !x.isParent()).first().style('font-size')) > 15");
@@ -282,7 +283,7 @@ public class UnitsLayoutTests : GraphTestBase
             <div class="card card--resizable" id="card" style="--card-height: 4.5rem">
               <div class="card-body">Rows</div>
               <div class="card-resize" id="h" data-resize="--card-height" role="separator" aria-orientation="horizontal"
-                   data-resize-step="1.5rem" aria-valuemin="3rem" aria-valuemax="30rem" aria-valuenow="90" tabindex="0"></div>
+                   data-resize-step="1.5rem" style="--resize-min: 3rem; --resize-max: 30rem" aria-valuenow="3" tabindex="0"></div>
             </div>
             <script>window.events = []; document.addEventListener('sedna-resize', e => events.push(e.detail));</script>
             """);
@@ -350,6 +351,58 @@ public class UnitsLayoutTests : GraphTestBase
             """);
         Assert.True(m[2] > 0 && m[1] > 0, $"The part is {m[1]} by {m[2]} after its style was rewritten (away {m[3]}, kept {m[4]}).");
         Assert.Equal(m[0], m[1], 1);
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task A_root_size_change_rescales_every_graph_on_the_page()
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(
+            Graph(inside: Services, attrs: "data-graph-eager", id: "g") + Graph(inside: Services, attrs: "data-graph-eager data-graph-nodes=\"box\"", id: "h"));
+        await Ready(page, "g");
+        await Ready(page, "h");
+        const string Read = "() => { const n = cyOf('g').nodes().filter(x => !x.isParent()).first(); const b = cyOf('h').nodes().filter(x => !x.isParent() && x.data('boxW')).first(); return [parseFloat(n.style('font-size')) * (n.data('zoom') ?? 1), b.data('boxW'), parseFloat(b.style('font-size'))]; }";
+        var before = await Eval<double[]>(page, Read);
+        await Root(page, 32);
+        await page.WaitForFunctionAsync("w => cyOf('h').nodes().filter(x => !x.isParent() && x.data('boxW')).first().data('boxW') > w * 1.6", before[1]);
+        var after = await Eval<double[]>(page, Read);
+        Assert.InRange(after[0] / before[0], 1.9, 2.1);
+        Assert.InRange(after[1] / before[1], 1.8, 2.2);
+        Assert.InRange(after[2] / before[2], 1.9, 2.1);
+    }
+
+    [Fact]
+    public async Task A_root_size_change_keeps_the_arrangement_a_reader_made()
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-nodes=\"box\""));
+        await Ready(page);
+        // The reader drags one record well away from where the layout put it.
+        await Eval<bool>(page, "() => { const p = cyOf('g').getElementById('web').position(); cyOf('g').getElementById('web').position({ x: p.x + 120, y: p.y + 80 }); return true; }");
+        const string Between = "() => { const cy = cyOf('g'); const a = cy.getElementById('web').position(), b = cy.getElementById('api').position(), c = cy.getElementById('db').position(); return [a.x - b.x, a.y - b.y, c.x - b.x, c.y - b.y, cy.getElementById('web').data('boxW')]; }";
+        var before = await Eval<double[]>(page, Between);
+        await Root(page, 32);
+        await page.WaitForFunctionAsync("w => cyOf('g').getElementById('web').data('boxW') > w * 1.6", before[4]);
+        var after = await Eval<double[]>(page, Between);
+        // Two times the text: two times the distance between records, in the same direction.
+        for (var i = 0; i < 4; i++) Assert.InRange(after[i] - 2 * before[i], -1.5, 1.5);
+    }
+
+    [Fact]
+    public async Task A_sans_part_set_inside_monospace_text_is_as_wide_as_it_is_outside_it()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <p><span class="badge badge--go" id="out">Open orders</span> <button class="btn" id="out-btn" type="button">Dispatch now</button> <span class="chip" id="out-chip">Retiring</span></p>
+            <dl class="kv"><dt class="k">Status</dt><dd class="v"><span class="badge badge--go" id="in">Open orders</span> <button class="btn" id="in-btn" type="button">Dispatch now</button> <span class="chip" id="in-chip">Retiring</span></dd></dl>
+            """);
+        var w = await page.EvaluateAsync<double[]>("""
+            () => ['out', 'in', 'out-btn', 'in-btn', 'out-chip', 'in-chip'].map(id => document.getElementById(id).getBoundingClientRect().width)
+            """);
+        Assert.InRange(w[1] - w[0], -0.05, 0.05);
+        Assert.InRange(w[3] - w[2], -0.05, 0.05);
+        Assert.InRange(w[5] - w[4], -0.05, 0.05);
         Assert.Empty(errors);
     }
 }

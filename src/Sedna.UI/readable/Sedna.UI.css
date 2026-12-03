@@ -5610,6 +5610,7 @@ a.card.card--fill { display: flex; }
    title without setting the line's height. That is why `.badge--lg` is 12px text and
    not a 36px pill. The chip, which is interactive, does take the control heights. */
 .badge {
+    font-family: var(--font-sans);
     --badge-gap: var(--space-2);
     display: inline-flex;
     align-items: center;
@@ -6032,7 +6033,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     background: var(--bg-elevated);
     color: var(--fg);
     font-size: var(--text-4);
-    font-family: inherit;
+    /* The page's own typeface, never the monospace of a part it is set inside. */
+    font-family: var(--font-sans);
     font-weight: 500;
     cursor: pointer;
     line-height: round(1.4em, 2px);
@@ -12850,6 +12852,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    hover title is not reachable by keyboard or touch.
    ─────────────────────────────────────────────────────────────────────────── */
 .avatar {
+    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -13215,6 +13218,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    and that is the pairing it has to line up with. `.chip--lg` is the normal tier, for
    a chip beside a full-size button. */
 .chip {
+    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -13324,7 +13328,7 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
    level. `aria-pressed` carries the state for a screen reader and, on a button, the
    look as well; `.chip--active` is the look for a chip that is not a button. A button
    does not inherit the page's font. */
-button.chip { font-family: inherit; cursor: pointer; }
+button.chip { cursor: pointer; }
 button.chip:hover { border-color: var(--border-hover); }
 /* A chip the reader can press or follow lifts its fill and its text under the pointer, as a
    row or a tab does; one already chosen keeps its tint. */

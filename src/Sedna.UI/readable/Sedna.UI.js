@@ -10808,8 +10808,9 @@ window.sednaUi = window.sednaUi || {};
     /* `aria-valuemin` and `aria-valuemax`, else the handle's `--resize-min` and
        `--resize-max`: registered lengths, so the browser has already resolved a rem or a
        percentage to pixels, and `none` where nothing set one. */
-    /* A length an app wrote on the handle: pixels, or `rem` — the root's own font size, so a size that
-       holds text, an hour of a calendar, is the same number of lines at any text size. */
+    /* A length an app wrote in a data attribute of the handle: pixels, or `rem` — the root's own font
+       size, so a size that holds text, an hour of a calendar, is the same number of lines at any text
+       size. An `aria-value*` is a number and never has a unit. */
     function lengthOf(text) {
         var s = String(text === null || text === undefined ? '' : text).trim();
         var n = parseFloat(s);
@@ -10817,8 +10818,9 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function bounds(handle) {
-        var min = lengthOf(handle.getAttribute('aria-valuemin'));
-        var max = lengthOf(handle.getAttribute('aria-valuemax'));
+        // ARIA values are numbers, in pixels here: a bound in rem goes in `--resize-min` or `--resize-max`.
+        var min = parseFloat(handle.getAttribute('aria-valuemin'));
+        var max = parseFloat(handle.getAttribute('aria-valuemax'));
         if (isNaN(min) || isNaN(max)) {
             var cs = getComputedStyle(handle);
             if (isNaN(min)) min = parseFloat(cs.getPropertyValue('--resize-min'));

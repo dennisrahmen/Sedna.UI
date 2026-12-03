@@ -235,7 +235,7 @@ async function arrangeWith(cy, name, options, frame) {
             });
             const widest = most(levels.values(), v => v, 1);
             const sideways = direction === 'LR' || direction === 'RL';
-            const k = textScale();
+            const k = options.textScale || 1;
             const boxW = box ? most(leaves, n => n.data('boxW') || 120 * k) : 0;
             const boxH = box ? most(leaves, n => n.data('boxH') || 36 * k) : 0;
             // A sideways tree writes its names beside its dots (labelSide), so a record needs

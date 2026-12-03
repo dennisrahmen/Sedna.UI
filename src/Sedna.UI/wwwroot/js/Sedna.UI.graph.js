@@ -394,13 +394,11 @@ const zoomOf = ele => ele.data('zoom') ?? 1;
 const HOLD_FLOOR = 0.4;
 const MIN_ZOOM = 0.05;
 const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
-let currentTextScale = 1;
-const readTextScale = () => (currentTextScale = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16);
-const textScale = () => currentTextScale;
-const labelMaxPx = () => 180 * textScale();
-const minNamePx = () => 6 * textScale();
-const labelPx = n => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * textScale();
-const labelSize = n => labelPx(n) / zoomOf(n);
+const rootScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+const labelMaxPx = k => 180 * k;
+const minNamePx = k => 6 * k;
+const labelPx = (n, k) => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * k;
+const labelSize = (n, k) => labelPx(n, k) / zoomOf(n);
 let textCtx = null;
 const textWidths = new Map();
 function textWidth(text, weight, px, family) {
@@ -437,7 +435,7 @@ function resolveRules(rules, colours) {
     }));
 }
 function styleFor(colours, icons, options, extra) {
-    readTextScale();
+    const k = options.textScale || 1;
     const p = palette(colours);
     const c = (token, fallback) => colours.token(token, fallback);
     const toneColour = n => c(nodeTone(n, options), p.line);
@@ -461,7 +459,7 @@ function styleFor(colours, icons, options, extra) {
         'edge-distances': 'intersection',
     } : {};
     const edgeName = dots ? {
-        'font-size': e => 10 * textScale() / zoomOf(e),
+        'font-size': e => 10 * k / zoomOf(e),
         'text-background-padding': e => 2 / zoomOf(e),
     } : {};
     const raise = z => (options.veil === false ? { 'z-index': z } : {});
@@ -488,15 +486,15 @@ function styleFor(colours, icons, options, extra) {
                 'border-color': p.ground,
                 'label': nameOf,
                 'color': p.soft,
-                'font-size': n => labelSize(n),
+                'font-size': n => labelSize(n, k),
                 'font-family': p.font,
                 'text-valign': 'bottom',
                 'text-margin-y': n => 3 / zoomOf(n),
                 'text-wrap': 'ellipsis',
-                'text-max-width': n => labelMaxPx() / zoomOf(n),
-                'min-zoomed-font-size': minNamePx() * options.scale,
+                'text-max-width': n => labelMaxPx(k) / zoomOf(n),
+                'min-zoomed-font-size': minNamePx(k) * options.scale,
                 'text-outline-color': p.ground,
-                'text-outline-width': n => 0.22 * labelSize(n),
+                'text-outline-width': n => 0.22 * labelSize(n, k),
                 'text-outline-opacity': 0.95,
                 'transition-property': 'opacity, background-opacity',
                 'transition-duration': reducedMotion() ? 0 : 160,
@@ -522,8 +520,8 @@ function styleFor(colours, icons, options, extra) {
             style: {
                 'shape': 'round-rectangle',
                 'label': nameOf,
-                'width': n => n.data('boxW') || 120 * textScale(),
-                'height': n => n.data('boxH') || 36 * textScale(),
+                'width': n => n.data('boxW') || 120 * k,
+                'height': n => n.data('boxH') || 36 * k,
                 'background-color': p.raised,
                 'background-opacity': 1,
                 'background-width': 16,
@@ -533,14 +531,14 @@ function styleFor(colours, icons, options, extra) {
                 'border-width': 1.5,
                 'border-color': toneColour,
                 'color': p.fg,
-                'font-size': 12.5 * textScale(),
+                'font-size': 12.5 * k,
                 'font-weight': n => (n.data('hub') || n.data('root') ? 600 : 400),
                 'text-valign': 'center',
                 'text-halign': 'center',
                 'text-margin-y': 0,
                 'text-margin-x': n => (n.data('icon') ? 10 : 0),
                 'text-wrap': 'wrap',
-                'text-max-width': n => (n.data('boxW') || 120 * textScale()) - (n.data('icon') ? 44 : 20) * textScale(),
+                'text-max-width': n => (n.data('boxW') || 120 * k) - (n.data('icon') ? 44 : 20) * k,
                 'line-height': 1.35,
                 'text-outline-width': 0,
                 'outline-offset': 3,
@@ -578,14 +576,14 @@ function styleFor(colours, icons, options, extra) {
                 'text-margin-y': -6,
                 'font-weight': 600,
                 'color': p.fg,
-                'font-size': 12 * textScale(),
+                'font-size': 12 * k,
                 'text-outline-width': 0,
                 'text-background-color': p.ground,
                 'text-background-opacity': 0.9,
                 'text-background-padding': 3,
                 'text-background-shape': 'round-rectangle',
                 ...(options.nodes === 'box' ? {} : {
-                    'font-size': n => 12 * textScale() / zoomOf(n),
+                    'font-size': n => 12 * k / zoomOf(n),
                     'text-margin-y': n => -6 / zoomOf(n),
                     'text-background-padding': n => 3 / zoomOf(n),
                 }),
@@ -595,7 +593,7 @@ function styleFor(colours, icons, options, extra) {
             selector: 'node.cy-expand-collapse-collapsed-node',
             style: {
                 'shape': 'round-rectangle',
-                'width': n => Math.max(90 * textScale(), (n.data('boxW') || 90 * textScale())),
+                'width': n => Math.max(90 * k, (n.data('boxW') || 90 * k)),
                 'height': 34,
                 'background-color': toneColour,
                 'background-opacity': 0.16,
@@ -672,7 +670,7 @@ function styleFor(colours, icons, options, extra) {
                 'arrow-scale': options.nodes === 'box' ? 0.9 : 0.7,
                 'line-opacity': options.nodes === 'box' ? 0.8 : 0.4,
                 'label': '',
-                'font-size': (dots ? 10 : 11) * textScale(),
+                'font-size': (dots ? 10 : 11) * k,
                 'font-family': p.font,
                 'color': p.soft,
                 'text-background-color': p.ground,
@@ -926,7 +924,7 @@ async function arrangeWith(cy, name, options, frame) {
             });
             const widest = most(levels.values(), v => v, 1);
             const sideways = direction === 'LR' || direction === 'RL';
-            const k = textScale();
+            const k = options.textScale || 1;
             const boxW = box ? most(leaves, n => n.data('boxW') || 120 * k) : 0;
             const boxH = box ? most(leaves, n => n.data('boxH') || 36 * k) : 0;
             const beside = (box ? (sideways ? boxH + 20 * k : boxW + 28 * k) : (sideways ? 30 : 112) * k) * (1 + (spacing - 1) * 0.5);
@@ -1340,9 +1338,9 @@ function fitOf(g, nodes) {
     const s = g.options.scale;
     const box = nodes.boundingBox({ includeLabels: g.options.nodes === 'box', includeOverlays: false });
     const side = g.options.nodes === 'box' ? null : labelSide(g.options);
-    const sideRoom = side && side !== 'bottom' ? Math.min((labelMaxPx() * 0.8 + 16) * s, cy.width() * 0.3) : 0;
+    const sideRoom = side && side !== 'bottom' ? Math.min((labelMaxPx(g.options.textScale) * 0.8 + 16) * s, cy.width() * 0.3) : 0;
     const labelRoom = g.options.nodes === 'box' ? Math.min(48 * s, cy.width() * 0.2)
-        : sideRoom || Math.min((labelMaxPx() + 32) * s, cy.width() * 0.2);
+        : sideRoom || Math.min((labelMaxPx(g.options.textScale) + 32) * s, cy.width() * 0.2);
     const room = {
         w: Math.max(cy.width() - labelRoom, cy.width() / 2),
         h: Math.max(cy.height() - Math.min((g.options.nodes === 'box' ? 48 : sideRoom ? 32 : 88) * s, cy.height() * 0.2), cy.height() / 2),
@@ -1474,9 +1472,9 @@ function placeNames(g, all) {
         const x = at.x * zoom + pan.x;
         const y = at.y * zoom + pan.y;
         const r = ((n.data('size') || 20) * held(n) * zoom) / 2;
-        const px = labelPx(n) * drawn;
+        const px = labelPx(n, g.options.textScale) * drawn;
         const bold = n.data('hub') || n.data('root') || n.hasClass('focus');
-        const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx() * drawn) + 8 * s;
+        const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx(g.options.textScale) * drawn) + 8 * s;
         const box = side === 'right' ? { x1: x + r + 3 * s, x2: x + r + 3 * s + w, y1: y - px * 0.85, y2: y + px * 0.85 }
             : side === 'left' ? { x1: x - r - 3 * s - w, x2: x - r - 3 * s, y1: y - px * 0.85, y2: y + px * 0.85 }
                 : { x1: x - w / 2, x2: x + w / 2, y1: y + r + 2 * s, y2: y + r + 2 * s + px * 1.7 };
@@ -1542,7 +1540,7 @@ function hush(g) {
         cy.nodes().forEach(n => {
             if (n.hasClass('hidden') || kept.has(n) || !inBox(n.position(), box)) return;
             const dot = !n.isParent() && (n.data('display') || g.options.nodes) !== 'box';
-            if (dot && (n.hasClass('unlabelled') && !insists(n) || labelSize(n) * zoom < minNamePx() * g.options.scale)) return;
+            if (dot && (n.hasClass('unlabelled') && !insists(n) || labelSize(n, g.options.textScale) * zoom < minNamePx(g.options.textScale) * g.options.scale)) return;
             want.push(n);
         });
         if (g.options.edgeLabels === 'always') {
@@ -1830,8 +1828,8 @@ function minimap(g, canvas) {
             const { x, y } = n.position();
             const d = n.data();
             const box = (d.display || g.options.nodes) === 'box';
-            const hw = (box ? d.boxW || 120 * textScale() : (d.size || 20) * held(n)) / 2;
-            const hh = box ? (d.boxH || 36 * textScale()) / 2 : hw;
+            const hw = (box ? d.boxW || 120 * g.options.textScale : (d.size || 20) * held(n)) / 2;
+            const hh = box ? (d.boxH || 36 * g.options.textScale) / 2 : hw;
             if (x - hw < bb.x1) bb.x1 = x - hw;
             if (x + hw > bb.x2) bb.x2 = x + hw;
             if (y - hh < bb.y1) bb.y1 = y - hh;
@@ -1871,7 +1869,7 @@ function minimap(g, canvas) {
         nodes.forEach(n => {
             const pos = n.position();
             const box = (n.data('display') || g.options.nodes) === 'box';
-            const width = box ? (n.data('boxW') || 120 * textScale()) : (n.data('size') || 20) * held(n);
+            const width = box ? (n.data('boxW') || 120 * g.options.textScale) : (n.data('size') || 20) * held(n);
             const r = Math.max(1.5 * dpr, Math.min(width * scale / 2, 6 * dpr));
             const alpha = n.hasClass('dim') ? 0.25 : n.data('muted') ? 0.5 : 1;
             const colour = toneOf(n);
@@ -3319,10 +3317,9 @@ function optionsFromControls(g) {
     followEdgeLabels(g.options);
 }
 let boxCtx = null;
-function boxMetrics(node, font) {
+function boxMetrics(node, font, k) {
     boxCtx = boxCtx || document.createElement('canvas').getContext('2d');
     const label = node.meta ? node.label + '\n' + node.meta : node.label;
-    const k = textScale();
     const iconRoom = node.icon ? 24 * k : 0;
     const maxText = 200 * k;
     let widest = 0, lines = 0;
@@ -3339,7 +3336,6 @@ function boxMetrics(node, font) {
     };
 }
 function toElements(g) {
-    readTextScale();
     const { nodes, edges } = g.model;
     const degree = new Map();
     edges.forEach(e => {
@@ -3364,7 +3360,7 @@ function toElements(g) {
             marked: !!n.hub,
             display,
             zoom: g.step || 1,
-        }, display === 'box' ? boxMetrics(n, font) : { boxLabel: n.label, boxW: null, boxH: null });
+        }, display === 'box' ? boxMetrics(n, font, g.options.textScale) : { boxLabel: n.label, boxW: null, boxH: null });
         if (!data.parent) delete data.parent;
         const el = { group: 'nodes', data };
         if (n.x !== null && n.y !== null) el.position = { x: n.x, y: n.y };
@@ -3384,14 +3380,13 @@ function toElements(g) {
     return out;
 }
 function measureBoxes(g) {
-    readTextScale();
     const font = g.colours.font();
     const byId = new Map(g.model.nodes.map(m => [m.id, m]));
     g.cy.batch(() => g.cy.nodes().forEach(n => {
         const model = byId.get(n.id());
         if (!model) return;
         const mode = model.display || g.options.nodes;
-        const next = Object.assign({ display: mode }, mode === 'box' ? boxMetrics(model, font) : { boxLabel: model.label });
+        const next = Object.assign({ display: mode }, mode === 'box' ? boxMetrics(model, font, g.options.textScale) : { boxLabel: model.label });
         if (!sameData(n.data(), next)) n.data(next);
     }));
 }
@@ -3688,11 +3683,19 @@ async function setData(g, data, opts = {}) {
 }
 function rescale(g) {
     if (g.disposed || !g.cy) return;
-    const before = textScale();
-    if (readTextScale() === before) return;
+    const before = g.options.textScale, next = rootScale();
+    if (next === before) return;
+    g.options.textScale = next;
+    const cy = g.cy, ratio = next / before;
+    const box = cy.nodes().boundingBox({ includeLabels: false });
+    const cx = (box.x1 + box.x2) / 2, cyy = (box.y1 + box.y2) / 2;
+    cy.batch(() => cy.nodes().forEach(n => {
+        const p = n.position();
+        n.position({ x: cx + (p.x - cx) * ratio, y: cyy + (p.y - cyy) * ratio });
+    }));
     measureBoxes(g);
     restyle(g, true);
-    if (g.model?.nodes.some(n => (n.display || g.options.nodes) === 'box')) arrange(g, false).catch(report);
+    if (!g.touched) fitView(g, null, false);
     declutter(g);
 }
 function repaint(g) {
@@ -4139,6 +4142,7 @@ function attach(el, given) {
             observers: [],
         };
         g.options = readOptions(el, g.given.options);
+        g.options.textScale = rootScale();
         g.emit = (name, detail, cancelable) =>
             el.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail }));
         g.set = (data, opts) => setData(g, data, opts);
