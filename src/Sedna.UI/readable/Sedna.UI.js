@@ -3663,13 +3663,15 @@ window.sednaUi = window.sednaUi || {};
     });
 
     /* ── The pointer leaving a submenu's row ───────────────────────────────
-       A pointer heading diagonally for an open submenu crosses the rows beside its own, and
-       closing at once would take the submenu away before it arrives. The row keeps its
-       submenu for `--menu-sub-close-delay` after the pointer leaves (`data-closing`): the
-       delay is cancelled when the pointer comes back to the row or reaches the submenu, and
-       a neighbouring row's submenu waits until it has run, so the one the pointer is heading
-       for stays on top. 0 closes at once. */
-    var closing = new WeakMap();   // an anchor -> its timer
+       A pointer heading for an open submenu crosses the rows beside its own, and closing at
+       once would take the submenu away before it arrives. When the pointer leaves, the submenu
+       is held (`data-closing`) while the pointer stays inside the polygon of its own position
+       at that moment and the four corners of the submenu: the way to it, and the width of it.
+       The hold ends as soon as the pointer leaves the polygon, or rests for
+       `--menu-sub-close-delay` without coming nearer to the submenu, and the row the pointer
+       is on then opens its own submenu at once. While the hold lasts, a neighbouring row's
+       submenu waits, so the one the pointer is heading for stays on top. 0 closes at once. */
+    var held = null;   // { anchor, menu, hull, rect, near, timer, x, y } while a submenu is held for the pointer
 
     // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the
     // engine's resolved value — in seconds or milliseconds, whatever was written, a calc() included.
@@ -3681,12 +3683,75 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function settle(anchor) {
-        clearTimeout(closing.get(anchor));
-        closing.delete(anchor);
+        if (held && held.anchor === anchor) { clearTimeout(held.timer); held = null; }
         anchor.removeAttribute('data-closing');
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
         if (menu && !menu.querySelector('.menu-sub-anchor[data-closing]')) menu.removeAttribute('data-sub-waiting');
     }
+
+    // The convex hull of points, counter-clockwise (monotone chain).
+    function hullOf(points) {
+        var pts = points.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+        function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+        var lower = [], upper = [], k;
+        for (k = 0; k < pts.length; k++) {
+            while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pts[k]) <= 0) lower.pop();
+            lower.push(pts[k]);
+        }
+        for (k = pts.length - 1; k >= 0; k--) {
+            while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pts[k]) <= 0) upper.pop();
+            upper.push(pts[k]);
+        }
+        lower.pop(); upper.pop();
+        return lower.concat(upper);
+    }
+
+    function inside(hull, x, y) {
+        if (hull.length < 3) return false;
+        for (var i = 0; i < hull.length; i++) {
+            var a = hull[i], b = hull[(i + 1) % hull.length];
+            if ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) < 0) return false;
+        }
+        return true;
+    }
+
+    // How far a point is from a rectangle: 0 inside it.
+    function distance(r, x, y) {
+        var dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /* The hold is over: the held row lets go, and the row the pointer is on opens its submenu. */
+    function release(x, y) {
+        var h = held;
+        if (!h) return;
+        settle(h.anchor);
+        h.anchor.removeAttribute('data-hover');
+        var under = document.elementFromPoint(x, y);
+        var row = under ? under.closest('.menu-sub-anchor') : null;
+        Array.prototype.forEach.call(h.menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
+            if (a === row) a.setAttribute('data-hover', '');
+            syncSub(a);
+        });
+    }
+
+    function rest() {
+        if (held) release(held.x, held.y);
+    }
+
+    document.addEventListener('pointermove', function (e) {
+        if (!held || e.pointerType === 'touch') return;
+        held.x = e.clientX;
+        held.y = e.clientY;
+        if (!inside(held.hull, e.clientX, e.clientY)) { release(e.clientX, e.clientY); return; }
+        // Nearer to the submenu: the pointer is on its way, and the rest starts again.
+        var d = distance(held.rect, e.clientX, e.clientY);
+        if (d < held.near) {
+            held.near = d;
+            clearTimeout(held.timer);
+            held.timer = setTimeout(rest, delayOf(held.anchor));
+        }
+    }, true);
 
     /* The pointer is the one thing that holds a submenu open without a key: `data-hover` on its
        anchor from the pointer arriving on the row or on the submenu until it leaves both. It is
@@ -3697,9 +3762,9 @@ window.sednaUi = window.sednaUi || {};
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor) return;
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
-        settle(anchor);   // back on a held row, or on its submenu: the delay is over
+        settle(anchor);   // back on a held row, or on its submenu: the hold is over
         anchor.removeAttribute('data-closed');
-        // A neighbour's submenu is held for the pointer: this row opens when it has run.
+        // A neighbour's submenu is held for the pointer: this row opens when the hold ends.
         if (menu && menu.hasAttribute('data-sub-waiting')) { syncSub(anchor); return; }
         anchor.setAttribute('data-hover', '');
         syncSub(anchor, true);
@@ -3709,18 +3774,20 @@ window.sednaUi = window.sednaUi || {};
         if (!anchor || anchor.contains(e.relatedTarget)) return;
         var wait = anchor.hasAttribute('data-open') || anchor.hasAttribute('data-closed') ? 0 : delayOf(anchor);
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
-        if (wait > 0 && menu && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+        var sub = anchor.querySelector(':scope > .menu-sub');
+        if (wait > 0 && menu && sub && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+            if (held) release(e.clientX, e.clientY);
+            var r = sub.getBoundingClientRect();
+            var hull = hullOf([
+                { x: e.clientX, y: e.clientY },
+                { x: r.left, y: r.top }, { x: r.right, y: r.top }, { x: r.right, y: r.bottom }, { x: r.left, y: r.bottom }
+            ]);
             anchor.setAttribute('data-closing', '');
             menu.setAttribute('data-sub-waiting', '');
-            closing.set(anchor, setTimeout(function () {
-                settle(anchor);
-                anchor.removeAttribute('data-hover');
-                // The held submenu goes, and the row the pointer is on now may open its own.
-                Array.prototype.forEach.call(menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
-                    if (a.matches(':hover')) a.setAttribute('data-hover', '');
-                    syncSub(a);
-                });
-            }, wait));
+            held = {
+                anchor: anchor, menu: menu, hull: hull, rect: r, x: e.clientX, y: e.clientY,
+                near: distance(r, e.clientX, e.clientY), timer: setTimeout(rest, wait)
+            };
             return;
         }
         anchor.removeAttribute('data-hover');

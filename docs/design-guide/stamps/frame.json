@@ -232,13 +232,13 @@
     "src/Sedna.UI/css-parts/13-frame-topbar.css": "d6b0ea0a726d3144",
     "src/Sedna.UI/css-parts/19-frame-responsive.css": "bec5e38cabc24631",
     "src/Sedna.UI/css-parts/46-form-layout.css": "2d504e657d637e9c",
-    "src/Sedna.UI/css-parts/58-menu.css": "5db0ce99ce9bd421",
+    "src/Sedna.UI/css-parts/58-menu.css": "19778ffb6eaaada3",
     "src/Sedna.UI/css-parts/65-app-switcher.css": "287eea52b11310e9",
     "src/Sedna.UI/css-parts/69-tone.css": "51f94fb552bda42d",
     "src/Sedna.UI/css-parts/80-utilities.css": "dec6cfb53f592f33",
     "src/Sedna.UI/js-parts/20-tips.js": "f59fe2a47d8c972e",
     "src/Sedna.UI/js-parts/22-anchored.js": "30e2b1c6f6128973",
-    "src/Sedna.UI/js-parts/22-menu.js": "b1405f557c685c96",
+    "src/Sedna.UI/js-parts/22-menu.js": "d597a86983a480d9",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62"
   }
 }

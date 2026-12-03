@@ -416,7 +416,7 @@
     --flow-duration:     1.6s;
     --roll-duration:     1.2s;
     --stagger-step:      30ms;
-    --menu-sub-close-delay: 250ms;
+    --menu-sub-close-delay: 50ms;
     --hover-delay:       400ms;
     --radius-control: 5px;
     --radius-surface: 6px;
@@ -9131,7 +9131,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 @property --menu-sub-close-delay {
     syntax: '<time>';
     inherits: true;
-    initial-value: 250ms;
+    initial-value: 50ms;
 }
 .menu-sub-anchor { position: relative; anchor-name: --sedna-submenu; anchor-scope: --sedna-submenu; }
 .menu-sub-anchor > .menu-sub {

@@ -82,10 +82,11 @@
         <kbd>Home</kbd> <kbd>End</kbd> move between items and <kbd>→</kbd> <kbd>←</kbd> enter and
         leave a submenu; <kbd>Esc</kbd> in a submenu closes that submenu and no more. On the button that
         opens a menu, <kbd>↓</kbd> and <kbd>↑</kbd> open it and enter it at its first or last item, while
-        <kbd>Enter</kbd> opens it with the focus where it was. A submenu stays open for
-        <code>--menu-sub-close-delay</code> after the pointer leaves its row, so a diagonal move to it
-        crosses the rows beside it; the delay takes ms or s, is cancelled when the pointer returns to the row or reaches
-        the submenu, and <code>0</code> closes at once.
+        <kbd>Enter</kbd> opens it with the focus where it was. A submenu stays open while the pointer
+        heads for it: inside the polygon of the pointer's position as it left the row and the submenu's four corners, so a
+        diagonal move crosses the rows beside it. It is let go when the pointer leaves that polygon, or rests for
+        <code>--menu-sub-close-delay</code> (50&nbsp;ms, a time in ms or s) without coming nearer, and the row the pointer
+        is on then opens its own submenu at once. <code>0</code> closes at once.
     </p>
     <p>
         For a menu your own code decides to open, call
