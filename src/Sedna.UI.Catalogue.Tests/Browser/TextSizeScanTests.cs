@@ -215,13 +215,15 @@ public class TextSizeScanTests(CatalogueAppFixture app)
             var page = await context.NewPageAsync();
             // The size is the page's from its first moment, as an app's own stylesheet makes it: what the
             // scripts measure while the page loads is measured at that size.
-            await page.AddInitScriptAsync($$"""
-                new MutationObserver((_, watch) => {
-                  if (!document.documentElement) return;
-                  document.documentElement.style.fontSize = '{{sizes[0]}}px';
-                  watch.disconnect();
-                }).observe(document, { childList: true });
-                """);
+            await page.RouteAsync("**/*", async route =>
+            {
+                if (route.Request.ResourceType != "document") { await route.ContinueAsync(); return; }
+                var response = await route.FetchAsync();
+                var html = await response.TextAsync();
+                var at = html.IndexOf("<html", StringComparison.Ordinal);
+                if (at >= 0) html = html.Insert(at + 5, $" style=\"font-size:{sizes[0]}px\"");
+                await route.FulfillAsync(new() { Response = response, Body = html });
+            });
             await app.GotoInteractiveAsync(page, route);
             await Js.Settle(page);
             return await page.EvaluateAsync<Dictionary<string, string[]>>(Scan, sizes);
