@@ -234,6 +234,50 @@ public class GraphDrawingTests : GraphTestBase
         </ul>
         """;
 
+    private const string IconInk = """
+        async id => {
+            const n = cyOf('g').getElementById(id);
+            const url = n.style('background-image').replace(/^url\(["']?|["']?\)$/g, '');
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth; c.height = img.naturalHeight;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const px = ctx.getImageData(0, 0, c.width, c.height).data;
+            let left = c.width, right = -1;
+            for (let y = 0; y < c.height; y++)
+                for (let x = 0; x < c.width; x++)
+                    if (px[(y * c.width + x) * 4 + 3] > 32) { left = Math.min(left, x); right = Math.max(right, x); }
+            return { size: c.width, left, right };
+        }
+        """;
+
+    // The icon font writes `content: "\eb1c" / ""`; the record draws the glyph alone, never the
+    // alternative text after it, so its ink stays well inside its square.
+    [Theory]
+    [InlineData("dot")]
+    [InlineData("box")]
+    public async Task A_records_icon_is_drawn_as_its_one_glyph(string nodes)
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(Graph(inside: Draft, attrs: $"data-graph-eager data-graph-layout=\"dagre\" data-graph-direction=\"LR\" data-graph-nodes=\"{nodes}\""));
+        await Ready(page);
+
+        foreach (var id in new[] { "next", "branch" })
+        {
+            var ink = await page.EvaluateAsync<JsonElement>(IconInk, id);
+            var size = ink.GetProperty("size").GetDouble();
+            var left = ink.GetProperty("left").GetDouble();
+            var right = ink.GetProperty("right").GetDouble();
+            Assert.True(right > left, $"{id}: no ink");
+            Assert.True(right - left + 1 <= size * 0.8, $"{id}: ink spans {right - left + 1} of {size}px, more than one glyph");
+            Assert.True(left > 0 && right < size - 1, $"{id}: ink reaches the edge ({left}..{right} of {size})");
+        }
+        AssertQuiet();
+    }
+
     private const string Placeholders = """
         () => {
             const cy = cyOf('g');
