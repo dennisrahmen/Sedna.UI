@@ -13,9 +13,10 @@
    A change is written back at once while the document is short. A long one is serialised
    once after a pause in the typing instead of at every key — the HTML of a long document
    takes longer than a key press — and the textarea holds the current document whenever
-   anything reads it: when the focus leaves the editor, when its form is submitted or its
-   data read, when the page is hidden or the editor is read through its handle, and when a
-   script reads the textarea's `value`.
+   anything reads it: when the focus leaves the editor, when a pointer or a click lands in it,
+   when a key with a modifier or Enter is pressed in it, when its form is submitted or its
+   data read, when the page is hidden or leaves, when the editor is read through its handle,
+   and when a script reads the textarea's `value`.
 
    What is loaded is cut down to the formats the editor accepts: markup it cannot hold —
    a script, a style, an attribute — does not survive the load, and the value written
@@ -98,8 +99,17 @@ function watchValue(e) {
     const form = ta.form;
     if (form) {
         const onSubmit = () => flush(e);
-        // `new FormData(form)` has collected its entries by the time this event is sent.
-        const onFormData = ev => { if (flush(e) && ta.name && !ta.disabled) ev.formData.set(ta.name, VALUE.get.call(ta)); };
+        // `new FormData(form)` has collected its entries by the time this event is sent: this
+        // field's entry, and only its, is replaced by the document as written now.
+        const onFormData = ev => {
+            const before = VALUE.get.call(ta);
+            if (!flush(e) || !ta.name || ta.matches(':disabled')) return;
+            const entries = ev.formData.getAll(ta.name), at = entries.indexOf(before);
+            if (at < 0) return;
+            entries[at] = VALUE.get.call(ta);
+            ev.formData.delete(ta.name);
+            entries.forEach(value => ev.formData.append(ta.name, value));
+        };
         form.addEventListener('submit', onSubmit, true);
         form.addEventListener('formdata', onFormData);
         e.cleanups.push(() => {
@@ -108,11 +118,17 @@ function watchValue(e) {
         });
     }
     const onHide = () => { if (document.visibilityState === 'hidden') flush(e); };
+    const onLeave = () => flush(e);
+    // What an app does next may read the field: a button pressed in the editor, a shortcut such as
+    // Ctrl+Enter. Capturing, so the field is current before the app's own handlers hear it.
+    const onPress = ev => { if (ev.type !== 'keydown' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.key === 'Enter') flush(e); };
     document.addEventListener('visibilitychange', onHide);
-    window.addEventListener('pagehide', onHide);
+    window.addEventListener('pagehide', onLeave);
+    for (const type of ['pointerdown', 'click', 'keydown']) e.el.addEventListener(type, onPress, true);
     e.cleanups.push(() => {
         document.removeEventListener('visibilitychange', onHide);
-        window.removeEventListener('pagehide', onHide);
+        window.removeEventListener('pagehide', onLeave);
+        for (const type of ['pointerdown', 'click', 'keydown']) e.el.removeEventListener(type, onPress, true);
     });
 
     // A form reset puts the textarea back without going through its value.

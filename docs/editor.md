@@ -29,9 +29,13 @@ engine, [Quill](https://quilljs.com/) 2, and loads it the first time a page show
   it, writes every change back to it, and a form posts it. Keep it `hidden`; without the script it shows
   in the frame instead, so the page still works. A change to a document longer than a few thousand
   characters is written once after a short pause in the typing, not at every key; the textarea holds the
-  current document whenever anything reads it: when the focus leaves the editor, when its form is submitted
-  or its `FormData` is built, when the page is hidden, when the handle's `state()` or `html()` is called, and
-  when a script reads the textarea's `value`. `input` and `change` are sent after the write, as before.
+  current document whenever anything reads it: when the focus leaves the editor, when a pointer or a click
+  lands inside it, when a key with a modifier, or Enter, is pressed inside it, when its form is submitted or
+  its `FormData` is built, when the page is hidden or left, when the handle's `state()` or `html()` is
+  called, and when a script reads the textarea's `value`. `input` and `change` are sent after the write, as
+  before. A timer or an autosave that reads the document reads it through the handle (`state()`, `html()`)
+  or through the textarea's `value`, never from a copy kept beside it; a bound `@bind` value in C# is
+  current after the `input` event has been sent, which a pause of up to 200 ms can delay.
 - **`data-editor-state`** on the element says where it is: `loading`, `ready`, or `error` when the
   markup lacks a textarea or a body.
 

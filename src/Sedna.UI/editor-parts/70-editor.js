@@ -11,7 +11,7 @@
    Events, bubbling from the element, each with plain data in `detail`:
 
      sedna-editor-ready    { html, text, length, isEmpty }
-     sedna-editor-change   the same, after each change
+     sedna-editor-change   the same, each time the document is written to the textarea
      sedna-editor-media    { kind, src, alt, width, height }, cancelable, before the media form opens
      sedna-editor-file     { files, index }, cancelable — cancelled when the app takes them
      sedna-editor-mention  { query }, cancelable — cancelled when the app fills the list itself

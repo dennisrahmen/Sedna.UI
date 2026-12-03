@@ -28,7 +28,7 @@ const escapeCode = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&l
         static create(value) { return super.create(typeof value === 'string' ? languageOf(value) : value); }
         static formats(node) { return languageOf(node.getAttribute('data-language')); }
         format(name, value) {
-            super.format(name, name === this.statics.blotName && typeof value === 'string' ? languageOf(value) : value);
+            super.format(name, name === this.statics.blotName && value ? languageOf(value) : value);
         }
     }
 
