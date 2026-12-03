@@ -164,7 +164,6 @@
     list-style: none;
     cursor: pointer;
 }
-.output-details > summary::-webkit-details-marker { display: none; }
 .output-details > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .output-details > summary::before {
     content: '';
@@ -358,7 +357,6 @@
     list-style: none;
     cursor: pointer;
 }
-.output-frames-fold > summary::-webkit-details-marker { display: none; }
 .output-frames-fold > summary::before {
     content: '';
     display: inline-block;
@@ -420,7 +418,6 @@
     cursor: pointer;
     font-weight: 600;
 }
-.test-suite > summary::-webkit-details-marker { display: none; }
 .test-suite > summary::before {
     content: '';
     flex: none;

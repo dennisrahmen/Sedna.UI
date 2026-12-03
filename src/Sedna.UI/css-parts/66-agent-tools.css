@@ -62,7 +62,6 @@
     list-style: none;
     transition: background var(--motion-fast);
 }
-.agent-tool > summary::-webkit-details-marker { display: none; }
 .agent-tool > summary:hover { background: var(--bg-hover); }
 .agent-tool > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-surface); }
 .agent-tool[open] > summary { border-block-end: 1px solid var(--border); }

@@ -9,12 +9,10 @@
 <div class="callout callout--info">
     <i class="ri-information-line"></i>
     <div class="callout-body">
-        <span class="callout-title">Two selects behind one class</span>
+        <span class="callout-title">The option list is a panel in the page</span>
         <code>appearance: base-select</code> takes the option list out of the platform's hands and makes it
-        a real panel in the page. A browser without it keeps the platform list and gets a caret painted
-        from two gradients instead &mdash; the two halves are exclusive, behind <code>@@supports</code>,
-        and neither is a script or a shim. A list box has no caret either way, since there is nothing to
-        drop.
+        a real panel in the page, with a caret drawn by <code>::picker-icon</code>. A list box has no caret,
+        since there is nothing to drop.
     </div>
 </div>
 
@@ -40,10 +38,8 @@
             code. <strong>Add a <code>&lt;button&gt;</code> holding
             <code>&lt;selectedcontent&gt;&lt;/selectedcontent&gt;</code> as the select's first child</strong>
             and the closed box shows a clone of whichever option is chosen. Leave it out and the browser
-            supplies its own, which runs every text node together. A browser without base
-            appearance — Safari — shows the option's whole text in the list and in the closed
-            box, so the <code>.option-sep</code> between label and hint is what keeps it
-            readable there: <code>Frankfurt · eu-central-1</code>. Base appearance hides it.
+            supplies its own, which runs every text node together. The <code>.option-sep</code> between
+            label and hint is hidden: the select lays the two out itself.
         </p>
         <p>
             The clone is the browser's to make and Blazor's render does not trigger it, so
@@ -56,13 +52,12 @@
     <CatExample TExample="Examples.FormSelect.Groups" Title="Groups and separators" Demo="ex-demo--block">
         <p>
             Give a group a <code>&lt;legend&gt;</code> as well as its <code>label</code>. The attribute's
-            heading is drawn by the browser outside this document and cannot be themed &mdash; it is what a
-            fallback browser shows, and the <code>&lt;legend&gt;</code> is what this one does.
+            heading is drawn by the browser outside this document and cannot be themed, so the
+            <code>&lt;legend&gt;</code> is what is drawn here.
         </p>
         <p>
             Do not put an <code>&lt;hr&gt;</code> between groups. The second group draws the one line that
-            divides them, and a browser that separates its own groups draws its own; an <code>&lt;hr&gt;</code>
-            on top of either is a second line. Keep <code>&lt;hr&gt;</code> for loose options that belong to
+            divides them; an <code>&lt;hr&gt;</code> on top of it is a second line. Keep <code>&lt;hr&gt;</code> for loose options that belong to
             no group.
         </p>
     </CatExample>

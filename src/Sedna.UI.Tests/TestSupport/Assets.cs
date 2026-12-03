@@ -136,7 +136,7 @@ internal static class Assets
     /// </summary>
     public static IEnumerable<(string Condition, string Body)> MediaBlocks(string css) => AtBlocks(css, "media");
 
-    /// <summary>The same for any block at-rule — <c>@container</c>, <c>@supports</c>.</summary>
+    /// <summary>The same for any block at-rule — <c>@container</c>.</summary>
     public static IEnumerable<(string Condition, string Body)> AtBlocks(string css, string atRule)
     {
         foreach (var open in Regex.Matches(css, "@" + atRule + @"([^{]*)\{").Cast<Match>())

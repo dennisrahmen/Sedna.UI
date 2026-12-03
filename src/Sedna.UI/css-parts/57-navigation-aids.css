@@ -87,23 +87,21 @@
     inherits: false;
     initial-value: 0px;
 }
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .tabs, .topbar-nav {
-        /* How far an end fades: the length of the ramps and of the ranges they run over. A
-           forced-colours page sets `--strip-fade-on` to 0, which makes it nothing, so no mask
-           hides the system-coloured text (71-forced-colors.css). */
-        --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
-        mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
-            currentColor calc(100% - var(--strip-fade-end)), transparent);
-        animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
-        animation-timeline: scroll(self inline);
-        animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
-    }
-    /* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
-    .tabs:dir(rtl), .topbar-nav:dir(rtl) {
-        mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
-            currentColor calc(100% - var(--strip-fade-end)), transparent);
-    }
+.tabs, .topbar-nav {
+    /* How far an end fades: the length of the ramps and of the ranges they run over. A
+       forced-colours page sets `--strip-fade-on` to 0, which makes it nothing, so no mask
+       hides the system-coloured text (71-forced-colors.css). */
+    --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
+    mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
+        currentColor calc(100% - var(--strip-fade-end)), transparent);
+    animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
+}
+/* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
+.tabs:dir(rtl), .topbar-nav:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
+        currentColor calc(100% - var(--strip-fade-end)), transparent);
 }
 @keyframes sedna-strip-fade-start {
     from { --strip-fade-start: 0px; }
@@ -265,7 +263,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     user-select: none;
     border-radius: var(--radius-small);
 }
-.page-toc-fold > .page-toc-title::-webkit-details-marker { display: none; }
 .page-toc-fold > .page-toc-title:hover { color: var(--fg); }
 .page-toc-fold > .page-toc-title:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 /* The caret the nav group draws, at the end of the title. */
@@ -337,8 +334,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 /* The fade at an end with more past it: how far the nav has scrolled, as a
    scroll-driven animation of its own, so nothing measures. A nav with nothing to
-   scroll — stacked, or short — has no timeline, and the two lengths stay at nothing.
-   Only behind @supports, as `.back-to-top` is. */
+   scroll — stacked, or short — has no timeline, and the two lengths stay at nothing. */
 @property --page-toc-fade-start {
     syntax: '<length>';
     inherits: false;
@@ -349,15 +345,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     inherits: false;
     initial-value: 0px;
 }
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .page-toc {
-        animation: sedna-page-toc-fade linear both;
-        animation-timeline: scroll(self);
-        /* One pixel past the end, so the animation is never finished: a finished one keeps
-           its last frame when the nav stops scrolling, and the fade would stay on a nav
-           that fits. */
-        animation-range: 0% calc(100% + 1px);
-    }
+.page-toc {
+    animation: sedna-page-toc-fade linear both;
+    animation-timeline: scroll(self);
+    /* One pixel past the end, so the animation is never finished: a finished one keeps
+       its last frame when the nav stops scrolling, and the fade would stay on a nav
+       that fits. */
+    animation-range: 0% calc(100% + 1px);
 }
 @keyframes sedna-page-toc-fade {
     0%       { --page-toc-fade-start: 0px;             --page-toc-fade-end: var(--space-10); }
@@ -453,8 +447,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 
    It sticks to the bottom of what scrolls the page — the page pads that edge clear of
    the home indicator and the frame's bottom bar — and comes in once the page has
-   scrolled a screen down: a scroll-driven fade, so nothing measures. Where the engine
-   has no scroll-driven animation it is always there. `--back-to-top-after` is how far
+   scrolled a screen down: a scroll-driven fade, so nothing measures. `--back-to-top-after` is how far
    the page scrolls first. */
 .back-to-top {
     --back-to-top-after: 100vh;
@@ -487,21 +480,17 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         inset-block-end: calc(var(--space-8) + var(--bottombar-reach));
     }
 }
-/* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
-   the shorthand, runs the fade once on a timer, and leaves the button hidden for good. */
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    /* Hidden by itself, and shown by two animations that follow the scroll: the ramp, and a
-       hold of the shown state to one pixel past the end of the range. With no timeline —
-       the page no longer scrolls — neither applies and the button is gone; a finished
-       animation would have kept it. */
-    .back-to-top {
-        opacity: 0;
-        visibility: hidden;
-        animation: sedna-back-to-top linear none, sedna-back-to-top-held linear none;
-        animation-timeline: scroll();
-        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11)),
-            calc(var(--back-to-top-after) + var(--space-11)) calc(100% + 1px);
-    }
+/* Hidden by itself, and shown by two animations that follow the scroll: the ramp, and a
+   hold of the shown state to one pixel past the end of the range. With no timeline —
+   the page no longer scrolls — neither applies and the button is gone; a finished
+   animation would have kept it. */
+.back-to-top {
+    opacity: 0;
+    visibility: hidden;
+    animation: sedna-back-to-top linear none, sedna-back-to-top-held linear none;
+    animation-timeline: scroll();
+    animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11)),
+        calc(var(--back-to-top-after) + var(--space-11)) calc(100% + 1px);
 }
 @keyframes sedna-back-to-top {
     from { opacity: 0; visibility: hidden; }

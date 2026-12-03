@@ -3561,7 +3561,7 @@ a.topbar-version--pre:hover {
    fight it. Off on triggers only, and only where a finger is the pointer: a hint
    that restores a truncated cell's text must leave that text selectable for a mouse. */
 @media (hover: none) and (pointer: coarse) {
-    [data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    [data-tip] { -webkit-touch-callout: none; user-select: none; }
 }
 
 }
@@ -4265,7 +4265,6 @@ a.topbar-version--pre:hover {
     list-style: none;
     user-select: none;
 }
-.nav-group > summary::-webkit-details-marker { display: none; }
 .nav-group > summary:hover { background: var(--sidebar-hover); }
 .nav-group > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .nav-group > summary > i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
@@ -6301,16 +6300,8 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
    measures 36.2px, the token never binds, and the field sits a couple of pixels
    taller than everything beside it.
 
-   `.form-select` IS IN THIS SELECTOR ON PURPOSE, and removing it is a regression
-   that reaches consuming apps. The shape used to be `.form-input`'s alone, and
-   45-form-controls.css only replaced the platform caret — so `.form-select` was a
-   modifier that did nothing legible without `.form-input` beside it. A select
-   carrying `.form-select` alone got `appearance: none` and a caret drawn over the
-   UA's own `Field` background and `ButtonBorder` frame: a light, boxy, native
-   control sitting next to a correctly themed input, with no error anywhere. The
-   library's own examples and at least one app had copied exactly that. Declaring
-   the shape once, for both selectors, is what makes either class list correct
-   rather than making one of them a trap. */
+   `.form-select` is in this selector on purpose: a select carrying `.form-select` alone
+   is a fully shaped, themed field, with or without `.form-input` beside it. */
 .form-input,
 .form-select {
     min-height: var(--control-height);
@@ -7085,7 +7076,6 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
        takes both insets itself. ADDED to the offset rather than replacing it: the
        20px is the gap the design wants from the edge, and the inset is how much of
        that edge the device has already taken. */
-    inset-block-end: calc(var(--space-8) + var(--safe-block-end));
     /* Above the frame's bottom bar while one shows, so a toast never covers its items.
        The bar is the anchor (24-frame-bottombar.css names it) and its HEIGHT is the
        offset: the frame's bar always sits on the viewport's bottom edge, and its height
@@ -9135,25 +9125,13 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     direction: ltr;
 }
 .form-range.form-range--hue::-webkit-slider-runnable-track { background: var(--spectrum-hues); }
-.form-range.form-range--hue::-moz-range-track { background: var(--spectrum-hues); }
 .form-range.form-range--alpha::-webkit-slider-runnable-track {
-    background:
-        linear-gradient(to right, transparent, var(--picker-opaque)),
-        repeating-conic-gradient(var(--border) 0 25%, var(--surface-soft) 0 50%) 0 0 / calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
-}
-.form-range.form-range--alpha::-moz-range-track {
     background:
         linear-gradient(to right, transparent, var(--picker-opaque)),
         repeating-conic-gradient(var(--border) 0 25%, var(--surface-soft) 0 50%) 0 0 / calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
 }
 .form-range.form-range--hue::-webkit-slider-thumb,
 .form-range.form-range--alpha::-webkit-slider-thumb {
-    background: transparent;
-    border: 2px solid var(--spectrum-white);
-    box-shadow: 0 0 0 1px var(--spectrum-black), inset 0 0 0 1px var(--spectrum-black);
-}
-.form-range.form-range--hue::-moz-range-thumb,
-.form-range.form-range--alpha::-moz-range-thumb {
     background: transparent;
     border: 2px solid var(--spectrum-white);
     box-shadow: 0 0 0 1px var(--spectrum-black), inset 0 0 0 1px var(--spectrum-black);
@@ -9180,17 +9158,8 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
    one resets the browser's native control and redraws it, which is most of the
    code in the family and none of the shape of it.
 
-   This file must stay numbered ABOVE 34: `.form-select` and `.form-input` have
-   equal specificity, so the caret's background-image survives the `background`
-   shorthand in the shared field rule on source order alone. Renumber this below
-   34 and the caret silently disappears.
-
-   The select this file draws is the FALLBACK one — the control a browser without
-   `appearance: base-select` renders, where the option list belongs to the platform
-   and the only part CSS can reach is the closed box. 49-form-select-base.css draws
-   the other one, and the two do not overlap: everything particular to the fallback
-   sits inside the `@supports not` block below, so nothing there has to be undone
-   later.
+   The closed box of the select is drawn by 49-form-select-base.css, which takes the
+   control out of the platform's hands; this file holds the rules the two share.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* `class="form-select"` is the whole class list a dropdown needs. The field shape
@@ -9208,47 +9177,10 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .form-select[multiple],
 .form-select[size]:not([size="1"]) { cursor: auto; }
 
-/* ── The fallback caret ─────────────────────────────────────────────────────
-   Only for a browser that cannot do base appearance. Where it can, the caret is
-   the real `::picker-icon` pseudo-element in 49-form-select-base.css, and drawing
-   both would put two arrows in the box.
-
-   Two triangular gradients meeting at a point. Not an SVG: this stylesheet loads
-   and inlines nothing, so neither url() nor a data: URI is available. Not a
-   pseudo-element either — without base appearance, ::before / ::after do not
-   render on a <select> at all, in any browser, which is the whole reason this is
-   painted onto the background. */
-@supports not (appearance: base-select) {
-    .form-select {
-        appearance: none;
-        /* Room for the caret plus its 12px inset, so a long option label stops
-           before it rather than running underneath. */
-        padding-inline-end: var(--space-10);
-        background-image:
-            linear-gradient(45deg,  transparent 50%, var(--muted) 50%),
-            linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-        background-position:
-            calc(100% - 17px) calc(50% - 2px),
-            calc(100% - 12px) calc(50% - 2px);
-        background-size: 5px 5px;
-        background-repeat: no-repeat;
-    }
-
-    /* The caret would sit over the first row of a list box. */
-    .form-select[multiple],
-    .form-select[size]:not([size="1"]) {
-        background-image: none;
-        padding-inline-end: var(--space-5);
-    }
-}
-
 /* The same three tiers as .form-input, so a small filter field and the small
    dropdown beside it agree on height. Longhands rather than the `padding`
-   shorthand .form-input--sm uses: the shorthand would reset the fallback caret's
-   room above, which is the one thing that select cannot give up. --space-10
-   therefore stays where the fallback set it, at every tier — and where base
-   appearance is available there is no reserved room to protect, so
-   49-form-select-base.css gives the trailing side back at each tier. */
+   shorthand .form-input--sm uses, because 49-form-select-base.css sets the
+   trailing side at each tier. */
 .form-select--sm {
     min-height: var(--control-height-sm);
     padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
@@ -9407,7 +9339,6 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 /* The swatch is drawn inside the input, one padding and one border in. */
 :where(.form-color) { --inside-radius: var(--radius-control); --inside-gap: calc(var(--space-1) + 1px); }
 .form-color::-webkit-color-swatch { border: none; border-radius: var(--radius-inside); }
-.form-color::-moz-color-swatch { border: none; border-radius: var(--radius-inside); }
 
 /* ── Swatches ───────────────────────────────────────────────────────────────
    A preset palette to pick from — a label's colour, a calendar group's — as a row of
@@ -10251,7 +10182,6 @@ details.form-section--box {
     cursor: pointer;
 }
 details[open].form-section--box > summary { margin-block-end: var(--card-pad-block); }
-.form-section--box > summary::-webkit-details-marker { display: none; }
 .form-section--box > summary:focus-visible { outline: none; }
 .form-section--box > summary:focus-visible > .form-section-legend {
     outline: 2px solid var(--focus-ring);
@@ -11031,17 +10961,14 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* ── 48-form-numeric.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Range, stepper and date/time controls ──────────────────────────────────
-   The three native controls whose internals need naming per engine. Everything here
-   is a restatement of the same design in different vendor pseudo-elements — the
-   duplication is the platform's, not a choice.
+   The three native controls whose internals are reached through vendor
+   pseudo-elements.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* ── Range ──────────────────────────────────────────────────────────────────
    `appearance: none` removes the whole native widget, track included, so the track
-   and thumb are both drawn here. The two engines expose different pseudo-elements
-   and CANNOT be combined into one selector list: an unknown pseudo-element
-   invalidates the entire rule, so a shared `::-webkit-…, ::-moz-…` list would apply
-   in neither browser. Hence two blocks that look copy-pasted.
+   and thumb are both drawn here. Both engines expose the widget through the
+   `::-webkit-slider-*` pseudo-elements.
 
    Every length is logical — inline along the track, block across it — so the same
    rules draw a vertical range, whose writing mode turns both axes.
@@ -11088,21 +11015,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     border: none;
     border-radius: 50%;
 }
-.form-range::-moz-range-track {
-    block-size: var(--range-track);
-    background: var(--progress-track);
-    border-radius: var(--radius-pill);
-}
-.form-range::-moz-range-thumb {
-    inline-size: var(--range-thumb);
-    block-size: var(--range-thumb);
-    background: var(--range-on);
-    border: none;
-    border-radius: 50%;
-}
 .form-range:focus-visible { outline: none; }
 .form-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--focus-ring); }
-.form-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--focus-ring); }
 .form-range:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
 /* The value readout beside a range. Tabular and fixed-width, so the track does not
@@ -11203,7 +11117,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     z-index: calc(1 + min(1, round(down, var(--range-start) * 2, 1)));
 }
 .form-range-box > .form-range::-webkit-slider-runnable-track { background: none; }
-.form-range-box > .form-range::-moz-range-track { background: none; }
 .form-range-box > .form-range:disabled { opacity: 1; }
 .form-range-box:has(> .form-range:disabled) { opacity: var(--disabled-opacity); }
 
@@ -11211,9 +11124,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    only the thumbs take the pointer. A read-only range takes none (69-busy.css). */
 .form-range-box:has(> .form-range ~ .form-range) > .form-range { pointer-events: none; }
 .form-range-box:has(> .form-range ~ .form-range) > .form-range::-webkit-slider-thumb { pointer-events: auto; }
-.form-range-box:has(> .form-range ~ .form-range) > .form-range::-moz-range-thumb { pointer-events: auto; }
 .form-range-box:has(> .form-range ~ .form-range) > .form-range[aria-readonly="true"]::-webkit-slider-thumb { pointer-events: none; }
-.form-range-box:has(> .form-range ~ .form-range) > .form-range[aria-readonly="true"]::-moz-range-thumb { pointer-events: none; }
 
 /* The marks and their labels, in the third row: each option is a zero-width point,
    spread from the thumb's centre at min to its centre at max, with its mark and its
@@ -11329,12 +11240,10 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     text-align: center;
     border-radius: 0;
     font-variant-numeric: tabular-nums;
-    /* Hides the native spinner. Firefox needs the property, WebKit needs the
-       pseudo-element; neither implies the other. */
-    appearance: textfield;
 }
+/* Hides the native spinner. */
 .stepper .form-input::-webkit-outer-spin-button,
-.stepper .form-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper .form-input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 /* The buttons take the input's edge. A `.btn` draws `--border`, the quiet edge of a
    button on its own, and the input draws `--field-border`, the controls' 3:1 edge: side by
    side the one shared line between them was the button's, and the field ran into the
@@ -12020,23 +11929,13 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    render. Nothing in THIS file depends on that: with scripting blocked a select
    still has its theme, its drop-down and its caret, and only the copy is missing.
 
-   ── Why almost none of this is inside @supports ──
-   `::picker(select)`, `::picker-icon` and `::checkmark` are unknown selectors to a
-   browser that cannot do base appearance, and an unknown pseudo-element drops the
-   whole rule. So those rules gate themselves, and only the two `appearance`
-   declarations — which are valid property/value pairs either way — need asking.
-
-   The fallback caret lives in 45-form-controls.css behind `@supports not`, so
-   nothing here has to undo it.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Both halves, or neither. A picker only takes base appearance when its select
    already has it, so opting the select in alone gets a themed box above a
    platform-drawn list — which is worse than not opting in at all. */
-@supports (appearance: base-select) {
-    .form-select { appearance: base-select; }
-    .form-select::picker(select) { appearance: base-select; }
-}
+.form-select { appearance: base-select; }
+.form-select::picker(select) { appearance: base-select; }
 
 /* ── The closed box ─────────────────────────────────────────────────────────
    The field shape is already right: height, surface, border, radius, type and the
@@ -12051,24 +11950,21 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    rather than on `<selectedcontent>` because a select with no `<button>` of its
    own has no `<selectedcontent>` to reach — the browser's is out of the document.
 
-   `padding-inline-end` goes back to the leading side's value: the caret is a real
-   child here, so the 32px the fallback reserves for a painted one would be 32px of
-   empty space beyond it. */
-@supports (appearance: base-select) {
-    .form-select {
-        align-items: center;
-        gap: var(--space-4);
-        padding-inline-end: var(--space-5);
-        white-space: nowrap;
-        overflow: hidden;
-        text-align: start;
-    }
-
-    /* The tiers give the trailing side back too, or a small select keeps the
-       normal one's inline-end padding and comes out lopsided. */
-    .form-select--sm { padding-inline-end: var(--space-4); }
-    .form-select--lg { padding-inline-end: var(--space-7); }
+   `padding-inline-end` is the leading side's value: the caret is a real child here,
+   so no room is reserved beside it. */
+.form-select {
+    align-items: center;
+    gap: var(--space-4);
+    padding-inline-end: var(--space-5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-align: start;
 }
+
+/* The tiers give the trailing side back too, or a small select keeps the
+   normal one's inline-end padding and comes out lopsided. */
+.form-select--sm { padding-inline-end: var(--space-4); }
+.form-select--lg { padding-inline-end: var(--space-7); }
 
 /* The value, when the markup supplies its own button. A clone of the chosen
    option, so it is laid out the same way an option is — and the min-inline-size
@@ -12086,20 +11982,15 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-select selectedcontent .option-hint { display: none; }
 
 /* The base-appearance select lays the label and the hint out itself, so the
-   separator between them is noise here and goes. It exists for the fallback
-   below, where an <option> is one text node and the two would otherwise run
-   together — "Frankfurteu-central-1" — in the list and in the closed box alike. */
-@supports (appearance: base-select) {
-    .form-select .option-sep { display: none; }
-}
+   separator between them is noise here and goes. */
+.form-select .option-sep { display: none; }
 
 /* ── The caret ──────────────────────────────────────────────────────────────
-   The same arrow the fallback paints, drawn once as a box instead of twice as a
-   background: two 5px triangles side by side. `margin-inline-start: auto` is what
+   An arrow drawn once as a box: two 5px triangles side by side. `margin-inline-start: auto` is what
    holds it at the trailing edge — the flex layout is logical, so this is the whole
    of the RTL story for the base-appearance select.
 
-   It turns over when the list is open, which the painted caret could never do. */
+   It turns over when the list is open. */
 .form-select::picker-icon {
     content: '';
     width: 10px;
@@ -12174,9 +12065,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     box-shadow: var(--shadow-dropdown);
     color: var(--fg);
     font-size: var(--text-4);
-    /* One edge, because there is only one placement now. `margin-block` on both was
-       the workaround for the UA's fallback list, which flipped the panel above the
-       select without carrying the margin with it and left it sitting flush. */
+    /* One edge, because there is one placement. */
     margin-block-start: var(--space-2);
     opacity: 0;
     /* `display` and `overlay` are discrete, and without allow-discrete the panel
@@ -12247,10 +12136,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 
    A margin between adjacent rows, and NOT `display: flex` with a `gap` on the picker,
    which is the obvious way to write it: forcing a display on `::picker(select)`
-   CRASHES the renderer in Chromium 141 — the whole tab, not the control. Fixed by
-   152, but 141 is a version consuming apps are still on. The margin needs no display
-   change and reaches the rows inside an `<optgroup>` for free, which the picker's own
-   gap would not have done anyway. */
+   crashed the renderer in Chromium 141, the whole tab and not the control. The margin
+   needs no display change and reaches the rows inside an `<optgroup>` for free, which
+   the picker's own gap would not do. */
 .form-select option + option { margin-block-start: var(--space-1); }
 
 /* :focus is the option the keyboard is on, which is a different thing from the one
@@ -12318,13 +12206,12 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
        <optgroup label="Regions"><legend>Regions</legend> … </optgroup>
 
    The attribute's heading is drawn by the browser outside this document and cannot be
-   themed — the rules below would do nothing to it — so it is what a browser without base
-   appearance shows, and the `<legend>` is what this one does. Keep both.
+   themed — the rules below would do nothing to it — so the `<legend>` is what is drawn
+   here. Keep both.
 
    One line divides two groups, and the CSS draws it: the second group takes a hairline
    and a step of space above it, so there is nothing to write between groups. An `<hr>`
-   between them was the habit, and it drew a second line beside this one, and beside the
-   platform's own in a browser that separates its groups itself — so an `<hr>` that
+   between them was the habit, and it drew a second line beside this one, so an `<hr>` that
    directly precedes a group is the divider and the group draws none. `<hr>` is for the
    place a group is not: between loose options.
 
@@ -12358,80 +12245,72 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    picker to place and no caret to draw. What it needs is `border-box` — base
    appearance hands a list box `content-box`, so a width set on it comes out wider
    than everything beside it — and the row arithmetic below. */
-@supports (appearance: base-select) {
-    .form-select[multiple],
-    .form-select[size]:not([size="1"]) {
-        box-sizing: border-box;
-        --surface-here: var(--bg);
-        --muted-here: var(--muted);
-        white-space: normal;
-        overflow: auto;
-        /* ── The box is measured here, not left to `size` ──
-           A list box the browser sizes is exactly `size` times its own LINE-HEIGHT
-           tall — border and padding included, because everything here is
-           `border-box` — and it decides that before it knows anything about the rows
-           inside. So any block padding came straight out of the rows: `size="4"` drew
-           two and a half of the four rows it had asked for, above a scrollbar it
-           should not have had, and the panel therefore had to keep none. Which is
-           what left every list box's first row flush against its own top border,
-           alone among the panels in this library.
+.form-select[multiple],
+.form-select[size]:not([size="1"]) {
+    box-sizing: border-box;
+    --surface-here: var(--bg);
+    --muted-here: var(--muted);
+    white-space: normal;
+    overflow: auto;
+    /* ── The box is measured here, not left to `size` ──
+       A list box the browser sizes is exactly `size` times its own LINE-HEIGHT
+       tall — border and padding included, because everything here is
+       `border-box` — and it decides that before it knows anything about the rows
+       inside. So any block padding came straight out of the rows: `size="4"` drew
+       two and a half of the four rows it had asked for, above a scrollbar it
+       should not have had, and the panel therefore had to keep none. Which is
+       what left every list box's first row flush against its own top border,
+       alone among the panels in this library.
 
-           `attr()` is what breaks that: the height is declared as the row budget PLUS
-           the padding, so the padding no longer competes with the rows. The row is
-           still built to fit — `2.4`, which lands it on the height a `.menu-item` has
-           — and the arithmetic below is exact rather than approximate.
+       `attr()` is what breaks that: the height is declared as the row budget PLUS
+       the padding, so the padding no longer competes with the rows. The row is
+       still built to fit — `2.4`, which lands it on the height a `.menu-item` has
+       — and the arithmetic below is exact rather than approximate.
 
-           `max(2, …)` is a floor, not a preference: `size="0"` is legal to write and
-           would otherwise compute a box with no height at all. The fallback `4` is for
-           `multiple` with no `size`, which is the number the browser uses too.
+       `max(2, …)` is a floor, not a preference: `size="0"` is legal to write and
+       would otherwise compute a box with no height at all. The default `4` is for
+       `multiple` with no `size`, which is the number the browser uses too. */
+    block-size: calc(max(2, attr(size type(<number>), 4)) * 2.4em + var(--space-2) * 2);
+    /* Both axes now, so a row's rounded hover and `:checked` fill sit at the same
+       inset from the box's border as a `::picker(select)` row does from the
+       panel's. */
+    padding: var(--space-2);
+    /* The row height, the same 2.4 as `block-size` above, so the two cannot disagree. */
+    line-height: 2.4;
+}
+/* Two pixels per row out of the budget, for the gap below it. The box is `size`
+   rows plus the padding, so what has to come out of the rows is exactly the gaps
+   between them — and there is one fewer of those than there are rows, which is
+   what pays for the box's own 2px border. `size` rows in a `size` box therefore
+   fit exactly, with no scrollbar and no sliver of panel under the last one. */
+.form-select[multiple] option,
+.form-select[size]:not([size="1"]) option {
+    padding-block: 0;
+    line-height: calc(2.4em - 2px);
+}
+/* The same gap a `::picker(select)` row gets, and for the same reason now that a
+   chosen row is filled: without it two chosen rows next to each other merged
+   into one tinted block. It has to be paid for out of the `size` budget, which
+   is what the three pixels above are — this is the one measurement in the file
+   where the row height and the gap are a single sum. */
+.form-select[multiple] option + option,
+.form-select[size]:not([size="1"]) option + option {
+    margin-block-start: var(--space-1);
+}
 
-           A browser without typed `attr()` drops the declaration and gets `auto`,
-           which is the browser-sized box above — the rows lose the padding again and
-           the box scrolls one row early. Nothing else changes, and the floor is
-           current Chromium, which has had it since 133. */
-        block-size: calc(max(2, attr(size type(<number>), 4)) * 2.4em + var(--space-2) * 2);
-        /* Both axes now, so a row's rounded hover and `:checked` fill sit at the same
-           inset from the box's border as a `::picker(select)` row does from the
-           panel's. */
-        padding: var(--space-2);
-        /* Only the fallback path reads this — `block-size` above has already decided
-           the height. It is the same 2.4, so the two cannot disagree. */
-        line-height: 2.4;
-    }
-    /* Two pixels per row out of the budget, for the gap below it. The box is `size`
-       rows plus the padding, so what has to come out of the rows is exactly the gaps
-       between them — and there is one fewer of those than there are rows, which is
-       what pays for the box's own 2px border. `size` rows in a `size` box therefore
-       fit exactly, with no scrollbar and no sliver of panel under the last one. */
-    .form-select[multiple] option,
-    .form-select[size]:not([size="1"]) option {
-        padding-block: 0;
-        line-height: calc(2.4em - 2px);
-    }
-    /* The same gap a `::picker(select)` row gets, and for the same reason now that a
-       chosen row is filled: without it two chosen rows next to each other merged
-       into one tinted block. It has to be paid for out of the `size` budget, which
-       is what the three pixels above are — this is the one measurement in the file
-       where the row height and the gap are a single sum. */
-    .form-select[multiple] option + option,
-    .form-select[size]:not([size="1"]) option + option {
-        margin-block-start: var(--space-1);
-    }
+/* A row carrying `.option-text` is two lines and cannot live inside the
+   single-line budget above — squeezed into it, the second line was clipped by
+   the row below. It gets its block padding back and measures itself.
 
-    /* A row carrying `.option-text` is two lines and cannot live inside the
-       single-line budget above — squeezed into it, the second line was clipped by
-       the row below. It gets its block padding back and measures itself.
-
-       The cost is that `size` stops being the number of rows on show: the box is
-       still `size` times the box's own line-height, and these rows are taller than
-       that. Which is the honest outcome — a list of two-line rows has no single row
-       height to divide by — and the box scrolls, as it already does for a list
-       longer than `size`. Set `size` to about half the rows you want visible. */
-    .form-select[multiple] option:has(.option-text),
-    .form-select[size]:not([size="1"]) option:has(.option-text) {
-        padding-block: var(--space-3);
-        line-height: round(1.4em, 2px);
-    }
+   The cost is that `size` stops being the number of rows on show: the box is
+   still `size` times the box's own line-height, and these rows are taller than
+   that. Which is the honest outcome — a list of two-line rows has no single row
+   height to divide by — and the box scrolls, as it already does for a list
+   longer than `size`. Set `size` to about half the rows you want visible. */
+.form-select[multiple] option:has(.option-text),
+.form-select[size]:not([size="1"]) option:has(.option-text) {
+    padding-block: var(--space-3);
+    line-height: round(1.4em, 2px);
 }
 }
 
@@ -13639,7 +13518,6 @@ a.chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     font-size: var(--text-2);
     font-variant-numeric: tabular-nums;
     user-select: none;
-    -webkit-user-select: none;
 }
 .chart-grid line {
     stroke: var(--border);
@@ -14498,7 +14376,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     border-radius: inherit;
     /* No selection highlight across the toolbar and the labels while dragging the view. */
     user-select: none;
-    -webkit-user-select: none;
 }
 .graph--sm { --graph-height: 18rem; }
 .graph--lg { --graph-height: 38rem; }
@@ -15348,8 +15225,8 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    and cut short with an ellipsis, and the title row is at least a control tall: actions
    of the ordinary height fit beside it, a `.btn--lg` does not.
 
-   Progressive: an engine without scroll-driven animations, and a reader who asked for
-   reduced motion, get the ordinary head, which scrolls away with the page.
+   A reader who asked for reduced motion gets the ordinary head, which scrolls away with
+   the page.
 
    Each fold is two animations: the ramp over the first --page-head-range of scrolling,
    which fills only backwards, and a hold of the folded state from there to one pixel past
@@ -15363,45 +15240,41 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     --page-head-fold: calc(var(--space-2) + var(--page-head-lede));
     --page-head-range: calc(var(--space-11) * 2);
 }
-/* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
-   the shorthand and would fold the head on a timer, once, on load. */
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .page-head--collapse {
-        position: sticky;
-        /* The page's top edge, through its padding (16-frame-page-scroll.css). */
-        inset-block-start: var(--page-sticky-top, 0px);
-        z-index: 60;
-        background: var(--surface-here, var(--bg));
-        animation: sedna-page-head-fold linear backwards, sedna-page-head-edge linear backwards,
-            sedna-page-head-folded linear none, sedna-page-head-edged linear none;
-        animation-composition: add, replace, add, replace;
-        animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
-            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
-    }
-    /* What the folded head covers, from the scroller's edge: its title row and the padding
-       it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
-    :has(> .page-head--collapse) {
-        --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
-    }
-    /* The title is at least as tall as the actions beside it, so folding the line under
-       it takes exactly that line off the head. */
-    .page-head--collapse .page-head-text > :is(h1, h2, h3) {
-        min-block-size: var(--control-height);
-        align-content: center;
-    }
-    .page-head--collapse .page-head-text > p {
-        overflow: hidden;
-        line-height: var(--page-head-lede);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        animation: sedna-page-head-fold-lede linear backwards, sedna-page-head-fade linear backwards,
-            sedna-page-head-folded-lede linear none, sedna-page-head-faded linear none;
-        animation-composition: add, replace, add, replace;
-        animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
-            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
-    }
+.page-head--collapse {
+    position: sticky;
+    /* The page's top edge, through its padding (16-frame-page-scroll.css). */
+    inset-block-start: var(--page-sticky-top, 0px);
+    z-index: 60;
+    background: var(--surface-here, var(--bg));
+    animation: sedna-page-head-fold linear backwards, sedna-page-head-edge linear backwards,
+        sedna-page-head-folded linear none, sedna-page-head-edged linear none;
+    animation-composition: add, replace, add, replace;
+    animation-timeline: scroll();
+    animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+        var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
+}
+/* What the folded head covers, from the scroller's edge: its title row and the padding
+   it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
+:has(> .page-head--collapse) {
+    --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
+}
+/* The title is at least as tall as the actions beside it, so folding the line under
+   it takes exactly that line off the head. */
+.page-head--collapse .page-head-text > :is(h1, h2, h3) {
+    min-block-size: var(--control-height);
+    align-content: center;
+}
+.page-head--collapse .page-head-text > p {
+    overflow: hidden;
+    line-height: var(--page-head-lede);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: sedna-page-head-fold-lede linear backwards, sedna-page-head-fade linear backwards,
+        sedna-page-head-folded-lede linear none, sedna-page-head-faded linear none;
+    animation-composition: add, replace, add, replace;
+    animation-timeline: scroll();
+    animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+        var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
 }
 /* Added to the margin and padding the head already has, so a head under a breadcrumb,
    with the page's rhythm above it, folds the same. The padding and the folded line are
@@ -16148,23 +16021,21 @@ td.diff-gap { background: var(--surface-soft); }
     inherits: false;
     initial-value: 0px;
 }
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .tabs, .topbar-nav {
-        /* How far an end fades: the length of the ramps and of the ranges they run over. A
-           forced-colours page sets `--strip-fade-on` to 0, which makes it nothing, so no mask
-           hides the system-coloured text (71-forced-colors.css). */
-        --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
-        mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
-            currentColor calc(100% - var(--strip-fade-end)), transparent);
-        animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
-        animation-timeline: scroll(self inline);
-        animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
-    }
-    /* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
-    .tabs:dir(rtl), .topbar-nav:dir(rtl) {
-        mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
-            currentColor calc(100% - var(--strip-fade-end)), transparent);
-    }
+.tabs, .topbar-nav {
+    /* How far an end fades: the length of the ramps and of the ranges they run over. A
+       forced-colours page sets `--strip-fade-on` to 0, which makes it nothing, so no mask
+       hides the system-coloured text (71-forced-colors.css). */
+    --strip-fade-size: calc(var(--space-10) * var(--strip-fade-on, 1));
+    mask-image: linear-gradient(to right, transparent, currentColor var(--strip-fade-start),
+        currentColor calc(100% - var(--strip-fade-end)), transparent);
+    animation: sedna-strip-fade-start linear backwards, sedna-strip-fade-start-held linear none, sedna-strip-fade-end linear backwards;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--strip-fade-size), var(--strip-fade-size) calc(100% + 1px), calc(100% - var(--strip-fade-size)) 100%;
+}
+/* rtl-ok: a gradient runs along a physical direction; the start is on the right here. */
+.tabs:dir(rtl), .topbar-nav:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, currentColor var(--strip-fade-start),
+        currentColor calc(100% - var(--strip-fade-end)), transparent);
 }
 @keyframes sedna-strip-fade-start {
     from { --strip-fade-start: 0px; }
@@ -16326,7 +16197,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     user-select: none;
     border-radius: var(--radius-small);
 }
-.page-toc-fold > .page-toc-title::-webkit-details-marker { display: none; }
 .page-toc-fold > .page-toc-title:hover { color: var(--fg); }
 .page-toc-fold > .page-toc-title:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 /* The caret the nav group draws, at the end of the title. */
@@ -16398,8 +16268,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 /* The fade at an end with more past it: how far the nav has scrolled, as a
    scroll-driven animation of its own, so nothing measures. A nav with nothing to
-   scroll — stacked, or short — has no timeline, and the two lengths stay at nothing.
-   Only behind @supports, as `.back-to-top` is. */
+   scroll — stacked, or short — has no timeline, and the two lengths stay at nothing. */
 @property --page-toc-fade-start {
     syntax: '<length>';
     inherits: false;
@@ -16410,15 +16279,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     inherits: false;
     initial-value: 0px;
 }
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .page-toc {
-        animation: sedna-page-toc-fade linear both;
-        animation-timeline: scroll(self);
-        /* One pixel past the end, so the animation is never finished: a finished one keeps
-           its last frame when the nav stops scrolling, and the fade would stay on a nav
-           that fits. */
-        animation-range: 0% calc(100% + 1px);
-    }
+.page-toc {
+    animation: sedna-page-toc-fade linear both;
+    animation-timeline: scroll(self);
+    /* One pixel past the end, so the animation is never finished: a finished one keeps
+       its last frame when the nav stops scrolling, and the fade would stay on a nav
+       that fits. */
+    animation-range: 0% calc(100% + 1px);
 }
 @keyframes sedna-page-toc-fade {
     0%       { --page-toc-fade-start: 0px;             --page-toc-fade-end: var(--space-10); }
@@ -16514,8 +16381,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 
    It sticks to the bottom of what scrolls the page — the page pads that edge clear of
    the home indicator and the frame's bottom bar — and comes in once the page has
-   scrolled a screen down: a scroll-driven fade, so nothing measures. Where the engine
-   has no scroll-driven animation it is always there. `--back-to-top-after` is how far
+   scrolled a screen down: a scroll-driven fade, so nothing measures. `--back-to-top-after` is how far
    the page scrolls first. */
 .back-to-top {
     --back-to-top-after: 100vh;
@@ -16548,21 +16414,17 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         inset-block-end: calc(var(--space-8) + var(--bottombar-reach));
     }
 }
-/* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
-   the shorthand, runs the fade once on a timer, and leaves the button hidden for good. */
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    /* Hidden by itself, and shown by two animations that follow the scroll: the ramp, and a
-       hold of the shown state to one pixel past the end of the range. With no timeline —
-       the page no longer scrolls — neither applies and the button is gone; a finished
-       animation would have kept it. */
-    .back-to-top {
-        opacity: 0;
-        visibility: hidden;
-        animation: sedna-back-to-top linear none, sedna-back-to-top-held linear none;
-        animation-timeline: scroll();
-        animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11)),
-            calc(var(--back-to-top-after) + var(--space-11)) calc(100% + 1px);
-    }
+/* Hidden by itself, and shown by two animations that follow the scroll: the ramp, and a
+   hold of the shown state to one pixel past the end of the range. With no timeline —
+   the page no longer scrolls — neither applies and the button is gone; a finished
+   animation would have kept it. */
+.back-to-top {
+    opacity: 0;
+    visibility: hidden;
+    animation: sedna-back-to-top linear none, sedna-back-to-top-held linear none;
+    animation-timeline: scroll();
+    animation-range: var(--back-to-top-after) calc(var(--back-to-top-after) + var(--space-11)),
+        calc(var(--back-to-top-after) + var(--space-11)) calc(100% + 1px);
 }
 @keyframes sedna-back-to-top {
     from { opacity: 0; visibility: hidden; }
@@ -16827,7 +16689,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 /* The hold that opens a menu at the pointer (22-menu.js) would fight the platform's own touch
    callout and loupe, as a hint's does. */
 @media (hover: none) and (pointer: coarse) {
-    [data-menu-context] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    [data-menu-context] { -webkit-touch-callout: none; user-select: none; }
 }
 
 /* ── A menu at the pointer ──────────────────────────────────────────────────
@@ -17720,7 +17582,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .tr-filter .input-affix:first-child + .form-input { padding-inline-start: 0; }
 .tr-filter .input-affix:not(:first-child, :last-child) { padding-inline: 0; }
 .tr-filter .form-input::-webkit-inner-spin-button,
-.tr-filter .form-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tr-filter .form-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 
 /* ── A filtered column ──────────────────────────────────────────────────────
    `.col-filtered` on the header cell of a column whose filter is set, and on its
@@ -18397,7 +18259,6 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     color: var(--fg);
     cursor: pointer;
     user-select: none;
-    -webkit-user-select: none;
 }
 .listbox [role="option"] > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-7); line-height: 1; }
 .listbox [role="group"] { display: flex; flex-direction: column; gap: var(--space-1); }
@@ -18880,9 +18741,7 @@ html { --group-head-h: 2rem; }
    deterministic, not a race, and it appears only once something other than a click
    opens the disclosure.
 
-   The marker is drawn as a rotating caret. `list-style: none` plus
-   `::-webkit-details-marker` is needed because the two engines expose the default
-   triangle differently, and neither alone removes it everywhere. */
+   The marker is drawn as a rotating caret; `list-style: none` removes the default one. */
 .accordion { border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }
 /* Inside a card, edge to edge: the card draws the frame, so the accordion gives up its
    own border and corners, as `.code-block--flush` does. */
@@ -18901,7 +18760,6 @@ html { --group-head-h: 2rem; }
     list-style: none;
     user-select: none;
 }
-.accordion summary::-webkit-details-marker { display: none; }
 .accordion summary:hover { background: var(--bg-hover); }
 .accordion summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* The caret goes last so the label starts at the same place whatever the state. */
@@ -19263,7 +19121,6 @@ html { --group-head-h: 2rem; }
        lands on a phone by definition, so this is the one control in the library
        that would be under a thumb-height home indicator on every device that has
        one. It rises above the frame's bottom bar the same way, too. */
-    inset-block-end: calc(var(--space-8) + var(--safe-block-end));
     inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 60;
@@ -19318,7 +19175,6 @@ html { --group-head-h: 2rem; }
        the dial flips like any other upward menu where there is no room above it. */
     --panel-placement: block-start;
     position: fixed;
-    inset-block-end: calc(var(--space-8) + var(--safe-block-end));
     inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 60;
@@ -19978,7 +19834,6 @@ html { --group-head-h: 2rem; }
 :where([data-drag-zone] > [data-drag-item]:not([aria-disabled="true"]):not(:has([data-drag-handle]))) {
     cursor: grab;
     user-select: none;
-    -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
 
@@ -19992,7 +19847,6 @@ html { --group-head-h: 2rem; }
     cursor: grab;
     touch-action: none;
     user-select: none;
-    -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
 :where([data-drag-item][aria-disabled="true"] [data-drag-handle]) { cursor: not-allowed; }
@@ -21327,7 +21181,6 @@ dialog.lightbox::before {
     cursor: pointer;
     list-style: none;
 }
-.media-transcript > summary::-webkit-details-marker { display: none; }
 .media-transcript > summary:hover { background: var(--bg-hover); }
 .media-transcript > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .media-transcript > summary::after {
@@ -22135,7 +21988,6 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 .text-shimmer,
 .reasoning[data-state="running"] .reasoning-label {
     background: linear-gradient(90deg, var(--muted) 0 38%, var(--fg) 50%, var(--muted) 62% 100%) 0 0 / 300% 100%;
-    -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
     animation: text-shimmer var(--shimmer-duration) linear infinite;
@@ -22471,7 +22323,6 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     list-style: none;
     transition: color var(--motion-fast);
 }
-.reasoning > summary::-webkit-details-marker { display: none; }
 .reasoning > summary:hover { color: var(--fg); }
 .reasoning > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-small); }
 .reasoning-chevron { inline-size: 1.25rem; text-align: center; font-size: var(--text-6); transition: rotate var(--motion-fast); }
@@ -22537,7 +22388,6 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     cursor: pointer;
     list-style: none;
 }
-.agent-step > summary::-webkit-details-marker { display: none; }
 .agent-step-label { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; }
 .agent-step-label > i { color: var(--muted); font-size: var(--text-5); }
 .agent-step-meta { margin-inline-start: auto; color: var(--muted); font-size: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
@@ -22694,7 +22544,6 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     list-style: none;
     transition: background var(--motion-fast);
 }
-.agent-tool > summary::-webkit-details-marker { display: none; }
 .agent-tool > summary:hover { background: var(--bg-hover); }
 .agent-tool > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-surface); }
 .agent-tool[open] > summary { border-block-end: 1px solid var(--border); }
@@ -25815,7 +25664,6 @@ button.inbox-item-title {
     list-style: none;
     cursor: pointer;
 }
-.output-details > summary::-webkit-details-marker { display: none; }
 .output-details > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .output-details > summary::before {
     content: '';
@@ -26009,7 +25857,6 @@ button.inbox-item-title {
     list-style: none;
     cursor: pointer;
 }
-.output-frames-fold > summary::-webkit-details-marker { display: none; }
 .output-frames-fold > summary::before {
     content: '';
     display: inline-block;
@@ -26071,7 +25918,6 @@ button.inbox-item-title {
     cursor: pointer;
     font-weight: 600;
 }
-.test-suite > summary::-webkit-details-marker { display: none; }
 .test-suite > summary::before {
     content: '';
     flex: none;
@@ -29316,34 +29162,6 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 /* The switch knob travels from the inline start to the inline end. Its resting
    position is already logical; only the journey needs mirroring. */
 [dir="rtl"] .switch input[type="checkbox"]:checked::after { transform: translateX(-15px); }
-
-/* The select's FALLBACK caret is two gradients positioned from 100%, which is the
-   physical right edge whatever the direction. Mirrored by measuring from 0%
-   instead, and the reserved padding swaps sides with it.
-
-   Behind the same `@supports not` gate as the caret itself in 45-form-controls.css,
-   and for the same reason: where base appearance is available the caret is a real
-   `::picker-icon` box held at the trailing edge by an auto margin, so it mirrors on
-   its own. Without the gate these rules would paint a second, sideways caret over
-   it and put 32px of reserved room back on the wrong side. */
-@supports not (appearance: base-select) {
-    [dir="rtl"] .form-select {
-        padding-inline-end: var(--space-5);
-        padding-inline-start: var(--space-10);
-        background-position:
-            calc(0% + 12px) calc(50% - 2px),
-            calc(0% + 17px) calc(50% - 2px);
-    }
-    /* The two triangles also swap, or the caret points sideways: the left-hand box has
-       to be the one filled towards the top-left. */
-    [dir="rtl"] .form-select {
-        background-image:
-            linear-gradient(135deg, var(--muted) 50%, transparent 50%),
-            linear-gradient(45deg,  transparent 50%, var(--muted) 50%);
-    }
-    [dir="rtl"] .form-select[multiple],
-    [dir="rtl"] .form-select[size]:not([size="1"]) { padding-inline-start: var(--space-5); }
-}
 
 /* The drawer slides in from an inline edge; `inset-inline-end` already puts it on
    the correct side, so only the direction of travel is wrong. */

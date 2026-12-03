@@ -1129,12 +1129,9 @@ frame's own `.page` is a scroll container.
 `AnchoredPanelTests` pins the menu and popover behaviour, including the two cases
 that must NOT close.
 
-**Scroll-driven animations are declared only inside `@supports (animation-timeline: scroll())`**, for a
-sharper reason: they fail *incorrectly*. A browser that drops `animation-timeline` leaves the rest of the
-`animation` shorthand running, so the animation plays on a timer instead of not at all. Inside the
-block, an engine without them gets the static form — `.page-head--collapse` an ordinary head,
-`.back-to-top` a button that is always there — and `ReducedMotionTests` reads the block's rules like
-any others, so each still needs its off switch.
+**Scroll-driven animations are declared without a feature query**, because both engines ship
+`animation-timeline`. `ReducedMotionTests` reads their rules like any others, so each still needs its
+off switch.
 
 ## Out of scope
 

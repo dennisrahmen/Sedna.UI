@@ -236,14 +236,8 @@ Consequences visible in the CSS:
   `.menu` and `.form-combo-panel` depend on it, and both engines ship it. In an engine without it they
   do not degrade — the panel lands at its static position and the popover centres itself in the
   viewport.
-- **The select is a customizable select where the engine has one.** `.form-select` sets
-  `appearance: base-select`, so the drop-down is a panel in the page rather than a platform widget, and
-  an `<option>` may hold markup. In an engine without it the control is the platform's own select with
-  a painted caret — the two
-  paths are exclusive, behind `@supports`, and neither is a script. The accessible name, the
-  keyboard and typeahead are the browser's in both, because it is the same `<select>` either way.
-- **Scroll-driven animations only behind `@supports (animation-timeline: scroll())`** — they fail
-  *incorrectly*: a browser that drops `animation-timeline` leaves the rest of the `animation` shorthand
-  running, so the animation plays on a timer instead of not at all. Behind the query an engine without
-  them gets the static form: `.page-head--collapse` is an ordinary head and `.back-to-top` is always
-  there. Under reduced motion the head does not fold and the button comes in without a fade.
+- **The select is a customizable select.** `.form-select` sets `appearance: base-select`, so the
+  drop-down is a panel in the page rather than a platform widget, and an `<option>` may hold markup. The
+  accessible name, the keyboard and typeahead are the browser's, because it is the same `<select>`.
+- **Scroll-driven animations are declared without a feature query**, because both engines ship them.
+  Under reduced motion the head does not fold and the button comes in without a fade.

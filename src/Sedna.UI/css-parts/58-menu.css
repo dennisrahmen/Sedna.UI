@@ -250,7 +250,7 @@
 /* The hold that opens a menu at the pointer (22-menu.js) would fight the platform's own touch
    callout and loupe, as a hint's does. */
 @media (hover: none) and (pointer: coarse) {
-    [data-menu-context] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    [data-menu-context] { -webkit-touch-callout: none; user-select: none; }
 }
 
 /* ── A menu at the pointer ──────────────────────────────────────────────────

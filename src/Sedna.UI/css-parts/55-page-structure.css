@@ -45,8 +45,8 @@
    and cut short with an ellipsis, and the title row is at least a control tall: actions
    of the ordinary height fit beside it, a `.btn--lg` does not.
 
-   Progressive: an engine without scroll-driven animations, and a reader who asked for
-   reduced motion, get the ordinary head, which scrolls away with the page.
+   A reader who asked for reduced motion gets the ordinary head, which scrolls away with
+   the page.
 
    Each fold is two animations: the ramp over the first --page-head-range of scrolling,
    which fills only backwards, and a hold of the folded state from there to one pixel past
@@ -60,45 +60,41 @@
     --page-head-fold: calc(var(--space-2) + var(--page-head-lede));
     --page-head-range: calc(var(--space-11) * 2);
 }
-/* Only behind @supports: an engine that drops `animation-timeline` keeps the rest of
-   the shorthand and would fold the head on a timer, once, on load. */
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .page-head--collapse {
-        position: sticky;
-        /* The page's top edge, through its padding (16-frame-page-scroll.css). */
-        inset-block-start: var(--page-sticky-top, 0px);
-        z-index: 60;
-        background: var(--surface-here, var(--bg));
-        animation: sedna-page-head-fold linear backwards, sedna-page-head-edge linear backwards,
-            sedna-page-head-folded linear none, sedna-page-head-edged linear none;
-        animation-composition: add, replace, add, replace;
-        animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
-            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
-    }
-    /* What the folded head covers, from the scroller's edge: its title row and the padding
-       it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
-    :has(> .page-head--collapse) {
-        --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
-    }
-    /* The title is at least as tall as the actions beside it, so folding the line under
-       it takes exactly that line off the head. */
-    .page-head--collapse .page-head-text > :is(h1, h2, h3) {
-        min-block-size: var(--control-height);
-        align-content: center;
-    }
-    .page-head--collapse .page-head-text > p {
-        overflow: hidden;
-        line-height: var(--page-head-lede);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        animation: sedna-page-head-fold-lede linear backwards, sedna-page-head-fade linear backwards,
-            sedna-page-head-folded-lede linear none, sedna-page-head-faded linear none;
-        animation-composition: add, replace, add, replace;
-        animation-timeline: scroll();
-        animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
-            var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
-    }
+.page-head--collapse {
+    position: sticky;
+    /* The page's top edge, through its padding (16-frame-page-scroll.css). */
+    inset-block-start: var(--page-sticky-top, 0px);
+    z-index: 60;
+    background: var(--surface-here, var(--bg));
+    animation: sedna-page-head-fold linear backwards, sedna-page-head-edge linear backwards,
+        sedna-page-head-folded linear none, sedna-page-head-edged linear none;
+    animation-composition: add, replace, add, replace;
+    animation-timeline: scroll();
+    animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+        var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
+}
+/* What the folded head covers, from the scroller's edge: its title row and the padding
+   it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
+:has(> .page-head--collapse) {
+    --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
+}
+/* The title is at least as tall as the actions beside it, so folding the line under
+   it takes exactly that line off the head. */
+.page-head--collapse .page-head-text > :is(h1, h2, h3) {
+    min-block-size: var(--control-height);
+    align-content: center;
+}
+.page-head--collapse .page-head-text > p {
+    overflow: hidden;
+    line-height: var(--page-head-lede);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: sedna-page-head-fold-lede linear backwards, sedna-page-head-fade linear backwards,
+        sedna-page-head-folded-lede linear none, sedna-page-head-faded linear none;
+    animation-composition: add, replace, add, replace;
+    animation-timeline: scroll();
+    animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
+        var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
 }
 /* Added to the margin and padding the head already has, so a head under a breadcrumb,
    with the page's rhythm above it, folds the same. The padding and the folded line are

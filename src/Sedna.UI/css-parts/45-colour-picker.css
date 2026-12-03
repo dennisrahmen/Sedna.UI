@@ -114,25 +114,13 @@
     direction: ltr;
 }
 .form-range.form-range--hue::-webkit-slider-runnable-track { background: var(--spectrum-hues); }
-.form-range.form-range--hue::-moz-range-track { background: var(--spectrum-hues); }
 .form-range.form-range--alpha::-webkit-slider-runnable-track {
-    background:
-        linear-gradient(to right, transparent, var(--picker-opaque)),
-        repeating-conic-gradient(var(--border) 0 25%, var(--surface-soft) 0 50%) 0 0 / calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
-}
-.form-range.form-range--alpha::-moz-range-track {
     background:
         linear-gradient(to right, transparent, var(--picker-opaque)),
         repeating-conic-gradient(var(--border) 0 25%, var(--surface-soft) 0 50%) 0 0 / calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
 }
 .form-range.form-range--hue::-webkit-slider-thumb,
 .form-range.form-range--alpha::-webkit-slider-thumb {
-    background: transparent;
-    border: 2px solid var(--spectrum-white);
-    box-shadow: 0 0 0 1px var(--spectrum-black), inset 0 0 0 1px var(--spectrum-black);
-}
-.form-range.form-range--hue::-moz-range-thumb,
-.form-range.form-range--alpha::-moz-range-thumb {
     background: transparent;
     border: 2px solid var(--spectrum-white);
     box-shadow: 0 0 0 1px var(--spectrum-black), inset 0 0 0 1px var(--spectrum-black);
