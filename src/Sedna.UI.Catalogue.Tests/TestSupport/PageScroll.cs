@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using Sedna.UI.Tests.TestSupport;
 
 namespace Sedna.UI.Catalogue.Tests.TestSupport;
 
@@ -28,7 +29,7 @@ internal static class PageScroll
         """;
 
     /// <summary>Defines <c>window.sednaPage</c> on the page, once per document.</summary>
-    public static Task Install(IPage page) => page.EvaluateAsync(Script);
+    public static Task Install(IPage page) => Js.Run(page, Script);
 
     /// <summary>How far the page scrolls, in the scroller's own pixels.</summary>
     public static async Task<double> Max(IPage page)
@@ -41,6 +42,6 @@ internal static class PageScroll
     public static async Task To(IPage page, double y)
     {
         await Install(page);
-        await page.EvaluateAsync("y => window.sednaPage.to(y)", y);
+        await Js.Run(page, "y => window.sednaPage.to(y)", y);
     }
 }
