@@ -95,17 +95,17 @@ function edgeTools(g) {
         }
     }
 
-    // Placed once for everything that moved in one turn — a layout moves every record — and again two frames on, when the
-    // engine has drawn: a record that changed size has its link's midpoint worked out when it is drawn, not before.
-    let framed = false;
+    // Placed once for everything that moved in one turn — a layout moves every record — and again when the engine has
+    // drawn: a record that changed size has its link's midpoint worked out when it is drawn, not before.
+    let drawn = false;
     const soon = () => {
         if (!queued) {
             queued = true;
             queueMicrotask(place);
         }
-        if (!framed) {
-            framed = true;
-            requestAnimationFrame(() => requestAnimationFrame(() => { framed = false; place(); }));
+        if (!drawn) {
+            drawn = true;
+            cy.one('render', () => { drawn = false; place(); });
         }
     };
 
@@ -124,14 +124,14 @@ function edgeTools(g) {
     }
 
     cy.on('viewport resize', soon);
-    cy.on('position data', 'node', soon);
+    cy.on('position', 'node', soon);
     g.el.addEventListener('click', onClick);
 
     return {
         sync,
         destroy() {
             cy.off('viewport resize', soon);
-            cy.off('position data', 'node', soon);
+            cy.off('position', 'node', soon);
             g.el.removeEventListener('click', onClick);
             for (const copy of copies.values()) copy.remove();
             copies.clear();

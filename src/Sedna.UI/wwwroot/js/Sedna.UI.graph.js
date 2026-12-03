@@ -2787,15 +2787,15 @@ function edgeTools(g) {
             if (!off) copy.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
         }
     }
-    let framed = false;
+    let drawn = false;
     const soon = () => {
         if (!queued) {
             queued = true;
             queueMicrotask(place);
         }
-        if (!framed) {
-            framed = true;
-            requestAnimationFrame(() => requestAnimationFrame(() => { framed = false; place(); }));
+        if (!drawn) {
+            drawn = true;
+            cy.one('render', () => { drawn = false; place(); });
         }
     };
     function onClick(ev) {
@@ -2812,13 +2812,13 @@ function edgeTools(g) {
         }
     }
     cy.on('viewport resize', soon);
-    cy.on('position data', 'node', soon);
+    cy.on('position', 'node', soon);
     g.el.addEventListener('click', onClick);
     return {
         sync,
         destroy() {
             cy.off('viewport resize', soon);
-            cy.off('position data', 'node', soon);
+            cy.off('position', 'node', soon);
             g.el.removeEventListener('click', onClick);
             for (const copy of copies.values()) copy.remove();
             copies.clear();
