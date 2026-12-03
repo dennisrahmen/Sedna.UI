@@ -45,6 +45,13 @@ marked `Kind=Scan`) are split into shards, and the shard count is the one `SHARD
 workflow's `plan` job. A slice that fails never stops another; each failed test is listed with its
 message on the run's summary page, and the TRX results are attached to the run.
 
+A slice that stops answering is not left to the job's timeout. `build/run-watched.sh` runs the tests and,
+when the log has been silent for seven minutes or the run is six minutes from the job's limit, writes the
+process list with each process's state, the last output and a dump of the test host with its stacks to
+`TestResults/stall`, stops the run and fails the slice; the results are attached. The log names a line
+per finished test. A fixture's wait on the driver, the browser or the server goes through `Bounded.Within`,
+which fails with the wait's name.
+
 | Trigger | Runs |
 |---|---|
 | Pull request | `ci.yml`: `build` (generated files, build, tests that need no browser, package, catalogue image), `tests` (the full suite, website tests included) and `coverage` (the coverage gate over what the Chromium slices collected). `ready` succeeds only when all three did. |

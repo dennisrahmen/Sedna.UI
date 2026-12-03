@@ -94,8 +94,9 @@ internal static class SharedBrowser
     private static async Task<IBrowser> LaunchAsync()
     {
         // A driver that is gone with its browser is replaced along with it.
-        _playwright ??= await Playwright.CreateAsync();
-        return await BrowserEngine.Of(_playwright).LaunchAsync(new() { Headless = true });
+        _playwright ??= await Bounded.Within(Playwright.CreateAsync(), Bounded.Start, "Starting the Playwright driver");
+        return await Bounded.Within(BrowserEngine.Of(_playwright).LaunchAsync(new() { Headless = true, Timeout = (float)Bounded.Start.TotalMilliseconds }),
+            Bounded.Start, $"Launching {BrowserEngine.Name}");
     }
 
     private static void DisposeDriver()

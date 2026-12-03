@@ -42,6 +42,8 @@
          the same code as the library's own alignment tests. -->
     <Compile Include="..\Sedna.UI.Tests\TestSupport\Ink.cs" Link="TestSupport\Ink.cs" />
     <Compile Include="..\Sedna.UI.Tests\TestSupport\FocusReach.cs" Link="TestSupport\FocusReach.cs" />
+    <!-- Every wait a fixture does on another process has a limit and a name. -->
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\Bounded.cs" Link="TestSupport\Bounded.cs" />
   </ItemGroup>
 
 </Project>

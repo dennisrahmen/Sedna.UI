@@ -73,6 +73,42 @@ public class WaitTests
             "Pause the page clock (clockPausedAt) and run it with page.Clock.RunForAsync instead:",
             file => TimedInputTests.IsMatch(file));
 
+    private static readonly Regex FixtureAwait = new(
+        @"Playwright\.CreateAsync\(|\.LaunchAsync\(|\bBrowser\.DisposeAsync\(|\b_(base)?[fF]actory\.DisposeAsync\(", RegexOptions.Compiled);
+
+    /// <summary>
+    /// A fixture waits on another process — the driver, the browser, the server — and
+    /// <c>--blame-hang</c> times tests, not fixtures, so one that never answers holds a run
+    /// silent until the job is cancelled. Starting and stopping them goes through
+    /// <c>Bounded.Within</c>, which fails at the wait and names it.
+    /// </summary>
+    [Fact]
+    public void A_fixture_starts_and_stops_the_driver_the_browser_and_the_server_within_a_limit()
+    {
+        var offenders = new List<string>();
+        foreach (var project in new[] { "Sedna.UI.Tests", "Sedna.UI.Catalogue.Tests" })
+        {
+            var dir = Path.Combine(Assets.RepoRoot, "src", project);
+            foreach (var file in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))
+            {
+                var sep = Path.DirectorySeparatorChar;
+                if (file.Contains($"{sep}bin{sep}", StringComparison.Ordinal) || file.Contains($"{sep}obj{sep}", StringComparison.Ordinal)
+                    || Path.GetFileName(file) is "Bounded.cs" or "WaitTests.cs") continue;
+
+                var text = File.ReadAllText(file);
+                foreach (Match m in FixtureAwait.Matches(text))
+                {
+                    var from = Math.Max(0, m.Index - 60);
+                    if (!text.AsSpan(from, m.Index - from).Contains("Bounded.Within(", StringComparison.Ordinal))
+                        offenders.Add($"{Path.GetRelativePath(Assets.RepoRoot, file)}:{text.AsSpan(0, m.Index).Count('\n') + 1}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0,
+            "Wrap the await in Bounded.Within(task, Bounded.Start or Bounded.Stop, \"what it waits for\"):\n" + string.Join('\n', offenders));
+    }
+
     private static void AssertNone(Func<string, bool> offends, string message, Func<string, bool>? onlyFiles = null)
     {
         var offenders = new[] { "Sedna.UI.Tests", "Sedna.UI.Catalogue.Tests" }
