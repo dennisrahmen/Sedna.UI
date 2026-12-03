@@ -5389,6 +5389,13 @@ fieldset.form-field > legend {
     --form-actions-height: var(--form-actions-measured);
     --sticky-reach-end: calc(var(--page-sticky-bottom, 0px) + var(--form-actions-height));
 }
+@supports (font: -apple-system-body) {
+    .sedna-scroll:has(.form-actions--sticky),
+    .sedna-scroll:has([data-dirty] .form-actions--save-bar),
+    [data-dirty] .sedna-scroll:has(.form-actions--save-bar) {
+        scroll-padding-block-end: calc(var(--control-height) + 2 * var(--space-5) + 1px);
+    }
+}
 .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
     inset-block-end: calc(-1 * (var(--page-pad) + var(--safe-block-end)));
     padding-block-end: calc(var(--space-5) + var(--safe-block-end));
