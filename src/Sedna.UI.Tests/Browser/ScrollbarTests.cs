@@ -58,6 +58,6 @@ public class ScrollbarTests : ScriptTestBase
 
         await page.EvaluateAsync<object?>("() => document.documentElement.style.setProperty('--scrollbar', 'rgb(1, 2, 3)')");
         var colour = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('outer')).scrollbarColor");
-        Assert.Contains("rgb(1, 2, 3)", colour, StringComparison.Ordinal);
+        Assert.Contains("rgb(1, 2, 3)", await ColourReader.Colours(page, colour));
     }
 }

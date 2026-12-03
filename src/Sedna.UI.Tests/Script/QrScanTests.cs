@@ -219,11 +219,11 @@ public class QrScanTests : ScriptTestBase
         foreach (var id in new[] { "pale", "lighter", "clear" })
         {
             Assert.Equal("rgb(15, 23, 42)", await PaintedRgb(page, $"getComputedStyle(document.querySelector('#{id} > svg')).fill"));
-            Assert.Equal("rgb(255, 255, 255)", await page.EvaluateAsync<string>($"() => getComputedStyle(document.getElementById('{id}')).backgroundColor"));
+            Assert.Equal("rgb(255, 255, 255)", await PaintedRgb(page, $"getComputedStyle(document.getElementById('{id}')).backgroundColor"));
             Assert.Equal(Url, await QrReader.Scan(page, id));
         }
 
-        Assert.Equal("rgb(122, 31, 92)", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#good > svg')).fill"));
+        Assert.Equal("rgb(122, 31, 92)", await PaintedRgb(page, "getComputedStyle(document.querySelector('#good > svg')).fill"));
         Assert.Equal(Url, await QrReader.Scan(page, "good"));
     }
 
@@ -236,7 +236,7 @@ public class QrScanTests : ScriptTestBase
             new Spec("refused", Url, "style=\"--qr-ink:#f1f5f9;--qr-paper:#0f172a\""));
 
         Assert.Equal("inverted", await page.GetAttributeAsync("#allowed", "data-qr-contrast"));
-        Assert.Equal("rgb(241, 245, 249)", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#allowed > svg')).fill"));
+        Assert.Equal("rgb(241, 245, 249)", await PaintedRgb(page, "getComputedStyle(document.querySelector('#allowed > svg')).fill"));
         Assert.Equal("fallback", await page.GetAttributeAsync("#refused", "data-qr-contrast"));
         var (rgba, size) = await QrReader.Pixels(page, "allowed");
         Assert.Equal(Url, QrReader.Read(rgba, size, size, inverted: true));

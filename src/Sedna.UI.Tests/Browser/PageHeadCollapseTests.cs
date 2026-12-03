@@ -66,9 +66,8 @@ public class PageHeadCollapseTests : ScriptTestBase
     }
 
     // At rest the edge is the start of its fade: none, or a shadow with no colour.
-    private static bool NoShadow(string shadow) =>
-        shadow == "none" || shadow.StartsWith("rgba(0, 0, 0, 0)", StringComparison.Ordinal)
-        || shadow.StartsWith("oklab(0 0 0 / 0)", StringComparison.Ordinal);
+    private static async Task<bool> NoShadow(IPage page, string shadow) =>
+        shadow == "none" || (await ColourReader.Colours(page, shadow)).All(c => c.StartsWith("rgba(0, 0, 0, 0", StringComparison.Ordinal));
 
     [Fact]
     public async Task The_engine_has_scroll_driven_animations()
@@ -88,7 +87,7 @@ public class PageHeadCollapseTests : ScriptTestBase
         var top = await At(page, 0);
         Assert.Equal(1, top.LedeOpacity, 2);
         Assert.Equal("visible", top.LedeVisibility);
-        Assert.True(NoShadow(top.Shadow), $"The head drew an edge at rest: {top.Shadow}.");
+        Assert.True(await NoShadow(page, top.Shadow), $"The head drew an edge at rest: {top.Shadow}.");
         Assert.Equal(0, top.PadTop, 1);
         Assert.Equal(top.BoxTop, top.HeadTop, 1);
         Assert.Empty(errors);
@@ -107,7 +106,7 @@ public class PageHeadCollapseTests : ScriptTestBase
             Assert.Equal(r.BoxTop, r.HeadTop, 1);
             Assert.Equal(0, r.LedeOpacity, 2);
             Assert.Equal("hidden", r.LedeVisibility);
-            Assert.False(NoShadow(r.Shadow), "The folded head drew no edge.");
+            Assert.False(await NoShadow(page, r.Shadow), "The folded head drew no edge.");
             // Its own padding holds the title off the edge it is stuck to.
             Assert.Equal(r.HeadTop + r.PadTop, r.TitleTop, 1);
             Assert.True(r.PadTop > 0);
@@ -173,7 +172,7 @@ public class PageHeadCollapseTests : ScriptTestBase
         Assert.Equal("static", r.Position);
         Assert.Equal(1, r.LedeOpacity, 2);
         Assert.Equal("visible", r.LedeVisibility);
-        Assert.True(NoShadow(r.Shadow), $"The head drew an edge under reduced motion: {r.Shadow}.");
+        Assert.True(await NoShadow(page, r.Shadow), $"The head drew an edge under reduced motion: {r.Shadow}.");
         Assert.True(r.HeadBottom < r.BoxTop, "The head stayed in view under reduced motion.");
     }
 

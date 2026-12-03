@@ -9,6 +9,7 @@ namespace Sedna.UI.Tests;
 /// and let it go — and keeps one in the HTML it loads. Never SVG, never over the cap, never in an
 /// editor that did not opt in or does not take images.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class EditorInlineImageTests : ScriptTestBase
 {
     // An 8x8 white PNG.

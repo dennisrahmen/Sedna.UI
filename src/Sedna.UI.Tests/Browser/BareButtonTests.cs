@@ -46,7 +46,7 @@ public class BareButtonTests : ScriptTestBase
                 want('padding' + side, bare['padding' + side], '0px');
                 want('border' + side + 'Width', bare['border' + side + 'Width'], '0px');
             }
-            want('backgroundColor', bare.backgroundColor, 'rgba(0, 0, 0, 0)');
+            want('backgroundColor alpha', String(sednaColour.rgba(bare.backgroundColor)[3]), '0');
             // No control height. It is a run of text, not a target lined up with the
             // fields and buttons beside it.
             if (parseFloat(bare.minHeight) > 0) out.push('minHeight: ' + bare.minHeight);

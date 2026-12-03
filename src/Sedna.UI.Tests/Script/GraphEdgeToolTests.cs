@@ -104,6 +104,27 @@ public class GraphEdgeToolTests : GraphTestBase
     }
 
     [Fact]
+    public async Task A_copy_follows_its_link_when_a_record_changes_size()
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(Graph(inside: Services + Tool));
+        await Ready(page);
+        // Quiet first: the engine draws once more, in a way that moves nothing, so what the start left waiting for a draw has had it.
+        await Js.Run(page, "() => cyOf('g').getElementById('web').addClass('quiet-draw')");
+        await Js.Frames(page, 6);
+        var before = await page.EvaluateAsync<double[]>("() => { const m = cyOf('g').getElementById('api→db').midpoint(); return [m.x, m.y]; }");
+
+        // A record that takes its size from its label: a longer label is a wider record, and a link that ends on its edge ends further out.
+        await Js.Run(page, "() => cyOf('g').getElementById('db').data('size', 120)");
+        await page.WaitForFunctionAsync("([x, y]) => { const m = cyOf('g').getElementById('api→db').midpoint(); return Math.hypot(m.x - x, m.y - y) > 2; }", before);
+
+        // The frames the engine draws the record's new size in, and the copy is placed after them.
+        await Js.Frames(page, 3);
+        Assert.InRange((await CopiesAt(page))["api→db"], 0, Within);
+        AssertQuiet();
+    }
+
+    [Fact]
     public async Task A_link_a_filter_hides_has_no_copy_and_a_kind_named_on_the_template_limits_it()
     {
         if (NoBrowser) return;

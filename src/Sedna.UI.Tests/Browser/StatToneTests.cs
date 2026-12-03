@@ -121,10 +121,11 @@ public class StatToneTests : ScriptTestBase
     {
         if (NoBrowser) return;
 
-        var row = await MeasureRow("plain", "div", toned: true);
+        var (page, _) = await OpenStyled(Row("plain", Tiles("div", true)));
+        var row = await Measure(page);
 
         var (neutral, warn, danger) = (row.Tiles[0], row.Tiles[1], row.Tiles[2]);
-        Assert.Equal("rgba(0, 0, 0, 0)", neutral.Background);
+        Assert.Equal(0, await ColourReader.Alpha(page, neutral.Background));
         Assert.NotEqual(neutral.Background, warn.Background);
         Assert.NotEqual(neutral.Background, danger.Background);
         Assert.NotEqual(warn.Background, danger.Background);

@@ -183,8 +183,13 @@ to a deadline, and on a `page-timer:` outside the list it keeps with the reason 
 
 An engine serialises a computed colour as `rgb()`, `color(srgb …)`, `color(srgb-linear …)`, `oklab()` or `oklch()`,
 and Linux's browsers choose differently from the Mac's. A test reads one through `sednaColour` in the page
-(`TestSupport/ColourReader.cs`: `rgba`, `rgb`, `luminance`, `ratio`, `find`, `strip`) and never matches its text or
-paints it on a canvas of its own; `ColourReaderGuardTests` fails on one that does.
+(`TestSupport/ColourReader.cs`: `rgba`, `rgb`, `luminance`, `ratio`, `find`, `strip`) or `ColourReader` in C# (`Alpha`,
+`Rgb`, `Colours`). "Nothing is painted" is an alpha of 0 through the reader, never the text `rgba(0, 0, 0, 0)`.
+`ColourReaderGuardTests` fails on a line of a test that takes a colour's text apart (a pattern for `rgb(`, `color(`,
+`oklab(` or `oklch(`, a match for digits, a split on commas to the alpha, `startsWith('rgb`, `fillStyle`) or that
+compares anything with a colour written as text (`rgb(…)`, `rgba(…)`, `color(…)`, `transparent`) without the line naming
+the reader. A value that is not a computed colour says so on its line with `colour-literal:` and why. Two computed values
+compared with each other are not read, and are not checked.
 
 `Script/` uses the same browser for the `sednaUi` behaviour, over a fake HTTPS origin served by request
 interception rather than `file://`: `localStorage` needs a real origin, which `boot.js` depends on

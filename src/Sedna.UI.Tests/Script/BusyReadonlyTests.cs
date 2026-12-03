@@ -24,7 +24,7 @@ public class BusyReadonlyTests : ScriptTestBase
         Assert.Equal("\"\"", item[0]);
         Assert.Equal("solid", item[1]);
         Assert.Equal("none", item[2]);
-        Assert.Equal("rgba(0, 0, 0, 0)", item[3]);
+        Assert.Equal(0, await ColourReader.Alpha(page, item[3]));
 
         var card = await page.EvaluateAsync<string[]>("""
             () => [getComputedStyle(document.getElementById('card')).backgroundImage, getComputedStyle(document.getElementById('body')).opacity]

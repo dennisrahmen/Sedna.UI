@@ -19,7 +19,7 @@ public class RowHoverAccentTests : ScriptTestBase
         """;
 
     private static Task<string> Strip(Microsoft.Playwright.IPage page, string cell) =>
-        page.EvaluateAsync<string>("c => { const s = getComputedStyle(document.querySelector(c), '::after'); return s.content + '|' + s.backgroundColor + '|' + s.width; }", cell);
+        page.EvaluateAsync<string>("c => { const s = getComputedStyle(document.querySelector(c), '::after'); const [r, g, b, a] = sednaColour.rgba(s.backgroundColor); return s.content + '|' + (a === 0 ? 'clear' : `rgb(${r}, ${g}, ${b})`) + '|' + s.width; }", cell);
 
     [Theory]
     [InlineData("#row", "#row > td:first-child")]
@@ -29,7 +29,7 @@ public class RowHoverAccentTests : ScriptTestBase
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rows);
         await page.HoverAsync(hover);
-        Assert.EndsWith("|rgba(0, 0, 0, 0)|3px", await Strip(page, cell), StringComparison.Ordinal);
+        Assert.EndsWith("|clear|3px", await Strip(page, cell), StringComparison.Ordinal);
 
         await Js.Run(page, "() => document.getElementById('wrap').style.setProperty('--row-hover-accent', 'rgb(255, 0, 0)')");
         Assert.EndsWith("|rgb(255, 0, 0)|3px", await Strip(page, cell), StringComparison.Ordinal);

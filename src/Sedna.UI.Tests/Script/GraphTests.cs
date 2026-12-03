@@ -586,7 +586,7 @@ public class GraphTests : GraphTestBase
             """);
         Assert.Equal(colours[2], colours[0]);
         Assert.Equal(colours[2], colours[1]);
-        Assert.NotEqual("rgb(255,0,0)", colours[0]);
+        Assert.NotEqual((await ColourReader.Rgb(page, "rgb(255, 0, 0)")).Replace(" ", "", StringComparison.Ordinal), colours[0]);
         Assert.Contains(Warnings, w => w.Contains("\"#ff0000\" is not a tone", StringComparison.Ordinal));
         AssertQuiet("is not a tone");
     }

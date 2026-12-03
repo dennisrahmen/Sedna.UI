@@ -115,7 +115,7 @@ public class CalendarLayoutTests : ScriptTestBase
 
         Assert.Equal(s[0], s[2]);                  // both ends are the same solid
         Assert.NotEqual(s[0], s[1]);               // the band is a different, lighter fill
-        Assert.Equal("rgba(0, 0, 0, 0)", s[3]);    // an unchosen day has none
+        Assert.Equal(0, await ColourReader.Alpha(page, s[3]));    // an unchosen day has none
         Assert.Equal("0px", s[4]);                 // the band runs edge to edge
         Assert.Equal("line-through", s[5]);        // an unavailable day is struck, not only faded
         Assert.Equal("True", s[6], ignoreCase: true); // square days
@@ -594,8 +594,8 @@ public class CalendarLayoutTests : ScriptTestBase
                     meta.top - title.bottom, (dot.top + dot.height / 2) - (title.top + lh / 2),
                     time.top - title.top,
                     flip > 0 ? head.right - date.right : date.left - head.left,
-                    bar(bar1) === 'rgba(0, 0, 0, 0)' ? 0 : 1,
-                    bar(bar2) === 'rgba(0, 0, 0, 0)' ? 0 : 1,
+                    sednaColour.rgba(bar(bar1))[3] === 0 ? 0 : 1,
+                    sednaColour.rgba(bar(bar2))[3] === 0 ? 0 : 1,
                     headStyle.position === 'sticky' ? 1 : 0,
                     getComputedStyle(document.getElementById('title2')).color === getComputedStyle(document.getElementById('title')).color ? 0 : 1,
                     r('empty').height,
@@ -797,7 +797,7 @@ public class CalendarLayoutTests : ScriptTestBase
                 const more = getComputedStyle(document.getElementById('more'));
                 return [document.getElementById('more-3').matches(':popover-open') ? 1 : 0,
                         p1.width - list.width, p3.width - list.width, p2.top - p1.bottom, p3.top - p2.bottom, p1.height,
-                        more.backgroundColor === 'rgba(0, 0, 0, 0)' ? 0 : 1];
+                        sednaColour.rgba(more.backgroundColor)[3] === 0 ? 0 : 1];
             }
             """);
 

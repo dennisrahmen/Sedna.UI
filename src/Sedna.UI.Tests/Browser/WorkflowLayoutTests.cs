@@ -256,7 +256,7 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal("1", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('f2')).getPropertyValue('--workflow-stub-in').trim()"));
         // The last branch has nothing below: no transition.
         Assert.StartsWith("conic-gradient(", await page.EvaluateAsync<string>(Paint("f3")), StringComparison.Ordinal);
-        Assert.Equal("transparent", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('f3')).getPropertyValue('--workflow-under-in').trim()"));
+        Assert.Equal(0, await ColourReader.Alpha(page, await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('f3')).getPropertyValue('--workflow-under-in').trim()")));
         // Out of the fork's still, finished line, the way to the branch at work starts in
         // that line's colour and fades into its own along its curve.
         var bend = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('f2'), '::before').backgroundImage");
@@ -470,7 +470,7 @@ public class WorkflowLayoutTests : ScriptTestBase
 
         // Dashed, unfilled, and no state mark: it is no step the run will take.
         Assert.Equal("dashed", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('add')).borderTopStyle"));
-        Assert.Equal("rgba(0, 0, 0, 0)", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('add')).backgroundColor"));
+        Assert.Equal(0, await ColourReader.Alpha(page, await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('add')).backgroundColor")));
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('add'), '::before').content"));
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('add'), '::after').content"));
         // Its head is on the line every other node's is.
@@ -600,7 +600,7 @@ public class WorkflowLayoutTests : ScriptTestBase
         foreach (var (path, pseudo) in new[] { ("j0-path", "::before"), ("j1-path", "::before"), ("j1-path", "::after"), ("j2-path", "::after") })
             Assert.Equal("workflow-flow", await page.EvaluateAsync<string>(Anim(path, pseudo)));
         // The light shows on the line alone: one path cuts the box to it.
-        Assert.Equal("rgba(0, 0, 0, 0)", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('j1-path'), '::before').borderBottomColor"));
+        Assert.Equal(0, await ColourReader.Alpha(page, await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('j1-path'), '::before').borderBottomColor")));
         Assert.StartsWith("shape(", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('j1-path'), '::before').clipPath"), StringComparison.Ordinal);
 
         // Into the first step of a branch: the wire into the fork and the branch's way in.

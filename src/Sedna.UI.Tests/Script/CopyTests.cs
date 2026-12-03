@@ -7,6 +7,7 @@ namespace Sedna.UI.Tests;
 /// Declarative copy: the outcome is an attribute on the app's button, and the app's own
 /// words for it are shown by the stylesheet.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class CopyTests : ScriptTestBase
 {
     private const string Button = """

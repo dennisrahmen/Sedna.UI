@@ -138,7 +138,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// nothing over it, and how far it has moved from where the scan read it — a sticky
     /// element moves with the scroll, and is measured where it is.
     /// </summary>
-    private sealed record Where(double Y, double[][] Items);
+    private sealed record Where(double Y, double[][] Items, string[] Words);
 
     private const string Band = """
         () => {
@@ -159,7 +159,14 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             }
             return true;
           };
-          return JSON.stringify({ y: scrollY, items: nodes.map((n, k) => {
+          // Any text that still has a letter of its own: the scan draws every one as an H, so one left is a measurement of a word.
+          const words = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (n.parentElement && n.parentElement.closest('script, style, pre, code, textarea, svg')) continue;
+            if (/[^\sH]/.test(n.data)) words.push(n.data.trim().slice(0, 30) + ' in ' + n.parentElement?.tagName.toLowerCase() + '.' + (n.parentElement?.className || ''));
+          }
+          return JSON.stringify({ y: scrollY, words, items: nodes.map((n, k) => {
             const r = n.getBoundingClientRect();
             const inView = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && unclipped(n, r);
             const clear = inView && points.every(([fx, fy]) => {
@@ -248,6 +255,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     shot = await Shoot(before);
                     after = await Read();
                 }
+
+                // The scan draws every letter as an H: a word left on the page is measured as the word it is.
+                if (after.Words.Length > 0)
+                    return new([$"{route}: text still has letters of its own while it is measured: {string.Join(" ; ", after.Words.Take(5))}"], null);
 
                 bool Clear(Box b) => before.Items[b.K][0] > 0 && shift[b.K] <= 0.1;
                 var origin = before.Y;
@@ -347,31 +358,47 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           // it, and the hint it shows a moment later is drawn over what is being measured.
           style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } * { scrollbar-width: none !important; } .sedna-tip { display: none !important; }';
           document.head.appendChild(style);
-          // Every letter is drawn as an H. A page that renders its text again — a virtual list that takes the
-          // density's row height — brings the words back, so the drawing is repeated until nothing is left to change.
-          const draw = () => {
+          // Every letter is drawn as an H, from here until the measurement ends: a page that renders its text again — a
+          // virtual list that takes the density's row height, Blazor's first round trip — brings the words back, and
+          // the observer draws what is added or changed as it arrives.
+          const skipped = n => n.parentElement && n.parentElement.closest('script, style, pre, code, textarea, svg');
+          const drawText = n => {
+            if (skipped(n)) return 0;
+            const drawn = n.data.replace(/\S/g, 'H');
+            if (drawn === n.data) return 0;
+            n.data = drawn;
+            return 1;
+          };
+          const drawTree = root => {
             let changed = 0;
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-            for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-              if (n.parentElement && n.parentElement.closest('script, style, pre, code, textarea, svg')) continue;
-              const drawn = n.data.replace(/\S/g, 'H');
-              if (drawn !== n.data) { n.data = drawn; changed++; }
-            }
-          for (const input of document.querySelectorAll('input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="url"], input[type="tel"], input[type="password"]')) {
-            if (input.value && /[^\sH]/.test(input.value)) { input.value = input.value.replace(/\S/g, 'H'); changed++; }
-            if (input.placeholder && /[^\sH]/.test(input.placeholder)) { input.placeholder = input.placeholder.replace(/\S/g, 'H'); changed++; }
-          }
+            if (root.nodeType === Node.TEXT_NODE) return drawText(root);
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            for (let n = walker.nextNode(); n; n = walker.nextNode()) changed += drawText(n);
             return changed;
           };
+          const draw = () => {
+            let changed = drawTree(document.body);
+            for (const input of document.querySelectorAll('input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="url"], input[type="tel"], input[type="password"]')) {
+              if (input.value && /[^\sH]/.test(input.value)) { input.value = input.value.replace(/\S/g, 'H'); changed++; }
+              if (input.placeholder && /[^\sH]/.test(input.placeholder)) { input.placeholder = input.placeholder.replace(/\S/g, 'H'); changed++; }
+            }
+            return changed;
+          };
+          if (window.__alignObserver) window.__alignObserver.disconnect();
+          window.__alignObserver = new MutationObserver(records => {
+            for (const r of records) {
+              if (r.type === 'characterData') drawText(r.target);
+              else for (const added of r.addedNodes) if (added.nodeType === Node.ELEMENT_NODE || added.nodeType === Node.TEXT_NODE) drawTree(added);
+            }
+          });
+          window.__alignObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
           draw();
           // A label Razor writes in pieces — `v@(Version) · main` — is one word on screen.
           document.body.normalize();
           await document.fonts.ready;
           await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-          for (let pass = 0; pass < 10 && draw() > 0; pass++) {
-            document.body.normalize();
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-          }
+          draw();
+          document.body.normalize();
 
           const sy = window.scrollY, sx = window.scrollX;
           // The colour a word is drawn in, as [r, g, b], when it is a plain opaque one.

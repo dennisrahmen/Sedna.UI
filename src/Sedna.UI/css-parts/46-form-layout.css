@@ -399,18 +399,6 @@
     --form-actions-height: var(--form-actions-measured);
     --sticky-reach-end: calc(var(--page-sticky-bottom, 0px) + var(--form-actions-height));
 }
-/* A scroller that holds the row, in Safari. Safari decides whether a focused field needs scrolling from the
-   scroller's padding and ignores the field's scroll margin there, so a field in the part of the scroller under
-   the row is judged visible and left under it; the scroller keeps the row's height clear itself. Chromium
-   clears the row with the margin alone, and padding as well would clear it twice. `font: -apple-system-body`
-   parses in Safari only. */
-@supports (font: -apple-system-body) {
-    .sedna-scroll:has(.form-actions--sticky),
-    .sedna-scroll:has([data-dirty] .form-actions--save-bar),
-    [data-dirty] .sedna-scroll:has(.form-actions--save-bar) {
-        scroll-padding-block-end: calc(var(--control-height) + 2 * var(--space-5) + 1px);
-    }
-}
 /* A sticky box stops at its scroller's padding, and the page pads its bottom edge,
    so the row in a page reaches through that padding to the edge itself — otherwise
    the fields show through the gap under it. The pairs below follow the page's own

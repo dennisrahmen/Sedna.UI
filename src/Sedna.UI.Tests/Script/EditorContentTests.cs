@@ -8,6 +8,7 @@ namespace Sedna.UI.Tests;
 /// What a document may hold beyond text — colours, tables, a pasted file — and a value set
 /// from outside that the editor once held.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class EditorContentTests : ScriptTestBase
 {
     private static string Editor(string value, string toolbar, string attrs = "data-editor-eager") => $"""
@@ -60,7 +61,7 @@ public class EditorContentTests : ScriptTestBase
             """);
         var html = await Html(page);
         Assert.Contains("color: rgb(204, 0, 0)", html, StringComparison.Ordinal);
-        Assert.Contains("rgb(0, 85, 170)", html, StringComparison.Ordinal);
+        Assert.Contains("rgb(0, 85, 170)", html, StringComparison.Ordinal); // colour-literal: the HTML the editor wrote, not a computed colour
     }
 
     [Fact]

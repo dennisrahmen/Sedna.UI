@@ -9,6 +9,7 @@ namespace Sedna.UI.Tests;
 /// lined up by icon and time, and an environment variable masked until it is revealed — in
 /// either direction.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class OutputLayoutTests : ScriptTestBase
 {
     private const string Terminal = """
@@ -64,8 +65,8 @@ public class OutputLayoutTests : ScriptTestBase
         var term = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('out')).backgroundColor");
         await page.HoverAsync("#log");
         var log = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('log')).backgroundColor");
-        Assert.Equal("rgba(0, 0, 0, 0)", term);
-        Assert.NotEqual("rgba(0, 0, 0, 0)", log);
+        Assert.Equal(0, await ColourReader.Alpha(page, term));
+        Assert.NotEqual(0, await ColourReader.Alpha(page, log));
         Assert.Empty(errors);
     }
 

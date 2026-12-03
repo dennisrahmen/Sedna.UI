@@ -8,16 +8,50 @@ namespace Sedna.UI.Tests;
 /// <c>TestSupport/ColourReader.cs</c>.
 /// </summary>
 /// <remarks>
+/// <para>
 /// An engine serialises a colour worked out from a main colour as <c>rgb()</c>, <c>color(srgb …)</c>,
 /// <c>color(srgb-linear …)</c>, <c>oklab()</c> or <c>oklch()</c>, and Linux's browsers choose differently
-/// from the Mac's. A test that matches the text, splits it on commas or paints it on its own canvas reads
-/// one notation and fails on the next platform, so the one reader understands all of them.
+/// from the Mac's. A test that matches the text, splits it, paints it on a canvas of its own or compares it
+/// with a colour written out as text reads one notation and fails on the next platform.
+/// </para>
+/// <para>
+/// The guard fails on a line of a test, outside the files that read no computed colour, that (1) takes a colour's
+/// text apart — a pattern for <c>rgb(</c>, <c>color(</c>, <c>oklab(</c> or <c>oklch(</c>, a match for digits, a split
+/// of a colour on its commas to its alpha, <c>startsWith('rgb</c> or <c>fillStyle</c>; or (2) compares anything with a
+/// colour written out as text — <c>rgb(…)</c>, <c>rgba(…)</c>, <c>color(…)</c>, <c>transparent</c> — in an assertion,
+/// an equality or a <c>StartsWith</c>/<c>Contains</c>, without the line naming <c>sednaColour</c>, <c>ColourReader</c> or
+/// <c>PaintedRgb</c>. "Nothing is painted" is the alpha of the colour through the reader being 0, not the text
+/// <c>rgba(0, 0, 0, 0)</c>. A colour that is not a computed one — a component's own value text, an HTML string an editor
+/// wrote — says so on its line with <c>colour-literal:</c> and why.
+/// </para>
+/// <para>
+/// Two computed values compared with each other are not read: the same engine writes both the same way.
+/// </para>
 /// </remarks>
 public class ColourReaderGuardTests
 {
     /// <summary>A pattern written to take a colour's text apart, or a canvas used to turn a colour into pixels.</summary>
-    private static readonly Regex OwnReader = new(
-        @"rgba?\\+\(|\bcolor\\+\(|ok\(lab|ok\(lch|\.startsWith\('rgb|\bfillStyle\b", RegexOptions.Compiled);
+    private static readonly Regex TakesApart = new(
+        @"rgba\?|rgb\\+\(|\bcolor\\+\(|ok(?:lab|lch)\\+\(|/ok(?:lab|lch)|/color\\*\(srgb|\.match\(/\\?\[?\\?d|/\[\\d\.\]\+/|split\(['""], ?['""]\)\s*\[3\]|[sS]tarts[wW]ith\(['""]rgb|\bfillStyle\b|[eE]nds[wW]ith\(['""], 1\)",
+        RegexOptions.Compiled);
+
+    private static readonly Regex ColourLiteral = new(
+        @"['""](?:rgba?\(|color\(|oklch\(|oklab\(|hsla?\(|transparent['""])", RegexOptions.Compiled);
+
+    private static readonly Regex Compares = new(
+        @"Assert\.|===|!==|\bis\b|\bor\b ?""|[sS]tarts[wW]ith\(|[eE]nds[wW]ith\(|\.Contains\(|\.contains\(|\.includes\(|\s==\s",
+        RegexOptions.Compiled);
+
+    private static readonly string[] ThroughTheReader = ["sednaColour", "ColourReader", "PaintedRgb", "colour-literal:"];
+
+    /// <summary>The lines this guard flags, by the rules above.</summary>
+    internal static bool Offends(string line)
+    {
+        var code = line.TrimStart();
+        if (code.StartsWith("//", StringComparison.Ordinal)) return false;
+        if (ThroughTheReader.Any(t => line.Contains(t, StringComparison.Ordinal))) return false;
+        return TakesApart.IsMatch(line) || (ColourLiteral.IsMatch(line) && Compares.IsMatch(line));
+    }
 
     /// <summary>
     /// What reads colours without being a test of a computed one, and why. A file joins this list
@@ -30,6 +64,7 @@ public class ColourReaderGuardTests
         ["Browser/ColourFormulaTests.cs"] = "lays colours over one another on a canvas to compare compositing with the formula's own arithmetic",
         ["Catalogue.Tests/CatalogueCssTests.cs"] = "a source scan of the catalogue's stylesheet",
         ["Catalogue.Tests/Browser/TokenValuesTests.cs"] = "reads declared token text",
+        ["Catalogue.Tests/ThemeBuilderTests.cs"] = "the theme builder's own C# colour code, with no browser",
     };
 
     /// <summary>Folders whose tests scan the text of the stylesheet or an asset, never a computed value.</summary>
@@ -49,14 +84,47 @@ public class ColourReaderGuardTests
                         && !SourceScans.Any(s => f.Name.Contains("/" + s, StringComparison.Ordinal)))
             .SelectMany(f => File.ReadAllLines(f.File)
                 .Select((line, i) => (line, i))
-                .Where(x => OwnReader.IsMatch(x.line) && !x.line.TrimStart().StartsWith("//", StringComparison.Ordinal))
+                .Where(x => Offends(x.line))
                 .Select(x => $"{Path.GetRelativePath(Assets.RepoRoot, f.File)}:{x.i + 1}"))
             .ToList();
 
         Assert.True(offenders.Count == 0,
-            "Read a computed colour with sednaColour (rgba, rgb, luminance, ratio, find, strip) instead of matching its text or painting it:\n"
+            "Read a computed colour with sednaColour (rgba, rgb, luminance, ratio, find, strip) or ColourReader (Alpha, Rgb, Colours) instead of matching, splitting, painting or comparing its text:\n"
             + string.Join('\n', offenders));
     }
+
+    /// <summary>Every way of reading a computed colour by hand that a test has been seen to use.</summary>
+    [Theory]
+    [InlineData("const m = c.match(/rgba?\\(([^)]+)\\)/);")]
+    [InlineData("var rx = new Regex(@\"rgba?\\(\\s*([\\d.]+)\");")]
+    [InlineData("const ok = /oklch\\(([^)]*)\\)/.exec(c);")]
+    [InlineData("const k = /oklab\\(/.test(c);")]
+    [InlineData("const m = /color\\(srgb ([\\d.]+)/.exec(c);")]
+    [InlineData("const parts = c.match(/[\\d.]+/g);")]
+    [InlineData("const parts = c.match(/\\d+/g).map(Number);")]
+    [InlineData("if (c.startsWith('rgb')) return 1;")]
+    [InlineData("if (colour.StartsWith(\"rgba(\", StringComparison.Ordinal)) return 1;")]
+    [InlineData("var a = bg.split(',')[3];")]
+    [InlineData("x.fillStyle = css; x.fillRect(0, 0, 1, 1);")]
+    [InlineData("Assert.Equal(\"rgba(0, 0, 0, 0)\", term);")]
+    [InlineData("Assert.NotEqual(\"rgb(255, 240, 246)\", bg);")]
+    [InlineData("if (getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)') n++;")]
+    [InlineData("Assert.Equal(\"transparent\", value);")]
+    [InlineData("Assert.True(bg is \"rgba(0, 0, 0, 0)\" or \"transparent\");")]
+    [InlineData("Assert.Contains(\"rgb(1, 2, 3)\", shadow, StringComparison.Ordinal);")]
+    [InlineData("Assert.False(c.EndsWith(\", 1)\", StringComparison.Ordinal));")]
+    public void The_guard_catches_a_colour_read_by_hand(string planted) =>
+        Assert.True(Offends(planted), planted);
+
+    [Theory]
+    [InlineData("Assert.Equal(0, await ColourReader.Alpha(page, term));")]
+    [InlineData("const a = sednaColour.rgba(c)[3];")]
+    [InlineData("Assert.Equal(\"rgb(1, 2, 3)\", await PaintedRgb(page, expr));")]
+    [InlineData("Assert.Equal(\"rgb(58 168 226)\", await Value(page, \"rgb\")); // colour-literal: the picker's own value text")]
+    [InlineData("// Assert.Equal(\"rgba(0, 0, 0, 0)\", x);")]
+    [InlineData("Assert.Equal(s[0], s[2]);")]
+    public void The_guard_leaves_a_colour_read_through_the_reader_alone(string line) =>
+        Assert.False(Offends(line), line);
 
     [Fact]
     public void The_allowed_files_exist()

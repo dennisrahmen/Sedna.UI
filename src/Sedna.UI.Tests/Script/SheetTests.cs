@@ -125,6 +125,10 @@ public class SheetTests : ScriptTestBase
 
         await page.Locator("#open").ClickAsync();
         await Js.Settle(page);
+        // Up by a tenth, slowly: nearer half height than full, so it stays — the same drag as a flick goes on to full height.
+        await Drag(page, -0.1, slowMs: 1200);
+        Assert.Equal("50%", await At(page));
+        await Js.Settle(page);
         // Up by four tenths of the sheet, slowly: past the middle of the way to full height.
         await Drag(page, -0.4, slowMs: 1200);
 

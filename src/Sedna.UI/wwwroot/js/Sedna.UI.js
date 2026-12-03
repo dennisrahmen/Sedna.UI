@@ -8338,25 +8338,30 @@ window.sednaUi = window.sednaUi || {};
         var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
         if (!top && !bottom) return;
         var scrollers = scrollersOf(el);
-        for (var i = 0; i < scrollers.length; i++) {
-            var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
-            if (scroller) {
-                var box = scroller.getBoundingClientRect();
-                edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
-            } else {
-                edge = { top: 0, bottom: document.documentElement.clientHeight };
+        for (var pass = 0; pass < scrollers.length; pass++) {
+            var moved = false;
+            for (var i = 0; i < scrollers.length; i++) {
+                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+                if (scroller) {
+                    var box = scroller.getBoundingClientRect();
+                    edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+                } else {
+                    edge = { top: 0, bottom: document.documentElement.clientHeight };
+                }
+                if (rect.height > edge.bottom - edge.top - top - bottom) continue;
+                var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+                var by = 0;
+                if (rect.top < edge.top + top - 1) {
+                    if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+                } else if (rect.bottom > edge.bottom - bottom + 1) {
+                    if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                }
+                if (!by) continue;
+                moved = true;
+                if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+                else window.scrollBy({ top: by, behavior: 'instant' });
             }
-            if (rect.height > edge.bottom - edge.top - top - bottom) continue;
-            var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
-            var by = 0;
-            if (rect.top < edge.top + top - 1) {
-                if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
-            } else if (rect.bottom > edge.bottom - bottom + 1) {
-                if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
-            }
-            if (!by) continue;
-            if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
-            else window.scrollBy({ top: by, behavior: 'instant' });
+            if (!moved) break;
         }
     }
     document.addEventListener('focusin', function (e) {

@@ -2787,10 +2787,16 @@ function edgeTools(g) {
             if (!off) copy.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
         }
     }
+    let framed = false;
     const soon = () => {
-        if (queued) return;
-        queued = true;
-        queueMicrotask(place);
+        if (!queued) {
+            queued = true;
+            queueMicrotask(place);
+        }
+        if (!framed) {
+            framed = true;
+            requestAnimationFrame(() => requestAnimationFrame(() => { framed = false; place(); }));
+        }
     };
     function onClick(ev) {
         const copy = ev.target.closest?.('[data-graph-edge-id]');

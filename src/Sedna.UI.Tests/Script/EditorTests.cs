@@ -13,6 +13,7 @@ namespace Sedna.UI.Tests;
 /// tested — an editor that looks right and does not type is the failure that matters. The value is
 /// read from the textarea, because that is what a form posts and what a binding reads.
 /// </remarks>
+[Collection(ClipboardCollection.Name)]
 public class EditorTests : ScriptTestBase
 {
     private const string Toolbar = """
@@ -776,7 +777,7 @@ public class EditorTests : ScriptTestBase
         Assert.Equal("solid", outline[0]);
         Assert.Equal("2px", outline[1]);
         Assert.Equal(outline[3], outline[2]);
-        Assert.NotEqual("rgba(0, 0, 0, 0)", outline[2]);
+        Assert.NotEqual(0, await ColourReader.Alpha(page, outline[2]));
     }
 
     // ── The textarea's own state ──────────────────────────────────────────────

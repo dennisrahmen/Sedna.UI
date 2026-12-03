@@ -95,11 +95,18 @@ function edgeTools(g) {
         }
     }
 
-    // Placed once for everything that moved in one turn — a layout moves every record.
+    // Placed once for everything that moved in one turn — a layout moves every record — and again two frames on, when the
+    // engine has drawn: a record that changed size has its link's midpoint worked out when it is drawn, not before.
+    let framed = false;
     const soon = () => {
-        if (queued) return;
-        queued = true;
-        queueMicrotask(place);
+        if (!queued) {
+            queued = true;
+            queueMicrotask(place);
+        }
+        if (!framed) {
+            framed = true;
+            requestAnimationFrame(() => requestAnimationFrame(() => { framed = false; place(); }));
+        }
     };
 
     function onClick(ev) {

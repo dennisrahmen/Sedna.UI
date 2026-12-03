@@ -108,6 +108,14 @@ internal static class ColourReader
     public static async Task<double[]> Rgba(IPage page, string css) =>
         await page.EvaluateAsync<double[]>("css => sednaColour.rgba(css)", css);
 
+    /// <summary>The alpha, 0 to 1, of a computed colour as the page reads it: 0 is no paint at all, however the engine wrote it.</summary>
+    public static async Task<double> Alpha(IPage page, string css) =>
+        await page.EvaluateAsync<double>("css => sednaColour.rgba(css)[3]", css);
+
+    /// <summary>Every colour a computed value such as a box shadow holds, as <c>rgb(r, g, b)</c> with its alpha, as the page reads them.</summary>
+    public static async Task<string[]> Colours(IPage page, string value) =>
+        await page.EvaluateAsync<string[]>("v => sednaColour.find(v).map(c => { const [r, g, b, a] = sednaColour.rgba(c); return a === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${a})`; })", value);
+
     /// <summary>The 8-bit sRGB of a colour as <c>rgb(r, g, b)</c>, as the page reads it.</summary>
     public static async Task<string> Rgb(IPage page, string css) =>
         await page.EvaluateAsync<string>("css => { const [r, g, b] = sednaColour.rgb(css); return `rgb(${r}, ${g}, ${b})`; }", css);

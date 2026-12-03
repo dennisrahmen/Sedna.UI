@@ -53,7 +53,7 @@ public class ColourAreaTests : ScriptTestBase
 
         Assert.Equal("201", await Value(page, "hue"));
         Assert.Equal("100", await Value(page, "alpha"));
-        Assert.Equal("rgb(58 168 226)", await Value(page, "rgb"));
+        Assert.Equal("rgb(58 168 226)", await Value(page, "rgb")); // colour-literal: the component's own value text
         Assert.Equal("#3aa8e2", await Value(page, "native"));
         Assert.Equal("58", await Value(page, "r"));
 
@@ -63,7 +63,7 @@ public class ColourAreaTests : ScriptTestBase
                             s.getPropertyValue('--picker-x'), s.getPropertyValue('--picker-y'),
                             s.getPropertyValue('--picker-color')]; }
             """);
-        Assert.Equal(["74", "S 74 V 89 H 201 A 100 #3aa8e2", "74.3%", "11.4%", "rgb(58 168 226 / 1)"], area);
+        Assert.Equal(["74", "S 74 V 89 H 201 A 100 #3aa8e2", "74.3%", "11.4%", "rgb(58 168 226 / 1)"], area); // colour-literal: the component's own value text
         // Nothing was dispatched for the colour the page started on.
         Assert.Empty(await Read(page));
         Assert.Empty(errors);
@@ -174,7 +174,7 @@ public class ColourAreaTests : ScriptTestBase
 
         await Type(page, "alpha", "50", "input");
         Assert.Equal("#e23a3a80", await Value(page, "hex"));
-        Assert.Equal("rgb(226 58 58 / 0.5)", await Value(page, "rgb"));
+        Assert.Equal("rgb(226 58 58 / 0.5)", await Value(page, "rgb")); // colour-literal: the component's own value text
         // A native colour input holds no opacity.
         Assert.Equal("#e23a3a", await Value(page, "native"));
         Assert.Equal("50", await Value(page, "a"));
@@ -195,7 +195,7 @@ public class ColourAreaTests : ScriptTestBase
         await Type(page, "hex", "#0f08", "input");
         Assert.Equal("120", await Value(page, "hue"));
         Assert.Equal("53", await Value(page, "alpha"));
-        Assert.Equal("rgb(0 255 0 / 0.53)", await Value(page, "rgb"));
+        Assert.Equal("rgb(0 255 0 / 0.53)", await Value(page, "rgb")); // colour-literal: the component's own value text
         // The field being typed in is left as typed until the reader leaves it.
         Assert.Equal("#0f08", await Value(page, "hex"));
         await Type(page, "hex", "#0f08", "change");
@@ -209,7 +209,7 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Equal("#00ff0088", await Value(page, "hex"));
         Assert.Equal(["input not a colour", "change #00ff0088"], await Read(page));
 
-        await Type(page, "rgb", "rgba(255, 0, 0, 25%)", "input");
+        await Type(page, "rgb", "rgba(255, 0, 0, 25%)", "input"); // colour-literal: the component's own value text
         Assert.Equal("#ff000040", await Value(page, "hex"));
         await Type(page, "r", "0", "input");
         Assert.Equal("#00000040", await Value(page, "hex"));
@@ -239,7 +239,7 @@ public class ColourAreaTests : ScriptTestBase
         await Type(page, "hue", "0", "input");
         await Js.Run(page, "() => document.getElementById('f').reset()");
         await page.WaitForFunctionAsync("() => document.getElementById('hue').value === '201'");
-        Assert.Equal("rgb(58 168 226)", await Value(page, "rgb"));
+        Assert.Equal("rgb(58 168 226)", await Value(page, "rgb")); // colour-literal: the component's own value text
         Assert.Empty(errors);
     }
 }

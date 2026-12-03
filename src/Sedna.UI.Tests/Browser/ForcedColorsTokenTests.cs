@@ -52,7 +52,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
             if (!text) continue;
             probe.style.backgroundColor = '';
             probe.style.setProperty('background-color', 'var(' + n + ')');
-            if (getComputedStyle(probe).backgroundColor === 'rgba(0, 0, 0, 0)' && !/transparent/.test(text)) {
+            if (sednaColour.rgba(getComputedStyle(probe).backgroundColor)[3] === 0 && !/transparent/.test(text)) {
               // Not a colour, or a transparent one. A colour with alpha 0 reads the same, which is
               // no paint at all.
               continue;

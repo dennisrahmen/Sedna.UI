@@ -469,13 +469,35 @@ public class GraphInteractionTests : GraphTestBase
         var page = await OpenGraph(Framed());
         await Ready(page);
 
+        // What the page saw, kept across the navigation in the session's storage: a failing run says which stage it stopped at.
+        await Js.Run(page, """
+            () => {
+                const t0 = performance.now(); const log = [];
+                const note = text => { log.push(Math.round(performance.now() - t0) + ' ' + text); try { sessionStorage.setItem('graphTrace', log.join(' | ')); } catch (e) {} };
+                for (const type of ['mousedown', 'mouseup', 'click', 'dblclick']) window.addEventListener(type, e => note(type + '@' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' on ' + (e.target.className || e.target.tagName)), true);
+                const cy = cyOf('g');
+                cy.on('tapstart tap dbltap', e => note('cy:' + e.type + ' ' + (e.target === cy ? 'background' : e.target.id())));
+                document.addEventListener('sedna-graph-open', e => note('sedna-graph-open ' + (e.detail && e.detail.id)));
+                cy.on('viewport', () => note('viewport'));
+            }
+            """);
         var (x, y) = await PointOf(page, "api");
         // Listening before the double click, and for the navigation rather than the next
         // page's load: the fixture answers every path at once, so a wait started afterwards
         // can begin after the navigation has already happened.
         var navigated = page.WaitForURLAsync("**/records/api", new() { WaitUntil = WaitUntilState.Commit });
         await page.Mouse.DblClickAsync(x, y);
-        await navigated;
+        try { await navigated; }
+        catch (TimeoutException)
+        {
+            string trace;
+            try { trace = await page.EvaluateAsync<string>("() => sessionStorage.getItem('graphTrace')"); }
+            catch (PlaywrightException e) { trace = "no trace: " + e.Message.Split('\n')[0]; }
+            var stage = trace.Contains("sedna-graph-open", StringComparison.Ordinal)
+                ? "the graph announced the open and the page did not navigate"
+                : "the graph never announced the open";
+            Assert.Fail($"{stage}. Clicked at ({x:F1}, {y:F1}); the page at {page.Url}; what it saw: {trace}");
+        }
     }
 
     [Fact]

@@ -173,7 +173,7 @@ public class HeroTests : ScriptTestBase
         {
             var page = await Hero(variant);
             var bg = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('text')).backgroundColor");
-            Assert.True(bg is "rgba(0, 0, 0, 0)" or "transparent",
+            Assert.True(await ColourReader.Alpha(page, bg) == 0,
                 $"The text column paints {bg} in {variant}: a box lighter than the scrim shows behind the words.");
         }
     }

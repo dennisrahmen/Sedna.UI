@@ -12,6 +12,7 @@ namespace Sedna.UI.Tests;
 /// browser's own undo stepping back over it — the property that tells an edit typed through
 /// the platform from a value written into the field.
 /// </remarks>
+[Collection(ClipboardCollection.Name)]
 public class MarkdownEditingTests : ScriptTestBase
 {
     private const string Fixture = """

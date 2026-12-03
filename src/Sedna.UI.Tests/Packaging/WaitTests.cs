@@ -41,7 +41,8 @@ namespace Sedna.UI.Tests;
 public class WaitTests
 {
     private static readonly Regex RunnerWait = new(@"\bWaitForTimeoutAsync\(|\bTask\.Delay\(|\bThread\.Sleep\(", RegexOptions.Compiled);
-    private static readonly Regex PageTimer = new(@"\bsetTimeout\(.*,\s*[1-9][0-9_]*\s*\)", RegexOptions.Compiled);
+    /// <summary>A page timer with a delay that is not zero, a delay held in a variable, or any interval.</summary>
+    private static readonly Regex PageTimer = new(@"\bsetInterval\(|\bsetTimeout\((?!.*,\s*0\s*\))", RegexOptions.Compiled);
     private static readonly Regex ShortLimit = new(@"\bTimeout\s*=\s*([0-9_]+)\b", RegexOptions.Compiled);
 
     /// <summary>The patience the suite gives an <c>Expect</c> (<c>Expectations.cs</c>); a wait is never given less.</summary>
@@ -62,12 +63,43 @@ public class WaitTests
         AssertNone(line => ShortLimit.Match(line) is { Success: true } m && int.Parse(m.Groups[1].Value.Replace("_", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture) < Patience,
             $"Leave the limit at its default; a cap under {Patience} ms only adds a way to fail under load:");
 
+    /// <summary>
+    /// A clock read that is compared or added to — a deadline, a frame loop that counts the page's milliseconds. A read that is
+    /// only subtracted (a duration a test measures and reports) is not a wait.
+    /// </summary>
+    private static readonly Regex Deadline = new(
+        @"(?:performance\.now\(\)|Date\.now\(\)|document\.timeline\.currentTime|new Date\(\)\.getTime\(\))\s*(?:\+|<|>|<=|>=)"
+        + @"|(?:[0-9_a-zA-Z)\]]\s*(?:\+|<|>)\s*)(?:performance\.now\(\)|Date\.now\(\)|document\.timeline\.currentTime)"
+        + @"|performance\.now\(\)\s*-[^;]*[<>]|Date\.now\(\)\s*-[^;]*[<>]|\bElapse\(", RegexOptions.Compiled);
+
     [Fact]
     public void No_page_script_in_a_test_waits_out_a_deadline_on_its_own_clock() =>
         AssertNone(line => Deadline.IsMatch(line),
-            "Run the page clock (page.Clock.RunForAsync) instead of counting performance.now() frames:");
+            "Run the page clock (page.Clock.RunForAsync) instead of counting the page's milliseconds in frames:");
 
-    private static readonly Regex Deadline = new(@"performance\.now\(\)\s*\+|\bElapse\(", RegexOptions.Compiled);
+    /// <summary>The planted forms of a wait that this guard has been seen to miss, and must catch.</summary>
+    [Theory]
+    [InlineData("const until = performance.now() + ms;")]
+    [InlineData("const until = Date.now() + 300;")]
+    [InlineData("const step = () => performance.now() < until ? requestAnimationFrame(step) : done();")]
+    [InlineData("const step = () => performance.now() - t0 < 400 ? requestAnimationFrame(step) : done();")]
+    [InlineData("const until = 300 + performance.now();")]
+    [InlineData("while (Date.now() - started < 500) { }")]
+    [InlineData("const gone = document.timeline.currentTime > 1000;")]
+    [InlineData("const until = document.timeline.currentTime + 500;")]
+    [InlineData("await new Promise(r => setTimeout(r, ms));")]
+    [InlineData("await new Promise(r => setTimeout(r, 80));")]
+    [InlineData("const tick = setInterval(() => n++, 50);")]
+    [InlineData("await Js.Elapse(page, 300);")]
+    public void The_guard_catches_a_wait_planted_in_each_form(string line) =>
+        Assert.True(Deadline.IsMatch(line) || PageTimer.IsMatch(line), line);
+
+    [Theory]
+    [InlineData("const ms = performance.now() - t0;")]
+    [InlineData("await new Promise(r => setTimeout(r, 0));")]
+    [InlineData("const t = performance.now();")]
+    public void The_guard_leaves_a_measurement_and_a_task_yield_alone(string line) =>
+        Assert.False(Deadline.IsMatch(line) || PageTimer.IsMatch(line), line);
 
     /// <summary>
     /// The waits in a page's real milliseconds that stay, and why. A page timer is the scenario where an app acts
@@ -79,18 +111,26 @@ public class WaitTests
         ["DragTests.cs"] = "an app that moves the dropped item a moment after the library's own event, on the same clock",
     };
 
+    /// <summary>How many timers each of those files keeps; a second one in a listed file is a new wait.</summary>
+    private static readonly Dictionary<string, int> PageTimerCount = new(StringComparer.Ordinal)
+    {
+        ["WorkflowFollowTests.cs"] = 1,
+        ["DragTests.cs"] = 1,
+    };
+
     [Fact]
     public void The_page_timers_that_stay_are_the_ones_listed_with_their_reasons()
     {
-        var marked = new[] { "Sedna.UI.Tests", "Sedna.UI.Catalogue.Tests" }
+        var counted = new[] { "Sedna.UI.Tests", "Sedna.UI.Catalogue.Tests" }
             .Select(p => Path.Combine(Assets.RepoRoot, "src", p))
             .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => Path.GetFileName(f) != nameof(WaitTests) + ".cs"
-                        && File.ReadAllLines(f).Any(l => l.Contains("page-timer:", StringComparison.Ordinal) && !l.TrimStart().StartsWith("//", StringComparison.Ordinal)))
-            .Select(Path.GetFileName)
-            .Order(StringComparer.Ordinal)
-            .ToArray();
-        Assert.Equal(PageTimersThatStay.Keys.Order(StringComparer.Ordinal), marked);
+            .Where(f => Path.GetFileName(f) != nameof(WaitTests) + ".cs")
+            .Select(f => (Name: Path.GetFileName(f), Count: File.ReadAllLines(f).Count(l => l.Contains("page-timer:", StringComparison.Ordinal) && !l.TrimStart().StartsWith("//", StringComparison.Ordinal))))
+            .Where(x => x.Count > 0)
+            .OrderBy(x => x.Name, StringComparer.Ordinal)
+            .ToDictionary(x => x.Name, x => x.Count);
+        Assert.Equal(PageTimersThatStay.Keys.Order(StringComparer.Ordinal), counted.Keys.Order(StringComparer.Ordinal));
+        Assert.All(PageTimerCount, p => Assert.Equal(p.Value, counted[p.Key]));
     }
 
     private static void AssertNone(Func<string, bool> offends, string message, Func<string, bool>? onlyFiles = null)
