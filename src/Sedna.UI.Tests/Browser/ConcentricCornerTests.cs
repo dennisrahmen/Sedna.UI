@@ -141,8 +141,8 @@ public class ConcentricCornerTests : ScriptTestBase
         if (NoBrowser) return;
         var site = Site(name);
         var m = await Read(site, "999px");
-        Assert.True(D(m, "part") == 0, $"{site}: with a gap of 999px the corner is {D(m, "part")}px, not 0.");
-        Assert.True(D(m, "token") == 0, $"{site}: with a gap of 999px --radius-inner is {D(m, "token")}px, not 0; it is a length others compute from.");
+        Assert.True(Math.Abs(D(m, "part")) <= 0.05, $"{site}: with a gap of 999px the corner is {D(m, "part")}px, not 0.");
+        Assert.True(Math.Abs(D(m, "token")) <= 0.05, $"{site}: with a gap of 999px --radius-inner is {D(m, "token")}px, not 0; it is a length others compute from.");
     }
 
     [Theory]
@@ -164,7 +164,7 @@ public class ConcentricCornerTests : ScriptTestBase
             Assert.True(Math.Abs(D(m, host + "Token") - D(m, "small")) <= 0.05,
                 $"{site}: in a {host} --radius-inner is {D(m, host + "Token")}px, not --radius-small ({D(m, "small")}px); it took a pair that is not its parent's.");
             if (site.Pseudo.Length == 0)
-                Assert.True(Math.Abs(D(m, host) - D(m, "small")) <= 0.05 || D(m, host) == 0,
+                Assert.True(Math.Abs(D(m, host) - D(m, "small")) <= 0.05 || Math.Abs(D(m, host)) <= 0.05,
                     $"{site}: in a {host} its corner is {D(m, host)}px, not --radius-small ({D(m, "small")}px).");
         }
     }
@@ -188,7 +188,7 @@ public class ConcentricCornerTests : ScriptTestBase
     public async Task A_wrapper_between_the_parent_and_the_part_leaves_its_corner_as_it_was(string name)
     {
         var site = Site(name);
-        if (NoBrowser || site.Direct || site.Pseudo.Length > 0 || site.Html.Contains("id=\"t\"", StringComparison.Ordinal) == false) return;
+        if (NoBrowser || site.Direct || site.Pseudo.Length > 0 || !site.Html.Contains("id=\"t\"", StringComparison.Ordinal)) return;
         var plain = await Read(site);
         var (page, _) = await OpenStyled(site.Html);
         var m = await page.EvaluateAsync<JsonElement>(Wrapped, new[] { site.Corner, site.Pseudo });

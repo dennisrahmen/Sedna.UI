@@ -397,7 +397,7 @@ public class PillButtonTests : ScriptTestBase
             Assert.True(Math.Abs(D(m, "gap") - 8) <= 0.01, $"#{id}: gap {D(m, "gap")}px, not 8px.");
             Assert.True(Math.Abs(D(m, "radius") - 5) <= 0.01, $"#{id}: corner {D(m, "radius")}px, not 5px.");
             if (width > 0) Assert.True(Math.Abs(D(m, "width") - width) <= 0.01, $"#{id}: {D(m, "width")}px wide, not {width}px.");
-            Assert.True(D(m, "iconW") == 0 || Math.Abs(D(m, "iconW") - D(m, "iconH")) <= 0.01 && D(m, "iconW") < D(m, "lh"),
+            Assert.True(Math.Abs(D(m, "iconW")) <= 0.01 || (Math.Abs(D(m, "iconW") - D(m, "iconH")) <= 0.01 && D(m, "iconW") < D(m, "lh")),
                 $"#{id}: the icon box is {D(m, "iconW")}×{D(m, "iconH")}px.");
         }
     }

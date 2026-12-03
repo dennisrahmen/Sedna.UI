@@ -128,10 +128,25 @@ public class ConcentricCornerScanTests
         for (var i = 0; i < css.Length; i++)
         {
             var c = css[i];
-            if (c == '{') { stack.Push(Assets.Squash(header.ToString())); header.Clear(); }
-            else if (c == '}') { if (stack.Count > 0) stack.Pop(); header.Clear(); }
-            else if (c == ';') header.Clear();
-            else header.Append(c);
+            if (c == '{')
+            {
+                stack.Push(Assets.Squash(header.ToString()));
+                header.Clear();
+            }
+            else if (c == '}')
+            {
+                if (stack.Count > 0) stack.Pop();
+                header.Clear();
+            }
+            else if (c == ';')
+            {
+                header.Clear();
+            }
+            else
+            {
+                header.Append(c);
+            }
+
             if (c == '{' && stack.Peek().StartsWith("@scope (", StringComparison.Ordinal)) scopes++;
             if (c == ':' && css.AsSpan(Math.Max(0, i - "--outer-radius".Length), "--outer-radius".Length).SequenceEqual("--outer-radius")
                 && !stack.Any(h => h.StartsWith("@scope (", StringComparison.Ordinal)))
