@@ -15,7 +15,7 @@ namespace Sedna.UI.Tests;
 public class MarkdownInsertTests : ScriptTestBase
 {
     private const string Fixture = """
-        <div class="md-editor" data-md-view="write">
+        <div class="md-editor" data-md-view="split">
             <div class="md-toolbar">
                 <button class="md-tool" type="button" id="pick">Link</button>
             </div>

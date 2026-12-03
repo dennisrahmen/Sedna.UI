@@ -3214,6 +3214,15 @@
       }
     }
   },
+  "menu": {
+    "menu-sub-close-delay": {
+      "$type": "duration",
+      "$value": {
+        "value": 250,
+        "unit": "ms"
+      }
+    }
+  },
   "mochi": {
     "mochi-band": {
       "$type": "color",

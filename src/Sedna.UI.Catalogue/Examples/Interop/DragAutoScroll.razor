@@ -5,7 +5,7 @@
    data-drag-cancel="Cancelled. {item} is back at position {position}."></p>
 
 <div class="sedna-scroll sedna-scroll--sm">
-    <ol class="drag-list" data-drag-zone="pick-queue" aria-label="Pick queue" @onsedna-drop="Drop">
+    <ol role="list" class="drag-list" data-drag-zone="pick-queue" aria-label="Pick queue" @onsedna-drop="Drop">
         @foreach (var order in _orders)
         {
             <li class="drag-item" @key="order" data-drag-item="@order" tabindex="0">

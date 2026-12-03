@@ -105,8 +105,8 @@ may change in a patch release. Everything an app may touch is a named member on 
   `AudioContext`) in `try`/`catch` and degrade. A blocked API must not break the page.
 - **Delegate from `document`, do not wire per element.** Blazor re-renders, and re-wiring on every
   render leaks handlers. The hover-hint engine is the pattern to copy.
-- **Skip `.sidebar` for hover behaviour.** The collapsed rail has a CSS flyout; both firing produces a
-  double tooltip.
+- **The collapsed rail has one label path: the hover hint.** `20-tips.js` places a rail link's
+  `data-tip` on the inline end of the icon; no CSS flyout draws a second.
 - **ES5-compatible style, no build step beyond concatenation.** `var`, `function`, no modules — the
   file is loaded as a classic script so it can define the global synchronously. `async`/`await` is in
   use already and is fine.

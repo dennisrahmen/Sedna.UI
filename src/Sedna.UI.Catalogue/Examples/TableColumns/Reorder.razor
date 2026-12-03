@@ -7,15 +7,15 @@
     <table class="table" aria-label="Open orders">
         <thead>
             <tr data-drag-zone="order-columns" data-drag-axis="x" aria-label="Columns">
-                <th>Order</th>
-                <th data-drag-item="customer" data-drag-label="Customer" tabindex="0" aria-sort="none">
+                <th scope="col">Order</th>
+                <th scope="col" data-drag-item="customer" data-drag-label="Customer" tabindex="0" aria-sort="none">
                     <button class="th-sort" type="button" data-drag-handle="pointer">Customer</button>
                 </th>
-                <th data-drag-item="state" data-drag-label="State" tabindex="0" aria-sort="none">
+                <th scope="col" data-drag-item="state" data-drag-label="State" tabindex="0" aria-sort="none">
                     <button class="th-sort" type="button" data-drag-handle="pointer">State</button>
                 </th>
-                <th data-drag-item="ship-to" data-drag-label="Ship to" tabindex="0">Ship to</th>
-                <th class="col-num" data-drag-item="total" data-drag-label="Total" tabindex="0" aria-sort="descending">
+                <th scope="col" data-drag-item="ship-to" data-drag-label="Ship to" tabindex="0">Ship to</th>
+                <th scope="col" class="col-num" data-drag-item="total" data-drag-label="Total" tabindex="0" aria-sort="descending">
                     <button class="th-sort" type="button" data-drag-handle="pointer">Total (EUR)</button>
                 </th>
             </tr>

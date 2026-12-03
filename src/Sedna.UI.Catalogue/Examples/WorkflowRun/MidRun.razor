@@ -3,7 +3,7 @@
         <strong>Card terminals down at store 14</strong>
         <div class="card-head-right"><span class="agent-status" role="status"><span class="orb" data-orb="waiting" role="img" aria-label="waiting"></span><span class="agent-status-label text-shimmer">Waiting while the caller restarts the router</span><span class="agent-status-time">0:12</span></span></div>
     </div>
-    <ol class="workflow workflow--fill" tabindex="0" aria-label="Where the request is now">
+    <ol role="list" class="workflow workflow--fill" tabindex="0" aria-label="Where the request is now">
         <li class="workflow-step" data-state="running">
             <article class="workflow-node workflow-node--agent">
                 <header class="workflow-node-head"><span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-customer-service-2-line"></i></span><span class="workflow-node-title">Call<span class="visually-hidden">, working now</span></span><span class="workflow-node-meta">Voice agent</span></header>
@@ -30,7 +30,7 @@
             </article>
         </li>
     </ol>
-    <ol class="workflow workflow--sm workflow--grid workflow--auto" tabindex="0" data-follow aria-label="Every step of the request">
+    <ol role="list" class="workflow workflow--sm workflow--grid workflow--auto" tabindex="0" data-follow aria-label="Every step of the request">
         <li class="workflow-step" data-state="done"><span class="workflow-end"><i class="ri-phone-line"></i><span>Call in</span><span class="visually-hidden">, done</span></span></li>
         <li class="workflow-step" data-state="done">
             <article class="workflow-node workflow-node--agent">
@@ -38,7 +38,7 @@
             </article>
         </li>
         <li class="workflow-loop" data-state="running">
-            <ol class="workflow-path">
+            <ol role="list" class="workflow-path">
                 <li class="workflow-step" data-state="done">
                     <article class="workflow-node workflow-node--agent">
                         <header class="workflow-node-head"><span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-question-answer-line"></i></span><span class="workflow-node-title">Ask<span class="visually-hidden">, done</span></span><span class="workflow-node-meta">Voice agent</span></header>
@@ -60,13 +60,13 @@
         <li class="workflow-fork workflow-fork--decision">
             <div class="workflow-branch">
                 <span class="workflow-label">Fixed</span>
-                <ol class="workflow-path">
+                <ol role="list" class="workflow-path">
                     <li class="workflow-step"><span class="workflow-end"><i class="ri-chat-check-line"></i><span>Confirm and close</span></span></li>
                 </ol>
             </div>
             <div class="workflow-branch">
                 <span class="workflow-label">Not fixed</span>
-                <ol class="workflow-path">
+                <ol role="list" class="workflow-path">
                     <li class="workflow-step">
                         <article class="workflow-node">
                             <header class="workflow-node-head"><span class="workflow-node-icon series-2"><i class="ri-coupon-3-line"></i></span><span class="workflow-node-title">Create a ticket</span><span class="workflow-node-meta">Ticketing</span></header>
@@ -79,7 +79,7 @@
                     </li>
                     <li class="workflow-fork">
                         <div class="workflow-branch">
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step">
                                     <article class="workflow-node workflow-node--agent">
                                         <header class="workflow-node-head"><span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-scales-3-line"></i></span><span class="workflow-node-title">Assess severity</span><span class="workflow-node-meta">Agent</span></header>
@@ -88,7 +88,7 @@
                             </ol>
                         </div>
                         <div class="workflow-branch">
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step">
                                     <article class="workflow-node workflow-node--agent">
                                         <header class="workflow-node-head"><span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-price-tag-3-line"></i></span><span class="workflow-node-title">Categorise</span><span class="workflow-node-meta">Agent</span></header>
@@ -97,7 +97,7 @@
                             </ol>
                         </div>
                         <div class="workflow-branch">
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step">
                                     <article class="workflow-node">
                                         <header class="workflow-node-head"><span class="workflow-node-icon series-4"><i class="ri-git-merge-line"></i></span><span class="workflow-node-title">Find related</span><span class="workflow-node-meta">Search</span></header>
@@ -119,7 +119,7 @@
                     <li class="workflow-fork workflow-fork--decision">
                         <div class="workflow-branch">
                             <span class="workflow-label">Urgent</span>
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step">
                                     <article class="workflow-node">
                                         <header class="workflow-node-head"><span class="workflow-node-icon series-danger"><i class="ri-alarm-warning-line"></i></span><span class="workflow-node-title">Page on call</span><span class="workflow-node-meta">Push to the rota</span></header>
@@ -129,7 +129,7 @@
                         </div>
                         <div class="workflow-branch">
                             <span class="workflow-label">Can wait</span>
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step">
                                     <article class="workflow-node">
                                         <header class="workflow-node-head"><span class="workflow-node-icon series-3"><i class="ri-inbox-archive-line"></i></span><span class="workflow-node-title">Queue for the morning</span><span class="workflow-node-meta">Network team</span></header>
@@ -198,7 +198,7 @@
     </div>
     <div class="card-body">
         <div class="output-head"><i class="ri-webhook-line"></i><span>What the automation sent</span></div>
-        <ul class="output output--columns output--dense" tabindex="0" data-follow aria-label="Events from the automation" style="--output-max-height: 168px">
+        <ul role="list" class="output output--columns output--dense" tabindex="0" data-follow aria-label="Events from the automation" style="--output-max-height: 168px">
             <li class="output-line"><span class="output-time">21:00:01</span><span class="output-level">STATE</span><span class="output-source">in</span><span class="output-msg">done</span></li>
             <li class="output-line"><span class="output-time">21:00:01</span><span class="output-level">STATE</span><span class="output-source">call</span><span class="output-msg">running</span></li>
             <li class="output-line"><span class="output-time">21:00:01</span><span class="output-level">STATE</span><span class="output-source">identify</span><span class="output-msg">running</span></li>

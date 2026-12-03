@@ -20,7 +20,7 @@
                     <button class="menu-item" type="button">
                         <i class="ri-save-line"></i> <span>Save view</span>
                     </button>
-                    <button class="menu-item" type="button" onclick="document.getElementById('sv-save-as').showModal()">
+                    <button class="menu-item" type="button" command="show-modal" commandfor="sv-save-as">
                         <i class="ri-file-copy-line"></i> <span>Save as new view…</span>
                     </button>
                     <button class="menu-item" type="button" aria-disabled="true">
@@ -50,7 +50,7 @@
             <div class="modal-body">
                 <div class="form-field">
                     <label class="form-label form-label--required" for="sv-name">Name</label>
-                    <input class="form-input" id="sv-name" required value="Held this week, EU-West" />
+                    <input class="form-input" id="sv-name" autofocus required value="Held this week, EU-West" />
                 </div>
                 <label class="form-check"><input type="checkbox" /> <span>Open with this view</span></label>
             </div>

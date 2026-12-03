@@ -14,6 +14,20 @@
    carries meaning: a kind has its shape, a link its line style and its label.
    ─────────────────────────────────────────────────────────────────────────── */
 
+/* The engine puts one rule on the element it draws into, `position: relative`, in a <style> it adds
+   to <head> the first time it draws — unless an element with its own id is already there. The rule
+   is the library's own on `.graph-canvas` (54-graph.css), so a marker stands in for the <style> and
+   the engine adds nothing to the page: a policy that allows no inline style then has nothing to
+   allow. The marker is a <meta> in <head>: nothing to see, nothing to read. The id is the engine's. */
+const ENGINE_STYLE_ID = '__________cytoscape_stylesheet';
+function declareEngineStyle() {
+    if (document.getElementById(ENGINE_STYLE_ID)) return;
+    const marker = document.createElement('meta');
+    marker.id = ENGINE_STYLE_ID;
+    marker.name = 'sedna-ui-engine-style';
+    document.head.append(marker);
+}
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Whether the view may glide to where it is going rather than go there. Not for a reader who

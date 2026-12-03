@@ -148,7 +148,7 @@ public class MarkdownEditingTests : ScriptTestBase
     public async Task A_command_is_one_input_event_and_one_step_of_the_browsers_undo()
     {
         if (NoBrowser) return;
-        var page = await Editor("one two", 0, 3);
+        var page = await Editor("one two", 0, 3, attributes: "data-md-view=split");
         await Js.Run(page, "() => { window.__inputs = 0; document.getElementById('ed').addEventListener('input', () => window.__inputs++); }");
 
         await page.ClickAsync("#b-bold");
@@ -259,7 +259,7 @@ public class MarkdownEditingTests : ScriptTestBase
     public async Task A_rule_goes_on_a_line_of_its_own_with_an_empty_line_either_side_so_it_never_underlines_the_paragraph_above()
     {
         if (NoBrowser) return;
-        var page = await Editor("first\nsecond line", 3);
+        var page = await Editor("first\nsecond line", 3, attributes: "data-md-view=split");
 
         await Apply(page, "hr");
 
@@ -282,7 +282,7 @@ public class MarkdownEditingTests : ScriptTestBase
     public async Task A_table_is_inserted_as_a_block_with_its_first_heading_selected()
     {
         if (NoBrowser) return;
-        var page = await Editor("Orders by carrier", 17);
+        var page = await Editor("Orders by carrier", 17, attributes: "data-md-view=split");
 
         await Apply(page, "table");
 
@@ -541,7 +541,7 @@ public class MarkdownEditingTests : ScriptTestBase
     public async Task A_list_continued_with_Enter_numbers_each_item_and_is_one_undo_step_per_press()
     {
         if (NoBrowser) return;
-        var page = await Editor("1. a");
+        var page = await Editor("1. a", attributes: "data-md-view=split");
 
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.TypeAsync("b");
@@ -566,7 +566,7 @@ public class MarkdownEditingTests : ScriptTestBase
     public async Task Tab_indents_a_list_item_under_the_one_above_and_Shift_Tab_brings_it_back()
     {
         if (NoBrowser) return;
-        var page = await Editor("- a\n- b", 7);
+        var page = await Editor("- a\n- b", 7, attributes: "data-md-view=split");
         await WatchTab(page);
 
         await PressTab(page);
@@ -921,5 +921,111 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(split[0], split[1], 2);
         Assert.InRange(split[2], 500, 700);
         Assert.Equal(split[2], split[3], 1);
+    }
+
+    // ── The preview ──────────────────────────────────────────────────────────
+
+    private static Task Type(IPage page, string text) =>
+        Js.Run(page, "t => { const ta = document.getElementById('ta'); ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true })); }", text);
+
+    private static Task<string> Preview(IPage page) => page.InnerHTMLAsync("#preview");
+
+    [Fact]
+    public async Task The_preview_is_not_drawn_while_the_view_is_write_and_is_drawn_when_it_is_shown()
+    {
+        if (NoBrowser) return;
+        var page = await Editor("");
+
+        await Type(page, "# Title\n\nSome *text*.");
+
+        // Hidden, so nothing was rendered; the counts are not the preview's and stay current.
+        Assert.Equal("", await Preview(page));
+        Assert.Equal("4", await page.TextContentAsync("#n-words"));
+
+        await page.CheckAsync("[data-md-tab=preview]");
+        Assert.Contains("<h1>Title</h1>", await Preview(page), StringComparison.Ordinal);
+
+        // Back in Write the preview keeps what it shows, and the next switch brings it up to date.
+        await page.CheckAsync("[data-md-tab=write]");
+        await Type(page, "Changed.");
+        Assert.Contains("<h1>Title</h1>", await Preview(page), StringComparison.Ordinal);
+        await page.CheckAsync("[data-md-tab=split]");
+        Assert.Equal("<p>Changed.</p>", (await Preview(page)).Trim());
+    }
+
+    [Fact]
+    public async Task A_view_written_by_the_app_draws_the_preview_too()
+    {
+        if (NoBrowser) return;
+        var page = await Editor("");
+        await Type(page, "*one*");
+        Assert.Equal("", await Preview(page));
+
+        await Js.Run(page, "() => document.getElementById('ed').setAttribute('data-md-view', 'preview')");
+
+        await Assertions.Expect(page.Locator("#preview em")).ToHaveTextAsync("one");
+    }
+
+    [Fact]
+    public async Task Split_keeps_the_blocks_a_keystroke_leaves_alone_as_the_same_nodes()
+    {
+        if (NoBrowser) return;
+        var page = await Editor("", attributes: "data-md-view=split");
+        await Type(page, "First paragraph.\n\n![The dock camera](https://example.com/dock.mp4)\n\nLast paragraph.");
+        await Js.Run(page, """
+            () => { const p = document.getElementById('preview');
+                    window.__nodes = [...p.children]; }
+            """);
+        Assert.Equal(3, await page.EvaluateAsync<int>("() => window.__nodes.length"));
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => document.querySelectorAll('#preview video').length"));
+
+        // A change in the first paragraph: the video and the last paragraph are the nodes they were.
+        await Type(page, "First paragraph, longer.\n\n![The dock camera](https://example.com/dock.mp4)\n\nLast paragraph.");
+
+        Assert.Equal("First paragraph, longer.", await page.TextContentAsync("#preview > :first-child"));
+        Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('preview').children[1] === window.__nodes[1]"));
+        Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('preview').children[2] === window.__nodes[2]"));
+        Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('preview').children[0] === window.__nodes[0]"));
+
+        // A change in the middle block replaces that block and only that one.
+        await Type(page, "First paragraph, longer.\n\n![The dock camera](https://example.com/gate.mp4)\n\nLast paragraph.");
+        Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('preview').children[2] === window.__nodes[2]"));
+        Assert.Contains("gate.mp4", await Preview(page), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_preview_is_drawn_through_a_trusted_types_policy_with_a_name_apps_can_allow()
+    {
+        if (NoBrowser) return;
+        var violations = new List<string>();
+        var page = await Open(Fixture, head: """<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types sedna-ui-markdown">""");
+        page.Console += (_, m) => { if (m.Type == "error") violations.Add(m.Text); };
+        page.PageError += (_, e) => violations.Add(e);
+        await Js.Run(page, "() => sednaUi.md.init()");
+
+        Assert.Equal("sedna-ui-markdown", await page.EvaluateAsync<string>("() => sednaUi.md.policyName"));
+
+        await page.CheckAsync("[data-md-tab=split]");
+        await Type(page, "# Heading\n\n<b>raw</b> and **bold**");
+
+        Assert.Contains("<h1>Heading</h1>", await Preview(page), StringComparison.Ordinal);
+        Assert.Contains("<strong>bold</strong>", await Preview(page), StringComparison.Ordinal);
+        Assert.Empty(violations);
+    }
+
+    [Fact]
+    public async Task A_page_that_allows_no_policy_name_fails_loudly_and_draws_nothing()
+    {
+        if (NoBrowser) return;
+        var errors = new List<string>();
+        var page = await Open(Fixture, head: """<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types other-policy">""");
+        page.PageError += (_, e) => errors.Add(e);
+        await Js.Run(page, "() => sednaUi.md.init()");
+
+        await page.CheckAsync("[data-md-tab=split]");
+        await Type(page, "text");
+
+        Assert.Equal("", await Preview(page));
+        Assert.Contains(errors, e => e.Contains("sedna-ui-markdown", StringComparison.OrdinalIgnoreCase) || e.Contains("policy", StringComparison.OrdinalIgnoreCase));
     }
 }

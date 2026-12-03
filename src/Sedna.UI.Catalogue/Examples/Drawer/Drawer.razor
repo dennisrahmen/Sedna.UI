@@ -1,10 +1,10 @@
-<button class="btn" type="button" onclick="document.getElementById('filters').showModal()">
+<button class="btn" type="button" command="show-modal" commandfor="filters">
     <i class="ri-filter-3-line"></i> <span>Filters</span>
 </button>
-<button class="btn" type="button" onclick="document.getElementById('nav-drawer').showModal()">
+<button class="btn" type="button" command="show-modal" commandfor="nav-drawer">
     <i class="ri-side-bar-line"></i> <span>From the start edge</span>
 </button>
-<button class="btn" type="button" onclick="document.getElementById('assign-sheet').showModal()">
+<button class="btn" type="button" command="show-modal" commandfor="assign-sheet">
     <i class="ri-layout-bottom-line"></i> <span>As a sheet</span>
 </button>
 
@@ -12,7 +12,7 @@
     <div class="drawer-header">
         <h3 id="filters-title">Filter the queue</h3>
         <button class="modal-close" type="button" aria-label="Close"
-                onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
+                command="close" commandfor="filters"><i class="ri-close-line"></i></button>
     </div>
     <div class="drawer-body">
         <div class="form-field">
@@ -30,16 +30,16 @@
         <p class="form-hint">Filters apply as you change them.</p>
     </div>
     <div class="drawer-footer">
-        <button class="btn" type="button" onclick="this.closest('dialog').close()">Reset</button>
-        <button class="btn btn--brand btn--solid" type="button" onclick="this.closest('dialog').close()">Done</button>
+        <button class="btn" type="button" command="close" commandfor="filters">Reset</button>
+        <button autofocus class="btn btn--brand btn--solid" type="button" command="close" commandfor="filters">Done</button>
     </div>
 </dialog>
 
 <dialog class="drawer drawer--start" id="nav-drawer" aria-labelledby="nav-drawer-title">
     <div class="drawer-header">
         <h3 id="nav-drawer-title">Queues</h3>
-        <button class="modal-close" type="button" aria-label="Close"
-                onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
+        <button autofocus class="modal-close" type="button" aria-label="Close"
+                command="close" commandfor="nav-drawer"><i class="ri-close-line"></i></button>
     </div>
     <div class="drawer-body">
         <p>The same panel from the inline start edge, for navigation on a narrow screen.</p>
@@ -51,12 +51,12 @@
     <div class="drawer-header">
         <h3 id="assign-sheet-title">Reassign ORD-4209</h3>
         <button class="modal-close" type="button" aria-label="Close"
-                onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
+                command="close" commandfor="assign-sheet"><i class="ri-close-line"></i></button>
     </div>
     <div class="drawer-body">
         <p>From the bottom edge — the right shape on a phone, where a side panel has nowhere to come from.</p>
     </div>
     <div class="drawer-footer">
-        <button class="btn btn--brand btn--solid" type="button" onclick="this.closest('dialog').close()">Reassign</button>
+        <button autofocus class="btn btn--brand btn--solid" type="button" command="close" commandfor="assign-sheet">Reassign</button>
     </div>
 </dialog>

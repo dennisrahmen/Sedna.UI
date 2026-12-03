@@ -1,8 +1,10 @@
 @page "/theme-builder"
+@using Sedna.UI.Catalogue.Http
 @using Sedna.UI.Catalogue.Theming
 @implements IDisposable
 @inject ThemeTokens Library
 @inject ISednaSettings Settings
+@inject IJSRuntime Js
 
 <CatHead Title="Theme builder">
     Every token an app may redefine, in dark and light, with this page taking each change on as you
@@ -12,8 +14,12 @@
 </CatHead>
 
 @* The generated brand.css, applied to this page as it is. Rendered by Blazor from state, so
-   nothing here writes to the DOM. *@
-<style>@result.Css</style>
+   nothing here writes to the DOM. The page's Content Security Policy allows an inline <style> by its
+   nonce only, so it is drawn once the page's nonce is known. *@
+@if (Nonce is not null)
+{
+    <style nonce="@Nonce">@result.Css</style>
+}
 
 <CatGroup Title="Registered themes">
 <h3 id="switch">Switch it live <CatAnchor Id="switch" /></h3>
@@ -489,6 +495,15 @@
 
 @code {
     private readonly Dictionary<string, string> given = new(StringComparer.Ordinal);
+
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    /// <summary>
+    /// The nonce of the response the page was first sent in: from the request while it is prerendered,
+    /// carried to the circuit as persistent state, and read back from the page's own brand style when
+    /// the router brought the page up inside a circuit with no request of its own.
+    /// </summary>
+    [PersistentState] public string? Nonce { get; set; }
     private readonly Dictionary<string, string> dark = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> light = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> problems = new(StringComparer.Ordinal);
@@ -531,6 +546,7 @@
     protected override void OnInitialized()
     {
         // The brand group first: it is where most themes start.
+        Nonce ??= ContentSecurityPolicy.NonceOf(Http);
         groupSlug = (Library.Groups.FirstOrDefault(g => g.Tokens.Any(t => t.Name == "--brand-solid")) ?? Library.Groups[0]).Slug;
         Settings.Changed += Refresh;
         Rebuild();
@@ -541,6 +557,11 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) await Settings.StartAsync();
+        if (Nonce is null)
+        {
+            Nonce = await Js.InvokeAsync<string?>("sednaUiCatalogue.nonce");
+            StateHasChanged();
+        }
     }
 
     private void Refresh(SednaUiSettings applied) => InvokeAsync(StateHasChanged);

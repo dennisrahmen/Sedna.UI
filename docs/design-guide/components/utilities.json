@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [],
-    "stamp": "8c925b3520287e06"
+    "stamp": "ef21acb7827f7c6c"
   },
   {
     "page": "/utility-spacing",
@@ -80,7 +80,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "2152c402e1787108"
+    "stamp": "d4dd278a9fb50d3c"
   },
   {
     "page": "/utility-safe-area",

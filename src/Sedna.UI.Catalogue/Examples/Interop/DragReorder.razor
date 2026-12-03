@@ -7,7 +7,7 @@
     Press Space to pick up a step, the arrow keys to move it, and Space again to drop it.
 </p>
 
-<ol class="drag-list" data-drag-zone="release-steps" aria-label="Release steps" @onsedna-drop="Drop">
+<ol role="list" class="drag-list" data-drag-zone="release-steps" aria-label="Release steps" @onsedna-drop="Drop">
     @foreach (var step in _steps)
     {
         <li class="drag-item" @key="step.Id" data-drag-item="@step.Id" data-drag-label="@step.Title"

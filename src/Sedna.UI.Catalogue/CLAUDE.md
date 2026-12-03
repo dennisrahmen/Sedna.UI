@@ -84,10 +84,19 @@ survives re-renders by construction.
 
 - **Single source of CSS.** The app serves `_content/Sedna.UI/…`, never a copy. `HostPageTests`
   compares the bytes the running app returns against the file in the repo.
-- **`Components/App.razor` is the block in `docs/getting-started.md`**, verbatim, with `catalogue.css`
-  standing in for a consuming app's `brand.css`. Plain hrefs, not `@Assets[…]` — a fingerprinted URL
-  would make the page that documents the load order differ from the page anyone can paste. A test
-  asserts the two agree, so the documented block is executed on every CI run.
+- **`Components/App.razor` is the block in `docs/getting-started.md`**, with `catalogue.css` standing in
+  for a consuming app's `brand.css`. Each asset is written `@Assets["path"]`, which resolves to a
+  fingerprinted address a published site caches for a year, so a deploy replaces what a browser holds at
+  once; `HostPageAssets.Plain` reads each as `path`, and a test asserts the two agree, so the documented
+  block is executed on every CI run.
+- **The catalogue serves the Content Security Policy the documentation gives**, read out of
+  `docs/getting-started.md` with a nonce of its own per response (`Http/ContentSecurityPolicy.cs`), and
+  `ContentSecurityPolicyTests` fails on any violation on any page. So: no inline event handler anywhere
+  (`ExampleHandlers`); a dialog is opened and closed with `command` and `commandfor`; the reconnect and
+  error bars use `data-status-action`; a demo that has to call into `sednaUi` is an `Interop/` example — C# through `ISednaUi`, which is what a
+  Blazor app writes — or a code-only snippet of the script call; an inline `<style>` takes the nonce, as the theme
+  builder's does. `Http/SiteHeaders.cs` writes the other response headers and redirects the bare domain
+  to the main address with a 308.
 - **`wwwroot/catalogue.css` may only style `.cat-*` and `.ex-*`.** It is the docs' own chrome; styling
   anything else would make an example look better here than in the app that copies it.
 - **Inside `.cat-main`, `.cat-ex` or `.ex-demo`, reach a bare element with `>` and never with a
@@ -167,6 +176,11 @@ anything it still calls unreleased, the latest release's own copy, which `Releas
 boolean subschema, legal JSON Schema and rejected by the MCP TypeScript SDK's Zod validator, which
 dropped every tool in every client that validates a tool list while the server stayed connected and
 its instructions loaded. A test fails on any boolean subschema a tool publishes.
+
+**Every string and list parameter is bounded** — `[MaxLength]` on the parameter, from `Mcp/McpLimits.cs`, which
+reaches the published schema as `maxLength` or `maxItems`; `ArgumentGuard` refuses a call past it in words, and
+`McpInputBoundTests` fails on a parameter with none. The limits are generous (a search is how an agent finds
+everything) and stop the call that is not a query, not the one that is long.
 
 **Every rejection is an `McpException`.** Its message is the only one the SDK propagates; any other
 exception type reaches the caller as the bare `An error occurred invoking 'x'.` and leaves a model

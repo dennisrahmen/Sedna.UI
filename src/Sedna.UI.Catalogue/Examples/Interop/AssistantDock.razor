@@ -1,10 +1,12 @@
+@inject ISednaUi Ui
+
 <div class="layout" style="height:480px; overflow:hidden">
     <div class="content">
         <header class="topbar">
             <div class="topbar-section"><strong>Orders</strong></div>
             <div class="topbar-spacer"></div>
             <button class="topbar-btn" type="button" aria-label="Assistant" aria-controls="dock-assistant" aria-expanded="false"
-                    onclick="var d = document.getElementById('dock-assistant'); if (d.open) d.close(); else sednaUi.modal.show('dock-assistant')">
+                    @onclick="Toggle">
                 <i class="ri-sparkling-2-line"></i>
             </button>
         </header>
@@ -17,7 +19,7 @@
             </div>
             <div class="card">
                 <table class="table">
-                    <thead><tr><th>Order</th><th>Customer</th><th>State</th><th class="col-num">Lines</th></tr></thead>
+                    <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">State</th><th scope="col" class="col-num">Lines</th></tr></thead>
                     <tbody>
                         <tr><td>ORD-4209</td><td>Northwind Retail</td><td><span class="badge badge--warn">On hold</span></td><td class="col-num">5</td></tr>
                         <tr><td>ORD-4213</td><td>Alex Fischer</td><td><span class="badge badge--go">Released</span></td><td class="col-num">2</td></tr>
@@ -32,7 +34,7 @@
         <div class="drawer-header">
             <h3 id="dock-assistant-title">Ops agent</h3>
             <button class="modal-close" type="button" aria-label="Close the assistant"
-                    onclick="this.closest('dialog').close()"><i class="ri-close-line"></i></button>
+                    command="close" commandfor="dock-assistant"><i class="ri-close-line"></i></button>
         </div>
         <div class="chat-pane">
             <div class="chat" role="log" aria-live="polite" aria-label="Conversation with Ops agent" tabindex="0">
@@ -52,7 +54,7 @@
             </div>
             <form class="chat-composer chat-composer--prompt">
                 <div class="chat-composer-row">
-                    <textarea enterkeyhint="send" class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message"></textarea>
+                    <textarea autofocus enterkeyhint="send" class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message"></textarea>
                 </div>
                 <div class="chat-composer-tools">
                     <span class="chat-composer-send">
@@ -63,3 +65,16 @@
         </div>
     </dialog>
 </div>
+
+@code {
+    private bool _open;
+
+    // ShowModalAsync completes when the dialog closes, by whatever route, so the flag follows it.
+    private async Task Toggle()
+    {
+        if (_open) { await Ui.CloseModalAsync("dock-assistant"); return; }
+        _open = true;
+        await Ui.ShowModalAsync("dock-assistant");
+        _open = false;
+    }
+}

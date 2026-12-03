@@ -71,58 +71,6 @@ public class FrameLayoutTests : ScriptTestBase
     }
 
     [Fact]
-    public async Task The_rail_flyout_escapes_the_scroll_container_and_tracks_its_own_item()
-    {
-        if (NoBrowser) return;
-        // The flyout is position: fixed so an ancestor's overflow cannot clip it, and
-        // anchor-positioned so it still knows where to go. Every item declares the
-        // SAME anchor-name — anchor-scope is what stops the last one in tree order
-        // winning for all of them, which would put every flyout beside the bottom item.
-        var (page, errors) = await OpenStyled(Rail(collapsed: true));
-
-        // The rule is :hover::after, so the flyout only exists while the pointer is
-        // on the item. A pseudo-element has no rect API, and a position-area box
-        // reports every inset as 0 — the used values live in the containing block
-        // rather than in `left`. So the containing block is measured instead: an
-        // unlayered `width: 100%`, which is what an app's own stylesheet would be,
-        // resolves against exactly the region position-area chose.
-        await page.AddStyleTagAsync(new()
-        {
-            Content = ".sidebar.collapsed [data-tip]:hover::after { width: 100%; }",
-        });
-        await page.Locator(".nav-link").First.HoverAsync();
-
-        // [position, containing-block width, the width it should be, the viewport]
-        var placement = await page.EvaluateAsync<string[]>("""
-            () => {
-                const after = getComputedStyle(document.querySelector('.nav-link'), '::after');
-                const rail = document.querySelector('.sidebar').getBoundingClientRect();
-                return [after.position, after.width, (innerWidth - rail.right) + 'px', innerWidth + 'px'];
-            }
-            """);
-
-        // Fixed is what escapes the scroll container; anchoring is what aims it.
-        Assert.Equal("fixed", placement[0]);
-
-        // Everything to the right of the rail, and nothing to the left of it. A
-        // pixel of tolerance for the sub-pixel edge of the sidebar's own border.
-        var actual = Pixels(placement[1]);
-        var beside = Pixels(placement[2]);
-        Assert.True(Math.Abs(actual - beside) <= 1,
-            $"The flyout's containing block is {actual}px wide; the strip beside the rail is "
-            + $"{beside}px and the whole viewport is {Pixels(placement[3])}px. It is not anchored.");
-
-        // Every item declares the same anchor-name, so without anchor-scope the last
-        // one in tree order would win for all of them and every flyout would appear
-        // beside the bottom item. The scope is not observable from the pseudo's
-        // geometry, so the declaration itself is the assertion.
-        Assert.Equal("--sedna-rail-tip", await page.EvalOnSelectorAsync<string>(
-            ".nav-link", "el => getComputedStyle(el).anchorScope"));
-
-        Assert.Empty(errors);
-    }
-
-    [Fact]
     public async Task The_nav_scroller_starts_at_the_header_divider()
     {
         if (NoBrowser) return;

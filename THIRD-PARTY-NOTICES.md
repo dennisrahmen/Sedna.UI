@@ -29,7 +29,10 @@ License v1.0.
 
 Shipped in the package at `_content/Sedna.UI/lib/remixicon/` as `remixicon.css` and
 `remixicon.woff2`. Vendored by [`build/vendor-remixicon.sh`](build/vendor-remixicon.sh), unmodified
-except that the `@font-face` `src` list is reduced to `woff2`.
+except for three changes to the stylesheet, stated in its header: the `@font-face` `src` list is reduced
+to `woff2`, its `font-display` is `block`, and every glyph's `content` carries an empty alternative text
+(`content: "\ea01" / ""`) so assistive technology does not read the private-use character as part of an
+accessible name. The font file and the licence are upstream's bytes.
 
 ### What this means if you use Sedna.UI
 

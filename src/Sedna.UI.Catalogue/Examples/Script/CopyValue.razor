@@ -3,7 +3,7 @@
         <span class="k">Package checksum</span>
         <span class="v sedna-row sedna-gap-8">
             <code id="sum-pkg">5d41402abc4b2a76…</code>
-            <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy="5d41402abc4b2a76b9719d911017c592" aria-label="Copy the checksum">
+            <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy="5d41402abc4b2a76b9719d911017c592" aria-label="Copy the checksum" data-copy-live="#copy-say-copyvalue">
                 <i class="ri-file-copy-line" data-copied-hide></i>
                 <i class="ri-check-line" data-copied-show="ok"></i>
                 <i class="ri-error-warning-line" data-copied-show="failed"></i>
@@ -12,14 +12,14 @@
     </div>
     <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Files and their checksums">
         <table class="table">
-            <thead><tr><th>File</th><th class="col-fit">SHA-256</th></tr></thead>
+            <thead><tr><th scope="col">File</th><th scope="col" class="col-fit">SHA-256</th></tr></thead>
             <tbody>
                 <tr>
                     <td>orders-export.csv</td>
                     <td class="col-fit">
                         <span class="sedna-row sedna-gap-8">
                             <code>9f86d081884c…</code>
-                            <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" aria-label="Copy the SHA-256 of orders-export.csv">
+                            <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" aria-label="Copy the SHA-256 of orders-export.csv" data-copy-live="#copy-say-copyvalue">
                                 <i class="ri-file-copy-line" data-copied-hide></i>
                                 <i class="ri-check-line" data-copied-show="ok"></i>
                             </button>
@@ -30,3 +30,4 @@
         </table>
     </div>
 </div>
+<span class="visually-hidden" id="copy-say-copyvalue" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>

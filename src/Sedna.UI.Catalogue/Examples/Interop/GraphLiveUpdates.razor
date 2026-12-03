@@ -14,7 +14,7 @@
         <button class="btn btn--sm" type="button" @onclick="CloseNewest" disabled="@(_opened.Count == 0)">
             Close the newest
         </button>
-        <label class="switch"><input type="checkbox" @bind="_fault" @bind:after="MarkFault" /> <span>Stock fault</span></label>
+        <label class="switch"><input role="switch" type="checkbox" @bind="_fault" @bind:after="MarkFault" /> <span>Stock fault</span></label>
         <span class="form-hint sedna-push">@_status</span>
     </div>
 </div>

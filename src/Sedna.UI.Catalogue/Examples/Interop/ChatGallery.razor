@@ -1,3 +1,5 @@
+@inject ISednaUi Ui
+
 <div class="card" style="max-width:560px">
     <div class="card-body">
         <div class="chat" role="log" aria-label="Chat with Alex Fischer">
@@ -7,15 +9,13 @@
                     <div class="chat-meta"><span class="chat-author">Alex Fischer</span><time class="chat-time" datetime="2026-09-13T09:52">09:52</time></div>
                     <div class="chat-bubble chat-bubble--media">
                         <div class="gallery gallery--tight">
-                            <button class="media-open" type="button" aria-label="Open the photo of the racking bay"
-                                    onclick="document.getElementById('lb-chat-1').showModal()">
+                            <button class="media-open" type="button" aria-label="Open the photo of the racking bay" command="show-modal" commandfor="lb-chat-1">
                                 <span class="media-frame media-frame--square media-frame--cover">
                                     <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=280&amp;h=280&amp;fit=crop&amp;q=70&amp;auto=format"
                                          width="280" height="280" loading="lazy" alt="A warehouse aisle of tall pallet racking" />
                                 </span>
                             </button>
-                            <button class="media-open" type="button" aria-label="Open the photo of the crates"
-                                    onclick="document.getElementById('lb-chat-2').showModal()">
+                            <button class="media-open" type="button" aria-label="Open the photo of the crates" command="show-modal" commandfor="lb-chat-2">
                                 <span class="media-frame media-frame--square media-frame--cover">
                                     <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=280&amp;h=280&amp;fit=crop&amp;q=70&amp;auto=format"
                                          width="280" height="280" loading="lazy" alt="A warehouse floor stacked with yellow crates" />
@@ -57,15 +57,15 @@
         <strong class="lightbox-title" id="lb-chat-1-title">racking-bay-4209.jpg</strong>
         <span class="lightbox-meta">1 of 2 · Alex Fischer, 09:52</span>
         <div class="lightbox-actions">
-            <form method="dialog"><button class="btn btn--ghost btn--icon" aria-label="Close"><i class="ri-close-line"></i></button></form>
+            <form method="dialog"><button autofocus class="btn btn--ghost btn--icon" aria-label="Close"><i class="ri-close-line"></i></button></form>
         </div>
     </div>
     <div class="lightbox-stage">
-        <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=1600&amp;q=80&amp;auto=format" alt="A warehouse aisle of tall pallet racking" />
+        <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=1600&amp;q=80&amp;auto=format" width="1600" height="1067" loading="lazy" alt="A warehouse aisle of tall pallet racking" />
     </div>
     <button class="lightbox-prev" type="button" aria-label="Previous picture" disabled><i class="ri-arrow-left-s-line"></i></button>
     <button class="lightbox-next" type="button" aria-label="Next picture"
-            onclick="document.getElementById('lb-chat-1').close(); document.getElementById('lb-chat-2').showModal()"><i class="ri-arrow-right-s-line"></i></button>
+            @onclick='() => Swap("lb-chat-1", "lb-chat-2")'><i class="ri-arrow-right-s-line"></i></button>
     <p class="lightbox-caption">Photo by CHUTTERSNAP on Unsplash.</p>
 </dialog>
 <dialog class="lightbox" id="lb-chat-2" aria-labelledby="lb-chat-2-title">
@@ -73,14 +73,23 @@
         <strong class="lightbox-title" id="lb-chat-2-title">crates-4209.jpg</strong>
         <span class="lightbox-meta">2 of 2 · Alex Fischer, 09:52</span>
         <div class="lightbox-actions">
-            <form method="dialog"><button class="btn btn--ghost btn--icon" aria-label="Close"><i class="ri-close-line"></i></button></form>
+            <form method="dialog"><button autofocus class="btn btn--ghost btn--icon" aria-label="Close"><i class="ri-close-line"></i></button></form>
         </div>
     </div>
     <div class="lightbox-stage">
-        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&amp;q=80&amp;auto=format" alt="A warehouse floor stacked with yellow crates" />
+        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&amp;q=80&amp;auto=format" width="1600" height="1067" loading="lazy" alt="A warehouse floor stacked with yellow crates" />
     </div>
     <button class="lightbox-prev" type="button" aria-label="Previous picture"
-            onclick="document.getElementById('lb-chat-2').close(); document.getElementById('lb-chat-1').showModal()"><i class="ri-arrow-left-s-line"></i></button>
+            @onclick='() => Swap("lb-chat-2", "lb-chat-1")'><i class="ri-arrow-left-s-line"></i></button>
     <button class="lightbox-next" type="button" aria-label="Next picture" disabled><i class="ri-arrow-right-s-line"></i></button>
     <p class="lightbox-caption">Photo by Adrian Sulyok on Unsplash.</p>
 </dialog>
+
+@code {
+    // Previous and next: one picture's dialog closes and the other opens.
+    private async Task Swap(string from, string to)
+    {
+        await Ui.CloseModalAsync(from);
+        await Ui.ShowModalAsync(to);
+    }
+}

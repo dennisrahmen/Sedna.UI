@@ -607,10 +607,11 @@ public class McpToolTests(CatalogueAppFixture app)
     {
         // An app asked for "copy a value", "data-copy" and "clipboard" and found nothing
         // relevant, while the script supported all of it. Examples now carry the data-*
-        // attributes they use beside their classes.
+        // attributes they use beside their classes. Every copy button announces its outcome now,
+        // so ten examples tie on `data-copy` and the canonical one is among them.
         var refs = (await Tool("search", new { query, kind = "example" }))
             .GetProperty("hits").EnumerateArray()
-            .Select(h => h.GetProperty("ref").GetString()).Take(5).ToList();
+            .Select(h => h.GetProperty("ref").GetString()).Take(10).ToList();
 
         Assert.Contains(expected, refs);
     }

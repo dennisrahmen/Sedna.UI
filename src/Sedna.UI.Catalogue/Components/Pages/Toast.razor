@@ -42,7 +42,7 @@
 </CatGroup>
 
 <CatGroup Title="Raising a toast">
-    <CatExample TExample="Examples.Toast.ToastTriggers" Title="Tones and timeout">
+    <CatExample TExample="Examples.Interop.ToastTones" Title="Tones and timeout">
         <p>
             <strong>Live.</strong> <code>sednaUi.toast(message, options)</code> renders the stack and the
             toast, stacks a second under the first, and removes it after its timeout;
@@ -57,7 +57,7 @@
         <p>Beside go, warn, danger and info, a toast takes <code>brand</code> and <code>secret</code>, from script as <code>kind</code> too.</p>
     </CatExample>
 
-    <CatExample TExample="Examples.Toast.Pile" Title="Several at once" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Interop.ToastPile" Title="Several at once" Demo="ex-demo--block ex-demo--pad">
         <p>
             Several toasts at once can take over a corner of the screen. Pile them, cap how many show, and
             let a pointer swipe one away. All three are the library's stack; nothing changes in what you
@@ -96,7 +96,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Toast.PromiseToast" Title="Save from script" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.ToastPromise" Title="Save from script" Demo="ex-demo--block">
         <p>
             <strong>Live.</strong> Work that ends later is one toast, not two: present a toast for the
             running work from your own <code>&lt;template&gt;</code> &mdash; a <code>.spinner</code>
@@ -121,7 +121,7 @@
         three.
     </p>
 
-    <CatExample TExample="Examples.Toast.NotificationCard" Title="Notification card" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Interop.ToastCards" Title="Notification card" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live.</strong> <code>sednaUi.toast.present(templateId, data, options)</code> clones
             the template's first element into the stack and fills its <code>data-*</code> slots with text

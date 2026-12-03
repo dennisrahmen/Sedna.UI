@@ -50,12 +50,22 @@
             <code>dialog.returnValue</code>. Point <code>aria-labelledby</code> at the heading, or a
             screen reader announces &ldquo;dialog&rdquo; and stops.
         </p>
+        <p>
+            The button that opens it is <code>command="show-modal" commandfor="takeover"</code>, the
+            browser's own: nothing to wire, no <code>onclick</code>, and it works under a Content Security
+            Policy without <code>'unsafe-inline'</code>, which an inline handler does not. A button that
+            closes a dialog is <code>command="close" commandfor="id"</code> where it is not in a
+            <code>&lt;form method="dialog"&gt;</code>, and <code>command="request-close"</code> asks a
+            dialog with <code>data-close-guard</code> first. Use these wherever the page only has to open
+            or close the dialog; use <code>ShowModalAsync</code> below where the app has to know what the
+            reader answered.
+        </p>
     </CatExample>
 
     <CatExample TExample="Examples.Interop.ShowModalFromCsharp" Title="Opened from C#" Demo="ex-demo--block">
         <p>
-            <strong>Live — open it.</strong> <code>ISednaUi.ShowModalAsync(id)</code> is the one line of
-            script the example above needs, without an inline <code>onclick</code> and without injecting
+            <strong>Live — open it.</strong> <code>ISednaUi.ShowModalAsync(id)</code> opens the same
+            kind of dialog from C#, without an inline <code>onclick</code> and without injecting
             <code>IJSRuntime</code>. It completes when the dialog closes, with its
             <code>returnValue</code> — what <code>CloseModalAsync(id, returnValue)</code> passed, or
             <code>null</code> for <kbd>Escape</kbd> — so the result reads as ordinary C# control flow.

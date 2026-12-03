@@ -498,6 +498,11 @@
              lock    true, or { interactive, allow, block }, to make the rest of the
                      page inert while this step is live. `interactive` lets the reader
                      act on the anchor itself
+             focus   true to move the keyboard focus into the bubble when the step starts and
+                     give it back to where it was when the step stops. The bubble is the app's
+                     markup and should be a `role="dialog"` with a name and a heading; a bubble
+                     that takes no focus is for a hint the reader may ignore, and a tour step
+                     the reader has to follow takes it
 
            Returns { update, stop, side }. `update()` re-places now and returns the side
            used; `stop()` detaches, unlocks, hides the hole and returns both to the page.
@@ -517,7 +522,7 @@
             var opts = options || {};
             var lockOpts = opts.lock === true ? {} : (opts.lock || null);
             var root = one(opts.root) || document.body;
-            var raf = 0, stopped = false, observer = null, scrolled = false;
+            var raf = 0, stopped = false, observer = null, scrolled = false, back = null;
 
             function place() {
                 if (stopped) return null;
@@ -577,6 +582,12 @@
                     lowerOne(one(opts.tip));
                     if (box) box.style.display = 'none';
                     handle.side = null;
+                    // The focus the step took goes back to where it was, if it is still in the bubble.
+                    var tip = one(opts.tip);
+                    if (back && back.isConnected && (!document.activeElement || document.activeElement === document.body || (tip && tip.contains(document.activeElement)))) {
+                        back.focus({ preventScroll: true });
+                    }
+                    back = null;
                 }
             };
 
@@ -590,6 +601,12 @@
             observer = new MutationObserver(schedule);
             observer.observe(root, { childList: true, subtree: true });
             place();
+            var bubble = opts.focus ? one(opts.tip) : null;
+            if (bubble) {
+                back = document.activeElement;
+                if (!bubble.hasAttribute('tabindex')) bubble.setAttribute('tabindex', '-1');
+                bubble.focus({ preventScroll: true });
+            }
 
             return handle;
         },

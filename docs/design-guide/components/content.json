@@ -4,7 +4,7 @@
     "useFor": "Pictures whose size the app does not control: framed whole or cropped without the page jumping, a gallery of attachments, a link unfurled, and one picture opened large.",
     "combineWith": [
       { "page": "/skeleton#pictures-and-circles", "how": "The skeleton reads the same --media-ratio as the frame it stands in for, so the picture replaces it without a jump." },
-      { "page": "/modal", "how": "The lightbox is a dialog opened with showModal() or ShowModalAsync, so the focus trap, Escape and the inert page are the platform's." },
+      { "page": "/modal", "how": "The lightbox is a dialog opened with command=\"show-modal\", showModal() or ShowModalAsync, so the focus trap, Escape and the inert page are the platform's." },
       { "page": "/files#tile-grid", "how": "A folder of pictures is file tiles, whose thumbnails take the same transparency modifier as a frame." },
       { "page": "/chat#galleries-and-lightbox", "how": "Several pictures in one message are a .gallery--tight in a media bubble, each opening the lightbox." }
     ],
@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "b6f1821fb8eec3cf"
+    "stamp": "a0506cf790a5643f"
   },
   {
     "page": "/carousel",
@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "843eca1aa53fc447"
+    "stamp": "111bc9d864976944"
   },
   {
     "page": "/files",
@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "8cc58e9355a2460f"
+    "stamp": "006e1b34b276e3f9"
   },
   {
     "page": "/video",
@@ -65,7 +65,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "cf1fc6f3038bedbe"
+    "stamp": "c8aba76a23c00d86"
   },
   {
     "page": "/audio",
@@ -81,7 +81,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "cdd3875e85a64dd7"
+    "stamp": "d6841d137e7e8b76"
   },
   {
     "page": "/prose",
@@ -96,7 +96,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "c9f7bf82baf64694"
+    "stamp": "5fa9685a6c8953d1"
   },
   {
     "page": "/markdown",
@@ -113,7 +113,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "8af9702fe183e49d"
+    "stamp": "36aefee18e181564"
   },
   {
     "page": "/diff",
@@ -132,7 +132,7 @@
   },
   {
     "page": "/code-blocks",
-    "useFor": "A block of code or output the reader copies: one file, several files as tabs in a card, or a long one clamped until opened.",
+    "useFor": "A block of code or output the reader copies: one file, several files as tabs in a card, or a long one clamped until opened. The copy button says copied or failed in the app's words, shown on the button and announced through a status region the app writes.",
     "combineWith": [
       { "page": "/tabs#in-a-card-head", "how": "Several files in a card with tabs, one .code-block--flush per panel." },
       { "page": "/card", "how": "A block inside a card's body, or flush to its edges as the card's only content." },
@@ -144,7 +144,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "6dd135b9afc4d7e1"
+    "stamp": "7c287826b6039add"
   },
   {
     "page": "/pdf",
@@ -173,7 +173,7 @@
       { "text": "A code that has to scan with every reader, in a colour pair of the app's own choosing", "instead": "/qr#contrast-that-scans" }
     ],
     "goals": [ "show-a-qr-code", "download-a-qr-code" ],
-    "stamp": "9bf55967b19d0b86"
+    "stamp": "d4e61050e48fd1fe"
   },
   {
     "page": "/editor",
@@ -192,7 +192,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "057310b89a053cea"
+    "stamp": "70565a175840bda8"
   },
   {
     "page": "/chat",
@@ -211,6 +211,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "17abbfd7270daecf"
+    "stamp": "b9b87b5431d6797d"
   }
 ]

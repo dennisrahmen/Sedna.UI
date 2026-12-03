@@ -151,7 +151,7 @@ public class BrandTextContrastTests
         [".table th.col-filtered"] = (Ink.Text, ["--table-head-bg"]),
         [".th-filter--active"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
         [".th-filter--active:hover"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
-        [".steps > li[data-state=\"current\"]::before"] = (Ink.Text, []),
+        [".steps > li[aria-current=\"step\"]::before"] = (Ink.Text, []),
         // A tree's picked or current row, on the tint it fills with.
         [".tree [aria-selected=\"true\"] > .tree-row"] = (Ink.Text, ["--brand-tint"]),
         [".tree [aria-current]:not([aria-current=\"false\"]) > .tree-row"] = (Ink.Text, ["--brand-tint"]),
@@ -164,7 +164,7 @@ public class BrandTextContrastTests
         [".cal-pick:where([aria-current]:not([aria-current=\"false\"]))"] = (Ink.Text, []),
         [".cal-week-head .cal-weekday[aria-current=\"date\"]"] = (Ink.Text, []),
         [".cal-timeline-col[aria-current=\"date\"]"] = (Ink.Text, []),
-        [".timeline > li[data-state=\"current\"] > .timeline-mark"] = (Ink.Icon, []),
+        [".timeline > li[aria-current=\"step\"] > .timeline-mark"] = (Ink.Icon, []),
     };
 
     /// <summary>

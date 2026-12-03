@@ -1,5 +1,4 @@
-<button class="btn btn--warn btn--solid" type="button"
-        onclick="document.getElementById('takeover').showModal()">
+<button class="btn btn--warn btn--solid" type="button" command="show-modal" commandfor="takeover">
     <i class="ri-user-shared-line"></i> <span>Take over this order</span>
 </button>
 
@@ -14,7 +13,7 @@
             <p class="form-hint">A note is written to the order's work log in your name.</p>
         </div>
         <div class="modal-footer">
-            <button class="btn" value="cancel">Cancel</button>
+            <button class="btn" value="cancel" autofocus>Cancel</button>
             <button class="btn btn--warn btn--solid" value="accept"><i class="ri-user-shared-line"></i> <span>Take over order</span></button>
         </div>
     </form>

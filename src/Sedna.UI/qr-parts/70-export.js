@@ -44,12 +44,14 @@ function paintValue(value) {
    app's markup held. */
 function paintOf(from, to) {
     const cs = getComputedStyle(from);
-    const style = [
-        'fill:' + paintValue(cs.fill), 'stroke:' + paintValue(cs.stroke),
-        'stroke-width:' + cs.strokeWidth, 'stroke-linecap:' + cs.strokeLinecap, 'stroke-linejoin:' + cs.strokeLinejoin,
-        'opacity:' + cs.opacity, 'fill-opacity:' + cs.fillOpacity, 'stroke-opacity:' + cs.strokeOpacity,
-    ];
-    to.setAttribute('style', style.join(';'));
+    // Through the CSSOM, one property at a time: `setAttribute('style', …)` is an inline style, which a
+    // Content Security Policy without `style-src-attr 'unsafe-inline'` refuses, on a detached copy too.
+    const style = {
+        'fill': paintValue(cs.fill), 'stroke': paintValue(cs.stroke),
+        'stroke-width': cs.strokeWidth, 'stroke-linecap': cs.strokeLinecap, 'stroke-linejoin': cs.strokeLinejoin,
+        'opacity': cs.opacity, 'fill-opacity': cs.fillOpacity, 'stroke-opacity': cs.strokeOpacity,
+    };
+    for (const name in style) to.style.setProperty(name, style[name]);
     for (let i = 0; i < from.children.length; i++) paintOf(from.children[i], to.children[i]);
 }
 

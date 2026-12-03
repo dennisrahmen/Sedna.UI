@@ -36,7 +36,7 @@ public class PageLayoutTests : ScriptTestBase
         // [top gutter, bottom gutter, left gutter, right gutter]
         var gutters = await page.EvaluateAsync<double[]>(
             "() => { const r = document.getElementById('m').getBoundingClientRect(); "
-            + "return [r.top, innerHeight - r.bottom, r.left, innerWidth - r.right]; }");
+            + "return [r.top, innerHeight - r.bottom, r.left, (" + OverlayLayoutTests.ContainingBlockWidth + ")() - r.right]; }");
 
         Assert.Equal(gutters[0], gutters[1], 1);
         Assert.Equal(gutters[2], gutters[3], 1);

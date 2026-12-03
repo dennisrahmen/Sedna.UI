@@ -15,8 +15,18 @@ namespace Sedna.UI.Catalogue.Health;
 /// </remarks>
 internal static class HostPageAssets
 {
+    private static readonly Regex AssetsExpression = new(
+        @"@Assets\[""(?<path>[^""]+)""\]", RegexOptions.Compiled);
+
     private static readonly Regex Reference = new(
         @"<(?:script[^>]*\ssrc|link[^>]*\shref)=""(?<path>[^""]+)""", RegexOptions.Compiled);
+
+    /// <summary>
+    /// The host page with each <c>@Assets["path"]</c> as <c>path</c>: the page writes an asset
+    /// through the fingerprinting helper, and everything that compares it with the documented
+    /// block, or asks whether the file exists, wants the path the block names.
+    /// </summary>
+    public static string Plain(string source) => AssetsExpression.Replace(source, "${path}");
 
     /// <summary>The paths, relative to the web root, in host-page order.</summary>
     public static IReadOnlyList<string> All { get; } = Read();
@@ -42,7 +52,7 @@ internal static class HostPageAssets
                 + "Add Components/App.razor to the EmbeddedResource items in the csproj.");
 
         using var reader = new StreamReader(stream);
-        var source = reader.ReadToEnd();
+        var source = Plain(reader.ReadToEnd());
 
         return
         [
@@ -54,8 +64,9 @@ internal static class HostPageAssets
     }
 
     // A remote URL is out of scope and banned anyway, an in-page anchor is not a
-    // file, and an @ expression is not a literal path. The host page states plain
-    // paths deliberately, so none of these should ever match.
+    // file, and any other @ expression is not a literal path. The host page writes
+    // its assets through @Assets["…"], which Plain reads as the path, so none of
+    // these should ever match.
     private static bool IsLocal(string path) =>
         !path.StartsWith("http", StringComparison.OrdinalIgnoreCase)
         && !path.StartsWith("//", StringComparison.Ordinal)

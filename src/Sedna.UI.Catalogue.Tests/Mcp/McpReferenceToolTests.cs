@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 
+using Sedna.UI.Catalogue.Mcp;
+
 namespace Sedna.UI.Catalogue.Tests;
 
 /// <summary>
@@ -17,6 +19,14 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         list.EnumerateArray().Select(e => e.GetProperty("name").GetString()!);
 
     // ── check_markup ────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Markup_longer_than_a_page_is_refused_with_its_size_and_the_limit()
+    {
+        var said = await Mcp.Failure("check_markup", new { markup = new string('x', McpLimits.Markup + 1) });
+
+        Assert.Contains("the limit is", said, StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task A_typo_is_unknown_and_names_the_class_it_meant()

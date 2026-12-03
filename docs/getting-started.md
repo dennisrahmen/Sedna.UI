@@ -19,6 +19,7 @@ library stylesheet, and the `<base>` must come before all of them.
 ```html
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
 
     <base href="/" />
 
@@ -46,6 +47,11 @@ An app that shows [Mochi](https://www.sedna-ui.com/mochi), the agent's character
 
 `Sedna.UI.boot.js` applies the stored theme name and variant before first paint. Load it in
 `<head>`.
+
+The `color-scheme` meta tells the browser which schemes the page has before its stylesheet has arrived,
+so the canvas, the scrollbars and a form control are not drawn light for a frame first. The first value
+is the one it paints with: `dark light` for an app whose default variant is dark, `light dark` for one
+whose default is light. The stylesheet sets the property itself from the variant once it loads.
 
 ### `<base href="/">`
 
@@ -101,12 +107,14 @@ carries the render mode:
 - **`#components-reconnect-modal`**, holding one `.status-bar` row per state. Supply
   `.status-bar--reconnecting`, `.status-bar--failed` and `.status-bar--expired`; `.status-bar--paused`
   is optional and falls back to the reconnecting row, and `.status-bar--resume-failed` falls back to
-  the failed row. The actions call `Blazor.resumeCircuit()` and `Blazor.reconnect()`, which keep the
-  reader's state, and reload only when those fail. Blazor puts its state classes on the id and the
+  the failed row. Each action button carries `data-status-action` — `resume`, `retry` or `reload` — which
+  the library's Blazor initializer wires, so it works with the circuit down and under a policy without
+  `'unsafe-inline'`. `resume` and `retry` call `Blazor.resumeCircuit()` and `Blazor.reconnect()`, which keep
+  the reader's state, and reload only when those fail. Blazor puts its state classes on the id and the
   stylesheet shows one row at a time — omit a required row and that state renders as an empty strip.
 - **`#blazor-error-ui`**, the unhandled-error bar: `.status-bar--error` on a strip *inside* the id.
   Blazor reveals the id with an inline `display: block`, which beats every rule, so a bar on the id
-  itself lays out as inline text.
+  itself lays out as inline text. Its buttons are `data-status-action="reload"` and `"dismiss"`.
 
 In both, the bar is a child of the id, never the id itself.
 
@@ -392,6 +400,16 @@ Then use the classes on an `<i>`:
 
 Browse the full set at <https://remixicon.com>. Every catalogue example uses these class names.
 
+An icon is a private-use character drawn by the font, and the bundled stylesheet gives each one an empty
+alternative text, so it adds nothing to the accessible name of the button or link that holds it. A
+control that shows only an icon still needs a name of its own — `aria-label`, as above. The font is
+declared with `font-display: block`: the icon stays invisible for a moment instead of showing a
+fallback box, and an app that wants it ready sooner preloads it:
+
+```html
+<link rel="preload" href="_content/Sedna.UI/lib/remixicon/remixicon.woff2" as="font" type="font/woff2" crossorigin />
+```
+
 The icons are licensed under the **Remix Icon License v1.0**, not this project's Apache-2.0. Displaying
 them in an application requires nothing of you; see
 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) for the restrictions that do carry through — chiefly
@@ -488,7 +506,7 @@ style-src-attr 'unsafe-inline';
 img-src 'self' data: blob:;
 font-src 'self';
 connect-src 'self' wss:;
-object-src 'none';
+object-src 'self';
 base-uri 'self';
 frame-ancestors 'none'
 ```
@@ -497,8 +515,23 @@ frame-ancestors 'none'
 - `style-src-attr 'unsafe-inline'` is for the app's own `style="…"` attributes — the knobs the
   catalogue sets inline, such as `style="--modal-width: 720px"`. Drop it if the app writes none, or
   moves each into a class of its own.
+- The policy blocks an inline event handler such as `onclick="…"`. A button that opens or closes a
+  `<dialog>` is `command="show-modal" commandfor="id"` and `command="close" commandfor="id"` — the
+  browser's own, with nothing to wire — and the reconnect and error bars use `data-status-action`. Any
+  other call into `sednaUi` is made from the app's own script file or, in Blazor, from an `@onclick`.
+- The catalogue serves exactly this policy, with a nonce of its own for each response and its one
+  photograph host added to `img-src`, and a test fails on any violation of it on any page.
+- `object-src 'self'` is for a PDF drawn in an `<object>`, as the PDF frame does. An app that shows none sets it to `'none'`.
 - `wss:` is the interactive server circuit; name the host instead of the scheme where it is known.
 - `img-src data: blob:` is for an image pasted into the rich-text editor before the app has stored it.
+- Trusted Types cannot be enforced on a Blazor Web App page: `blazor.web.js` writes the rendered document
+  into the page with `innerHTML` and a string, so with `require-trusted-types-for 'script'` the circuit fails
+  on its first batch, whatever policy names are listed. What an app can use is report-only mode,
+  `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types sedna-ui-markdown`,
+  which reports every sink on the page — Blazor's among them — and none of the library's: the Markdown
+  editor's preview is drawn through the policy `sednaUi.md.policyName`, `sedna-ui-markdown`, and the
+  catalogue tests this. A page the app serves without Blazor, which shows `sednaUi.md.render` output
+  through the preview, can enforce with that one name listed.
 
 ## Writing pages
 

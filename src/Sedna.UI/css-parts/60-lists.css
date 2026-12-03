@@ -270,8 +270,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     color: var(--go-on-solid);
 }
 .steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-mark); }
-.steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.steps > li[data-state="current"]::before {
+.steps > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.steps > li[aria-current="step"]::before {
     border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);

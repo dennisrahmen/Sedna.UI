@@ -912,6 +912,7 @@ async function start(g) {
     if (g.disposed) return;
 
     const count = g.model.nodes.length + g.model.edges.length;
+    declareEngineStyle();
     g.cy = cytoscape({
         headless: true,
         styleEnabled: true,

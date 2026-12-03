@@ -12,14 +12,14 @@ public class PopoverSharedTests : ScriptTestBase
 {
     private const string Rows = """
         <div style="padding:60px 80px">
-          <p><span id="a" data-popover="card" data-popover-hover tabindex="0">ORD-4182</span></p>
-          <p style="margin-top:160px"><span id="b" data-popover="card" data-popover-hover tabindex="0">ORD-4183</span></p>
+          <p><span id="a" data-popover="card" data-popover-hover tabindex="0" role="button">ORD-4182</span></p>
+          <p style="margin-top:160px"><span id="b" data-popover="card" data-popover-hover tabindex="0" role="button">ORD-4183</span></p>
           <p style="margin-top:160px"><button type="button" id="other-open" popovertarget="picker">Month</button></p>
         </div>
         <div class="popover" id="card" popover><p id="card-text">Order detail</p></div>
         <div class="popover" id="picker" popover>
           <p>November</p>
-          <span id="inner" data-popover="card" data-popover-hover tabindex="0">ORD-4190</span>
+          <span id="inner" data-popover="card" data-popover-hover tabindex="0" role="button">ORD-4190</span>
         </div>
         """;
 
@@ -189,7 +189,7 @@ public class PopoverSharedTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rows + """
-            <p style="position:absolute;top:20px;left:600px"><span id="c" data-popover="other-card" data-popover-hover tabindex="0">Carrier</span></p>
+            <p style="position:absolute;top:20px;left:600px"><span id="c" data-popover="other-card" data-popover-hover tabindex="0" role="button">Carrier</span></p>
             <div class="popover" id="other-card" popover><p>Northwind Retail</p></div>
             """, clockPausedAt: new DateTime(2030, 1, 1));
 

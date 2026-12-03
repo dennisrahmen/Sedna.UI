@@ -30,7 +30,10 @@ public class ReplayTests(CatalogueAppFixture app)
         // The arrival, run to its end: nothing is left on the table.
         await page.WaitForFunctionAsync($"() => ({running})() === 0");
 
+        // The replay is Blazor's: a new key renders a new table, which arrives with the circuit's answer.
+        await Js.Run(page, "() => { window.__old = document.getElementById('stagger-orders'); }");
         await page.GetByRole(AriaRole.Button, new() { Name = "Replay" }).First.ClickAsync();
+        await page.WaitForFunctionAsync("() => document.getElementById('stagger-orders') !== window.__old");
         var started = await page.EvaluateAsync<int>(running);
         Assert.True(started > 0, "Replay did not start the arrival: the table has no animation running.");
         // And it ends the same way, ready to be played again.

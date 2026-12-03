@@ -81,25 +81,6 @@
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
     .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
 
-    /* The rail's own flyout, which is what carries the label once the text is
-       gone. Anchor-positioned for the reason spelled out in
-       12-frame-collapsed-rail.css: the rail scrolls, and a scroll container
-       clips both axes. Every value here is geometry; the surface comes from the
-       tokens the expanded flyout already uses. */
-    .layout--responsive .sidebar [data-tip] { anchor-name: --sedna-rail-tip; anchor-scope: --sedna-rail-tip; }
-    .layout--responsive .sidebar [data-tip]:hover::after {
-        content: attr(data-tip);
-        position: fixed;
-        position-anchor: --sedna-rail-tip;
-        position-area: inline-end;
-        align-self: anchor-center;
-        margin-inline-start: var(--space-5);
-        background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
-        padding: var(--space-2) var(--space-4); border-radius: var(--radius-surface); font-size: var(--text-3); font-weight: 500;
-        white-space: nowrap; z-index: 400; box-shadow: var(--shadow-flyout);
-        pointer-events: none;
-    }
-
     /* The user widget's second line is the first thing to go: it is the longest
        string in the header and the least load-bearing.
 
