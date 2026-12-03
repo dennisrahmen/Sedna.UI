@@ -229,6 +229,48 @@ public class UnitsLayoutTests : GraphTestBase
     }
 
     [Fact]
+    public async Task A_root_size_change_at_run_time_keeps_the_arrangement_of_a_graph_with_groups()
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(Graph(inside: """
+            <ul class="graph-data" data-graph-data>
+              <li data-node="orders">Orders</li>
+              <li data-node="api" data-parent="orders">Orders API</li>
+              <li data-node="db" data-parent="orders">Orders database</li>
+              <li data-node="queue" data-parent="orders">Order queue</li>
+              <li data-node="web">Web shop</li>
+              <li data-node="cache">Page cache</li>
+              <li data-edge data-source="api" data-target="db" data-label="reads">Orders API reads the orders database</li>
+              <li data-edge data-source="api" data-target="queue" data-label="publishes">Orders API publishes to the order queue</li>
+              <li data-edge data-source="web" data-target="api" data-label="calls">Web shop calls the orders API</li>
+              <li data-edge data-source="web" data-target="cache" data-label="caches">Web shop caches its pages</li>
+            </ul>
+            """, attrs: "data-graph-eager"));
+        await Ready(page);
+        const string Spread = "() => { const cy = cyOf('g'); const leaves = cy.nodes().filter(x => !x.isParent()); return { groups: cy.nodes().filter(x => x.isParent()).length, at: leaves.map(n => [n.id(), n.position().x, n.position().y]) }; }";
+        var before = await Eval<System.Text.Json.JsonElement>(page, Spread);
+        Assert.True(before.GetProperty("groups").GetInt32() > 0, "The graph has groups.");
+        await Root(page, 32);
+        await page.WaitForFunctionAsync("() => parseFloat(cyOf('g').nodes().filter(x => !x.isParent()).first().style('font-size')) > 15");
+        await Js.Frames(page, 10);
+        var after = await Eval<System.Text.Json.JsonElement>(page, Spread);
+        Assert.Equal(before.GetProperty("groups").GetInt32(), after.GetProperty("groups").GetInt32());
+
+        double[][] Points(System.Text.Json.JsonElement e) => e.GetProperty("at").EnumerateArray()
+            .Select(a => new[] { a[1].GetDouble(), a[2].GetDouble() }).ToArray();
+        var b = Points(before);
+        var a = Points(after);
+        Assert.Equal(b.Length, a.Length);
+        for (var i = 0; i < b.Length; i++)
+            for (var j = i + 1; j < b.Length; j++)
+            {
+                var was = Math.Sqrt(Math.Pow(b[i][0] - b[j][0], 2) + Math.Pow(b[i][1] - b[j][1], 2));
+                var now = Math.Sqrt(Math.Pow(a[i][0] - a[j][0], 2) + Math.Pow(a[i][1] - a[j][1], 2));
+                Assert.InRange(now / was, 1.9, 2.1);
+            }
+    }
+
+    [Fact]
     public async Task The_x_height_adjustment_reaches_monospace_text_and_not_the_icons_or_sans_parts_inside_it()
     {
         if (NoBrowser) return;
