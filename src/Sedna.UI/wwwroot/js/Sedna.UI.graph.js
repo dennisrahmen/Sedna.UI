@@ -336,8 +336,8 @@ function iconPainter(host) {
         if (!glyphs.has(cls)) {
             probe.className = cls;
             const style = getComputedStyle(probe, '::before');
-            const content = style.content;
-            const ch = content && content !== 'none' && content !== 'normal' ? content.replace(/^["']|["']$/g, '') : '';
+            const first = /^\s*(["'])((?:\\.|(?!\1)[^\\])*)\1/.exec(style.content || '');
+            const ch = first ? first[2].replace(/\\(.)/g, '$1') : '';
             glyphs.set(cls, ch ? { ch, family: style.fontFamily } : null);
             if (!ch) warnOnce('icon:' + cls, `"${cls}" is not a Remix Icon class; the record is drawn without it.`);
         }
