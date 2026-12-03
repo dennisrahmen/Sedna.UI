@@ -196,16 +196,14 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
             var page = await context.NewPageAsync();
             await page.AddInitScriptAsync(Listen);
             await app.GotoInteractiveAsync(page, "/theme-builder");
-            await Js.Frames(page, 4);
-            Assert.True(await page.EvaluateAsync<bool>("() => document.querySelectorAll('style[nonce]').length >= 2"));
+            await page.WaitForFunctionAsync("() => document.querySelectorAll('style[nonce]').length >= 2");
             Assert.Empty(await page.EvaluateAsync<string[]>("() => window.__csp"));
 
             // Through the router, inside the circuit, with no request of its own.
             await app.GotoInteractiveAsync(page, "/");
             await page.Locator("a[href='theme-builder'], a[href='/theme-builder']").First.ClickAsync();
             await page.WaitForURLAsync("**/theme-builder");
-            await Js.Frames(page, 6);
-            Assert.True(await page.EvaluateAsync<bool>("() => document.querySelectorAll('style[nonce]').length >= 2"));
+            await page.WaitForFunctionAsync("() => document.querySelectorAll('style[nonce]').length >= 2");
             Assert.Empty(await page.EvaluateAsync<string[]>("() => window.__csp"));
         }
         finally { await context.CloseAsync(); }

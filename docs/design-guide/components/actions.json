@@ -18,7 +18,7 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "e4b266810be6a817"
+    "stamp": "37ebc1b9742d2c62"
   },
   {
     "page": "/button-group",
@@ -34,7 +34,7 @@
       { "text": "Paging through a list of results", "instead": "/pager#numbered-pages" }
     ],
     "goals": [ "join-related-actions", "offer-variants-of-an-action" ],
-    "stamp": "24d149d6ec5eee66"
+    "stamp": "0a9e0398149f6209"
   },
   {
     "page": "/toolbar",
@@ -55,11 +55,11 @@
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
     "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "dde68ca99627c7fa"
+    "stamp": "2bff3e7096c34359"
   },
   {
     "page": "/menu",
-    "useFor": "A short list of actions opened from a button, from a right-click, or from a value trigger that changes what it shows, with labels, separators, submenus that wait --menu-sub-close-delay for a pointer heading towards them, a filter and its current item marked, opening on the side of the trigger the app chooses. The arrow keys on the button open the menu and enter it, and the focus returns to the button after a choice.",
+    "useFor": "A short list of actions opened from a button, from a right-click, or from a value trigger that changes what it shows, with labels, separators, submenus that stay while a pointer heads for them across the rows beside theirs, and let go as soon as it leaves the way, or rests for --menu-sub-close-delay, a filter and its current item marked, opening on the side of the trigger the app chooses. The arrow keys on the button open the menu and enter it, and the focus returns to the button after a choice.",
     "combineWith": [
       { "page": "/button-group#split-button-with-a-menu", "how": "The caret of a split button opens the action's variants." },
       { "page": "/toolbar#with-a-selection", "how": "The selection's further actions at the end of the toolbar, the destructive one last naming how many it acts on." },
@@ -77,7 +77,7 @@
       { "text": "Searching every command in the app", "instead": "/palette" }
     ],
     "goals": [ "save-a-view", "choose-table-columns", "offer-variants-of-an-action", "act-on-a-selection", "fold-actions-into-a-menu", "open-a-menu-of-actions", "open-a-context-menu", "find-an-action-in-a-long-menu", "change-a-value-in-place", "catch-up-on-notifications", "mention-someone", "see-who-is-signed-in", "write-a-prompt", "insert-blocks-with-a-slash", "open-a-panel-upward" ],
-    "stamp": "6ba0126b6863f3de"
+    "stamp": "604d47eb5b1cdd55"
   },
   {
     "page": "/popover",
@@ -96,7 +96,7 @@
       { "text": "A record's whole detail beside the list", "instead": "/drawer#record-detail" }
     ],
     "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "open-a-panel-upward" ],
-    "stamp": "ba8c86499d3a019a"
+    "stamp": "22d57ebdb8858670"
   },
   {
     "page": "/drag-drop",
