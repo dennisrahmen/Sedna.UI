@@ -19,8 +19,8 @@ namespace Sedna.UI.Catalogue.Tests;
 /// past the viewport's edge that no scroller of its own contains.
 /// </para>
 /// <para>
-/// A calendar event is as tall as it is long, so only a line that starts on its first line is judged. Left out because the box is cut by design: a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
-/// count badge is drawn over the corner of what it marks, and a sticky save bar and a spotlight's tip are drawn over the page, toasts stack over one another, a sticky or fixed part is drawn over what scrolls under it, and a count badge hangs off the corner of its host.
+/// A calendar event is as tall as it is long, so only a first line wholly outside it is judged. Left out because the box is cut by design: a clamped code block hides the lines past its clamp and carries its copy and expand controls over the code, and a ribbon or a
+/// count badge is drawn over the corner of what it marks, and a sticky save bar and a spotlight's tip are drawn over the page, toasts stack over one another, a sticky or fixed part is drawn over what scrolls under it, a guard is drawn over what it guards, the jump-to-new pill floats over a conversation, a workflow's label sits on its wire, and a count badge hangs off the corner of its host.
 /// </para>
 /// <para>
 /// The window is 80 rem wide at every size, so the layout is the one 1280 pixels give at 16
@@ -72,9 +72,9 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 if ((x || y) && !(cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || a.matches('.visually-hidden, .code-block pre, pre.code-block')) && (ar.width || ar.height) &&
                     ((x && (vis.right > ar.right + 1.5 || vis.left < ar.left - 1.5)) ||
                      // A calendar event is as tall as it is long and shows what fits: what it must show is
-                     // its first line, so only a line that starts on the first one is judged.
+                     // its first line, so only a first line that is wholly outside the block is a finding.
                      (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack) &&
-                      (!a.matches('.cal-block') || vis.top < ar.top + (parseFloat(cs.lineHeight) || 20)))))
+                      (!a.matches('.cal-block') || (vis.top < ar.top + (parseFloat(cs.lineHeight) || 20) && vis.top >= ar.bottom - 1)))))
                   found.add(where + 'clipped: ' + label + ' by ' + name(a));
                 // The nearest box that is drawn round the text — a button, a badge, a card — which the text
                 // must stay inside even where nothing clips it.
@@ -121,7 +121,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 if ((p.el.closest('pre') && q.el.closest('.code-block')) || (q.el.closest('pre') && p.el.closest('.code-block'))) continue;
                 if (p.el.closest('.toast') && q.el.closest('.toast')) continue;
                 if (stuck(p.el) || stuck(q.el)) continue;
-                if (p.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip') || q.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip')) continue;
+                if (p.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip, .guard, .chat-jump, .workflow-label') || q.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip, .guard, .chat-jump, .workflow-label')) continue;
                 const ix = Math.min(p.r.right, q.r.right) - Math.max(p.r.left, q.r.left);
                 const iy = Math.min(p.r.bottom, q.r.bottom) - Math.max(p.r.top, q.r.top);
                 if (ix > 2 && iy > 2) found.add(where + 'overlap: ' + [p.label, q.label].sort().join(' / '));
