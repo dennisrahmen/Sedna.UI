@@ -118,6 +118,9 @@ public abstract class ScriptTestBase : BrowserTestBase
                 """);
         }
 
+        // The one reader of a computed colour, in every fixture from its first script on.
+        await context.AddInitScriptAsync(ColourReader.Script);
+
         // Seeding storage has to happen before the document's own scripts run, which is
         // exactly what an init script is for — boot.js reads it during parse.
         if (storage is { Count: > 0 })
@@ -230,13 +233,11 @@ public abstract class ScriptTestBase : BrowserTestBase
     /// <summary>
     /// The 8-bit sRGB the browser paints for a colour expression, as <c>rgb(r, g, b)</c>: a colour worked
     /// out from a main colour is serialised as <c>color()</c> or <c>oklch()</c>, not as <c>rgb()</c>.
+    /// Read by <see cref="ColourReader"/>, the one reader of a computed colour.
     /// </summary>
     protected static async Task<string> PaintedRgb(IPage page, string colourExpression) =>
         await page.EvaluateAsync<string>($$"""
-            () => { const k = document.createElement('canvas'); k.width = k.height = 1;
-                    const x = k.getContext('2d', { willReadFrequently: true });
-                    x.fillStyle = {{colourExpression}}; x.fillRect(0, 0, 1, 1);
-                    const d = x.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]}, ${d[1]}, ${d[2]})`; }
+            () => { const [r, g, b] = sednaColour.rgb({{colourExpression}}); return `rgb(${r}, ${g}, ${b})`; }
             """);
 
     /// <summary>

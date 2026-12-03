@@ -45,7 +45,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
           };
           const capCtx = document.createElement('canvas').getContext('2d');
           const hidesOverflow = v => v === 'hidden' || v === 'clip';
-          const painted = cs => (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
+          const painted = cs => sednaColour.rgba(cs.backgroundColor)[3] > 0 ||
             ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none');
           // A sticky or fixed part — a table's head, a bar, a pill — is drawn over what scrolls under it.
           const stuck = el => { for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'sticky' || p === 'fixed') return true; } return false; };

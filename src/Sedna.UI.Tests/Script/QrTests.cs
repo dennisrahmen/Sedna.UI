@@ -440,7 +440,7 @@ public class QrTests : ScriptTestBase
             var colours = await page.EvaluateAsync<double[]>("""
                 () => {
                     const lum = c => {
-                        const [r, g, b] = c.match(/[\d.]+/g).map(Number);
+                        const [r, g, b] = sednaColour.rgb(c);
                         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
                     };
                     const el = document.getElementById('md');

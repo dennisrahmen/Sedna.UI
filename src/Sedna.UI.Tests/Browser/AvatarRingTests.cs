@@ -138,11 +138,7 @@ public class AvatarRingTests : ScriptTestBase
                 const el = document.getElementById(id);
                 const r = el.getBoundingClientRect();
                 const s = getComputedStyle(el);
-                // Whatever the browser serialised, as 8-bit sRGB: a colour worked out from a main colour is not rgb().
-                const cv = document.createElement('canvas'); cv.width = cv.height = 1;
-                const cx = cv.getContext('2d', { willReadFrequently: true });
-                cx.fillStyle = s.outlineColor; cx.fillRect(0, 0, 1, 1);
-                const rgb = Array.from(cx.getImageData(0, 0, 1, 1).data);
+                const rgb = sednaColour.rgb(s.outlineColor);
                 const reach = parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth);
                 return [r.left, r.top, r.width, r.height, rgb[0], rgb[1], rgb[2], reach];
             }

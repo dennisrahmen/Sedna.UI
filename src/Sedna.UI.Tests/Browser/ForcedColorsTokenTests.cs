@@ -62,7 +62,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
             if (rest) {
               // A token registered as a colour is read back as the colour it computed to, which is a system
               // colour's own when the mode mapped it: compared as painted, with the system's.
-              if (/^(?:rgba?|color)\(/.test(text) && system.has(getComputedStyle(probe).backgroundColor)) continue;
+              if (sednaColour.isFunction(text) && system.has(getComputedStyle(probe).backgroundColor)) continue;
               out.push(n + ': ' + text);
             }
           }

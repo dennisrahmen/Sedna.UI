@@ -38,8 +38,7 @@ public class HeroTests : ScriptTestBase
     private const string Contrast =
         """
         () => {
-          const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-          const rgba = s => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); x.fillStyle = s; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+          const lum = sednaColour.luminance, rgba = sednaColour.rgba;
           const probe = document.createElement('i');
           document.body.append(probe);
           const hero = document.getElementById('hero');

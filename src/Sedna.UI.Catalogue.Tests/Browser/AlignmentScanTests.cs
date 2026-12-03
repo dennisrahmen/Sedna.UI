@@ -347,28 +347,36 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           // it, and the hint it shows a moment later is drawn over what is being measured.
           style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } * { scrollbar-width: none !important; } .sedna-tip { display: none !important; }';
           document.head.appendChild(style);
-          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-            if (n.parentElement && n.parentElement.closest('script, style, pre, code, textarea, svg')) continue;
-            n.data = n.data.replace(/\S/g, 'H');
-          }
+          // Every letter is drawn as an H. A page that renders its text again — a virtual list that takes the
+          // density's row height — brings the words back, so the drawing is repeated until nothing is left to change.
+          const draw = () => {
+            let changed = 0;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+              if (n.parentElement && n.parentElement.closest('script, style, pre, code, textarea, svg')) continue;
+              const drawn = n.data.replace(/\S/g, 'H');
+              if (drawn !== n.data) { n.data = drawn; changed++; }
+            }
           for (const input of document.querySelectorAll('input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="url"], input[type="tel"], input[type="password"]')) {
-            if (input.value) input.value = input.value.replace(/\S/g, 'H');
-            if (input.placeholder) input.placeholder = input.placeholder.replace(/\S/g, 'H');
+            if (input.value && /[^\sH]/.test(input.value)) { input.value = input.value.replace(/\S/g, 'H'); changed++; }
+            if (input.placeholder && /[^\sH]/.test(input.placeholder)) { input.placeholder = input.placeholder.replace(/\S/g, 'H'); changed++; }
           }
+            return changed;
+          };
+          draw();
           // A label Razor writes in pieces — `v@(Version) · main` — is one word on screen.
           document.body.normalize();
           await document.fonts.ready;
           await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          for (let pass = 0; pass < 10 && draw() > 0; pass++) {
+            document.body.normalize();
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          }
 
           const sy = window.scrollY, sx = window.scrollX;
           // The colour a word is drawn in, as [r, g, b], when it is a plain opaque one.
-          // A colour worked out from a main colour computes as color() or oklch(), not rgb(): the 8-bit sRGB it paints is read back.
-          const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-          const ink = el => { paint.canvas.width = paint.canvas.height = 1; paint.clearRect(0, 0, 1, 1);
-            paint.fillStyle = getComputedStyle(el).color; paint.fillRect(0, 0, 1, 1);
-            const d = paint.getImageData(0, 0, 1, 1).data;
-            return d[3] === 255 ? [d[0], d[1], d[2]] : null; };
+          // A colour worked out from a main colour computes as color() or oklch(), not rgb(): the one reader gives the 8-bit sRGB it paints.
+          const ink = el => { const [r, g, b, a] = sednaColour.rgba(getComputedStyle(el).color); return a === 1 ? [r, g, b] : null; };
           const box = (r, kind, label, node) => { const b = { kind, label, x: r.left + sx, y: r.top + sy, w: r.width, h: r.height,
             fg: kind === 'text' || kind === 'bare' || kind === 'box' && node && !node.children?.length ? ink(node) : null };
             Object.defineProperty(b, 'node', { value: node, enumerable: false }); return b; };
@@ -386,8 +394,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             return cs.visibility !== 'hidden' && cs.opacity !== '0';
           };
           const isIcon = el => [...el.classList].some(c => c.startsWith('ri-'));
-          const painted = cs => (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')
-            || ['Top', 'Bottom'].some(s => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Color'] !== 'rgba(0, 0, 0, 0)');
+          const painted = cs => sednaColour.rgba(cs.backgroundColor)[3] > 0
+            || ['Top', 'Bottom'].some(s => parseFloat(cs['border' + s + 'Width']) > 0 && sednaColour.rgba(cs['border' + s + 'Color'])[3] > 0);
           const oneLine = n => {
             const r = document.createRange(); r.selectNodeContents(n);
             const rects = [...r.getClientRects()].filter(x => x.width > 0);

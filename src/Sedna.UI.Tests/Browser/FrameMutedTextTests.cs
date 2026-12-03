@@ -51,18 +51,11 @@ public class FrameMutedTextTests : ScriptTestBase
 
     private const string Measure = """
         () => {
-            const lum = c => {
-                const [r, g, b] = ((s) => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); x.fillStyle = s; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; })(c).slice(0, 3).map(v => {
-                    v = +v / 255;
-                    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-                });
-                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            };
-            const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+            const ratio = sednaColour.ratio;
             const groundOf = el => {
                 for (let n = el; n; n = n.parentElement) {
                     const bg = getComputedStyle(n).backgroundColor;
-                    if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+                    if (sednaColour.rgba(bg)[3] > 0) return bg;
                 }
                 return getComputedStyle(document.body).backgroundColor;
             };

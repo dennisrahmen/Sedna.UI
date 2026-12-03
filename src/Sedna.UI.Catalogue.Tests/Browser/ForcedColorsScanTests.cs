@@ -66,7 +66,7 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
             // An icon is a glyph its pseudo-element draws: measured as a mark, by its own pixels against its surroundings.
             if (el.tagName === 'I') { nodes.push({ kind: 'icon', node: null, el }); continue; }
             const c = getComputedStyle(el);
-            const alpha = v => { const m = v.match(/rgba?\(([^)]+)\)/); if (!m) return v && v !== 'transparent' ? 1 : 0; const q = m[1].split(/[ ,\/]+/); return q.length > 3 ? parseFloat(q[3]) : 1; };
+            const alpha = v => v ? sednaColour.rgba(v)[3] : 0;
             const paints = alpha(c.backgroundColor) > 0 || c.backgroundImage !== 'none'
               || ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && alpha(c['border' + s + 'Color']) > 0);
             if (!paints || c.backgroundImage.includes('url(')) continue;

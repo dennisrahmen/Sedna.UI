@@ -143,6 +143,8 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
         var response = await page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load });
         try { await page.WaitForSelectorAsync("[data-interactive='true']"); }
         catch (TimeoutException ex) { throw new TimeoutException($"{route}: the circuit never connected.", ex); }
+        // The one reader of a computed colour, for the scans that read one.
+        await Sedna.UI.Tests.TestSupport.ColourReader.Install(page);
         return response;
     }
 
