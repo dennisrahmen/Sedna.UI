@@ -24,6 +24,8 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class GraphScaleTests : GraphTestBase
 {
+    protected override bool OnPageClock => true;
+
     // Thirty teams of thirty: nine hundred records, a team's head the busiest, a chain of
     // links through each team and a bridge from every tenth record to another team.
     private const string Build = """
@@ -68,7 +70,7 @@ public class GraphScaleTests : GraphTestBase
     /// <summary>Waits out whatever the last action left on timers, then zeroes the counts.</summary>
     private static async Task Quiet(IPage page)
     {
-        await Js.Elapse(page, 400);
+        await page.Clock.RunForAsync(400);
         await Js.Run(page, "() => { window.restyled = 0; window.changedData = 0; }");
     }
 
@@ -86,13 +88,13 @@ public class GraphScaleTests : GraphTestBase
         await Quiet(page);
         await page.Mouse.MoveAsync(x, y, new() { Steps = 4 });
         await page.WaitForFunctionAsync("() => cyOf('g').getElementById('team-3').hasClass('lit')");
-        await Js.Elapse(page, 300);
+        await page.Clock.RunForAsync(300);
         var lit = await page.EvaluateAsync<int>("() => restyled");
         Assert.True(lit < all / 10, $"Pointing at one record restyled {lit} of {all} elements.");
 
         await page.Mouse.MoveAsync(2, 2);
         await page.WaitForFunctionAsync("() => cyOf('g').elements('.lit').length === 0");
-        await Js.Elapse(page, 300);
+        await page.Clock.RunForAsync(300);
         var both = await page.EvaluateAsync<int>("() => restyled");
         Assert.True(both < all / 5, $"Pointing at one record and leaving it restyled {both} of {all} elements.");
         AssertQuiet();
@@ -106,9 +108,9 @@ public class GraphScaleTests : GraphTestBase
         var all = await Elements(page);
 
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.select('team-7'))");
-        await Js.Elapse(page, 500);
+        await page.Clock.RunForAsync(500);
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.select(null))");
-        await Js.Elapse(page, 500);
+        await page.Clock.RunForAsync(500);
         var count = await page.EvaluateAsync<int>("() => restyled");
         Assert.True(count < all / 5, $"Selecting a record and clearing it restyled {count} of {all} elements.");
         AssertQuiet();
@@ -127,7 +129,7 @@ public class GraphScaleTests : GraphTestBase
                 document.documentElement.style.overflow = 'hidden';
             }
             """);
-        await Js.Elapse(page, 400);
+        await page.Clock.RunForAsync(400);
         Assert.Equal(0, await page.EvaluateAsync<int>("() => restyled"));
 
         // The theme itself still repaints it.
@@ -152,7 +154,7 @@ public class GraphScaleTests : GraphTestBase
                 await g.set(d);
             }
             """);
-        await Js.Elapse(page, 400);
+        await page.Clock.RunForAsync(400);
         Assert.Equal(901, (await Shown(page)).Length);
         var changed = await page.EvaluateAsync<int>("() => changedData");
         var restyled = await page.EvaluateAsync<int>("() => restyled");
@@ -178,7 +180,7 @@ public class GraphScaleTests : GraphTestBase
                 await g.set({ nodes: d.nodes.map(n => (states[n.id] ? Object.assign({}, n, { state: states[n.id] }) : n)), edges: d.edges });
             }
             """);
-        await Js.Elapse(page, 400);
+        await page.Clock.RunForAsync(400);
 
         // The three records, and the links into them, which take their state.
         var expected = await page.EvaluateAsync<int>(
@@ -201,10 +203,10 @@ public class GraphScaleTests : GraphTestBase
         var page = await Large();
         var all = await Elements(page);
         await Js.Run(page, "() => readerZoom('g', 2.5)");
-        await Js.Elapse(page, 500);
+        await page.Clock.RunForAsync(500);
         await Js.Run(page, "() => { restyled = 0; }");
         await Js.Run(page, "() => readerZoom('g', 3)");
-        await Js.Elapse(page, 500);
+        await page.Clock.RunForAsync(500);
         var count = await page.EvaluateAsync<int>("() => restyled");
         Assert.True(count < all / 3, $"A step of the zoom close in restyled {count} of {all} elements.");
 
@@ -226,7 +228,7 @@ public class GraphScaleTests : GraphTestBase
             }
             """, far), "A record far from the view was restyled for it.");
         await Js.Run(page, "id => cyOf('g').center(cyOf('g').getElementById(id))", far);
-        await Js.Elapse(page, 500);
+        await page.Clock.RunForAsync(500);
         Assert.True(await page.EvaluateAsync<bool>("""
             () => {
                 const cy = cyOf('g'), e = cy.extent();
@@ -257,7 +259,7 @@ public class GraphScaleTests : GraphTestBase
         var first = await Positions(page);
 
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.layout())");
-        await Js.Elapse(page, 600);
+        await page.Clock.RunForAsync(600);
         var restyled = await page.EvaluateAsync<int>("() => restyled");
         Assert.True(restyled < all / 3, $"Laying the drawing out again restyled {restyled} of {all} elements.");
         SamePlaces(first, await Positions(page), "after laying it out again");
@@ -265,7 +267,7 @@ public class GraphScaleTests : GraphTestBase
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.filter({ except: { group: ['team-3'] } }))");
         Assert.Equal(870, (await Shown(page)).Length);
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.filter({}))");
-        await Js.Elapse(page, 600);
+        await page.Clock.RunForAsync(600);
         SamePlaces(first, await Positions(page), "after a group was hidden and shown");
         AssertQuiet();
     }
@@ -341,12 +343,12 @@ public class GraphScaleTests : GraphTestBase
         var page = await OpenGraph(Graph());
         await Ready(page);
         await Js.Run(page, "() => { const cy = cyOf('g'); cy.emit('dragpan'); cy.panBy({ x: 120, y: 40 }); }");
-        await Js.Elapse(page, 300);
+        await page.Clock.RunForAsync(300);
         var before = await page.EvaluateAsync<JsonElement>("() => cyOf('g').pan()");
 
         // A video on the page going to full screen and back: nothing of the graph's.
         await Js.Run(page, "() => document.dispatchEvent(new Event('fullscreenchange'))");
-        await Js.Elapse(page, 300);
+        await page.Clock.RunForAsync(300);
         var after = await page.EvaluateAsync<JsonElement>("() => cyOf('g').pan()");
         Assert.Equal(before.GetProperty("x").GetDouble(), after.GetProperty("x").GetDouble(), 3);
         Assert.Equal(before.GetProperty("y").GetDouble(), after.GetProperty("y").GetDouble(), 3);

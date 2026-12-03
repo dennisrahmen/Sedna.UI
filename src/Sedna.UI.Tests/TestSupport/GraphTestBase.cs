@@ -124,6 +124,15 @@ public abstract class GraphTestBase : ScriptTestBase
     /// Opens a fixture with the stylesheet and the graph probe, listening to the console
     /// from before the first byte.
     /// </summary>
+    /// <summary>
+    /// Whether this class's graphs run on the page clock: installed paused before the first script, resumed at once,
+    /// so the graph starts as it does for a reader, and a test lets the page's time pass with
+    /// <c>page.Clock.RunForAsync</c> — every timer and frame due in that time has run, whatever the load of the runner.
+    /// </summary>
+    protected virtual bool OnPageClock => false;
+
+    private static readonly DateTime ClockStart = new(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
     protected async Task<IPage> OpenGraph(
         string body,
         string head = "",
@@ -134,8 +143,9 @@ public abstract class GraphTestBase : ScriptTestBase
         bool hasTouch = false,
         DateTime? clockPausedAt = null)
     {
-        return await Open(body, head: StylesheetTag + Probe + head,
-            clockPausedAt: clockPausedAt,
+        var onClock = OnPageClock && clockPausedAt is null;
+        var page = await Open(body, head: StylesheetTag + Probe + head,
+            clockPausedAt: onClock ? ClockStart : clockPausedAt,
             colorScheme: colorScheme,
             hasTouch: hasTouch,
             reducedMotion: reduceMotion ? ReducedMotion.Reduce : ReducedMotion.NoPreference,
@@ -156,6 +166,8 @@ public abstract class GraphTestBase : ScriptTestBase
                     lock (_gate) _errors.Add(error);
                 };
             });
+        if (onClock) await page.Clock.ResumeAsync();
+        return page;
     }
 
     /// <summary>Console errors and uncaught exceptions so far.</summary>

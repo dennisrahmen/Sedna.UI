@@ -20,8 +20,9 @@ namespace Sedna.UI.Tests;
 /// with <c>page.Clock.RunForAsync</c>;</item>
 /// <item>nothing happening after a change — <c>Js.Frames</c>, the frames every handler has
 /// run by;</item>
-/// <item>time passing on the page — <c>Js.Elapse</c>, which counts the page's clock and its
-/// frames, so a timer shorter than the wait has fired whatever the runner's load;</item>
+/// <item>time passing on the page — <c>page.Clock.RunForAsync</c>: a page that is to see time pass,
+/// whether a timer fires or does not, runs on the page clock (paused with <c>clockPausedAt</c> and resumed,
+/// or <c>context.Clock.InstallAsync</c>), and the test runs the time itself;</item>
 /// <item>an animation's middle or end — paused and seeked, or finished with <c>Js.Settle</c>.</item>
 /// </list>
 /// <para>
@@ -49,7 +50,7 @@ public class WaitTests
     [Fact]
     public void No_test_waits_on_the_runner_s_clock() =>
         AssertNone(line => RunnerWait.IsMatch(line),
-            "Wait on a result, the page clock, Js.Frames, Js.Elapse or the animations instead:");
+            "Wait on a result, the page clock, Js.Frames or the animations instead:");
 
     [Fact]
     public void No_page_script_in_a_test_waits_on_a_timer_unless_the_timer_is_the_scenario() =>
@@ -61,17 +62,36 @@ public class WaitTests
         AssertNone(line => ShortLimit.Match(line) is { Success: true } m && int.Parse(m.Groups[1].Value.Replace("_", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture) < Patience,
             $"Leave the limit at its default; a cap under {Patience} ms only adds a way to fail under load:");
 
+    [Fact]
+    public void No_page_script_in_a_test_waits_out_a_deadline_on_its_own_clock() =>
+        AssertNone(line => Deadline.IsMatch(line),
+            "Run the page clock (page.Clock.RunForAsync) instead of counting performance.now() frames:");
+
+    private static readonly Regex Deadline = new(@"performance\.now\(\)\s*\+|\bElapse\(", RegexOptions.Compiled);
+
     /// <summary>
-    /// The tests of a hover delay, a rest timeout, a glide or a hold: the pointer is driven by the test, so the page clock
-    /// can be paused and run, and a wait in the page's real milliseconds only proves something on a machine fast enough.
+    /// The waits in a page's real milliseconds that stay, and why. A page timer is the scenario where an app acts
+    /// a moment after the library does, on the page's own clock and next to a timer of the library's.
     /// </summary>
-    private static readonly Regex TimedInputTests = new(@"(Menu|Tip|Popover|Drag|Hover)\w*Tests\.cs$", RegexOptions.Compiled);
+    private static readonly Dictionary<string, string> PageTimersThatStay = new(StringComparer.Ordinal)
+    {
+        ["WorkflowFollowTests.cs"] = "the app's changes arriving inside one smooth scroll",
+        ["DragTests.cs"] = "an app that moves the dropped item a moment after the library's own event, on the same clock",
+    };
 
     [Fact]
-    public void The_tests_of_hover_delays_and_rests_run_the_page_clock_instead_of_waiting_in_its_milliseconds() =>
-        AssertNone(line => line.Contains("Js.Elapse(", StringComparison.Ordinal),
-            "Pause the page clock (clockPausedAt) and run it with page.Clock.RunForAsync instead:",
-            file => TimedInputTests.IsMatch(file));
+    public void The_page_timers_that_stay_are_the_ones_listed_with_their_reasons()
+    {
+        var marked = new[] { "Sedna.UI.Tests", "Sedna.UI.Catalogue.Tests" }
+            .Select(p => Path.Combine(Assets.RepoRoot, "src", p))
+            .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+            .Where(f => Path.GetFileName(f) != nameof(WaitTests) + ".cs"
+                        && File.ReadAllLines(f).Any(l => l.Contains("page-timer:", StringComparison.Ordinal) && !l.TrimStart().StartsWith("//", StringComparison.Ordinal)))
+            .Select(Path.GetFileName)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        Assert.Equal(PageTimersThatStay.Keys.Order(StringComparer.Ordinal), marked);
+    }
 
     private static void AssertNone(Func<string, bool> offends, string message, Func<string, bool>? onlyFiles = null)
     {

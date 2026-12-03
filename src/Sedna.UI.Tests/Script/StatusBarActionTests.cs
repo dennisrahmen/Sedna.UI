@@ -65,10 +65,10 @@ public class StatusBarActionTests : ScriptTestBase
         Assert.Equal(2, await Loads(page));
     }
 
-    /// <summary>The page's own time passes, long enough for any reload a click would have started.</summary>
+    /// <summary>The page's frames pass, which is long enough for any reload a click would have started: a reload begins in the click's own handlers.</summary>
     private static async Task NotReloaded(IPage page)
     {
-        await Js.Elapse(page, 300);
+        await Js.Frames(page, 10);
         Assert.Equal(1, await Loads(page));
     }
 

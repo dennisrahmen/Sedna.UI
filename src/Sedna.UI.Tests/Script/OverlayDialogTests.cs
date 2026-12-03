@@ -153,12 +153,12 @@ public class OverlayDialogTests : ScriptTestBase
 
         await page.Mouse.MoveAsync(box!.X + box.Width / 2, box.Y + box.Height / 2);
         await page.Mouse.WheelAsync(0, 400);
-        await Js.Elapse(page, 300);
+        await Js.Frames(page, 20);
         Assert.Equal(0, await page.EvaluateAsync<double>("() => window.scrollY"));
 
         await page.Mouse.MoveAsync(3, 3);
         await page.Mouse.WheelAsync(0, 400);
-        await Js.Elapse(page, 300);
+        await Js.Frames(page, 20);
         Assert.Equal(0, await page.EvaluateAsync<double>("() => window.scrollY"));
         Assert.Empty(errors);
     }

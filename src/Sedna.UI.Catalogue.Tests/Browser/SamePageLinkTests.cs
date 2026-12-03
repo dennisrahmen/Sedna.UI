@@ -21,8 +21,6 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class SamePageLinkTests(CatalogueAppFixture app)
 {
-    private const int Settle = 400;
-
     [Fact]
     public async Task The_skip_link_moves_focus_to_the_content_without_leaving_the_page()
     {
@@ -76,7 +74,7 @@ public class SamePageLinkTests(CatalogueAppFixture app)
                 await Js.Run(page, 
                     "() => document.querySelectorAll('.ex-demo a[href=\"#\"]').forEach(a => a.click())");
                 // A navigation would have begun by now: the page's own time, not the test's.
-                await Js.Elapse(page, Settle);
+                await Js.Frames(page, 10);
 
                 var path = await page.EvaluateAsync<string>("() => location.pathname");
                 if (path != route) problems.Add($"{route}: a placeholder link in a demo went to {path}");

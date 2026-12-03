@@ -16,6 +16,8 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class GraphKeyboardTests : GraphTestBase
 {
+    protected override bool OnPageClock => true;
+
     //              north (0, -150)
     //  west (-200, 0)   hub (0, 0)   east (200, 0)   far (420, 10)
     //              south (0, 150)
@@ -139,7 +141,7 @@ public class GraphKeyboardTests : GraphTestBase
         var box = await page.Locator("#g .graph-canvas").BoundingBoxAsync();
         await page.Mouse.MoveAsync(box!.X + 6, box.Y + 6);
         await page.Mouse.DownAsync();
-        await Js.Elapse(page, 1200);
+        await page.Clock.RunForAsync(1200);
         await page.Mouse.UpAsync();
 
         Assert.Equal("g", await Eval<string>(page, "() => document.activeElement.id"));
