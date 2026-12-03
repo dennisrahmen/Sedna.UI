@@ -109,17 +109,13 @@ const LINES = new Set(['solid', 'dashed', 'dotted']);
 // A lookup that answers only for its own keys: `data-tone="constructor"` is not a tone.
 const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
 
-// A key the app's data names becomes an own property of the table, whatever it is called: plain
-// assignment of "__proto__" would change the table's prototype instead.
-const put = (table, key, value) => Object.defineProperty(table, key, { value, enumerable: true, writable: true, configurable: true });
-
 // The app's own fields of a record: the ones in `fields` and every plain value the record
 // carries that the model does not read itself.
 function fieldsOf(raw, kept) {
-    const fields = {};
-    for (const [k, v] of Object.entries(raw.fields || {})) put(fields, k, v);
+    const fields = Object.create(null);
+    for (const [k, v] of Object.entries(raw.fields || {})) fields[k] = v;
     for (const [k, v] of Object.entries(raw)) {
-        if (!kept.has(k) && (typeof v !== 'object' || v === null)) put(fields, k, v);
+        if (!kept.has(k) && (typeof v !== 'object' || v === null)) fields[k] = v;
     }
     return fields;
 }
@@ -190,10 +186,10 @@ const EDGE_KEYS = new Set(['id', 'edge', 'source', 'target', 'label', 'kind', 't
 function node(raw) {
     const id = text(raw.id ?? raw.node);
     if (!id) return null;
-    const tones = {};
+    const tones = Object.create(null);
     for (const [k, v] of Object.entries(raw.tones || {})) {
         const t = toneOf(v);
-        if (t) put(tones, camel(k), t);
+        if (t) tones[camel(k)] = t;
     }
     const fields = fieldsOf(raw, NODE_KEYS);
     const shape = text(raw.shape);
@@ -328,11 +324,11 @@ function readList(el) {
 }
 
 function fromElement(li, isEdge) {
-    const raw = {};
+    const raw = Object.create(null);
     for (const [k, v] of Object.entries(li.dataset)) {
         // data-tone-<name> is a colouring; data-toner is a field of the app's own.
         if (/^tone[A-Z]/.test(k)) {
-            raw.tones = raw.tones || {};
+            raw.tones = raw.tones || Object.create(null);
             raw.tones[k.charAt(4).toLowerCase() + k.slice(5)] = v;
             continue;
         }
@@ -3401,7 +3397,7 @@ function restoreControls(g) {
    control mentions is left as the call set it. */
 function filterFromControls(g) {
     const spec = JSON.parse(JSON.stringify(g.baseFilter || {}));
-    for (const k of ['nodes', 'except', 'edges', 'edgesExcept']) spec[k] = spec[k] || {};
+    for (const k of ['nodes', 'except', 'edges', 'edgesExcept']) spec[k] = Object.assign(Object.create(null), spec[k]);
     const chosen = new Map();
     const off = new Map();
     const split = v => String(v ?? '').split(/\s+/).filter(Boolean);
@@ -3828,7 +3824,7 @@ function edgeTools(g) {
 /* A link as the events carry it: plain data, every field a string or null. */
 function edgeDetail(e, value) {
     const d = e.data();
-    const fields = {};
+    const fields = Object.create(null);
     for (const [k, v] of Object.entries(d.fields || {})) fields[k] = v === null || v === undefined ? null : String(v);
     return {
         id: d.id,
@@ -4561,7 +4557,7 @@ function measureBoxes(g) {
 
 function nodeDetail(ele, extra) {
     const d = ele.data();
-    const fields = {};
+    const fields = Object.create(null);
     for (const [k, v] of Object.entries(d.fields || {})) fields[k] = v === null || v === undefined ? null : String(v);
     return Object.assign({
         id: d.id,

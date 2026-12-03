@@ -13622,11 +13622,20 @@ window.sednaUi = window.sednaUi || {};
     // line of ten thousand ">" cannot exhaust the stack.
     var MAX_DEPTH = 24;
 
-    // How far a link's destination, its title and a reference's label may reach. A "(" or a
-    // "[" that never closes is looked at once per candidate, so the reach is what keeps a source
-    // made of candidates linear. CommonMark itself ends a label at 999 characters.
-    var MAX_REACH = 2048;
+    // A reference's label ends at 999 characters, as CommonMark has it.
     var MAX_LABEL = 999;
+
+    // What the source may cost beyond reading it once. A link's destination is scanned from each
+    // "](" that has one, and the scan of a destination that never ends is paid for out of the
+    // work of the whole source: `WORK_PER_CHAR` steps for each character, and `WORK_FLOOR` for a
+    // short source. A table's rows that are shorter than its header are padded with empty cells,
+    // up to `MAX_PADDED` cells in a table. A reference's destination and title are written once for
+    // each use of it, up to `EXPANSION` times the source and never less than `EXPANSION_FLOOR`.
+    var WORK_PER_CHAR = 32;
+    var WORK_FLOOR = 4096;
+    var MAX_PADDED = 16384;
+    var EXPANSION = 2;
+    var EXPANSION_FLOOR = 65536;
 
     var NAMED = {
         amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®',
@@ -13696,8 +13705,8 @@ window.sednaUi = window.sednaUi || {};
     function trimStart(s) { return s.replace(/^[ \t]+/, ''); }
 
     // An ATX heading: up to three spaces, one to six "#", then a space, a tab or the end.
-    // The text is cut by hand, once from each end, so a line of spaces costs one pass: the
-    // closing "#" run is dropped only when a space or a tab precedes it or it is all there is.
+    // The text is cut by hand, once from each end, so a line costs one pass: the closing "#"
+    // run is dropped only when a space or a tab precedes it or it is all there is.
     // Returns { n, raw } or null.
     function atxOf(line) {
         var m = RE_ATX_OPEN.exec(line);
@@ -13746,23 +13755,23 @@ window.sednaUi = window.sednaUi || {};
     }
 
     // "(" destination "title"? ")" — j is at the "(". Null when it is not one.
-    function parseTail(src, j) {
+    function parseTail(src, j, meter) {
         var n = src.length, k, ch, buf = '', dest, title = null;
         j = skipWs(src, j + 1);
-        var stop = Math.min(n, j + MAX_REACH);
         if (src.charAt(j) === '<') {
-            for (k = j + 1; k < stop; k++) {
+            for (k = j + 1; k < n; k++) {
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === '>') break;
                 if (ch === '<' || ch === '\n') return null;
                 buf += ch;
             }
-            if (k >= stop) return null;
+            if (k >= n) return null;
             dest = buf; j = k + 1;
         } else {
             var depth = 0;
-            for (k = j; k < stop; k++) {
+            for (k = j; k < n; k++) {
+                if (--meter.work < 0) return null;
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n && ESCAPABLE.test(src.charAt(k + 1))) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === '(') depth++;
@@ -13770,7 +13779,7 @@ window.sednaUi = window.sednaUi || {};
                 else if (/\s/.test(ch) || ch < ' ') break;
                 buf += ch;
             }
-            if (k >= stop || depth !== 0) return null;
+            if (k >= n || depth !== 0) return null;
             dest = buf; j = k;
         }
         var afterDest = j;
@@ -13778,15 +13787,17 @@ window.sednaUi = window.sednaUi || {};
         var c = src.charAt(j);
         if (j > afterDest && (c === '"' || c === "'" || c === '(')) {
             var close = c === '(' ? ')' : c;
+            // A title that found no closer of its kind will find none from any later start
+            // either: the characters after it are the same ones.
+            if (meter.noTitle[close]) return null;
             buf = '';
-            stop = Math.min(n, j + 1 + MAX_REACH);
-            for (k = j + 1; k < stop; k++) {
+            for (k = j + 1; k < n; k++) {
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === close) break;
                 buf += ch;
             }
-            if (k >= stop) return null;
+            if (k >= n) { meter.noTitle[close] = true; return null; }
             title = unesc(buf);
             j = skipWs(src, k + 1);
         }
@@ -13840,19 +13851,21 @@ window.sednaUi = window.sednaUi || {};
     // or closes by what is on each side of it, "_" does not open inside a word, and a
     // closer finds the nearest opener of its own kind. A match writes its tags onto the
     // two delimiter nodes (`opens`, `closes`) and kills the delimiters between them, so
-    // nothing is spliced and the indices stay valid.
+    // nothing is spliced and the indices stay valid. The openers still waiting are a stack
+    // of node indices: an opener leaves it when its run is used up or a match kills it, so a
+    // closer only ever looks at openers that can still be matched.
     function emphasis(nodes) {
-        var bottoms = {};
+        var bottoms = {}, stack = [];
         for (var ci = 0; ci < nodes.length; ci++) {
             var c = nodes[ci];
-            if (c.t !== 'delim' || !c.close || c.dead) continue;
-            while (c.n > 0) {
+            if (c.t !== 'delim') continue;
+            while (c.close && c.n > 0) {
                 var key = c.ch + (c.orig % 3) + (c.open ? 'o' : '');
                 var bottom = Object.prototype.hasOwnProperty.call(bottoms, key) ? bottoms[key] : -1;
-                var o = null, oi;
-                for (oi = ci - 1; oi > bottom; oi--) {
-                    var d = nodes[oi];
-                    if (d.t !== 'delim' || !d.open || d.dead || d.n === 0 || d.ch !== c.ch) continue;
+                var o = null, sp;
+                for (sp = stack.length - 1; sp >= 0 && stack[sp] > bottom; sp--) {
+                    var d = nodes[stack[sp]];
+                    if (d.ch !== c.ch) continue;
                     if (c.ch === '~') { if (d.n === 2 && c.n === 2) { o = d; break; } continue; }
                     if ((d.close || c.open) && (d.orig + c.orig) % 3 === 0 && !(d.orig % 3 === 0 && c.orig % 3 === 0)) continue;
                     o = d; break;
@@ -13863,8 +13876,10 @@ window.sednaUi = window.sednaUi || {};
                 o.n -= use; c.n -= use;
                 o.opens = '<' + tag + '>' + o.opens;
                 c.closes += '</' + tag + '>';
-                for (var k = oi + 1; k < ci; k++) if (nodes[k].t === 'delim') nodes[k].dead = true;
+                for (var k = sp + 1; k < stack.length; k++) nodes[stack[k]].dead = true;
+                stack.length = o.n > 0 ? sp + 1 : sp;
             }
+            if (c.open && c.n > 0) stack.push(ci);
         }
     }
 
@@ -13888,9 +13903,19 @@ window.sednaUi = window.sednaUi || {};
         return out;
     }
 
+    // A reference's definition for a use of it, while the uses together stay within what the
+    // source allows; past that the label is text.
+    function used(st, label) {
+        var ref = st.refs[label];
+        if (!ref) return undefined;
+        st.written += ref.dest.length + (ref.title === null ? 0 : ref.title.length);
+        return st.written > st.allowed ? undefined : ref;
+    }
+
     function inline(src, st) {
         var nodes = [], brackets = [], text = '', i = 0, n = src.length, m;
         var noClose = {};
+        var meter = { work: WORK_PER_CHAR * src.length + WORK_FLOOR, noTitle: {} };
         var bare = /https?:\/\/|www\./i.test(src);
         var plain = bare ? PLAIN_NO_URL : PLAIN;
 
@@ -13987,7 +14012,7 @@ window.sednaUi = window.sednaUi || {};
                 if (!op.active) { brackets.pop(); text += c; i++; continue; }
                 var res = null, j = i + 1, label = i - op.pos <= MAX_LABEL ? src.slice(op.pos, i) : null;
                 if (src.charAt(j) === '(') {
-                    var tail = parseTail(src, j);
+                    var tail = parseTail(src, j, meter);
                     if (tail) res = { dest: tail.dest, title: tail.title, end: tail.end };
                 }
                 if (!res) {
@@ -13997,12 +14022,12 @@ window.sednaUi = window.sednaUi || {};
                         if (close !== -1) {
                             var l2 = close - j - 1 <= MAX_LABEL ? src.slice(j + 1, close) : null;
                             if (l2 !== null) {
-                                ref = l2 === '' && label === null ? null : st.refs[normLabel(l2 === '' ? label : l2)];
+                                ref = l2 === '' && label === null ? null : used(st, normLabel(l2 === '' ? label : l2));
                                 end = close + 1;
                             }
                         }
                     } else if (label !== null) {
-                        ref = st.refs[normLabel(label)];
+                        ref = used(st, normLabel(label));
                     }
                     if (ref) res = { dest: ref.dest, title: ref.title, end: end };
                 }
@@ -14165,8 +14190,8 @@ window.sednaUi = window.sednaUi || {};
             var tm = /^\[([ xX])\][ \t]+(?=\S)/.exec(item[0]);
             if (tm) {
                 item[0] = item[0].slice(tm[0].length);
-                // Decided before the item is read, never by reading it twice: an item inside a
-                // task item inside a task item would otherwise be read twice at every level.
+                // Decided before the item is read, so each item is read once however deeply
+                // task items nest.
                 if (startsParagraph(item)) task = tm[1] !== ' ';
                 else item[0] = plainFirst;
             }
@@ -14185,9 +14210,11 @@ window.sednaUi = window.sednaUi || {};
             var l = c.charAt(0) === ':', r = c.charAt(c.length - 1) === ':';
             return l && r ? 'center' : l ? 'left' : r ? 'right' : '';
         });
-        var rows = [], j = i + 2;
+        var rows = [], j = i + 2, padded = 0;
         while (j < lines.length && !BLANK.test(lines[j]) && !startsBlock(lines[j], true)) {
             var cells = splitRow(lines[j]);
+            padded += Math.max(0, head.length - cells.length);
+            if (padded > MAX_PADDED) break;
             while (cells.length < head.length) cells.push('');
             rows.push(cells.slice(0, head.length));
             j++;
@@ -14200,14 +14227,13 @@ window.sednaUi = window.sednaUi || {};
         function add(nd) { nd.gap = gap && nodes.length > 0; gap = false; nodes.push(nd); }
 
         if (depth > MAX_DEPTH) {
-            var flat = lines.map(trimStart).join('\n').replace(/\s+$/, '');
+            var flat = lines.map(trimStart).join('\n').trimEnd();
             if (flat) add({ type: 'p', raw: flat });
             return nodes;
         }
 
-        // Every pass of the loop below moves past at least one line: a block that took none
-        // (a line a pattern let through and its reader refused) is skipped here rather than
-        // read again for ever.
+        // Every pass of the loop below moves past at least one line: a block that takes none
+        // (a line a pattern lets through and its reader refuses) is skipped.
         var last = -1;
         while (i < n) {
             if (i === last) { i++; continue; }
@@ -14290,7 +14316,7 @@ window.sednaUi = window.sednaUi || {};
                 if (startsBlock(pl, false) || isTableStart(pl, lines[i + 1])) break;
                 para.push(trimStart(pl)); i++;
             }
-            var raw = para.join('\n').replace(/\s+$/, '');
+            var raw = para.join('\n').trimEnd();
             add(setext ? { type: 'h', n: setext, raw: raw } : { type: 'p', raw: raw });
         }
         return nodes;
@@ -14368,7 +14394,7 @@ window.sednaUi = window.sednaUi || {};
     md.render = function (src) {
         if (!src) return '';
         src = String(src).replace(/\r\n?|[\u2028\u2029]/g, '\n').replace(/\u0000/g, '�');
-        var st = { refs: Object.create(null) };
+        var st = { refs: Object.create(null), written: 0, allowed: Math.max(EXPANSION_FLOOR, EXPANSION * src.length) };
         var nodes = parseBlocks(src.split('\n').map(expandTabs), st, 0);
         return renderBlocks(nodes, false, st);
     };
@@ -14939,7 +14965,7 @@ window.sednaUi = window.sednaUi || {};
         var parsed;
         try { parsed = new URL(address, document.baseURI); } catch (e) { return false; }   // `new URL` throws on an address that cannot be parsed
         if (!/^(https?|blob):$/.test(parsed.protocol)) return false;
-        window.open(parsed.href, '_blank', 'noopener');
+        window.open(parsed.href, '_blank', 'noopener,noreferrer');
         return true;
     };
 
@@ -15011,7 +15037,7 @@ window.sednaUi = window.sednaUi || {};
        A disposed reference throws on invoke. That is the normal end of a circuit,
        not an error, so the watcher removes itself — otherwise every navigation
        away leaves a dead listener behind for the life of the page. */
-    var watchers = {};
+    var watchers = Object.create(null);
     var nextWatcher = 1;
 
     ui.watchSettings = function (ref) {

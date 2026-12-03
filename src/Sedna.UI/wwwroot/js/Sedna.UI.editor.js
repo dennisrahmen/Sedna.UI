@@ -62,7 +62,7 @@ const escapeCode = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&l
         static create(value) { return super.create(typeof value === 'string' ? languageOf(value) : value); }
         static formats(node) { return languageOf(node.getAttribute('data-language')); }
         format(name, value) {
-            super.format(name, name === this.statics.blotName && typeof value === 'string' ? languageOf(value) : value);
+            super.format(name, name === this.statics.blotName && value ? languageOf(value) : value);
         }
     }
     class SednaCodeBlockContainer extends Container {
@@ -148,7 +148,15 @@ function watchValue(e) {
     const form = ta.form;
     if (form) {
         const onSubmit = () => flush(e);
-        const onFormData = ev => { if (flush(e) && ta.name && !ta.disabled) ev.formData.set(ta.name, VALUE.get.call(ta)); };
+        const onFormData = ev => {
+            const before = VALUE.get.call(ta);
+            if (!flush(e) || !ta.name || ta.matches(':disabled')) return;
+            const entries = ev.formData.getAll(ta.name), at = entries.indexOf(before);
+            if (at < 0) return;
+            entries[at] = VALUE.get.call(ta);
+            ev.formData.delete(ta.name);
+            entries.forEach(value => ev.formData.append(ta.name, value));
+        };
         form.addEventListener('submit', onSubmit, true);
         form.addEventListener('formdata', onFormData);
         e.cleanups.push(() => {
@@ -157,11 +165,15 @@ function watchValue(e) {
         });
     }
     const onHide = () => { if (document.visibilityState === 'hidden') flush(e); };
+    const onLeave = () => flush(e);
+    const onPress = ev => { if (ev.type !== 'keydown' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.key === 'Enter') flush(e); };
     document.addEventListener('visibilitychange', onHide);
-    window.addEventListener('pagehide', onHide);
+    window.addEventListener('pagehide', onLeave);
+    for (const type of ['pointerdown', 'click', 'keydown']) e.el.addEventListener(type, onPress, true);
     e.cleanups.push(() => {
         document.removeEventListener('visibilitychange', onHide);
-        window.removeEventListener('pagehide', onHide);
+        window.removeEventListener('pagehide', onLeave);
+        for (const type of ['pointerdown', 'click', 'keydown']) e.el.removeEventListener(type, onPress, true);
     });
     if (form) {
         const onReset = () => setTimeout(() => { if (!e.disposed) load(e, VALUE.get.call(ta)); }, 0);
