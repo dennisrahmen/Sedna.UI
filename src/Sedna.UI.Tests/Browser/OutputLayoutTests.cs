@@ -299,7 +299,7 @@ public class OutputLayoutTests : ScriptTestBase
         var (page, errors) = await OpenStyled(Env);
         await page.ClickAsync("#copy");
         await Assertions.Expect(page.Locator("#copy")).ToHaveAttributeAsync("data-copied", "ok");
-        Assert.Equal("Host=203.0.113.14;Password=example-only", await ClipboardText(page));
+        await AssertClipboard(page, "Host=203.0.113.14;Password=example-only");
         Assert.Empty(errors);
     }
 

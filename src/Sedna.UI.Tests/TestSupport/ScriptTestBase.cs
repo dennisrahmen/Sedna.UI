@@ -279,4 +279,16 @@ public abstract class ScriptTestBase : BrowserTestBase
         page.EvaluateAsync<string>(BrowserEngine.ReadsClipboard
             ? "() => navigator.clipboard.readText()"
             : "() => window.__sednaCopied ?? ''");
+
+    /// <summary>
+    /// Waits until the clipboard holds <paramref name="expected"/>, then says so. A write is asynchronous and the
+    /// system clipboard keeps what an earlier test put there, so a read straight after the click can return that.
+    /// </summary>
+    protected static async Task AssertClipboard(IPage page, string expected)
+    {
+        await page.WaitForFunctionAsync(BrowserEngine.ReadsClipboard
+            ? "async e => (await navigator.clipboard.readText()).trim() === e"
+            : "e => (window.__sednaCopied ?? '').trim() === e", expected);
+        Assert.Equal(expected, (await ClipboardText(page)).Trim());
+    }
 }
