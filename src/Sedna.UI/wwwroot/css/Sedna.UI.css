@@ -1016,6 +1016,7 @@ html {
     scrollbar-color: var(--scrollbar) var(--scrollbar-track);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    accent-color: var(--control-on);
 }
 * { scrollbar-width: var(--scrollbar-width); }
 :where(a[href], button, summary, label, [role="button"], input, select) { touch-action: manipulation; }
@@ -1060,6 +1061,7 @@ del {
 }
 ins { color: var(--go-fg); background: var(--go-bg); text-decoration-line: underline; }
 del { color: var(--danger-fg); background: var(--danger-bg); text-decoration-line: line-through; }
+:is(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
 h1 { font-size: var(--text-9); margin: 0 0 var(--space-4); }
 h2 { font-size: var(--text-7); margin: var(--space-9) 0 var(--space-4); }
 p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
@@ -1488,6 +1490,7 @@ a.topbar-version--pre:hover {
     padding-block-end: calc(var(--page-pad) + var(--safe-block-end));
     flex: 1;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     min-height: 0;
     position: relative;
     --page-sticky-top: calc(-1 * var(--page-pad));
@@ -1625,6 +1628,7 @@ a.topbar-version--pre:hover {
 .page-banner-body > * { margin-block: 0; }
 .page-banner-body > * + * { margin-block-start: var(--space-3); }
 .page-banner-title {
+    text-wrap: balance;
     display: block;
     color: var(--fg);
     font-size: inherit;
@@ -3761,7 +3765,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 }
 .state-art,
 .state-icon { margin-bottom: var(--space-4); }
-.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); }
+.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); text-wrap: balance; }
 .empty-state p     { margin: 0; font-size: var(--text-4); max-width: 44ch; }
 .empty-state .btn  { margin-top: var(--space-3); }
 .empty-state--bare { padding: var(--space-9) 0; }
@@ -4271,6 +4275,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .markdown-body h5 { font-size: 0.9em; }
 .markdown-body h6 { font-size: 0.9em; color: var(--muted); }
 .markdown-body p  { margin: 0.5em 0; }
+.markdown-body :is(p, li) { text-wrap: pretty; }
 .markdown-body ul, .markdown-body ol { margin: 0.5em 0; padding-inline-start: 1.5em; }
 .markdown-body li { margin: 0.15em 0; }
 .markdown-body li > :is(ul, ol) { margin: 0.15em 0; }
@@ -8364,7 +8369,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     overflow-wrap: anywhere;
     print-color-adjust: exact;
 }
-.confirmation-panel-title { margin: 0; color: inherit; font-size: var(--text-10); }
+.confirmation-panel-title { margin: 0; color: inherit; font-size: var(--text-10); text-wrap: balance; }
 .confirmation-panel > p:not(.confirmation-panel-ref) { margin: var(--space-6) 0 0; font-size: var(--text-7); }
 .confirmation-panel-ref {
     display: flex;
@@ -10155,8 +10160,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     color: var(--go-on-solid);
 }
 .steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-solid); }
-.steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.steps > li[data-state="current"]::before {
+.steps > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.steps > li[aria-current="step"]::before {
     border-color: var(--brand);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
@@ -10632,6 +10637,7 @@ html { --group-head-h: 2rem; }
     line-height: 1.65;
     max-width: var(--prose-measure);
 }
+.prose :is(p, li, blockquote) { text-wrap: pretty; }
 .prose > :first-child { margin-top: 0; }
 .prose > :last-child { margin-bottom: 0; }
 .prose h1, .prose h2, .prose h3, .prose h4 { color: var(--fg); line-height: 1.3; margin: 1.4em 0 0.4em; }
@@ -11503,7 +11509,7 @@ dialog.lightbox {
     --lightbox-bar: 3.5rem;
     inset: 0;
     margin: 0;
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
     max-width: none;
     max-height: none;
@@ -12471,8 +12477,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 }
 .agent-plan > li[data-state="done"] { color: var(--muted); }
 .agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--go-on-solid); box-shadow: none; }
-.agent-plan > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.agent-plan > li[data-state="current"] .agent-plan-mark { box-shadow: none; }
+.agent-plan > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.agent-plan > li[aria-current="step"] .agent-plan-mark { box-shadow: none; }
 .agent-plan > li[data-state="skipped"] { color: var(--muted); }
 .agent-plan > li[data-state="skipped"] .agent-plan-label { text-decoration: line-through; }
 .agent-plan > li[data-state="skipped"] .agent-plan-mark { box-shadow: inset 0 0 0 1.5px var(--border); }
@@ -15286,6 +15292,7 @@ button.inbox-item-title {
     overflow-x: auto;
     overflow-y: auto;
     overscroll-behavior-x: contain;
+    scroll-axis-lock: none;
     isolation: isolate;
 }
 .workflow:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
@@ -16480,16 +16487,16 @@ button.inbox-item-title {
 .timeline > li[data-kind="warn"]::before   { background: var(--warn-solid); }
 .timeline > li[data-kind="danger"]::before { background: var(--danger-solid); }
 .timeline > li[data-kind="info"]::before   { background: var(--info-solid); }
-.timeline > li[data-state="current"]::before {
+.timeline > li[aria-current="step"]::before {
     background: var(--brand);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-mark {
+.timeline > li[aria-current="step"] > .timeline-mark {
     border-color: var(--brand);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-what { color: var(--fg); font-weight: 500; }
+.timeline > li[aria-current="step"] > .timeline-what { color: var(--fg); font-weight: 500; }
 .timeline-body {
     margin-top: var(--space-4);
     color: var(--fg-soft);

@@ -2,8 +2,8 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Order</th>
-                <th class="col-filtered">
+                <th scope="col">Order</th>
+                <th scope="col" class="col-filtered">
                     <div class="sedna-row sedna-gap-0">
                         <span>Status<span class="visually-hidden">, filtered</span></span>
                         <button class="th-filter th-filter--active" type="button" popovertarget="fp-status" aria-label="Filter by status, 2 chosen"><i class="ri-filter-3-line"></i></button>
@@ -22,7 +22,7 @@
                         </div>
                     </div>
                 </th>
-                <th aria-sort="descending">
+                <th scope="col" aria-sort="descending">
                     <div class="sedna-row sedna-gap-0">
                         <button class="th-sort" type="button">Placed</button>
                         <button class="th-filter" type="button" popovertarget="fp-placed" aria-label="Filter by date placed"><i class="ri-filter-3-line"></i></button>

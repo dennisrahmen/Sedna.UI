@@ -54,6 +54,23 @@ window.sednaUi = window.sednaUi || {};
         try { return localStorage.getItem(k); } catch (e) { return null; }
     }
 
+    /* A language tag in the shape BCP 47 gives it — subtags of letters and digits joined by
+       hyphens, a language of two or three letters first — or the empty string. What is stored,
+       written into the language cookie and put on <html lang> is a tag; any other value is
+       ignored. The boot script
+       holds the same pattern; a test keeps the two equal. */
+    var LANGUAGE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,6}$/;
+    function language(v) {
+        return typeof v === 'string' && v.length <= 35 && LANGUAGE.test(v) ? v : '';
+    }
+
+    /* The attributes of a cookie the script writes: the whole site, a year, sent on a
+       navigation from another site only as a link, and over HTTPS only where the page is
+       served over it. */
+    function cookieTail() {
+        return ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+    }
+
     /* How well `needle` matches `haystack`. Returns a score — higher is better —
        or -1 for no match. `penalty` demotes a hit in a secondary field, so a
        command found by its keywords never outranks one found by its name.
@@ -275,7 +292,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
     document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
 
-    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    ui._ = { config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

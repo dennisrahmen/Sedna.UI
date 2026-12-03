@@ -25,6 +25,9 @@
     padding-block-end: calc(var(--page-pad) + var(--safe-block-end));
     flex: 1;
     overflow-y: auto;
+    /* Room for a classic scrollbar kept clear whether or not the page scrolls, so a page that grows past
+       the window does not move sideways by the bar's width. Overlay scrollbars take none. */
+    scrollbar-gutter: stable;
     min-height: 0;
     position: relative;
     /* Where a box that sticks to the top of the page meets the page's edge, as a top

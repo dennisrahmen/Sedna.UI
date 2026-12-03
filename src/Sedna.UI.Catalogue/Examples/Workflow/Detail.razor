@@ -1,5 +1,5 @@
 <div class="sedna-split sedna-split--lg">
-    <ol class="workflow workflow--sm workflow--grid" tabindex="0" aria-label="The ticket's steps; choose one to see what it did">
+    <ol role="list" class="workflow workflow--sm workflow--grid" tabindex="0" aria-label="The ticket's steps; choose one to see what it did">
         <li class="workflow-step" data-state="done">
             <button class="workflow-node" type="button" aria-pressed="false">
                 <span class="workflow-node-head">
@@ -39,7 +39,7 @@
                 <div class="kv"><span class="k">Took</span><span class="v">3.0 s</span></div>
                 <div class="kv"><span class="k">Read</span><span class="v">T-48213, 2 related</span></div>
             </div>
-            <ol class="workflow-decision" aria-label="Options it weighed">
+            <ol role="list" class="workflow-decision" aria-label="Options it weighed">
                 <li data-state="chosen">
                     <span class="workflow-decision-option">Page on call <span class="visually-hidden">(chosen)</span></span>
                     <span class="meter" aria-hidden="true"><span class="meter-fill" style="--value: 86%"></span></span>
@@ -51,7 +51,7 @@
                     <span class="workflow-decision-score">0.31</span>
                 </li>
             </ol>
-            <ol class="agent-steps">
+            <ol role="list" class="agent-steps">
                 <li data-state="done">
                     <span class="agent-step-icon"><i class="ri-check-line"></i></span>
                     <details class="agent-step">

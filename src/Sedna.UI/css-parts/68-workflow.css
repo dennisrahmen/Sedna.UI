@@ -232,6 +232,10 @@
        page does. */
     overflow-y: auto;
     overscroll-behavior-x: contain;
+    /* A diagonal drag pans both ways at once, as a canvas does, instead of locking to the first axis
+       it moves along. Chromium is the only engine that has the property; Safari ignores the line and keeps its
+       own lock, which is the behaviour before it. */
+    scroll-axis-lock: none;
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;
 }

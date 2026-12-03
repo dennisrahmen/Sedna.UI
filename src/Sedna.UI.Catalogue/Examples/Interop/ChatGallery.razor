@@ -1,3 +1,5 @@
+@inject ISednaUi Ui
+
 <div class="card" style="max-width:35rem">
     <div class="card-body">
         <div class="chat" role="log" aria-label="Chat with Alex Fischer">
@@ -59,11 +61,11 @@
         </div>
     </div>
     <div class="lightbox-stage">
-        <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=1600&amp;q=80&amp;auto=format" alt="A warehouse aisle of tall pallet racking" />
+        <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=1600&amp;q=80&amp;auto=format" width="1600" height="1067" loading="lazy" alt="A warehouse aisle of tall pallet racking" />
     </div>
     <button class="lightbox-prev" type="button" aria-label="Previous picture" disabled><i class="ri-arrow-left-s-line"></i></button>
     <button class="lightbox-next" type="button" aria-label="Next picture"
-            onclick="document.getElementById('lb-chat-1').close(); document.getElementById('lb-chat-2').showModal()"><i class="ri-arrow-right-s-line"></i></button>
+            @onclick='() => Swap("lb-chat-1", "lb-chat-2")'><i class="ri-arrow-right-s-line"></i></button>
     <p class="lightbox-caption">Photo by CHUTTERSNAP on Unsplash.</p>
 </dialog>
 <dialog class="lightbox" id="lb-chat-2" aria-labelledby="lb-chat-2-title">
@@ -75,10 +77,19 @@
         </div>
     </div>
     <div class="lightbox-stage">
-        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&amp;q=80&amp;auto=format" alt="A warehouse floor stacked with yellow crates" />
+        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&amp;q=80&amp;auto=format" width="1600" height="1067" loading="lazy" alt="A warehouse floor stacked with yellow crates" />
     </div>
     <button class="lightbox-prev" type="button" aria-label="Previous picture"
-            onclick="document.getElementById('lb-chat-2').close(); document.getElementById('lb-chat-1').showModal()"><i class="ri-arrow-left-s-line"></i></button>
+            @onclick='() => Swap("lb-chat-2", "lb-chat-1")'><i class="ri-arrow-left-s-line"></i></button>
     <button class="lightbox-next" type="button" aria-label="Next picture" disabled><i class="ri-arrow-right-s-line"></i></button>
     <p class="lightbox-caption">Photo by Adrian Sulyok on Unsplash.</p>
 </dialog>
+
+@code {
+    // Previous and next: one picture's dialog closes and the other opens.
+    private async Task Swap(string from, string to)
+    {
+        await Ui.CloseModalAsync(from);
+        await Ui.ShowModalAsync(to);
+    }
+}

@@ -328,6 +328,7 @@ Two things deliberately not done:
 ```bash
 build/vendor-remixicon.sh          # the pinned version
 build/vendor-remixicon.sh 4.9.2    # a specific version
+build/vendor-remixicon.sh --check  # compare a fresh vendor with what is committed; writes nothing
 ```
 
 Writes `wwwroot/lib/remixicon/`. The output is committed. Afterwards, update the version in

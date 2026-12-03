@@ -106,7 +106,7 @@
                 // <html lang> alone unless a choice was stored, so reporting
                 // navigator.language here would tell an app's language picker
                 // something different from what the page is actually marked as.
-                lang:    g('lang') || document.documentElement.lang
+                lang:    core.language(g('lang')) || document.documentElement.lang
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
@@ -123,11 +123,13 @@
             };
         },
         save: function (k, value) {
+            // The language is a tag or it is not saved: it goes into a cookie and onto <html lang>.
+            if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }
             if (k === 'lang') {
                 if (config.langCookie) {
                     try {
-                        document.cookie = key('lang') + '=' + value + ';path=/;max-age=31536000;SameSite=Lax';
+                        document.cookie = key('lang') + '=' + value + core.cookieTail();
                     } catch (e) { /* ignore */ }
                 }
                 document.documentElement.lang = value;

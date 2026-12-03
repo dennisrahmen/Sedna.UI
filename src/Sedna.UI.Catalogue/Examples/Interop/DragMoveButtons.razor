@@ -3,7 +3,7 @@
 <p class="visually-hidden" aria-live="polite" data-drag-live
    data-drag-drop="{item} is now step {position} of {count}."></p>
 
-<ol class="drag-list" data-drag-zone="@Zone" aria-label="Release steps" @onsedna-drop="Drop">
+<ol role="list" class="drag-list" data-drag-zone="@Zone" aria-label="Release steps" @onsedna-drop="Drop">
     @foreach (var step in _steps)
     {
         var at = _steps.IndexOf(step);

@@ -45,6 +45,34 @@ public class IconTests
     }
 
     [Fact]
+    public void Every_glyph_has_an_empty_alternative_text_so_no_icon_enters_an_accessible_name()
+    {
+        // A glyph is a private-use character. Without the alternative text a browser puts it
+        // in the name of whatever holds the icon, and a screen reader reads a box or a symbol.
+        // vendor-remixicon.sh writes it on every rule; a stylesheet dropped in by hand fails here.
+        var css = File.ReadAllText(Path.Combine(
+            Assets.ProjectDir, "wwwroot", "lib", "remixicon", "remixicon.css"));
+        var body = Regex.Replace(css, @"/\*.*?\*/", "", RegexOptions.Singleline);
+
+        var glyphs = Regex.Matches(body, @"content:\s*""\\[0-9a-fA-F]+""[^;]*;").Select(m => m.Value).ToList();
+
+        Assert.True(glyphs.Count > 1000, "Found too few glyph rules to be the icon font.");
+        var bare = glyphs.Where(g => !Regex.IsMatch(g, @"/\s*""""\s*;$")).Take(5).ToList();
+        Assert.True(bare.Count == 0, "A glyph has no alternative text: " + string.Join(" ", bare));
+        Assert.Equal(glyphs.Count, Regex.Matches(body, @"content:").Count);
+    }
+
+    [Fact]
+    public void The_icon_font_is_declared_with_font_display_block()
+    {
+        // swap draws the first frame in a text face, where an icon is a box.
+        var css = File.ReadAllText(Path.Combine(
+            Assets.ProjectDir, "wwwroot", "lib", "remixicon", "remixicon.css"));
+
+        Assert.Matches(@"@font-face\s*\{[^}]*font-display:\s*block;", css);
+    }
+
+    [Fact]
     public void The_third_party_notice_states_the_version_that_is_actually_vendored()
     {
         // Guards the drift that attribution documents always suffer: the font gets

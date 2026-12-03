@@ -55,7 +55,7 @@ Every surface meets all of these. Each is checked by a test wherever a test can 
    a surface is tier 2 markup the app writes. The script fills it — `textContent` into `data-*` slots,
    rows cloned from the app's `<template>` — and places it; it never builds it. A surface's script
    writes no markup as a string, with one exception: the document a surface renders from the app's
-   own text, escaped before anything else — the Markdown preview's `innerHTML = render(…)`.
+   own text, escaped before anything else — the Markdown preview, parsed from a Trusted Types policy whose `createHTML` is the render.
 3. **Colour from tokens only.** Every colour is a token, read through the browser at runtime, so the
    variant, the colour-vision setting, the contrast setting, forced colours and an app's own brand all
    reach it — and repainted when any of them changes. No literal colour, and none handed over by the

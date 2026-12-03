@@ -53,7 +53,7 @@
     </div>
 
     @* The overview: one node per stage, for the people who will never open a step. *@
-    <ol class="workflow workflow--fill @Flow" style="@FlowKnobs" tabindex="0" aria-label="Where the request is now">
+    <ol role="list" class="workflow workflow--fill @Flow" style="@FlowKnobs" tabindex="0" aria-label="Where the request is now">
         <li class="workflow-step" data-state="@S("call")">
             <article class="workflow-node workflow-node--agent">
                 <header class="workflow-node-head">
@@ -102,7 +102,7 @@
     </ol>
 
     @* Every step, under the overview. data-follow keeps the one at work in view. *@
-    <ol class="workflow workflow--sm workflow--grid workflow--auto @Flow" style="@FlowKnobs" tabindex="0" data-follow aria-label="Every step of the request">
+    <ol role="list" class="workflow workflow--sm workflow--grid workflow--auto @Flow" style="@FlowKnobs" tabindex="0" data-follow aria-label="Every step of the request">
         <li class="workflow-step" data-state="@S("in")">
             <span class="workflow-end"><i class="ri-phone-line"></i><span>Call in</span><span class="visually-hidden">@W("in")</span></span>
         </li>
@@ -116,7 +116,7 @@
             </article>
         </li>
         <li class="workflow-loop" data-state="@S("talk")">
-            <ol class="workflow-path">
+            <ol role="list" class="workflow-path">
                 <li class="workflow-step" data-state="@S("ask")">
                     <article class="workflow-node workflow-node--agent">
                         <header class="workflow-node-head">
@@ -150,7 +150,7 @@
         <li class="workflow-fork workflow-fork--decision">
             <div class="workflow-branch" data-state="@S("fixed")">
                 <span class="workflow-label">Fixed</span>
-                <ol class="workflow-path">
+                <ol role="list" class="workflow-path">
                     <li class="workflow-step">
                         <span class="workflow-end"><i class="ri-chat-check-line"></i><span>Confirm and close</span></span>
                     </li>
@@ -158,7 +158,7 @@
             </div>
             <div class="workflow-branch" data-state="@S("unfixed")">
                 <span class="workflow-label">Not fixed</span>
-                <ol class="workflow-path">
+                <ol role="list" class="workflow-path">
                     <li class="workflow-step" data-state="@S("create")">
                         <article class="workflow-node">
                             <header class="workflow-node-head">
@@ -179,7 +179,7 @@
                     </li>
                     <li class="workflow-fork">
                         <div class="workflow-branch">
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step" data-state="@S("assess")">
                                     <article class="workflow-node workflow-node--agent">
                                         <header class="workflow-node-head">
@@ -192,7 +192,7 @@
                             </ol>
                         </div>
                         <div class="workflow-branch">
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step" data-state="@S("categorise")">
                                     <article class="workflow-node workflow-node--agent">
                                         <header class="workflow-node-head">
@@ -205,7 +205,7 @@
                             </ol>
                         </div>
                         <div class="workflow-branch">
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step" data-state="@S("related")">
                                     <article class="workflow-node">
                                         <header class="workflow-node-head">
@@ -239,7 +239,7 @@
                     <li class="workflow-fork workflow-fork--decision">
                         <div class="workflow-branch" data-state="@S("urgent")">
                             <span class="workflow-label">Urgent</span>
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step" data-state="@S("page")">
                                     <article class="workflow-node">
                                         <header class="workflow-node-head">
@@ -253,7 +253,7 @@
                         </div>
                         <div class="workflow-branch" data-state="@S("later")">
                             <span class="workflow-label">Can wait</span>
-                            <ol class="workflow-path">
+                            <ol role="list" class="workflow-path">
                                 <li class="workflow-step">
                                     <article class="workflow-node">
                                         <header class="workflow-node-head">
@@ -324,7 +324,7 @@
                 }
                 else
                 {
-                    <ol class="workflow-decision" aria-label="Options the agent weighed">
+                    <ol role="list" class="workflow-decision" aria-label="Options the agent weighed">
                         @foreach (var option in _options)
                         {
                             <li data-state="@(_decided ? (option.Chosen ? "chosen" : "rejected") : null)">
@@ -345,7 +345,7 @@
 
     <div class="card-body">
         <div class="output-head"><i class="ri-webhook-line"></i><span>What the automation sent</span></div>
-        <ul class="output output--columns output--dense" data-follow aria-label="Events from the automation" style="--output-max-height: 10.5rem">
+        <ul role="list" class="output output--columns output--dense" data-follow aria-label="Events from the automation" style="--output-max-height: 10.5rem">
             @foreach (var e in _log)
             {
                 <li class="output-line"><span class="output-time">@e.At</span><span class="output-level">@e.Kind</span><span class="output-source">@e.Step</span><span class="output-msg">@e.What</span></li>

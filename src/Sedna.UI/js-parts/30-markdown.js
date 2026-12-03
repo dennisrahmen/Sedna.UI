@@ -62,6 +62,44 @@
         return { words: words, characters: chars, lines: text ? text.split('\n').length : 0 };
     }
 
+    /* The one place the script turns a string into markup, named as a contract.
+
+       `md.render` writes every character it outputs itself — text and attribute values
+       escaped, an address through ui._.safeHref(), a tag from a fixed list — so what it
+       returns is trusted, and the policy below says so to the browser: the Trusted Types
+       policy `sedna-ui-markdown`, whose createHTML is the render. An app that enforces
+       Trusted Types lists the name in its `trusted-types` directive and nothing else is
+       needed; the preview never touches `innerHTML` of a live element with a string.
+
+       The rendered markup is parsed in a detached <template>, then settled into the
+       preview one top-level block at a time: the blocks the text left alone are the same
+       nodes afterwards, so a playing video, a scrolled code block and a selection inside
+       a paragraph survive the typing that happens beside them. */
+    var policy = null;
+    md.policyName = 'sedna-ui-markdown';
+    function trusted(source) {
+        if (!policy) policy = window.trustedTypes.createPolicy(md.policyName, { createHTML: md.render });
+        return policy.createHTML(source);
+    }
+
+    md._paint = function (host, source) {
+        var template = document.createElement('template');
+        template.innerHTML = trusted(source);
+        var next = Array.prototype.slice.call(template.content.childNodes);
+        var old = Array.prototype.slice.call(host.childNodes);
+
+        // The blocks the two share at the start and at the end stay as they are.
+        var head = 0;
+        while (head < old.length && head < next.length && old[head].isEqualNode(next[head])) head++;
+        var tail = 0;
+        while (tail < old.length - head && tail < next.length - head
+            && old[old.length - 1 - tail].isEqualNode(next[next.length - 1 - tail])) tail++;
+
+        var after = old[old.length - tail] || null;
+        for (var i = head; i < old.length - tail; i++) host.removeChild(old[i]);
+        for (var j = head; j < next.length - tail; j++) host.insertBefore(next[j], after);
+    };
+
     /* One editor. Private: init() is the entry point. */
     md._initOne = function (root) {
         if (!root || root.dataset.mdReady === '1') return;
@@ -71,12 +109,22 @@
         if (!ta) return;
 
         var timer = 0;
-        var renderPreview = function () {
-            if (preview) preview.innerHTML = md.render(ta.value);
+        var rendered = null;
+
+        // The preview shows what the text says, but only while it is on screen: in the Write
+        // view it is hidden, and rendering it on every key would be work nobody sees. Every
+        // way into a view that shows it — the radios, an app writing `data-md-view` — ends in
+        // renderPreview(), which does nothing when the text is the one already drawn.
+        var showing = function () { return (root.getAttribute('data-md-view') || 'write') !== 'write'; };
+        var renderPreview = function (force) {
+            clearTimeout(timer);
+            if (!preview || (!force && !showing()) || ta.value === rendered) return;
+            rendered = ta.value;
+            md._paint(preview, ta.value);
         };
         var update = function () {
             // A long text is rendered once the reader pauses, so typing never waits on it.
-            if (ta.value.length > 30000) {
+            if (ta.value.length > 30000 && showing()) {
                 clearTimeout(timer);
                 timer = setTimeout(renderPreview, 120);
             } else {
@@ -119,10 +167,10 @@
             var was = root.getAttribute('data-md-view') || 'write';
             if (view === was) return;
             if (view === 'preview') {
-                renderPreview();
+                renderPreview(true);
                 if (preview && was === 'write') preview.style.height = ta.offsetHeight + 'px';
             } else if (view === 'split') {
-                renderPreview();
+                renderPreview(true);
                 if (preview) preview.style.height = '';
                 if (was === 'preview' && preview && preview.offsetHeight) ta.style.height = preview.offsetHeight + 'px';
             } else {
@@ -152,6 +200,10 @@
             var from = ta.scrollHeight - ta.clientHeight, to = preview.scrollHeight - preview.clientHeight;
             if (from > 0 && to > 0) preview.scrollTop = ta.scrollTop / from * to;
         });
+
+        // A view written by the app, not chosen with the radios, reaches the preview the same way.
+        new MutationObserver(function () { renderPreview(); })
+            .observe(root, { attributes: true, attributeFilter: ['data-md-view'] });
 
         ta.addEventListener('input', update);
         update();

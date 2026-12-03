@@ -1,0 +1,28 @@
+@inject ISednaUi Ui
+
+<button class="btn btn--go btn--solid" type="button" @onclick="Dispatched">
+    Dispatch
+</button>
+<button class="btn" type="button" @onclick="Partial">
+    Ship what is in stock
+</button>
+<button class="btn" type="button" @onclick="ImportFailed">
+    Import orders
+</button>
+<button class="btn" type="button" @onclick="Reconciled">
+    Reconcile now
+</button>
+
+@code {
+    private Task Dispatched() => Ui.ToastAsync(
+        "ORD-4182 is on its way to EU-West.", ToastKind.Go, title: "Order dispatched");
+
+    private Task Partial() => Ui.ToastAsync(
+        "2 of 5 lines are awaiting stock.", ToastKind.Warn, title: "Partially fulfilled");
+
+    // timeoutMs 0 stays until dismissed: right for a failure the reader has to act on.
+    private Task ImportFailed() => Ui.ToastAsync(
+        "The endpoint returned 503. Nothing was written.", ToastKind.Danger, title: "Import failed", timeoutMs: 0);
+
+    private Task Reconciled() => Ui.ToastAsync("Reconciliation closed 4 stale orders.");
+}

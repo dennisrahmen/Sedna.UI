@@ -1,5 +1,5 @@
 <nav aria-label="Breadcrumb">
-    <ol class="breadcrumb">
+    <ol role="list" class="breadcrumb">
         <li class="breadcrumb-item"><a href="#"><span>Orders</span></a></li>
         <li class="breadcrumb-item" aria-current="page">ORD-4209</li>
     </ol>
@@ -41,7 +41,7 @@
 <div class="sedna-split">
     <div class="sedna-stack">
         <section class="card">
-            <div class="card-head"><h3>Details</h3></div>
+            <div class="card-head"><h2>Details</h2></div>
             <div class="card-body">
                 <div class="kv kv--text"><span class="k">Customer</span><span class="v">Northwind Retail</span></div>
                 <div class="kv"><span class="k">Region</span><span class="v">EU-Central</span></div>
@@ -53,10 +53,10 @@
         </section>
 
         <section class="card">
-            <div class="card-head"><h3>Lines</h3></div>
+            <div class="card-head"><h2>Lines</h2></div>
             <table class="table table--stack">
                 <thead>
-                    <tr><th>Item</th><th class="col-num">Ordered</th><th class="col-num">Reserved</th><th>State</th></tr>
+                    <tr><th scope="col">Item</th><th scope="col" class="col-num">Ordered</th><th scope="col" class="col-num">Reserved</th><th scope="col">State</th></tr>
                 </thead>
                 <tbody>
                     <tr><td data-label="Item">Desk lamp, matte</td><td data-label="Ordered" class="col-num">2</td><td data-label="Reserved" class="col-num">2</td><td data-label="State"><span class="badge badge--go">Reserved</span></td></tr>
@@ -71,8 +71,8 @@
 
     <aside class="sedna-split-aside sedna-stack">
         <section class="card">
-            <div class="card-head"><h3>People</h3></div>
-            <ul class="list">
+            <div class="card-head"><h2>People</h2></div>
+            <ul role="list" class="list">
                 <li>
                     <span class="list-row">
                         <span class="avatar avatar--sm avatar--viz-1" aria-hidden="true">AF</span>
@@ -95,9 +95,9 @@
         </section>
 
         <section class="card">
-            <div class="card-head"><h3>History</h3></div>
+            <div class="card-head"><h2>History</h2></div>
             <div class="card-body">
-                <ul class="timeline">
+                <ul role="list" class="timeline">
                     <li data-kind="warn">
                         <span class="timeline-when">09:58</span>
                         <span class="timeline-what">Held: 2 lines short</span>

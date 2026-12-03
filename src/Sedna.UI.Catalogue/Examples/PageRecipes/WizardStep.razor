@@ -10,15 +10,15 @@
     </div>
 </div>
 
-<ol class="steps" aria-label="Progress">
-    <li data-state="done">Order</li>
-    <li data-state="current" aria-current="step">Items</li>
+<ol role="list" class="steps" aria-label="Progress">
+    <li data-state="done"><span class="visually-hidden">Completed: </span>Order</li>
+    <li aria-current="step">Items</li>
     <li>Reason</li>
     <li>Check and send</li>
 </ol>
 
 <form method="post" class="card" aria-labelledby="rw-title">
-    <div class="card-head"><h3 id="rw-title">Which items are coming back?</h3></div>
+    <div class="card-head"><h2 id="rw-title">Which items are coming back?</h2></div>
     <div class="card-body">
         <fieldset class="form-field">
             <legend class="form-label">Items on the order</legend>

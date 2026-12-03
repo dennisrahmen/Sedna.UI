@@ -1,14 +1,14 @@
 <div class="sedna-col sedna-gap-12">
-    <!-- The button only replays the arrival for this page; an app's rows arrive when it renders them. A finished animation is no longer on the table, so the table is hidden and shown again. -->
+    <!-- The button only replays the arrival for this page; an app's rows arrive when it renders them. A finished animation is no longer on the table, so the table is removed and rendered again. -->
     <div>
         <button class="btn btn--sm" type="button"
-                onclick="const t = document.getElementById('stagger-orders'); t.hidden = true; void t.offsetWidth; t.hidden = false">
+                @onclick="Replay">
             <i class="ri-restart-line"></i> <span>Replay</span>
         </button>
     </div>
     <div style="--row-hover-accent: var(--brand)">
-        <table class="table table--stagger" id="stagger-orders">
-            <thead><tr><th>Order</th><th>Customer</th><th>Status</th></tr></thead>
+        <table class="table table--stagger" id="stagger-orders" @key="_run">
+            <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th></tr></thead>
             <tbody>
                 <tr class="tr-clickable"><td>ORD-4182</td><td>Northwind Retail</td><td><span class="badge badge--go">Shipped</span></td></tr>
                 <tr class="tr-clickable"><td>ORD-4183</td><td>Alex Fischer</td><td><span class="badge badge--warn">Partial</span></td></tr>
@@ -18,3 +18,10 @@
         </table>
     </div>
 </div>
+
+@code {
+    private int _run;
+
+    // A new key makes Blazor render a new element, whose animations start over.
+    private void Replay() => _run++;
+}

@@ -1,12 +1,12 @@
-<ol class="agent-steps" style="max-width: 35rem">
-    <li data-state="done">
+<ol role="list" class="agent-steps" style="max-width: 35rem">
+    <li data-state="done"><span class="visually-hidden">Completed: </span>
         <span class="agent-step-icon"><i class="ri-check-line"></i></span>
         <details class="agent-step">
             <summary><span class="agent-step-label"><i class="ri-search-line"></i><span>Searched the runbook for &ldquo;sync timeout&rdquo;</span></span><span class="agent-step-meta">4 results &middot; 1.2 s</span></summary>
             <pre class="code-block"><code>search(index: "runbook", query: "sync timeout", limit: 4)</code></pre>
         </details>
     </li>
-    <li data-state="done">
+    <li data-state="done"><span class="visually-hidden">Completed: </span>
         <span class="agent-step-icon"><i class="ri-check-line"></i></span>
         <details class="agent-step" open>
             <summary><span class="agent-step-label"><i class="ri-file-text-line"></i><span>Read 3 log files on build-runner-04</span></span><span class="agent-step-meta">2.4 s</span></summary>
@@ -14,14 +14,14 @@
 02:25:31 maint INFO   vacuum finished on orders (681 s)</code></pre>
         </details>
     </li>
-    <li data-state="warn">
+    <li data-state="warn"><span class="visually-hidden">Completed with a warning: </span>
         <span class="agent-step-icon"><i class="ri-alert-line"></i></span>
         <details class="agent-step">
             <summary><span class="agent-step-label"><i class="ri-history-line"></i><span>Fetched the last 24 h of sync runs</span></span><span class="agent-step-meta">2 of 3 hosts answered</span></summary>
             <pre class="code-block"><code>runs(since: "24h") → build-runner-04: 31 runs, build-runner-05: 30 runs, build-runner-06: timed out</code></pre>
         </details>
     </li>
-    <li data-state="failed">
+    <li data-state="failed"><span class="visually-hidden">Failed: </span>
         <span class="agent-step-icon"><i class="ri-close-line"></i></span>
         <details class="agent-step">
             <summary><span class="agent-step-label"><i class="ri-terminal-box-line"></i><span>Opened a shell on orders-console-01</span></span><span class="agent-step-meta">Permission denied</span></summary>

@@ -15,7 +15,7 @@
                 <option value="tone">Colour by team</option>
                 <option value="health">Colour by health</option>
             </select>
-            <label class="switch"><input type="checkbox" @bind="_outlines" @bind:after="Outline" /> <span>Card data</span></label>
+            <label class="switch"><input role="switch" type="checkbox" @bind="_outlines" @bind:after="Outline" /> <span>Card data</span></label>
         </div>
         <span class="form-hint text-nowrap">@Shown</span>
     </div>

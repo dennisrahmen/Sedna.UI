@@ -22,28 +22,28 @@
     <table class="table table--sticky">
         <thead>
             <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th class="col-filtered">Status<span class="visually-hidden">, filtered</span></th>
-                <th class="col-num col-filtered">Amount<span class="visually-hidden">, filtered</span></th>
-                <th class="col-filtered">Region<span class="visually-hidden">, filtered</span></th>
+                <th scope="col">Order</th>
+                <th scope="col">Customer</th>
+                <th scope="col" class="col-filtered">Status<span class="visually-hidden">, filtered</span></th>
+                <th scope="col" class="col-num col-filtered">Amount<span class="visually-hidden">, filtered</span></th>
+                <th scope="col" class="col-filtered">Region<span class="visually-hidden">, filtered</span></th>
             </tr>
             <tr class="tr-filter">
-                <th class="col-control" style="--col-control-min: 8rem">
+                <th scope="col" class="col-control" style="--col-control-min: 8rem">
                     <div class="input-group input-group--sm">
                         <span class="input-affix"><i class="ri-search-line"></i></span>
                         <input enterkeyhint="search" class="form-input" type="search" placeholder="ORD-…" aria-label="Filter by order" />
                         <button class="input-clear" type="button" aria-label="Clear the order filter"><i class="ri-close-line"></i></button>
                     </div>
                 </th>
-                <th class="col-control" style="--col-control-min: 9rem">
+                <th scope="col" class="col-control" style="--col-control-min: 9rem">
                     <div class="input-group input-group--sm">
                         <span class="input-affix"><i class="ri-search-line"></i></span>
                         <input enterkeyhint="search" class="form-input" type="search" placeholder="Name" aria-label="Filter by customer" />
                         <button class="input-clear" type="button" aria-label="Clear the customer filter"><i class="ri-close-line"></i></button>
                     </div>
                 </th>
-                <th class="col-control col-filtered" style="--col-control-min: 8rem">
+                <th scope="col" class="col-control col-filtered" style="--col-control-min: 8rem">
                     <button class="form-input form-input--sm form-trigger" type="button" popovertarget="fa-status" aria-label="Filter by status, 2 selected">
                         <span>2 selected</span>
                     </button>
@@ -61,14 +61,14 @@
                         </div>
                     </div>
                 </th>
-                <th class="col-control col-num col-filtered" style="--col-control-min: 8rem">
+                <th scope="col" class="col-control col-num col-filtered" style="--col-control-min: 8rem">
                     <div class="input-group input-group--sm">
                         <input class="form-input" type="number" value="100" placeholder="Min" aria-label="Lowest amount" />
                         <span class="input-affix">–</span>
                         <input class="form-input" type="number" value="500" placeholder="Max" aria-label="Highest amount" />
                     </div>
                 </th>
-                <th class="col-control col-filtered" style="--col-control-min: 8rem">
+                <th scope="col" class="col-control col-filtered" style="--col-control-min: 8rem">
                     <select class="form-select form-select--sm" aria-label="Filter by region">
                         <option>Any</option>
                         <option selected>EU-West</option>

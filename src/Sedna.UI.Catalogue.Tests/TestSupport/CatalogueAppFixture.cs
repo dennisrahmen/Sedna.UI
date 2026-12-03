@@ -45,6 +45,9 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     /// <summary>Where the app is listening. Real HTTP on a real port.</summary>
     public Uri BaseAddress { get; private set; } = new("http://localhost/");
 
+    /// <summary>The running app's services.</summary>
+    public IServiceProvider Services => _factory!.Services;
+
     /// <summary>An <see cref="HttpClient"/> against the running app.</summary>
     public HttpClient Client => _factory!.CreateClient();
 

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Sedna.UI.Catalogue.Guide;
 using Sedna.UI.Catalogue.Navigation;
@@ -77,14 +78,14 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object Search(
         [Description("What you are looking for, e.g. \"let the user sort a table\", \"sortable table\" or \"badge--go\".")]
-        string query,
+        [MaxLength(McpLimits.Query)] string query,
         [Description("Restrict to one of: goal, example, class, token, page. Omit for everything.")]
-        string? kind = null,
+        [MaxLength(McpLimits.Short)] string? kind = null,
         [Description("How many hits to return. Clamped to 25.")]
         int limit = 10,
         [Description("The Sedna.UI version your app has installed, e.g. \"0.2.0\". "
                      + "Supplying it flags results your version does not have.")]
-        string? installedVersion = null)
+        [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         // An unknown kind used to return zero hits, which reads as "the catalogue has
         // none of those" rather than "that is not a kind".
@@ -96,6 +97,11 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         kind = kind?.ToLowerInvariant();
 
         var terms = CatalogueRanker.Terms(query).ToList();
+        var distinctTerms = terms.Distinct(StringComparer.Ordinal).Count();
+        if (distinctTerms > McpLimits.QueryTerms)
+            throw new McpException(
+                $"query has {distinctTerms} distinct words; the limit is {McpLimits.QueryTerms}. "
+                + "Search for what the user should be able to do in a sentence, or one class name.");
         var hits = new List<Hit>();
 
         if (kind is null or "goal")
@@ -220,9 +226,9 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object GetExample(
         [Description("Example ids from search, e.g. [\"Badge/Semantic\"]. At most 5.")]
-        string[] ids,
+        [MaxLength(MaxExamples)] string[] ids,
         [Description("The Sedna.UI version your app has installed.")]
-        string? installedVersion = null)
+        [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (ids is null || ids.Length == 0)
             throw new McpException(
@@ -268,9 +274,9 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object DescribeClass(
         [Description("Class names, with or without the leading dot. At most 10.")]
-        string[] names,
+        [MaxLength(MaxClasses)] string[] names,
         [Description("The Sedna.UI version your app has installed.")]
-        string? installedVersion = null)
+        [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (names is null || names.Length == 0)
             throw new McpException(
@@ -375,9 +381,9 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object GetPage(
         [Description("A route from search, e.g. \"/table\". Omit to list every page.")]
-        string? id = null,
+        [MaxLength(McpLimits.Name)] string? id = null,
         [Description("The Sedna.UI version your app has installed.")]
-        string? installedVersion = null)
+        [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (id is null)
         {
@@ -442,7 +448,7 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object GetGuide(
         [Description("\"principles\", a section id, \"goals\", a goal id, or a page route such as \"/table\". Omit for principles.")]
-        string? topic = null)
+        [MaxLength(McpLimits.Name)] string? topic = null)
     {
         var name = string.IsNullOrWhiteSpace(topic) ? Principles : topic.Trim();
         var meta = versions.For(null);
@@ -545,9 +551,9 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object GetTokens(
         [Description("Substring filter on the token name, e.g. \"brand\". Omit for all of them.")]
-        string? filter = null,
+        [MaxLength(McpLimits.Name)] string? filter = null,
         [Description("The Sedna.UI version your app has installed.")]
-        string? installedVersion = null)
+        [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         var blocks = new List<object>();
         var seen = new List<(string, string?)>();
@@ -598,7 +604,7 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         """)]
     public object GetIntegrationGuide(
         [Description("One of: host-page, branding, javascript, rules, graph, editor, charts, upgrade. Omit for host-page.")]
-        string? section = null)
+        [MaxLength(McpLimits.Short)] string? section = null)
     {
         var name = section?.ToLowerInvariant() ?? "host-page";
         var markdown = name switch

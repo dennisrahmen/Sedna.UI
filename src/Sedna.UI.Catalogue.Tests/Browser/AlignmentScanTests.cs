@@ -75,6 +75,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             DeviceScaleFactor = Ink.Scale,
             ViewportSize = new() { Width = 1280, Height = 900 },
             ReducedMotion = ReducedMotion.Reduce,
+            // The scan draws with a style element of its own, which the page's policy would refuse.
+            BypassCSP = true,
         });
         var problems = new List<string>();
         var timing = new List<string>();

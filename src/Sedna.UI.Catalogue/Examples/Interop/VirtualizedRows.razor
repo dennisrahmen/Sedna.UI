@@ -3,7 +3,7 @@
 <div class="sedna-scroll" style="--scroll-max: 18.75rem" tabindex="0" role="group" aria-label="Parcel scans">
     <table class="table table--sticky table--zebra" aria-label="Parcel scans" aria-rowcount="@(_scans.Count + 1)">
         <thead>
-            <tr aria-rowindex="1"><th>Parcel</th><th>Depot</th><th class="col-num">Weight (kg)</th></tr>
+            <tr aria-rowindex="1"><th scope="col">Parcel</th><th scope="col">Depot</th><th scope="col" class="col-num">Weight (kg)</th></tr>
         </thead>
         <tbody>
             <Virtualize Items="_scans" SpacerElement="tr" ItemSize="37" Context="scan">

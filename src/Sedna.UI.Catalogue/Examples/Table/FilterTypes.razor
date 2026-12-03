@@ -2,30 +2,30 @@
     <table class="table">
         <thead>
             <tr>
-                <th class="col-filtered">Host<span class="visually-hidden">, filtered</span></th>
-                <th>Environment</th>
-                <th class="col-filtered">Region<span class="visually-hidden">, filtered</span></th>
-                <th>Status</th>
-                <th class="col-num">CPU</th>
-                <th class="col-filtered">Last deploy<span class="visually-hidden">, filtered</span></th>
-                <th>Monitored</th>
+                <th scope="col" class="col-filtered">Host<span class="visually-hidden">, filtered</span></th>
+                <th scope="col">Environment</th>
+                <th scope="col" class="col-filtered">Region<span class="visually-hidden">, filtered</span></th>
+                <th scope="col">Status</th>
+                <th scope="col" class="col-num">CPU</th>
+                <th scope="col" class="col-filtered">Last deploy<span class="visually-hidden">, filtered</span></th>
+                <th scope="col">Monitored</th>
             </tr>
             <tr class="tr-filter">
-                <th class="col-control col-filtered" style="--col-control-min: 11rem">
+                <th scope="col" class="col-control col-filtered" style="--col-control-min: 11rem">
                     <div class="input-group input-group--sm">
                         <span class="input-affix"><i class="ri-search-line"></i></span>
                         <input enterkeyhint="search" class="form-input" type="search" value="orders" placeholder="Host name" aria-label="Filter by host" />
                         <button class="input-clear" type="button" aria-label="Clear the host filter"><i class="ri-close-line"></i></button>
                     </div>
                 </th>
-                <th class="col-control" style="--col-control-min: 8rem">
+                <th scope="col" class="col-control" style="--col-control-min: 8rem">
                     <select class="form-select form-select--sm" aria-label="Filter by environment">
                         <option>Any</option>
                         <option>Production</option>
                         <option>Staging</option>
                     </select>
                 </th>
-                <th class="col-control col-filtered" style="--col-control-min: 9rem">
+                <th scope="col" class="col-control col-filtered" style="--col-control-min: 9rem">
                     <button class="form-input form-input--sm form-trigger" type="button" popovertarget="ft-region" aria-label="Filter by region, 2 selected">
                         <span>2 selected</span>
                     </button>
@@ -43,7 +43,7 @@
                         </div>
                     </div>
                 </th>
-                <th class="col-control" style="--col-control-min: 9rem">
+                <th scope="col" class="col-control" style="--col-control-min: 9rem">
                     <select class="form-select form-select--sm" aria-label="Filter by status">
                         <button type="button">
                             <selectedcontent></selectedcontent>
@@ -54,14 +54,14 @@
                         <option value="stopped"><span class="badge badge--danger">Stopped</span></option>
                     </select>
                 </th>
-                <th class="col-control col-num" style="--col-control-min: 8rem">
+                <th scope="col" class="col-control col-num" style="--col-control-min: 8rem">
                     <div class="input-group input-group--sm">
                         <input class="form-input" type="number" placeholder="Min" aria-label="Lowest CPU, in percent" />
                         <span class="input-affix">–</span>
                         <input class="form-input" type="number" placeholder="Max" aria-label="Highest CPU, in percent" />
                     </div>
                 </th>
-                <th class="col-control col-filtered" style="--col-control-min: 10rem">
+                <th scope="col" class="col-control col-filtered" style="--col-control-min: 10rem">
                     <button class="form-input form-input--sm form-trigger" type="button" popovertarget="ft-deployed" aria-label="Filter by last deploy, 7 to 11 September 2026">
                         <i class="ri-calendar-line"></i><span>7–11 Sep 2026</span>
                     </button>
@@ -134,7 +134,7 @@
                         </div>
                     </div>
                 </th>
-                <th class="col-control" style="--col-control-min: 9rem">
+                <th scope="col" class="col-control" style="--col-control-min: 9rem">
                     <div class="segmented segmented--sm" role="group" aria-label="Filter by monitoring">
                         <label class="segmented-option"><input type="radio" name="ft-monitored" checked /><span>Any</span></label>
                         <label class="segmented-option"><input type="radio" name="ft-monitored" /><span>Yes</span></label>

@@ -2104,6 +2104,9 @@ html {
     /* A phone turned to landscape does not enlarge text on its own: sizes are the page's. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* The native part of a control that is not redrawn — a range's filled track, a progress bar, a
+       checkbox in a stylesheet-less region — takes the colour of "on" the library's own controls use. */
+    accent-color: var(--control-on);
 }
 * { scrollbar-width: var(--scrollbar-width); }
 /* A control is pressed, not zoomed: two quick taps on one — a stepper, a pager, a carousel's
@@ -2199,6 +2202,8 @@ del {
 ins { color: var(--go-fg); background: var(--go-bg); text-decoration-line: underline; }
 del { color: var(--danger-fg); background: var(--danger-bg); text-decoration-line: line-through; }
 
+/* A title that wraps breaks into lines of a like length: no single word alone on the last line. */
+:is(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
 h1 { font-size: var(--text-9); margin: 0 0 var(--space-4); }
 h2 { font-size: var(--text-7); margin: var(--space-9) 0 var(--space-4); }
 p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
@@ -3009,6 +3014,9 @@ a.topbar-version--pre:hover {
     padding-block-end: calc(var(--page-pad) + var(--safe-block-end));
     flex: 1;
     overflow-y: auto;
+    /* Room for a classic scrollbar kept clear whether or not the page scrolls, so a page that grows past
+       the window does not move sideways by the bar's width. Overlay scrollbars take none. */
+    scrollbar-gutter: stable;
     min-height: 0;
     position: relative;
     /* Where a box that sticks to the top of the page meets the page's edge, as a top
@@ -3350,6 +3358,7 @@ a.topbar-version--pre:hover {
 .page-banner-body > * { margin-block: 0; }
 .page-banner-body > * + * { margin-block-start: var(--space-3); }
 .page-banner-title {
+    text-wrap: balance;
     display: block;
     color: var(--fg);
     font-size: inherit;
@@ -7195,7 +7204,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .state-art,
 .state-icon { margin-bottom: var(--space-4); }
 
-.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); }
+.empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); text-wrap: balance; }
 .empty-state p     { margin: 0; font-size: var(--text-4); max-width: 44ch; }
 /* The action is a separate decision from the sentence above it, so it gets more air
    than the lines of text get between themselves. */
@@ -8154,6 +8163,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .markdown-body h5 { font-size: 0.9em; }
 .markdown-body h6 { font-size: 0.9em; color: var(--muted); }
 .markdown-body p  { margin: 0.5em 0; }
+.markdown-body :is(p, li) { text-wrap: pretty; }
 .markdown-body ul, .markdown-body ol { margin: 0.5em 0; padding-inline-start: 1.5em; }
 .markdown-body li { margin: 0.15em 0; }
 /* A nested list sits tight under its item; a loose item's paragraphs keep their space. */
@@ -14990,7 +15000,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     overflow-wrap: anywhere;
     print-color-adjust: exact;
 }
-.confirmation-panel-title { margin: 0; color: inherit; font-size: var(--text-10); }
+.confirmation-panel-title { margin: 0; color: inherit; font-size: var(--text-10); text-wrap: balance; }
 .confirmation-panel > p:not(.confirmation-panel-ref) { margin: var(--space-6) 0 0; font-size: var(--text-7); }
 /* The reference and its copy button, centred together; the reference is set in the
    mono face so a 0 cannot be read as an O. */
@@ -16321,7 +16331,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 
 /* ── A submenu ──────────────────────────────────────────────────────────────
    An item that opens a further menu beside it: `.menu-sub-anchor` holds the item, which
-   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens.
+   carries `data-menu-sub` and `aria-expanded`, and the `.menu.menu-sub` it opens. There is no
+   `aria-haspopup`: its values name a role, and a menu panel has none.
    It opens under the pointer and while the focus is inside — Right enters it and Left
    leaves it, in 22-menu.js — beside the item, and flips to the other side where there
    is no room. Anchored and fixed for the reason the dropdown is: a menu scrolls. */
@@ -18236,8 +18247,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     color: var(--go-on-solid);
 }
 .steps > li[data-state="done"]:not(:last-child)::after { border-top-color: var(--go-solid); }
-.steps > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.steps > li[data-state="current"]::before {
+.steps > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.steps > li[aria-current="step"]::before {
     border-color: var(--brand);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
@@ -19112,6 +19123,8 @@ html { --group-head-h: 2rem; }
     line-height: 1.65;
     max-width: var(--prose-measure);
 }
+/* Running text avoids a last line of a single word, at the cost of a little work in the engine. */
+.prose :is(p, li, blockquote) { text-wrap: pretty; }
 .prose > :first-child { margin-top: 0; }
 .prose > :last-child { margin-bottom: 0; }
 .prose h1, .prose h2, .prose h3, .prose h4 { color: var(--fg); line-height: 1.3; margin: 1.4em 0 0.4em; }
@@ -20575,7 +20588,7 @@ dialog.lightbox {
     --lightbox-bar: 3.5rem;   /* the head's and the caption's height, which the stage keeps clear */
     inset: 0;
     margin: 0;
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
     max-width: none;
     max-height: none;
@@ -21944,9 +21957,9 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 
    ── Plan ──
    What the agent means to do and how far it got: `data-state` on each <li> — done,
-   current, skipped, or none for one still to come.
+   skipped, or none for one still to come — and `aria-current="step"` on the one in hand.
 
-   Plan states: done, current, skipped.
+   Plan states: done, skipped.
 
    `.agent-plan--todo` is a list the reader works through with the agent — a todo list,
    the messages queued behind the one being answered: a done item is struck through as
@@ -22065,8 +22078,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 }
 .agent-plan > li[data-state="done"] { color: var(--muted); }
 .agent-plan > li[data-state="done"] .agent-plan-mark { background: var(--go-solid); color: var(--go-on-solid); box-shadow: none; }
-.agent-plan > li[data-state="current"] { color: var(--fg); font-weight: 600; }
-.agent-plan > li[data-state="current"] .agent-plan-mark { box-shadow: none; }
+.agent-plan > li[aria-current="step"] { color: var(--fg); font-weight: 600; }
+.agent-plan > li[aria-current="step"] .agent-plan-mark { box-shadow: none; }
 .agent-plan > li[data-state="skipped"] { color: var(--muted); }
 .agent-plan > li[data-state="skipped"] .agent-plan-label { text-decoration: line-through; }
 .agent-plan > li[data-state="skipped"] .agent-plan-mark { box-shadow: inset 0 0 0 1.5px var(--border); }
@@ -26550,6 +26563,10 @@ button.inbox-item-title {
        page does. */
     overflow-y: auto;
     overscroll-behavior-x: contain;
+    /* A diagonal drag pans both ways at once, as a canvas does, instead of locking to the first axis
+       it moves along. Chromium is the only engine that has the property; Safari ignores the line and keeps its
+       own lock, which is the behaviour before it. */
+    scroll-axis-lock: none;
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;
 }
@@ -28221,22 +28238,22 @@ button.inbox-item-title {
 
 /* ── The entry that is still happening ──────────────────────────────────────
    The head of a live record — a job still running, a reply still being drafted.
-   `data-state` rather than a modifier class for the reason `.steps` uses one: an
-   entry has exactly one state and an attribute cannot accidentally carry two.
+   `aria-current="step"`, the one name for the current item in `.steps`, `.agent-plan`
+   and here: it is what a screen reader reads, and the styling reads the same attribute.
 
    A ring, not an animation. A record that pulses is a record nobody can read, and a
    ring survives greyscale, forced colours and the colour-blind palette, where a
    colour change on its own does not. */
-.timeline > li[data-state="current"]::before {
+.timeline > li[aria-current="step"]::before {
     background: var(--brand);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-mark {
+.timeline > li[aria-current="step"] > .timeline-mark {
     border-color: var(--brand);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
-.timeline > li[data-state="current"] > .timeline-what { color: var(--fg); font-weight: 500; }
+.timeline > li[aria-current="step"] > .timeline-what { color: var(--fg); font-weight: 500; }
 
 /* ── An entry with more than a line in it ───────────────────────────────────
    The supporting block under the headline — the error a retry returned, the fields
