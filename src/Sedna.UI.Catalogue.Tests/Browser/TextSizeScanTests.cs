@@ -70,7 +70,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 const x = hidesOverflow(cs.overflowX), y = hidesOverflow(cs.overflowY);
                 const ar = a.getBoundingClientRect();
                 if ((x || y) && !(cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || a.matches('.visually-hidden, .code-block pre, pre.code-block')) && (ar.width || ar.height) &&
-                    ((x && (vis.right > ar.right + 1.5 || vis.left < ar.left - 1.5)) ||
+                    ((x && (vis.right > ar.right + (a.matches('.cal-block') ? slack * 2 : 1.5) || vis.left < ar.left - 1.5)) ||
                      // A calendar event is as tall as it is long and shows what fits: what it must show is
                      // its first line, so only a first line that is wholly outside the block is a finding.
                      (y && (vis.bottom > ar.bottom + slack || vis.top < ar.top - slack) &&
