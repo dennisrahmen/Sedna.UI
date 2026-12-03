@@ -101,7 +101,7 @@ internal static class ColourReader
     public static async Task Install(IPage page)
     {
         await page.AddInitScriptAsync(Script);
-        await page.EvaluateAsync($"() => {{ {Script} }}");
+        await page.EvaluateAsync<bool>($"() => {{ {Script} return true; }}");
     }
 
     /// <summary>The 8-bit sRGB and the alpha (0 to 1) of a colour as the page reads it.</summary>

@@ -141,11 +141,12 @@ public abstract class GraphTestBase : ScriptTestBase
         IReadOnlyDictionary<string, Served>? serve = null,
         ColorScheme colorScheme = ColorScheme.Light,
         bool hasTouch = false,
-        DateTime? clockPausedAt = null)
+        DateTime? clockPausedAt = null,
+        bool? onClock = null)
     {
-        var onClock = OnPageClock && clockPausedAt is null;
+        onClock = (onClock ?? OnPageClock) && clockPausedAt is null;
         var page = await Open(body, head: StylesheetTag + Probe + head,
-            clockPausedAt: onClock ? ClockStart : clockPausedAt,
+            clockPausedAt: onClock is true ? ClockStart : clockPausedAt,
             colorScheme: colorScheme,
             hasTouch: hasTouch,
             reducedMotion: reduceMotion ? ReducedMotion.Reduce : ReducedMotion.NoPreference,
@@ -166,7 +167,7 @@ public abstract class GraphTestBase : ScriptTestBase
                     lock (_gate) _errors.Add(error);
                 };
             });
-        if (onClock) await page.Clock.ResumeAsync();
+        if (onClock is true) await page.Clock.ResumeAsync();
         return page;
     }
 

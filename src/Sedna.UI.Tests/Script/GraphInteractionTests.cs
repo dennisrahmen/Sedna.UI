@@ -17,8 +17,6 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class GraphInteractionTests : GraphTestBase
 {
-    protected override bool OnPageClock => true;
-
     private const string Tip = """
         <div class="graph-tip" data-graph-tip hidden id="tip">
           <div class="graph-tip-head"><i class="ri-fw" data-graph-icon id="tip-icon"></i>
@@ -308,7 +306,7 @@ public class GraphInteractionTests : GraphTestBase
         await ClearLog(page);
 
         await Click(page, "api");
-        await page.Clock.RunForAsync(50);
+        await Js.Frames(page, 6);
 
         Assert.Equal(0, await Eval<int>(page, "() => cyOf('g').$(':selected').length"));
         Assert.Empty(await Log(page, "sedna-graph-select"));
@@ -349,7 +347,7 @@ public class GraphInteractionTests : GraphTestBase
     {
         if (NoBrowser) return;
         // A graph in a scrolling page must not swallow the scroll of a reader passing over it.
-        var page = await OpenGraph(Framed() + """<div style="height: 200vh"></div>""");
+        var page = await OpenGraph(Framed() + """<div style="height: 200vh"></div>""", onClock: true);
         await Ready(page);
         const string zoomNow = "() => cyOf('g').zoom()";
         var zoom = await Eval<double>(page, zoomNow);
@@ -402,7 +400,7 @@ public class GraphInteractionTests : GraphTestBase
         Assert.True(open.Cancelable);
         Assert.Equal("api", open.Detail.GetProperty("id").GetString());
         Assert.False(open.Detail.GetProperty("keyboard").GetBoolean());
-        await page.Clock.RunForAsync(100);
+        await Js.Frames(page, 6);
         Assert.EndsWith("/fixture.html", page.Url, StringComparison.Ordinal);
         AssertQuiet();
     }
@@ -416,7 +414,7 @@ public class GraphInteractionTests : GraphTestBase
               <li data-node="add" data-placeholder>Add a step</li>
               <li data-edge data-source="runner" data-target="add"></li>
             </ul>
-            """, StringComparison.Ordinal)));
+            """, StringComparison.Ordinal)), onClock: true);
         await Ready(page);
 
         var (x, y) = await PointOf(page, "add");
@@ -681,7 +679,7 @@ public class GraphInteractionTests : GraphTestBase
 
         await Click(page, "api", MouseButton.Right);
         await Heard(page, "sedna-graph-context");
-        await page.Clock.RunForAsync(50);
+        await Js.Frames(page, 6);
         await Assertions.Expect(page.Locator("#menu")).ToBeHiddenAsync();
         AssertQuiet();
     }
