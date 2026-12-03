@@ -262,9 +262,13 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
         // One job per band: what the band's picture says about the rows and boxes it shows.
         var bands = new List<Task<List<string>>>();
+        var suspects = new System.Collections.Concurrent.ConcurrentBag<Box>();
+        var isolated = false;
         try
         {
             double lastOrigin = 0;
+            double[] lastShift = [];
+            double[][]? lastItem = null;
             var judged = 0;
             // One band: the page scrolled as the script says, and what it shows measured.
             async Task<Outcome?> Take(string scroll, object at)
@@ -328,6 +332,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 if (after.Words.Length > 0)
                     return new([$"{route}: text still has letters of its own while it is measured: {string.Join(" ; ", after.Words.Take(5))}"], null);
 
+                lastShift = shift; lastItem = before.Items;
                 bool Clear(Box b) => before.Items[b.K][0] > 0 && shift[b.K] <= 0.1;
                 var origin = before.Y;
                 lastOrigin = origin;
@@ -340,7 +345,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 bands.Add(Task.Run(async () =>
                 {
                     await Decoding.WaitAsync();
-                    try { return Judge(Ink.Png.Decode(shot), clip.X, origin + clip.Y, here, picked, boxed, route); }
+                    try { return Judge(Ink.Png.Decode(shot), clip.X, origin + clip.Y, here, picked, boxed, route, isolated, suspects); }
                     finally { Decoding.Release(); }
                 }));
                 return null;
@@ -355,17 +360,35 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // What the bands left: a row or box inside a scroller of its own, or one a band never showed whole.
             // Each is brought to the middle of the viewport and measured there, or named with why it cannot be.
             var unshown = new List<string>();
-            while (rows.Count > 0 || boxes.Count > 0)
+            var again = new List<Box>();
+            async Task<Outcome?> Drain(string show)
             {
-                var (label, k) = rows.Count > 0 ? (rows[0].Path, rows[0].Items[0].K) : (boxes[0].Label, boxes[0].K);
-                var left = rows.Count + boxes.Count;
-                if (await Take("k => window.__alignShow(k)", k) is { } bad) return bad;
-                if (rows.Count + boxes.Count == left)
+                while (rows.Count > 0 || boxes.Count > 0)
                 {
-                    unshown.Add($"{label}: {await page.EvaluateAsync<string>("k => window.__alignWhy(k)", k)}");
-                    if (rows.Count > 0) rows.RemoveAt(0); else boxes.RemoveAt(0);
+                    var (label, k) = rows.Count > 0 ? (rows[0].Path, rows[0].Items[0].K) : (boxes[0].Label, boxes[0].K);
+                    var left = rows.Count + boxes.Count;
+                    if (await Take(show, k) is { } bad) return bad;
+                    if (rows.Count + boxes.Count == left)
+                    {
+                        // A box that is covered is measured alone below; a row, or a box that cannot be shown alone, is named.
+                        if (!isolated && rows.Count == 0) again.Add(boxes[0]);
+                        else unshown.Add($"{label}: {await page.EvaluateAsync<string>("k => window.__alignWhy(k)", rows.Count > 0 && lastItem is not null ? rows[0].Items.Select(i => i.K).FirstOrDefault(i => lastItem[i][0] == 0, k) : k)} [shift {(k < lastShift.Length ? lastShift[k] : -1):0.00} item {(lastItem is null ? "-" : string.Join(",", lastItem[k]))}]");
+                        if (rows.Count > 0) rows.RemoveAt(0); else boxes.RemoveAt(0);
+                    }
                 }
+                return null;
             }
+            if (await Drain("k => window.__alignShow(k)") is { } stopped) return stopped;
+            // The boxes that were off in the page as it stands, and those a neighbour covers, each alone: nothing over
+            // it, nothing round it painting. A box off alone too is a finding.
+            await Task.WhenAll(bands);
+            isolated = true;
+            var alone = suspects.DistinctBy(b => b.K).ToList();
+            boxes.AddRange(alone.Concat(again).DistinctBy(b => b.K));
+            if (await Drain("k => window.__alignIsolate(k)") is { } stoppedAlone) return stoppedAlone;
+            await Js.Run(page, "() => window.__alignRestore()");
+            // A box measured twice is one judged box, or one named.
+            judged -= alone.Count;
             return new((await Task.WhenAll(bands)).SelectMany(p => p).ToList(), null, judged, unshown);
         }
         finally
@@ -376,7 +399,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     }
 
     /// <summary>What one band's picture says: the rows whose items are off their centre line and the boxes whose text is off its middle.</summary>
-    private static List<string> Judge(Ink.Png image, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route)
+    private static List<string> Judge(Ink.Png image, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route, bool isolated, System.Collections.Concurrent.ConcurrentBag<Box> suspects)
     {
         var problems = new List<string>();
         Box Now(Box b) => b.Shifted(at.Items[b.K][1], at.Items[b.K][3]);
@@ -405,8 +428,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             var ink = Paint(image, left, top, now);
             if (ink is null) continue;
             var delta = Ink.Centre(ink) - (now.Y + now.H / 2);
-            if (Math.Abs(delta) > Tolerance)
-                problems.Add($"{route} {box.Label}: its text is {delta:+0.00;-0.00}px from the middle of its box");
+            if (Math.Abs(delta) <= Tolerance) continue;
+            // Off in the page as it stands: measured again alone, because what is drawn over or round the box — a
+            // neighbour that overlaps it, a status dot on its corner — is ink of its own in the picture. Off alone too is a finding.
+            if (!isolated) suspects.Add(box);
+            else problems.Add($"{route} {box.Label}: its text is {delta:+0.00;-0.00}px from the middle of its box (box {now.Y:0.00}+{now.H:0.00}, line {(now.Line is [var l0, var l1] ? $"{l0:0.00}..{l1:0.00}" : "-")}, ink {string.Join(",", ink.Select(v => v.ToString("0.0")))}, fg {(now.Fg is null ? "-" : string.Join(",", now.Fg))})");
         }
         return problems;
     }
@@ -443,9 +469,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           style.setAttribute('data-align-scan', '');
           // No scrollbar while the page is measured: WebKit takes its picture without one, and a
           // layout that fits what the width allows — a year of small months — reflows when it goes.
+          // No underline: a link's rule is drawn under its letters and is not what is being centred.
           // No hover hint either: scrolling under a resting pointer hovers whatever passes under
           // it, and the hint it shows a moment later is drawn over what is being measured.
-          style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } * { scrollbar-width: none !important; } .sedna-tip { display: none !important; }';
+          style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } * { scrollbar-width: none !important; text-decoration: none !important; } .sedna-tip { display: none !important; }';
           document.head.appendChild(style);
           // Every letter is drawn as an H, from here until the measurement ends: a page that renders its text again — a
           // virtual list that takes the density's row height, Blazor's first round trip — brings the words back, and
@@ -511,7 +538,13 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           const scroller = window.sednaPage.el();
           window.__alignPos = () => scroller.scrollTop;
           window.__alignScrollTo = y => { scroller.scrollTop = y; };
-          window.__alignShow = k => window.__alignNodes[k].scrollIntoView({ block: 'center', inline: 'center' });
+          // A control that shows itself only while focused — a skip link — is shown by focusing it, as a keyboard reader does; the focus leaves with the next item.
+          window.__alignShow = k => {
+            const n = window.__alignNodes[k];
+            if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+            n.scrollIntoView({ block: 'center', inline: 'center' });
+            if (!window.__alignClear(n) && n.tabIndex >= 0) n.focus({ preventScroll: true });
+          };
           // The middle and four points near the corners: something over only part of an item —
           // a figure hanging over a row, a sticky bar over a scrolled one — still changes what is
           // drawn there.
@@ -524,7 +557,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
               if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
               const c = e.getBoundingClientRect();
               const top = c.top + e.clientTop, left = c.left + e.clientLeft;
-              if (r.top < top - 0.5 || r.bottom > top + e.clientHeight + 0.5 || r.left < left - 0.5 || r.right > left + e.clientWidth + 0.5) return false;
+              if (r.top < top - 0.5 || r.bottom > top + e.clientHeight + 0.5) return false;
+              // A line is centred on the vertical; a word cut short at the side by its own pill — a title longer than the
+              // space it has — is still shown by the half of it that is there.
+              const seen = Math.min(r.right, left + e.clientWidth) - Math.max(r.left, left);
+              if (seen < r.width * 0.5 - 0.5) return false;
             }
             return true;
           };
@@ -536,12 +573,48 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
               return !!hit && (n.contains(hit) || hit.contains(n));
             });
           };
+          // One box alone: what paints over it, and what paints round it from an ancestor — a status dot on the corner of
+          // a wrapper — is hidden while the box itself stays drawn. Layout does not move; the next call puts it all back.
+          window.__alignHidden = [];
+          window.__alignRestore = () => {
+            for (const [e, v] of window.__alignHidden.reverse()) e.style.visibility = v;
+            window.__alignHidden = [];
+          };
+          window.__alignIsolate = k => {
+            const n = window.__alignNodes[k];
+            window.__alignRestore();
+            window.__alignShow(k);
+            const hide = e => { window.__alignHidden.push([e, e.style.visibility]); e.style.visibility = 'hidden'; };
+            window.__alignHidden.push([n, n.style.visibility]);
+            n.style.visibility = 'visible';
+            for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) hide(e);
+            const r = n.getBoundingClientRect();
+            for (const [fx, fy] of points)
+              for (const e of document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy)) {
+                if (e === n || n.contains(e)) break;
+                hide(e);
+              }
+          };
           // Why an element that was brought to the middle of the window is still not wholly there and uncovered.
           window.__alignWhy = k => {
             const n = window.__alignNodes[k], r = n.getBoundingClientRect();
             if (r.height > scroller.clientHeight || r.width > innerWidth) return 'larger than the window it is shown in';
-            if (!unclipped(n, r)) return 'clipped by a scroller or an edge around it';
-            return 'covered by another element';
+            if (!unclipped(n, r)) {
+              for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) {
+                const cs = getComputedStyle(e);
+                if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+                const c = e.getBoundingClientRect(), top = c.top + e.clientTop, left = c.left + e.clientLeft;
+                const over = [top - r.top, r.bottom - (top + e.clientHeight), left - r.left, r.right - (left + e.clientWidth)];
+                if (over.some(v => v > 0.5) && (over[0] > 0.5 || over[1] > 0.5 || Math.min(r.right, left + e.clientWidth) - Math.max(r.left, left) < r.width * 0.5 - 0.5)) return 'clipped by ' + e.tagName.toLowerCase() + '.' + e.className + ' (top/bottom/left/right overshoot ' + over.map(v => v.toFixed(1)) + ')';
+              }
+              return 'clipped by a scroller or an edge around it';
+            }
+            if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) return 'outside the window';
+            for (const [fx, fy] of points) {
+              const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+              if (!hit || !(n.contains(hit) || hit.contains(n))) return 'covered by ' + (hit ? hit.tagName.toLowerCase() + '.' + hit.className : 'nothing');
+            }
+            return 'moving while it is measured';
           };
           const sy = window.__alignPos(), sx = window.scrollX;
           // The colour a word is drawn in, as [r, g, b], when it is a plain opaque one.
