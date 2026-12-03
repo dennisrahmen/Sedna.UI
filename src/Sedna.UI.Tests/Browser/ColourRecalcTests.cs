@@ -19,20 +19,39 @@ public class ColourRecalcTests : ScriptTestBase
             """));
         var (page, _) = await OpenStyled(rows);
 
-        var ms = await page.EvaluateAsync<double>("""
-            () => {
+        // The same page with the registrations taken out, to measure against.
+        var ms = await page.EvaluateAsync<double[]>("""
+            async () => {
               const root = document.documentElement;
               const flip = (n) => { root.setAttribute('data-variant', n % 2 ? 'light' : 'dark'); getComputedStyle(document.body).color; document.body.offsetHeight; };
-              for (let i = 0; i < 3; i++) flip(i);
-              const t = performance.now();
-              for (let i = 0; i < 10; i++) flip(i);
-              return (performance.now() - t) / 10;
+              const measure = () => {
+                for (let i = 0; i < 3; i++) flip(i);
+                const t = performance.now();
+                for (let i = 0; i < 10; i++) flip(i);
+                return (performance.now() - t) / 10;
+              };
+              const registered = measure();
+              // The stylesheet again, without its @property rules, in place of the linked one.
+              const css = await (await fetch('/css/Sedna.UI.css')).text();
+              const style = document.createElement('style');
+              style.textContent = css.replace(/@property[^{]*\{[^}]*\}/g, '');
+              document.head.appendChild(style);
+              document.querySelector('link[href$="Sedna.UI.css"]').disabled = true;
+              getComputedStyle(document.body).color;
+              return [registered, measure()];
             }
             """);
 
-        Assert.True(ms < RecalcBound, $"[{Engine}] a variant flip took {ms:0} ms on 400 cards, over {RecalcBound} ms: are the ramp steps still registered (00-register.css)?");
+        // WebKit takes the formulas as fast either way, so it keeps an absolute bound; Chromium is measured
+        // against itself, so the bound does not depend on how fast the machine is.
+        if (BrowserEngine.IsWebKit)
+            Assert.True(ms[0] < 150, $"[{Engine}] a variant flip took {ms[0]:0} ms on 400 cards, over 150 ms.");
+        else
+            Assert.True(ms[0] < ms[1] * Ratio,
+                $"[{Engine}] a variant flip took {ms[0]:0} ms on 400 cards registered and {ms[1]:0} ms without the registrations: "
+                + "the ramp steps should make it clearly cheaper (00-register.css).");
     }
 
-    // Unregistered, Chromium measures about twice this; the bound leaves room for a loaded machine.
-    private static double RecalcBound => BrowserEngine.IsWebKit ? 150 : 55;
+    // Unregistered, Chromium takes two to three times as long; half again leaves room for a loaded machine.
+    private const double Ratio = 0.67;
 }
