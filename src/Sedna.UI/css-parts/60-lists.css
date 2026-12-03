@@ -214,7 +214,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
        and the connector sat at 13px, because `* { box-sizing: border-box }` in the
        base layer does not reach a pseudo-element and the 1px ring was added to the
        26px width rather than taken out of it. */
-    --step-marker: 28px;
+    --step-marker: 1.75rem;
     list-style: none;
     margin: 0 0 var(--space-7);
     padding: 0;
@@ -309,9 +309,12 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 
    `--group-head-fg` and `--group-head-height` are the same escape hatch for the
    label colour and the pinned height. */
+/* A group head's height is stated once: the head draws it, and the parent's reach falls back to it
+   where there is no script to measure. `html`, not `:root`, which holds tokens only. */
+html { --group-head-h: 2rem; }
 .sticky-group-head {
     --group-head-index: 0;
-    --group-head-height: 32px;
+    --group-head-height: var(--group-head-h);
     --group-head-bg: var(--surface-here, var(--bg));
     --group-head-fg: var(--muted);
     position: sticky;
@@ -335,7 +338,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    clear of the stack (16-frame-page-scroll.css). 29-sticky.js writes the foot of the lowest
    head as `--group-head-measured`, which `--group-head-reach` is, on the heads' parent; without the script it is one head. */
 :has(> .sticky-group-head) {
-    --group-head-measured: 32px;
+    --group-head-measured: var(--group-head-h);
     --group-head-reach: var(--group-head-measured);
     --sticky-reach-start: calc(var(--page-sticky-gap, 0px) + var(--group-head-reach));
 }

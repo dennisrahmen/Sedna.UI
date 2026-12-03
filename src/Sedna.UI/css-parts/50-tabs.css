@@ -118,7 +118,7 @@
    leaves the tabs their natural widths above it, where a strip of four stretched across a
    wide panel reads as a row of buttons. The same rules as `--fill`, inside the breakpoint.
    Every filling row has this twin (FillModifierTests). */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .tabs.tabs--fill-narrow {
         display: grid;
         grid-auto-flow: column;

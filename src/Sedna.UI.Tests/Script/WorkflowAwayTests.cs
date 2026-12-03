@@ -81,4 +81,32 @@ public class WorkflowAwayTests : ScriptTestBase
         await Js.Run(page, "() => window.scrollTo(0, 0)");
         await page.WaitForFunctionAsync($"() => !({Away(0)})()");
     }
+
+    [Fact]
+    public async Task A_diagram_taken_off_the_page_is_let_go_of_without_a_scroll()
+    {
+        if (NoBrowser) return;
+        var page = await OpenLong(40);
+        await page.WaitForFunctionAsync(Away(39));
+
+        // Straight after the removal is seen — before a frame, a scroll or the sweep that follows one —
+        // the page-wide observer has let go of the diagram's observers.
+        var gone = await page.EvaluateAsync<int[]>("""
+            async () => {
+                let same = 0, disconnected = 0;
+                const un = ResizeObserver.prototype.unobserve, dis = MutationObserver.prototype.disconnect;
+                ResizeObserver.prototype.unobserve = function (el) { if (el.id === 'wf') same++; return un.call(this, el); };
+                MutationObserver.prototype.disconnect = function () { disconnected++; return dis.call(this); };
+                document.getElementById('wf').remove();
+                await new Promise(r => queueMicrotask(r));
+                await new Promise(r => queueMicrotask(r));
+                const result = [same, disconnected];
+                ResizeObserver.prototype.unobserve = un;
+                MutationObserver.prototype.disconnect = dis;
+                return result;
+            }
+            """);
+        Assert.Equal(1, gone[0]);
+        Assert.True(gone[1] >= 1, "The diagram's own observer is disconnected.");
+    }
 }

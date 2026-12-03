@@ -225,8 +225,11 @@
 .chart[data-chart-state]:not([aria-busy="true"]) .chart-wait { display: none; }
 .chart-empty {
     display: none;
-    align-items: center;
+    /* An error with a sentence and a button is taller than a small chart at a larger text size:
+       it scrolls inside the chart's box rather than being cut by it. */
+    align-items: safe center;
     justify-content: center;
+    overflow: auto;
     margin: 0;
 }
 .chart[data-chart-state="empty"]:not([aria-busy="true"], [data-chart-error]) .chart-empty:not(.chart-empty--error),

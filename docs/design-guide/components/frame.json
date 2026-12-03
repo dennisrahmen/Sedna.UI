@@ -7,7 +7,7 @@
       { "page": "/topbar#user-menu", "how": "The .topbar is the first child of .content, above .page: the search, the status and the user widget." },
       { "page": "/structure#title-and-actions", "how": "The first child of .page, so every page starts with its title and the actions for the whole page." },
       { "page": "/banner#under-the-topbar", "how": "Between the .topbar and .page, for a notice about the whole app." },
-      { "page": "/bottombar#on-a-phone-only", "how": "The last child of .content, in the sidebar's place below 560px with .layout--bottombar." },
+      { "page": "/bottombar#on-a-phone-only", "how": "The last child of .content, in the sidebar's place below 35rem with .layout--bottombar." },
       { "page": "/common-pages", "how": "The finished pages for each shell: not found keeps .layout, the rest are .auth-layout." }
     ],
     "notFor": [
@@ -16,7 +16,7 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired" ],
-    "stamp": "7d767a725b52b6b2"
+    "stamp": "17b769b9fd19a5d4"
   },
   {
     "page": "/nav",
@@ -34,7 +34,7 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "6d90cefd39449c1d"
+    "stamp": "47cc18996b49f58b"
   },
   {
     "page": "/nav-layouts",
@@ -51,7 +51,7 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "57170e76e782b2ca"
+    "stamp": "5ab5f1340d1df9e6"
   },
   {
     "page": "/bottombar",
@@ -70,7 +70,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "e46952e16024c62e"
+    "stamp": "2cd025ffa61f4036"
   },
   {
     "page": "/topbar",
@@ -83,7 +83,7 @@
       { "page": "/status-dot#connection-state", "how": "The status in the right cluster is a .health-badge, its state in a word beside the dot." },
       { "page": "/notifications#inbox-from-the-bell", "how": "The bell is a .topbar-btn whose label carries the unread count, opening the inbox." },
       { "page": "/hover-hints", "how": "An icon-only .topbar-btn is named by aria-label and says its consequence in a data-tip." },
-      { "page": "/frame#narrow-screens", "how": "Under 560px .topbar-wide hides what the reader can do without, and the bottom bar takes over the places a phone header has no room for." }
+      { "page": "/frame#narrow-screens", "how": "Under 35rem .topbar-wide hides what the reader can do without, and the bottom bar takes over the places a phone header has no room for." }
     ],
     "notFor": [
       { "text": "A command palette opened from the keyboard", "instead": "/palette" },
@@ -91,7 +91,7 @@
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
     "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
-    "stamp": "224e8fc171fb83f6"
+    "stamp": "8b9ac8469a67cda6"
   },
   {
     "page": "/search",
@@ -106,7 +106,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-the-whole-app" ],
-    "stamp": "4f64849fb36f2a73"
+    "stamp": "ba919badf3ebbc96"
   },
   {
     "page": "/status-bar",
@@ -122,7 +122,7 @@
       { "text": "The state of one live feed on a page", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "show-connection-state" ],
-    "stamp": "85726fb358895cfc"
+    "stamp": "e99a3d36f9cc109d"
   },
   {
     "page": "/banner",
@@ -139,7 +139,7 @@
       { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
-    "stamp": "f728e523950924d7"
+    "stamp": "38e44e4280a0fc33"
   },
   {
     "page": "/hover-hints",
@@ -156,7 +156,7 @@
       { "text": "Links or rich content on hover", "instead": "/popover#hover-and-long-press" }
     ],
     "goals": [ "show-status-history", "explain-a-control", "act-with-an-icon-button", "explain-a-disabled-action" ],
-    "stamp": "4df0e036cc21056b"
+    "stamp": "ad91c1b6e093a43f"
   },
   {
     "page": "/common-pages",
@@ -177,7 +177,7 @@
       { "text": "Signing in", "instead": "/page-recipes#sign-in-page" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "explain-access-denied", "say-a-page-was-not-found", "recover-from-a-server-error", "sign-in-after-the-session-expired", "warn-before-the-session-ends", "say-when-maintenance-ends", "count-down-to-a-deadline" ],
-    "stamp": "ffcced334c9db13b"
+    "stamp": "34fd446e050d829e"
   },
   {
     "page": "/page-recipes",
@@ -198,6 +198,6 @@
       { "text": "A dashboard of panels the reader arranges", "instead": "/panel-grid#panels-the-reader-reorders" }
     ],
     "goals": [ "search-the-whole-app", "see-who-is-signed-in", "sign-in", "see-how-things-stand", "find-a-record-on-a-list-page", "read-a-record", "create-or-edit-a-record", "do-a-task-in-steps", "work-through-records", "search-everything", "change-settings", "manage-their-account", "ask-if-a-page-helped", "show-content-loading", "explain-an-empty-view", "group-settings-in-boxes", "answer-one-question-at-a-time", "jump-to-a-section", "see-the-step-they-are-on", "see-what-a-site-offers", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "0dd8d3de34a62733"
+    "stamp": "70e405dec39974c9"
   }
 ]

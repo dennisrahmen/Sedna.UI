@@ -31,7 +31,7 @@
    so the count stops there and the columns widen instead; the count is still decided
    by the grid's own width, never the viewport's. */
 .sedna-grid {
-    --grid-min: 280px;
+    --grid-min: 17.5rem;
     --grid-max: 24;
     --grid-gap: var(--space-7);
     --grid-track: max(var(--grid-min), (100% - (var(--grid-max) - 1) * var(--grid-gap)) / var(--grid-max));
@@ -40,8 +40,8 @@
     gap: var(--grid-gap);
 }
 .sedna-grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-track), 100%), 1fr)); }
-.sedna-grid--sm  { --grid-min: 200px; }
-.sedna-grid--lg  { --grid-min: 340px; }
+.sedna-grid--sm  { --grid-min: 12.5rem; }
+.sedna-grid--lg  { --grid-min: 21.25rem; }
 
 /* ── .sedna-grid-24: panels placed on 24 columns ────────────────────────────
    A dashboard: a chart two-thirds wide beside a list, four tiles under it, a table
@@ -260,26 +260,26 @@
     container: sedna-split / inline-size;
 }
 .sedna-split:is(.sedna-split--stack-sm, .sedna-split--stack-md, .sedna-split--stack-lg) > * { min-inline-size: 0; }
-@container sedna-split (width >= 560px) {
+@container sedna-split (width >= 35rem) {
     .sedna-split--stack-sm.sedna-split--sticky > .sedna-split-aside { position: sticky; inset-block-start: var(--space-7); align-self: flex-start; }
 }
-@container sedna-split (width >= 900px) {
+@container sedna-split (width >= 56.25rem) {
     .sedna-split--stack-md.sedna-split--sticky > .sedna-split-aside { position: sticky; inset-block-start: var(--space-7); align-self: flex-start; }
 }
-@container sedna-split (width >= 1200px) {
+@container sedna-split (width >= 75rem) {
     .sedna-split--stack-lg.sedna-split--sticky > .sedna-split-aside { position: sticky; inset-block-start: var(--space-7); align-self: flex-start; }
 }
-@container sedna-split (width < 560px) {
+@container sedna-split (width < 35rem) {
     .sedna-split--stack-sm > * { flex-basis: 100%; }
     .sedna-split--stack-sm > .split-resize { display: none; }
     .sedna-split--stack-sm.sedna-split--aside-first > .sedna-split-aside { order: -1; }
 }
-@container sedna-split (width < 900px) {
+@container sedna-split (width < 56.25rem) {
     .sedna-split--stack-md > * { flex-basis: 100%; }
     .sedna-split--stack-md > .split-resize { display: none; }
     .sedna-split--stack-md.sedna-split--aside-first > .sedna-split-aside { order: -1; }
 }
-@container sedna-split (width < 1200px) {
+@container sedna-split (width < 75rem) {
     .sedna-split--stack-lg > * { flex-basis: 100%; }
     .sedna-split--stack-lg > .split-resize { display: none; }
     .sedna-split--stack-lg.sedna-split--aside-first > .sedna-split-aside { order: -1; }
@@ -414,7 +414,7 @@
     pointer-events: none;
 }
 
-@container panel-grid (width < 560px) {
+@container panel-grid (width < 35rem) {
     .panel-grid > :not(.panel-grid-contents,
     .panel-grid-band),
     .panel-grid .panel-grid-contents > :not(.panel-grid-contents) {

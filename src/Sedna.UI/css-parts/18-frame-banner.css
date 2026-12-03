@@ -170,7 +170,7 @@
    The trailing actions go under the words rather than squeezing them to a column a
    word wide; the dismiss stays on the first row, where it is looked for. One line of
    words wraps to several here, so every banner stands its slots on the first line. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .page-banner {
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas: "lead body dismiss" ". actions actions";

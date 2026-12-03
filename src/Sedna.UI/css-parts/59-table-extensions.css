@@ -422,7 +422,7 @@
    that wraps changes and CSS cannot read: 29-sticky.js measures it and writes the table's
    `--table-head-measured` (every row of the `<thead>` but the filter row) and
    `--table-filter-measured`, which `--table-head-height` and `--table-filter-height` are.
-   Without the script they are one line of head, 35px, and the filter row's 37px. Set either
+   Without the script they are one line of head, 35px at the default size, and the filter row's 37px. Set either
    height on the table, in a rule or a style of the app's own, to give it a number the
    measurement does not replace.
 
@@ -440,7 +440,7 @@
    height 29-sticky.js writes as `--table-group-measured`, which `--table-group-height` is. A pinned group row's own
    contents are kept clear of the head alone. */
 .table--sticky {
-    --table-head-measured: 35px;
+    --table-head-measured: calc(2 * var(--cell-pad-y) + 1.5 * var(--text-3) + 1px);
     --table-filter-measured: 0px;
     --table-group-measured: var(--control-height);
     --table-foot-measured: calc(var(--control-height) + 2 * var(--space-3));
@@ -488,7 +488,7 @@
     color: var(--fg);
 }
 .tr-filter :is(.form-input, .form-select) { width: 100%; min-width: 0; }
-.table--sticky:has(.tr-filter) { --table-filter-measured: 37px; }
+.table--sticky:has(.tr-filter) { --table-filter-measured: calc(var(--control-height-sm) + var(--cell-pad-y) + 1px); }
 
 /* One filter per type of column, each built from a control that already exists and
    each at the SMALL tier, which is what keeps the row one height — 37px is the
@@ -564,8 +564,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 22px;
-    height: 22px;
+    width: 1.375rem;
+    height: 1.375rem;
     margin-block: -3px;
     margin-inline-start: auto;
     padding: 0;
@@ -1060,7 +1060,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
    Only geometry and a token-valued surface here — a layout query decides how much
    room there is, never what something looks like. A viewport query, because a table
    cannot be the container its own rows are measured against. */
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
     .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .table--stack tr::after { content: none; }
     .table--stack tr { display: block; margin-bottom: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }

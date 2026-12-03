@@ -52,7 +52,7 @@
 /* A flowing page on a phone is not a scroller: the document is, and what sticks stands
    under the topbar that sticks to it and over the bottom bar that does. Both bars cover
    what is inside the page, so the page states how far they reach. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow > .content > .page {
         --page-sticky-top: var(--safe-block-start);
         --page-sticky-gap: 0px;
@@ -116,7 +116,7 @@
 :where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention,
     .sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
     .nav-scroll, .nav-areas-list, .md-preview, .ql-editor, .editor-body, .form-check-list--scroll, .tree, .page-toc, .drag-board,
-    .media-transcript > ol, .cal-week-body, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
+    .media-transcript > ol, .cal-week-body, .chart-empty, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
     .toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .page-head--collapse,
     .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .chat-day) {
     --sticky-reach-start: 0px;

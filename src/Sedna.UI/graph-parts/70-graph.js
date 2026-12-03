@@ -152,22 +152,24 @@ function optionsFromControls(g) {
 }
 
 let boxCtx = null;
-function boxMetrics(node, font) {
+function boxMetrics(node, font, k) {
     boxCtx = boxCtx || document.createElement('canvas').getContext('2d');
     const label = node.meta ? node.label + '\n' + node.meta : node.label;
-    const iconRoom = node.icon ? 24 : 0;
-    const maxText = 200;
+    // At the text size of 16 a record's text is 12.5px, a line 17px and the padding 14 and 28; at any
+    // other the same, times the page's own scale.
+    const iconRoom = node.icon ? 24 * k : 0;
+    const maxText = 200 * k;
     let widest = 0, lines = 0;
     for (const [i, line] of label.split('\n').entries()) {
-        boxCtx.font = `${i === 0 && (node.hub || node.root) ? 600 : 400} 12.5px ${font}`;
+        boxCtx.font = `${i === 0 && (node.hub || node.root) ? 600 : 400} ${12.5 * k}px ${font}`;
         const w = boxCtx.measureText(line).width;
         widest = Math.max(widest, Math.min(w, maxText));
         lines += Math.max(1, Math.ceil(w / maxText));
     }
     return {
         boxLabel: label,
-        boxW: Math.round(Math.min(Math.max(widest + 28 + iconRoom, 72), maxText + 28 + iconRoom)),
-        boxH: Math.round(14 + lines * 17),
+        boxW: Math.round(Math.min(Math.max(widest + 28 * k + iconRoom, 72 * k), maxText + 28 * k + iconRoom)),
+        boxH: Math.round(14 * k + lines * 17 * k),
     };
 }
 
@@ -202,7 +204,7 @@ function toElements(g) {
             marked: !!n.hub,
             display,
             zoom: g.step || 1,
-        }, display === 'box' ? boxMetrics(n, font) : { boxLabel: n.label, boxW: null, boxH: null });
+        }, display === 'box' ? boxMetrics(n, font, g.options.textScale) : { boxLabel: n.label, boxW: null, boxH: null });
         if (!data.parent) delete data.parent;
         const el = { group: 'nodes', data };
         if (n.x !== null && n.y !== null) el.position = { x: n.x, y: n.y };
@@ -229,7 +231,7 @@ function measureBoxes(g) {
         const model = byId.get(n.id());
         if (!model) return;
         const mode = model.display || g.options.nodes;
-        const next = Object.assign({ display: mode }, mode === 'box' ? boxMetrics(model, font) : { boxLabel: model.label });
+        const next = Object.assign({ display: mode }, mode === 'box' ? boxMetrics(model, font, g.options.textScale) : { boxLabel: model.label });
         // Only what changed: this runs on every unfolding, and data set is a restyle.
         if (!sameData(n.data(), next)) n.data(next);
     }));
@@ -629,8 +631,36 @@ async function setData(g, data, opts = {}) {
     if (first) g.emit('sedna-graph-ready', s);
 }
 
+/* The page's text size changed — the root font size set from script or by a rule: every size the
+   drawing holds text at is worked out again, so dots' names, boxes and links' names stay of one size.
+   Boxes are measured again, the stylesheet built again and the drawing laid out again, which the
+   larger boxes need. */
+function rescale(g) {
+    if (g.disposed || !g.cy) return;
+    const before = g.options.textScale, next = rootScale();
+    if (next === before) return;
+    g.options.textScale = next;
+    // The reader's arrangement stays: every record keeps its place relative to the others, the whole
+    // drawing growing or shrinking about its centre with the text, and the boxes are measured again.
+    const cy = g.cy, ratio = next / before;
+    // Records only: a group has no position of its own, it is as big as the records in it, and moving
+    // it moves them again.
+    const records = cy.nodes().filter(n => !n.isParent());
+    const box = records.boundingBox({ includeLabels: false });
+    const cx = (box.x1 + box.x2) / 2, cyy = (box.y1 + box.y2) / 2;
+    cy.batch(() => records.forEach(n => {
+        const p = n.position();
+        n.position({ x: cx + (p.x - cx) * ratio, y: cyy + (p.y - cyy) * ratio });
+    }));
+    measureBoxes(g);
+    restyle(g, true);
+    if (!g.touched) fitView(g, null, false);
+    declutter(g);
+}
+
 function repaint(g) {
     if (g.disposed || !g.cy) return;
+    rescale(g);
     // Nothing the drawing is painted with changed: nothing to restyle.
     if (!g.colours.refresh()) return;
     g.icons.clear();
@@ -794,6 +824,16 @@ function wire(g) {
     });
     size.observe(g.host);
     g.observers.push(size);
+
+    // A rem as wide as the page's text: what changes when the root font size does, whatever changed it.
+    const unit = document.createElement('span');
+    unit.setAttribute('aria-hidden', 'true');
+    unit.style.cssText = 'position:absolute;inline-size:1rem;block-size:0;visibility:hidden;pointer-events:none';
+    g.el.appendChild(unit);
+    const unitWatch = new ResizeObserver(() => rescale(g));
+    unitWatch.observe(unit);
+    g.observers.push(unitWatch);
+    g.listeners.push(() => unit.remove());
 
     // The canvas is drawn at as many pixels as the frame covers on the screen: the screen's
     // ratio times any CSS zoom above it. Either changes with nothing resized — a window moved
@@ -1146,6 +1186,7 @@ function attach(el, given) {
             observers: [],
         };
         g.options = readOptions(el, g.given.options);
+        g.options.textScale = rootScale();
         g.emit = (name, detail, cancelable) =>
             el.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail }));
         g.set = (data, opts) => setData(g, data, opts);

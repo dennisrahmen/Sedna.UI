@@ -79,13 +79,13 @@
     <CatSnippet Name="Frame/NarrowScreens.html" Title="Narrow screens">
         <p>
             Add <code>.layout--responsive</code> to <code>.layout</code> and the sidebar becomes the
-            rail below 900px, where it is forced — so hide a collapse toggle at that width or accept
-            the no-op. <code>.layout--compact-at-sm</code> moves that width to 560px and
-            <code>.layout--compact-at-lg</code> to 1200px. A topbar outside a <code>.layout</code> opts in with
+            rail below 56.25rem, where it is forced — so hide a collapse toggle at that width or accept
+            the no-op. <code>.layout--compact-at-sm</code> moves that width to 35rem and
+            <code>.layout--compact-at-lg</code> to 75rem. A topbar outside a <code>.layout</code> opts in with
             <code>.topbar--responsive</code> on the <code>.topbar</code> instead. Put
             <code>.sidebar-wide</code> on your own content in the sidebar that has no place in the
             rail — it goes whenever the labels do, toggled or forced — and <code>.topbar-wide</code> on
-            your own header content that can go below 560px.
+            your own header content that can go below 35rem.
         </p>
     </CatSnippet>
 
@@ -94,7 +94,7 @@
             <code>.page</code> is the frame's only scroll container, and that is the one thing a
             phone's browser cannot see: Safari collapses its toolbar only while the <em>document</em>
             scrolls, so a page scrolling inside a box keeps the full toolbar on screen for ever.
-            <code>.layout--flow</code> hands the scrolling to the document below 560px &mdash; the
+            <code>.layout--flow</code> hands the scrolling to the document below 35rem &mdash; the
             shell grows with its content, the topbar sticks under the notch, a sidebar sticks to the
             top of its column and a bottom bar to the bottom of the viewport &mdash; and changes
             nothing above it. This site uses it. Keep the box for a page that must never move under

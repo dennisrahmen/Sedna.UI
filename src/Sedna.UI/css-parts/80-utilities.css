@@ -68,7 +68,7 @@
     line-height: round(1.4em, 2px);
     text-transform: uppercase;
 }
-.text-mono  { font-family: var(--font-mono); }
+.text-mono  { font-family: var(--font-mono); font-size-adjust: 0.52; }
 /* Digits that line up down a column, for anything a reader compares. */
 .text-nums  { font-variant-numeric: tabular-nums; }
 .text-nowrap { white-space: nowrap; }

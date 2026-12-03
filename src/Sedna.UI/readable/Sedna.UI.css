@@ -118,6 +118,7 @@
      68-workflow.css
      69-beam.css
      69-busy.css
+     69-monospace-parts.css
      69-motion.css
      69-timeline.css
      69-tone.css
@@ -1265,7 +1266,7 @@
        what its surface is as --surface-here; .text-muted, .eyebrow and
        .nav-section-label read it, and every surface resets it to --muted. */
     /* The header's height, and the sidebar's brand and area title, which line up with it. */
-    --topbar-height:   44px;
+    --topbar-height:   2.75rem;
     /* The gap between the header and a panel that opens from it — the user menu, the app
        switcher — and, for a panel at the trailing end, between the panel and the window's
        edge. One value for both, so the panel floats level whatever the header's height. */
@@ -1347,9 +1348,9 @@
        The chip takes the small and normal tiers because it is interactive. A badge
        does not: it is a label, so it has its own scale in 31-badges.css that lines
        up with text instead of with a target. */
-    --control-height-sm: 28px;
-    --control-height:    36px;
-    --control-height-lg: 44px;   /* the WCAG AAA target size */
+    --control-height-sm: 1.75rem;
+    --control-height:    2.25rem;
+    --control-height-lg: max(44px, 2.75rem);   /* the WCAG AAA target size, a floor in pixels */
     /* The hit area a small control grows to on a coarse pointer (69-touch.css). */
     --touch-target:      32px;
 
@@ -1368,27 +1369,29 @@
     --choice-inset-switch: calc(34px + var(--space-5));
     /* How tall a clamped code block is before it scrolls. Raise it for docs, lower it
        for a dense admin page. */
-    --code-clamp: 360px;
+    --code-clamp: 22.5rem;
 
     /* ── Type scale ─────────────────────────────────────────────────────────
-       Ten steps. 13px is the body size for content, 14px for the page. The three
+       Eleven steps, in rem: at the browser's own 16px root the numbers in the names below
+       are pixels, and an app or a reader that sets a larger root grows every one. 13px is the body size for content, 14px for the page. The three
        adjacent sizes in the middle are deliberate: a dense operations UI genuinely
        distinguishes a 13px cell from a 14px paragraph from a 15px panel title. */
-    --text-1:  10px;   /* the smallest legible label — nav section headings */
-    --text-2:  11px;
-    --text-3:  12px;
-    --text-4:  13px;
-    --text-5:  14px;
-    --text-6:  15px;
-    --text-7:  16px;
-    --text-8:  18px;
-    --text-9:  22px;
-    --text-10: 26px;
-    --text-11: 40px;   /* display only — the empty-state glyph, .state-icon */
+    --text-1:  0.625rem;   /* the smallest legible label — nav section headings */
+    --text-2:  0.6875rem;
+    --text-3:  0.75rem;
+    --text-4:  0.8125rem;
+    --text-5:  0.875rem;
+    --text-6:  0.9375rem;
+    --text-7:  1rem;
+    --text-8:  1.125rem;
+    --text-9:  1.375rem;
+    --text-10: 1.625rem;
+    --text-11: 2.5rem;   /* display only — the empty-state glyph, .state-icon */
     /* A text field on a coarse pointer. Not a step of the scale: 16px is the size under
        which Safari on iOS and iPadOS zooms the page when a field takes focus, so it is
-       a floor and not a choice — keep it at 16px or above. */
-    --text-field-touch: 16px;
+       a floor and not a choice. The max() keeps it at 16 CSS pixels or above whatever the
+       root size is, and lets it grow with the root above that. */
+    --text-field-touch: max(16px, 1rem);
 
     /* ── Motion ─────────────────────────────────────────────────────────────
        Three durations for interaction, and one per looping animation. Set them all
@@ -1552,7 +1555,7 @@
     --mochi-spark:   rgb(255, 200, 92);
 
     /* ── Metrics ────────────────────────────────────────────────────────── */
-    --page-max: 1800px;    /* content column cap on ultra-wide screens */
+    --page-max: 112.5rem;    /* content column cap on ultra-wide screens */
 
     /* ── Safe area ──────────────────────────────────────────────────────────
        How much of each viewport edge is covered by the device rather than by the
@@ -2437,12 +2440,21 @@ a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.na
 code {
     font-family: var(--font-mono);
     font-size: var(--text-4);
+    /* Code beside running text keeps the text's x-height. Measured as 1ex at a font size of 100px, in
+       Chromium on the Linux test image: the sans stack (Liberation Sans) is 0.528 and the mono stack
+       (WenQuanYi Zen Hei Mono) 0.523, and the mono stack at 0.52 is 0.5225, within 1.5% of the text.
+       On Apple, measured as the height of an x on a canvas: SF is 0.508 and Menlo 0.547, so Menlo is
+       drawn 5% smaller and lands within 2% of SF. Windows' Segoe UI (0.50) and Consolas (0.49) are
+       from their published metrics, not measured. The parts below carry the same value. */
+    font-size-adjust: 0.52;
     color: var(--code-fg);
     background: var(--code-bg);
     padding: 1px var(--space-2);
     border-radius: var(--radius-small);
     overflow-wrap: anywhere;
 }
+/* A block of code is not beside text: its columns are the font's own. */
+pre code { font-size-adjust: none; }
 
 /* What changed between two versions of a text: the words added and the words removed,
    in running text, prose, a Markdown preview or a table cell alike, so a word diff
@@ -2625,8 +2637,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    override rules ask it not to do and which the library's own examples were doing.
    Both rungs are here so a rail that has to hold a wider icon moves with it. */
 .sidebar {
-    --sidebar-width: 220px;
-    --sidebar-width-collapsed: 56px;
+    --sidebar-width: 13.75rem;
+    --sidebar-width-collapsed: 3.5rem;
     width: var(--sidebar-width);
     --surface-here: var(--sidebar-bg);
     --muted-here: var(--sidebar-muted);
@@ -2752,7 +2764,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     color: var(--on-solid);
     border-radius: var(--radius-pill);
     font-size: var(--text-2); font-weight: 600; line-height: round(1.6em, 2px);
-    padding: 0 var(--space-4); min-width: 18px; text-align: center;
+    padding: 0 var(--space-4); min-width: 1.125rem; text-align: center;
 }
 
 .nav-tools {
@@ -2875,7 +2887,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .sidebar.collapsed .sidebar-wide { display: none; transition: display var(--motion-mid) allow-discrete; }
 .sidebar.collapsed .nav-count {
     position: absolute; top: 2px; inset-inline-end: var(--space-3); margin-inline-start: 0;
-    min-width: 15px; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
+    min-width: 0.9375rem; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
     transition: position var(--snap) allow-discrete, top var(--snap), inset-inline-end var(--snap), margin-inline-start var(--snap), min-width var(--snap), padding var(--snap), font-size var(--snap), line-height var(--snap);
 }
 .sidebar.collapsed .nav-status-card {
@@ -2981,6 +2993,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     border-radius: var(--radius-pill);
     color: var(--topbar-muted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     font-variant-numeric: tabular-nums;
     line-height: round(1.5em, 2px);
@@ -3200,13 +3213,13 @@ a.topbar-version--pre:hover {
 .user-name  { font-size: var(--text-4); font-weight: 500; line-height: round(1.2em, 2px); }
 .user-email { font-size: var(--text-2); color: var(--topbar-muted); line-height: round(1.2em, 2px); }
 .user-avatar {
-    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    width: 1.75rem; height: 1.75rem; border-radius: 50%; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
     background: var(--brand-tint); color: var(--brand-text); font-size: var(--text-6);
 }
 .user-signout {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 46px; flex-shrink: 0;
+    width: 2.875rem; flex-shrink: 0;
     color: var(--topbar-muted); font-size: var(--text-8); text-decoration: none;
     transition: background var(--motion-fast), color var(--motion-fast);
 }
@@ -3234,7 +3247,7 @@ a.topbar-version--pre:hover {
     /* The page's ink, not the header's: the panel is a surface of its own, and a header
        painted with --topbar-fg would otherwise hand white text to a white panel. */
     color: var(--fg);
-    min-width: 220px;
+    min-width: 13.75rem;
     position: absolute;
     top: calc(100% + var(--topbar-panel-gap));
     inset-inline-end: var(--topbar-panel-gap);
@@ -3304,7 +3317,7 @@ a.topbar-version--pre:hover {
 /* A flowing page on a phone is not a scroller: the document is, and what sticks stands
    under the topbar that sticks to it and over the bottom bar that does. Both bars cover
    what is inside the page, so the page states how far they reach. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow > .content > .page {
         --page-sticky-top: var(--safe-block-start);
         --page-sticky-gap: 0px;
@@ -3368,7 +3381,7 @@ a.topbar-version--pre:hover {
 :where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention,
     .sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
     .nav-scroll, .nav-areas-list, .md-preview, .ql-editor, .editor-body, .form-check-list--scroll, .tree, .page-toc, .drag-board,
-    .media-transcript > ol, .cal-week-body, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
+    .media-transcript > ol, .cal-week-body, .chart-empty, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
     .toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .page-head--collapse,
     .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .chat-day) {
     --sticky-reach-start: 0px;
@@ -3493,7 +3506,7 @@ a.topbar-version--pre:hover {
     margin: 0;
     overflow: visible;
     z-index: 1000;
-    max-width: 280px;
+    max-width: 17.5rem;
     padding: var(--space-3) var(--space-5);
     background: var(--tip-bg);
     color: var(--tip-fg);
@@ -3694,7 +3707,7 @@ a.topbar-version--pre:hover {
    The trailing actions go under the words rather than squeezing them to a column a
    word wide; the dismiss stays on the first row, where it is looked for. One line of
    words wraps to several here, so every banner stands its slots on the first line. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .page-banner {
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas: "lead body dismiss" ". actions actions";
@@ -3960,14 +3973,14 @@ a.topbar-version--pre:hover {
    `--sedna-rail` is the layout's own switch and not a token: nothing reads it with
    var(), and an app never sets it.
    ─────────────────────────────────────────────────────────────────────────── */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--responsive.layout--compact-at-sm { --sedna-rail: forced; }
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25rem) {
     .layout--responsive:not(.layout--compact-at-sm, .layout--compact-at-lg) { --sedna-rail: forced; }
     .topbar--responsive .user-email { display: none; }
 }
-@media (max-width: 1200px) {
+@media (max-width: 75rem) {
     .layout--responsive.layout--compact-at-lg { --sedna-rail: forced; }
 }
 @container style(--sedna-rail: forced) {
@@ -3997,7 +4010,7 @@ a.topbar-version--pre:hover {
     .layout--responsive .sidebar .sidebar-wide { display: none; }
     .layout--responsive .sidebar .nav-count {
         position: absolute; top: 2px; inset-inline-end: var(--space-3); margin-inline-start: 0;
-        min-width: 15px; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
+        min-width: 0.9375rem; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
     }
     .layout--responsive .sidebar .nav-status-card { align-items: center; padding: var(--space-4) 0; position: relative; }
     .layout--responsive .sidebar .nav-status-label,
@@ -4031,7 +4044,7 @@ a.topbar-version--pre:hover {
    The version tag goes with it, and for the same reason: it is read once, when
    somebody files a bug, and a phone header has no room to carry a string nobody
    is looking for. Anything the reader has to act on stays. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--responsive .user-info,
     .topbar--responsive .user-info { display: none; }
     .layout--responsive .user-trigger,
@@ -4056,7 +4069,7 @@ a.topbar-version--pre:hover {
    desktop browser has a toolbar to collapse, and the frame keeps its one scroller.
    Opt-in, like the other two: an app with a page that must never move under its
    header — a full-bleed map, an editor — keeps the box. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow {
         height: auto;
         min-height: 100dvh;
@@ -4134,6 +4147,7 @@ a.topbar-version--pre:hover {
     box-sizing: border-box;
     background: var(--bg);
 }
+/* Pixel queries on purpose: the zoom follows the display's pixel count, a device property that text size does not change. */
 @media (min-width: 1366px) { .kiosk { --kiosk-zoom: 1.067; } }
 @media (min-width: 1920px) { .kiosk { --kiosk-zoom: 1.5; } }
 @media (min-width: 2560px) { .kiosk { --kiosk-zoom: 2; } }
@@ -4168,7 +4182,7 @@ a.topbar-version--pre:hover {
 .auth-brand img { width: 32px; height: 32px; border-radius: var(--radius-surface); }
 /* Capped rather than stretched: a sign-in form the width of a desktop screen has
    inputs nobody can aim at, and reads as an unfinished page. */
-.auth-card { width: 100%; max-width: 380px; }
+.auth-card { width: 100%; max-width: 23.75rem; }
 .auth-foot { color: var(--muted); font-size: var(--text-3); text-align: center; }
 
 /* Content that owns the whole area below the header — a map, a board, a diagram
@@ -4332,9 +4346,9 @@ a.topbar-version--pre:hover {
        a spacer and the user widget it reads as a second sidebar, so the ceiling is
        a knob — `style="--search-max: 340px"` on the `.search` box, which is what a
        consuming app was overriding `max-width` inline to get. */
-    --search-max: 480px;
+    --search-max: 30rem;
     flex: 0 1 var(--search-max);
-    min-width: 130px;
+    min-width: 8.125rem;
     /* Logical, so the box keeps its breathing room from the nav toggles on its
        leading side under dir="rtl". A four-value `margin` shorthand would slip
        past the RTL guard and still be wrong. */
@@ -4377,8 +4391,8 @@ a.topbar-version--pre:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 1.375rem;
+    height: 1.375rem;
     padding: 0;
     border: none;
     background: none;
@@ -4398,7 +4412,7 @@ a.topbar-version--pre:hover {
 .search-panel {
     position: fixed;
     z-index: 550;
-    max-height: 360px;
+    max-height: 22.5rem;
     overflow-y: auto;
     padding: var(--space-2);
     background: var(--card-bg);
@@ -4483,7 +4497,7 @@ a.topbar-version--pre:hover {
    again where the bar shows, below 560px, because the bar's `--end` cell is the
    search's place on a phone; 24-frame-bottombar.css does that. */
 .topbar-btn--search { display: none; }
-@media (max-width: 720px) {
+@media (max-width: 45rem) {
     .search { display: none; }
     .topbar-btn--search { display: inline-flex; }
 }
@@ -4552,8 +4566,8 @@ a.topbar-version--pre:hover {
    The rail's width is a knob beside the sidebar's own, and it is also the collapsed
    width: a collapsed area rail is the rail. */
 .sidebar.sidebar--areas {
-    --nav-areas-width: 64px;
-    --sidebar-width: calc(var(--nav-areas-width) + 200px);
+    --nav-areas-width: 4rem;
+    --sidebar-width: calc(var(--nav-areas-width) + 12.5rem);
     --sidebar-width-collapsed: var(--nav-areas-width);
     flex-direction: row;
 }
@@ -4764,8 +4778,17 @@ a.topbar-version--pre:hover {
 
    It shows at every width. .layout--bottombar (below) is the opt-in that shows it on a
    phone only and hides the sidebar there instead. */
+/* The heights of the bar and its accessory are stated once: the bar draws them and the sticky
+   reach on a flowing page adds them up. `html`, not `:root`, which holds tokens only. */
+html {
+    --bottombar-h: 2.875rem;
+    --bottombar-h-tint: 3.25rem;
+    --bottombar-h-icons: 3rem;
+    --bottombar-h-card: 3.125rem;
+    --bottombar-accessory-h: 2.375rem;
+}
 .bottombar {
-    --bottombar-height: 46px;
+    --bottombar-height: var(--bottombar-h);
     --bottombar-radius: var(--radius-surface);
     --bottombar-surface: var(--bg-elevated);
     /* What is drawn straight on the bar, as the topbar's tokens are: an app that colours
@@ -4796,6 +4819,7 @@ a.topbar-version--pre:hover {
 .bottombar-item {
     position: relative;
     flex: 1 1 0;
+    /* A touch target, 44 CSS pixels at any text size: the label shrinks into what is left. */
     min-width: 44px;
     display: flex;
     align-items: center;
@@ -4835,15 +4859,15 @@ a.topbar-version--pre:hover {
     position: absolute;
     top: -5px;
     inset-inline-start: calc(100% - 7px);
-    min-width: 16px;
-    height: 16px;
+    min-width: 1rem;
+    min-height: 1rem;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--brand-solid);
     color: var(--on-solid);
     font-size: var(--text-1);
     font-weight: 700;
-    line-height: 16px;
+    line-height: 1rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
     box-shadow: 0 0 0 2px var(--bottombar-surface);
@@ -4897,7 +4921,7 @@ a.topbar-version--pre:hover {
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    min-height: 38px;
+    min-height: var(--bottombar-accessory-h);
     padding: 0 var(--space-3) 0 var(--space-6);
     border-bottom: 1px solid var(--border);
     font-size: var(--text-3);
@@ -4925,13 +4949,13 @@ a.topbar-version--pre:hover {
 .bottombar[data-away] .bottombar-accessory { border-bottom-color: transparent; }
 
 /* ── B · Tint ── */
-.bottombar--tint { --bottombar-height: 52px; }
+.bottombar--tint { --bottombar-height: var(--bottombar-h-tint); }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
 .bottombar--tint .bottombar-item { border-width: 0; border-radius: max(var(--radius-control), calc(var(--bottombar-radius) - var(--space-3))); }
 .bottombar--tint .bottombar-item.active,
 .bottombar--tint .bottombar-item[aria-current="page"] { background: var(--brand-tint); color: var(--brand-text); }
 .bottombar--tint .bottombar-item--end,
-.bottombar--tint .bottombar-item--start { flex-basis: 40px; border-radius: 0; }
+.bottombar--tint .bottombar-item--start { flex-basis: 2.5rem; border-radius: 0; }
 .bottombar--tint .bottombar-item--end::before,
 .bottombar--tint .bottombar-item--start::before { inset-block: var(--space-2); }
 .bottombar--tint .bottombar-item--end { margin-inline-start: var(--space-2); }
@@ -4940,7 +4964,7 @@ a.topbar-version--pre:hover {
 
 /* ── C · Card ── */
 .bottombar--card {
-    --bottombar-height: 50px;
+    --bottombar-height: var(--bottombar-h-card);
     --bottombar-surface: var(--card-bg);
     gap: var(--space-3);
     padding: 0 var(--space-5) calc(var(--space-5) + var(--safe-block-end));
@@ -4961,7 +4985,7 @@ a.topbar-version--pre:hover {
 .bottombar--card .bottombar-item.active,
 .bottombar--card .bottombar-item[aria-current="page"] { background: var(--surface-strong); }
 .bottombar--card .bottombar-item--end,
-.bottombar--card .bottombar-item--start { flex-basis: 40px; border-radius: 0; }
+.bottombar--card .bottombar-item--start { flex-basis: 2.5rem; border-radius: 0; }
 /* Square on the divider's side, concentric on the card's, so a hover fills the corner. */
 .bottombar--card .bottombar-item--end {
     border-start-end-radius: max(0px, calc(var(--bottombar-radius) - var(--space-2) - 1px));
@@ -4976,7 +5000,7 @@ a.topbar-version--pre:hover {
 .bottombar--card[data-away] .bottombar-items { padding-block: 0; border-width: 0; box-shadow: none; }
 
 /* ── D · Icons only ── */
-.bottombar--icons { --bottombar-height: 48px; }
+.bottombar--icons { --bottombar-height: var(--bottombar-h-icons); }
 .bottombar--icons .bottombar-item { border-width: 0; }
 .bottombar--icons .bottombar-item.active,
 .bottombar--icons .bottombar-item[aria-current="page"] { flex: 1 1 0; padding-inline: 0; }
@@ -5019,12 +5043,12 @@ a.topbar-version--pre:hover {
    .layout--bottombar on .layout shows the bottom bar below 560px and hides the sidebar
    there, and does the reverse above it. Opt-in, like .layout--responsive, because an
    app that writes a bottom bar and a sidebar may want both at every width. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--bottombar > .sidebar { display: none; }
     /* The bar carries search here, so the topbar's stand-in for the box steps back. */
     .layout--bottombar .topbar-btn--search { display: none; }
 }
-@media (min-width: 561px) {
+@media (width > 35rem) {
     .layout--bottombar .bottombar { display: none; }
     .layout--bottombar .content:has(> .bottombar) > .page { padding-block-end: calc(var(--space-9) + var(--safe-block-end)); }
 }
@@ -5041,20 +5065,20 @@ a.topbar-version--pre:hover {
 
    An app that gives the bar a height of its own sets --bottombar-reach on .layout
    with it. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow:has(> .content > .bottombar) {
-        --bottombar-reach-items: calc(46px + 1px);
+        --bottombar-reach-items: calc(var(--bottombar-h) + 1px);
         --bottombar-reach-accessory: 0px;
         --bottombar-reach: calc(var(--bottombar-reach-items) + var(--bottombar-reach-accessory) + var(--safe-block-end));
     }
-    .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(52px + 1px); }
-    .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(48px + 1px); }
-    .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(50px + var(--space-5)); }
-    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 38px; }
-    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(38px + var(--space-3)); }
-    /* Two lines of text take more than 38px where the text is large. */
-    .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
-    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
+    .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(var(--bottombar-h-tint) + 1px); }
+    .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(var(--bottombar-h-icons) + 1px); }
+    .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(var(--bottombar-h-card) + var(--space-5)); }
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: var(--bottombar-accessory-h); }
+    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(var(--bottombar-accessory-h) + var(--space-3)); }
+    /* Two lines of text take more than the accessory's height where the text is large. */
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(var(--bottombar-accessory-h), calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
+    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(var(--bottombar-accessory-h), calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
 }
 }
 
@@ -5456,12 +5480,12 @@ a.card.card--fill { display: flex; }
    wraps the value rather than breaking a short key mid-word. A key longer than half
    the row breaks there. */
 .kv .k { color: var(--muted); flex-shrink: 0; max-width: 50%; overflow-wrap: break-word; }
-.kv .v { font-family: var(--font-mono); }
+.kv .v { font-family: var(--font-mono); font-size-adjust: 0.52; }
 /* Either side may be long — a path, an id — and neither may push the row wider. */
 .kv > * { min-width: 0; overflow-wrap: anywhere; }
 /* A value that is prose — a role, a date, a name: the body font, broken only where a
    single word is wider than the row. */
-.kv--text .v { font-family: var(--font-sans); overflow-wrap: break-word; }
+.kv--text .v { font-family: var(--font-sans); font-size-adjust: none; overflow-wrap: break-word; }
 /* A row of a definition list — `<dl>`, a `<div class="kv">` round each `<dt class="k">`
    and `<dd class="v">` — is a row like any other: a <dd> loses the indent the platform
    gives a quotation. */
@@ -5524,7 +5548,7 @@ a.card.card--fill { display: flex; }
    giving the band its two square-cut ends. In forced colours shadows are not painted and the
    word keeps its own box. */
 .ribbon {
-    --ribbon-inset: 30px;
+    --ribbon-inset: 1.875rem;
     --ribbon-pad-block: var(--space-1);
     --ribbon-pad-inline: var(--space-3);
     --ribbon-bg: var(--brand-solid);
@@ -5536,7 +5560,7 @@ a.card.card--fill { display: flex; }
     padding: calc(var(--ribbon-pad-block) + var(--cap-gap)) var(--ribbon-pad-inline);
     /* The shadow copies are 30px apart, so the box is never narrower, or a short word leaves
        a seam between two of them. */
-    min-width: 30px;
+    min-width: max(30px, 1.875rem);
     box-sizing: border-box;
     text-align: center;
     background: var(--ribbon-bg);
@@ -5556,8 +5580,8 @@ a.card.card--fill { display: flex; }
     /* The fill is what the word is read on, so a printout keeps it. */
     print-color-adjust: exact;
 }
-.ribbon--sm { --ribbon-inset: 22px; --ribbon-pad-block: 0px; --ribbon-pad-inline: var(--space-2); }
-.ribbon--lg { --ribbon-inset: 40px; --ribbon-pad-block: var(--space-2); --ribbon-pad-inline: var(--space-4); font-size: var(--text-2); }
+.ribbon--sm { --ribbon-inset: 1.375rem; --ribbon-pad-block: 0px; --ribbon-pad-inline: var(--space-2); }
+.ribbon--lg { --ribbon-inset: 2.5rem; --ribbon-pad-block: var(--space-2); --ribbon-pad-inline: var(--space-4); font-size: var(--text-2); }
 .ribbon--tab {
     --ribbon-pad-inline: var(--space-4);
     inset-block-start: 0;
@@ -5664,6 +5688,7 @@ a.card.card--fill { display: flex; }
        <button class="badge-copy" type="button" data-copy="ORD-20418" aria-label="Copy ORD-20418"><i class="ri-file-copy-line"></i></button></span> */
 .badge--mono {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     letter-spacing: 0;
     background: var(--code-bg);
     color: var(--code-fg);
@@ -5796,7 +5821,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
    `--muted`. A count is filled by nature, so the tone alone gives the fill. */
 .count-host {
     --count-inset: 2px;
-    --count-size: 14px;
+    --count-size: 0.875rem;
     --count-dot: 8px;
     --count-text: var(--text-1);
     position: relative;
@@ -5816,19 +5841,19 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 .btn--sm.count-host,
 .count-host:not(.btn):has(> i),
 .count-host:has(> .avatar--sm),
-.count-badge--sm { --count-size: 12px; --count-dot: 6px; --count-text: var(--text-1); --count-pad: var(--space-1); }
+.count-badge--sm { --count-size: 0.75rem; --count-dot: 6px; --count-text: var(--text-1); --count-pad: var(--space-1); }
 .btn--lg.count-host,
 .count-host:has(> .avatar--lg),
-.count-badge--lg { --count-size: 16px; --count-dot: 10px; --count-text: var(--text-2); --count-pad: var(--space-2); }
+.count-badge--lg { --count-size: 1rem; --count-dot: 10px; --count-text: var(--text-2); --count-pad: var(--space-2); }
 
 .count-badge {
     position: absolute;
     inset-block-start: var(--count-inset);
-    inset-inline-start: calc(100% - var(--count-inset) - var(--count-size, 14px) / 2);
+    inset-inline-start: calc(100% - var(--count-inset) - var(--count-size, 0.875rem) / 2);
     translate: 0 -50%;
     box-sizing: border-box;
-    min-width: var(--count-size, 14px);
-    height: var(--count-size, 14px);
+    min-width: var(--count-size, 0.875rem);
+    min-height: var(--count-size, 0.875rem);
     padding: 0 var(--count-pad, var(--space-2));
     border-radius: var(--radius-pill);
     background: var(--brand-solid);
@@ -5855,6 +5880,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     min-width: 0;
     width: var(--count-dot, 8px);
     height: var(--count-dot, 8px);
+    min-height: 0;
     padding: 0;
     inset-inline-start: calc(100% - var(--count-inset) - var(--count-dot, 8px) / 2);
 }
@@ -5883,6 +5909,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     border-radius: var(--radius-small);
     color: var(--code-fg);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     line-height: round(1.5em, 2px);
 }
@@ -6380,8 +6407,8 @@ textarea.form-input::-webkit-resizer {
    thing in the bar wants the room that is there, and a fixed width cannot know how
    much that is. It keeps a floor, so it still reads as a box on a narrow window. */
 /* Never wider than the toolbar: on a phone a 280px step is wider than the row it is in. */
-.toolbar-input { --toolbar-input-width: 160px; width: var(--toolbar-input-width); max-inline-size: 100%; }
-.toolbar-input--wide { --toolbar-input-width: 280px; }
+.toolbar-input { --toolbar-input-width: 10rem; width: var(--toolbar-input-width); max-inline-size: 100%; }
+.toolbar-input--wide { --toolbar-input-width: 17.5rem; }
 .toolbar-input--grow { --toolbar-input-width: auto; flex: 1 1 12rem; min-width: 12rem; }
 /* A filter that carries a leading icon is an `.input-group`, which is `width: 100%`
    for a form row — and 46-form-layout.css is a later part, so at equal specificity
@@ -6512,7 +6539,7 @@ textarea.form-input::-webkit-resizer {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
-    --modal-width: 480px;
+    --modal-width: 30rem;
     width: 100%;
     max-width: var(--modal-width);
     max-height: var(--modal-max-height);
@@ -6527,9 +6554,9 @@ textarea.form-input::-webkit-resizer {
    height cap leaves above and below, and the safe-area insets clear: for an editor
    that wants the whole screen. 100% is the backdrop's width, or the viewport's for a
    <dialog>, so neither form runs under a scrollbar. */
-.modal--sm   { --modal-width: 360px; }
-.modal--lg   { --modal-width: 760px; }
-.modal--xl   { --modal-width: 1140px; }
+.modal--sm   { --modal-width: 22.5rem; }
+.modal--lg   { --modal-width: 47.5rem; }
+.modal--xl   { --modal-width: 71.25rem; }
 .modal--full { --modal-width: calc(100% - 2 * var(--space-8) - var(--safe-inline-start) - var(--safe-inline-end)); }
 
 /* ── As a <dialog> ──────────────────────────────────────────────────────────
@@ -6658,7 +6685,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 28px; height: 28px;
+    width: 1.75rem; height: 1.75rem;
     background: none;
     border: none;
     border-radius: var(--radius-inner);
@@ -6742,7 +6769,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
    dots' container — because a row of circles is not announced as a position by
    anything. Mark the current one with `aria-current="step"`; `.deck-dot--active`
    is then redundant on a button and is not needed. */
-.deck { --deck-height: 320px; }
+.deck { --deck-height: 20rem; }
 .deck-body {
     display: flex;
     height: var(--deck-height);
@@ -6926,7 +6953,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
        to a corner, where `100%` is the viewport and the first term binds; a toast
        rendered inside a narrower box takes the second and shrinks rather than
        overflowing it. */
-    width: 320px;
+    width: 20rem;
     max-width: min(calc(100vw - 40px), 100%);
     padding: var(--space-5) var(--space-6);
     --surface-here: var(--bg-elevated);
@@ -7376,7 +7403,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 }
 .progress-ring {
     --progress: 0%;
-    --progress-ring-size: 40px;
+    --progress-ring-size: 2.5rem;
     --progress-ring-width: 4px;
     position: relative;
     display: inline-grid;
@@ -7397,8 +7424,8 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     background: conic-gradient(var(--brand-soft) var(--progress), var(--progress-track) 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--progress-ring-width)), currentColor calc(100% - var(--progress-ring-width) + 0.5px));
 }
-.progress-ring--sm { --progress-ring-size: 24px; --progress-ring-width: 3px; font-size: var(--text-1); }
-.progress-ring--lg { --progress-ring-size: 64px; --progress-ring-width: 6px; font-size: var(--text-4); }
+.progress-ring--sm { --progress-ring-size: 1.5rem; --progress-ring-width: 3px; font-size: var(--text-1); }
+.progress-ring--lg { --progress-ring-size: 4rem; --progress-ring-width: 6px; font-size: var(--text-4); }
 
 /* Round ends, as an SVG ring with `stroke-linecap: round` has. The start is a dot on the
    arc's own layer, at the top; the end is ::after, placed on the ring's centre line at
@@ -7506,6 +7533,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .empty-state-detail {
     max-width: 44ch;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     color: var(--muted);
     overflow-wrap: anywhere;
@@ -7551,6 +7579,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
    the sentence that says what to do next. */
 .empty-state-code {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -7814,7 +7843,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
    so the count stops there and the columns widen instead; the count is still decided
    by the grid's own width, never the viewport's. */
 .sedna-grid {
-    --grid-min: 280px;
+    --grid-min: 17.5rem;
     --grid-max: 24;
     --grid-gap: var(--space-7);
     --grid-track: max(var(--grid-min), (100% - (var(--grid-max) - 1) * var(--grid-gap)) / var(--grid-max));
@@ -7823,8 +7852,8 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     gap: var(--grid-gap);
 }
 .sedna-grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-track), 100%), 1fr)); }
-.sedna-grid--sm  { --grid-min: 200px; }
-.sedna-grid--lg  { --grid-min: 340px; }
+.sedna-grid--sm  { --grid-min: 12.5rem; }
+.sedna-grid--lg  { --grid-min: 21.25rem; }
 
 /* ── .sedna-grid-24: panels placed on 24 columns ────────────────────────────
    A dashboard: a chart two-thirds wide beside a list, four tiles under it, a table
@@ -8043,26 +8072,26 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     container: sedna-split / inline-size;
 }
 .sedna-split:is(.sedna-split--stack-sm, .sedna-split--stack-md, .sedna-split--stack-lg) > * { min-inline-size: 0; }
-@container sedna-split (width >= 560px) {
+@container sedna-split (width >= 35rem) {
     .sedna-split--stack-sm.sedna-split--sticky > .sedna-split-aside { position: sticky; inset-block-start: var(--space-7); align-self: flex-start; }
 }
-@container sedna-split (width >= 900px) {
+@container sedna-split (width >= 56.25rem) {
     .sedna-split--stack-md.sedna-split--sticky > .sedna-split-aside { position: sticky; inset-block-start: var(--space-7); align-self: flex-start; }
 }
-@container sedna-split (width >= 1200px) {
+@container sedna-split (width >= 75rem) {
     .sedna-split--stack-lg.sedna-split--sticky > .sedna-split-aside { position: sticky; inset-block-start: var(--space-7); align-self: flex-start; }
 }
-@container sedna-split (width < 560px) {
+@container sedna-split (width < 35rem) {
     .sedna-split--stack-sm > * { flex-basis: 100%; }
     .sedna-split--stack-sm > .split-resize { display: none; }
     .sedna-split--stack-sm.sedna-split--aside-first > .sedna-split-aside { order: -1; }
 }
-@container sedna-split (width < 900px) {
+@container sedna-split (width < 56.25rem) {
     .sedna-split--stack-md > * { flex-basis: 100%; }
     .sedna-split--stack-md > .split-resize { display: none; }
     .sedna-split--stack-md.sedna-split--aside-first > .sedna-split-aside { order: -1; }
 }
-@container sedna-split (width < 1200px) {
+@container sedna-split (width < 75rem) {
     .sedna-split--stack-lg > * { flex-basis: 100%; }
     .sedna-split--stack-lg > .split-resize { display: none; }
     .sedna-split--stack-lg.sedna-split--aside-first > .sedna-split-aside { order: -1; }
@@ -8197,7 +8226,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     pointer-events: none;
 }
 
-@container panel-grid (width < 560px) {
+@container panel-grid (width < 35rem) {
     .panel-grid > :not(.panel-grid-contents,
     .panel-grid-band),
     .panel-grid .panel-grid-contents > :not(.panel-grid-contents) {
@@ -8244,7 +8273,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     border-radius: var(--radius-control);
     --surface-here: var(--bg);
     --muted-here: var(--muted);
-    --editor-max-height: 480px;
+    --editor-max-height: 30rem;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .editor:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
@@ -8266,7 +8295,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     background: var(--divider);
 }
 .editor-body {
-    min-block-size: 160px;
+    min-block-size: 10rem;
     max-block-size: var(--editor-max-height);
     overflow-y: auto;
     padding: var(--space-5) var(--space-6);
@@ -8293,7 +8322,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .md-tool {
     background: none; border: none; border-radius: var(--radius-control); cursor: pointer;
     color: var(--fg-soft); font-size: var(--text-6);
-    width: 28px; height: 28px;
+    width: 1.75rem; height: 1.75rem;
     display: inline-flex; align-items: center; justify-content: center;
 }
 .md-tool:hover { background: var(--bg-hover); color: var(--fg); }
@@ -8320,7 +8349,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .md-editor .md-input:focus { box-shadow: inset 0 0 0 2px var(--field-ring); }
 .md-editor .md-preview {
     display: none; box-sizing: border-box;
-    padding: var(--space-6) var(--space-7); min-height: 140px;
+    padding: var(--space-6) var(--space-7); min-height: 8.75rem;
     /* height mirrors the textarea (synced in JS); long content scrolls */
     overflow-y: auto; resize: vertical;
 }
@@ -8499,7 +8528,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
         display: block;
         box-sizing: border-box;
         inline-size: 100%;
-        min-block-size: 160px;
+        min-block-size: 10rem;
         padding: var(--space-5) var(--space-6);
         border: none;
         background: transparent;
@@ -8546,7 +8575,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .editor .ql-editor {
     flex: 1;
     box-sizing: border-box;
-    min-block-size: 160px;
+    min-block-size: 10rem;
     max-block-size: var(--editor-max-height);
     overflow-y: auto;
     padding: var(--space-5) var(--space-6);
@@ -8703,7 +8732,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .editor .ql-editor .ql-size-small { font-size: 0.75em; }
 .editor .ql-editor .ql-size-large { font-size: 1.5em; }
 .editor .ql-editor .ql-size-huge { font-size: 2.5em; }
-.editor .ql-editor .ql-font-monospace { font-family: var(--font-mono); }
+.editor .ql-editor .ql-font-monospace { font-family: var(--font-mono); font-size-adjust: 0.52; }
 .editor .ql-editor .ql-video { display: block; max-width: 100%; }
 /* An image sits in its line and a video is a block of its own; neither is wider than the
    document, and both keep their proportions when a width is written on them. */
@@ -8823,7 +8852,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     /* rtl-ok: the script measures its offset from the frame's left edge in either direction. */
     left: 0;
     z-index: 550;
-    max-block-size: min(18rem, 60vh);
+    max-block-size: min(18rem, 60dvh);
     overflow-y: auto;
 }
 }
@@ -8893,7 +8922,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
     --picker-y: 0%;
     --picker-color: transparent;
     --picker-opaque: transparent;
-    --picker-width: 280px;
+    --picker-width: 17.5rem;
     --picker-area: 160px;
     --picker-thumb: 16px;
     --picker-track: 12px;
@@ -9698,8 +9727,8 @@ fieldset.form-field > legend {
     justify-content: center;
     flex-shrink: 0;
     align-self: center;
-    width: 22px;
-    height: 22px;
+    width: 1.375rem;
+    height: 1.375rem;
     margin-inline: var(--space-1);
     padding: 0;
     background: none;
@@ -9880,14 +9909,14 @@ fieldset.form-field > legend {
     inset-block-end: calc(-1 * var(--space-9));
     padding-block-end: var(--space-5);
 }
-@media (min-width: 561px) {
+@media (width > 35rem) {
     .layout--bottombar .content:has(> .bottombar) > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(-1 * (var(--space-9) + var(--safe-block-end)));
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));
     }
 }
 /* A flowing page is not a scroller: the viewport is, and it has no padding. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
     .layout--flow:has(> .content > .bottombar) > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: var(--bottombar-reach);
@@ -10224,7 +10253,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    this width and not rotated chevrons: a rotation is a lie about what the button
    does. Measured on the transfer's own width, so one in a drawer stacks where the same
    one on a page does not. */
-@container sedna-transfer (width < 640px) {
+@container sedna-transfer (width < 40rem) {
     /* Each part across the transfer's own three tracks: the container cannot restyle its
        own columns from inside its query, so its children span them instead. */
     .transfer > * { grid-column: 1 / span 3; }
@@ -10299,7 +10328,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     align-items: center;
     gap: var(--space-3);
 }
-@container sedna-rule-group (width < 480px) {
+@container sedna-rule-group (width < 30rem) {
     .rule-group-row { grid-template-columns: minmax(0, 1fr) auto; }
     .rule-group-row > :not(:last-child) { grid-column: 1; }
     .rule-group-row > :last-child { grid-column: 2; grid-row: 1; }
@@ -10465,7 +10494,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 }
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
 .file-item-name { flex: 1; }
-.file-item-size { color: var(--muted); font-family: var(--font-mono); flex-shrink: 0; }
+.file-item-size { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; flex-shrink: 0; }
 /* Failed upload or a rejected type. The icon carries it too, so it is not colour
    alone. */
 .file-item--error { border-color: var(--danger-border); color: var(--danger-fg); }
@@ -10811,6 +10840,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     --code-group-gap: 0.6em;
     position: relative;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-10);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -10964,7 +10994,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     --range-start: 0;
     --range-end: 0;
     --range-toward: to right;
-    --range-length: 160px;
+    --range-length: 10rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
@@ -11057,8 +11087,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     grid-area: 1 / 1;
     justify-self: start;
     display: block;
-    block-size: 22px;
-    min-inline-size: 22px;
+    min-block-size: 1.375rem;
+    min-inline-size: 1.375rem;
     margin-inline-start: calc(var(--range-thumb) / 2 + var(--range-at) * (100% - var(--range-thumb)));
     margin-block-end: var(--space-3);
     padding-inline: var(--space-3);
@@ -11479,6 +11509,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    tap outside moves the focus and closes the list, as it does anywhere. On a page whose
    viewport does not resize for the on-screen keyboard the keyboard covers the bottom
    edge — such a page sets `interactive-widget=resizes-content` in its viewport meta. */
+/* px on purpose: the phone and portrait tablet widths are a device class, and the sheet is
+   for a thumb, whatever the text size. */
 @media (max-width: 767px) {
     .form-combo:not(.form-combo--inline) > .form-combo-panel {
         inset: auto 0 0;
@@ -11637,6 +11669,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     margin-inline-start: auto;
     color: var(--muted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     white-space: nowrap;
 }
@@ -12352,7 +12385,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    leaves the tabs their natural widths above it, where a strip of four stretched across a
    wide panel reads as a row of buttons. The same rules as `--fill`, inside the breakpoint.
    Every filling row has this twin (FillModifierTests). */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .tabs.tabs--fill-narrow {
         display: grid;
         grid-auto-flow: column;
@@ -12404,7 +12437,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    tint say which is chosen (--selected), and its focus ring says where the keyboard is.
    `--choice-min` is the narrowest a tile gets before the row wraps. */
 .choice-tiles {
-    --choice-min: 160px;
+    --choice-min: 10rem;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--choice-min), 100%), 1fr));
     gap: var(--space-5);
@@ -12532,7 +12565,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    the button beside it at every size.
    ─────────────────────────────────────────────────────────────────────────── */
 .rating {
-    --rating-size: 20px;
+    --rating-size: 1.25rem;
     /* The three drawings, as fractions of the star's own box. The outline is the star
        with a smaller one cut out of it (evenodd), inset by the same width on every edge. */
     --rating-shape: polygon(50% 2.4%, 61.8% 38.8%, 100% 38.8%, 69.1% 61.2%, 80.9% 97.6%, 50% 75.1%, 19.1% 97.6%, 30.9% 61.2%, 0% 38.8%, 38.2% 38.8%);
@@ -12566,8 +12599,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
-.rating--sm { --rating-size: 16px; }
-.rating--lg { --rating-size: 28px; }
+.rating--sm { --rating-size: 1rem; }
+.rating--lg { --rating-size: 1.75rem; }
 .rating:has(input) { min-height: var(--control-height); }
 .rating--sm:has(input) { min-height: var(--control-height-sm); }
 .rating--lg:has(input) { min-height: var(--control-height-lg); }
@@ -12735,7 +12768,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .segmented--fill > .menu-anchor > .segmented-option { flex: 1 1 auto; }
 /* As wide as its container on a phone only, its natural width above the breakpoint —
    the same rules as `--fill`, inside it. `.tabs--fill-narrow` is its twin. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .segmented.segmented--fill-narrow {
         display: grid;
         grid-auto-flow: column;
@@ -12827,7 +12860,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
        out: the next avatar's centre, measured from this one's own box. Past the
        right edge in LTR; 70-rtl.css mirrors it, because a radial-gradient position is
        physical and margin-inline-start is not. */
-    --avatar-size: 28px;
+    --avatar-size: 1.75rem;
     --avatar-overlap: 8px;
     --avatar-gap: 2px;
     --avatar-cut-x: calc(100% + var(--avatar-size) / 2 - var(--avatar-overlap));
@@ -12847,11 +12880,11 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar i { font-size: var(--text-6); }
 
-.avatar--sm { --avatar-size: 22px; --avatar-overlap: 6px; font-size: var(--text-1); }
+.avatar--sm { --avatar-size: 1.375rem; --avatar-overlap: 6px; font-size: var(--text-1); }
 /* An even size in the 22px circle: an odd one sits on a half pixel and the glyph
    rounds off-centre. */
 .avatar--sm i { font-size: var(--text-5); }
-.avatar--lg { --avatar-size: 40px; --avatar-overlap: 11px; font-size: var(--text-6); }
+.avatar--lg { --avatar-size: 2.5rem; --avatar-overlap: 11px; font-size: var(--text-6); }
 .avatar--lg i { font-size: var(--text-9); }
 
 /* Neutral, for an actor with no brand meaning — a system account, an unknown
@@ -13119,7 +13152,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    logical and so mirror in RTL. The hole is a radial-gradient position and does not,
    which is why 70-rtl.css restates --avatar-cut-x for it. */
 .avatar-pair {
-    --avatar-pair-size: var(--avatar-size, 28px);
+    --avatar-pair-size: var(--avatar-size, 1.75rem);
     display: inline-grid;
     flex-shrink: 0;
     width: var(--avatar-pair-size);
@@ -13196,7 +13229,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); }
 /* A step under the default, for a chip inside a dense row or a table cell. */
 .chip--sm { min-height: calc(var(--control-height-sm) - 6px); font-size: var(--text-2); padding-block: 0; padding-inline-start: var(--space-4); }
-.chip--lg .chip-dismiss { width: 22px; height: 22px; }
+.chip--lg .chip-dismiss { width: 1.375rem; height: 1.375rem; }
 /* A chip with no dismiss button does not need the trailing room for one. */
 .chip:not(:has(.chip-dismiss)) { padding-inline-end: var(--space-5); }
 /* Child, not descendant. `.chip i` weighs the same as `.avatar i` in 52-avatar.css
@@ -13214,7 +13247,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 
    20px makes the clearance 4px, which does split. Scoped off .chip--lg, whose 36px box
    already has 7px and needs nothing. */
-.chip:not(.chip--lg) > .avatar { --avatar-size: 20px; }
+.chip:not(.chip--lg) > .avatar { --avatar-size: 1.25rem; }
 
 /* A status dot inside a chip, for a filter whose value carries a state. It takes the chip's
    own tone, or a colour from a semantic token in the markup; with neither it says nothing.
@@ -13237,8 +13270,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
+    width: 1.125rem;
+    height: 1.125rem;
     padding: 0;
     background: none;
     border: none;
@@ -13547,8 +13580,11 @@ a.chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .chart[data-chart-state]:not([aria-busy="true"]) .chart-wait { display: none; }
 .chart-empty {
     display: none;
-    align-items: center;
+    /* An error with a sentence and a button is taller than a small chart at a larger text size:
+       it scrolls inside the chart's box rather than being cut by it. */
+    align-items: safe center;
     justify-content: center;
+    overflow: auto;
     margin: 0;
 }
 .chart[data-chart-state="empty"]:not([aria-busy="true"], [data-chart-error]) .chart-empty:not(.chart-empty--error),
@@ -14155,7 +14191,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 }
 .gauge {
     --value: 0%;
-    --gauge-size: 120px;
+    --gauge-size: 7.5rem;
     --gauge-width: 12px;
     --gauge-sweep: 0.5;   /* of a turn */
     --gauge-text: var(--text-8);
@@ -14192,8 +14228,8 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     justify-content: center;
     block-size: var(--gauge-size);
 }
-.gauge--sm { --gauge-size: 80px; --gauge-width: 6px; --gauge-text: var(--text-4); --gauge-label-text: var(--text-1); }
-.gauge--lg { --gauge-size: 180px; --gauge-width: 16px; --gauge-text: var(--text-10); }
+.gauge--sm { --gauge-size: 5rem; --gauge-width: 6px; --gauge-text: var(--text-4); --gauge-label-text: var(--text-1); }
+.gauge--lg { --gauge-size: 11.25rem; --gauge-width: 16px; --gauge-text: var(--text-10); }
 .gauge-value {
     position: relative;
     font-size: var(--gauge-text);
@@ -14408,7 +14444,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .graph--sm .graph-minimap { width: 8rem; height: 5.5rem; }
 /* A graph too narrow for a map beside the drawing — on a phone, in a side panel —
    shows the drawing alone. */
-@container sedna-graph (width < 560px) {
+@container sedna-graph (width < 35rem) {
     .graph-minimap { display: none; }
 }
 
@@ -14444,6 +14480,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .graph-tip-meta { color: var(--muted); }
 .graph-tip-ref {
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     color: var(--muted);
 }
@@ -14983,7 +15020,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    of the dividing rules below, which stand a whole `--space-7` outside. */
 .stat-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(9.375rem, 100%), 1fr));
     gap: var(--space-7);
     clip-path: inset(calc(var(--space-6) * -1));
 }
@@ -15001,7 +15038,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    one line before still does. */
 .stat-row--divided,
 .card-body > .stat-row {
-    grid-template-columns: repeat(auto-fit, minmax(min(calc(150px - 2 * var(--space-7)), 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(calc(9.375rem - 2 * var(--space-7)), 100%), 1fr));
     column-gap: calc(2 * var(--space-7));
     row-gap: var(--space-7);
 }
@@ -15256,6 +15293,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     gap: var(--space-4);
     margin: var(--space-2) 0 0;
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-9);
     font-weight: 700;
 }
@@ -15458,7 +15496,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
    The pane keeps `tabindex="0"` in both states: a scroll container that a keyboard
    cannot reach is a part of the page a keyboard cannot read. */
-.code-block--clamped { --code-lip: 68px; }
+.code-block--clamped { --code-lip: 4.25rem; }
 /* The pane is padded at its end by the lip, which lies over its last `--code-lip`, so at
    the end of the scroll the last line stands above the lip and is read in full. */
 .code-block--clamped pre {
@@ -15560,7 +15598,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    ─────────────────────────────────────────────────────────────────────────── */
 .diff {
     --diff-num: 5ch;
-    --diff-min: 280px;
+    --diff-min: 17.5rem;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
@@ -15808,7 +15846,7 @@ td.diff-gap { background: var(--surface-soft); }
 @media (min-width: 48rem) {
     .page-head--hero :is(h1, h2, h3) { font-size: var(--text-11); }
 }
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .page-head--hero { padding: var(--space-8) var(--space-6); }
 }
 
@@ -15861,8 +15899,8 @@ td.diff-gap { background: var(--surface-soft); }
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 2rem;
+    min-height: 2rem;
     padding: 0 var(--space-4);
     background: none;
     border: 1px solid transparent;
@@ -15892,7 +15930,7 @@ td.diff-gap { background: var(--surface-soft); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
+    min-width: 1.5rem;
     color: var(--muted);
     user-select: none;
 }
@@ -16151,13 +16189,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .page-toc-list > li:has(> .page-toc-list .page-toc-link[aria-current="location"]) > .page-toc-link { color: var(--fg); }
 
 /* Beside the content: where the split keeps its aside in view. */
-@container sedna-split (width >= 560px) {
+@container sedna-split (width >= 35rem) {
     .sedna-split--stack-sm.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
 }
-@container sedna-split (width >= 900px) {
+@container sedna-split (width >= 56.25rem) {
     .sedna-split--stack-md.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
 }
-@container sedna-split (width >= 1200px) {
+@container sedna-split (width >= 75rem) {
     .sedna-split--stack-lg.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
 }
 /* A scroller clips at its padding box, so it is padded by the 1px the current link's
@@ -16305,8 +16343,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     display: flex;
     align-items: center;
     justify-content: center;
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
     margin-inline-start: auto;
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
@@ -16320,7 +16358,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .back-to-top:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
 /* A flowing page on a phone is not a scroller: the viewport is, and nothing pads it
    clear of the home indicator or the bottom bar. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow > .content > .page .back-to-top:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(var(--space-8) + var(--safe-block-end));
     }
@@ -16866,7 +16904,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     position-try-fallbacks: flip-block;
     position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
-    min-inline-size: 220px;
+    min-inline-size: 13.75rem;
     max-block-size: 16rem;
     overflow-y: auto;
     z-index: 550;
@@ -16924,6 +16962,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    A dropdown is a sheet while its trigger says it is open — `aria-expanded="true"` on the
    anchor's own child or on its `data-menu-toggle` — so a panel shown open for another
    reason, a field's results under it, keeps its place under its anchor. */
+/* px on purpose: the phone and portrait tablet widths are a device class, and the sheet is
+   for a thumb, whatever the text size. */
 @media (max-width: 767px) {
     .menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]) > .menu,
     .menu[popover]:not([data-menu-raised]) {
@@ -17403,7 +17443,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    that wraps changes and CSS cannot read: 29-sticky.js measures it and writes the table's
    `--table-head-measured` (every row of the `<thead>` but the filter row) and
    `--table-filter-measured`, which `--table-head-height` and `--table-filter-height` are.
-   Without the script they are one line of head, 35px, and the filter row's 37px. Set either
+   Without the script they are one line of head, 35px at the default size, and the filter row's 37px. Set either
    height on the table, in a rule or a style of the app's own, to give it a number the
    measurement does not replace.
 
@@ -17421,7 +17461,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    height 29-sticky.js writes as `--table-group-measured`, which `--table-group-height` is. A pinned group row's own
    contents are kept clear of the head alone. */
 .table--sticky {
-    --table-head-measured: 35px;
+    --table-head-measured: calc(2 * var(--cell-pad-y) + 1.5 * var(--text-3) + 1px);
     --table-filter-measured: 0px;
     --table-group-measured: var(--control-height);
     --table-foot-measured: calc(var(--control-height) + 2 * var(--space-3));
@@ -17469,7 +17509,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     color: var(--fg);
 }
 .tr-filter :is(.form-input, .form-select) { width: 100%; min-width: 0; }
-.table--sticky:has(.tr-filter) { --table-filter-measured: 37px; }
+.table--sticky:has(.tr-filter) { --table-filter-measured: calc(var(--control-height-sm) + var(--cell-pad-y) + 1px); }
 
 /* One filter per type of column, each built from a control that already exists and
    each at the SMALL tier, which is what keeps the row one height — 37px is the
@@ -17545,8 +17585,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 22px;
-    height: 22px;
+    width: 1.375rem;
+    height: 1.375rem;
     margin-block: -3px;
     margin-inline-start: auto;
     padding: 0;
@@ -18041,7 +18081,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
    Only geometry and a token-valued surface here — a layout query decides how much
    room there is, never what something looks like. A viewport query, because a table
    cannot be the container its own rows are measured against. */
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
     .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .table--stack tr::after { content: none; }
     .table--stack tr { display: block; margin-bottom: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }
@@ -18434,7 +18474,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
        and the connector sat at 13px, because `* { box-sizing: border-box }` in the
        base layer does not reach a pseudo-element and the 1px ring was added to the
        26px width rather than taken out of it. */
-    --step-marker: 28px;
+    --step-marker: 1.75rem;
     list-style: none;
     margin: 0 0 var(--space-7);
     padding: 0;
@@ -18529,9 +18569,12 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 
    `--group-head-fg` and `--group-head-height` are the same escape hatch for the
    label colour and the pinned height. */
+/* A group head's height is stated once: the head draws it, and the parent's reach falls back to it
+   where there is no script to measure. `html`, not `:root`, which holds tokens only. */
+html { --group-head-h: 2rem; }
 .sticky-group-head {
     --group-head-index: 0;
-    --group-head-height: 32px;
+    --group-head-height: var(--group-head-h);
     --group-head-bg: var(--surface-here, var(--bg));
     --group-head-fg: var(--muted);
     position: sticky;
@@ -18555,7 +18598,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    clear of the stack (16-frame-page-scroll.css). 29-sticky.js writes the foot of the lowest
    head as `--group-head-measured`, which `--group-head-reach` is, on the heads' parent; without the script it is one head. */
 :has(> .sticky-group-head) {
-    --group-head-measured: 32px;
+    --group-head-measured: var(--group-head-h);
     --group-head-reach: var(--group-head-measured);
     --sticky-reach-start: calc(var(--page-sticky-gap, 0px) + var(--group-head-reach));
 }
@@ -19038,7 +19081,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     align-items: center;
     justify-content: center;
     gap: var(--btn-gap);
-    --fab-size: 48px;
+    --fab-size: 3rem;
     min-height: var(--fab-size);
     padding: 0 var(--space-8);
     background: var(--brand-solid);
@@ -19059,9 +19102,9 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 /* Three sizes, as the button has: the size is the height, and an icon-only one is as wide.
    A tone is a modifier too — .fab--go, --warn, --danger, --info, --secret — read in
    69-tone.css. */
-.fab--sm { --fab-size: 40px; padding-inline: var(--space-7); font-size: var(--text-4); }
+.fab--sm { --fab-size: 2.5rem; padding-inline: var(--space-7); font-size: var(--text-4); }
 .fab--sm i { font-size: var(--text-7); }
-.fab--lg { --fab-size: 56px; padding-inline: var(--space-9); }
+.fab--lg { --fab-size: 3.5rem; padding-inline: var(--space-9); }
 .fab--lg i { font-size: var(--text-9); }
 .fab--icon:is(.fab--sm, .fab--lg) { padding: 0; }
 
@@ -19277,7 +19320,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    opening the full item, never a bare div with a click handler. */
 .gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 100%), 1fr));
     gap: var(--space-5);
 }
 .gallery > * { position: relative; display: block; text-decoration: none; }
@@ -19294,7 +19337,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .gallery--tight {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-1);
-    width: min(100%, 320px);
+    width: min(100%, 20rem);
 }
 .gallery--tight > *,
 .gallery--tight .media-frame { border-radius: 0; }
@@ -19409,7 +19452,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .prose video[data-align="start"] { margin-inline: 0 auto; }
 .prose video[data-align="end"] { margin-inline: auto 0; }
 .prose:has(img[data-align="start"], img[data-align="end"]) { display: flow-root; }
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .prose img[data-align="start"],
     .prose img[data-align="end"] { float: none; display: block; margin-inline: 0; }
 }
@@ -19438,6 +19481,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-radius: var(--radius-inner);
     color: var(--redacted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     user-select: none;
 }
@@ -20141,7 +20185,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     flex-direction: column;
     /* The knob for a drawer that needs more room than a form — a record with a
        picture in it, a wide table. Set it on the drawer; the viewport still caps it. */
-    --drawer-width: 420px;
+    --drawer-width: 26.25rem;
     width: min(var(--drawer-width), 100%);
     /* The panel reaches the bottom edge in both forms — a side drawer spans the
        block axis, a sheet sits on it — so the home indicator would cross the footer's
@@ -20189,7 +20233,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .sheet {
     inset-block: auto 0;
     inset-inline: 0;
-    --drawer-width: 480px;
+    --drawer-width: 30rem;
     width: min(var(--drawer-width), 100%);
     margin-inline: auto;
     max-height: 85dvh;
@@ -20485,7 +20529,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
    As a column it does not slide — the content beside it would reflow on every frame —
    so it appears and goes at once. Its block-end safe-area inset is the drawer's own
    padding, at every width. */
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) {
     .layout > dialog.drawer.drawer--dock {
         position: relative;
         inset: auto;
@@ -20525,7 +20569,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
    itself still says which — colour is never the only signal. Anything else keeps the
    neutral ink. A thumbnail may stand in for the glyph: an `<img>` fills the tile. */
 .file-icon {
-    --file-icon-size: 36px;
+    --file-icon-size: 2.25rem;
     --file-icon-ink: var(--muted);
     display: inline-flex;
     align-items: center;
@@ -20541,9 +20585,9 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
 }
 .file-icon > i { font-size: var(--text-8); }
 .file-icon > img { width: 100%; height: 100%; object-fit: cover; }
-.file-icon--sm { --file-icon-size: 28px; }
+.file-icon--sm { --file-icon-size: 1.75rem; }
 .file-icon--sm > i { font-size: var(--text-6); }
-.file-icon--lg { --file-icon-size: 56px; }
+.file-icon--lg { --file-icon-size: 3.5rem; }
 .file-icon--lg > i { font-size: var(--text-10); }
 .file-icon--pdf    { --file-icon-ink: var(--brand-text); }
 .file-icon--image  { --file-icon-ink: var(--viz-2); }
@@ -20634,8 +20678,8 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     position: relative;
     display: inline-block;
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
+    width: 3rem;
+    height: 3rem;
     border-radius: var(--radius-inner);
     overflow: hidden;
     border: 1px solid var(--border);
@@ -20659,13 +20703,13 @@ a.file-cell:hover .file-name { text-decoration: underline; }
    needs no class and no script. */
 .file-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(136px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
     gap: var(--space-6);
     margin: 0;
     padding: 0;
     list-style: none;
 }
-.file-grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.file-grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
 
 .file-tile {
     position: relative;
@@ -20701,7 +20745,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     background: var(--surface-soft);
 }
 .file-tile-thumb > img { width: 100%; height: 100%; object-fit: cover; }
-.file-tile-thumb > .file-icon { --file-icon-size: 56px; background: transparent; }
+.file-tile-thumb > .file-icon { --file-icon-size: 3.5rem; background: transparent; }
 .file-tile-thumb > .file-icon > i { font-size: var(--text-11); }
 .file-grid--wide { --media-ratio: 16 / 9; }
 /* A picture that must not be cropped — a logo, a screenshot — in either of two shapes.
@@ -20786,8 +20830,8 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 50%;
     background: var(--media-scrim);
     color: var(--on-media);
@@ -20825,7 +20869,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
    `--on-media` over the backdrop, which is dark in both variants.
    ─────────────────────────────────────────────────────────────────────────── */
 dialog.lightbox {
-    --lightbox-bar: 56px;   /* the head's and the caption's height, which the stage keeps clear */
+    --lightbox-bar: 3.5rem;   /* the head's and the caption's height, which the stage keeps clear */
     inset: 0;
     margin: 0;
     width: 100%;
@@ -20924,8 +20968,8 @@ dialog.lightbox::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 2.75rem;
+    height: 2.75rem;
     border: none;
     border-radius: 50%;
     background: var(--backdrop);
@@ -21071,7 +21115,7 @@ dialog.lightbox::before {
 .media-player-text > audio::-webkit-media-controls-panel { background: transparent; }
 /* In a narrow player — on a phone, in a side panel — the actions go under the text
    rather than squeezing the title to nothing. */
-@container sedna-media-player (width < 560px) {
+@container sedna-media-player (width < 35rem) {
     .media-player-body { flex-wrap: wrap; }
     .media-player-body > .media-player-actions { margin-inline-start: auto; }
 }
@@ -21135,6 +21179,7 @@ dialog.lightbox::before {
     background: none;
     color: var(--brand-text);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -21149,7 +21194,7 @@ dialog.lightbox::before {
    equalizer glyph in the brand. */
 .media-track-num {
     flex-shrink: 0;
-    width: 20px;
+    width: 1.25rem;
     color: var(--muted);
     font-size: var(--text-3);
     font-variant-numeric: tabular-nums;
@@ -21242,7 +21287,7 @@ dialog.lightbox::before {
     color: var(--fg);
 }
 dialog.palette {
-    width: min(560px, calc(100vw - 32px));
+    width: min(35rem, calc(100vw - 32px));
     max-height: 60dvh;
     margin: 12dvh auto auto;
     --dialog-backdrop: var(--backdrop);
@@ -21387,7 +21432,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
 .spotlight-tip {
     position: absolute;
     z-index: 510;
-    max-width: 300px;
+    max-width: 18.75rem;
     padding: var(--space-6) var(--space-7);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -21701,7 +21746,7 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
     z-index: 550;
 
     width: max-content;
-    max-width: min(320px, calc(100vw - 32px));
+    max-width: min(20rem, calc(100vw - 32px));
     padding: var(--space-6) var(--space-7);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -21903,8 +21948,8 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 @keyframes text-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 .agent-status {
-    --status-h: 32px;
-    --status-orb: 20px;
+    --status-h: 2rem;
+    --status-orb: 1.25rem;
     display: inline-flex;
     align-items: center;
     gap: var(--space-4);
@@ -21925,9 +21970,9 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 .agent-status-time { color: var(--muted); font-size: var(--text-3); font-variant-numeric: tabular-nums; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .agent-status:has(> .btn:last-child) { padding-inline-end: calc((var(--status-h) - var(--control-height-sm)) / 2 - 1px); }
 .agent-status > .btn { border-radius: 50%; }
-.agent-status--sm { --status-h: 24px; --status-orb: 14px; gap: var(--space-3); font-size: var(--text-3); }
-.agent-status--lg { --status-h: 44px; --status-orb: 32px; gap: var(--space-6); font-size: var(--text-6); }
-.agent-status--xl { --status-h: 64px; --status-orb: 48px; gap: var(--space-7); padding-inline-end: var(--space-10); font-size: var(--text-8); }
+.agent-status--sm { --status-h: 1.5rem; --status-orb: 0.875rem; gap: var(--space-3); font-size: var(--text-3); }
+.agent-status--lg { --status-h: 2.75rem; --status-orb: 2rem; gap: var(--space-6); font-size: var(--text-6); }
+.agent-status--xl { --status-h: 4rem; --status-orb: 3rem; gap: var(--space-7); padding-inline-end: var(--space-10); font-size: var(--text-8); }
 .agent-status--warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-fg); }
 
 .badge-ai {
@@ -22010,7 +22055,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 
 /* Block flow, with no `display` of its own: on a `.popover`, a display would outrank the
    rule that keeps a closed popover hidden. */
-.context-usage { min-inline-size: min(240px, 100%); font-size: var(--text-3); }
+.context-usage { min-inline-size: min(15rem, 100%); font-size: var(--text-3); }
 .context-usage > * + * { margin-block-start: var(--space-5); }
 .context-usage-head,
 .context-usage-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
@@ -22225,7 +22270,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     align-items: center;
     gap: var(--space-2);
     inline-size: fit-content;
-    block-size: 22px;
+    min-block-size: 1.375rem;
     color: var(--muted);
     cursor: pointer;
     list-style: none;
@@ -22234,7 +22279,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .reasoning > summary::-webkit-details-marker { display: none; }
 .reasoning > summary:hover { color: var(--fg); }
 .reasoning > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-small); }
-.reasoning-chevron { inline-size: 20px; text-align: center; font-size: var(--text-6); transition: rotate var(--motion-fast); }
+.reasoning-chevron { inline-size: 1.25rem; text-align: center; font-size: var(--text-6); transition: rotate var(--motion-fast); }
 .reasoning[open] .reasoning-chevron { rotate: 90deg; }
 .reasoning-body {
     margin-block: var(--space-4) var(--space-2);
@@ -22257,14 +22302,14 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .reasoning-bar > .reasoning > summary { block-size: var(--control-height-sm); }
 .reasoning-bar > .btn { flex: none; }
 
-.agent-steps { --step-icon: 20px; list-style: none; margin: 0; padding: 0; font-size: var(--text-4); }
+.agent-steps { --step-icon: 1.25rem; list-style: none; margin: 0; padding: 0; font-size: var(--text-4); }
 .agent-steps > li { position: relative; padding-inline-start: calc(var(--step-icon) + var(--space-4)); padding-block-end: var(--space-5); }
 .agent-steps > li:last-child { padding-block-end: 0; }
 .agent-steps > li:not(:last-child)::before {
     content: '';
     position: absolute;
-    inset-inline-start: 9px;
-    inset-block: 24px 4px;
+    inset-inline-start: calc(var(--step-icon) / 2 - 1px);
+    inset-block: calc(var(--step-icon) + var(--space-2)) var(--space-2);
     inline-size: 2px;
     border-radius: 1px;
     background: var(--border);
@@ -22293,7 +22338,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    min-block-size: 22px;
+    min-block-size: 1.375rem;
     cursor: pointer;
     list-style: none;
 }
@@ -22303,7 +22348,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .agent-step-meta { margin-inline-start: auto; color: var(--muted); font-size: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .agent-step > .code-block { margin-block-start: var(--space-4); }
 
-.agent-plan { --plan-mark: 20px; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); font-size: var(--text-4); }
+.agent-plan { --plan-mark: 1.25rem; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); font-size: var(--text-4); }
 .agent-plan > li { display: flex; align-items: center; gap: var(--space-5); min-block-size: var(--plan-mark); }
 .agent-plan-mark {
     display: grid;
@@ -22347,8 +22392,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: 2rem;
+    block-size: 2rem;
     border-radius: var(--radius-panel);
     background: var(--warn-bg);
     color: var(--warn-fg);
@@ -22370,7 +22415,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     font-size: var(--text-4);
     font-variant-numeric: tabular-nums;
 }
-.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size: var(--text-3); overflow-wrap: anywhere; }
+.agent-approval-change > :first-child { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); overflow-wrap: anywhere; }
 .agent-approval-change > s,
 .agent-approval-change > i { color: var(--muted); }
 .agent-approval-change > strong { color: var(--fg); }
@@ -22448,7 +22493,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    min-block-size: 40px;
+    min-block-size: 2.5rem;
     padding: var(--space-3) var(--space-5);
     cursor: pointer;
     list-style: none;
@@ -22462,8 +22507,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 24px;
-    block-size: 24px;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     border-radius: var(--radius-inner);
     background: var(--surface-strong);
     color: var(--muted);
@@ -22477,6 +22522,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     white-space: nowrap;
     color: var(--fg);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-3);
     font-weight: 600;
     text-box: trim-both cap alphabetic;
@@ -22531,7 +22577,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     font-size: var(--text-4);
     font-weight: 600;
 }
-.agent-question > .choice-tiles { --choice-min: 140px; }
+.agent-question > .choice-tiles { --choice-min: 8.75rem; }
 }
 
 /* ── 66-calendar-agenda.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -22775,9 +22821,9 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
    still keeps. */
 .cal-month {
     --cal-lanes: 3;
-    --cal-event-height: 20px;
-    --cal-day-head: 28px;
-    --cal-weeknum-width: 40px;
+    --cal-event-height: 1.25rem;
+    --cal-day-head: 1.75rem;
+    --cal-weeknum-width: 2.5rem;
     display: flex;
     flex-direction: column;
     border: 1px solid var(--border);
@@ -22831,8 +22877,8 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 24px;
-    block-size: 24px;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
     padding-inline: var(--space-2);
     border-radius: var(--radius-pill);
     font-size: var(--text-3);
@@ -22858,7 +22904,7 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
     color: var(--muted);
     font-size: var(--text-2);
     font-variant-numeric: tabular-nums;
-    line-height: 24px;
+    line-height: 1.5rem;
     text-align: center;
 }
 button.cal-weeknum { background: none; border-block: none; border-inline-start: none; font-family: inherit; cursor: pointer; }
@@ -23014,13 +23060,13 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
 .cal-block :is(.cal-event-icon, .cal-event-dot) { margin-inline-end: var(--space-2); }
 
 .cal-event-avatars {
-    --avatar-size: 18px;
+    --avatar-size: 1.125rem;
     --avatar-overlap: 6px;
     --avatar-gap: 1px;
     flex-shrink: 0;
     margin-inline-start: auto;
 }
-.cal-event-avatars > .avatar { --avatar-size: 18px; --avatar-overlap: 6px; --avatar-gap: 1px; font-size: var(--text-1); letter-spacing: -0.04em; }
+.cal-event-avatars > .avatar { --avatar-size: 1.125rem; --avatar-overlap: 6px; --avatar-gap: 1px; font-size: var(--text-1); letter-spacing: -0.04em; }
 .cal-event-avatars > .avatar-more { padding-inline: var(--space-1) 0; font-size: var(--text-1); color: inherit; }
 .cal-block .cal-event-avatars { float: inline-end; margin-block-start: var(--space-1); margin-inline-start: var(--space-2); line-height: 1; }
 
@@ -23100,10 +23146,10 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .cal-week {
     --cal-days: 7;
     --cal-hours: 24;
-    --cal-hour-height: 48px;
-    --cal-gutter: 56px;
+    --cal-hour-height: 3rem;
+    --cal-gutter: 3.5rem;
     --cal-day-min: 0px;
-    --cal-week-max-height: 560px;
+    --cal-week-max-height: 35rem;
     display: flex;
     flex-direction: column;
     min-inline-size: calc(var(--cal-gutter) + var(--cal-days) * var(--cal-day-min));
@@ -23285,9 +23331,9 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .cal-timeline {
     --cal-columns: 7;
     --cal-lanes: 2;
-    --cal-event-height: 20px;
-    --cal-label-width: 136px;
-    --cal-column-min: 32px;
+    --cal-event-height: 1.25rem;
+    --cal-label-width: 8.5rem;
+    --cal-column-min: 2rem;
     --cal-at: 0;
     --cal-label-edge: var(--shadow-edge-start);
     position: relative;
@@ -23427,7 +23473,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
    date picker below. */
 .cal-year {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr));
     gap: var(--space-7);
 }
 .cal-year-month { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -23450,7 +23496,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     font-variant-numeric: tabular-nums;
 }
 .cal-month--mini .cal-day + .cal-day { border-inline-start: none; }
-.cal-month--mini { --cal-weeknum-width: 28px; }
+.cal-month--mini { --cal-weeknum-width: 1.75rem; }
 .cal-month--mini .cal-weeknum {
     display: flex;
     align-items: center;
@@ -23522,7 +23568,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    block-size: 24px;
+    min-block-size: 1.5rem;
     color: var(--fg-soft);
     font-size: var(--text-2);
     line-height: round(1.5em, 2px);
@@ -23531,9 +23577,9 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     text-transform: none;
 }
 .cal-holiday > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-4); }
-.cal-weekday > .cal-holiday { block-size: auto; }
+.cal-weekday > .cal-holiday { block-size: auto; min-block-size: 0; }
 .cal-holiday-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@container cal-cell (max-width: 72px) {
+@container cal-cell (max-width: 4.5rem) {
     .cal-holiday-name { display: none; }
 }
 
@@ -23582,7 +23628,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    block-size: 20px;
+    min-block-size: 1.25rem;
     padding: 0 var(--space-2);
     border: none;
     border-radius: var(--radius-pill);
@@ -23645,7 +23691,7 @@ button.cal-mark[aria-expanded="true"] { background: var(--brand-tint); color: va
    on the days the app has worked out: `--range-start`, `--in-range` and `--range-end`.
    The band runs between them edge to edge; the ends are solid. Keys beyond Tab are the
    app's: the days are ordinary buttons. */
-.datepicker { inline-size: 288px; max-inline-size: calc(100vw - 32px); padding: var(--space-5); }
+.datepicker { inline-size: 18rem; max-inline-size: calc(100vw - 32px); padding: var(--space-5); }
 .datepicker-head {
     display: flex;
     align-items: center;
@@ -23793,7 +23839,7 @@ button.cal-more:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: var(--brand-text); }
 
 .cal-event-list {
-    --cal-event-height: 24px;
+    --cal-event-height: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -23861,7 +23907,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     /* Past the day number, which keeps the start of the head: its padding, then a
        head's height, which a number's pill is no wider than. */
     padding-inline: calc(var(--space-3) + var(--cal-day-head) + var(--space-1)) var(--space-3);
-    line-height: 24px;
+    line-height: 1.5rem;
 }
 .cal-row-events > .cal-event--background ~ :not(.cal-event--background) { position: relative; z-index: 1; }
 .cal-timeline-row > .cal-row-events > .cal-event--background {
@@ -24244,7 +24290,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 24px;
+    min-height: 1.5rem;
     padding: 0 var(--space-4);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-pill);
@@ -24290,8 +24336,8 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     gap: var(--space-1);
 }
 .chat-emoji {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
     border: none;
     border-radius: var(--radius-inner);
     background: none;
@@ -24551,6 +24597,12 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    on Escape and light dismiss, and needs no script to show. Fixed in the same
    corner, a phone's full width, a desktop's card. Its parts are the thread and the
    composer above, under a head that names the conversation and closes it. */
+/* The launcher's size is stated once: the launcher draws it, and the flyover sits above it and
+   is as tall as what is left. `html`, not `:root`, which holds tokens only. */
+html {
+    --chat-launcher-size: 3.25rem;
+    --chat-flyover-offset: calc(var(--space-8) + var(--chat-launcher-size) + var(--space-4));
+}
 .chat-launcher {
     position: fixed;
     inset-block-end: calc(var(--space-8) + var(--safe-block-end));
@@ -24559,8 +24611,8 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 52px;
-    height: 52px;
+    width: var(--chat-launcher-size);
+    height: var(--chat-launcher-size);
     border: none;
     border-radius: 50%;
     background: var(--brand-solid);
@@ -24575,15 +24627,15 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     position: absolute;
     top: -4px;
     inset-inline-end: -4px;
-    min-width: 20px;
-    height: 20px;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--danger-solid);
     color: var(--danger-on-solid);
     font-size: var(--text-2);
     font-weight: 600;
-    line-height: 20px;
+    line-height: 1.25rem;
     text-align: center;
     box-shadow: 0 0 0 2px var(--bg);
     /* Its capitals in the middle of its height: see 06-base-elements.css. */
@@ -24595,13 +24647,13 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     inset: auto;
     margin: 0;
     position: fixed;
-    inset-block-end: calc(var(--space-8) + 52px + var(--space-4) + var(--safe-block-end));
+    inset-block-end: calc(var(--chat-flyover-offset) + var(--safe-block-end));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 550;
     display: none;
     flex-direction: column;
-    width: min(380px, calc(100vw - 2 * var(--space-8)));
-    height: min(560px, calc(100dvh - 120px - var(--safe-block-end)));
+    width: min(23.75rem, calc(100vw - 2 * var(--space-8)));
+    height: min(35rem, calc(100dvh - var(--chat-flyover-offset) - 2 * var(--space-8) - var(--safe-block-end)));
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
@@ -24627,7 +24679,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 /* On a phone the flyover is the screen: a 380px card with a margin around it is
    most of a phone anyway, and the keyboard needs the rest. A viewport query and not a
    container one, because the flyover is fixed to the viewport it fills. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .chat-flyover {
         inset: 0;
         width: 100%;
@@ -24699,8 +24751,8 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    its own: rows meet the panel's edges. Out of a popover — a drawer, a page of its own —
    it is the same block, as wide as its place allows. */
 .inbox {
-    --inbox-width: 380px;
-    --inbox-list-height: min(440px, 60vh);
+    --inbox-width: 23.75rem;
+    --inbox-list-height: min(27.5rem, 60dvh);
     width: var(--inbox-width);
     max-width: min(100%, calc(100vw - var(--space-8) * 2));
     padding: 0;
@@ -24724,7 +24776,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     max-width: calc(100vw - var(--space-8) * 2);
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
 }
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .popover.inbox {
         position-area: block-end span-all;
         width: calc(100vw - var(--space-4) * 2);
@@ -25081,7 +25133,7 @@ button.inbox-item-title {
 .chat-message--agent { max-width: 100%; align-items: flex-start; gap: var(--space-6); }
 .chat-message--agent > .agent-avatar { --size: 28px; }
 .chat-message--agent > .chat-body { flex: 1; gap: var(--space-5); }
-.chat-message--agent > .chat-body > .chat-meta:first-child { min-block-size: 28px; padding-inline: 0; }
+.chat-message--agent > .chat-body > .chat-meta:first-child { min-block-size: 1.75rem; padding-inline: 0; }
 .chat-message--agent .chat-bubble {
     padding: 0;
     background: none;
@@ -25129,8 +25181,8 @@ button.inbox-item-title {
 .citation {
     display: inline-grid;
     place-items: center;
-    min-inline-size: 18px;
-    block-size: 18px;
+    min-inline-size: 1.125rem;
+    min-block-size: 1.125rem;
     margin-inline: var(--space-1);
     padding: 0 var(--space-2);
     vertical-align: 1px;
@@ -25146,7 +25198,7 @@ button.inbox-item-title {
 .citation:hover,
 .citation:focus-visible { background: var(--agent-tint); color: var(--accent-text); outline: none; }
 .citation:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
-.citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
+.citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr)); gap: var(--space-4); }
 .source-card {
     display: grid;
     align-content: start;
@@ -25166,8 +25218,8 @@ button.inbox-item-title {
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: 1rem;
+    min-block-size: 1rem;
     border-radius: var(--radius-small);
     background: var(--surface-strong);
     color: var(--fg-soft);
@@ -25414,7 +25466,7 @@ button.inbox-item-title {
 .output {
     --output-level-width: 8ch;
     --output-source-width: 20ch;
-    --output-max-height: 320px;
+    --output-max-height: 20rem;
     display: block;
     max-height: var(--output-max-height);
     overflow-y: auto;
@@ -25841,7 +25893,7 @@ button.inbox-item-title {
 .test-case--skip > i { color: var(--muted); }
 
 .test-suite-name,
-.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-3); }
+.test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); }
 .test-suite-count { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; }
 .test-time { flex: none; color: var(--muted); font-size: var(--text-3); font-weight: 400; font-variant-numeric: tabular-nums; }
 .test-suite-name,
@@ -26001,7 +26053,7 @@ button.inbox-item-title {
     flex-direction: column;
     align-items: center;
     gap: var(--space-6);
-    max-width: 280px;
+    max-width: 17.5rem;
     padding: var(--space-8);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -26018,8 +26070,8 @@ button.inbox-item-title {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     background: var(--surface-strong);
     border-radius: 50%;
     color: var(--muted);
@@ -26699,17 +26751,17 @@ button.inbox-item-title {
    between the steps, so an overview of a few stages fits instead of scrolling.
    ─────────────────────────────────────────────────────────────────────────── */
 .workflow {
-    --workflow-node: 232px;
-    --workflow-head: 36px;
+    --workflow-node: 14.5rem;
+    --workflow-head: 2.25rem;
     --workflow-pad: var(--space-6);
     --workflow-wire: 2px;
     --workflow-gap: calc(var(--space-11) + var(--space-4));
     --workflow-lanes: var(--space-9);
     --workflow-curve: 10px;
-    --workflow-mark: 18px;
+    --workflow-mark: 1.125rem;
     --workflow-drop: var(--space-11);
-    --workflow-pill: 22px;
-    --workflow-end: 30px;
+    --workflow-pill: 1.375rem;
+    --workflow-end: 1.875rem;
     /* The centre of the head, from the top of the row: the node's 1px border, its
        padding, half its head. Every wire is hung on this line. */
     --workflow-port: calc(1px + var(--workflow-pad) + var(--workflow-head) / 2);
@@ -26764,7 +26816,7 @@ button.inbox-item-title {
        every branch arrive there as one. */
     --workflow-flow-ahead: 135deg;
     --workflow-flow-up: 45deg;
-    --workflow-flow-spacing: 240px;
+    --workflow-flow-spacing: 15rem;
     --workflow-flow-comet: 40px;
     --workflow-flow-speed: 1;
     --workflow-flow-packets: 1;
@@ -26827,38 +26879,38 @@ button.inbox-item-title {
 }
 
 .workflow--sm {
-    --workflow-node: 184px;
-    --workflow-head: 28px;
+    --workflow-node: 11.5rem;
+    --workflow-head: 1.75rem;
     --workflow-pad: var(--space-4);
     --workflow-gap: var(--space-10);
     --workflow-lanes: var(--space-7);
     --workflow-curve: 8px;
-    --workflow-mark: 14px;
+    --workflow-mark: 0.875rem;
     --workflow-drop: var(--space-10);
 }
 .workflow--xl {
-    --workflow-node: 360px;
-    --workflow-head: 64px;
+    --workflow-node: 22.5rem;
+    --workflow-head: 4rem;
     --workflow-pad: var(--space-9);
     --workflow-wire: 4px;
     --workflow-gap: calc(var(--space-11) * 2);
     --workflow-lanes: var(--space-11);
     --workflow-curve: 20px;
-    --workflow-mark: 30px;
+    --workflow-mark: 1.875rem;
     --workflow-drop: calc(var(--space-11) + var(--space-9));
-    --workflow-pill: 32px;
-    --workflow-end: 48px;
-    --workflow-flow-spacing: 400px;
+    --workflow-pill: 2rem;
+    --workflow-end: 3rem;
+    --workflow-flow-spacing: 25rem;
     --workflow-flow-comet: 72px;
 }
 .workflow--lg {
-    --workflow-node: 288px;
-    --workflow-head: 48px;
+    --workflow-node: 18rem;
+    --workflow-head: 3rem;
     --workflow-pad: var(--space-7);
     --workflow-gap: calc(var(--space-11) + var(--space-9));
     --workflow-lanes: var(--space-10);
     --workflow-curve: 14px;
-    --workflow-mark: 22px;
+    --workflow-mark: 1.375rem;
 }
 
 .workflow-path {
@@ -27024,7 +27076,7 @@ button.inbox-item-title {
     color: var(--fg);
     font-size: var(--text-5);
     font-weight: 600;
-    line-height: 20px;
+    line-height: 1.25rem;
     /* A word is never cut without a hyphen — "Kategorisi|eren" in a squeezed strip. With
        a `lang` on the page the browser hyphenates; without one, a node is as wide as its
        longest word and the strip scrolls. */
@@ -27040,7 +27092,7 @@ button.inbox-item-title {
     overflow-x: clip;
     color: var(--muted);
     font-size: var(--text-3);
-    line-height: 16px;
+    line-height: 1rem;
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -27809,16 +27861,16 @@ button.inbox-item-title {
 
 
 /* ── Sizes ────────────────────────────────────────────────────────────────── */
-.workflow--sm .workflow-node-title { font-size: var(--text-4); line-height: 16px; }
-.workflow--sm .workflow-node-meta { font-size: var(--text-2); line-height: 12px; }
+.workflow--sm .workflow-node-title { font-size: var(--text-4); line-height: 1rem; }
+.workflow--sm .workflow-node-meta { font-size: var(--text-2); line-height: 0.75rem; }
 .workflow--sm .workflow-node-icon { font-size: var(--text-6); }
 .workflow--sm .workflow-node { gap: var(--space-4); font-size: var(--text-3); }
-.workflow--lg .workflow-node-title { font-size: var(--text-7); line-height: 26px; }
-.workflow--lg .workflow-node-meta { font-size: var(--text-4); line-height: 22px; }
+.workflow--lg .workflow-node-title { font-size: var(--text-7); line-height: 1.625rem; }
+.workflow--lg .workflow-node-meta { font-size: var(--text-4); line-height: 1.375rem; }
 .workflow--lg .workflow-node-icon { font-size: var(--text-9); border-radius: var(--radius-panel); }
 .workflow--lg .workflow-node { gap: var(--space-6); font-size: var(--text-5); }
-.workflow--xl .workflow-node-title { font-size: var(--text-10); line-height: 36px; }
-.workflow--xl .workflow-node-meta { font-size: var(--text-7); line-height: 28px; }
+.workflow--xl .workflow-node-title { font-size: var(--text-10); line-height: 2.25rem; }
+.workflow--xl .workflow-node-meta { font-size: var(--text-7); line-height: 1.75rem; }
 .workflow--xl .workflow-node-icon { font-size: var(--text-10); border-radius: var(--radius-panel); }
 .workflow--xl .workflow-node { gap: var(--space-7); font-size: var(--text-7); }
 .workflow--xl .workflow-node-now { font-size: var(--text-6); }
@@ -27830,9 +27882,8 @@ button.inbox-item-title {
    run of a few hundred steps spent most of every frame on the parts nobody could see.
    27-workflow.js marks each part of a diagram — a step, a fork, a loop — that is well
    out of view with data-workflow-away, and the browser skips rendering it until it
-   comes back, at the size it last had. A part in view is never contained, so nothing
+   comes back, at the size it last had, and a part that was never drawn is not let go. A part in view is never contained, so nothing
    opened from a node is clipped. */
-.workflow > li { contain-intrinsic-size: auto none; }
 .workflow > [data-workflow-away] { content-visibility: auto; }
 
 /* ── Showing the step at work ───────────────────────────────────────────────
@@ -27870,7 +27921,7 @@ button.inbox-item-title {
     flex-direction: column;
     align-items: stretch;
 }
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
     .workflow--auto {
         --workflow-axis: down;
         --workflow-axis-x: 0;
@@ -28100,9 +28151,9 @@ button.inbox-item-title {
    words too — the option's own text, or a `.visually-hidden` "chosen". Every option
    shares one set of columns, so the meters and the scores line up down the list. */
 .workflow-decision {
-    --workflow-mark: 16px;
+    --workflow-mark: 1rem;
     display: grid;
-    grid-template-columns: var(--workflow-mark) minmax(0, 1fr) minmax(48px, 28%) auto;
+    grid-template-columns: var(--workflow-mark) minmax(0, 1fr) minmax(3rem, 28%) auto;
     column-gap: var(--space-5);
     row-gap: var(--space-6);
     align-items: center;
@@ -28291,6 +28342,26 @@ button.inbox-item-title {
 :is(.form-check, .switch):has(input[aria-readonly="true"]) input { opacity: 1; }
 }
 
+/* ── 69-monospace-parts.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── Sans parts inside monospace parts ────────────────────────────────────────
+   Monospace text beside running text carries `font-size-adjust` (06-base-elements.css and the
+   parts that set a monospace family), and both the adjustment and the family are inherited. What
+   is set inside such a part and is not its text — an icon, a badge, a button, a chip, an avatar,
+   a count — keeps its own: no adjustment, and the page's typeface as the sans token sets it, not the
+   monospace of the part around it and not a family an ancestor set. Everywhere else these parts inherit the page's typeface, as
+   they did. These selectors outrank a part's own `font-family: inherit` by specificity, so the
+   part's place in the order does not matter; it sits after the components it names. */
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-size-adjust: none;
+}
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-family: var(--font-sans);
+}
+}
+
 /* ── 69-motion.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Motion for rows ─────────────────────────────────────────────────────────
@@ -28404,8 +28475,8 @@ button.inbox-item-title {
 .timeline {
     --timeline-line: 1px;
     --timeline-dot: 13px;
-    --timeline-marker: 27px;
-    --timeline-lead: 17px;
+    --timeline-marker: 1.6875rem;
+    --timeline-lead: round(calc(var(--text-4) * 1.3), 1px);
     --timeline-gap: var(--space-7);
     --timeline-surface: var(--surface-here, var(--bg));
     list-style: none;
@@ -28635,8 +28706,8 @@ button.inbox-item-title {
    Not for a narrow column. The gutter costs horizontal space the entries then do not
    have, and the entry text starts wrapping to three words a line. */
 .timeline--aside {
-    --timeline-aside: 68px;
-    --timeline-lead: 21px;
+    --timeline-aside: 4.25rem;
+    --timeline-lead: round(calc(var(--text-4) * 1.6), 1px);
     padding-inline-start: calc(var(--timeline-aside) + var(--timeline-marker) / 2 + var(--space-4));
 }
 .timeline--aside > li > .timeline-when {
@@ -30055,7 +30126,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     line-height: round(1.4em, 2px);
     text-transform: uppercase;
 }
-.text-mono  { font-family: var(--font-mono); }
+.text-mono  { font-family: var(--font-mono); font-size-adjust: 0.52; }
 /* Digits that line up down a column, for anything a reader compares. */
 .text-nums  { font-variant-numeric: tabular-nums; }
 .text-nowrap { white-space: nowrap; }
@@ -30396,9 +30467,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     --page-rhythm: var(--space-5);
     --page-pad: var(--space-7);
     --page-banner-pad-block: var(--space-3);
-    --control-height-sm: 24px;
-    --control-height: 30px;
-    --control-height-lg: 38px;
+    --control-height-sm: max(24px, 1.5rem);
+    --control-height: 1.875rem;
+    --control-height-lg: 2.375rem;
 }
 
 :root :where([data-density="touch"]),
@@ -30415,9 +30486,11 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
        page takes it back (DensityScopeTests). */
     --page-pad: var(--space-9);
     --page-banner-pad-block: var(--space-7);
-    --control-height-sm: 36px;
-    --control-height: 44px;
-    --control-height-lg: 52px;
+    /* A touch target keeps its pixels as a floor, as the field's text does: it never shrinks under a
+       smaller root size, and grows with a larger one. */
+    --control-height-sm: max(36px, 2.25rem);
+    --control-height: max(44px, 2.75rem);
+    --control-height-lg: max(52px, 3.25rem);
 }
 
 :root :where([data-density="comfortable"]) {
@@ -30431,9 +30504,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     --page-rhythm: var(--space-7);
     --page-pad: var(--space-9);
     --page-banner-pad-block: var(--space-5);
-    --control-height-sm: 28px;
-    --control-height: 36px;
-    --control-height-lg: 44px;
+    --control-height-sm: 1.75rem;
+    --control-height: 2.25rem;
+    --control-height-lg: max(44px, 2.75rem);
 }
 
 /* ═══ A coarse pointer ══════════════════════════════════════════════════════

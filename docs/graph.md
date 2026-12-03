@@ -477,3 +477,7 @@ and loaded by relative import from `Sedna.UI.graph.js`, which `Sedna.UI.js` impo
 
 The versions are in `wwwroot/lib/cytoscape/VENDORED.txt` and `THIRD-PARTY-NOTICES.md`, and a test
 holds the two together. The package's size and a page's download are measured in the release notes.
+
+## Text size
+
+A record's name, a box's width and height, a link's name and the spacing a layout leaves are in pixels at a text size of 16 and follow the root font size of the page, read when the graph starts and again whenever the root size changes, whatever changed it. A page of several graphs rescales each from the size it was last drawn at. On a change the boxes are measured again and the records keep the places they have, the whole drawing growing or shrinking about its centre by the ratio of the two sizes, so an arrangement the reader made survives and the spacing follows the text. The layout is not run again.

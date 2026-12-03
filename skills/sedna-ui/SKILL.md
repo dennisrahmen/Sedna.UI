@@ -75,10 +75,16 @@ Every component is exact in every state it supports and combines with any other.
 needs is reached in this order:
 
 1. **A token** — the component's own value, in `wwwroot/css/brand.css` or inline
-   (`style="--modal-width: 1200px"`).
+   (`style="--modal-width: 75rem"`).
 2. **A variant** — a modifier class the library ships.
 3. **A class of this app's own**, prefixed with this app's name (`.<APP-PREFIX>-…`), on the element.
    It may set any property; the library never declares that name, so it survives upgrades.
+
+**Units in this app's own CSS follow the library's.** A text size, a width that holds text (a column, a
+dialog, a panel; `ch` where a count of letters is meant) and a minimum height are in `rem`, so an app or
+reader that sets a root size moves them with the library's. A hairline, a corner, a shadow, spacing and a
+drawn graphic stay in pixels, and a breakpoint that depends on how much text fits is in `rem`. Never a
+`px` font size, and never a fixed `height` on something that holds text: `min-height`.
 
 Never write a rule for a class name the library owns. If a token or variant is missing, use step 3 now
 and request the token or variant upstream — see *Requesting a library change*.
@@ -231,7 +237,7 @@ on the element, not a class to override. `--toolbar-input-width`, `--search-max`
 `--scroll-max`, `--output-max-height`, `--skeleton-width` / `--skeleton-height`, `--page-gap`, `--sidebar-width`, `--nav-indent`,
 `--prose-measure`, `--deck-height`, `--form-combo-panel-width`,
 `--col-control-min` / `--col-control-max`, `--col-prose-min` / `--col-prose-max`. Set one inline —
-`style="--search-max: 340px"` — rather than declaring `max-width` for a library class, which the
+`style="--search-max: 21.25rem"` — rather than declaring `max-width` for a library class, which the
 section below is about. If the number you need has no knob, that is a request for the library.
 
 The same goes for a border, a corner, a position or a padding written inline beside a library class.
@@ -334,7 +340,7 @@ the catalogue's Workflow pages. It is markup and classes; no script draws it.
 - **A diagram that scrolls takes `tabindex="0"`**, so the keyboard can reach it, and `data-follow` keeps
   the step at work in view in one wider than its container.
 - **On a phone or a tablet held upright** the diagram runs down: `--down`, or `--auto` to run across on
-  a wide screen and down below 640px. Same markup either way.
+  a wide screen and down below 40rem. Same markup either way.
 - **Showing rather than reading** — a wall screen, a tablet — is `--xl` or `--lg`, `--fill` and
   `--focus` (only the step at work opens), with a `data-fullscreen` button. Other colours are
   `--workflow-trail` and `--workflow-flow`/`-line`/`-tint`/`-glow`, set from tokens; never restyle the

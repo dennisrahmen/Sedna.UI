@@ -20,8 +20,8 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 2rem;
+    min-height: 2rem;
     padding: 0 var(--space-4);
     background: none;
     border: 1px solid transparent;
@@ -51,7 +51,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
+    min-width: 1.5rem;
     color: var(--muted);
     user-select: none;
 }
@@ -310,13 +310,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .page-toc-list > li:has(> .page-toc-list .page-toc-link[aria-current="location"]) > .page-toc-link { color: var(--fg); }
 
 /* Beside the content: where the split keeps its aside in view. */
-@container sedna-split (width >= 560px) {
+@container sedna-split (width >= 35rem) {
     .sedna-split--stack-sm.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
 }
-@container sedna-split (width >= 900px) {
+@container sedna-split (width >= 56.25rem) {
     .sedna-split--stack-md.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
 }
-@container sedna-split (width >= 1200px) {
+@container sedna-split (width >= 75rem) {
     .sedna-split--stack-lg.sedna-split--sticky > .sedna-split-aside { --page-toc-beside: sticky; }
 }
 /* A scroller clips at its padding box, so it is padded by the 1px the current link's
@@ -464,8 +464,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     display: flex;
     align-items: center;
     justify-content: center;
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
     margin-inline-start: auto;
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
@@ -479,7 +479,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .back-to-top:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
 /* A flowing page on a phone is not a scroller: the viewport is, and nothing pads it
    clear of the home indicator or the bottom bar. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow > .content > .page .back-to-top:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(var(--space-8) + var(--safe-block-end));
     }

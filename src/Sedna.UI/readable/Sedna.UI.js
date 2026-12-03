@@ -10749,7 +10749,8 @@ window.sednaUi = window.sednaUi || {};
         var block = handle.getAttribute('aria-orientation') !== 'vertical';
         return {
             target: target, measured: measured, block: block,
-            property: properties(handle)[0], key: handle.getAttribute('data-resize-key')
+            property: properties(handle)[0], key: handle.getAttribute('data-resize-key'),
+            step: stepOf(handle)
         };
     }
 
@@ -10807,7 +10808,17 @@ window.sednaUi = window.sednaUi || {};
     /* `aria-valuemin` and `aria-valuemax`, else the handle's `--resize-min` and
        `--resize-max`: registered lengths, so the browser has already resolved a rem or a
        percentage to pixels, and `none` where nothing set one. */
+    /* A length an app wrote in a data attribute of the handle: pixels, or `rem` — the root's own font
+       size, so a size that holds text, an hour of a calendar, is the same number of lines at any text
+       size. An `aria-value*` is a number and never has a unit. */
+    function lengthOf(text) {
+        var s = String(text === null || text === undefined ? '' : text).trim();
+        var n = parseFloat(s);
+        return /rem$/.test(s) ? n * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) : n;
+    }
+
     function bounds(handle) {
+        // ARIA values are numbers, in pixels here: a bound in rem goes in `--resize-min` or `--resize-max`.
         var min = parseFloat(handle.getAttribute('aria-valuemin'));
         var max = parseFloat(handle.getAttribute('aria-valuemax'));
         if (isNaN(min) || isNaN(max)) {
@@ -10819,7 +10830,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function stepOf(handle) {
-        var s = parseFloat(handle.getAttribute('data-resize-step'));
+        var s = lengthOf(handle.getAttribute('data-resize-step'));
         return isNaN(s) || s <= 0 ? 8 : s;
     }
 
@@ -10834,7 +10845,7 @@ window.sednaUi = window.sednaUi || {};
     function done(p, value, folded, panels) {
         var event = new CustomEvent('sedna-resize', {
             bubbles: true,
-            detail: { property: p.property, value: value, folded: !!folded, key: p.key }
+            detail: { property: p.property, value: value, folded: !!folded, key: p.key, step: p.step === undefined ? null : p.step }
         });
         // A panel grid's resize carries the arrangement as well.
         if (panels) event.detail.panels = panels;
@@ -10842,7 +10853,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function foldAt(handle) {
-        var f = parseFloat(handle.getAttribute('data-resize-fold'));
+        var f = lengthOf(handle.getAttribute('data-resize-fold'));
         return isNaN(f) ? null : f;
     }
 
@@ -11529,8 +11540,54 @@ window.sednaUi = window.sednaUi || {};
     // Swept when what is in view can change — a scroll anywhere, a resize, a change
     // inside a diagram — and never while a diagram only sits there moving its light: an
     // observer of every part is checked again on every frame that paints.
+    //
+    // A part let go keeps the size it had, written on it as its `contain-intrinsic-size`: the
+    // content box the browser last gave it — that property sets the content box, and the padding
+    // is added around it — which is fractional, so a diagram with parts let go is exactly the
+    // size it is with none. Only a diagram that changes size without the sweep having
+    // done it — a media query, a font, a panel beside it, the root font size — has its own parts
+    // brought back, and let go again at the size they have then.
     var AWAY = 'data-workflow-away';
+    var KEPT = 'contain-intrinsic-size';
     var queued = false;
+    // A diagram's border box as it was last seen.
+    var seen = new WeakMap();
+    // The diagrams observed. Gone from the page, unobserved.
+    var diagrams = new Map();
+    // The marks and the kept sizes are this script's own writes: what they cause is not looked at.
+    var own = null;
+    var rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+    function sizeOf(entry) {
+        var box = entry.borderBoxSize && entry.borderBoxSize[0];
+        return box ? { w: box.inlineSize, h: box.blockSize } : { w: entry.contentRect.width, h: entry.contentRect.height };
+    }
+
+    var diagramWatch = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var now = sizeOf(entries[i]), was = seen.get(entries[i].target);
+            seen.set(entries[i].target, now);
+            if (was && (Math.abs(was.w - now.w) > 0.01 || Math.abs(was.h - now.h) > 0.01)) release(entries[i].target);
+        }
+    });
+
+    // The content box a drawn part has, asked of the browser once and then let go of: it is what
+    // `contain-intrinsic-size` sets, the padding and the border being added around it, and it is in
+    // the part's own pixels, whatever zoom is above it. A part is only ever asked while it is drawn.
+    var pending = new Set();
+    var measure = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var part = entries[i].target;
+            measure.unobserve(part);
+            pending.delete(part);
+            var box = entries[i].contentBoxSize && entries[i].contentBoxSize[0];
+            if (!part.isConnected || part.hasAttribute(AWAY) || !box) continue;
+            part.style.setProperty(KEPT, box.inlineSize + 'px ' + box.blockSize + 'px');
+            part.setAttribute(AWAY, '');
+        }
+        // What was let go may have come back into view meanwhile: the sweep says.
+        soon();
+    });
 
     function sweep(diagram) {
         var box = diagram.getBoundingClientRect();
@@ -11540,24 +11597,92 @@ window.sednaUi = window.sednaUi || {};
         var top = Math.max(box.top, 0) - vh / 2, bottom = Math.min(box.bottom, vh) + vh / 2;
         var items = diagram.children;
         for (var i = 0; i < items.length; i++) {
-            var r = items[i].getBoundingClientRect();
+            var part = items[i];
+            var gone = part.hasAttribute(AWAY);
+            var r = part.getBoundingClientRect();
+            // A part that has no size has not been drawn: the browser has none of it to keep, and
+            // letting it go would fold it to nothing for good. It is left alone until it has one.
+            if (r.width === 0 && r.height === 0 && !gone) continue;
             var away = r.right < left || r.left > right || r.bottom < top || r.top > bottom;
-            if (items[i].hasAttribute(AWAY) !== away) items[i].toggleAttribute(AWAY, away);
+            if (gone === away) {
+                // An app's render can rewrite the style attribute and take the kept size with it.
+                if (gone && !part.style.getPropertyValue(KEPT)) { part.removeAttribute(AWAY); soon(); }
+                continue;
+            }
+            if (away) {
+                if (!pending.has(part)) { pending.add(part); measure.observe(part); }
+                continue;
+            }
+            part.style.removeProperty(KEPT);
+            part.removeAttribute(AWAY);
         }
+        var mine = diagrams.get(diagram);
+        if (mine) mine.takeRecords();
+    }
+
+    // What has left the page is let go of: a diagram's observers, and a part not yet measured.
+    function forget() {
+        diagrams.forEach(function (watch, diagram) {
+            if (!diagram.isConnected) { diagramWatch.unobserve(diagram); watch.disconnect(); diagrams.delete(diagram); }
+        });
+        pending.forEach(function (part) {
+            if (!part.isConnected) { measure.unobserve(part); pending.delete(part); }
+        });
     }
 
     function sweepAll() {
         queued = false;
+        var now = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        var rootChanged = now !== rootSize;
+        rootSize = now;
+        forget();
         var all = document.querySelectorAll('.workflow');
-        for (var i = 0; i < all.length; i++) sweep(all[i]);
+        for (var i = 0; i < all.length; i++) {
+            if (!diagrams.has(all[i])) { diagrams.set(all[i], inside(all[i])); diagramWatch.observe(all[i]); }
+            // Every size kept was in the old root size, whether or not the diagram's own box moved.
+            if (rootChanged) release(all[i]);
+            else sweep(all[i]);
+        }
     }
 
-    // Two frames on: a part has to be drawn once before it is let go, or the browser has
-    // no size of it to keep and it folds to nothing — at load, and for a part just added.
+    // A state that resizes a node, a part added or taken away, and an app's render of a part's style,
+    // inside one diagram only. What the sweep writes is taken back from it.
+    function inside(diagram) {
+        var watch = new MutationObserver(function (records) {
+            var again = false;
+            for (var i = 0; i < records.length; i++) {
+                var t = records[i].target;
+                if (records[i].attributeName === 'style') {
+                    // A part let go that has lost its kept size is brought back, and let go again at the size it then has.
+                    if (t.hasAttribute && t.hasAttribute(AWAY) && !t.style.getPropertyValue(KEPT)) { t.removeAttribute(AWAY); again = true; }
+                } else again = true;
+            }
+            watch.takeRecords();
+            if (again) soon();
+        });
+        watch.observe(diagram, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class', 'style'] });
+        return watch;
+    }
+
+    // Two frames on, and a part with a size only: a part has to be drawn once before it is let go,
+    // or the browser has no size of it to keep and it folds to nothing — at load, for a part just
+    // added, and where the frames passed before the page painted it.
     function soon() {
         if (queued) return;
         queued = true;
         requestAnimationFrame(function () { requestAnimationFrame(sweepAll); });
+    }
+
+    // The parts of one diagram, brought back: they are let go again at the size they have now.
+    function release(diagram) {
+        var gone = diagram.querySelectorAll(':scope > [' + AWAY + ']');
+        for (var i = 0; i < gone.length; i++) {
+            gone[i].removeAttribute(AWAY);
+            gone[i].style.removeProperty(KEPT);
+        }
+        var mine = diagrams.get(diagram);
+        if (mine) mine.takeRecords();
+        soon();
     }
 
     function inDiagram(node) {
@@ -11569,13 +11694,18 @@ window.sednaUi = window.sednaUi || {};
         soon();
         document.addEventListener('scroll', soon, { capture: true, passive: true });
         window.addEventListener('resize', soon, { passive: true });
-        // Parts added or taken away, and a state that resizes a node. The mark itself is
-        // an attribute this does not watch, or it would sweep again on its own sweep.
-        new MutationObserver(function (records) {
+        // A diagram added to the page or taken away, and the root's own attributes — its font size. Nothing else on the
+        // page is looked at: a diagram's own changes are watched on the diagram.
+        own = new MutationObserver(function (records) {
+            var added = false;
             for (var i = 0; i < records.length; i++) {
-                if (inDiagram(records[i].target)) { soon(); return; }
+                if (records[i].removedNodes.length) forget();
+                if (!added && [].some.call(records[i].addedNodes, inDiagram)) added = true;
             }
-        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class'] });
+            if (added) soon();
+        });
+        own.observe(document.documentElement, { childList: true, subtree: true });
+        new MutationObserver(soon).observe(document.documentElement, { attributes: true });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchAll);
@@ -13264,7 +13394,7 @@ window.sednaUi = window.sednaUi || {};
 
     function check() {
         var vv = window.visualViewport;
-        if (!vv || window.innerWidth > 560 || !document.querySelector('.layout--flow')) return;
+        if (!vv || !window.matchMedia('(max-width: 35rem)').matches || !document.querySelector('.layout--flow')) return;
         var shifted = vv.offsetTop > 0.5 || window.innerHeight - vv.height > 1;
         if (!shifted) { nudged = false; return; }
         if (nudged || typing() || Math.abs(vv.scale - 1) > 0.01) return;

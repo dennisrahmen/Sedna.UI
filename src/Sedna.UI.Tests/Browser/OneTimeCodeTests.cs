@@ -31,7 +31,8 @@ public class OneTimeCodeTests : ScriptTestBase
           const input = document.getElementById(id), box = input.parentElement;
           const cs = getComputedStyle(input), bs = getComputedStyle(box);
           const n = Number(bs.getPropertyValue('--code-length'));
-          const cell = parseFloat(bs.getPropertyValue('--code-cell'));
+          const lengthPx = v => { const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden;inline-size:' + v; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w; };
+          const cell = lengthPx(bs.getPropertyValue('--code-cell'));
           const probe = document.createElement('span');
           probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;direction:ltr;padding:0;border:0;';
           for (const p of ['fontFamily','fontSize','fontWeight','fontVariantNumeric','letterSpacing']) probe.style[p] = cs[p];
@@ -182,7 +183,8 @@ public class OneTimeCodeEdgeTests : ScriptTestBase
           const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
           const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
           const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-          const cell = parseFloat(getComputedStyle(document.getElementById(id + '-box')).getPropertyValue('--code-cell'));
+          const lengthPx = v => { const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden;inline-size:' + v; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w; };
+          const cell = lengthPx(getComputedStyle(document.getElementById(id + '-box')).getPropertyValue('--code-cell'));
           const y = Math.floor(img.height / 2);
           const px = x => Array.from(g.getImageData(Math.round(x), y, 1, 1).data.slice(0, 3));
           const ground = px(cell / 2);

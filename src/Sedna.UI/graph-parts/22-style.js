@@ -52,11 +52,16 @@ const HOLD_FLOOR = 0.4;
 // The engine's zoom range, at a scale of 1.
 const MIN_ZOOM = 0.05;
 const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
-const LABEL_MAX_PX = 180;
+/* Every size a name is drawn at, and every measure of a box that holds one, is in pixels at the text
+   size of 16 and follows the page's own: the root font size, as a chart's text follows it. Each graph
+   keeps the scale it was last drawn at (`options.textScale`), so a page of several graphs rescales each
+   from its own, and the root's size is read once for a restyle or a measure, never once for a record. */
+const rootScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+const labelMaxPx = k => 180 * k;
 // A dot's name smaller than this on screen is not drawn at all.
-const MIN_NAME_PX = 6;
-const labelPx = n => 10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0);
-const labelSize = n => labelPx(n) / zoomOf(n);
+const minNamePx = k => 6 * k;
+const labelPx = (n, k) => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * k;
+const labelSize = (n, k) => labelPx(n, k) / zoomOf(n);
 
 /* How wide a line of text is at a size, measured by the browser once and remembered — the
    declutter asks for every name each time the view settles. A name is measured per weight
@@ -112,6 +117,7 @@ function resolveRules(rules, colours) {
 }
 
 function styleFor(colours, icons, options, extra) {
+    const k = options.textScale || 1;
     const p = palette(colours);
     const c = (token, fallback) => colours.token(token, fallback);
     const toneColour = n => c(nodeTone(n, options), p.line);
@@ -140,7 +146,7 @@ function styleFor(colours, icons, options, extra) {
     } : {};
     // A link's name, held at its screen size around dots like a record's.
     const edgeName = dots ? {
-        'font-size': e => 10 / zoomOf(e),
+        'font-size': e => 10 * k / zoomOf(e),
         'text-background-padding': e => 2 / zoomOf(e),
     } : {};
     // What is lit is raised above the rest only where the rest is dimmed by class. Under the
@@ -176,15 +182,15 @@ function styleFor(colours, icons, options, extra) {
                 'border-color': p.ground,
                 'label': nameOf,
                 'color': p.soft,
-                'font-size': n => labelSize(n),
+                'font-size': n => labelSize(n, k),
                 'font-family': p.font,
                 'text-valign': 'bottom',
                 'text-margin-y': n => 3 / zoomOf(n),
                 'text-wrap': 'ellipsis',
-                'text-max-width': n => LABEL_MAX_PX / zoomOf(n),
-                'min-zoomed-font-size': MIN_NAME_PX * options.scale,
+                'text-max-width': n => labelMaxPx(k) / zoomOf(n),
+                'min-zoomed-font-size': minNamePx(k) * options.scale,
                 'text-outline-color': p.ground,
-                'text-outline-width': n => 0.22 * labelSize(n),
+                'text-outline-width': n => 0.22 * labelSize(n, k),
                 'text-outline-opacity': 0.95,
                 'transition-property': 'opacity, background-opacity',
                 'transition-duration': reducedMotion() ? 0 : 160,
@@ -212,8 +218,8 @@ function styleFor(colours, icons, options, extra) {
             style: {
                 'shape': 'round-rectangle',
                 'label': nameOf,
-                'width': n => n.data('boxW') || 120,
-                'height': n => n.data('boxH') || 36,
+                'width': n => n.data('boxW') || 120 * k,
+                'height': n => n.data('boxH') || 36 * k,
                 'background-color': p.raised,
                 'background-opacity': 1,
                 'background-width': 16,
@@ -223,14 +229,14 @@ function styleFor(colours, icons, options, extra) {
                 'border-width': 1.5,
                 'border-color': toneColour,
                 'color': p.fg,
-                'font-size': 12.5,
+                'font-size': 12.5 * k,
                 'font-weight': n => (n.data('hub') || n.data('root') ? 600 : 400),
                 'text-valign': 'center',
                 'text-halign': 'center',
                 'text-margin-y': 0,
                 'text-margin-x': n => (n.data('icon') ? 10 : 0),
                 'text-wrap': 'wrap',
-                'text-max-width': n => (n.data('boxW') || 120) - (n.data('icon') ? 44 : 20),
+                'text-max-width': n => (n.data('boxW') || 120 * k) - (n.data('icon') ? 44 : 20) * k,
                 'line-height': 1.35,
                 'text-outline-width': 0,
                 'outline-offset': 3,
@@ -272,14 +278,14 @@ function styleFor(colours, icons, options, extra) {
                 'text-margin-y': -6,
                 'font-weight': 600,
                 'color': p.fg,
-                'font-size': 12,
+                'font-size': 12 * k,
                 'text-outline-width': 0,
                 'text-background-color': p.ground,
                 'text-background-opacity': 0.9,
                 'text-background-padding': 3,
                 'text-background-shape': 'round-rectangle',
                 ...(options.nodes === 'box' ? {} : {
-                    'font-size': n => 12 / zoomOf(n),
+                    'font-size': n => 12 * k / zoomOf(n),
                     'text-margin-y': n => -6 / zoomOf(n),
                     'text-background-padding': n => 3 / zoomOf(n),
                 }),
@@ -290,7 +296,7 @@ function styleFor(colours, icons, options, extra) {
             selector: 'node.cy-expand-collapse-collapsed-node',
             style: {
                 'shape': 'round-rectangle',
-                'width': n => Math.max(90, (n.data('boxW') || 90)),
+                'width': n => Math.max(90 * k, (n.data('boxW') || 90 * k)),
                 'height': 34,
                 'background-color': toneColour,
                 'background-opacity': 0.16,
@@ -374,7 +380,7 @@ function styleFor(colours, icons, options, extra) {
                 // The line fades, not the label on it — arrowheads fade with the line.
                 'line-opacity': options.nodes === 'box' ? 0.8 : 0.4,
                 'label': '',
-                'font-size': dots ? 10 : 11,
+                'font-size': (dots ? 10 : 11) * k,
                 'font-family': p.font,
                 'color': p.soft,
                 'text-background-color': p.ground,

@@ -201,7 +201,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    of the dividing rules below, which stand a whole `--space-7` outside. */
 .stat-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(9.375rem, 100%), 1fr));
     gap: var(--space-7);
     clip-path: inset(calc(var(--space-6) * -1));
 }
@@ -219,7 +219,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    one line before still does. */
 .stat-row--divided,
 .card-body > .stat-row {
-    grid-template-columns: repeat(auto-fit, minmax(min(calc(150px - 2 * var(--space-7)), 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(calc(9.375rem - 2 * var(--space-7)), 100%), 1fr));
     column-gap: calc(2 * var(--space-7));
     row-gap: var(--space-7);
 }

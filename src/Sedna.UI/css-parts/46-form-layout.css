@@ -231,8 +231,8 @@
     justify-content: center;
     flex-shrink: 0;
     align-self: center;
-    width: 22px;
-    height: 22px;
+    width: 1.375rem;
+    height: 1.375rem;
     margin-inline: var(--space-1);
     padding: 0;
     background: none;
@@ -413,14 +413,14 @@
     inset-block-end: calc(-1 * var(--space-9));
     padding-block-end: var(--space-5);
 }
-@media (min-width: 561px) {
+@media (width > 35rem) {
     .layout--bottombar .content:has(> .bottombar) > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(-1 * (var(--space-9) + var(--safe-block-end)));
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));
     }
 }
 /* A flowing page is not a scroller: the viewport is, and it has no padding. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
     .layout--flow:has(> .content > .bottombar) > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: var(--bottombar-reach);
@@ -757,7 +757,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    this width and not rotated chevrons: a rotation is a lie about what the button
    does. Measured on the transfer's own width, so one in a drawer stacks where the same
    one on a page does not. */
-@container sedna-transfer (width < 640px) {
+@container sedna-transfer (width < 40rem) {
     /* Each part across the transfer's own three tracks: the container cannot restyle its
        own columns from inside its query, so its children span them instead. */
     .transfer > * { grid-column: 1 / span 3; }
@@ -832,7 +832,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     align-items: center;
     gap: var(--space-3);
 }
-@container sedna-rule-group (width < 480px) {
+@container sedna-rule-group (width < 30rem) {
     .rule-group-row { grid-template-columns: minmax(0, 1fr) auto; }
     .rule-group-row > :not(:last-child) { grid-column: 1; }
     .rule-group-row > :last-child { grid-column: 2; grid-row: 1; }

@@ -16,6 +16,10 @@ public class TouchTargetTests
     /// <summary>A control: a name that says it is pressed — a close, a dismiss, a clear, a reveal.</summary>
     private static readonly Regex Control = new(@"\.(?<name>[a-z]+(?:-[a-z]+)*-(?:close|dismiss|clear|filter|reveal))(?![-\w])", RegexOptions.Compiled);
 
+    /// <summary>A length at the browser's default text size, 16 pixels to the rem.</summary>
+    internal static double Pixels(string number, string unit) =>
+        double.Parse(number, System.Globalization.CultureInfo.InvariantCulture) * (unit == "rem" ? 16 : 1);
+
     [Fact]
     public void Every_small_control_grows_its_hit_area_on_a_coarse_pointer()
     {
@@ -23,8 +27,8 @@ public class TouchTargetTests
         var small = new SortedSet<string>(StringComparer.Ordinal);
         foreach (Match rule in Rule.Matches(Tokens.WithoutMediaBlocks(css)))
         {
-            var size = Regex.Match(rule.Groups["body"].Value, @"(?<![-\w])(?:width|height)\s*:\s*(?<px>\d+)px");
-            if (!size.Success || int.Parse(size.Groups["px"].Value) >= Target) continue;
+            var size = Regex.Match(rule.Groups["body"].Value, @"(?<![-\w])(?:width|height)\s*:\s*(?<n>\d+(?:\.\d+)?)(?<unit>px|rem)");
+            if (!size.Success || Pixels(size.Groups["n"].Value, size.Groups["unit"].Value) >= Target) continue;
             foreach (Match name in Control.Matches(rule.Groups["selector"].Value))
                 small.Add(name.Groups["name"].Value);
         }
@@ -83,7 +87,32 @@ public class TouchTargetTests
         var box = Regex.Match(css, @"\.form-code\s*\{(?<body>[^{}]*)\}");
         Assert.True(box.Success);
         Assert.Matches(@"--code-cell\s*:\s*var\(--control-height\)", box.Groups["body"].Value);
-        var normal = int.Parse(Regex.Match(css, @"--control-height\s*:\s*(\d+)px").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var height = Regex.Match(css, @"--control-height\s*:\s*(\d+(?:\.\d+)?)(px|rem)");
+        var normal = Pixels(height.Groups[1].Value, height.Groups[2].Value);
         Assert.True(normal >= Target, $"--control-height is {normal}px, under the {Target}px touch target.");
+    }
+
+    /// <summary>
+    /// A touch target is a size in pixels at the least, whatever the root font size: the touch density's
+    /// control heights, and the large control, are <c>max(Npx, Mrem)</c>, and the pixels are the floor.
+    /// </summary>
+    [Fact]
+    public void The_touch_density_and_the_large_control_keep_pixel_floors()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var touch = Regex.Match(css, @":root :where\(\[data-density=""touch""\]\)[^{]*\{(?<body>[^{}]*)\}");
+        Assert.True(touch.Success);
+        foreach (var token in new[] { "--control-height-sm", "--control-height", "--control-height-lg" })
+            Assert.Matches($@"{token}\s*:\s*max\(\d+px, [\d.]+rem\)", touch.Groups["body"].Value);
+        Assert.Matches(@"--control-height-lg\s*:\s*max\(44px, 2\.75rem\)", css);
+    }
+
+    [Fact]
+    public void Compact_densitys_small_control_keeps_the_target_size_floor_in_pixels()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var compact = Regex.Match(css, @":root\[data-density=""compact""\][^{]*\{(?<body>[^{}]*)\}");
+        Assert.True(compact.Success);
+        Assert.Matches(@"--control-height-sm\s*:\s*max\(24px, 1\.5rem\)", compact.Groups["body"].Value);
     }
 }

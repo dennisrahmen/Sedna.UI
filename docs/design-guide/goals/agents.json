@@ -276,7 +276,7 @@
       { "page": "/drawer#drawer-scrim", "role": "part" },
       { "page": "/chat#full-page-chat", "role": "part" }
     ],
-    "how": ".drawer--dock on a modeless drawer that is a direct child of .layout: from 900px it is a column of the frame and the content narrows instead of being covered. A .chat-pane after its header holds the thread and the composer.",
+    "how": ".drawer--dock on a modeless drawer that is a direct child of .layout: from 56.25rem it is a column of the frame and the content narrows instead of being covered. A .chat-pane after its header holds the thread and the composer.",
     "avoid": "A modal drawer for the assistant, which makes the page it is meant to help with inert."
   },
   {

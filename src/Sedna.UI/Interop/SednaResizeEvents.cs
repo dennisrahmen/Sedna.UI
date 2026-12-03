@@ -18,6 +18,14 @@ public sealed class SednaResizeEventArgs : EventArgs
     public double? Value { get; set; }
 
     /// <summary>
+    /// The size of one step of the handle, in pixels: its <c>data-resize-step</c>, which may be written in
+    /// <c>rem</c>. <see cref="Value"/> divided by it is a count of steps whatever the text size, so an app
+    /// that sizes in hours or in lines never has to know how many pixels a rem is. Null for a panel of a
+    /// <c>.panel-grid</c>, whose size is in cells, and for a reset.
+    /// </summary>
+    public double? Step { get; set; }
+
+    /// <summary>
     /// True when the reader dragged it below the handle's <c>data-resize-fold</c>, or pressed an
     /// arrow towards smaller at its minimum: the app folds it — a card takes <c>.card--folded</c>.
     /// The size is back at what it was before, and <see cref="Value"/> says what that is.
