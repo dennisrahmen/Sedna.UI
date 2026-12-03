@@ -61,6 +61,7 @@ public class ColourReaderGuardTests
     {
         ["TestSupport/ColourReader.cs"] = "the reader itself",
         ["TestSupport/Tokens.cs"] = "reads the declared value of a token in the stylesheet's text, not a computed one",
+        ["Browser/ColourReaderTests.cs"] = "holds the reader to what the engine's own canvas paints, which is the one place a canvas is the reference",
         ["Browser/ColourFormulaTests.cs"] = "lays colours over one another on a canvas to compare compositing with the formula's own arithmetic",
         ["Catalogue.Tests/CatalogueCssTests.cs"] = "a source scan of the catalogue's stylesheet",
         ["Catalogue.Tests/Browser/TokenValuesTests.cs"] = "reads declared token text",
