@@ -119,7 +119,7 @@
       { "text": "The conversation itself", "instead": "/agent-chat" }
     ],
     "goals": [ "dock-an-assistant", "keep-generated-work-open" ],
-    "stamp": "b86c31c98b9caca8"
+    "stamp": "99e0c04c7db49b21"
   },
   {
     "page": "/voice",

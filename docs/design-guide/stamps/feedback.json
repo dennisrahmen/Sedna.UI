@@ -35,7 +35,7 @@
     "src/Sedna.UI.Catalogue/Components/Pages/LiveState.razor": "ae366fc1d7895346",
     "src/Sedna.UI.Catalogue/Examples/Interop/SessionCountdown.razor": "e6133cc4c000f292",
     "src/Sedna.UI.Catalogue/Examples/LiveState/ActivityRow.razor": "5a2f059d75ff6422",
-    "src/Sedna.UI.Catalogue/Examples/LiveState/Degraded.razor": "ec476638cc8c0f7f",
+    "src/Sedna.UI.Catalogue/Examples/LiveState/Degraded.razor": "fc11e12593198759",
     "src/Sedna.UI.Catalogue/Examples/LiveState/OutputPane.razor": "8050da864fe3f7f4",
     "src/Sedna.UI.Catalogue/Examples/LiveState/RelativeList.razor": "1d1ab405c3c292cc",
     "src/Sedna.UI.Catalogue/Examples/LiveState/RelativeTable.razor": "c589c71b7aa64051",

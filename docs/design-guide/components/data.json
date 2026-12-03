@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "99737ff158b4dcc7"
+    "stamp": "de408fbf0e777c60"
   },
   {
     "page": "/stat",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "a40d0a089bb80207"
+    "stamp": "218536a1848fbcb6"
   },
   {
     "page": "/graph-plugins",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "84d5e1fd460ada95"
+    "stamp": "4ed1e5f521feb28f"
   },
   {
     "page": "/workflow-run",

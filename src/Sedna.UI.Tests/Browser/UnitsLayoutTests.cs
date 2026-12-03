@@ -69,16 +69,19 @@ public class UnitsLayoutTests : GraphTestBase
     public async Task Cards_in_a_grid_hold_their_text_at_a_larger_root_size()
     {
         if (NoBrowser) return;
-        var cards = string.Concat(Enumerable.Range(1, 6).Select(i => $"""
-            <section class="card"><div class="card-head"><h3>What an import needs {i}</h3></div>
-              <div class="card-body"><p class="form-hint">A CSV or XLSX file with a name and a delivery address on each row. Anything else is optional and can be added later.</p></div>
-              <div class="card-foot card-foot--start"><a href="#">Download a template</a></div></section>
-            """));
-        var (page, errors) = await OpenStyled($"""<div class="sedna-grid sedna-grid--fit" id="grid">{cards}</div>""");
+        // The catalogue's link cards: the grid's columns are a minimum in rem and its rows follow its cards.
+        var (page, errors) = await OpenStyled("""
+            <div class="sedna-grid sedna-grid--sm" id="grid">
+              <a class="card" href="#"><div class="card-body"><i class="ri-store-2-line" aria-hidden="true"></i><h3>Webshops</h3><p>Catalogue, checkout and the back office behind it.</p></div></a>
+              <a class="card" href="#"><div class="card-body"><i class="ri-route-line" aria-hidden="true"></i><h3>Logistics</h3><p>Stock, routes and handover, on one screen.</p></div></a>
+              <a class="card" href="#"><div class="card-body"><i class="ri-customer-service-2-line" aria-hidden="true"></i><h3>Support</h3><p>Someone who knows the system answers the phone.</p></div></a>
+            </div>
+            """);
         foreach (var root in new[] { 20, 24, 32 })
         {
             await page.SetViewportSizeAsync(80 * root, 900);
             await Root(page, root);
+            await Js.Settle(page);
             var cut = await page.EvaluateAsync<string[]>("""
                 () => [...document.querySelectorAll('#grid > .card')].filter(c => c.scrollHeight > c.clientHeight + 1)
                     .map(c => c.querySelector('h3').textContent + ': ' + c.scrollHeight + ' in ' + c.clientHeight)
