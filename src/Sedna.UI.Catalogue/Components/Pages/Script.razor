@@ -66,13 +66,14 @@
 </CatGroup>
 
 <CatGroup Title="Toasts and clipboard">
-    <CatExample TExample="Examples.Script.Toasts" Title="Toasts from script" Demo="ex-demo--block">
+    <CatSnippet Name="Script/ToastsFromScript.txt" Title="Toasts from script">
         <p>
             <code>sednaUi.toast(message, opts)</code> creates the stack on first use and returns a
             function that removes that toast early. <code>timeout: 0</code> keeps it until dismissed, and
-            the message is inserted as <em>text</em>, never as markup.
+            the message is inserted as <em>text</em>, never as markup. The call is made from the app's own script or,
+            in Blazor, from C# as the next example shows.
         </p>
-    </CatExample>
+    </CatSnippet>
 
     <CatExample TExample="Examples.Script.CopyValue" Title="Copy a value" Demo="ex-demo--block">
         <p>

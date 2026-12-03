@@ -33,7 +33,7 @@ public class CountInkTests : ScriptTestBase
           .count-host { background: transparent; border-color: transparent; box-shadow: none; }
           .count-host > :not(.count-badge) { visibility: hidden; }
         </style>
-        <div style="background: var(--brand); padding: 32px 48px; display: flex; gap: 40px; align-items: center; width: 640px">
+        <div style="background: var(--brand-solid); padding: 32px 48px; display: flex; gap: 40px; align-items: center; width: 640px">
           {0}
         </div>
         """;

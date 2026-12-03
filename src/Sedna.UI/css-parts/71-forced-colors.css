@@ -53,6 +53,9 @@
         --cal-weekend-bg:  Canvas;
         --cal-holiday-bg:  Canvas;
         --on-solid:        HighlightText;
+        --on-control:      HighlightText;
+        --on-viz-1:        HighlightText;
+        --on-selected:     HighlightText;
         --on-viz:          CanvasText;
         --on-viz-2:        CanvasText;
         /* A semantic solid collapses to CanvasText below, so its label is the reader's own
@@ -69,14 +72,14 @@
         --on-media:        CanvasText;
         --media-scrim:     Canvas;
 
-        --brand:           Highlight;
+        --brand-solid:           Highlight;
         --brand-hover:     Highlight;
         --brand-active:    Highlight;
         --brand-soft:      Highlight;
         --brand-text:      LinkText;
         --brand-tint:      Canvas;
         --brand-tint-strong: Canvas;
-        --accent:          LinkText;
+        --accent-text:          LinkText;
 
         --sidebar-bg:      Canvas;
         --sidebar-border:   CanvasText;
@@ -102,6 +105,7 @@
         --field-border-danger: CanvasText; --field-border-warn: CanvasText;
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
         --info-solid: CanvasText; --info-hover: CanvasText; --info-active: CanvasText;
+        --go-mark: CanvasText; --warn-mark: CanvasText; --danger-mark: CanvasText; --info-mark: CanvasText; --secret-mark: CanvasText;
         --info-bg-hover: Canvas;  --info-bg-active: Canvas;  --info-ring: CanvasText;
         /* The categorical hues are labels and nothing else, so they collapse as the
            semantic ones do. */
@@ -129,7 +133,7 @@
            resolves to one of these. */
         --surface-raised-2: Canvas;
         --surface-raised-3: Canvas;
-        --secret-bg: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
+        --secret-bg: Canvas; --secret-bg-hover: Canvas; --secret-bg-active: Canvas; --secret-border: CanvasText; --secret-fg: CanvasText;
 
         --badge-bg: Canvas;
         --table-head-bg: Canvas;

@@ -32,7 +32,7 @@ public class TaskListLayoutTests : ScriptTestBase
               <span class="list-status list-status--muted" id="s4"><span class="bl" id="s4b"></span>Cannot start yet</span>
             </span></li>
           </ul>
-          <p id="accent" style="color: var(--accent)">x</p>
+          <p id="accent" style="color: var(--accent-text)">x</p>
           <p id="muted" style="color: var(--muted)">x</p>
           <p id="fg" style="color: var(--fg)">x</p>
         </div>

@@ -10,6 +10,10 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class MenuOverlayTests : ScriptTestBase
 {
+    // Every wait on a timer below is the page's own clock, paused and run by the test: no machine is slow enough to
+    // cut a delay short or fast enough to pass one that should have held.
+    private static readonly DateTime Epoch = new(2030, 1, 1);
+
     private const string Dropdown = """
         <div style="padding:80px; --menu-sub-close-delay: 1500ms">
           <div class="menu-anchor">
@@ -131,12 +135,13 @@ public class MenuOverlayTests : ScriptTestBase
         var (page, errors) = await OpenStyled("""
             <div id="row" style="padding:100px">Row</div>
             <div class="menu" id="m" popover><button class="menu-item" type="button">Copy</button></div>
-            """);
+            """, clockPausedAt: Epoch);
         await Js.Run(page, "() => document.getElementById('row').dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', pointerId: 7, bubbles: true }))");
         await Js.Run(page, "() => sednaUi.menu.openAt('m', 150, 150, 'row')");
-        await Js.Elapse(page, 100);
+        await page.Clock.RunForAsync(100);
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('m').matches(':popover-open')"));
         await Js.Run(page, "() => document.getElementById('row').dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', pointerId: 7, bubbles: true }))");
+        await page.Clock.RunForAsync(10);
         await page.WaitForFunctionAsync("() => document.getElementById('m').matches(':popover-open')");
         Assert.Empty(errors);
     }
@@ -145,7 +150,7 @@ public class MenuOverlayTests : ScriptTestBase
     public async Task A_submenu_waits_for_the_pointer_and_a_neighbour_does_not_cover_it()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Dropdown);
+        var (page, errors) = await OpenStyled(Dropdown, clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
         Assert.True(await Shown(page, "m1"));
@@ -156,6 +161,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.False(await Shown(page, "m2"), "A neighbour's submenu opened over the one that waits.");
 
         // Nothing returns: the waiting one closes after the delay and the neighbour's opens.
+        await page.Clock.RunForAsync(1400);
+        Assert.True(await Shown(page, "m1"), "The submenu closed before its delay was over.");
+        await page.Clock.RunForAsync(200);
         await page.WaitForFunctionAsync("() => getComputedStyle(document.getElementById('m1')).display === 'none' && getComputedStyle(document.getElementById('m2')).display !== 'none'");
         Assert.Equal("false", await page.GetAttributeAsync("#s1", "aria-expanded"));
         Assert.Equal("true", await page.GetAttributeAsync("#s2", "aria-expanded"));
@@ -166,17 +174,17 @@ public class MenuOverlayTests : ScriptTestBase
     public async Task Returning_to_the_row_or_reaching_the_submenu_cancels_the_close()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Dropdown);
+        var (page, errors) = await OpenStyled(Dropdown, clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
         await page.HoverAsync("#last");
         await page.HoverAsync("#s1");
-        await Js.Elapse(page, 2000);
+        await page.Clock.RunForAsync(2000);
         Assert.True(await Shown(page, "m1"));
 
         await page.HoverAsync("#last");
         await page.HoverAsync("#o1");
-        await Js.Elapse(page, 2000);
+        await page.Clock.RunForAsync(2000);
         Assert.True(await Shown(page, "m1"));
         Assert.Empty(errors);
     }
@@ -185,10 +193,11 @@ public class MenuOverlayTests : ScriptTestBase
     public async Task A_zero_delay_closes_at_once()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Dropdown.Replace("1500ms", "0ms", StringComparison.Ordinal));
+        var (page, errors) = await OpenStyled(Dropdown.Replace("1500ms", "0ms", StringComparison.Ordinal), clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
         await page.HoverAsync("#last");
+        await page.Clock.RunForAsync(10);
         await page.WaitForFunctionAsync("() => getComputedStyle(document.getElementById('m1')).display === 'none'");
         Assert.Empty(errors);
     }
@@ -200,11 +209,16 @@ public class MenuOverlayTests : ScriptTestBase
     public async Task The_close_delay_is_read_in_milliseconds_or_seconds(string delay)
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Dropdown.Replace("1500ms", delay, StringComparison.Ordinal));
+        var (page, errors) = await OpenStyled(Dropdown.Replace("1500ms", delay, StringComparison.Ordinal), clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
         await page.HoverAsync("#last");
         Assert.True(await Shown(page, "m1"), $"A delay of {delay} closed the submenu at once.");
+        // Read as 1500 milliseconds: held at 1400, gone by 1600.
+        await page.Clock.RunForAsync(1400);
+        Assert.True(await Shown(page, "m1"), $"A delay of {delay} closed the submenu before 1500 ms.");
+        await page.Clock.RunForAsync(200);
+        Assert.False(await Shown(page, "m1"), $"A delay of {delay} had not closed the submenu by 1600 ms.");
         Assert.Empty(errors);
     }
 
@@ -314,9 +328,10 @@ public class MenuOverlayTests : ScriptTestBase
     public async Task A_click_on_an_item_of_a_raised_submenu_arrives_and_nothing_under_it_gets_one(bool atPointer, bool rest)
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(atPointer ? AtPointer : AtTrigger);
+        var (page, errors) = await OpenStyled(atPointer ? AtPointer : AtTrigger, clockPausedAt: Epoch);
         if (atPointer) await page.Mouse.ClickAsync(160, 115, new() { Button = MouseButton.Right });
         else await page.ClickAsync("#t");
+        await page.Clock.RunForAsync(10);   // a menu at the pointer is placed on a timer of zero
         await page.HoverAsync("#s1");
         Assert.True(await Shown(page, "m1"));
 
@@ -324,7 +339,7 @@ public class MenuOverlayTests : ScriptTestBase
         var box = await page.Locator("#o1").BoundingBoxAsync();
         await page.Mouse.MoveAsync(box!.X + box.Width / 2, box.Y + box.Height / 2, new() { Steps = 6 });
         // Resting on the submenu for longer than the close delay: the pointer is in it, so it stays.
-        if (rest) await Js.Elapse(page, 800);
+        if (rest) await page.Clock.RunForAsync(800);
         Assert.True(await Shown(page, "m1"), "The submenu closed under the pointer.");
 
         await page.Mouse.DownAsync();

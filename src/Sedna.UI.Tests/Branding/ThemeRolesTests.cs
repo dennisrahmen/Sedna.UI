@@ -6,7 +6,7 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ThemeRolesTests
 {
-    private static readonly SednaTheme Pink = new("pink", SednaTheme.Sedna.Palette)
+    private static readonly SednaTheme Pink = new("pink", SednaColours.Sedna)
     {
         LightRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6", ["--sidebar-bg"] = "var(--coral-50)" },
         DarkRoles = new Dictionary<string, string> { ["--card-bg"] = "var(--navy-950)" },
@@ -48,7 +48,7 @@ public class ThemeRolesTests
     [InlineData("--card-bg", "#fff;}</style><script>")]
     [InlineData("--card-bg", "var(--x));")]
     public void A_name_or_value_of_any_other_shape_is_refused(string name, string value) =>
-        Assert.Throws<ArgumentException>(() => new SednaTheme("t", SednaTheme.Sedna.Palette)
+        Assert.Throws<ArgumentException>(() => new SednaTheme("t", SednaColours.Sedna)
         {
             DarkRoles = new Dictionary<string, string> { [name] = value },
         });

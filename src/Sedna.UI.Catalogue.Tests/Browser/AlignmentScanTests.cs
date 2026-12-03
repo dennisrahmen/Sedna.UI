@@ -75,6 +75,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             DeviceScaleFactor = Ink.Scale,
             ViewportSize = new() { Width = 1280, Height = 900 },
             ReducedMotion = ReducedMotion.Reduce,
+            // The scan draws with a style element of its own, which the page's policy would refuse.
+            BypassCSP = true,
         });
         var problems = new List<string>();
         var timing = new List<string>();
@@ -361,8 +363,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
 
           const sy = window.scrollY, sx = window.scrollX;
           // The colour a word is drawn in, as [r, g, b], when it is a plain opaque one.
-          const ink = el => { const m = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(getComputedStyle(el).color);
-            return m && (m[4] === undefined || parseFloat(m[4]) === 1) ? [+m[1], +m[2], +m[3]] : null; };
+          // A colour worked out from a main colour computes as color() or oklch(), not rgb(): the 8-bit sRGB it paints is read back.
+          const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+          const ink = el => { paint.canvas.width = paint.canvas.height = 1; paint.clearRect(0, 0, 1, 1);
+            paint.fillStyle = getComputedStyle(el).color; paint.fillRect(0, 0, 1, 1);
+            const d = paint.getImageData(0, 0, 1, 1).data;
+            return d[3] === 255 ? [d[0], d[1], d[2]] : null; };
           const box = (r, kind, label, node) => { const b = { kind, label, x: r.left + sx, y: r.top + sy, w: r.width, h: r.height,
             fg: kind === 'text' || kind === 'bare' || kind === 'box' && node && !node.children?.length ? ink(node) : null };
             Object.defineProperty(b, 'node', { value: node, enumerable: false }); return b; };

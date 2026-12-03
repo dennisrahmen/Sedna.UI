@@ -45,6 +45,22 @@ public abstract class GraphTestBase : ScriptTestBase
                             'sedna-graph-expand', 'sedna-graph-collapse'])
             document.addEventListener(name, e => graphLog.push({ name, on: e.target.id, cancelable: e.cancelable, detail: e.detail }));
         window.cyOf = id => document.querySelector('#' + id + ' .graph-canvas')._cyreg.cy;
+        // A zoom as a reader makes it, through the graph's own: the view counts as touched, so a
+        // late first delivery of the frame's size cannot fit the drawing over it. A raw cy.zoom()
+        // leaves the view untouched, and that delivery then undoes the zoom.
+        window.readerZoom = async (id, level) => {
+            const scale = parseFloat(document.getElementById(id).getAttribute('data-graph-scale')) || 1;
+            const handle = await sednaUi.graph.get(id);
+            await handle.option('zoom', level / scale * 100);
+        };
+        // Resolves once the engine has delivered a size change of the frame, after the graph's own
+        // observer has: observers are called in the order they were made.
+        window.resizeDelivered = (id, grow) => new Promise(done => {
+            const host = document.querySelector('#' + id + ' .graph-canvas');
+            const seen = new ResizeObserver(() => { seen.disconnect(); done(true); });
+            seen.observe(host);
+            host.style.width = host.getBoundingClientRect().width + (grow ? 1 : -1) + 'px';
+        });
         window.pointOf = (id, node) => {
             const host = document.querySelector('#' + id + ' .graph-canvas').getBoundingClientRect();
             const p = cyOf(id).getElementById(node).renderedPosition();

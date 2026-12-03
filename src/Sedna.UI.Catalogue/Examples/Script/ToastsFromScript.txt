@@ -1,0 +1,10 @@
+// From the app's own script file, in a click handler. sednaUi.toast(message, options) shows one toast;
+// `kind` is go, warn, danger or info, and `timeout: 0` stays until it is dismissed.
+document.getElementById('approve').addEventListener('click', () =>
+    sednaUi.toast('Dispatched ORD-4209', { kind: 'go', title: 'Sent to the warehouse' }));
+
+document.getElementById('lower').addEventListener('click', () =>
+    sednaUi.toast('Automation lowered to level 1', { kind: 'warn' }));
+
+document.getElementById('fail').addEventListener('click', () =>
+    sednaUi.toast('Could not reach the warehouse. Nothing was written.', { kind: 'danger', timeout: 0 }));

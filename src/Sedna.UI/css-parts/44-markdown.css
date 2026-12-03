@@ -204,6 +204,7 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .markdown-body h5 { font-size: 0.9em; }
 .markdown-body h6 { font-size: 0.9em; color: var(--muted); }
 .markdown-body p  { margin: 0.5em 0; }
+.markdown-body :is(p, li) { text-wrap: pretty; }
 .markdown-body ul, .markdown-body ol { margin: 0.5em 0; padding-inline-start: 1.5em; }
 .markdown-body li { margin: 0.15em 0; }
 /* A nested list sits tight under its item; a loose item's paragraphs keep their space. */

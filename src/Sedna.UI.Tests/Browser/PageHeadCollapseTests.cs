@@ -67,7 +67,8 @@ public class PageHeadCollapseTests : ScriptTestBase
 
     // At rest the edge is the start of its fade: none, or a shadow with no colour.
     private static bool NoShadow(string shadow) =>
-        shadow == "none" || shadow.StartsWith("rgba(0, 0, 0, 0)", StringComparison.Ordinal);
+        shadow == "none" || shadow.StartsWith("rgba(0, 0, 0, 0)", StringComparison.Ordinal)
+        || shadow.StartsWith("oklab(0 0 0 / 0)", StringComparison.Ordinal);
 
     [Fact]
     public async Task The_engine_has_scroll_driven_animations()

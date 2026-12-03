@@ -14,6 +14,13 @@ window.sednaUi = window.sednaUi || {};
     function readRaw(k) {
         try { return localStorage.getItem(k); } catch (e) { return null; }
     }
+    var LANGUAGE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,6}$/;
+    function language(v) {
+        return typeof v === 'string' && v.length <= 35 && LANGUAGE.test(v) ? v : '';
+    }
+    function cookieTail() {
+        return ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+    }
     function score(needle, haystack, penalty) {
         if (!needle) return 1;
         if (!haystack) return -1;
@@ -127,7 +134,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
     document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
     document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
-    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    ui._ = { config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -256,7 +263,7 @@ window.sednaUi = window.sednaUi || {};
         load: function () {
             var g = function (k) { return readRaw(key(k)); };
             return {
-                lang:    g('lang') || document.documentElement.lang
+                lang:    core.language(g('lang')) || document.documentElement.lang
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
@@ -268,11 +275,12 @@ window.sednaUi = window.sednaUi || {};
             };
         },
         save: function (k, value) {
+            if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }
             if (k === 'lang') {
                 if (config.langCookie) {
                     try {
-                        document.cookie = key('lang') + '=' + value + ';path=/;max-age=31536000;SameSite=Lax';
+                        document.cookie = key('lang') + '=' + value + core.cookieTail();
                     } catch (e) { /* ignore */ }
                 }
                 document.documentElement.lang = value;
@@ -2244,7 +2252,7 @@ window.sednaUi = window.sednaUi || {};
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (anchor) syncSub(anchor, true);
     });
-    var closing = new WeakMap();   // an anchor -> its timer
+    var held = null;   // { anchor, menu, hull, rect, near, timer, x, y } while a submenu is held for the pointer
     function delayOf(anchor) {
         var value = getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay').trim();
         var n = parseFloat(value);
@@ -2252,17 +2260,70 @@ window.sednaUi = window.sednaUi || {};
         return /ms$/.test(value) ? n : /s$/.test(value) ? n * 1000 : n;
     }
     function settle(anchor) {
-        clearTimeout(closing.get(anchor));
-        closing.delete(anchor);
+        if (held && held.anchor === anchor) { clearTimeout(held.timer); held = null; }
         anchor.removeAttribute('data-closing');
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
         if (menu && !menu.querySelector('.menu-sub-anchor[data-closing]')) menu.removeAttribute('data-sub-waiting');
     }
+    function hullOf(points) {
+        var pts = points.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+        function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+        var lower = [], upper = [], k;
+        for (k = 0; k < pts.length; k++) {
+            while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pts[k]) <= 0) lower.pop();
+            lower.push(pts[k]);
+        }
+        for (k = pts.length - 1; k >= 0; k--) {
+            while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pts[k]) <= 0) upper.pop();
+            upper.push(pts[k]);
+        }
+        lower.pop(); upper.pop();
+        return lower.concat(upper);
+    }
+    function inside(hull, x, y) {
+        if (hull.length < 3) return false;
+        for (var i = 0; i < hull.length; i++) {
+            var a = hull[i], b = hull[(i + 1) % hull.length];
+            if ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) < 0) return false;
+        }
+        return true;
+    }
+    function distance(r, x, y) {
+        var dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+    function release(x, y) {
+        var h = held;
+        if (!h) return;
+        settle(h.anchor);
+        h.anchor.removeAttribute('data-hover');
+        var under = document.elementFromPoint(x, y);
+        var row = under ? under.closest('.menu-sub-anchor') : null;
+        Array.prototype.forEach.call(h.menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
+            if (a === row) a.setAttribute('data-hover', '');
+            syncSub(a);
+        });
+    }
+    function rest() {
+        if (held) release(held.x, held.y);
+    }
+    document.addEventListener('pointermove', function (e) {
+        if (!held || e.pointerType === 'touch') return;
+        held.x = e.clientX;
+        held.y = e.clientY;
+        if (!inside(held.hull, e.clientX, e.clientY)) { release(e.clientX, e.clientY); return; }
+        var d = distance(held.rect, e.clientX, e.clientY);
+        if (d < held.near) {
+            held.near = d;
+            clearTimeout(held.timer);
+            held.timer = setTimeout(rest, delayOf(held.anchor));
+        }
+    }, true);
     document.addEventListener('pointerover', function (e) {
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor) return;
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
-        settle(anchor);   // back on a held row, or on its submenu: the delay is over
+        settle(anchor);   // back on a held row, or on its submenu: the hold is over
         anchor.removeAttribute('data-closed');
         if (menu && menu.hasAttribute('data-sub-waiting')) { syncSub(anchor); return; }
         anchor.setAttribute('data-hover', '');
@@ -2273,17 +2334,20 @@ window.sednaUi = window.sednaUi || {};
         if (!anchor || anchor.contains(e.relatedTarget)) return;
         var wait = anchor.hasAttribute('data-open') || anchor.hasAttribute('data-closed') ? 0 : delayOf(anchor);
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
-        if (wait > 0 && menu && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+        var sub = anchor.querySelector(':scope > .menu-sub');
+        if (wait > 0 && menu && sub && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+            if (held) release(e.clientX, e.clientY);
+            var r = sub.getBoundingClientRect();
+            var hull = hullOf([
+                { x: e.clientX, y: e.clientY },
+                { x: r.left, y: r.top }, { x: r.right, y: r.top }, { x: r.right, y: r.bottom }, { x: r.left, y: r.bottom }
+            ]);
             anchor.setAttribute('data-closing', '');
             menu.setAttribute('data-sub-waiting', '');
-            closing.set(anchor, setTimeout(function () {
-                settle(anchor);
-                anchor.removeAttribute('data-hover');
-                Array.prototype.forEach.call(menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
-                    if (a.matches(':hover')) a.setAttribute('data-hover', '');
-                    syncSub(a);
-                });
-            }, wait));
+            held = {
+                anchor: anchor, menu: menu, hull: hull, rect: r, x: e.clientX, y: e.clientY,
+                near: distance(r, e.clientX, e.clientY), timer: setTimeout(rest, wait)
+            };
             return;
         }
         anchor.removeAttribute('data-hover');
@@ -8415,6 +8479,26 @@ window.sednaUi = window.sednaUi || {};
         }
         return { words: words, characters: chars, lines: text ? text.split('\n').length : 0 };
     }
+    var policy = null;
+    md.policyName = 'sedna-ui-markdown';
+    function trusted(source) {
+        if (!policy) policy = window.trustedTypes.createPolicy(md.policyName, { createHTML: md.render });
+        return policy.createHTML(source);
+    }
+    md._paint = function (host, source) {
+        var template = document.createElement('template');
+        template.innerHTML = trusted(source);
+        var next = Array.prototype.slice.call(template.content.childNodes);
+        var old = Array.prototype.slice.call(host.childNodes);
+        var head = 0;
+        while (head < old.length && head < next.length && old[head].isEqualNode(next[head])) head++;
+        var tail = 0;
+        while (tail < old.length - head && tail < next.length - head
+            && old[old.length - 1 - tail].isEqualNode(next[next.length - 1 - tail])) tail++;
+        var after = old[old.length - tail] || null;
+        for (var i = head; i < old.length - tail; i++) host.removeChild(old[i]);
+        for (var j = head; j < next.length - tail; j++) host.insertBefore(next[j], after);
+    };
     md._initOne = function (root) {
         if (!root || root.dataset.mdReady === '1') return;
         root.dataset.mdReady = '1';
@@ -8422,11 +8506,16 @@ window.sednaUi = window.sednaUi || {};
         var preview = root.querySelector('[data-md-preview]');
         if (!ta) return;
         var timer = 0;
-        var renderPreview = function () {
-            if (preview) preview.innerHTML = md.render(ta.value);
+        var rendered = null;
+        var showing = function () { return (root.getAttribute('data-md-view') || 'write') !== 'write'; };
+        var renderPreview = function (force) {
+            clearTimeout(timer);
+            if (!preview || (!force && !showing()) || ta.value === rendered) return;
+            rendered = ta.value;
+            md._paint(preview, ta.value);
         };
         var update = function () {
-            if (ta.value.length > 30000) {
+            if (ta.value.length > 30000 && showing()) {
                 clearTimeout(timer);
                 timer = setTimeout(renderPreview, 120);
             } else {
@@ -8454,10 +8543,10 @@ window.sednaUi = window.sednaUi || {};
             var was = root.getAttribute('data-md-view') || 'write';
             if (view === was) return;
             if (view === 'preview') {
-                renderPreview();
+                renderPreview(true);
                 if (preview && was === 'write') preview.style.height = ta.offsetHeight + 'px';
             } else if (view === 'split') {
-                renderPreview();
+                renderPreview(true);
                 if (preview) preview.style.height = '';
                 if (was === 'preview' && preview && preview.offsetHeight) ta.style.height = preview.offsetHeight + 'px';
             } else {
@@ -8483,6 +8572,8 @@ window.sednaUi = window.sednaUi || {};
             var from = ta.scrollHeight - ta.clientHeight, to = preview.scrollHeight - preview.clientHeight;
             if (from > 0 && to > 0) preview.scrollTop = ta.scrollTop / from * to;
         });
+        new MutationObserver(function () { renderPreview(); })
+            .observe(root, { attributes: true, attributeFilter: ['data-md-view'] });
         ta.addEventListener('input', update);
         update();
         md._wire(root, ta);

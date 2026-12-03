@@ -8,9 +8,14 @@
 #
 #   build/vendor-remixicon.sh            # the pinned version below
 #   build/vendor-remixicon.sh 4.9.1      # a specific version
+#   build/vendor-remixicon.sh --check    # vendor into a temporary folder and compare it with
+#                                        # what is committed; writes nothing, fails on a difference
 #
 # What it produces in src/Sedna.UI/wwwroot/lib/remixicon/:
-#   remixicon.css      upstream CSS, @font-face reduced to woff2 only
+#   remixicon.css      upstream CSS with three changes, each stated in its header:
+#                      the @font-face src reduced to woff2 only, font-display: block, and an
+#                      empty alternative text on every glyph's content, so a screen reader
+#                      does not read a private-use character as part of an accessible name
 #   remixicon.woff2    the font
 #   LICENSE            the Remix Icon License, as required when redistributing
 #
@@ -26,6 +31,12 @@
 # or UI kits where Icons are a minor component". See THIRD-PARTY-NOTICES.md.
 #
 set -euo pipefail
+
+CHECK=0
+if [[ "${1:-}" == "--check" ]]; then
+    CHECK=1
+    shift
+fi
 
 VERSION="${1:-4.9.1}"
 DEST="src/Sedna.UI/wwwroot/lib/remixicon"
@@ -67,20 +78,33 @@ font_face = re.search(r"@font-face\s*\{.*?\}", css, re.S)
 if not font_face:
     sys.exit("Could not find the @font-face block.")
 
+# font-display: block, not swap. An icon drawn in a fallback font is a private-use
+# character in a text face, which is a box or a missing glyph, so a swap shows the
+# wrong picture first; block holds the glyph invisible for a moment and then draws it.
 replacement = (
     '@font-face {\n'
     '  font-family: "remixicon";\n'
     '  src: url("remixicon.woff2") format("woff2");\n'
-    '  font-display: swap;\n'
+    '  font-display: block;\n'
     '}'
 )
 css = css[:font_face.start()] + replacement + css[font_face.end():]
 
-# Record the trim next to the upstream header so the change is not a mystery.
+# Every glyph's content gets an empty alternative text. Without it the private-use
+# character becomes part of the accessible name of whatever holds the icon ("\uee1d Console").
+# The declaration is `content: "\ea01";` in upstream's file, and nothing else in it
+# declares content with a string.
+css, glyphs = re.subn(r'content:\s*("\\[0-9a-fA-F]+")\s*;', r'content: \1 / "";', css)
+if glyphs == 0:
+    sys.exit("Found no glyph content rules to give an alternative text.")
+
+# Record the changes next to the upstream header so they are not a mystery.
 css = css.replace(
     "*/\n@font-face",
     "*\n* Vendored into Sedna.UI by build/vendor-remixicon.sh.\n"
-    "* Unmodified except the @font-face src list, reduced to woff2 only.\n*/\n@font-face",
+    "* Unmodified except: the @font-face src list is reduced to woff2 only, its\n"
+    "* font-display is block, and every glyph's content carries an empty alternative\n"
+    "* text (content: \"\\ea01\" / \"\") so assistive technology does not read the glyph.\n*/\n@font-face",
     1,
 )
 
@@ -94,6 +118,18 @@ if [[ "$urls" != 'url("remixicon.woff2")' ]]; then
     echo "::error::Expected exactly one font reference after the trim, found:" >&2
     printf '%s\n' "$urls" >&2
     exit 1
+fi
+
+if [[ $CHECK -eq 1 ]]; then
+    status=0
+    for f in remixicon.css remixicon.woff2 LICENSE; do
+        if ! cmp -s "$tmp/$f" "$DEST/$f"; then
+            echo "::error::$DEST/$f differs from a fresh vendor of Remix Icon ${VERSION}. Run build/vendor-remixicon.sh." >&2
+            status=1
+        fi
+    done
+    [[ $status -eq 0 ]] && echo "$DEST matches a fresh vendor of Remix Icon ${VERSION}."
+    exit $status
 fi
 
 mkdir -p "$DEST"

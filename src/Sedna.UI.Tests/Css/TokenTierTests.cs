@@ -36,7 +36,7 @@ public class TokenTierTests
         @"(?<name>(?<![\w-])--[a-z0-9-]+)\s*:\s*(?<value>[^;]+);", RegexOptions.Compiled);
 
     [Fact]
-    public void A_palette_token_holds_a_literal_and_never_a_reference()
+    public void A_palette_token_holds_a_literal_or_is_worked_out_from_palette_tokens_alone()
     {
         // Without a palette read there is nothing to hold to a rule, and both palette tests pass.
         Assert.NotEmpty(PaletteNames);
@@ -46,12 +46,15 @@ public class TokenTierTests
         {
             if (!PaletteNames.Contains(name)) continue;
 
-            if (value.Contains("var(", StringComparison.Ordinal))
-                offenders.Add($"{name}: {value} — a ramp step may not reference another token");
+            // A main colour is a literal; a ramp step and its helpers are worked out from main colours
+            // and other palette tokens, and a role is never read from here: the tiers do not invert.
+            foreach (Match reference in Regex.Matches(value, @"var\(\s*(?<name>--[a-z0-9-]+)"))
+                if (!PaletteNames.Contains(reference.Groups["name"].Value))
+                    offenders.Add($"{name}: {value} — a palette token may only be worked out from palette tokens, and {reference.Groups["name"].Value} is a role");
         }
 
         Assert.True(offenders.Count == 0,
-            "Tier 1 must be literals only, or the tiers invert:\n  " + string.Join("\n  ", offenders));
+            "Tier 1 must not read a role, or the tiers invert:\n  " + string.Join("\n  ", offenders));
     }
 
     [Fact]
@@ -107,7 +110,7 @@ public class TokenTierTests
     // floor. They are listed here rather than left implicit because the manual says
     // it out loud: "Do not lighten any of them without re-measuring." This is the
     // re-measurement, and it runs on every build.
-    [InlineData("--on-solid", "--brand", 4.5)]
+    [InlineData("--on-solid", "--brand-solid", 4.5)]
     [InlineData("--on-solid", "--danger-solid", 4.5)]
     [InlineData("--on-solid", "--go-solid", 4.5)]
     [InlineData("--on-solid", "--warn-solid", 4.5)]
@@ -129,7 +132,7 @@ public class TokenTierTests
     /// brand and carries the solid ink, the second its own, and the rest the series ink.
     /// </summary>
     [Theory]
-    [InlineData("--on-solid", "--viz-1")]
+    [InlineData("--on-viz-1", "--viz-1")]
     [InlineData("--on-viz-2", "--viz-2")]
     [InlineData("--on-viz", "--viz-3")]
     [InlineData("--on-viz", "--viz-4")]

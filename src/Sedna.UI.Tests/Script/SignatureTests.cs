@@ -288,7 +288,7 @@ public class SignatureTests : ScriptTestBase
                 const probe = document.createElement('i');
                 document.getElementById('pad').append(probe);
                 probe.style.color = 'var(--signature-ink)';
-                const want = getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+                const want = (() => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); return (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }; })()(getComputedStyle(probe).color).slice(0, 3);
                 probe.remove();
                 return [d[best - 3], d[best - 2], d[best - 1], ...want];
             }

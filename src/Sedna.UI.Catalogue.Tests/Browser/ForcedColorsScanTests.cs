@@ -144,6 +144,8 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                 ViewportSize = new() { Width = 1280, Height = 900 },
                 ReducedMotion = ReducedMotion.Reduce,
                 ColorScheme = scheme,
+                // The scan adds a style of its own, which the page's policy would refuse.
+                BypassCSP = true,
             });
             try
             {

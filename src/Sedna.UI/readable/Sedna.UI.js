@@ -131,6 +131,23 @@ window.sednaUi = window.sednaUi || {};
         try { return localStorage.getItem(k); } catch (e) { return null; }
     }
 
+    /* A language tag in the shape BCP 47 gives it — subtags of letters and digits joined by
+       hyphens, a language of two or three letters first — or the empty string. What is stored,
+       written into the language cookie and put on <html lang> is a tag; any other value is
+       ignored. The boot script
+       holds the same pattern; a test keeps the two equal. */
+    var LANGUAGE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,6}$/;
+    function language(v) {
+        return typeof v === 'string' && v.length <= 35 && LANGUAGE.test(v) ? v : '';
+    }
+
+    /* The attributes of a cookie the script writes: the whole site, a year, sent on a
+       navigation from another site only as a link, and over HTTPS only where the page is
+       served over it. */
+    function cookieTail() {
+        return ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+    }
+
     /* How well `needle` matches `haystack`. Returns a score — higher is better —
        or -1 for no match. `penalty` demotes a hit in a secondary field, so a
        command found by its keywords never outranks one found by its name.
@@ -352,7 +369,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', function () { guards.forEach(function (g) { g.lift(); }); }, true);
     document.addEventListener('pointercancel', function () { guards.forEach(function (g) { g.cancel(); }); }, true);
 
-    ui._ = { config: config, composing: composing, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    ui._ = { config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -588,7 +605,7 @@ window.sednaUi = window.sednaUi || {};
                 // <html lang> alone unless a choice was stored, so reporting
                 // navigator.language here would tell an app's language picker
                 // something different from what the page is actually marked as.
-                lang:    g('lang') || document.documentElement.lang
+                lang:    core.language(g('lang')) || document.documentElement.lang
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
@@ -605,11 +622,13 @@ window.sednaUi = window.sednaUi || {};
             };
         },
         save: function (k, value) {
+            // The language is a tag or it is not saved: it goes into a cookie and onto <html lang>.
+            if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }
             if (k === 'lang') {
                 if (config.langCookie) {
                     try {
-                        document.cookie = key('lang') + '=' + value + ';path=/;max-age=31536000;SameSite=Lax';
+                        document.cookie = key('lang') + '=' + value + core.cookieTail();
                     } catch (e) { /* ignore */ }
                 }
                 document.documentElement.lang = value;
@@ -3663,13 +3682,15 @@ window.sednaUi = window.sednaUi || {};
     });
 
     /* ── The pointer leaving a submenu's row ───────────────────────────────
-       A pointer heading diagonally for an open submenu crosses the rows beside its own, and
-       closing at once would take the submenu away before it arrives. The row keeps its
-       submenu for `--menu-sub-close-delay` after the pointer leaves (`data-closing`): the
-       delay is cancelled when the pointer comes back to the row or reaches the submenu, and
-       a neighbouring row's submenu waits until it has run, so the one the pointer is heading
-       for stays on top. 0 closes at once. */
-    var closing = new WeakMap();   // an anchor -> its timer
+       A pointer heading for an open submenu crosses the rows beside its own, and closing at
+       once would take the submenu away before it arrives. When the pointer leaves, the submenu
+       is held (`data-closing`) while the pointer stays inside the polygon of its own position
+       at that moment and the four corners of the submenu: the way to it, and the width of it.
+       The hold ends as soon as the pointer leaves the polygon, or rests for
+       `--menu-sub-close-delay` without coming nearer to the submenu, and the row the pointer
+       is on then opens its own submenu at once. While the hold lasts, a neighbouring row's
+       submenu waits, so the one the pointer is heading for stays on top. 0 closes at once. */
+    var held = null;   // { anchor, menu, hull, rect, near, timer, x, y } while a submenu is held for the pointer
 
     // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the
     // engine's resolved value — in seconds or milliseconds, whatever was written, a calc() included.
@@ -3681,12 +3702,75 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function settle(anchor) {
-        clearTimeout(closing.get(anchor));
-        closing.delete(anchor);
+        if (held && held.anchor === anchor) { clearTimeout(held.timer); held = null; }
         anchor.removeAttribute('data-closing');
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
         if (menu && !menu.querySelector('.menu-sub-anchor[data-closing]')) menu.removeAttribute('data-sub-waiting');
     }
+
+    // The convex hull of points, counter-clockwise (monotone chain).
+    function hullOf(points) {
+        var pts = points.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+        function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+        var lower = [], upper = [], k;
+        for (k = 0; k < pts.length; k++) {
+            while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pts[k]) <= 0) lower.pop();
+            lower.push(pts[k]);
+        }
+        for (k = pts.length - 1; k >= 0; k--) {
+            while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pts[k]) <= 0) upper.pop();
+            upper.push(pts[k]);
+        }
+        lower.pop(); upper.pop();
+        return lower.concat(upper);
+    }
+
+    function inside(hull, x, y) {
+        if (hull.length < 3) return false;
+        for (var i = 0; i < hull.length; i++) {
+            var a = hull[i], b = hull[(i + 1) % hull.length];
+            if ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) < 0) return false;
+        }
+        return true;
+    }
+
+    // How far a point is from a rectangle: 0 inside it.
+    function distance(r, x, y) {
+        var dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /* The hold is over: the held row lets go, and the row the pointer is on opens its submenu. */
+    function release(x, y) {
+        var h = held;
+        if (!h) return;
+        settle(h.anchor);
+        h.anchor.removeAttribute('data-hover');
+        var under = document.elementFromPoint(x, y);
+        var row = under ? under.closest('.menu-sub-anchor') : null;
+        Array.prototype.forEach.call(h.menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
+            if (a === row) a.setAttribute('data-hover', '');
+            syncSub(a);
+        });
+    }
+
+    function rest() {
+        if (held) release(held.x, held.y);
+    }
+
+    document.addEventListener('pointermove', function (e) {
+        if (!held || e.pointerType === 'touch') return;
+        held.x = e.clientX;
+        held.y = e.clientY;
+        if (!inside(held.hull, e.clientX, e.clientY)) { release(e.clientX, e.clientY); return; }
+        // Nearer to the submenu: the pointer is on its way, and the rest starts again.
+        var d = distance(held.rect, e.clientX, e.clientY);
+        if (d < held.near) {
+            held.near = d;
+            clearTimeout(held.timer);
+            held.timer = setTimeout(rest, delayOf(held.anchor));
+        }
+    }, true);
 
     /* The pointer is the one thing that holds a submenu open without a key: `data-hover` on its
        anchor from the pointer arriving on the row or on the submenu until it leaves both. It is
@@ -3697,9 +3781,9 @@ window.sednaUi = window.sednaUi || {};
         var anchor = e.target instanceof Element ? e.target.closest('.menu-sub-anchor') : null;
         if (!anchor) return;
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
-        settle(anchor);   // back on a held row, or on its submenu: the delay is over
+        settle(anchor);   // back on a held row, or on its submenu: the hold is over
         anchor.removeAttribute('data-closed');
-        // A neighbour's submenu is held for the pointer: this row opens when it has run.
+        // A neighbour's submenu is held for the pointer: this row opens when the hold ends.
         if (menu && menu.hasAttribute('data-sub-waiting')) { syncSub(anchor); return; }
         anchor.setAttribute('data-hover', '');
         syncSub(anchor, true);
@@ -3709,18 +3793,20 @@ window.sednaUi = window.sednaUi || {};
         if (!anchor || anchor.contains(e.relatedTarget)) return;
         var wait = anchor.hasAttribute('data-open') || anchor.hasAttribute('data-closed') ? 0 : delayOf(anchor);
         var menu = anchor.parentElement ? anchor.parentElement.closest('.menu') : null;
-        if (wait > 0 && menu && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+        var sub = anchor.querySelector(':scope > .menu-sub');
+        if (wait > 0 && menu && sub && e.pointerType !== 'touch' && anchor.hasAttribute('data-hover')) {
+            if (held) release(e.clientX, e.clientY);
+            var r = sub.getBoundingClientRect();
+            var hull = hullOf([
+                { x: e.clientX, y: e.clientY },
+                { x: r.left, y: r.top }, { x: r.right, y: r.top }, { x: r.right, y: r.bottom }, { x: r.left, y: r.bottom }
+            ]);
             anchor.setAttribute('data-closing', '');
             menu.setAttribute('data-sub-waiting', '');
-            closing.set(anchor, setTimeout(function () {
-                settle(anchor);
-                anchor.removeAttribute('data-hover');
-                // The held submenu goes, and the row the pointer is on now may open its own.
-                Array.prototype.forEach.call(menu.querySelectorAll(':scope > .menu-sub-anchor'), function (a) {
-                    if (a.matches(':hover')) a.setAttribute('data-hover', '');
-                    syncSub(a);
-                });
-            }, wait));
+            held = {
+                anchor: anchor, menu: menu, hull: hull, rect: r, x: e.clientX, y: e.clientY,
+                near: distance(r, e.clientX, e.clientY), timer: setTimeout(rest, wait)
+            };
             return;
         }
         anchor.removeAttribute('data-hover');
@@ -13268,6 +13354,44 @@ window.sednaUi = window.sednaUi || {};
         return { words: words, characters: chars, lines: text ? text.split('\n').length : 0 };
     }
 
+    /* The one place the script turns a string into markup, named as a contract.
+
+       `md.render` writes every character it outputs itself — text and attribute values
+       escaped, an address through ui._.safeHref(), a tag from a fixed list — so what it
+       returns is trusted, and the policy below says so to the browser: the Trusted Types
+       policy `sedna-ui-markdown`, whose createHTML is the render. An app that enforces
+       Trusted Types lists the name in its `trusted-types` directive and nothing else is
+       needed; the preview never touches `innerHTML` of a live element with a string.
+
+       The rendered markup is parsed in a detached <template>, then settled into the
+       preview one top-level block at a time: the blocks the text left alone are the same
+       nodes afterwards, so a playing video, a scrolled code block and a selection inside
+       a paragraph survive the typing that happens beside them. */
+    var policy = null;
+    md.policyName = 'sedna-ui-markdown';
+    function trusted(source) {
+        if (!policy) policy = window.trustedTypes.createPolicy(md.policyName, { createHTML: md.render });
+        return policy.createHTML(source);
+    }
+
+    md._paint = function (host, source) {
+        var template = document.createElement('template');
+        template.innerHTML = trusted(source);
+        var next = Array.prototype.slice.call(template.content.childNodes);
+        var old = Array.prototype.slice.call(host.childNodes);
+
+        // The blocks the two share at the start and at the end stay as they are.
+        var head = 0;
+        while (head < old.length && head < next.length && old[head].isEqualNode(next[head])) head++;
+        var tail = 0;
+        while (tail < old.length - head && tail < next.length - head
+            && old[old.length - 1 - tail].isEqualNode(next[next.length - 1 - tail])) tail++;
+
+        var after = old[old.length - tail] || null;
+        for (var i = head; i < old.length - tail; i++) host.removeChild(old[i]);
+        for (var j = head; j < next.length - tail; j++) host.insertBefore(next[j], after);
+    };
+
     /* One editor. Private: init() is the entry point. */
     md._initOne = function (root) {
         if (!root || root.dataset.mdReady === '1') return;
@@ -13277,12 +13401,22 @@ window.sednaUi = window.sednaUi || {};
         if (!ta) return;
 
         var timer = 0;
-        var renderPreview = function () {
-            if (preview) preview.innerHTML = md.render(ta.value);
+        var rendered = null;
+
+        // The preview shows what the text says, but only while it is on screen: in the Write
+        // view it is hidden, and rendering it on every key would be work nobody sees. Every
+        // way into a view that shows it — the radios, an app writing `data-md-view` — ends in
+        // renderPreview(), which does nothing when the text is the one already drawn.
+        var showing = function () { return (root.getAttribute('data-md-view') || 'write') !== 'write'; };
+        var renderPreview = function (force) {
+            clearTimeout(timer);
+            if (!preview || (!force && !showing()) || ta.value === rendered) return;
+            rendered = ta.value;
+            md._paint(preview, ta.value);
         };
         var update = function () {
             // A long text is rendered once the reader pauses, so typing never waits on it.
-            if (ta.value.length > 30000) {
+            if (ta.value.length > 30000 && showing()) {
                 clearTimeout(timer);
                 timer = setTimeout(renderPreview, 120);
             } else {
@@ -13325,10 +13459,10 @@ window.sednaUi = window.sednaUi || {};
             var was = root.getAttribute('data-md-view') || 'write';
             if (view === was) return;
             if (view === 'preview') {
-                renderPreview();
+                renderPreview(true);
                 if (preview && was === 'write') preview.style.height = ta.offsetHeight + 'px';
             } else if (view === 'split') {
-                renderPreview();
+                renderPreview(true);
                 if (preview) preview.style.height = '';
                 if (was === 'preview' && preview && preview.offsetHeight) ta.style.height = preview.offsetHeight + 'px';
             } else {
@@ -13358,6 +13492,10 @@ window.sednaUi = window.sednaUi || {};
             var from = ta.scrollHeight - ta.clientHeight, to = preview.scrollHeight - preview.clientHeight;
             if (from > 0 && to > 0) preview.scrollTop = ta.scrollTop / from * to;
         });
+
+        // A view written by the app, not chosen with the radios, reaches the preview the same way.
+        new MutationObserver(function () { renderPreview(); })
+            .observe(root, { attributes: true, attributeFilter: ['data-md-view'] });
 
         ta.addEventListener('input', update);
         update();

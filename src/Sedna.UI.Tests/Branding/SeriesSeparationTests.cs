@@ -67,7 +67,7 @@ public class SeriesSeparationTests
     [MemberData(nameof(ThemesAndVariants))]
     public void Every_pair_of_series_colours_is_told_apart(SednaTheme theme, string variant)
     {
-        var tokens = Tokens.Resolved(variant, theme.Palette);
+        var tokens = Tokens.Resolved(variant, theme);
         var colours = Series.Select(name => Tokens.Rgb(tokens, name)).ToArray();
         var failures = new List<string>();
 

@@ -1,4 +1,6 @@
-<button class="btn" type="button" onclick="sednaUi.palette.open()">
+@inject ISednaUi Ui
+
+<button class="btn" type="button" @onclick="Ui.OpenPaletteAsync">
     <i class="ri-command-line"></i> <span>Open the palette</span>
 </button>
 <span class="form-hint">…or press <span class="kbd">Ctrl</span> <span class="kbd">K</span> anywhere on this site.</span>

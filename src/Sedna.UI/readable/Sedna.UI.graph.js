@@ -86,8 +86,8 @@ import cytoscape from '../lib/cytoscape/cytoscape.js';
    literal colour: nothing on the canvas bypasses the theme. */
 const TONE_TOKENS = {
     '1': '--viz-1', '2': '--viz-2', '3': '--viz-3', '4': '--viz-4', '5': '--viz-5', '6': '--viz-6',
-    go: '--go-solid', warn: '--warn-solid', danger: '--danger-solid', info: '--info-solid',
-    muted: '--muted', brand: '--brand', accent: '--accent',
+    go: '--go-mark', warn: '--warn-mark', danger: '--danger-mark', info: '--info-mark',
+    muted: '--muted', brand: '--brand-soft', accent: '--accent-text',
 };
 
 /* Friendly names first, then cytoscape's own, which are accepted as they are. The
@@ -456,10 +456,10 @@ function palette(colours) {
         muted: c('--muted', fg),
         line: c('--border-strong', fg),
         border: c('--border', fg),
-        brand: c('--brand', fg),
+        brand: c('--brand-soft', fg),
         // The mark on the one chosen — the selected record and link, the root and the record in focus.
-        selected: c('--selected', c('--brand', fg)),
-        accent: c('--accent', fg),
+        selected: c('--selected', c('--brand-soft', fg)),
+        accent: c('--accent-text', fg),
         ring: c('--brand-ring', fg),
         raised: c('--surface-raised-2', c('--card-bg')),
         tint: c('--brand-tint', c('--card-bg')),
@@ -568,6 +568,20 @@ function iconPainter(host) {
    carries meaning: a kind has its shape, a link its line style and its label.
    ─────────────────────────────────────────────────────────────────────────── */
 
+/* The engine puts one rule on the element it draws into, `position: relative`, in a <style> it adds
+   to <head> the first time it draws — unless an element with its own id is already there. The rule
+   is the library's own on `.graph-canvas` (54-graph.css), so a marker stands in for the <style> and
+   the engine adds nothing to the page: a policy that allows no inline style then has nothing to
+   allow. The marker is a <meta> in <head>: nothing to see, nothing to read. The id is the engine's. */
+const ENGINE_STYLE_ID = '__________cytoscape_stylesheet';
+function declareEngineStyle() {
+    if (document.getElementById(ENGINE_STYLE_ID)) return;
+    const marker = document.createElement('meta');
+    marker.id = ENGINE_STYLE_ID;
+    marker.name = 'sedna-ui-engine-style';
+    document.head.append(marker);
+}
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Whether the view may glide to where it is going rather than go there. Not for a reader who
@@ -660,7 +674,7 @@ function styleFor(colours, icons, options, extra) {
     const edgeTone = e => c(tokenOfTone(e.data('tone')), p.line);
     const edgeWidth = e => (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1);
     // A run's colours (43-run.js): the agent's for what is running now, the semantic ones for the rest.
-    const run = { agent: c('--agent-to', p.brand), go: c('--go-solid', p.line), warn: c('--warn-solid', p.line), danger: c('--danger-solid', p.line) };
+    const run = { agent: c('--agent-to', p.brand), go: c('--go-mark', p.line), warn: c('--warn-mark', p.line), danger: c('--danger-mark', p.line) };
     const lineIn = colour => ({ 'line-color': colour, 'target-arrow-color': colour, 'source-arrow-color': colour });
     const arrows = a => ({
         'target-arrow-shape': a === 'both' || a === 'target' ? 'triangle' : 'none',
@@ -5207,6 +5221,7 @@ async function start(g) {
     if (g.disposed) return;
 
     const count = g.model.nodes.length + g.model.edges.length;
+    declareEngineStyle();
     g.cy = cytoscape({
         headless: true,
         styleEnabled: true,

@@ -84,10 +84,10 @@ internal static class ArgumentGuard
     private static JsonElement Fit(string tool, string name, JsonElement property, JsonElement value)
     {
         var types = Types(property);
-        if (types.Count == 0 || types.Contains(KindOf(value))) return CheckItems(tool, name, property, value);
+        if (types.Count == 0 || types.Contains(KindOf(value))) return CheckBounds(tool, name, property, CheckItems(tool, name, property, value));
 
         if (types.Contains("array") && value.ValueKind is JsonValueKind.String or JsonValueKind.Number)
-            return CheckItems(tool, name, property, JsonSerializer.SerializeToElement(new[] { value }));
+            return CheckBounds(tool, name, property, CheckItems(tool, name, property, JsonSerializer.SerializeToElement(new[] { value })));
 
         if (value.ValueKind == JsonValueKind.String
             && (types.Contains("integer") || types.Contains("number"))
@@ -101,6 +101,39 @@ internal static class ArgumentGuard
         throw new McpException(
             $"{tool}: \"{name}\" takes {Describe(property)}, and was given {Article(KindOf(value))}.");
     }
+
+    /// <summary>
+    /// The bounds a parameter declares: <c>maxLength</c> on a string, <c>maxItems</c> on an array.
+    /// A string inside an array is held to <see cref="McpLimits.Name"/>, since a parameter
+    /// attribute cannot carry a bound for its items.
+    /// </summary>
+    private static JsonElement CheckBounds(string tool, string name, JsonElement property, JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.String
+            && property.TryGetProperty("maxLength", out var maxLength) && maxLength.TryGetInt32(out var characters)
+            && value.GetString()!.Length > characters)
+            throw new McpException(
+                $"{tool}: \"{name}\" is {Size(value.GetString()!.Length, characters)}; the limit is {Size(characters, characters)}.");
+
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            if (property.TryGetProperty("maxItems", out var maxItems) && maxItems.TryGetInt32(out var count)
+                && value.GetArrayLength() > count)
+                throw new McpException(
+                    $"At most {count} \"{name}\" per call; {value.GetArrayLength()} were given to {tool}. Split them across calls.");
+
+            foreach (var item in value.EnumerateArray())
+                if (item.ValueKind == JsonValueKind.String && item.GetString()!.Length > McpLimits.Name)
+                    throw new McpException(
+                        $"{tool}: an item of \"{name}\" is {item.GetString()!.Length} characters; the limit is {McpLimits.Name}.");
+        }
+
+        return value;
+    }
+
+    /// <summary>A length in characters, or in KB where the limit is a whole number of them.</summary>
+    private static string Size(int characters, int limit) =>
+        limit >= 1024 && limit % 1024 == 0 ? $"{characters / 1024} KB" : $"{characters} characters";
 
     private static JsonElement CheckItems(string tool, string name, JsonElement property, JsonElement value)
     {

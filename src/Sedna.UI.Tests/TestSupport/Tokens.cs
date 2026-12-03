@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Sedna.UI.Catalogue.Theming;
 
 namespace Sedna.UI.Tests.TestSupport;
 
@@ -58,15 +59,45 @@ internal static class Tokens
         Resolved(variant, palette: null);
 
     /// <summary>
-    /// The same, with tier 1 replaced by <paramref name="palette"/> — what a registered
-    /// theme's <c>[data-theme="…"]</c> block does to the shipped <c>:root</c> palette.
+    /// Every token as the cascade leaves it for <paramref name="variant"/>: a colour as the
+    /// <c>#rrggbb</c> the stylesheet's formulas work out, evaluated from the main colours; a
+    /// translucent mix as its text, for <see cref="Over(Dictionary{string, string}, string, string)"/>;
+    /// anything else as written. <paramref name="palette"/> puts a theme's ramp steps in place of
+    /// the ones the stylesheet works out.
     /// </summary>
-    /// <remarks>
-    /// The semantic tier is the stylesheet's either way: a theme supplies ramps, never roles
-    /// (<c>SednaUiBrand.ToCss</c> emits palette tokens only), so measuring a theme means
-    /// resolving the shipped roles through its ramps.
-    /// </remarks>
-    public static Dictionary<string, string> Resolved(string variant, SednaPalette? palette)
+    public static Dictionary<string, string> Resolved(string variant, SednaPalette? palette) =>
+        Evaluate(variant, raw =>
+        {
+            if (palette is null) return;
+            foreach (var (family, ramp) in palette.Ramps())
+                foreach (var step in ramp.Steps)
+                    raw[$"--{family}-{step}"] = ramp[step];
+        });
+
+    /// <summary>The same, from a theme's main colours: the stylesheet's formulas do the rest.</summary>
+    public static Dictionary<string, string> Resolved(string variant, SednaColours colours) =>
+        Evaluate(variant, raw =>
+        {
+            foreach (var (token, hex) in colours.Mains())
+                raw[token] = hex;
+        });
+
+    /// <summary>
+    /// The same for a theme: its main colours, and the roles it sets for the variant over the
+    /// stylesheet's own.
+    /// </summary>
+    public static Dictionary<string, string> Resolved(string variant, SednaTheme theme) =>
+        Evaluate(variant, raw =>
+        {
+            foreach (var (token, hex) in theme.Colours.Mains())
+                raw[token] = hex;
+            var roles = variant.StartsWith(Light, StringComparison.Ordinal) ? theme.LightRoles : theme.DarkRoles;
+            foreach (var (name, value) in roles)
+                raw[name] = value;
+        });
+
+    /// <summary>The raw declarations of <paramref name="variant"/>, before any evaluation.</summary>
+    public static Dictionary<string, string> Declared(string variant)
     {
         var raw = new Dictionary<string, string>(StringComparer.Ordinal);
         var css = WithoutMediaBlocks(Assets.StripComments(Assets.Css));
@@ -82,26 +113,23 @@ internal static class Tokens
                     raw[match.Groups["name"].Value] = match.Groups["value"].Value.Trim();
             }
 
-        if (palette is not null)
-            foreach (var (family, ramp) in palette.Ramps())
-                foreach (var step in ramp.Steps)
-                    raw[$"--{family}-{step}"] = ramp[step];
+        return raw;
+    }
+
+    private static Dictionary<string, string> Evaluate(string variant, Action<Dictionary<string, string>> theme)
+    {
+        var raw = Declared(variant);
+        theme(raw);
 
         var resolved = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var name in raw.Keys) resolved[name] = Resolve(name, raw, depth: 0);
+        foreach (var name in raw.Keys)
+        {
+            var colour = CssColour.Resolve("var(" + name + ")", raw);
+            resolved[name] = colour is { Opaque: true } opaque ? opaque.Hex : Resolve(name, raw, depth: 0);
+        }
         return resolved;
     }
 
-    /// <summary>
-    /// The colour actually painted when <paramref name="overlayToken"/> — a translucent tint —
-    /// sits on <paramref name="canvasToken"/>, as an RGB triple.
-    /// </summary>
-    /// <remarks>
-    /// A tint has no contrast of its own: <c>--brand-tint</c> is a <c>color-mix</c> with
-    /// <c>transparent</c>, so what a reader sees depends on the surface under it. Measuring the
-    /// token alone answers a question nobody is asking. Handles the two forms the sheet uses —
-    /// <c>color-mix(in srgb, var(--x) N%, transparent)</c> and <c>rgba(r, g, b, a)</c>.
-    /// </remarks>
     public static (double R, double G, double B) Over(
         Dictionary<string, string> tokens, string overlayToken, string canvasToken) =>
         Over(tokens, overlayToken, Rgb(tokens, canvasToken));

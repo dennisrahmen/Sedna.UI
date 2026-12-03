@@ -682,12 +682,12 @@ function paintValue(value) {
 }
 function paintOf(from, to) {
     const cs = getComputedStyle(from);
-    const style = [
-        'fill:' + paintValue(cs.fill), 'stroke:' + paintValue(cs.stroke),
-        'stroke-width:' + cs.strokeWidth, 'stroke-linecap:' + cs.strokeLinecap, 'stroke-linejoin:' + cs.strokeLinejoin,
-        'opacity:' + cs.opacity, 'fill-opacity:' + cs.fillOpacity, 'stroke-opacity:' + cs.strokeOpacity,
-    ];
-    to.setAttribute('style', style.join(';'));
+    const style = {
+        'fill': paintValue(cs.fill), 'stroke': paintValue(cs.stroke),
+        'stroke-width': cs.strokeWidth, 'stroke-linecap': cs.strokeLinecap, 'stroke-linejoin': cs.strokeLinejoin,
+        'opacity': cs.opacity, 'fill-opacity': cs.fillOpacity, 'stroke-opacity': cs.strokeOpacity,
+    };
+    for (const name in style) to.style.setProperty(name, style[name]);
     for (let i = 0; i < from.children.length; i++) paintOf(from.children[i], to.children[i]);
 }
 async function logoSource(q) {

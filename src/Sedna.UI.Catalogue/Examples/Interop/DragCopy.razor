@@ -5,7 +5,7 @@
 <div class="sedna-grid sedna-grid--sm sedna-grid--fit" @onsedna-drop="Drop">
     <div class="sedna-col sedna-gap-12">
         <span class="form-label" id="templates-label">Reply templates</span>
-        <ul class="drag-list" data-drag-zone="templates" data-drag-group="replies" data-drag-accept=""
+        <ul role="list" class="drag-list" data-drag-zone="templates" data-drag-group="replies" data-drag-accept=""
             data-drag-effect="copy" aria-labelledby="templates-label" data-drag-label="Reply templates">
             @foreach (var template in Templates)
             {
@@ -22,7 +22,7 @@
         <span class="form-label">Shortcut keys</span>
         @foreach (var key in Keys)
         {
-            <div class="drag-list" @key="key" data-drag-zone="@key" data-drag-group="replies" data-drag-accept="template"
+            <div role="group" class="drag-list" @key="key" data-drag-zone="@key" data-drag-group="replies" data-drag-accept="template"
                  aria-label="@key" data-drag-move="{item} onto {zone}." data-drag-drop="{zone} now sends {item}.">
                 @if (_slots.TryGetValue(key, out var held))
                 {

@@ -33,7 +33,7 @@
             <tr data-drag-zone="order-columns" data-drag-axis="x" aria-label="Columns">
                 @foreach (var column in Shown)
                 {
-                    <th @key="column.Key" class="@(column.Numeric ? "col-num" : null)" style="--col-width: @(column.Width)px"
+                    <th scope="col" @key="column.Key" class="@(column.Numeric ? "col-num" : null)" style="--col-width: @(column.Width)px"
                         data-drag-item="@(column.Locked ? null : column.Key)" data-drag-label="@column.Title"
                         tabindex="@(column.Locked ? null : "0")">
                         <span>@column.Title</span>

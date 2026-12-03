@@ -154,7 +154,7 @@
     --workflow-surface: var(--surface-here, var(--bg));
     /* The colours: the trail behind the step at work, and the data on its way into
        it — a light on a line, and the step at work's edge and ring. */
-    --workflow-trail: var(--go-solid);
+    --workflow-trail: var(--go-mark);
     --workflow-flow: var(--flow-light);
     --workflow-flow-line: var(--flow-line);
     --workflow-flow-tint: var(--flow-tint);
@@ -232,6 +232,10 @@
        page does. */
     overflow-y: auto;
     overscroll-behavior-x: contain;
+    /* A diagonal drag pans both ways at once, as a canvas does, instead of locking to the first axis
+       it moves along. Chromium is the only engine that has the property; Safari ignores the line and keeps its
+       own lock, which is the behaviour before it. */
+    scroll-axis-lock: none;
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;
 }
@@ -567,8 +571,8 @@
     border-block-start-color: var(--agent-to);
 }
 .workflow-step[data-state="waiting"] > .workflow-node::before {
-    border-color: var(--warn-solid);
-    background: var(--warn-solid);
+    border-color: var(--warn-mark);
+    background: var(--warn-mark);
     animation: sedna-pulse var(--pulse-duration) ease-in-out infinite;
 }
 /* Two bars: paused, not stopped. */
@@ -577,8 +581,8 @@
         linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% - 2px) 50% / 2px 40% no-repeat,
         linear-gradient(var(--warn-on-solid), var(--warn-on-solid)) calc(50% + 2px) 50% / 2px 40% no-repeat;
 }
-.workflow-step[data-state="done"] > .workflow-node::before { border-color: var(--go-solid); background: var(--go-solid); }
-.workflow-step[data-state="failed"] > .workflow-node::before { border-color: var(--danger-solid); background: var(--danger-solid); }
+.workflow-step[data-state="done"] > .workflow-node::before { border-color: var(--go-mark); background: var(--go-mark); }
+.workflow-step[data-state="failed"] > .workflow-node::before { border-color: var(--danger-mark); background: var(--danger-mark); }
 /* The cross: two bars, turned. */
 .workflow-step[data-state="failed"] > .workflow-node::after {
     background:
@@ -1093,7 +1097,7 @@
 .workflow-loop[data-state="running"],
 .workflow-loop[data-state="waiting"] { --workflow-loop-colour: var(--workflow-flow); }
 .workflow-loop[data-state="done"] { --workflow-loop-colour: var(--workflow-trail); }
-.workflow-loop[data-state="failed"] { --workflow-loop-colour: var(--danger-solid); }
+.workflow-loop[data-state="failed"] { --workflow-loop-colour: var(--danger-mark); }
 .workflow-loop::after {
     content: '';
     position: absolute;
@@ -1563,15 +1567,15 @@
     border-radius: 50%;
 }
 .workflow-decision > li::before { border: 2px solid var(--border-strong); }
-.workflow-decision > [data-state="chosen"]::before { border-color: var(--go-solid); background: var(--go-solid); }
+.workflow-decision > [data-state="chosen"]::before { border-color: var(--go-mark); background: var(--go-mark); }
 .workflow-decision > [data-state="chosen"]::after { translate: 0 -1px; }
 .workflow-decision > [data-state="rejected"] { color: var(--muted); }
 .workflow-decision > [data-state="rejected"]::before { border-color: var(--border); }
 .workflow-decision-option { grid-column: 2; grid-row: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .workflow-decision > [data-state="chosen"] .workflow-decision-option { font-weight: 600; }
 .workflow-decision > li > .meter { grid-column: 3; grid-row: 1; block-size: 6px; }
-.workflow-decision > li > .meter > .meter-fill { color: var(--info-solid); }
-.workflow-decision > [data-state="chosen"] > .meter > .meter-fill { color: var(--go-solid); }
+.workflow-decision > li > .meter > .meter-fill { color: var(--info-mark); }
+.workflow-decision > [data-state="chosen"] > .meter > .meter-fill { color: var(--go-mark); }
 .workflow-decision > [data-state="rejected"] > .meter > .meter-fill { color: var(--border-strong); }
 .workflow-decision-score {
     grid-column: 4;

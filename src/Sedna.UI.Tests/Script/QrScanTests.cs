@@ -221,7 +221,7 @@ public class QrScanTests : ScriptTestBase
         // What is drawn after a fallback is the stylesheet's dark ink on white.
         foreach (var id in new[] { "pale", "lighter", "clear" })
         {
-            Assert.Equal("rgb(15, 23, 42)", await page.EvaluateAsync<string>($"() => getComputedStyle(document.querySelector('#{id} > svg')).fill"));
+            Assert.Equal("rgb(15, 23, 42)", await PaintedRgb(page, $"getComputedStyle(document.querySelector('#{id} > svg')).fill"));
             Assert.Equal("rgb(255, 255, 255)", await page.EvaluateAsync<string>($"() => getComputedStyle(document.getElementById('{id}')).backgroundColor"));
             Assert.Equal(Url, await QrReader.Scan(page, id));
         }
@@ -365,8 +365,9 @@ public class QrScanTests : ScriptTestBase
         var text = await page.EvaluateAsync<string>("async () => (await sednaUi.qr.get('q')).toSvg({ size: 600 })");
         var logo = Uri.UnescapeDataString(text.Split("href=\"data:image/svg+xml;charset=utf-8,", 2)[1].Split('"')[0]);
         Assert.DoesNotContain("var(", logo, StringComparison.Ordinal);
-        Assert.Contains("fill:#", logo, StringComparison.Ordinal);
-        Assert.Contains("stroke:#ffffff", logo, StringComparison.Ordinal);
+        // Set through the CSSOM, which writes a colour as rgb(); a plain value either way, never a var().
+        Assert.Matches(@"fill:\s*(?:#|rgb)", logo);
+        Assert.Matches(@"stroke:\s*(?:#ffffff|rgb\(255, 255, 255\))", logo);
         Assert.Equal(Url, await QrReader.Scan(page, "q"));
     }
 

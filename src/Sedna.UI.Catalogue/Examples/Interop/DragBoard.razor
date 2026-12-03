@@ -11,7 +11,7 @@
             <h3 class="drag-lane-head" id="lane-@id">
                 <span>@title</span> <span class="badge">@_lanes[id].Count</span>
             </h3>
-            <ul class="drag-list" data-drag-zone="@id" data-drag-group="board" data-drag-label="@title">
+            <ul role="list" class="drag-list" data-drag-zone="@id" data-drag-group="board" data-drag-label="@title">
                 @foreach (var card in _lanes[id])
                 {
                     <li class="drag-item" @key="card.Id" data-drag-item="@card.Id" data-drag-label="@card.Title"

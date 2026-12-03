@@ -256,9 +256,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .file-batch--paused .file-batch-status { color: var(--muted); }
 .file-batch--paused .progress-bar { background: var(--muted); }
 .file-batch--done .file-batch-status { color: var(--go-fg); }
-.file-batch--done .progress-bar { background: var(--go-solid); }
+.file-batch--done .progress-bar { background: var(--go-mark); }
 .file-batch--warn .file-batch-status { color: var(--warn-fg); }
-.file-batch--warn .progress-bar { background: var(--warn-solid); }
+.file-batch--warn .progress-bar { background: var(--warn-mark); }
 .file-batch--error { border-color: var(--danger-border); }
 .file-batch--error .file-batch-status { color: var(--danger-fg); }
-.file-batch--error .progress-bar { background: var(--danger-solid); }
+.file-batch--error .progress-bar { background: var(--danger-mark); }

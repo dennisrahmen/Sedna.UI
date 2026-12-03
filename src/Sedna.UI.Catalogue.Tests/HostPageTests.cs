@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Playwright;
 using Sedna.UI.Catalogue.Health;
+using Sedna.UI.Catalogue.Theming;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 using Sedna.UI.Tests.TestSupport;
 
@@ -26,8 +27,10 @@ public class HostPageTests(CatalogueAppFixture app)
     private const string BootJs = "_content/Sedna.UI/js/Sedna.UI.boot.js";
     private const string IconCss = "_content/Sedna.UI/lib/remixicon/remixicon.css";
 
-    private static string AppRazor =>
-        File.ReadAllText(Path.Combine(CatalogueAssets.AppDir, "Components", "App.razor"));
+    // Each @Assets["x"] read as x: the page writes its assets through the fingerprinting helper,
+    // and the documented block they are compared with names the plain path.
+    private static string AppRazor => HostPageAssets.Plain(
+        File.ReadAllText(Path.Combine(CatalogueAssets.AppDir, "Components", "App.razor")));
 
     [Fact]
     public void The_host_page_links_the_shipped_stylesheet() =>
@@ -48,6 +51,24 @@ public class HostPageTests(CatalogueAppFixture app)
     /// Both copies, because the documented block is what a consuming app pastes and
     /// this app's own host page is what proves the block runs.
     /// </remarks>
+    /// <summary>
+    /// The page declares its colour schemes in the markup, so the first frame, before the stylesheet,
+    /// is drawn dark for a dark page. All three copies, as the viewport meta is.
+    /// </summary>
+    [Fact]
+    public void The_host_page_declares_its_colour_schemes_before_the_stylesheet_arrives()
+    {
+        var documented = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "getting-started.md"));
+        var snippet = File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "HostPage.html"));
+
+        foreach (var (name, source) in new[] { ("App.razor", AppRazor), ("getting-started.md", documented), ("Index/HostPage.html", snippet) })
+        {
+            var meta = source.IndexOf("""<meta name="color-scheme" content="dark light" />""", StringComparison.Ordinal);
+            Assert.True(meta >= 0, $"{name} has no <meta name=\"color-scheme\">.");
+            Assert.True(meta < source.IndexOf(IconCss, StringComparison.Ordinal), $"{name} declares it after the first stylesheet.");
+        }
+    }
+
     [Fact]
     public void The_host_page_opts_into_the_display_edges()
     {
@@ -241,44 +262,35 @@ public class HostPageTests(CatalogueAppFixture app)
     }
 
     /// <summary>
-    /// Every colour the block redefines is inside the two high-contrast wrappers and nothing else is: an unlayered
-    /// token of the app's outranks the library's layered remap, so a colour outside them gives the reader's own palette
-    /// and the library's measured high-contrast roles back to the app's brand, and a radius inside them would be lost
-    /// to a Windows contrast theme.
+    /// The documented block holds the main colours, which apply in every mode, and values that are no colour.
     /// </summary>
     [Fact]
-    public void The_documented_brand_block_has_colours_inside_both_wrappers_and_nothing_else_inside_them()
+    public void The_documented_brand_block_is_the_main_colours_and_the_values_that_are_no_colour_and_nothing_else()
     {
-        var block = DocumentedBrandBlock();
-        var wrappers = Regex.Matches(block, @"@media \(forced-colors: none\) and (?<q>\(not \(prefers-contrast: more\)\)|\(prefers-contrast: more\)) \{(?<body>(?:[^{}]|\{[^{}]*\})*)\}");
-        Assert.Equal(2, wrappers.Count);
-        Assert.Contains("(not (prefers-contrast: more))", wrappers[0].Groups["q"].Value, StringComparison.Ordinal);
-        Assert.Contains(":not([data-contrast=\"more\"])", wrappers[0].Groups["body"].Value, StringComparison.Ordinal);
-        Assert.Contains("[data-contrast=\"off\"]", wrappers[1].Groups["body"].Value, StringComparison.Ordinal);
-
-        var outside = Regex.Replace(block, @"@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "");
-        Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b", outside);      // no colour outside
-        foreach (Match w in wrappers)
-        {
-            var colours = Regex.Replace(w.Groups["body"].Value, @"/\*.*?\*/", "", RegexOptions.Singleline);
-            Assert.DoesNotMatch(@"--(radius|font|text|space|motion)", colours);   // nothing but colours inside
-            Assert.Matches(@"--brand-text:\s*#", colours);
-        }
+        var documented = DocumentedBrandBlock();
+        var block = Regex.Replace(documented, @"/\*.*?\*/", "", RegexOptions.Singleline);
+        // The main colours are not remapped by a mode, so nothing in the block is conditional.
+        Assert.DoesNotContain("@media", block, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-contrast", block, StringComparison.Ordinal);
+        foreach (Match d in Regex.Matches(block, @"(?<name>--[a-z-]+):\s*(?<value>[^;]+);"))
+            if (Regex.IsMatch(d.Groups["value"].Value, @"#[0-9a-fA-F]{3,8}\b"))
+                Assert.Contains(d.Groups["name"].Value, BrandCssBuilder.Mains.Select(m => m.Token));
+        Assert.Matches(@"--brand:\s*#", block);
 
         // The snippet the catalogue prints beside it is the same block.
-        Assert.Equal(block, File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css")).Trim());
+        Assert.Equal(documented, File.ReadAllText(Path.Combine(CatalogueAssets.ExamplesDir, "Index", "Rebrand.css")).Trim());
     }
 
     /// <summary>
-    /// The documented block on a page: a radius survives a Windows contrast theme, and the app's brand colours stand
-    /// aside in high contrast — the setting inside the app — and apply again when the app says data-contrast="off".
+    /// The documented block on a page: a radius survives a Windows contrast theme, and the app's main colours stay
+    /// in high contrast and stand aside only for the reader's own palette.
     /// </summary>
     [Fact]
     public async Task The_documented_brand_block_keeps_a_radius_in_forced_colours_and_gives_way_in_high_contrast()
     {
         if (app.NoBrowser) return;
-        var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand-text').trim(), c.getPropertyValue('--brand-soft').trim(), c.getPropertyValue('--accent').trim()]; }";
-        var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active } : new());
+        var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand').trim(), c.getPropertyValue('--accent').trim()]; }";
+        var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active, BypassCSP = true } : new() { BypassCSP = true });
         try
         {
             var page = await context.NewPageAsync();
@@ -288,12 +300,12 @@ public class HostPageTests(CatalogueAppFixture app)
             {
                 var forced = await page.EvaluateAsync<string[]>(read);
                 Assert.Equal("10px", forced[0]);                 // a radius is the app's
-                Assert.NotEqual("#ff9b93", forced[1]);           // a colour is the reader's
+                Assert.Equal("#d62828", forced[1]);              // the main colour is read, and reaches no role (next test)
             }
         }
         finally { await context.CloseAsync(); }
 
-        var plain = await app.Browser!.NewContextAsync(new());
+        var plain = await app.Browser!.NewContextAsync(new() { BypassCSP = true });
         try
         {
             var page = await plain.NewPageAsync();
@@ -301,18 +313,16 @@ public class HostPageTests(CatalogueAppFixture app)
             await page.AddStyleTagAsync(new() { Content = DocumentedBrandBlock() });
             await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-variant', 'dark'); document.documentElement.setAttribute('data-contrast', 'off'); return true; }");
             var off = await page.EvaluateAsync<string[]>(read);
-            Assert.Equal(["10px", "#ff9b93", "#ff7a70", "#ff7a70"], off);
+            Assert.Equal(["10px", "#d62828", "#ff7a70"], off);
 
             await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-contrast', 'more'); return true; }");
             var more = await page.EvaluateAsync<string[]>(read);
-            Assert.Equal("10px", more[0]);
-            Assert.NotEqual("#ff9b93", more[1]);
-            Assert.NotEqual("#ff7a70", more[2]);
-            Assert.NotEqual("#ff7a70", more[3]);
+            // High contrast keeps the app's main colours; the library works its roles out from them.
+            Assert.Equal(["10px", "#d62828", "#ff7a70"], more);
 
             // Not set at all: the app's own brand, as before.
             await page.EvaluateAsync<bool>("() => { document.documentElement.removeAttribute('data-contrast'); return true; }");
-            Assert.Equal("#ff9b93", (await page.EvaluateAsync<string[]>(read))[1]);
+            Assert.Equal("#d62828", (await page.EvaluateAsync<string[]>(read))[1]);
         }
         finally { await plain.CloseAsync(); }
     }
@@ -325,7 +335,7 @@ public class HostPageTests(CatalogueAppFixture app)
     public async Task The_documented_brand_block_leaves_the_readers_palette_in_forced_colours()
     {
         if (app.NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
-        var context = await app.Browser!.NewContextAsync(new() { ForcedColors = ForcedColors.Active });
+        var context = await app.Browser!.NewContextAsync(new() { ForcedColors = ForcedColors.Active, BypassCSP = true });
         try
         {
             var page = await context.NewPageAsync();
@@ -342,7 +352,7 @@ public class HostPageTests(CatalogueAppFixture app)
                     p.remove();
                     return v;
                   };
-                  const brand = probe('background-color:var(--brand)');
+                  const brand = probe('background-color:var(--brand-solid)');
                   const highlight = probe('background-color:Highlight');
                   const solid = document.createElement('button');
                   solid.className = 'btn btn--brand btn--solid';

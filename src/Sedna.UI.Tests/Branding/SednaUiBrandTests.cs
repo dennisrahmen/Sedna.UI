@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace Sedna.UI.Tests;
 
 /// <summary>
-/// What <see cref="SednaUiBrand.ToCss"/> emits: palette tokens only, one block for the default
+/// What <see cref="SednaUiBrand.ToCss"/> emits: the eight main colours only, one block for the default
 /// theme at bare <c>:root</c>, one <c>[data-theme="…"]</c> block per additional theme, and
-/// nothing else — no selectors, no semantic roles.
+/// nothing else — no selectors, no ramp, no semantic roles.
 /// </summary>
 public class SednaUiBrandTests
 {
@@ -18,7 +18,8 @@ public class SednaUiBrandTests
         var css = SednaUiBrand.ToCss(options);
 
         Assert.StartsWith(":root{", css, StringComparison.Ordinal);
-        Assert.Contains("--coral-500:#ff6b4a;", css, StringComparison.Ordinal);
+        Assert.Contains("--brand:#ff6b4a;", css, StringComparison.Ordinal);
+        Assert.Contains("--base:#0f172a;", css, StringComparison.Ordinal);
         Assert.Contains("--white:#ffffff;", css, StringComparison.Ordinal);
         Assert.Contains("--black:#000000;", css, StringComparison.Ordinal);
     }
@@ -26,7 +27,7 @@ public class SednaUiBrandTests
     [Fact]
     public void An_additional_theme_is_emitted_at_its_own_attribute_selector()
     {
-        var forest = new SednaTheme("forest", SednaTheme.Sedna.Palette);
+        var forest = new SednaTheme("forest", SednaColours.Sedna);
         var options = new SednaUiOptions { Themes = [SednaTheme.Sedna, forest], Default = "sedna" };
 
         var css = SednaUiBrand.ToCss(options);
@@ -37,15 +38,18 @@ public class SednaUiBrandTests
     }
 
     [Fact]
-    public void No_semantic_token_is_emitted()
+    public void Only_the_main_colours_are_emitted_and_no_ramp_or_role()
     {
         var css = SednaUiBrand.ToCss(new SednaUiOptions());
 
-        // The semantic tier ships in the stylesheet and already points at the palette; a
-        // theme that changes only anchors needs none of it repeated here.
-        Assert.DoesNotContain("--brand:", css, StringComparison.Ordinal);
+        // The stylesheet works every ramp step and role out of the main colours, so a theme that
+        // sets them needs none of it repeated here — and a ramp step written here would stand
+        // against a main colour an app sets later.
+        foreach (var main in new[] { "--base", "--brand", "--accent", "--info", "--go", "--warn", "--danger", "--secret" })
+            Assert.Contains(main + ":#", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("--coral-", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("--brand-solid:", css, StringComparison.Ordinal);
         Assert.DoesNotContain("--bg:", css, StringComparison.Ordinal);
-        Assert.DoesNotContain("--accent:", css, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -55,7 +59,7 @@ public class SednaUiBrandTests
         // no nested selector, no non-custom property, no stray text.
         var css = SednaUiBrand.ToCss(new SednaUiOptions
         {
-            Themes = [SednaTheme.Sedna, new SednaTheme("forest", SednaTheme.Sedna.Palette)],
+            Themes = [SednaTheme.Sedna, new SednaTheme("forest", SednaColours.Sedna)],
             Default = "sedna",
         });
 

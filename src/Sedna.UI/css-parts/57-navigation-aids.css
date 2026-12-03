@@ -303,7 +303,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .page-toc-link:hover { color: var(--fg); text-decoration: none; }
 .page-toc-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
 .page-toc-link[aria-current="location"] {
-    border-inline-start-color: var(--brand);
+    border-inline-start-color: var(--brand-soft);
     color: var(--brand-text);
 }
 /* The section the current sub-section belongs to reads as the one the reader is in. */
@@ -417,7 +417,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
             border-block-start: 3px solid var(--border-strong);
             border-radius: 2px;
         }
-        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand); }
+        .page-toc--rail:not(:hover, :focus-within) .page-toc-link[aria-current="location"]::before { border-block-start-color: var(--brand-soft); }
 
         /* P — over the content, from the aside's edge toward the page. A panel takes no
            fade: the mask would take its edge and shadow with it, and its scrollbar shows. */

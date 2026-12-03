@@ -11,7 +11,7 @@
    data-drag-drop="{item} dropped at column {column}, row {row}."
    data-drag-cancel="Cancelled. {item} is back at column {column}, row {row}."></p>
 
-<div class="panel-grid" data-drag-zone="dashboard" data-drag-axis="cells" data-arrange="@(_arranging ? "" : null)"
+<div role="group" class="panel-grid" data-drag-zone="dashboard" data-drag-axis="cells" data-arrange="@(_arranging ? "" : null)"
      aria-label="Warehouse dashboard" @onsedna-drop="Dropped" @onsedna-resize="Resized">
     @foreach (var panel in _panels)
     {

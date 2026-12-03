@@ -64,8 +64,8 @@
 .btn-mic { border-radius: 50%; transition: box-shadow 80ms linear, background var(--motion-fast), color var(--motion-fast); }
 .btn-mic[data-state="listening"],
 .btn-mic[data-state="listening"]:hover {
-    background: var(--brand);
-    border-color: var(--brand);
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
     color: var(--on-solid);
     box-shadow: 0 0 0 calc(2px + var(--level, 0) * 8px) var(--brand-tint-strong);
 }

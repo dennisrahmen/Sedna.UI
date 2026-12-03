@@ -74,7 +74,7 @@
 .qr--go     { --qr-ink: var(--green-900); }
 .qr--warn   { --qr-ink: var(--amber-900); }
 .qr--danger { --qr-ink: var(--crimson-900); }
-.qr--info   { --qr-ink: var(--orbit-900); }
+.qr--info   { --qr-ink: var(--sky-900); }
 .qr--secret { --qr-ink: var(--violet-900); }
 .qr--cyan   { --qr-ink: var(--cyan-900); }
 .qr--orange { --qr-ink: var(--orange-900); }

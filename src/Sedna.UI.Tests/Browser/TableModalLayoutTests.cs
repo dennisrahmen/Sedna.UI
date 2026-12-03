@@ -103,9 +103,10 @@ public class TableModalLayoutTests : ScriptTestBase
             var alpha = await page.EvaluateAsync<double>($$"""
                 () => {
                     const c = getComputedStyle(document.getElementById('{{id}}')).backgroundColor;
-                    const m = c.match(/rgba?\(([^)]+)\)/);
-                    const parts = m[1].split(',').map(s => parseFloat(s));
-                    return parts.length > 3 ? parts[3] : 1;
+                    const k = document.createElement('canvas'); k.width = k.height = 1;
+                    const x = k.getContext('2d', { willReadFrequently: true });
+                    x.fillStyle = c; x.fillRect(0, 0, 1, 1);
+                    return x.getImageData(0, 0, 1, 1).data[3] / 255;
                 }
                 """);
             Assert.Equal(1, alpha);

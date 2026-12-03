@@ -28,9 +28,57 @@ const events = [
     'sedna-qr-download', 'sedna-qr-error',
 ];
 
+/* The buttons of the reconnect and error bars, written by the app as
+   `<button type="button" data-status-action="…">`:
+
+     resume    keeps the reader's state: blazor.resumeCircuit(), and a reload only when that fails
+     retry     blazor.reconnect(), then blazor.resumeCircuit(), and a reload only when both fail
+     reload    reloads the page
+     dismiss   hides the `#blazor-error-ui` bar the button is in
+
+   They are wired here because the bars are shown when the circuit is gone, so a Blazor handler
+   cannot run, and an inline `onclick` is blocked by a Content Security Policy without
+   'unsafe-inline'. The object called is the one the framework handed this initializer; nothing
+   looks for .NET. One delegated handler, so the markup can be written or re-rendered at any time. */
+let framework = null;
+let statusWired = false;
+
+function reload() { location.reload(); }
+
+const statusActions = {
+    resume() {
+        framework.resumeCircuit().then(ok => { if (!ok) reload(); }, reload);
+    },
+    retry() {
+        framework.reconnect()
+            .then(ok => ok || framework.resumeCircuit())
+            .then(ok => { if (!ok) reload(); }, reload);
+    },
+    reload,
+    dismiss(button) {
+        const bar = button.closest('#blazor-error-ui');
+        if (bar) bar.style.display = 'none';
+    },
+};
+
+function wireStatusBars(blazor) {
+    framework = blazor;
+    if (statusWired) return;
+    statusWired = true;
+    document.addEventListener('click', event => {
+        const button = event.target instanceof Element ? event.target.closest('[data-status-action]') : null;
+        if (!button) return;
+        const name = button.getAttribute('data-status-action');
+        if (!Object.hasOwn(statusActions, name)) return;
+        event.preventDefault();
+        statusActions[name](button);
+    });
+}
+
 let registered = false;
 
 function register(blazor) {
+    if (blazor) wireStatusBars(blazor);
     if (registered || !blazor || typeof blazor.registerCustomEventType !== 'function') return;
     registered = true;
     for (const name of events) {
