@@ -248,8 +248,16 @@
         var items = diagram.children;
         for (var i = 0; i < items.length; i++) {
             var r = items[i].getBoundingClientRect();
+            // A part that has no size has not been drawn: the browser has none of it to keep, and
+            // letting it go would fold it to nothing for good. It is left alone until it has one.
+            if (r.width === 0 && r.height === 0 && !items[i].hasAttribute(AWAY)) continue;
             var away = r.right < left || r.left > right || r.bottom < top || r.top > bottom;
-            if (items[i].hasAttribute(AWAY) !== away) items[i].toggleAttribute(AWAY, away);
+            if (items[i].hasAttribute(AWAY) === away) continue;
+            // The size it has now is the size it keeps while it is let go: WebKit does not remember one
+            // for itself, and a part with none folds to nothing.
+            if (away) items[i].style.setProperty('contain-intrinsic-size', Math.round(r.width) + 'px ' + Math.round(r.height) + 'px');
+            else items[i].style.removeProperty('contain-intrinsic-size');
+            items[i].toggleAttribute(AWAY, away);
         }
     }
 
@@ -259,8 +267,9 @@
         for (var i = 0; i < all.length; i++) sweep(all[i]);
     }
 
-    // Two frames on: a part has to be drawn once before it is let go, or the browser has
-    // no size of it to keep and it folds to nothing — at load, and for a part just added.
+    // Two frames on, and a part with a size only: a part has to be drawn once before it is let go,
+    // or the browser has no size of it to keep and it folds to nothing — at load, for a part just
+    // added, and where the frames passed before the page painted it.
     function soon() {
         if (queued) return;
         queued = true;

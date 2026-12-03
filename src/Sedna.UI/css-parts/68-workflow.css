@@ -1266,9 +1266,8 @@
    run of a few hundred steps spent most of every frame on the parts nobody could see.
    27-workflow.js marks each part of a diagram — a step, a fork, a loop — that is well
    out of view with data-workflow-away, and the browser skips rendering it until it
-   comes back, at the size it last had. A part in view is never contained, so nothing
+   comes back, at the size it last had, and a part that was never drawn is not let go. A part in view is never contained, so nothing
    opened from a node is clipped. */
-.workflow > li { contain-intrinsic-size: auto none; }
 .workflow > [data-workflow-away] { content-visibility: auto; }
 
 /* ── Showing the step at work ───────────────────────────────────────────────

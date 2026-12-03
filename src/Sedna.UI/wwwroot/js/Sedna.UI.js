@@ -7291,8 +7291,12 @@ window.sednaUi = window.sednaUi || {};
         var items = diagram.children;
         for (var i = 0; i < items.length; i++) {
             var r = items[i].getBoundingClientRect();
+            if (r.width === 0 && r.height === 0 && !items[i].hasAttribute(AWAY)) continue;
             var away = r.right < left || r.left > right || r.bottom < top || r.top > bottom;
-            if (items[i].hasAttribute(AWAY) !== away) items[i].toggleAttribute(AWAY, away);
+            if (items[i].hasAttribute(AWAY) === away) continue;
+            if (away) items[i].style.setProperty('contain-intrinsic-size', Math.round(r.width) + 'px ' + Math.round(r.height) + 'px');
+            else items[i].style.removeProperty('contain-intrinsic-size');
+            items[i].toggleAttribute(AWAY, away);
         }
     }
     function sweepAll() {

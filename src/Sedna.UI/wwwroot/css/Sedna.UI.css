@@ -16088,7 +16088,6 @@ button.inbox-item-title {
 .workflow--xl .workflow-node-now { font-size: var(--text-6); }
 .workflow--xl :is(.workflow-label, .workflow-loop-count) { padding-inline: var(--space-6); font-size: var(--text-4); }
 .workflow--xl .workflow-end { padding-inline: var(--space-8); font-size: var(--text-6); }
-.workflow > li { contain-intrinsic-size: auto none; }
 .workflow > [data-workflow-away] { content-visibility: auto; }
 .workflow--focus .workflow-step:not([data-state="running"]):not([data-state="waiting"]) > .workflow-node > :not(.workflow-node-head) { display: none; }
 .workflow--focus:not(.workflow--fill) .workflow-step:is([data-state="running"], [data-state="waiting"]) > .workflow-node { inline-size: calc(var(--workflow-node) * 1.5); }
