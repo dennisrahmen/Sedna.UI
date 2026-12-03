@@ -16652,6 +16652,16 @@ button.inbox-item-title {
 :is(.form-check, .switch):has(input[aria-readonly="true"]) input { opacity: 1; }
 }
 @layer sedna.paint {
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-size-adjust: none;
+}
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-family: var(--font-sans);
+}
+}
+@layer sedna.paint {
 .table--stagger tbody > tr,
 .list--stagger > li {
     animation: sedna-row-in var(--motion-slow) ease-out backwards;
@@ -17663,16 +17673,6 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-signature-actions { display: none; }
     .qr { break-inside: avoid; }
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
-}
-}
-@layer sedna.paint {
-:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
-    :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
-    font-size-adjust: none;
-}
-:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
-    :is([class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
-    font-family: var(--font-sans);
 }
 }
 @layer sedna.utilities {

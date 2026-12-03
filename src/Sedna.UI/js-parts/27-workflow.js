@@ -270,7 +270,7 @@
     // The content box a drawn part has, asked of the browser once and then let go of: it is what
     // `contain-intrinsic-size` sets, the padding and the border being added around it, and it is in
     // the part's own pixels, whatever zoom is above it. A part is only ever asked while it is drawn.
-    var pending = new WeakSet();
+    var pending = new Set();
     var measure = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             var part = entries[i].target;
@@ -316,15 +316,22 @@
         if (mine) mine.takeRecords();
     }
 
+    // What has left the page is let go of: a diagram's observers, and a part not yet measured.
+    function forget() {
+        diagrams.forEach(function (watch, diagram) {
+            if (!diagram.isConnected) { diagramWatch.unobserve(diagram); watch.disconnect(); diagrams.delete(diagram); }
+        });
+        pending.forEach(function (part) {
+            if (!part.isConnected) { measure.unobserve(part); pending.delete(part); }
+        });
+    }
+
     function sweepAll() {
         queued = false;
         var now = parseFloat(getComputedStyle(document.documentElement).fontSize);
         var rootChanged = now !== rootSize;
         rootSize = now;
-        // A diagram that has left the page is let go of.
-        diagrams.forEach(function (watch, diagram) {
-            if (!diagram.isConnected) { diagramWatch.unobserve(diagram); watch.disconnect(); diagrams.delete(diagram); }
-        });
+        forget();
         var all = document.querySelectorAll('.workflow');
         for (var i = 0; i < all.length; i++) {
             if (!diagrams.has(all[i])) { diagrams.set(all[i], inside(all[i])); diagramWatch.observe(all[i]); }
@@ -383,12 +390,15 @@
         soon();
         document.addEventListener('scroll', soon, { capture: true, passive: true });
         window.addEventListener('resize', soon, { passive: true });
-        // A diagram added to the page, and the root's own attributes — its font size. Nothing else on the
+        // A diagram added to the page or taken away, and the root's own attributes — its font size. Nothing else on the
         // page is looked at: a diagram's own changes are watched on the diagram.
         own = new MutationObserver(function (records) {
+            var added = false;
             for (var i = 0; i < records.length; i++) {
-                if ([].some.call(records[i].addedNodes, inDiagram)) { soon(); return; }
+                if (records[i].removedNodes.length) forget();
+                if (!added && [].some.call(records[i].addedNodes, inDiagram)) added = true;
             }
+            if (added) soon();
         });
         own.observe(document.documentElement, { childList: true, subtree: true });
         new MutationObserver(soon).observe(document.documentElement, { attributes: true });

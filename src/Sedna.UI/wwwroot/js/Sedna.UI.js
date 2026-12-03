@@ -7361,7 +7361,7 @@ window.sednaUi = window.sednaUi || {};
             if (was && (Math.abs(was.w - now.w) > 0.01 || Math.abs(was.h - now.h) > 0.01)) release(entries[i].target);
         }
     });
-    var pending = new WeakSet();
+    var pending = new Set();
     var measure = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
             var part = entries[i].target;
@@ -7400,14 +7400,20 @@ window.sednaUi = window.sednaUi || {};
         var mine = diagrams.get(diagram);
         if (mine) mine.takeRecords();
     }
+    function forget() {
+        diagrams.forEach(function (watch, diagram) {
+            if (!diagram.isConnected) { diagramWatch.unobserve(diagram); watch.disconnect(); diagrams.delete(diagram); }
+        });
+        pending.forEach(function (part) {
+            if (!part.isConnected) { measure.unobserve(part); pending.delete(part); }
+        });
+    }
     function sweepAll() {
         queued = false;
         var now = parseFloat(getComputedStyle(document.documentElement).fontSize);
         var rootChanged = now !== rootSize;
         rootSize = now;
-        diagrams.forEach(function (watch, diagram) {
-            if (!diagram.isConnected) { diagramWatch.unobserve(diagram); watch.disconnect(); diagrams.delete(diagram); }
-        });
+        forget();
         var all = document.querySelectorAll('.workflow');
         for (var i = 0; i < all.length; i++) {
             if (!diagrams.has(all[i])) { diagrams.set(all[i], inside(all[i])); diagramWatch.observe(all[i]); }
@@ -7454,9 +7460,12 @@ window.sednaUi = window.sednaUi || {};
         document.addEventListener('scroll', soon, { capture: true, passive: true });
         window.addEventListener('resize', soon, { passive: true });
         own = new MutationObserver(function (records) {
+            var added = false;
             for (var i = 0; i < records.length; i++) {
-                if ([].some.call(records[i].addedNodes, inDiagram)) { soon(); return; }
+                if (records[i].removedNodes.length) forget();
+                if (!added && [].some.call(records[i].addedNodes, inDiagram)) added = true;
             }
+            if (added) soon();
         });
         own.observe(document.documentElement, { childList: true, subtree: true });
         new MutationObserver(soon).observe(document.documentElement, { attributes: true });

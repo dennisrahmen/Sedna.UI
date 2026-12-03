@@ -520,7 +520,8 @@ browser's — changes all of the text, and everything that holds it, together. S
 shadows and drawn graphics stay in pixels. Layout breakpoints that depend on how much text fits are `rem`
 too; in a media query a `rem` is the browser's default size, so an app's own `html` size moves the
 container queries and every width but not the media queries. `font-size-adjust` keeps inline code at the
-x-height of the text around it.
+x-height of the text around it. A sans part inside monospace text takes `--font-sans`, not an ancestor's
+`font-family`.
 
 ## Branding
 

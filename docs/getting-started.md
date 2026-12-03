@@ -264,7 +264,8 @@ the reader's browser setting and stay put when an app sets its own `html` size, 
 queries, the widths and the heights follow the page's size. Touch targets and the 16px floor of a text
 field on a coarse pointer keep pixel floors, and spacing, corners, borders and shadows stay in pixels.
 Code beside running text is drawn with `font-size-adjust`, so it can be a few percent smaller than its
-own font's size on Apple platforms.
+own font's size on Apple platforms. A badge, button, chip or avatar set inside monospace text takes
+`--font-sans`, not the font family of an ancestor, so an app sets its typeface through `--font-sans`.
 
 ## Branding
 

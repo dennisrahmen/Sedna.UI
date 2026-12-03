@@ -11,7 +11,7 @@
     "src/Sedna.UI/chart-parts/10-model.js": "e9aacbec218ac9cc",
     "src/Sedna.UI/css-parts/52-avatar.css": "876b250254ac5b05",
     "src/Sedna.UI/css-parts/66-agent-avatar.css": "9ec1deda689f93a5",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1caa3293c27b60d1"
+    "src/Sedna.UI/js-parts/27-workflow.js": "a308762a25828f4b"
   },
   "/agent-chat": {
     "src/Sedna.UI.Catalogue/Components/Pages/AgentChat.razor": "7efd2d9e6b0ecc24",
@@ -55,7 +55,7 @@
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/23-combo.js": "a8f1d4f90967e071",
     "src/Sedna.UI/js-parts/23-ghost.js": "c52fd6271e6b0181",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1caa3293c27b60d1"
+    "src/Sedna.UI/js-parts/27-workflow.js": "a308762a25828f4b"
   },
   "/agent-status": {
     "src/Sedna.UI.Catalogue/Components/Pages/AgentStatus.razor": "640fef1393c7a48a",
@@ -98,7 +98,7 @@
     "src/Sedna.UI/js-parts/21-copy.js": "23b39994ca4f6fe4",
     "src/Sedna.UI/js-parts/21-dependent.js": "ca4d24aecec59ca0",
     "src/Sedna.UI/js-parts/21-readonly.js": "5b20258743ff7fbd",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1caa3293c27b60d1",
+    "src/Sedna.UI/js-parts/27-workflow.js": "a308762a25828f4b",
     "src/Sedna.UI/js-parts/28-code-block.js": "4bcd34687d4d7dca"
   },
   "/assistant-panels": {
@@ -178,6 +178,6 @@
     "src/Sedna.UI/css-parts/66-orb.css": "be43df8e3190da88",
     "src/Sedna.UI/css-parts/67-voice.css": "3810d2aa61d4ca1b",
     "src/Sedna.UI/css-parts/69-tone.css": "dce149ae48fc976d",
-    "src/Sedna.UI/js-parts/27-workflow.js": "1caa3293c27b60d1"
+    "src/Sedna.UI/js-parts/27-workflow.js": "a308762a25828f4b"
   }
 }
