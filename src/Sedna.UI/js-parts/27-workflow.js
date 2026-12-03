@@ -238,30 +238,26 @@
     // observer of every part is checked again on every frame that paints.
     //
     // A part let go keeps the size it had, written on it as its `contain-intrinsic-size`: the
-    // border box the browser last gave it, which is fractional, so a diagram with parts let go is
-    // exactly the size it is with none. Only a diagram that changes size without the sweep having
+    // content box the browser last gave it — that property sets the content box, and the padding
+    // is added around it — which is fractional, so a diagram with parts let go is exactly the
+    // size it is with none. Only a diagram that changes size without the sweep having
     // done it — a media query, a font, a panel beside it, the root font size — has its own parts
     // brought back, and let go again at the size they have then.
     var AWAY = 'data-workflow-away';
     var KEPT = 'contain-intrinsic-size';
     var queued = false;
-    // A part's border box while it is drawn, and a diagram's as it was last seen.
-    var drawn = new WeakMap();
+    // A diagram's border box as it was last seen.
     var seen = new WeakMap();
-    var watching = new WeakSet();
+    // The diagrams observed. Gone from the page, unobserved.
+    var diagrams = new Map();
     // The marks and the kept sizes are this script's own writes: what they cause is not looked at.
     var own = null;
+    var rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
 
     function sizeOf(entry) {
         var box = entry.borderBoxSize && entry.borderBoxSize[0];
         return box ? { w: box.inlineSize, h: box.blockSize } : { w: entry.contentRect.width, h: entry.contentRect.height };
     }
-
-    var partWatch = new ResizeObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) {
-            if (!entries[i].target.hasAttribute(AWAY)) drawn.set(entries[i].target, sizeOf(entries[i]));
-        }
-    });
 
     var diagramWatch = new ResizeObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
@@ -271,11 +267,23 @@
         }
     });
 
-    function keep(part) {
-        var size = drawn.get(part);
-        if (size) part.style.setProperty(KEPT, size.w + 'px ' + size.h + 'px');
-        else part.style.setProperty(KEPT, part.offsetWidth + 'px ' + part.offsetHeight + 'px');
-    }
+    // The content box a drawn part has, asked of the browser once and then let go of: it is what
+    // `contain-intrinsic-size` sets, the padding and the border being added around it, and it is in
+    // the part's own pixels, whatever zoom is above it. A part is only ever asked while it is drawn.
+    var pending = new WeakSet();
+    var measure = new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var part = entries[i].target;
+            measure.unobserve(part);
+            pending.delete(part);
+            var box = entries[i].contentBoxSize && entries[i].contentBoxSize[0];
+            if (!part.isConnected || part.hasAttribute(AWAY) || !box) continue;
+            part.style.setProperty(KEPT, box.inlineSize + 'px ' + box.blockSize + 'px');
+            part.setAttribute(AWAY, '');
+        }
+        // What was let go may have come back into view meanwhile: the sweep says.
+        soon();
+    });
 
     function sweep(diagram) {
         var box = diagram.getBoundingClientRect();
@@ -286,7 +294,6 @@
         var items = diagram.children;
         for (var i = 0; i < items.length; i++) {
             var part = items[i];
-            if (!watching.has(part)) { watching.add(part); partWatch.observe(part); }
             var gone = part.hasAttribute(AWAY);
             var r = part.getBoundingClientRect();
             // A part that has no size has not been drawn: the browser has none of it to keep, and
@@ -298,20 +305,52 @@
                 if (gone && !part.style.getPropertyValue(KEPT)) { part.removeAttribute(AWAY); soon(); }
                 continue;
             }
-            if (away) keep(part);
-            else part.style.removeProperty(KEPT);
-            part.toggleAttribute(AWAY, away);
+            if (away) {
+                if (!pending.has(part)) { pending.add(part); measure.observe(part); }
+                continue;
+            }
+            part.style.removeProperty(KEPT);
+            part.removeAttribute(AWAY);
         }
-        if (own) own.takeRecords();
+        var mine = diagrams.get(diagram);
+        if (mine) mine.takeRecords();
     }
 
     function sweepAll() {
         queued = false;
+        var now = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        var rootChanged = now !== rootSize;
+        rootSize = now;
+        // A diagram that has left the page is let go of.
+        diagrams.forEach(function (watch, diagram) {
+            if (!diagram.isConnected) { diagramWatch.unobserve(diagram); watch.disconnect(); diagrams.delete(diagram); }
+        });
         var all = document.querySelectorAll('.workflow');
         for (var i = 0; i < all.length; i++) {
-            if (!watching.has(all[i])) { watching.add(all[i]); diagramWatch.observe(all[i]); }
-            sweep(all[i]);
+            if (!diagrams.has(all[i])) { diagrams.set(all[i], inside(all[i])); diagramWatch.observe(all[i]); }
+            // Every size kept was in the old root size, whether or not the diagram's own box moved.
+            if (rootChanged) release(all[i]);
+            else sweep(all[i]);
         }
+    }
+
+    // A state that resizes a node, a part added or taken away, and an app's render of a part's style,
+    // inside one diagram only. What the sweep writes is taken back from it.
+    function inside(diagram) {
+        var watch = new MutationObserver(function (records) {
+            var again = false;
+            for (var i = 0; i < records.length; i++) {
+                var t = records[i].target;
+                if (records[i].attributeName === 'style') {
+                    // A part let go that has lost its kept size is brought back, and let go again at the size it then has.
+                    if (t.hasAttribute && t.hasAttribute(AWAY) && !t.style.getPropertyValue(KEPT)) { t.removeAttribute(AWAY); again = true; }
+                } else again = true;
+            }
+            watch.takeRecords();
+            if (again) soon();
+        });
+        watch.observe(diagram, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class', 'style'] });
+        return watch;
     }
 
     // Two frames on, and a part with a size only: a part has to be drawn once before it is let go,
@@ -330,7 +369,8 @@
             gone[i].removeAttribute(AWAY);
             gone[i].style.removeProperty(KEPT);
         }
-        if (own) own.takeRecords();
+        var mine = diagrams.get(diagram);
+        if (mine) mine.takeRecords();
         soon();
     }
 
@@ -343,24 +383,15 @@
         soon();
         document.addEventListener('scroll', soon, { capture: true, passive: true });
         window.addEventListener('resize', soon, { passive: true });
-        // Parts added or taken away, a state that resizes a node, and an app's own render of a
-        // part's style. The mark itself is an attribute this does not watch, and what the sweep
-        // writes it takes back from the observer, or it would sweep again on its own sweep.
+        // A diagram added to the page, and the root's own attributes — its font size. Nothing else on the
+        // page is looked at: a diagram's own changes are watched on the diagram.
         own = new MutationObserver(function (records) {
-            var again = false;
             for (var i = 0; i < records.length; i++) {
-                var t = records[i].target;
-                if (records[i].attributeName === 'style') {
-                    // A part that is let go and has lost its kept size is brought back, and the sweep lets it
-                    // go again at the size it then has: the browser takes a size given to a part it has already
-                    // folded to nothing for no more than the part it never drew.
-                    if (t.hasAttribute && t.hasAttribute(AWAY) && !t.style.getPropertyValue(KEPT)) { t.removeAttribute(AWAY); again = true; }
-                } else if (!again && inDiagram(t)) again = true;
+                if ([].some.call(records[i].addedNodes, inDiagram)) { soon(); return; }
             }
-            if (own) own.takeRecords();
-            if (again) soon();
         });
-        own.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'class', 'style'] });
+        own.observe(document.documentElement, { childList: true, subtree: true });
+        new MutationObserver(soon).observe(document.documentElement, { attributes: true });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchAll);

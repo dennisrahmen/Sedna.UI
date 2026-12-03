@@ -52,29 +52,36 @@ public class WorkflowStepsTests(CatalogueAppFixture app)
     }
 
     [Theory]
-    [InlineData("/workflow")]
-    [InlineData("/workflow-run")]
-    public async Task An_idle_diagram_lets_no_part_go_or_brings_none_back(string route)
+    [InlineData("/workflow", 1280)]
+    [InlineData("/workflow", 390)]
+    [InlineData("/workflow-run", 1280)]
+    [InlineData("/workflow-run", 390)]
+    public async Task An_idle_diagram_does_not_change_size_or_mark_its_parts(string route, int width)
     {
         if (app.NoBrowser) return;
-        var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
+        var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
         try
         {
             var page = await context.NewPageAsync();
             await app.GotoInteractiveAsync(page, route);
             await Js.Settle(page);
-            // The first sweeps let the parts out of view go; then nothing moves, and nothing is marked or unmarked.
-            var toggles = await page.EvaluateAsync<int>("""
+            // Once the page has settled nothing moves: no diagram changes size, and no part of one is marked.
+            var moves = await page.EvaluateAsync<int>("""
                 async () => {
-                  for (let i = 0; i < 90; i++) await new Promise(r => requestAnimationFrame(r));
+                  const frames = async n => { for (let i = 0; i < n; i++) await new Promise(r => requestAnimationFrame(r)); };
+                  await frames(90);
                   let n = 0;
-                  const watch = new MutationObserver(records => { n += records.length; });
-                  watch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-workflow-away'] });
-                  for (let i = 0; i < 90; i++) await new Promise(r => requestAnimationFrame(r));
-                  return n + watch.takeRecords().length;
+                  const marks = new MutationObserver(records => { n += records.length; });
+                  marks.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-workflow-away'] });
+                  const sizes = new ResizeObserver(() => { n++; });
+                  document.querySelectorAll('.workflow').forEach(d => sizes.observe(d));
+                  await frames(2); n = 0;
+                  await frames(90);
+                  sizes.disconnect();
+                  return n + marks.takeRecords().length;
                 }
                 """);
-            Assert.True(toggles == 0, $"{route}: data-workflow-away changed {toggles} times in 90 frames of an idle page.");
+            Assert.True(moves == 0, $"{route} at {width}px: an idle page changed {moves} times.");
         }
         finally { await context.CloseAsync(); }
     }

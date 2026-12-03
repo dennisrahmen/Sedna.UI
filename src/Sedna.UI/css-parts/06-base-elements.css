@@ -96,9 +96,6 @@ code {
 }
 /* A block of code is not beside text: its columns are the font's own. */
 pre code { font-size-adjust: none; }
-/* The adjustment is inherited, and belongs to the monospace text: an icon, which is a font of its own, and
-   a sans part set inside monospace — a badge, a button — are drawn at their own size. */
-:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version) :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) { font-size-adjust: none; }
 
 /* What changed between two versions of a text: the words added and the words removed,
    in running text, prose, a Markdown preview or a table cell alike, so a word diff

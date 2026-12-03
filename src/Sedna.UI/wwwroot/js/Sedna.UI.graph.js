@@ -3687,9 +3687,10 @@ function rescale(g) {
     if (next === before) return;
     g.options.textScale = next;
     const cy = g.cy, ratio = next / before;
-    const box = cy.nodes().boundingBox({ includeLabels: false });
+    const records = cy.nodes().filter(n => !n.isParent());
+    const box = records.boundingBox({ includeLabels: false });
     const cx = (box.x1 + box.x2) / 2, cyy = (box.y1 + box.y2) / 2;
-    cy.batch(() => cy.nodes().forEach(n => {
+    cy.batch(() => records.forEach(n => {
         const p = n.position();
         n.position({ x: cx + (p.x - cx) * ratio, y: cyy + (p.y - cyy) * ratio });
     }));

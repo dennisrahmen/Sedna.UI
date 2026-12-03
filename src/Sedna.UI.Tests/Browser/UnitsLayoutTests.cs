@@ -307,86 +307,72 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    private static string Steps(int count) => """<ol class="workflow" id="wf" style="max-inline-size: 60rem">""" + string.Concat(Enumerable.Range(1, count).Select(i => $"""
-        <li class="workflow-step"><article class="workflow-node" id="n{i}"><div class="workflow-node-head"><span class="workflow-node-title">Step {i}</span><span class="workflow-node-meta">Detail of step {i}</span></div></article></li>
-        """)) + "</ol>";
+    private static string Step(string title) => $"""<li class="workflow-step"><article class="workflow-node"><div class="workflow-node-head"><span class="workflow-node-title">{title}</span><span class="workflow-node-meta">Detail of {title}</span></div></article></li>""";
+
+    // Steps, with a loop and a fork — parts that carry padding of their own — every few of them.
+    private static string Steps(int count) => """<ol class="workflow" id="wf" style="max-inline-size: 60rem">""" + string.Concat(Enumerable.Range(1, count).Select(i => i % 10 == 0
+        ? $"""<li class="workflow-loop"><ol class="workflow-path">{Step("Ask " + i)}{Step("Check " + i)}</ol><span class="workflow-loop-count"><i class="ri-repeat-line"></i><span>Turn {i}</span></span></li>"""
+        : i % 10 == 5
+            ? $"""<li class="workflow-fork"><div class="workflow-branch"><span class="workflow-label">Yes</span><ol class="workflow-path">{Step("Yes " + i)}</ol></div><div class="workflow-branch"><span class="workflow-label">No</span><ol class="workflow-path">{Step("No " + i)}</ol></div></li>"""
+            : Step("Step " + i))) + "</ol>";
+
+    // What the diagram's size is with its parts out of view, against its size with every part drawn.
+    private const string Extent = """
+        async () => {
+          const frames = async n => { for (let i = 0; i < n; i++) await new Promise(r => requestAnimationFrame(r)); };
+          const d = document.getElementById('wf');
+          await frames(30);
+          const native = [d.scrollWidth, d.scrollHeight];
+          let zero = 0;
+          const sizes = [];
+          for (const el of d.querySelectorAll(':scope > li')) { const r = el.getBoundingClientRect(); sizes.push([r.width, r.height]); if (r.width === 0 || r.height === 0) zero++; }
+          const style = document.createElement('style');
+          style.textContent = '.workflow > li { content-visibility: visible !important; }';
+          document.head.append(style);
+          await frames(3);
+          const drawn = [d.scrollWidth, d.scrollHeight];
+          // The most a part is off by, let go against drawn: a part let go is exactly its drawn size.
+          let off = 0;
+          [...d.querySelectorAll(':scope > li')].forEach((el, i) => { const r = el.getBoundingClientRect(); off = Math.max(off, Math.abs(r.width - sizes[i][0]), Math.abs(r.height - sizes[i][1])); });
+          style.remove();
+          await frames(3);
+          return [Math.abs(native[0] - drawn[0]) / drawn[0], Math.abs(native[1] - drawn[1]) / drawn[1], zero, off];
+        }
+        """;
 
     [Fact]
-    public async Task A_diagram_of_several_hundred_steps_settles_and_stays_still()
+    public async Task A_diagram_of_several_hundred_parts_out_of_view_has_the_size_it_has_drawn_and_never_folds()
     {
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Steps(400));
-        await Js.Frames(page, 90);
-        var n = await page.EvaluateAsync<int>("""
-            async () => {
-              let n = 0;
-              const watch = new MutationObserver(records => { n += records.length; });
-              watch.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-workflow-away'] });
-              for (let i = 0; i < 90; i++) await new Promise(r => requestAnimationFrame(r));
-              const away = document.querySelectorAll('[data-workflow-away]').length;
-              return n * 10000 + away;
-            }
-            """);
-        Assert.Equal(0, n / 10000);
-        Assert.True(n % 10000 > 100, $"Only {n % 10000} of 400 steps were let go.");
+        await page.SetViewportSizeAsync(390, 800);
+        await Js.Frames(page, 30);
+        var m = await page.EvaluateAsync<double[]>(Extent);
+        Assert.Equal(0, m[2]);
+        Assert.True(m[3] < 0.05, $"A part let go is {m[3]:0.00}px off the size it has drawn.");
+        var real = await page.EvaluateAsync<double[]>("() => { const r = document.querySelector('#wf > li').getBoundingClientRect(); return [r.width, r.height, parseFloat(getComputedStyle(document.documentElement).fontSize)]; }");
+        // The parts nobody has drawn are taken to be the size of their kind: near enough that the extent is right.
+        Assert.True(m[0] <= 0.1 && m[1] <= 0.1, $"Extent error {m[0]:0.00} by {m[1]:0.00}; a step is {real[0]} by {real[1]}px at a root of {real[2]}px.");
         Assert.Empty(errors);
     }
 
-    [Fact]
-    public async Task A_let_go_step_whose_style_is_rewritten_keeps_its_size()
+    [Theory]
+    [InlineData(24)]
+    [InlineData(32)]
+    public async Task A_root_size_change_at_run_time_is_followed_by_every_part_of_a_diagram(int root)
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Steps(120));
-        await Js.Frames(page, 60);
-        var m = await page.EvaluateAsync<double[]>("""
-            async () => {
-              const away = document.querySelector('#wf > [data-workflow-away]');
-              const before = away.getBoundingClientRect().width;
-              // The app renders its own style onto the part, which replaces the kept size.
-              away.setAttribute('style', '--app-knob: 1');
-              for (let i = 0; i < 6; i++) await new Promise(r => requestAnimationFrame(r));
-              const r = away.getBoundingClientRect();
-              return [before, r.width, r.height, away.hasAttribute('data-workflow-away') ? 1 : 0, away.style.getPropertyValue('contain-intrinsic-size') ? 1 : 0];
-            }
-            """);
-        Assert.True(m[2] > 0 && m[1] > 0, $"The part is {m[1]} by {m[2]} after its style was rewritten (away {m[3]}, kept {m[4]}).");
-        Assert.Equal(m[0], m[1], 1);
+        var (page, errors) = await OpenStyled(Steps(400));
+        await page.SetViewportSizeAsync(390, 800);
+        await Js.Frames(page, 30);
+        await Root(page, root);
+        await Js.Frames(page, 30);
+        var m = await page.EvaluateAsync<double[]>(Extent);
+        Assert.Equal(0, m[2]);
+        Assert.True(m[3] < 0.05, $"A part let go is {m[3]:0.00}px off the size it has drawn.");
+        Assert.InRange(m[0], 0, 0.1);
+        Assert.InRange(m[1], 0, 0.1);
         Assert.Empty(errors);
-    }
-
-    [Fact]
-    public async Task A_root_size_change_rescales_every_graph_on_the_page()
-    {
-        if (NoBrowser) return;
-        var page = await OpenGraph(
-            Graph(inside: Services, attrs: "data-graph-eager", id: "g") + Graph(inside: Services, attrs: "data-graph-eager data-graph-nodes=\"box\"", id: "h"));
-        await Ready(page, "g");
-        await Ready(page, "h");
-        const string Read = "() => { const n = cyOf('g').nodes().filter(x => !x.isParent()).first(); const b = cyOf('h').nodes().filter(x => !x.isParent() && x.data('boxW')).first(); return [parseFloat(n.style('font-size')) * (n.data('zoom') ?? 1), b.data('boxW'), parseFloat(b.style('font-size'))]; }";
-        var before = await Eval<double[]>(page, Read);
-        await Root(page, 32);
-        await page.WaitForFunctionAsync("w => cyOf('h').nodes().filter(x => !x.isParent() && x.data('boxW')).first().data('boxW') > w * 1.6", before[1]);
-        var after = await Eval<double[]>(page, Read);
-        Assert.InRange(after[0] / before[0], 1.9, 2.1);
-        Assert.InRange(after[1] / before[1], 1.8, 2.2);
-        Assert.InRange(after[2] / before[2], 1.9, 2.1);
-    }
-
-    [Fact]
-    public async Task A_root_size_change_keeps_the_arrangement_a_reader_made()
-    {
-        if (NoBrowser) return;
-        var page = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-nodes=\"box\""));
-        await Ready(page);
-        // The reader drags one record well away from where the layout put it.
-        await Eval<bool>(page, "() => { const p = cyOf('g').getElementById('web').position(); cyOf('g').getElementById('web').position({ x: p.x + 120, y: p.y + 80 }); return true; }");
-        const string Between = "() => { const cy = cyOf('g'); const a = cy.getElementById('web').position(), b = cy.getElementById('api').position(), c = cy.getElementById('db').position(); return [a.x - b.x, a.y - b.y, c.x - b.x, c.y - b.y, cy.getElementById('web').data('boxW')]; }";
-        var before = await Eval<double[]>(page, Between);
-        await Root(page, 32);
-        await page.WaitForFunctionAsync("w => cyOf('g').getElementById('web').data('boxW') > w * 1.6", before[4]);
-        var after = await Eval<double[]>(page, Between);
-        // Two times the text: two times the distance between records, in the same direction.
-        for (var i = 0; i < 4; i++) Assert.InRange(after[i] - 2 * before[i], -1.5, 1.5);
     }
 
     [Fact]

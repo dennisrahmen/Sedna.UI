@@ -125,6 +125,7 @@
      70-rtl.css
      71-forced-colors.css
      72-print.css
+     73-monospace-parts.css
      80-utilities.css
      90-density.css
      95-reduced-motion.css
@@ -2454,9 +2455,6 @@ code {
 }
 /* A block of code is not beside text: its columns are the font's own. */
 pre code { font-size-adjust: none; }
-/* The adjustment is inherited, and belongs to the monospace text: an icon, which is a font of its own, and
-   a sans part set inside monospace — a badge, a button — are drawn at their own size. */
-:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version) :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) { font-size-adjust: none; }
 
 /* What changed between two versions of a text: the words added and the words removed,
    in running text, prose, a Markdown preview or a table cell alike, so a word diff
@@ -5610,7 +5608,6 @@ a.card.card--fill { display: flex; }
    title without setting the line's height. That is why `.badge--lg` is 12px text and
    not a 36px pill. The chip, which is interactive, does take the control heights. */
 .badge {
-    font-family: var(--font-sans);
     --badge-gap: var(--space-2);
     display: inline-flex;
     align-items: center;
@@ -6033,8 +6030,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     background: var(--bg-elevated);
     color: var(--fg);
     font-size: var(--text-4);
-    /* The page's own typeface, never the monospace of a part it is set inside. */
-    font-family: var(--font-sans);
+    font-family: inherit;
     font-weight: 500;
     cursor: pointer;
     line-height: round(1.4em, 2px);
@@ -12852,7 +12848,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    hover title is not reachable by keyboard or touch.
    ─────────────────────────────────────────────────────────────────────────── */
 .avatar {
-    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -13218,7 +13213,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    and that is the pairing it has to line up with. `.chip--lg` is the normal tier, for
    a chip beside a full-size button. */
 .chip {
-    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -13328,7 +13322,7 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
    level. `aria-pressed` carries the state for a screen reader and, on a button, the
    look as well; `.chip--active` is the look for a chip that is not a button. A button
    does not inherit the page's font. */
-button.chip { cursor: pointer; }
+button.chip { font-family: inherit; cursor: pointer; }
 button.chip:hover { border-color: var(--border-hover); }
 /* A chip the reader can press or follow lifts its fill and its text under the pointer, as a
    row or a tab does; one already chosen keeps its tint. */
@@ -30037,6 +30031,25 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 
     /* Headings should not be the last line on a page. */
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
+}
+}
+
+/* ── 73-monospace-parts.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── Sans parts inside monospace parts ────────────────────────────────────────
+   Monospace text beside running text carries `font-size-adjust` (06-base-elements.css and the
+   parts that set a monospace family), and both the adjustment and the family are inherited. What
+   is set inside such a part and is not its text — an icon, a badge, a button, a chip, an avatar,
+   a count — keeps its own: no adjustment, and the page's typeface set by the sans token, not the
+   monospace of the part around it. Everywhere else these parts inherit the page's typeface, as
+   they did. Last among the components so it outranks a part's own `font-family: inherit`. */
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-size-adjust: none;
+}
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-family: var(--font-sans);
 }
 }
 

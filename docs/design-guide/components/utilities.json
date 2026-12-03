@@ -46,7 +46,7 @@
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
     "goals": [ "read-long-text-in-part" ],
-    "stamp": "350d9456da7cafc0"
+    "stamp": "d8ce499873d4a749"
   },
   {
     "page": "/utility-visibility",

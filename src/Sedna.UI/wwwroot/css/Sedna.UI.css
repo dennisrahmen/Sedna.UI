@@ -1284,7 +1284,6 @@ code {
     overflow-wrap: anywhere;
 }
 pre code { font-size-adjust: none; }
-:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version) :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) { font-size-adjust: none; }
 ins,
 del {
     padding-inline: var(--space-1);
@@ -2971,7 +2970,6 @@ a.card.card--fill { display: flex; }
 }
 @layer sedna.paint {
 .badge {
-    font-family: var(--font-sans);
     --badge-gap: var(--space-2);
     display: inline-flex;
     align-items: center;
@@ -3219,7 +3217,7 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
     background: var(--bg-elevated);
     color: var(--fg);
     font-size: var(--text-4);
-    font-family: var(--font-sans);
+    font-family: inherit;
     font-weight: 500;
     cursor: pointer;
     line-height: round(1.4em, 2px);
@@ -7128,7 +7126,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 }
 @layer sedna.paint {
 .avatar {
-    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -7312,7 +7309,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 }
 @layer sedna.paint {
 .chip {
-    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -7383,7 +7379,7 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
 }
-button.chip { cursor: pointer; }
+button.chip { font-family: inherit; cursor: pointer; }
 button.chip:hover { border-color: var(--border-hover); }
 button.chip:not([aria-pressed="true"], .chip--active):hover,
 a.chip:not([aria-current="page"], .chip--active):hover { background: var(--bg-hover); color: var(--fg); }
@@ -17667,6 +17663,16 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-signature-actions { display: none; }
     .qr { break-inside: avoid; }
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
+}
+}
+@layer sedna.paint {
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class^="ri-"], [class*=" ri-"], [class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-size-adjust: none;
+}
+:is(code, .text-mono, .kbd, .badge--mono, .kv .v, .agent-tool-name, .topbar-version)
+    :is([class~="badge"], [class~="btn"], [class~="chip"], [class~="avatar"], [class~="count-badge"]) {
+    font-family: var(--font-sans);
 }
 }
 @layer sedna.utilities {

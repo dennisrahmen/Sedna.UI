@@ -14,7 +14,6 @@
    and that is the pairing it has to line up with. `.chip--lg` is the normal tier, for
    a chip beside a full-size button. */
 .chip {
-    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -124,7 +123,7 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
    level. `aria-pressed` carries the state for a screen reader and, on a button, the
    look as well; `.chip--active` is the look for a chip that is not a button. A button
    does not inherit the page's font. */
-button.chip { cursor: pointer; }
+button.chip { font-family: inherit; cursor: pointer; }
 button.chip:hover { border-color: var(--border-hover); }
 /* A chip the reader can press or follow lifts its fill and its text under the pointer, as a
    row or a tab does; one already chosen keeps its tint. */

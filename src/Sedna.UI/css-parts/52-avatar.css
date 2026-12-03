@@ -12,7 +12,6 @@
    hover title is not reachable by keyboard or touch.
    ─────────────────────────────────────────────────────────────────────────── */
 .avatar {
-    font-family: var(--font-sans);
     display: inline-flex;
     align-items: center;
     justify-content: center;
