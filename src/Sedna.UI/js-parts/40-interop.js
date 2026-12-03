@@ -22,7 +22,7 @@
         var parsed;
         try { parsed = new URL(address, document.baseURI); } catch (e) { return false; }   // `new URL` throws on an address that cannot be parsed
         if (!/^(https?|blob):$/.test(parsed.protocol)) return false;
-        window.open(parsed.href, '_blank', 'noopener');
+        window.open(parsed.href, '_blank', 'noopener,noreferrer');
         return true;
     };
 
@@ -94,7 +94,7 @@
        A disposed reference throws on invoke. That is the normal end of a circuit,
        not an error, so the watcher removes itself — otherwise every navigation
        away leaves a dead listener behind for the life of the page. */
-    var watchers = {};
+    var watchers = Object.create(null);
     var nextWatcher = 1;
 
     ui.watchSettings = function (ref) {

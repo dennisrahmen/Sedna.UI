@@ -50,15 +50,22 @@ public class GraphNameKeyTests : GraphTestBase
         await Ready(page);
         var all = await Shown(page);
 
+        // A record has no field called "constructor" or "toString", so a switch that names the
+        // function a plain object would answer with hides nothing.
         var after = await Eval<string[]>(page, """
             async () => { const g = await sednaUi.graph.get('g');
-                          await g.filter(JSON.parse('{"nodes":{"constructor":["x"],"__proto__":["x"],"toString":["x"]}}'));
-                          await g.filter(null);
-                          return [...cyOf('g').nodes().map(n => n.id())]; }
+                          const f = o => String(o);
+                          await g.filter({ except: { constructor: [f(Object)], toString: [f(Object.prototype.toString)], valueOf: [f(Object.prototype.valueOf)] },
+                                           edgesExcept: { constructor: [f(Object)] } });
+                          return [...cyOf('g').nodes().not('.hidden').map(n => n.id()).sort()]; }
+            """);
+        var tones = await Eval<string[]>(page, """
+            () => [...new Set(cyOf('g').nodes().map(n => n.style('background-color')))]
             """);
 
         Assert.Empty(Errors);
         Assert.NotEmpty(all);
-        Assert.NotEmpty(after);
+        Assert.Equal(all, after);
+        Assert.NotEmpty(tones);
     }
 }

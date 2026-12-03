@@ -79,8 +79,40 @@ public class NameKeyTests : ScriptTestBase
             ("js-parts/26-panels.js", "seen = Object.create(null)"),
             ("js-parts/31-markdown-render.js", "refs: Object.create(null)"),
             ("graph-parts/42-filter.js", "const out = Object.create(null);"),
+            ("js-parts/40-interop.js", "var watchers = Object.create(null);"),
+            ("graph-parts/10-model.js", "const fields = Object.create(null);"),
+            ("graph-parts/10-model.js", "const tones = Object.create(null);"),
+            ("graph-parts/10-model.js", "const raw = Object.create(null);"),
+            ("graph-parts/56-edge-tools.js", "const fields = Object.create(null);"),
+            ("graph-parts/70-graph.js", "const fields = Object.create(null);"),
         };
         foreach (var (file, declaration) in named)
             Assert.Contains(declaration, File.ReadAllText(Path.Combine(Assets.ProjectDir, file.Replace('/', Path.DirectorySeparatorChar))), StringComparison.Ordinal);
+    }
+
+    // A table declared as an empty object literal holds only keys the script itself writes. A
+    // table that holds what an app names is made with Object.create(null), so a new declaration
+    // of the plain kind fails here until it is listed as one of fixed keys.
+    private static readonly HashSet<string> FixedKeys = new(StringComparer.Ordinal)
+    {
+        "js-parts/29-time.js:made", "js-parts/26-resize.js:limits", "js-parts/31-markdown-render.js:bottoms",
+        "js-parts/31-markdown-render.js:noClose", "editor-parts/30-toolbar.js:format", "editor-parts/45-slash.js:format",
+        "editor-parts/65-mention.js:format", "editor-parts/50-media.js:size", "chart-parts/20-scale.js:options",
+    };
+
+    [Fact]
+    public void A_table_declared_as_a_plain_object_is_one_of_fixed_keys()
+    {
+        var declared = new System.Text.RegularExpressions.Regex(@"^\s*(?:const|let|var)\s+(\w+)\s*=\s*\{\s*\}\s*[;,]", System.Text.RegularExpressions.RegexOptions.Multiline, TimeSpan.FromSeconds(5));
+        var unknown = new List<string>();
+        foreach (var dir in new[] { "js-parts", "graph-parts", "editor-parts", "chart-parts" })
+            foreach (var path in Directory.GetFiles(Path.Combine(Assets.ProjectDir, dir), "*.js"))
+                foreach (System.Text.RegularExpressions.Match m in declared.Matches(File.ReadAllText(path)))
+                {
+                    var key = dir + "/" + Path.GetFileName(path) + ":" + m.Groups[1].Value;
+                    if (!FixedKeys.Contains(key)) unknown.Add(key);
+                }
+
+        Assert.True(unknown.Count == 0, "Declared as {} and not listed as a table of fixed keys: " + string.Join(", ", unknown));
     }
 }
