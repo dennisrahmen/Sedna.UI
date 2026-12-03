@@ -1,4 +1,4 @@
-<ul class="tree" role="tree" aria-label="Order archive" style="max-width:360px" @onsedna-tree-expand="Expand">
+<ul class="tree" role="tree" aria-label="Order archive" style="max-width:22.5rem" @onsedna-tree-expand="Expand">
     @foreach (var year in _years)
     {
         <li role="treeitem" @key="year.Id" aria-expanded="false" data-value="@year.Id"

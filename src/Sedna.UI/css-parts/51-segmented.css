@@ -93,7 +93,7 @@
 .segmented--fill > .menu-anchor > .segmented-option { flex: 1 1 auto; }
 /* As wide as its container on a phone only, its natural width above the breakpoint —
    the same rules as `--fill`, inside it. `.tabs--fill-narrow` is its twin. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .segmented.segmented--fill-narrow {
         display: grid;
         grid-auto-flow: column;

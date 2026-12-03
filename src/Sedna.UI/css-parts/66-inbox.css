@@ -46,8 +46,8 @@
    its own: rows meet the panel's edges. Out of a popover — a drawer, a page of its own —
    it is the same block, as wide as its place allows. */
 .inbox {
-    --inbox-width: 380px;
-    --inbox-list-height: min(440px, 60vh);
+    --inbox-width: 23.75rem;
+    --inbox-list-height: min(27.5rem, 60dvh);
     width: var(--inbox-width);
     max-width: min(100%, calc(100vw - var(--space-8) * 2));
     padding: 0;
@@ -71,7 +71,7 @@
     max-width: calc(100vw - var(--space-8) * 2);
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
 }
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .popover.inbox {
         position-area: block-end span-all;
         width: calc(100vw - var(--space-4) * 2);

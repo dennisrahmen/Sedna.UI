@@ -20,7 +20,7 @@
    itself still says which — colour is never the only signal. Anything else keeps the
    neutral ink. A thumbnail may stand in for the glyph: an `<img>` fills the tile. */
 .file-icon {
-    --file-icon-size: 36px;
+    --file-icon-size: 2.25rem;
     --file-icon-ink: var(--muted);
     display: inline-flex;
     align-items: center;
@@ -36,9 +36,9 @@
 }
 .file-icon > i { font-size: var(--text-8); }
 .file-icon > img { width: 100%; height: 100%; object-fit: cover; }
-.file-icon--sm { --file-icon-size: 28px; }
+.file-icon--sm { --file-icon-size: 1.75rem; }
 .file-icon--sm > i { font-size: var(--text-6); }
-.file-icon--lg { --file-icon-size: 56px; }
+.file-icon--lg { --file-icon-size: 3.5rem; }
 .file-icon--lg > i { font-size: var(--text-10); }
 .file-icon--pdf    { --file-icon-ink: var(--brand-text); }
 .file-icon--image  { --file-icon-ink: var(--viz-2); }
@@ -129,8 +129,8 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     position: relative;
     display: inline-block;
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
+    width: 3rem;
+    height: 3rem;
     border-radius: var(--radius-small);
     overflow: hidden;
     border: 1px solid var(--border);
@@ -154,13 +154,13 @@ a.file-cell:hover .file-name { text-decoration: underline; }
    needs no class and no script. */
 .file-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(136px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
     gap: var(--space-6);
     margin: 0;
     padding: 0;
     list-style: none;
 }
-.file-grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.file-grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
 
 .file-tile {
     position: relative;
@@ -196,7 +196,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     background: var(--surface-soft);
 }
 .file-tile-thumb > img { width: 100%; height: 100%; object-fit: cover; }
-.file-tile-thumb > .file-icon { --file-icon-size: 56px; background: transparent; }
+.file-tile-thumb > .file-icon { --file-icon-size: 3.5rem; background: transparent; }
 .file-tile-thumb > .file-icon > i { font-size: var(--text-11); }
 .file-grid--wide { --media-ratio: 16 / 9; }
 /* A picture that must not be cropped — a logo, a screenshot — in either of two shapes.
@@ -281,8 +281,8 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 50%;
     background: var(--media-scrim);
     color: var(--on-media);

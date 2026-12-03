@@ -49,7 +49,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 .diff {
     --diff-num: 5ch;
-    --diff-min: 280px;
+    --diff-min: 17.5rem;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);

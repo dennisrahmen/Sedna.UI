@@ -399,12 +399,12 @@ a.card.card--fill { display: flex; }
    wraps the value rather than breaking a short key mid-word. A key longer than half
    the row breaks there. */
 .kv .k { color: var(--muted); flex-shrink: 0; max-width: 50%; overflow-wrap: break-word; }
-.kv .v { font-family: var(--font-mono); }
+.kv .v { font-family: var(--font-mono); font-size-adjust: 0.52; }
 /* Either side may be long — a path, an id — and neither may push the row wider. */
 .kv > * { min-width: 0; overflow-wrap: anywhere; }
 /* A value that is prose — a role, a date, a name: the body font, broken only where a
    single word is wider than the row. */
-.kv--text .v { font-family: var(--font-sans); overflow-wrap: break-word; }
+.kv--text .v { font-family: var(--font-sans); font-size-adjust: none; overflow-wrap: break-word; }
 /* A row of a definition list — `<dl>`, a `<div class="kv">` round each `<dt class="k">`
    and `<dd class="v">` — is a row like any other: a <dd> loses the indent the platform
    gives a quotation. */

@@ -122,7 +122,7 @@
 @media (min-width: 48rem) {
     .page-head--hero :is(h1, h2, h3) { font-size: var(--text-11); }
 }
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .page-head--hero { padding: var(--space-8) var(--space-6); }
 }
 

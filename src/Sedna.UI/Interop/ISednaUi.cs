@@ -438,7 +438,11 @@ public interface ISednaUi
     /// <returns>The width.</returns>
     /// <remarks>
     /// For a decision the server has to make. Do not use it to reimplement a media
-    /// query — the stylesheet's breakpoints are the only ones that stay in step.
+    /// query — the stylesheet's breakpoints are the only ones that stay in step. The
+    /// stylesheet's breakpoints are in rem, so to compare the width with one, divide it by
+    /// the size of a rem in the browser's own settings, 16 CSS pixels unless the reader
+    /// changed it; a page that sets its own <c>html</c> font size does not move a media
+    /// query, so the root size of the page is not that divisor.
     /// </remarks>
     Task<int> ViewportWidthAsync();
 

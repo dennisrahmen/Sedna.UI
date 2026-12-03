@@ -294,6 +294,8 @@
    tap outside moves the focus and closes the list, as it does anywhere. On a page whose
    viewport does not resize for the on-screen keyboard the keyboard covers the bottom
    edge — such a page sets `interactive-widget=resizes-content` in its viewport meta. */
+/* px on purpose: the phone and portrait tablet widths are a device class, and the sheet is
+   for a thumb, whatever the text size. */
 @media (max-width: 767px) {
     .form-combo:not(.form-combo--inline) > .form-combo-panel {
         inset: auto 0 0;
@@ -452,6 +454,7 @@
     margin-inline-start: auto;
     color: var(--muted);
     font-family: var(--font-mono);
+    font-size-adjust: 0.52;
     font-size: var(--text-2);
     white-space: nowrap;
 }

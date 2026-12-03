@@ -54,8 +54,17 @@
 
    It shows at every width. .layout--bottombar (below) is the opt-in that shows it on a
    phone only and hides the sidebar there instead. */
+/* The heights of the bar and its accessory are stated once: the bar draws them and the sticky
+   reach on a flowing page adds them up. `html`, not `:root`, which holds tokens only. */
+html {
+    --bottombar-h: 2.875rem;
+    --bottombar-h-tint: 3.25rem;
+    --bottombar-h-icons: 3rem;
+    --bottombar-h-card: 3.125rem;
+    --bottombar-accessory-h: 2.375rem;
+}
 .bottombar {
-    --bottombar-height: 46px;
+    --bottombar-height: var(--bottombar-h);
     --bottombar-radius: var(--radius-surface);
     --bottombar-surface: var(--bg-elevated);
     /* What is drawn straight on the bar, as the topbar's tokens are: an app that colours
@@ -86,6 +95,7 @@
 .bottombar-item {
     position: relative;
     flex: 1 1 0;
+    /* A touch target, 44 CSS pixels at any text size: the label shrinks into what is left. */
     min-width: 44px;
     display: flex;
     align-items: center;
@@ -125,15 +135,15 @@
     position: absolute;
     top: -5px;
     inset-inline-start: calc(100% - 7px);
-    min-width: 16px;
-    height: 16px;
+    min-width: 1rem;
+    min-height: 1rem;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--brand-solid);
     color: var(--on-solid);
     font-size: var(--text-1);
     font-weight: 700;
-    line-height: 16px;
+    line-height: 1rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
     box-shadow: 0 0 0 2px var(--bottombar-surface);
@@ -187,7 +197,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    min-height: 38px;
+    min-height: var(--bottombar-accessory-h);
     padding: 0 var(--space-3) 0 var(--space-6);
     border-bottom: 1px solid var(--border);
     font-size: var(--text-3);
@@ -215,13 +225,13 @@
 .bottombar[data-away] .bottombar-accessory { border-bottom-color: transparent; }
 
 /* ── B · Tint ── */
-.bottombar--tint { --bottombar-height: 52px; }
+.bottombar--tint { --bottombar-height: var(--bottombar-h-tint); }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
 .bottombar--tint .bottombar-item { border-width: 0; border-radius: var(--radius-control); }
 .bottombar--tint .bottombar-item.active,
 .bottombar--tint .bottombar-item[aria-current="page"] { background: var(--brand-tint); color: var(--brand-text); }
 .bottombar--tint .bottombar-item--end,
-.bottombar--tint .bottombar-item--start { flex-basis: 40px; border-radius: 0; }
+.bottombar--tint .bottombar-item--start { flex-basis: 2.5rem; border-radius: 0; }
 .bottombar--tint .bottombar-item--end::before,
 .bottombar--tint .bottombar-item--start::before { inset-block: var(--space-2); }
 .bottombar--tint .bottombar-item--end { margin-inline-start: var(--space-2); }
@@ -230,7 +240,7 @@
 
 /* ── C · Card ── */
 .bottombar--card {
-    --bottombar-height: 50px;
+    --bottombar-height: var(--bottombar-h-card);
     --bottombar-surface: var(--card-bg);
     gap: var(--space-3);
     padding: 0 var(--space-5) calc(var(--space-5) + var(--safe-block-end));
@@ -254,7 +264,7 @@
 .bottombar--card .bottombar-item.active,
 .bottombar--card .bottombar-item[aria-current="page"] { background: var(--surface-strong); }
 .bottombar--card .bottombar-item--end,
-.bottombar--card .bottombar-item--start { flex-basis: 40px; border-radius: 0; }
+.bottombar--card .bottombar-item--start { flex-basis: 2.5rem; border-radius: 0; }
 /* Square on the divider's side, concentric on the card's, so a hover fills the corner. */
 .bottombar--card .bottombar-item--end {
     border-start-end-radius: var(--radius-inner);
@@ -269,7 +279,7 @@
 .bottombar--card[data-away] .bottombar-items { padding-block: 0; border-width: 0; box-shadow: none; }
 
 /* ── D · Icons only ── */
-.bottombar--icons { --bottombar-height: 48px; }
+.bottombar--icons { --bottombar-height: var(--bottombar-h-icons); }
 .bottombar--icons .bottombar-item { border-width: 0; }
 .bottombar--icons .bottombar-item.active,
 .bottombar--icons .bottombar-item[aria-current="page"] { flex: 1 1 0; padding-inline: 0; }
@@ -312,12 +322,12 @@
    .layout--bottombar on .layout shows the bottom bar below 560px and hides the sidebar
    there, and does the reverse above it. Opt-in, like .layout--responsive, because an
    app that writes a bottom bar and a sidebar may want both at every width. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--bottombar > .sidebar { display: none; }
     /* The bar carries search here, so the topbar's stand-in for the box steps back. */
     .layout--bottombar .topbar-btn--search { display: none; }
 }
-@media (min-width: 561px) {
+@media (width > 35rem) {
     .layout--bottombar .bottombar { display: none; }
     .layout--bottombar .content:has(> .bottombar) > .page { padding-block-end: calc(var(--space-9) + var(--safe-block-end)); }
 }
@@ -334,20 +344,20 @@
 
    An app that gives the bar a height of its own sets --bottombar-reach on .layout
    with it. */
-@media (max-width: 560px) {
+@media (max-width: 35rem) {
     .layout--flow:has(> .content > .bottombar) {
-        --bottombar-reach-items: calc(46px + 1px);
+        --bottombar-reach-items: calc(var(--bottombar-h) + 1px);
         --bottombar-reach-accessory: 0px;
         --bottombar-reach: calc(var(--bottombar-reach-items) + var(--bottombar-reach-accessory) + var(--safe-block-end));
     }
-    .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(52px + 1px); }
-    .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(48px + 1px); }
-    .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(50px + var(--space-5)); }
-    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: 38px; }
-    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(38px + var(--space-3)); }
-    /* Two lines of text take more than 38px where the text is large. */
-    .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
-    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(38px, calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
+    .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(var(--bottombar-h-tint) + 1px); }
+    .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(var(--bottombar-h-icons) + 1px); }
+    .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(var(--bottombar-h-card) + var(--space-5)); }
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: var(--bottombar-accessory-h); }
+    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(var(--bottombar-accessory-h) + var(--space-3)); }
+    /* Two lines of text take more than the accessory's height where the text is large. */
+    .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(var(--bottombar-accessory-h), calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
+    .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory--wrap) { --bottombar-reach-accessory: calc(max(var(--bottombar-accessory-h), calc(2 * round(calc(var(--text-3) * 1.3), 2px))) + var(--space-3)); }
 }
 
 /* A wrapper between the bar and an item changes nothing: the parent names its parts. */

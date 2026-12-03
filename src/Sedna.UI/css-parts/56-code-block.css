@@ -107,7 +107,7 @@
 
    The pane keeps `tabindex="0"` in both states: a scroll container that a keyboard
    cannot reach is a part of the page a keyboard cannot read. */
-.code-block--clamped { --code-lip: 68px; }
+.code-block--clamped { --code-lip: 4.25rem; }
 /* The pane is padded at its end by the lip, which lies over its last `--code-lip`, so at
    the end of the scroll the last line stands above the lip and is read in full. */
 .code-block--clamped pre {

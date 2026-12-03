@@ -49,8 +49,8 @@
 @keyframes text-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 .agent-status {
-    --status-h: 32px;
-    --status-orb: 20px;
+    --status-h: 2rem;
+    --status-orb: 1.25rem;
     display: inline-flex;
     align-items: center;
     gap: var(--space-4);
@@ -71,9 +71,9 @@
 .agent-status-time { color: var(--muted); font-size: var(--text-3); font-variant-numeric: tabular-nums; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .agent-status:has(> .btn:last-child) { padding-inline-end: calc((var(--status-h) - var(--control-height-sm)) / 2 - 1px); }
 .agent-status > .btn { border-radius: 50%; }
-.agent-status--sm { --status-h: 24px; --status-orb: 14px; gap: var(--space-3); font-size: var(--text-3); }
-.agent-status--lg { --status-h: 44px; --status-orb: 32px; gap: var(--space-6); font-size: var(--text-6); }
-.agent-status--xl { --status-h: 64px; --status-orb: 48px; gap: var(--space-7); padding-inline-end: var(--space-10); font-size: var(--text-8); }
+.agent-status--sm { --status-h: 1.5rem; --status-orb: 0.875rem; gap: var(--space-3); font-size: var(--text-3); }
+.agent-status--lg { --status-h: 2.75rem; --status-orb: 2rem; gap: var(--space-6); font-size: var(--text-6); }
+.agent-status--xl { --status-h: 4rem; --status-orb: 3rem; gap: var(--space-7); padding-inline-end: var(--space-10); font-size: var(--text-8); }
 .agent-status--warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-fg); }
 
 .badge-ai {
@@ -156,7 +156,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 
 /* Block flow, with no `display` of its own: on a `.popover`, a display would outrank the
    rule that keeps a closed popover hidden. */
-.context-usage { min-inline-size: min(240px, 100%); font-size: var(--text-3); }
+.context-usage { min-inline-size: min(15rem, 100%); font-size: var(--text-3); }
 .context-usage > * + * { margin-block-start: var(--space-5); }
 .context-usage-head,
 .context-usage-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }

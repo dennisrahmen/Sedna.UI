@@ -653,7 +653,7 @@
        what its surface is as --surface-here; .text-muted, .eyebrow and
        .nav-section-label read it, and every surface resets it to --muted. */
     /* The header's height, and the sidebar's brand and area title, which line up with it. */
-    --topbar-height:   44px;
+    --topbar-height:   2.75rem;
     /* The gap between the header and a panel that opens from it — the user menu, the app
        switcher — and, for a panel at the trailing end, between the panel and the window's
        edge. One value for both, so the panel floats level whatever the header's height. */
@@ -735,9 +735,9 @@
        The chip takes the small and normal tiers because it is interactive. A badge
        does not: it is a label, so it has its own scale in 31-badges.css that lines
        up with text instead of with a target. */
-    --control-height-sm: 28px;
-    --control-height:    36px;
-    --control-height-lg: 44px;   /* the WCAG AAA target size */
+    --control-height-sm: 1.75rem;
+    --control-height:    2.25rem;
+    --control-height-lg: max(44px, 2.75rem);   /* the WCAG AAA target size, a floor in pixels */
     /* The hit area a small control grows to on a coarse pointer (69-touch.css). */
     --touch-target:      32px;
 
@@ -756,27 +756,29 @@
     --choice-inset-switch: calc(34px + var(--space-5));
     /* How tall a clamped code block is before it scrolls. Raise it for docs, lower it
        for a dense admin page. */
-    --code-clamp: 360px;
+    --code-clamp: 22.5rem;
 
     /* ── Type scale ─────────────────────────────────────────────────────────
-       Ten steps. 13px is the body size for content, 14px for the page. The three
+       Eleven steps, in rem: at the browser's own 16px root the numbers in the names below
+       are pixels, and an app or a reader that sets a larger root grows every one. 13px is the body size for content, 14px for the page. The three
        adjacent sizes in the middle are deliberate: a dense operations UI genuinely
        distinguishes a 13px cell from a 14px paragraph from a 15px panel title. */
-    --text-1:  10px;   /* the smallest legible label — nav section headings */
-    --text-2:  11px;
-    --text-3:  12px;
-    --text-4:  13px;
-    --text-5:  14px;
-    --text-6:  15px;
-    --text-7:  16px;
-    --text-8:  18px;
-    --text-9:  22px;
-    --text-10: 26px;
-    --text-11: 40px;   /* display only — the empty-state glyph, .state-icon */
+    --text-1:  0.625rem;   /* the smallest legible label — nav section headings */
+    --text-2:  0.6875rem;
+    --text-3:  0.75rem;
+    --text-4:  0.8125rem;
+    --text-5:  0.875rem;
+    --text-6:  0.9375rem;
+    --text-7:  1rem;
+    --text-8:  1.125rem;
+    --text-9:  1.375rem;
+    --text-10: 1.625rem;
+    --text-11: 2.5rem;   /* display only — the empty-state glyph, .state-icon */
     /* A text field on a coarse pointer. Not a step of the scale: 16px is the size under
        which Safari on iOS and iPadOS zooms the page when a field takes focus, so it is
-       a floor and not a choice — keep it at 16px or above. */
-    --text-field-touch: 16px;
+       a floor and not a choice. The max() keeps it at 16 CSS pixels or above whatever the
+       root size is, and lets it grow with the root above that. */
+    --text-field-touch: max(16px, 1rem);
 
     /* ── Motion ─────────────────────────────────────────────────────────────
        Three durations for interaction, and one per looping animation. Set them all
@@ -939,7 +941,7 @@
     --mochi-spark:   rgb(255, 200, 92);
 
     /* ── Metrics ────────────────────────────────────────────────────────── */
-    --page-max: 1800px;    /* content column cap on ultra-wide screens */
+    --page-max: 112.5rem;    /* content column cap on ultra-wide screens */
 
     /* ── Safe area ──────────────────────────────────────────────────────────
        How much of each viewport edge is covered by the device rather than by the

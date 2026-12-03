@@ -5,8 +5,8 @@
    override rules ask it not to do and which the library's own examples were doing.
    Both rungs are here so a rail that has to hold a wider icon moves with it. */
 .sidebar {
-    --sidebar-width: 220px;
-    --sidebar-width-collapsed: 56px;
+    --sidebar-width: 13.75rem;
+    --sidebar-width-collapsed: 3.5rem;
     width: var(--sidebar-width);
     --surface-here: var(--sidebar-bg);
     --muted-here: var(--sidebar-muted);
@@ -132,7 +132,7 @@
     color: var(--on-solid);
     border-radius: var(--radius-pill);
     font-size: var(--text-2); font-weight: 600; line-height: round(1.6em, 2px);
-    padding: 0 var(--space-4); min-width: 18px; text-align: center;
+    padding: 0 var(--space-4); min-width: 1.125rem; text-align: center;
 }
 
 .nav-tools {

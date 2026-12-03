@@ -478,7 +478,7 @@
 }
 .gauge {
     --value: 0%;
-    --gauge-size: 120px;
+    --gauge-size: 7.5rem;
     --gauge-width: 12px;
     --gauge-sweep: 0.5;   /* of a turn */
     --gauge-text: var(--text-8);
@@ -515,8 +515,8 @@
     justify-content: center;
     block-size: var(--gauge-size);
 }
-.gauge--sm { --gauge-size: 80px; --gauge-width: 6px; --gauge-text: var(--text-4); --gauge-label-text: var(--text-1); }
-.gauge--lg { --gauge-size: 180px; --gauge-width: 16px; --gauge-text: var(--text-10); }
+.gauge--sm { --gauge-size: 5rem; --gauge-width: 6px; --gauge-text: var(--text-4); --gauge-label-text: var(--text-1); }
+.gauge--lg { --gauge-size: 11.25rem; --gauge-width: 16px; --gauge-text: var(--text-10); }
 .gauge-value {
     position: relative;
     font-size: var(--gauge-text);

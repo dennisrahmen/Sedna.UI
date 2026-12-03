@@ -34,8 +34,8 @@
    The rail's width is a knob beside the sidebar's own, and it is also the collapsed
    width: a collapsed area rail is the rail. */
 .sidebar.sidebar--areas {
-    --nav-areas-width: 64px;
-    --sidebar-width: calc(var(--nav-areas-width) + 200px);
+    --nav-areas-width: 4rem;
+    --sidebar-width: calc(var(--nav-areas-width) + 12.5rem);
     --sidebar-width-collapsed: var(--nav-areas-width);
     flex-direction: row;
 }

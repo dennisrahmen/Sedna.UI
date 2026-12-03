@@ -7,7 +7,9 @@
       "load": [
         "Sedna.UI.tokens.dtcg.json"
       ],
-      "cssOnly": {}
+      "cssOnly": {
+        "control-height-lg": "max(44px, 2.75rem)"
+      }
     }
   },
   "card": {
@@ -40,22 +42,15 @@
     "control-height": {
       "$type": "dimension",
       "$value": {
-        "value": 36,
-        "unit": "px"
-      }
-    },
-    "control-height-lg": {
-      "$type": "dimension",
-      "$value": {
-        "value": 44,
-        "unit": "px"
+        "value": 2.25,
+        "unit": "rem"
       }
     },
     "control-height-sm": {
       "$type": "dimension",
       "$value": {
-        "value": 28,
-        "unit": "px"
+        "value": 1.75,
+        "unit": "rem"
       }
     }
   },

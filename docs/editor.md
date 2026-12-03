@@ -229,7 +229,7 @@ so the HTML stays plain and the editor's own; it is kept through paste and load,
 dropped. `.prose` styles it wherever the HTML is shown:
 
 - `start` and `end` float a picture to that edge with the text beside it; the edges are logical, so a
-  right-to-left document mirrors. Below 560px the float stacks instead. A `.prose` that holds a float
+  right-to-left document mirrors. Below 35rem the float stacks instead. A `.prose` that holds a float
   contains it.
 - `center` makes an image or a video a centred block; on a video `start` and `end` keep it to that edge.
 

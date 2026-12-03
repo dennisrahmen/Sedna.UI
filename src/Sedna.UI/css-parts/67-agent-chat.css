@@ -60,7 +60,7 @@
 .chat-message--agent { max-width: 100%; align-items: flex-start; gap: var(--space-6); }
 .chat-message--agent > .agent-avatar { --size: 28px; }
 .chat-message--agent > .chat-body { flex: 1; gap: var(--space-5); }
-.chat-message--agent > .chat-body > .chat-meta:first-child { min-block-size: 28px; padding-inline: 0; }
+.chat-message--agent > .chat-body > .chat-meta:first-child { min-block-size: 1.75rem; padding-inline: 0; }
 .chat-message--agent .chat-bubble {
     padding: 0;
     background: none;
@@ -108,8 +108,8 @@
 .citation {
     display: inline-grid;
     place-items: center;
-    min-inline-size: 18px;
-    block-size: 18px;
+    min-inline-size: 1.125rem;
+    min-block-size: 1.125rem;
     margin-inline: var(--space-1);
     padding: 0 var(--space-2);
     vertical-align: 1px;
@@ -125,7 +125,7 @@
 .citation:hover,
 .citation:focus-visible { background: var(--agent-tint); color: var(--accent-text); outline: none; }
 .citation:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
-.citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4); }
+.citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr)); gap: var(--space-4); }
 .source-card {
     display: grid;
     align-content: start;
@@ -145,8 +145,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: 1rem;
+    min-block-size: 1rem;
     border-radius: var(--radius-small);
     background: var(--surface-strong);
     color: var(--fg-soft);

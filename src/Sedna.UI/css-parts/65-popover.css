@@ -51,7 +51,7 @@
     z-index: 550;
 
     width: max-content;
-    max-width: min(320px, calc(100vw - 32px));
+    max-width: min(20rem, calc(100vw - 32px));
     padding: var(--space-6) var(--space-7);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);

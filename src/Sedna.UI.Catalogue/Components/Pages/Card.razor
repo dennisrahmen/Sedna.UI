@@ -186,7 +186,9 @@
         <p>
             A handle resizes its parent unless <code>data-resize-on</code> names another element by id &mdash;
             here the handle sits after the card, in markup the card does not own. <code>data-resize-step</code>
-            snaps a drag, and sets an arrow key's step, to that many pixels instead of 8: one log line.
+            snaps a drag, and sets an arrow key's step, to that many pixels instead of 8: one log line. Written in
+            <code>rem</code>, as <code>1.5rem</code>, the step follows the text size, and <code>sedna-resize</code> says how many pixels
+            a step was, so a size in lines or hours needs no knowledge of the pixels of a rem.
         </p>
     </CatExample>
 

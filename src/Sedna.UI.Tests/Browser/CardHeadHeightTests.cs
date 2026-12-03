@@ -52,7 +52,8 @@ public class CardHeadHeightTests : ScriptTestBase
         var expected = await page.EvaluateAsync<double>("""
             () => {
               const cs = getComputedStyle(document.getElementById('title'));
-              const control = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-height-sm'));
+              const lengthPx = v => { const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden;inline-size:' + v; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w; };
+              const control = lengthPx(getComputedStyle(document.documentElement).getPropertyValue('--control-height-sm'));
               return 2 * parseFloat(cs.paddingTop) + control + 1;
             }
             """);

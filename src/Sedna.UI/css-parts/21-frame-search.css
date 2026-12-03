@@ -33,9 +33,9 @@
        a spacer and the user widget it reads as a second sidebar, so the ceiling is
        a knob — `style="--search-max: 340px"` on the `.search` box, which is what a
        consuming app was overriding `max-width` inline to get. */
-    --search-max: 480px;
+    --search-max: 30rem;
     flex: 0 1 var(--search-max);
-    min-width: 130px;
+    min-width: 8.125rem;
     /* Logical, so the box keeps its breathing room from the nav toggles on its
        leading side under dir="rtl". A four-value `margin` shorthand would slip
        past the RTL guard and still be wrong. */
@@ -78,8 +78,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 1.375rem;
+    height: 1.375rem;
     padding: 0;
     border: none;
     background: none;
@@ -99,7 +99,7 @@
 .search-panel {
     position: fixed;
     z-index: 550;
-    max-height: 360px;
+    max-height: 22.5rem;
     overflow-y: auto;
     padding: var(--space-2);
     background: var(--card-bg);
@@ -184,7 +184,7 @@
    again where the bar shows, below 560px, because the bar's `--end` cell is the
    search's place on a phone; 24-frame-bottombar.css does that. */
 .topbar-btn--search { display: none; }
-@media (max-width: 720px) {
+@media (max-width: 45rem) {
     .search { display: none; }
     .topbar-btn--search { display: inline-flex; }
 }

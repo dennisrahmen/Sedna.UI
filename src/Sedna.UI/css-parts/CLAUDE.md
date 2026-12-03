@@ -55,7 +55,7 @@ selectors that outweigh theirs. `64` holds `64-files.css`, `64-lightbox.css`, `6
 and adds only its bubble context, so it stays after them. The agent parts share `66`–`69` the same way:
 `66-agent-*.css` and `66-orb.css` stand alone; `67-agent-chat.css` builds on `66-chat.css` and
 `67-voice.css` on `.audio-wave`, so both come after them, `67-artifact.css` sits after `67-agent-chat.css`, whose
-`.chat-versions` its head carries, and `67-ghost-text.css` fits a textarea into the composer's row; `65-selection-toolbar.css` sits after `65-popover.css`, the other floating panel; `68-mochi.css` beside `68-guard.css`, and `68-workflow.css` after them — it builds on `.orb`, `.confidence` and `.meter` and draws its running step's edge itself; and
+`.chat-versions` its head carries, and `67-ghost-text.css` fits a textarea into the composer's row; `65-selection-toolbar.css` sits after `65-popover.css`, the other floating panel; `68-mochi.css` beside `68-guard.css`, and `68-workflow.css` after them — it builds on `.orb`, `.confidence` and `.meter` and draws its running step's edge itself; `69-monospace-parts.css` names the parts it dresses and outweighs them by specificity, so its place in the order does not matter, and
 `69-beam.css` after every component whose background it replaces — `.card`, `.form-input`, `.btn`, the
 composer — which is why it is not numbered lower. `70`–`72` are RTL, forced colours and print, which must stay after
 every component.
@@ -132,6 +132,44 @@ Two consequences to keep in mind while writing a rule:
   font on a pseudo-element. Need a mark? Draw it in CSS.
 - **Tier 2 is classes, never components.** If you are reaching for a wrapper component, stop and read
   **Markup belongs to the app** in `CLAUDE.md` in the repo root.
+
+## Units: the best one for each size
+
+An app that sets its own root font size, or a reader who sets one in the browser, changes every size
+that holds text. Each size takes the unit that makes it follow the text when it should and stay put
+when it should. The unit is decided by what the size holds, never by habit.
+
+| Kind of size | Unit | Why |
+|---|---|---|
+| A type size (`font-size`, the `--text-*` tokens) | `rem`; `em` for a size relative to its context | follows the root size; the app's own `font-size` on an ancestor still reaches an `em` |
+| The 16px floor of a text field on a coarse pointer, and the floors of a touch target | `max(16px, 1rem)`, `max(44px, 2.75rem)` | Safari on iOS zooms the page under 16 CSS pixels, so the floor is absolute and the field never drops under it; above it the size follows the root |
+| A width that holds text: a field, dialog, menu, popover, panel, column, tile, toast, tooltip | `rem`; `ch` where a count of characters is meant; `%`, `fr` and `min()`/`max()` with a viewport length where it must fit the screen | the box keeps the same number of letters at any text size |
+| A viewport gutter inside `min()` or `calc()`, such as `100vw - 2rem` | `px` or `rem`; a margin that is only breathing room stays `px` | it is a margin, not text |
+| A height that holds text | `min-height` / `min-block-size` in `rem`, so text that wraps or grows is never clipped | a fixed height is a clip the moment the text grows |
+| A control height token (`--control-height*`, `--topbar-height`) | `rem` | one row of text; a sticky offset that adds it up stays exact because the text scales with the same root |
+| A box that holds a glyph or letters (an icon button, an avatar with initials, a count badge, a step number) | `rem`, or `em` where the glyph's own size sets it | the glyph is rem, so its box is rem |
+| A drawn graphic: a dot, a bar, a track, a swatch, a sparkline, a checkbox or switch, an image, an illustration, a hairline rule | `px` | its geometry is drawn in pixels and is not text; a fixed height here is allowed |
+| Spacing (`--space-*`, padding, margin, gap), corners, borders, outlines, shadows | `px` | a rhythm and a stroke, not text; a part whose spacing must follow its text says so and uses `em` |
+| Letter spacing, and the line height of a leaf component | `em`, `round(…em, 2px)` | proportional to the text it spaces |
+| A full-screen height | `dvh`, never `vh` | the visible viewport, not the largest one |
+| A media or container query decided by how much text fits (a column count, stacked or side by side, a label hidden) | `rem` | the layout collapses sooner when the text is larger |
+| A media query decided by the device (a phone's width, a kiosk's pixel count) and a container query decided by a fixed graphic | `px`, with a comment saying which where it is not obvious | text size does not change the device |
+
+A `rem` inside a **media query** is the browser's default font size, not the page's: an app that sets
+its own `html { font-size }` moves every `rem` in a rule and in a container query, and leaves the media
+queries where the reader's browser setting puts them. Both are right: the reader's setting is the one
+a media query should follow.
+
+`font-size-adjust` is set on code beside running text (`06-base-elements.css`), so a monospace span
+keeps the x-height of the text around it.
+
+`UnitsTests` fails on a `px` font size or type token, on a `px` line height, on a `px` media or container
+query that is not on its list of device queries, and on a size of 12px or more in any property or custom
+property (`--modal-width`, `--status-h`, `--timeline-lead`) that is not on its list of drawn graphics, with
+the reason the list gives. A new size that holds text is `rem`; a new graphic is added to the list.
+`TextSizeScanTests` opens every catalogue page, and each modal, popover, menu, combo panel and toast on
+it, at root sizes of 16, 20, 24 and 32 pixels in a desktop window and a phone's, and fails on text that
+is clipped, spills out of its button or card, or overlaps other text, and on an icon that is clipped.
 
 ## Naming
 

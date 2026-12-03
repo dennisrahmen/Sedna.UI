@@ -147,8 +147,9 @@ public class ControlHeightTests
     private static string Value(string css, string token) =>
         Regex.Match(css, $@"{Regex.Escape(token)}\s*:\s*([^;]+)").Groups[1].Value.Trim();
 
-    private static int Px(string value) => int.Parse(value.Replace("px", "", StringComparison.Ordinal).Trim(),
-        System.Globalization.CultureInfo.InvariantCulture);
+    private static double Px(string value) => value.EndsWith("rem", StringComparison.Ordinal)
+        ? double.Parse(value[..^3].Trim(), System.Globalization.CultureInfo.InvariantCulture) * 16
+        : double.Parse(value.Replace("px", "", StringComparison.Ordinal).Trim(), System.Globalization.CultureInfo.InvariantCulture);
 }
 
 /// <summary>
