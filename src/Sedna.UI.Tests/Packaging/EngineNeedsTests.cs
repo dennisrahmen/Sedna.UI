@@ -69,7 +69,7 @@ public class EngineNeedsTests
         new("46-form-layout.css", "-webkit-search-cancel-button", "Both",
             "The search field's clear button has only a prefixed pseudo-element in Chromium and WebKit."),
         new("46-form-layout.css", "-webkit-text-security", "Both",
-            "Masks a text input as a password field without type=password; only the prefixed property exists."),
+            "Masks a value drawn as text, the .secret-value, as discs the way a password field does; only the prefixed property exists."),
         new("46-form-layout.css", "-webkit-user-select", "WebKit",
             "WebKit reports user-select as supported and still selects the text; only the prefixed property stops it (UserSelectTests)."),
         new("47-form-signature.css", "-webkit-user-select", "WebKit",
