@@ -119,10 +119,10 @@
 }
 .timeline-what { color: var(--fg-soft); font-size: var(--text-4); }
 
-.timeline > li[data-kind="go"]::before     { background: var(--go-solid); }
-.timeline > li[data-kind="warn"]::before   { background: var(--warn-solid); }
-.timeline > li[data-kind="danger"]::before { background: var(--danger-solid); }
-.timeline > li[data-kind="info"]::before   { background: var(--info-solid); }
+.timeline > li[data-kind="go"]::before     { background: var(--go-mark); }
+.timeline > li[data-kind="warn"]::before   { background: var(--warn-mark); }
+.timeline > li[data-kind="danger"]::before { background: var(--danger-mark); }
+.timeline > li[data-kind="info"]::before   { background: var(--info-mark); }
 
 /* ── The entry that is still happening ──────────────────────────────────────
    The head of a live record — a job still running, a reply still being drafted.
@@ -133,11 +133,11 @@
    ring survives greyscale, forced colours and the colour-blind palette, where a
    colour change on its own does not. */
 .timeline > li[aria-current="step"]::before {
-    background: var(--brand);
+    background: var(--brand-soft);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
 .timeline > li[aria-current="step"] > .timeline-mark {
-    border-color: var(--brand);
+    border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
 }

@@ -12,7 +12,7 @@ public class ThemeRolesBrowserTests : ScriptTestBase
     public async Task The_role_applies_in_its_variant_only(string variant, string contrast, string? expected)
     {
         if (NoBrowser) return;
-        var theme = new SednaTheme("pink", SednaTheme.Sedna.Palette)
+        var theme = new SednaTheme("pink", SednaColours.Sedna)
         {
             LightRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6" },
         };

@@ -50,8 +50,8 @@
     --tone-bg-hover: var(--brand-tint-strong);
     --tone-bg-active: var(--brand-tint-strong);
     --tone-border: var(--brand-soft);
-    --tone-border-strong: var(--brand);
-    --tone-solid: var(--brand);
+    --tone-border-strong: var(--brand-soft);
+    --tone-solid: var(--brand-solid);
     --tone-solid-hover: var(--brand-hover);
     --tone-solid-active: var(--brand-active);
     --tone-solid-edge: var(--brand-edge);

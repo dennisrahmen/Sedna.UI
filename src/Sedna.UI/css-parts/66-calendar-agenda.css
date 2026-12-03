@@ -39,7 +39,7 @@
 .cal-agenda {
     --cal-agenda-time: 8.5rem;
     --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand);
+    --cal-accent: var(--brand-soft);
     --cal-solid: var(--brand-text);
     container: cal-agenda / inline-size;
     border: 1px solid var(--border);
@@ -100,7 +100,7 @@
     border-inline-start: 3px solid transparent;
 }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head { color: var(--brand-text); }
-.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand); }
+.cal-agenda-day[aria-current="date"] > .cal-agenda-head::before { border-inline-start-color: var(--brand-soft); }
 .cal-agenda-day[aria-current="date"] > .cal-agenda-head > .cal-agenda-date { color: var(--brand-text); }
 
 .cal-agenda-events {

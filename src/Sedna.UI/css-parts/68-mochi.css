@@ -442,7 +442,7 @@
 .sedna-mochi-arc-2 { animation-delay: 0.25s; }
 .sedna-mochi-pop   { stroke: var(--mochi-ink); stroke-width: 3; stroke-linecap: round; transform-origin: 80px 60px; animation: var(--a-pop) cubic-bezier(.34, 1.4, .5, 1) infinite; animation-duration: 2.6s; }
 .sedna-mochi-check { transform-box: fill-box; transform-origin: 50% 50%; animation: var(--a-check) cubic-bezier(.34, 1.5, .5, 1) infinite; animation-duration: 2.6s; }
-.sedna-mochi-check-bg   { fill: var(--go-solid); }
+.sedna-mochi-check-bg   { fill: var(--go-mark); }
 .sedna-mochi-check-mark { fill: none; stroke: var(--on-solid); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .sedna-mochi-heart      { fill: var(--mochi-tongue); transform-box: fill-box; transform-origin: 50% 50%; animation: var(--a-heart) ease-in-out infinite; animation-duration: 0.9s; }
 .sedna-mochi-float-heart   { fill: var(--mochi-tongue); transform-box: fill-box; transform-origin: 50% 50%; animation: var(--a-float) ease-out infinite; animation-duration: 2.6s; }

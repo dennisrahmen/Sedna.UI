@@ -4,18 +4,17 @@ using System.Text.RegularExpressions;
 
 namespace Sedna.UI.Catalogue.Theming;
 
-/// <summary>The ramps the quick start generates from up to three colours.</summary>
-/// <param name="Brand">The brand colour, as <c>#rrggbb</c>.</param>
-/// <param name="Accent">The accent colour, or null when the accent is left as it is.</param>
-/// <param name="Canvas">The dark canvas colour, or null when the base is left as it is.</param>
-/// <param name="Tokens">Every palette step the ramps hold, in ramp order.</param>
+/// <summary>One main colour the builder asks for.</summary>
+/// <param name="Token">The token an app sets, such as <c>--brand</c>.</param>
+/// <param name="Name">What the builder calls it.</param>
+/// <param name="Reads">What it becomes, in a sentence.</param>
+/// <param name="Sedna">Sedna's own colour, <c>#rrggbb</c>.</param>
+internal sealed record MainColour(string Token, string Name, string Reads, string Sedna);
+
+/// <summary>The main colours the builder was given.</summary>
+/// <param name="Chosen">Each main colour that differs from Sedna's, by token, as <c>#rrggbb</c>.</param>
 /// <param name="Problem">Why a colour was not used, or null.</param>
-internal sealed record QuickStart(
-    string Brand,
-    string? Accent,
-    string? Canvas,
-    IReadOnlyList<KeyValuePair<string, string>> Tokens,
-    string? Problem);
+internal sealed record MainColours(IReadOnlyDictionary<string, string> Chosen, string? Problem);
 
 /// <summary>What the theme builder generates.</summary>
 /// <param name="Css">The <c>brand.css</c> an app pastes.</param>
@@ -43,16 +42,14 @@ internal sealed record ThemeResult(
 }
 
 /// <summary>
-/// Builds a <c>brand.css</c>: a quick start that generates the brand, accent and base ramps
-/// the way the built-in themes generate theirs (<c>docs/BRANDING.md</c> §4), and any other
-/// token an app may redefine, per variant — written out only where it differs from the library.
+/// Builds a <c>brand.css</c>: the main colours of every family (<c>docs/BRANDING.md</c> §2), and any
+/// other token an app may redefine, per variant — written out only where it differs from the library.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The quick start is palette tokens only. The semantic tier already points at the palette in
-/// both variants, so a redefined ramp re-themes every role, tint, ring and glow, in dark and
-/// light alike. Sedna Red, Orbit Blue and Deep Space give Sedna's own hand-tuned ramps rather
-/// than a generated copy, and so change nothing.
+/// The main colours are written plain at <c>:root</c>. The stylesheet works every ramp step and role out of
+/// them in both variants, so a main colour re-themes every role, tint, ring and glow, in dark and light alike.
+/// Sedna Red, Orbit Blue and Deep Space are Sedna's own and so change nothing.
 /// </para>
 /// <para>
 /// A token set at bare <c>:root</c> in an app's unlayered stylesheet also beats the library's
@@ -62,93 +59,59 @@ internal sealed record ThemeResult(
 /// </remarks>
 internal static class BrandCssBuilder
 {
-    public const string SednaRed = "#ff6b4a";
-    public const string OrbitBlue = "#59c3ff";
-    public const string DeepSpace = "#0f172a";
-
     private static readonly Regex Hex = new("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled);
     private static readonly Regex Whitespace = new(@"\s+", RegexOptions.Compiled);
 
-    /// <summary>The white-text floor the brand step is solved for, as the built-in themes do.</summary>
-    private const double BrandFloor = 4.6;
-
-    private static SednaPalette Sedna => SednaTheme.Sedna.Palette;
-
-    /// <summary>The ramps for a brand colour and, optionally, an accent and a canvas.</summary>
-    public static QuickStart Ramps(string? brand, string? accent = null, string? canvas = null)
-    {
-        string? problem = null;
-        var brandHex = Normalise(brand);
-        if (brandHex is null)
+    /// <summary>
+    /// The main colours, in the order the builder shows them: Sedna's own values from
+    /// <see cref="SednaColours.Sedna"/>, so the two cannot disagree.
+    /// </summary>
+    public static IReadOnlyList<MainColour> Mains { get; } =
+    [
+        .. SednaColours.Sedna.Mains().Select(m => m.Key switch
         {
-            problem = $"\"{brand}\" is not a colour of the form #rrggbb, so Sedna Red is used. Pick the colour again.";
-            brandHex = SednaRed;
-        }
-
-        var accentHex = accent is null ? null : Normalise(accent);
-        if (accent is not null && accentHex is null)
-            problem ??= $"\"{accent}\" is not a colour of the form #rrggbb, so the accent is left as it is. Pick it again.";
-
-        var canvasHex = canvas is null ? null : Normalise(canvas);
-        if (canvas is not null && canvasHex is null)
-            problem ??= $"\"{canvas}\" is not a colour of the form #rrggbb, so the base is left as it is. Pick it again.";
-
-        SednaRamp coral;
-        try
-        {
-            coral = brandHex == SednaRed
-                ? Sedna.Coral
-                : SednaRamp.FromAnchor(brandHex, 500,
-                    contrastSolvedStep: new ContrastSolvedStep(600, "#ffffff", BrandFloor));
-        }
-        catch (Exception e) when (e is InvalidOperationException or ArgumentException)
-        {
-            problem ??= $"No ramp at {brandHex}'s hue carries white text at {BrandFloor}:1, so Sedna Red is used. Pick a more saturated colour.";
-            brandHex = SednaRed;
-            coral = Sedna.Coral;
-        }
-
-        var orbit = accentHex is null || accentHex == OrbitBlue ? Sedna.Orbit : SednaRamp.FromAnchor(accentHex, 400);
-
-        var slate = Sedna.Slate;
-        if (canvasHex is not null && canvasHex != DeepSpace)
-        {
-            try
-            {
-                slate = SednaRamp.Surface(canvasHex);
-            }
-            catch (Exception e) when (e is InvalidOperationException or ArgumentException)
-            {
-                problem ??= $"No base ramp fits {canvasHex}, so the base is left as it is. {e.Message}";
-                canvasHex = null;
-            }
-        }
-
-        var tokens = new List<KeyValuePair<string, string>>();
-        Add("coral", coral);
-        if (accentHex is not null) Add("orbit", orbit);
-        if (canvasHex is not null) Add("slate", slate);
-
-        return new QuickStart(brandHex, accentHex, canvasHex, tokens, problem);
-
-        void Add(string family, SednaRamp ramp)
-        {
-            foreach (var step in ramp.Steps)
-                tokens.Add(new($"--{family}-{step.ToString(CultureInfo.InvariantCulture)}", ramp[step]));
-        }
-    }
+            "--base" => new MainColour(m.Key, "Base", "The dark canvas. The cards, borders, grey text and the whole light variant follow from it; a lighter colour is darkened until text reads on it.", m.Value),
+            "--brand" => new MainColour(m.Key, "Brand", "The colour your brand is seen in. Its filled step, hover, text, tint and ring follow; the fill is this colour darkened only as far as white text needs.", m.Value),
+            "--accent" => new MainColour(m.Key, "Accent", "Links and decorative icons.", m.Value),
+            "--info" => new MainColour(m.Key, "Information", "The info family: banners, badges and the filled info mark.", m.Value),
+            "--go" => new MainColour(m.Key, "Go", "The action that sends something outward: approve, apply, send.", m.Value),
+            "--warn" => new MainColour(m.Key, "Warn", "The action that changes who is in control.", m.Value),
+            "--danger" => new MainColour(m.Key, "Danger", "Destructive and failed.", m.Value),
+            "--secret" => new MainColour(m.Key, "Secret", "Sensitive values.", m.Value),
+            _ => new MainColour(m.Key, "Sixth series", "The sixth chart series and inline code: the one categorical hue to move when the brand's hue lands on it.", m.Value),
+        }),
+    ];
 
     /// <summary>
-    /// The <c>brand.css</c> for a quick start and the reader's own values: <paramref name="dark"/>
-    /// for bare <c>:root</c>, <paramref name="light"/> for the light variant.
+    /// Reads the colours a person typed: the ones that differ from Sedna's, and a sentence for the
+    /// first that is not <c>#rrggbb</c>, which is left as Sedna's.
     /// </summary>
+    public static MainColours Choose(IReadOnlyDictionary<string, string> given)
+    {
+        string? problem = null;
+        var chosen = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var main in Mains)
+        {
+            if (!given.TryGetValue(main.Token, out var value)) continue;
+            var hex = Normalise(value);
+            if (hex is null)
+            {
+                problem ??= $"\"{value}\" is not a colour of the form #rrggbb, so {main.Name.ToLowerInvariant()} keeps Sedna's. Pick it again.";
+                continue;
+            }
+            if (hex != main.Sedna) chosen[main.Token] = hex;
+        }
+
+        return new MainColours(chosen, problem);
+    }
+
     public static ThemeResult Build(
         ThemeTokens library,
-        QuickStart start,
+        MainColours mains,
         IReadOnlyDictionary<string, string> dark,
         IReadOnlyDictionary<string, string> light)
     {
-        var generated = start.Tokens.ToDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal);
+        var generated = mains.Chosen;
 
         var root = new List<KeyValuePair<string, string>>();
         foreach (var name in library.Order)
@@ -189,7 +152,7 @@ internal static class BrandCssBuilder
         var lightColours = CssColour.ResolveAll(lightValues);
 
         return new ThemeResult(
-            Css(start, root, lightBlock, restated, library),
+            Css(mains, root, lightBlock, restated, library),
             root, lightBlock, darkValues, lightValues, darkColours, lightColours,
             ThemeChecks.Contrast(darkColours, lightColours),
             ThemeChecks.Hue(darkColours));
@@ -217,7 +180,7 @@ internal static class BrandCssBuilder
     }
 
     private static string Css(
-        QuickStart start,
+        MainColours mains,
         List<KeyValuePair<string, string>> root,
         List<KeyValuePair<string, string>> light,
         List<string> restated,
@@ -225,11 +188,8 @@ internal static class BrandCssBuilder
     {
         var css = new StringBuilder();
         css.Append("/* brand.css: the Sedna.UI theme builder");
-        var from = new List<string>();
-        if (start.Brand != SednaRed) from.Add("brand " + start.Brand);
-        if (start.Accent is not null && start.Accent != OrbitBlue) from.Add("accent " + start.Accent);
-        if (start.Canvas is not null && start.Canvas != DeepSpace) from.Add("canvas " + start.Canvas);
-        if (from.Count > 0) css.Append(", ").Append(string.Join(", ", from));
+        if (mains.Chosen.Count > 0)
+            css.Append(", ").Append(string.Join(", ", mains.Chosen.Select(c => c.Key[2..] + " " + c.Value)));
         css.Append(".\n   Load it after Sedna.UI.css. Only what differs from the library is here. */\n");
 
         if (root.Count == 0 && light.Count == 0)
@@ -250,8 +210,19 @@ internal static class BrandCssBuilder
         Emit(values, root.Where(t => !IsColour(t)).ToList(), light.Where(t => !IsColour(t)).ToList(), "", "");
 
         var colours = new StringBuilder();
-        var colourRoot = root.Where(IsColour).ToList();
+        // The main colours are written plain: forced colours ignore them and high contrast works its roles
+        // out from them.
+        var mainTokens = Mains.Select(m => m.Token).ToHashSet(StringComparer.Ordinal);
+        var colourRoot = root.Where(t => IsColour(t) && !mainTokens.Contains(t.Key)).ToList();
         var colourLight = light.Where(IsColour).ToList();
+        var mainsBlock = new StringBuilder();
+        var mainRoot = root.Where(t => mainTokens.Contains(t.Key)).ToList();
+        if (mainRoot.Count > 0)
+        {
+            mainsBlock.Append(":root {\n");
+            foreach (var (name, value) in mainRoot) mainsBlock.Append("    ").Append(name).Append(": ").Append(value).Append(";\n");
+            mainsBlock.Append("}\n");
+        }
         if (colourRoot.Count > 0 || colourLight.Count > 0)
         {
             var again = new StringBuilder();
@@ -263,6 +234,11 @@ internal static class BrandCssBuilder
         }
 
         if (values.Length > 0) header.Append("\n/* Not colours: they hold in every mode. */").Append(values);
+        if (mainsBlock.Length > 0)
+        {
+            header.Append("\n/* The main colours apply in every mode: forced colours ignore them, and high contrast works its roles\n");
+            header.Append("   out from them and keeps them readable. */\n").Append(mainsBlock);
+        }
         if (colours.Length > 0)
         {
             header.Append("\n/* Colours stand aside for the reader's own (forced colours) and for high contrast, whose roles the\n");
@@ -280,8 +256,8 @@ internal static class BrandCssBuilder
 
             if (rootTokens.Count > 0)
             {
-                // The palette first and the roles after it, a blank line apart: the ramps are what a
-                // reader regenerates, the roles what they chose one at a time. A role that differs by
+                // The palette first and the roles after it, a blank line apart: the main colours are what a
+                // reader chooses first, the roles what they change one at a time. A role that differs by
                 // variant — or reads one that does — is also written for a subtree that names the dark
                 // variant, which redeclares it; the rest is inherited and needs only :root.
                 var palette = rootTokens.Where(t => library.ByName.GetValueOrDefault(t.Key)?.Tier == TokenTier.Palette).ToList();

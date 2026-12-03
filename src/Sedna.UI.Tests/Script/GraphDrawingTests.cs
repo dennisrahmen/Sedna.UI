@@ -175,15 +175,11 @@ public class GraphDrawingTests : GraphTestBase
         if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-edge-labels=\"always\""));
         await Ready(page);
-        // The view settles a moment after the wheel rests. Zoomed again if the graph's own
-        // first fit lands after the zoom: on a loaded machine it can come later than this.
-        await page.WaitForFunctionAsync("""
-            () => {
-                const cy = cyOf('g');
-                if (cy.zoom() > 0.55) { cy.zoom(0.5); cy.emit('zoom'); }
-                return cy.edges().first().data('zoom') < 0.6;
-            }
-            """);
+        // Zoomed as a reader does, then the frame's size delivered: the graph's own first fit
+        // cannot land over the zoom. The view settles a moment after the wheel rests.
+        await Js.Run(page, "() => readerZoom('g', 0.5)");
+        await Js.Run(page, "() => resizeDelivered('g', true)");
+        await page.WaitForFunctionAsync("() => cyOf('g').edges().first().data('zoom') < 0.6");
         var onScreen = await page.EvaluateAsync<double>(
             "() => { const cy = cyOf('g'); const e = cy.edges().filter(e => e.data('label')).first(); return e.numericStyle('font-size') * cy.zoom(); }");
         Assert.InRange(onScreen, 9, 11);
@@ -208,7 +204,11 @@ public class GraphDrawingTests : GraphTestBase
                 const probe = document.createElement('span');
                 probe.style.color = 'var(--fg)';
                 document.body.appendChild(probe);
-                const fg = getComputedStyle(probe).color;
+                const k = document.createElement('canvas'); k.width = k.height = 1;
+                const cx = k.getContext('2d', { willReadFrequently: true });
+                cx.fillStyle = getComputedStyle(probe).color; cx.fillRect(0, 0, 1, 1);
+                const [r, g, b] = cx.getImageData(0, 0, 1, 1).data;
+                const fg = `rgb(${r}, ${g}, ${b})`;
                 probe.remove();
                 return { border: n.style('border-color'), fg, halo: n.numericStyle('underlay-opacity') };
             }

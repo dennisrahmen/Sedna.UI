@@ -155,9 +155,9 @@
     width: 1.25em;
     height: 1.25em;
     line-height: 1;
-    border-color: var(--brand);
-    background: var(--brand);
-    color: var(--on-solid);
+    border-color: var(--control-on);
+    background: var(--control-on);
+    color: var(--on-control);
 }
 .editor .ql-editor li[data-list="checked"] { color: var(--muted); text-decoration: line-through; }
 .editor .ql-container:not(.ql-disabled) li:is([data-list="checked"], [data-list="unchecked"]) > .ql-ui { cursor: pointer; }
@@ -267,7 +267,7 @@
     overflow-y: hidden;
 }
 .editor .ql-editor .ql-code-block-container .ql-ui { top: var(--space-2); inset-inline-end: var(--space-2); }
-.editor .ql-editor a { color: var(--accent); text-decoration: underline; }
+.editor .ql-editor a { color: var(--accent-text); text-decoration: underline; }
 
 /* ── The link form and the media form ───────────────────────────────────────
    The app's forms for a link's address, `[data-editor-link]`, and for an image's or a

@@ -420,11 +420,10 @@ Two consequences for a rule that sets a control's height:
   it exists for: a stored preference of `"system"` follows the OS while the page is open, and an app
   that only called `LoadSettingsAsync` once never hears about it.
 
-The **base** — canvas, chrome, cards, borders, muted text — is the `slate` ramp, so a theme changes
-it like any other ramp. `SednaRamp.Surface(anchor)` generates all fourteen surface steps from the
-colour the canvas should be, because `FromAnchor`'s curve is fit to brand hues and puts step 900 at
-more than half lightness. `SednaTheme.Graphite` is the shipped example. The named surface roles
-(`--surface-app`, `--surface-chrome`, `--surface-content`) and the elevation ladder
+The **base** — canvas, chrome, cards, borders, muted text — is the `slate` ramp, worked out from the
+`--base` colour. `SednaRamp.Surface(base)` works all fourteen surface steps out of it, because `FromMain`'s
+steps are indexed by luminance and lose chroma towards white. `SednaTheme.Graphite` is the shipped example.
+The named surface roles (`--surface-app`, `--surface-chrome`, `--surface-content`) and the elevation ladder
 (`--surface-raised-1/-2/-3`, applied automatically to a card inside a card) resolve through that
 ramp, so they follow a themed base with no rule changed.
 
@@ -514,53 +513,27 @@ when a smaller field takes focus.
 
 ## Branding
 
-A theme is data, not a stylesheet. `SednaTheme` names a palette for each of the two variants —
-`Dark` and `Light` — and both are required constructor arguments, so a one-variant theme cannot
-be constructed. `SednaTheme.Sedna` is the built-in, built from the literal values in
-`00-palette.css`; `SednaThemeTests` asserts the two never drift apart. For Sedna itself the two
-variants are the same palette object, because tier 1 is not remapped by variant (see
-[Theming](#theming) above) — a theme whose brand needs different anchors per variant supplies
-two different palettes instead.
+A theme is data, not a stylesheet: a name and a `SednaColours`, the eight main colours (`Base`, `Brand`,
+`Accent`, `Info`, `Go`, `Warn`, `Danger`, `Secret`) and a ninth categorical hue, `Indigo`. The stylesheet
+works every ramp step and role out of them, in both variants, so a theme names no step and both variants
+exist by construction. `SednaTheme.Sedna` is `SednaColours.Sedna`; `SednaThemeTests` asserts it matches
+the literals in `00-palette.css`.
 
-A `SednaPalette` holds the twelve ramps `00-palette.css` declares — `Slate`, `Coral`, `Orbit`,
-`Navy` and the eight support hues — each a `SednaRamp`. Build a `SednaRamp` from an
-already-designed set of steps, taken verbatim, or generate one from a single anchor colour:
+`SednaPalette(colours)` works the same ramps out in C#, for reading what a theme resolves to — in a test,
+a contrast tool, the theme builder. Each `SednaRamp` comes from one colour:
 
 ```csharp
-var ramp = SednaRamp.FromAnchor("#2f6fed", anchorStep: 500);
+var ramp = SednaRamp.FromMain("#2f6fed");
 ```
 
-`FromAnchor` follows `docs/BRANDING.md` §2.1 — a lightness curve shared across every generated
-ramp, and a chroma bell that peaks at the anchor step. It is implemented over a direct sRGB ⇄
-OKLCH conversion, not a package: the library takes no third-party dependency (see
-[the token contract](#the-token-contract) above).
+`FromMain` follows `docs/BRANDING.md` §2: step N has the same relative luminance for every hue, a main
+colour is kept wherever it already reads, and the algorithm is the stylesheet's own, held equal to it by
+`ColourFormulaTests` in both engines. It is implemented over a direct sRGB ⇄ OKLCH conversion, not a
+package: the library takes no third-party dependency (see [the token contract](#the-token-contract) above).
+`SednaRamp.Surface(base)` is the neutral spine. Neither pins a step: a colour the design mandates is the
+main colour itself, and is used as it is.
 
-**The anchor step is not the anchor colour.** The anchor supplies hue and chroma; its lightness
-comes from the shared curve like every other step's. For a brand colour that is mandated rather
-than chosen, pin it:
-
-```csharp
-var ramp = SednaRamp.FromAnchor("#D62828", anchorStep: 600, exactAnchor: true);
-```
-
-Only that step is pinned — the rest are still generated around it. The anchor has to fit where it is
-pinned, lighter than the step below and darker than the step above, or it is rejected naming the step
-it does fit: the semantic tier reads neighbouring steps as hover and active states of one another,
-and a reversed ramp ships a hover state lighter than its resting state. `exactAnchor` and
-`contrastSolvedStep` cannot claim the same step, because they decide it by opposite rules.
-
-`SednaRamp.Surface` works the same way: the anchor sets the base ramp's hue and chroma, each step's
-lightness comes from the measured surface profile, and `exactAnchor: true` pins a mandated grey —
-`SednaRamp.Surface("#7B7B7A", anchorStep: 500, exactAnchor: true)` — under the same fit rule.
-
-`exactAnchor` keeps the colour the ramp is generated from, so its hue and chroma reach every step.
-When the hue comes from one colour and an exact step from another — a neutral canvas and a logo grey
-with a trace of warmth — generate from the first and pin the second with `WithStep`, which replaces
-one step and nothing else, under the same fit rule:
-
-```csharp
-var slate = SednaRamp.Surface("#171717").WithStep(500, "#7B7B7A");
-```
+A role a ramp cannot express goes in `DarkRoles` and `LightRoles`, as before.
 
 Register themes and emit the palette CSS:
 
@@ -580,9 +553,9 @@ builder.Services.AddSednaUi(o =>
 ```
 
 `SednaBrandStyle` reads the registered themes from DI and renders one `<style>`: `:root { … }`
-for `Default`'s palette, then `[data-theme="<name>"] { … }` for every other registered theme —
-palette tokens only, never the semantic tier, which already ships in the stylesheet and already
-points at the palette. It renders as part of the server-rendered document rather than being
+for `Default`'s main colours, then `[data-theme="<name>"] { … }` for every other registered theme —
+the main colours only, never a ramp step or the semantic tier, which already ship in the stylesheet and are
+worked out from them. It renders as part of the server-rendered document rather than being
 injected by JavaScript, so no page flashes the wrong colours before the theme applies.
 `SednaUiBrand.ToCss(SednaUiOptions)` is the static method behind it, for an app that wants to
 emit the CSS itself — per-request multi-tenant branding, for instance.
