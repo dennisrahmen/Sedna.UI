@@ -157,7 +157,7 @@
       { "text": "Actions on a record", "instead": "/menu" }
     ],
     "goals": [ "pick-one-from-a-short-list", "move-rows-between-two-lists", "pick-a-microphone", "open-a-panel-upward" ],
-    "stamp": "7041a64b060be772"
+    "stamp": "8064393a466d5865"
   },
   {
     "page": "/form-combo",
@@ -175,7 +175,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-and-pick-one", "pick-several-as-chips", "enter-several-addresses", "search-a-server-list", "pick-from-a-tree", "pick-from-a-hierarchy", "tick-whole-branches", "choose-a-model", "open-a-panel-upward" ],
-    "stamp": "940a258b1b23ba68"
+    "stamp": "6215a61bcad18e94"
   },
   {
     "page": "/form-choice",

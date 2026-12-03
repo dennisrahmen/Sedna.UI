@@ -135,6 +135,6 @@
       { "text": "A typed conversation with an agent", "instead": "/agent-chat" }
     ],
     "goals": [ "talk-to-an-agent", "pick-a-microphone" ],
-    "stamp": "ef68b0b2c0c03756"
+    "stamp": "ac6e5df646837a99"
   }
 ]

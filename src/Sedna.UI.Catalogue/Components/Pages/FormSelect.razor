@@ -39,7 +39,9 @@
             <code>&lt;selectedcontent&gt;&lt;/selectedcontent&gt;</code> as the select's first child</strong>
             and the closed box shows a clone of whichever option is chosen. Leave it out and the browser
             supplies its own, which runs every text node together. The <code>.option-sep</code> between
-            label and hint is hidden: the select lays the two out itself.
+            label and hint is not drawn, since the select lays the two out itself, but keep it: the
+            option's text, its typeahead and a value without <code>value</code> read every text node,
+            and without it the label and hint run together.
         </p>
         <p>
             The clone is the browser's to make and Blazor's render does not trigger it, so
