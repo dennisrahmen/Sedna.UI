@@ -54,9 +54,12 @@ internal static class ContentSecurityPolicy
         }, context);
     }
 
-    private static string Read()
+    private static string Read() => Parse(Docs.Read("getting-started.md"));
+
+    /// <summary>The policy the documentation text holds, with <c>{nonce}</c> still in it.</summary>
+    internal static string Parse(string documentation)
     {
-        var match = Block.Match(Docs.Read("getting-started.md"));
+        var match = Block.Match(documentation);
         if (!match.Success)
             throw new InvalidOperationException(
                 "docs/getting-started.md has no \"A policy for a Blazor Web App on Sedna.UI\" block to serve.");
