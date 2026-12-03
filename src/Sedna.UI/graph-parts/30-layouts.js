@@ -235,12 +235,13 @@ async function arrangeWith(cy, name, options, frame) {
             });
             const widest = most(levels.values(), v => v, 1);
             const sideways = direction === 'LR' || direction === 'RL';
-            const boxW = box ? most(leaves, n => n.data('boxW') || 120) : 0;
-            const boxH = box ? most(leaves, n => n.data('boxH') || 36) : 0;
+            const k = textScale();
+            const boxW = box ? most(leaves, n => n.data('boxW') || 120 * k) : 0;
+            const boxH = box ? most(leaves, n => n.data('boxH') || 36 * k) : 0;
             // A sideways tree writes its names beside its dots (labelSide), so a record needs
             // a line's height beside it and a name's width after it.
-            const beside = (box ? (sideways ? boxH + 20 : boxW + 28) : (sideways ? 30 : 112)) * (1 + (spacing - 1) * 0.5);
-            const after = (box ? (sideways ? boxW + 72 : boxH + 64) : (sideways ? 190 : 92)) * spacing;
+            const beside = (box ? (sideways ? boxH + 20 * k : boxW + 28 * k) : (sideways ? 30 : 112) * k) * (1 + (spacing - 1) * 0.5);
+            const after = (box ? (sideways ? boxW + 72 * k : boxH + 64 * k) : (sideways ? 190 : 92) * k) * spacing;
             const across = widest * beside;
             // The levels are spread as far as the frame's shape allows, so the drawing fills it
             // rather than sitting in a band across its middle.

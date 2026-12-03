@@ -155,19 +155,22 @@ let boxCtx = null;
 function boxMetrics(node, font) {
     boxCtx = boxCtx || document.createElement('canvas').getContext('2d');
     const label = node.meta ? node.label + '\n' + node.meta : node.label;
-    const iconRoom = node.icon ? 24 : 0;
-    const maxText = 200;
+    // At the text size of 16 a record's text is 12.5px, a line 17px and the padding 14 and 28; at any
+    // other the same, times the page's own scale.
+    const k = textScale();
+    const iconRoom = node.icon ? 24 * k : 0;
+    const maxText = 200 * k;
     let widest = 0, lines = 0;
     for (const [i, line] of label.split('\n').entries()) {
-        boxCtx.font = `${i === 0 && (node.hub || node.root) ? 600 : 400} 12.5px ${font}`;
+        boxCtx.font = `${i === 0 && (node.hub || node.root) ? 600 : 400} ${12.5 * k}px ${font}`;
         const w = boxCtx.measureText(line).width;
         widest = Math.max(widest, Math.min(w, maxText));
         lines += Math.max(1, Math.ceil(w / maxText));
     }
     return {
         boxLabel: label,
-        boxW: Math.round(Math.min(Math.max(widest + 28 + iconRoom, 72), maxText + 28 + iconRoom)),
-        boxH: Math.round(14 + lines * 17),
+        boxW: Math.round(Math.min(Math.max(widest + 28 * k + iconRoom, 72 * k), maxText + 28 * k + iconRoom)),
+        boxH: Math.round(14 * k + lines * 17 * k),
     };
 }
 
@@ -176,6 +179,7 @@ function boxMetrics(node, font) {
    link crosses between islands, and the state of a run it is drawn in — its own, else
    skipped when it leaves a step that was skipped, else its target's. */
 function toElements(g) {
+    readTextScale();
     const { nodes, edges } = g.model;
     const degree = new Map();
     edges.forEach(e => {
@@ -223,6 +227,7 @@ function toElements(g) {
 }
 
 function measureBoxes(g) {
+    readTextScale();
     const font = g.colours.font();
     const byId = new Map(g.model.nodes.map(m => [m.id, m]));
     g.cy.batch(() => g.cy.nodes().forEach(n => {
@@ -629,8 +634,23 @@ async function setData(g, data, opts = {}) {
     if (first) g.emit('sedna-graph-ready', s);
 }
 
+/* The page's text size changed — the root font size set from script or by a rule: every size the
+   drawing holds text at is worked out again, so dots' names, boxes and links' names stay of one size.
+   Boxes are measured again, the stylesheet built again and the drawing laid out again, which the
+   larger boxes need. */
+function rescale(g) {
+    if (g.disposed || !g.cy) return;
+    const before = textScale();
+    if (readTextScale() === before) return;
+    measureBoxes(g);
+    restyle(g, true);
+    if (g.model?.nodes.some(n => (n.display || g.options.nodes) === 'box')) arrange(g, false).catch(report);
+    declutter(g);
+}
+
 function repaint(g) {
     if (g.disposed || !g.cy) return;
+    rescale(g);
     // Nothing the drawing is painted with changed: nothing to restyle.
     if (!g.colours.refresh()) return;
     g.icons.clear();
@@ -794,6 +814,16 @@ function wire(g) {
     });
     size.observe(g.host);
     g.observers.push(size);
+
+    // A rem as wide as the page's text: what changes when the root font size does, whatever changed it.
+    const unit = document.createElement('span');
+    unit.setAttribute('aria-hidden', 'true');
+    unit.style.cssText = 'position:absolute;inline-size:1rem;block-size:0;visibility:hidden;pointer-events:none';
+    g.el.appendChild(unit);
+    const unitWatch = new ResizeObserver(() => rescale(g));
+    unitWatch.observe(unit);
+    g.observers.push(unitWatch);
+    g.listeners.push(() => unit.remove());
 
     // The canvas is drawn at as many pixels as the frame covers on the screen: the screen's
     // ratio times any CSS zoom above it. Either changes with nothing resized — a window moved

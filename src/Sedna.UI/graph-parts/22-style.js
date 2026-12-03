@@ -52,9 +52,13 @@ const HOLD_FLOOR = 0.4;
 // The engine's zoom range, at a scale of 1.
 const MIN_ZOOM = 0.05;
 const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
-/* Every size a name is drawn at is in pixels at the text size of 16, and follows the page's own: the
-   root font size, read when the style is built, as a chart's text follows it. */
-const textScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+/* Every size a name is drawn at, and every measure of a box that holds one, is in pixels at the text
+   size of 16 and follows the page's own: the root font size, as a chart's text follows it. It is read
+   once for a restyle or a measure (`readTextScale`), not once for each record, and again when the
+   root's size changes (`rescale` in 70-graph.js). */
+let currentTextScale = 1;
+const readTextScale = () => (currentTextScale = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16);
+const textScale = () => currentTextScale;
 const labelMaxPx = () => 180 * textScale();
 // A dot's name smaller than this on screen is not drawn at all.
 const minNamePx = () => 6 * textScale();
@@ -115,6 +119,7 @@ function resolveRules(rules, colours) {
 }
 
 function styleFor(colours, icons, options, extra) {
+    readTextScale();
     const p = palette(colours);
     const c = (token, fallback) => colours.token(token, fallback);
     const toneColour = n => c(nodeTone(n, options), p.line);
@@ -215,8 +220,8 @@ function styleFor(colours, icons, options, extra) {
             style: {
                 'shape': 'round-rectangle',
                 'label': nameOf,
-                'width': n => n.data('boxW') || 120,
-                'height': n => n.data('boxH') || 36,
+                'width': n => n.data('boxW') || 120 * textScale(),
+                'height': n => n.data('boxH') || 36 * textScale(),
                 'background-color': p.raised,
                 'background-opacity': 1,
                 'background-width': 16,
@@ -233,7 +238,7 @@ function styleFor(colours, icons, options, extra) {
                 'text-margin-y': 0,
                 'text-margin-x': n => (n.data('icon') ? 10 : 0),
                 'text-wrap': 'wrap',
-                'text-max-width': n => (n.data('boxW') || 120) - (n.data('icon') ? 44 : 20),
+                'text-max-width': n => (n.data('boxW') || 120 * textScale()) - (n.data('icon') ? 44 : 20) * textScale(),
                 'line-height': 1.35,
                 'text-outline-width': 0,
                 'outline-offset': 3,
@@ -293,7 +298,7 @@ function styleFor(colours, icons, options, extra) {
             selector: 'node.cy-expand-collapse-collapsed-node',
             style: {
                 'shape': 'round-rectangle',
-                'width': n => Math.max(90, (n.data('boxW') || 90)),
+                'width': n => Math.max(90 * textScale(), (n.data('boxW') || 90 * textScale())),
                 'height': 34,
                 'background-color': toneColour,
                 'background-opacity': 0.16,

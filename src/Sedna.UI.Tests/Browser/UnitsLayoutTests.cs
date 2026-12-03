@@ -176,4 +176,54 @@ public class UnitsLayoutTests : GraphTestBase
         var larger = await NameSize(24);
         Assert.InRange(larger / normal, 1.45, 1.55);
     }
+
+    private const string BoxText = """
+        () => {
+          const cy = cyOf('g');
+          const n = cy.nodes().filter(x => !x.isParent() && x.data('boxW')).first();
+          const ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = n.style('font-size') + ' ' + n.style('font-family');
+          const longest = Math.max(...String(n.data('boxLabel')).split('\n').map(l => ctx.measureText(l).width));
+          return [n.data('boxW'), longest, parseFloat(n.style('font-size'))];
+        }
+        """;
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(32)]
+    public async Task A_box_records_width_holds_its_text_at_any_root_size(int root)
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-nodes=\"box\""),
+            head: $"<style>html {{ font-size: {root}px; }}</style>");
+        await Ready(page);
+
+        var m = await Eval<double[]>(page, BoxText);
+        Assert.True(m[0] >= m[1] + 14 * root / 16.0, $"A box is {m[0]}px wide for text {m[1]}px wide at a root of {root}px.");
+        Assert.InRange(m[2] / (12.5 * root / 16), 0.99, 1.01);
+    }
+
+    [Fact]
+    public async Task A_root_size_change_at_run_time_restyles_names_boxes_and_links()
+    {
+        if (NoBrowser) return;
+        var dots = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-edge-labels=\"always\""));
+        await Ready(dots);
+        const string Names = "() => { const cy = cyOf('g'); return [parseFloat(cy.nodes().filter(x => !x.isParent()).first().style('font-size')), parseFloat(cy.edges().filter('[?label]').first().style('font-size'))]; }";
+        var before = await Eval<double[]>(dots, Names);
+        await Root(dots, 32);
+        await dots.WaitForFunctionAsync("() => parseFloat(cyOf('g').nodes().filter(x => !x.isParent()).first().style('font-size')) > 15");
+        var after = await Eval<double[]>(dots, Names);
+        Assert.InRange(after[0] / before[0], 1.9, 2.1);
+        Assert.InRange(after[1] / before[1], 1.9, 2.1);
+
+        var boxes = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-nodes=\"box\""));
+        await Ready(boxes);
+        var small = await Eval<double[]>(boxes, BoxText);
+        await Root(boxes, 32);
+        await boxes.WaitForFunctionAsync("w => cyOf('g').nodes().filter(x => !x.isParent() && x.data('boxW')).first().data('boxW') > w * 1.6", small[0]);
+        var large = await Eval<double[]>(boxes, BoxText);
+        Assert.InRange(large[0] / small[0], 1.8, 2.2);
+        Assert.True(large[0] >= large[1] + 28, $"A box is {large[0]}px wide for text {large[1]}px wide after the root grew.");
+    }
 }
