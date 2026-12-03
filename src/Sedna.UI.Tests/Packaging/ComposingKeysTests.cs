@@ -45,8 +45,7 @@ public class ComposingKeysTests
 
     private static IEnumerable<(string File, int Line, string Text, string Body, string Sig)> Handlers()
     {
-        foreach (var dir in Directory.EnumerateDirectories(Assets.ProjectDir, "*-parts"))
-        foreach (var file in Directory.EnumerateFiles(dir, "*.js"))
+        foreach (var file in Directory.EnumerateDirectories(Assets.ProjectDir, "*-parts").SelectMany(dir => Directory.EnumerateFiles(dir, "*.js")))
         {
             var lines = File.ReadAllLines(file);
             for (var i = 0; i < lines.Length; i++)
@@ -95,8 +94,7 @@ public class ComposingKeysTests
     public void No_handler_reads_keyCode_229_or_isComposing_beside_the_helper()
     {
         var offenders = new List<string>();
-        foreach (var dir in Directory.EnumerateDirectories(Assets.ProjectDir, "*-parts"))
-        foreach (var file in Directory.EnumerateFiles(dir, "*.js"))
+        foreach (var file in Directory.EnumerateDirectories(Assets.ProjectDir, "*-parts").SelectMany(dir => Directory.EnumerateFiles(dir, "*.js")))
         {
             var name = Path.GetFileName(file);
             if (name is "00-core.js" or "10-markup.js" or "20-value.js") continue;
