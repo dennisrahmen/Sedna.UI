@@ -61,7 +61,19 @@ public class WaitTests
         AssertNone(line => ShortLimit.Match(line) is { Success: true } m && int.Parse(m.Groups[1].Value.Replace("_", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture) < Patience,
             $"Leave the limit at its default; a cap under {Patience} ms only adds a way to fail under load:");
 
-    private static void AssertNone(Func<string, bool> offends, string message)
+    /// <summary>
+    /// The tests of a hover delay, a rest timeout, a glide or a hold: the pointer is driven by the test, so the page clock
+    /// can be paused and run, and a wait in the page's real milliseconds only proves something on a machine fast enough.
+    /// </summary>
+    private static readonly Regex TimedInputTests = new(@"(Menu|Tip|Popover|Drag|Hover)\w*Tests\.cs$", RegexOptions.Compiled);
+
+    [Fact]
+    public void The_tests_of_hover_delays_and_rests_run_the_page_clock_instead_of_waiting_in_its_milliseconds() =>
+        AssertNone(line => line.Contains("Js.Elapse(", StringComparison.Ordinal),
+            "Pause the page clock (clockPausedAt) and run it with page.Clock.RunForAsync instead:",
+            file => TimedInputTests.IsMatch(file));
+
+    private static void AssertNone(Func<string, bool> offends, string message, Func<string, bool>? onlyFiles = null)
     {
         var offenders = new[] { "Sedna.UI.Tests", "Sedna.UI.Catalogue.Tests" }
             .Select(p => Path.Combine(Assets.RepoRoot, "src", p))
@@ -69,7 +81,8 @@ public class WaitTests
             .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                        && Path.GetFileName(f) != nameof(WaitTests) + ".cs")
+                        && Path.GetFileName(f) != nameof(WaitTests) + ".cs"
+                        && (onlyFiles is null || onlyFiles(f)))
             .SelectMany(f => File.ReadAllLines(f)
                 .Select((line, i) => (line, i))
                 .Where(x => offends(x.line) && !x.line.TrimStart().StartsWith("//", StringComparison.Ordinal))
