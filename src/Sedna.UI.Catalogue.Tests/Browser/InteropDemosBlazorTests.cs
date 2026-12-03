@@ -71,6 +71,9 @@ public class InteropDemosBlazorTests(CatalogueAppFixture app)
         var (context, page) = await Open("/assistant-panels");
         await Click(page, "Open the incident summary");
         await page.WaitForFunctionAsync("() => document.getElementById('art-doc').open");
+        // Out of the way: the drawer is drawn over the dock's button in a narrow page.
+        await page.Keyboard.PressAsync("Escape");
+        await page.WaitForFunctionAsync("() => !document.getElementById('art-doc').open");
 
         await Click(page, "Assistant");
         await page.WaitForFunctionAsync("() => document.getElementById('dock-assistant').open");
