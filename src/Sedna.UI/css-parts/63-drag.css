@@ -47,6 +47,7 @@
    its text selectable, because only the handle drags. */
 :where([data-drag-zone] > [data-drag-item]:not([aria-disabled="true"]):not(:has([data-drag-handle]))) {
     cursor: grab;
+    -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
 }
@@ -60,6 +61,7 @@
 :where([data-drag-handle]) {
     cursor: grab;
     touch-action: none;
+    -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
 }

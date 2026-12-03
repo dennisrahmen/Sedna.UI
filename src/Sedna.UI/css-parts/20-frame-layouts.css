@@ -68,6 +68,7 @@
     font-size: var(--text-4);
     cursor: pointer;
     list-style: none;
+    -webkit-user-select: none;
     user-select: none;
 }
 .nav-group > summary:hover { background: var(--sidebar-hover); }

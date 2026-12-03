@@ -229,5 +229,6 @@
 [data-sedna-toasts] > .toast[data-toast-swiping] {
     opacity: calc(1 - var(--toast-swipe-progress));
     transition: none;
+    -webkit-user-select: none;
     user-select: none;
 }

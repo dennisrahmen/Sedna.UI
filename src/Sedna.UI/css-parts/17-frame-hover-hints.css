@@ -34,6 +34,6 @@
    fight it. Off on triggers only, and only where a finger is the pointer: a hint
    that restores a truncated cell's text must leave that text selectable for a mouse. */
 @media (hover: none) and (pointer: coarse) {
-    [data-tip] { -webkit-touch-callout: none; user-select: none; }
+    [data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 }
 

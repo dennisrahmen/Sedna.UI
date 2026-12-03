@@ -95,6 +95,7 @@
     gap: var(--space-5);
     font-size: var(--text-4);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 .switch input[type="checkbox"] {

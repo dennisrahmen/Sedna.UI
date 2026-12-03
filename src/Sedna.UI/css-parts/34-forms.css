@@ -103,6 +103,7 @@ textarea.form-input::-webkit-resizer {
     gap: var(--space-4);
     font-size: var(--text-4);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 /* `margin: 0` on every choice control: `appearance: none` keeps the browser's own

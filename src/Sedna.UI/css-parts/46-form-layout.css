@@ -277,6 +277,7 @@
    the reveal and render then. */
 .secret-value:not([data-sedna-revealed]) {
     -webkit-text-security: disc;
+    -webkit-user-select: none;
     user-select: none;
 }
 [data-reveal]:not(.input-reveal):not([aria-pressed="true"]) > i + i,

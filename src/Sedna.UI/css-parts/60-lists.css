@@ -447,6 +447,7 @@ html { --group-head-h: 2rem; }
     font-weight: 500;
     cursor: pointer;
     list-style: none;
+    -webkit-user-select: none;
     user-select: none;
 }
 .accordion summary:hover { background: var(--bg-hover); }

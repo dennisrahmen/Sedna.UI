@@ -69,6 +69,7 @@
     line-height: round(1.4em, 2px);
     white-space: nowrap;
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     transition: background var(--motion-fast), color var(--motion-fast);
 }

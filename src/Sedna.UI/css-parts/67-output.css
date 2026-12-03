@@ -307,7 +307,7 @@
     color: var(--fg);
 }
 .output--terminal .output-line--prompt:not(:first-child) { margin-block-start: var(--space-4); }
-.output-prompt { flex: none; color: var(--muted); user-select: none; }
+.output-prompt { flex: none; color: var(--muted); -webkit-user-select: none; user-select: none; }
 .output-cmd { flex: 1 1 auto; min-width: 0; font-weight: 600; }
 
 /* ── Stack trace ────────────────────────────────────────────────────────────

@@ -105,6 +105,7 @@
     text-align: end;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    -webkit-user-select: none;
     user-select: none;
 }
 .diff-num + .diff-code { border-inline-start: 1px solid var(--divider); }
@@ -119,6 +120,7 @@
 .diff-code::before {
     position: absolute;
     inset-inline-start: var(--space-4);
+    -webkit-user-select: none;
     user-select: none;
 }
 

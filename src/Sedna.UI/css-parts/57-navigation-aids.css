@@ -53,6 +53,7 @@
     justify-content: center;
     min-width: 1.5rem;
     color: var(--muted);
+    -webkit-user-select: none;
     user-select: none;
 }
 /* "121–140 of 1,204" beside the controls. */
@@ -260,6 +261,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .page-toc-fold > .page-toc-title {
     cursor: pointer;
     list-style: none;
+    -webkit-user-select: none;
     user-select: none;
     border-radius: var(--radius-small);
 }
