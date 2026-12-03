@@ -34,7 +34,7 @@
       { "text": "A file turned away from an upload", "instead": "/form-file#limits-and-a-refused-file" }
     ],
     "goals": [ "fill-in-a-form", "show-field-errors", "summarise-form-errors", "create-or-edit-a-record" ],
-    "stamp": "5d6c66ed592587a4"
+    "stamp": "c749b345c6314795"
   },
   {
     "page": "/form-flow",
@@ -274,7 +274,7 @@
       { "text": "An exact amount typed with its unit", "instead": "/form-text#kinds-of-affix" }
     ],
     "goals": [ "choose-a-value-on-a-slider", "choose-a-span-of-values", "step-a-count" ],
-    "stamp": "4b4b282f28042bd9"
+    "stamp": "6c92adcb792919f0"
   },
   {
     "page": "/form-color",

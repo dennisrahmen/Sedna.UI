@@ -108,7 +108,7 @@
        a spotlight inside a zoomed frame — a wall screen scaled up — was off by the factor.
        Every measured distance is divided by this before it is written. */
     function zoomOf(el) {
-        return ((el && el.offsetParent) || document.body).currentCSSZoom;
+        return ui._.zoomOf((el && el.offsetParent) || document.body);
     }
 
     function offsetParentRect(el) {

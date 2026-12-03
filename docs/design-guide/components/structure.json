@@ -147,7 +147,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
-    "stamp": "4b1100f491a59b0f"
+    "stamp": "12deda80969897fe"
   },
   {
     "page": "/tree",

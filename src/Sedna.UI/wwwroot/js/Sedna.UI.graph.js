@@ -1360,7 +1360,7 @@ function pixelRatioOf(el) {
     return Math.min(screen * cssZoomOf(el), Math.max(screen, 3));
 }
 function cssZoomOf(el) {
-    return el ? el.currentCSSZoom : 1;
+    return el ? window.sednaUi._.zoomOf(el) : 1;
 }
 function fitAll(g) {
     g.touched = false;

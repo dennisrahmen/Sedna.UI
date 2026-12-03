@@ -1850,7 +1850,7 @@ function pixelRatioOf(el) {
 
 /* The CSS zoom in effect on an element. */
 function cssZoomOf(el) {
-    return el ? el.currentCSSZoom : 1;
+    return el ? window.sednaUi._.zoomOf(el) : 1;
 }
 
 /* The whole drawing, from a button or a call. While the records are still travelling to

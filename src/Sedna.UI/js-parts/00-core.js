@@ -304,7 +304,18 @@ window.sednaUi = window.sednaUi || {};
     /* Whether the reader asked for reduced motion, read when it is needed. */
     function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
-    ui._ = { coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* The CSS zoom in force on an element: between the element's own pixels and the viewport's.
+       `currentCSSZoom` where the engine has it. Playwright's Linux WebKit, the engine CI runs,
+       has none, and still draws the zoom, so it is measured instead: the drawn width over the
+       laid-out one. */
+    function zoomOf(el) {
+        var z = el.currentCSSZoom;
+        if (typeof z === 'number' && z > 0) return z;
+        var drawn = el.getBoundingClientRect().width;
+        return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
+    }
+
+    ui._ = { zoomOf: zoomOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

@@ -381,7 +381,18 @@ window.sednaUi = window.sednaUi || {};
     /* Whether the reader asked for reduced motion, read when it is needed. */
     function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
-    ui._ = { coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* The CSS zoom in force on an element: between the element's own pixels and the viewport's.
+       `currentCSSZoom` where the engine has it. Playwright's Linux WebKit, the engine CI runs,
+       has none, and still draws the zoom, so it is measured instead: the drawn width over the
+       laid-out one. */
+    function zoomOf(el) {
+        var z = el.currentCSSZoom;
+        if (typeof z === 'number' && z > 0) return z;
+        var drawn = el.getBoundingClientRect().width;
+        return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
+    }
+
+    ui._ = { zoomOf: zoomOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -11323,7 +11334,7 @@ window.sednaUi = window.sednaUi || {};
         // The rects are in the viewport's pixels and the scroll offset is in the diagram's
         // own, so under a CSS `zoom` on it or above it — the way a wall screen is scaled —
         // the distance is divided back by that zoom, or the step overshoots by its factor.
-        var zoom = canvas.currentCSSZoom;   // the zoom between the diagram's own pixels and the viewport's
+        var zoom = ui._.zoomOf(canvas);   // the zoom between the diagram's own pixels and the viewport's
         var dx = ((node.left + node.width / 2) - (box.left + box.width / 2)) / zoom;
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
@@ -15073,7 +15084,7 @@ window.sednaUi = window.sednaUi || {};
        a spotlight inside a zoomed frame — a wall screen scaled up — was off by the factor.
        Every measured distance is divided by this before it is written. */
     function zoomOf(el) {
-        return ((el && el.offsetParent) || document.body).currentCSSZoom;
+        return ui._.zoomOf((el && el.offsetParent) || document.body);
     }
 
     function offsetParentRect(el) {

@@ -18,6 +18,8 @@ public class EngineNeedsTests
 
     private static readonly Need[] Needs =
     [
+        new("js-parts/00-core.js", "currentCSSZoom", "WebKit (Linux build, the CI engine)",
+            "Playwright's Linux WebKit has no currentCSSZoom, while macOS WebKit does; the zoom is measured there (SpotlightZoomTests)."),
         new("06-base-elements.css", "-webkit-box-decoration-break", "WebKit",
             "Safari draws a split inline box's edges only with the prefix; Chromium reads the unprefixed property."),
         new("06-base-elements.css", "-webkit-text-size-adjust", "Safari on iOS",
@@ -336,7 +338,7 @@ public class EngineNeedsTests
             "The event target or a lookup result may be a document or text node, which has no closest, matches or querySelector."),
     ];
 
-    private static readonly string[] Engines = ["Both", "Chromium", "WebKit", "Safari on iOS", "Edge", "App value"];
+    private static readonly string[] Engines = ["Both", "Chromium", "WebKit", "Safari on iOS", "Edge", "App value", "WebKit (Linux build, the CI engine)"];
 
     private static readonly Regex Css = new(@"@supports\b|(?<![\w-])-(?:webkit|moz|ms|o)-[a-z-]+", RegexOptions.Compiled);
 
@@ -344,7 +346,7 @@ public class EngineNeedsTests
     /// a shape that is the match itself (a feature name) leaves the name empty.</summary>
     private static readonly (string Name, Regex Pattern)[] JsShapes =
     [
-        ("", new Regex(@"CSS\.supports\(|\bexecCommand\b|\bkeyCode\b|\bwebkit[A-Z]\w*|\bmoz[A-Z]\w*|['""][A-Za-z]+['""]\s+in\s+(?:window|document|navigator|\w+)\b|typeof\s+[\w.]+\s*[!=]==?\s*['""](?:function|undefined)['""]|navigator\.(?:platform|userAgent)|\w+\?\.\(", RegexOptions.Compiled)),
+        ("", new Regex(@"CSS\.supports\(|\bcurrentCSSZoom\b|\bexecCommand\b|\bkeyCode\b|\bwebkit[A-Z]\w*|\bmoz[A-Z]\w*|['""][A-Za-z]+['""]\s+in\s+(?:window|document|navigator|\w+)\b|typeof\s+[\w.]+\s*[!=]==?\s*['""](?:function|undefined)['""]|navigator\.(?:platform|userAgent)|\w+\?\.\(", RegexOptions.Compiled)),
         ("catch", new Regex(@"\bcatch\b", RegexOptions.Compiled)),
         ("window.X &&", new Regex(@"\bwindow\.\w+\s*&&", RegexOptions.Compiled)),
         ("(a || b)(", new Regex(@"\(\s*[\w.]+\s*\|\|\s*[\w.]+\s*\)\s*\(", RegexOptions.Compiled)),

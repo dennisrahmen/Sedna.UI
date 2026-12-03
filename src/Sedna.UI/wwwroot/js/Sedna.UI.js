@@ -142,7 +142,13 @@ window.sednaUi = window.sednaUi || {};
         };
     }
     function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
-    ui._ = { coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    function zoomOf(el) {
+        var z = el.currentCSSZoom;
+        if (typeof z === 'number' && z > 0) return z;
+        var drawn = el.getBoundingClientRect().width;
+        return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
+    }
+    ui._ = { zoomOf: zoomOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -7175,7 +7181,7 @@ window.sednaUi = window.sednaUi || {};
         if (!state || !step) return;
         var box = canvas.getBoundingClientRect();
         var node = nodeOf(step).getBoundingClientRect();
-        var zoom = canvas.currentCSSZoom;   // the zoom between the diagram's own pixels and the viewport's
+        var zoom = ui._.zoomOf(canvas);   // the zoom between the diagram's own pixels and the viewport's
         var dx = ((node.left + node.width / 2) - (box.left + box.width / 2)) / zoom;
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
@@ -9720,7 +9726,7 @@ window.sednaUi = window.sednaUi || {};
         return !!dialog && dialog.isConnected && dialog.matches(':modal');
     }
     function zoomOf(el) {
-        return ((el && el.offsetParent) || document.body).currentCSSZoom;
+        return ui._.zoomOf((el && el.offsetParent) || document.body);
     }
     function offsetParentRect(el) {
         if (isRaised(el)) return { left: 0, top: 0 };

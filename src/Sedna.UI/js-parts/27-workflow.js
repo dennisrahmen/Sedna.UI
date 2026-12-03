@@ -93,7 +93,7 @@
         // The rects are in the viewport's pixels and the scroll offset is in the diagram's
         // own, so under a CSS `zoom` on it or above it — the way a wall screen is scaled —
         // the distance is divided back by that zoom, or the step overshoots by its factor.
-        var zoom = canvas.currentCSSZoom;   // the zoom between the diagram's own pixels and the viewport's
+        var zoom = ui._.zoomOf(canvas);   // the zoom between the diagram's own pixels and the viewport's
         var dx = ((node.left + node.width / 2) - (box.left + box.width / 2)) / zoom;
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
