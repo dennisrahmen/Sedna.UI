@@ -121,7 +121,7 @@
     "src/Sedna.UI/js-parts/21-copy.js": "23b39994ca4f6fe4",
     "src/Sedna.UI/js-parts/29-sheet.js": "fb885219d405d8a9",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "9940b26319a1ab11",
-    "src/Sedna.UI/js-parts/42-modal.js": "a1cbde98ed34ca89"
+    "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/mochi": {
     "src/Sedna.UI.Catalogue/Components/Pages/Mochi.razor": "f95a6563cee3ddf3",

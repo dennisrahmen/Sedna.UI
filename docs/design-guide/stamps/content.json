@@ -185,7 +185,7 @@
     "src/Sedna.UI/js-parts/30-markdown.js": "3c9380c1ab1119fc",
     "src/Sedna.UI/js-parts/32-markdown-edit.js": "01d039f39fbaff81",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "9940b26319a1ab11",
-    "src/Sedna.UI/js-parts/42-modal.js": "a1cbde98ed34ca89"
+    "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/media": {
     "src/Sedna.UI.Catalogue/Components/Pages/Media.razor": "94fbbc1393278f07",

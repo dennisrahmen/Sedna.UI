@@ -16086,7 +16086,7 @@ window.sednaUi = window.sednaUi || {};
         }
     }, true);
 
-    // preventDefault() is the standard ask; a returnValue is what older engines read.
+    // preventDefault() asks for the leave-page prompt; the standard still defines a returnValue as the same ask.
     window.addEventListener('beforeunload', function (e) {
         if (!document.querySelector('[data-close-guard][data-dirty]')) return;
         e.preventDefault();

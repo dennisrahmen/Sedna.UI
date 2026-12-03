@@ -242,7 +242,7 @@
     "src/Sedna.UI/js-parts/29-sticky.js": "349d3b67771178ae",
     "src/Sedna.UI/js-parts/29-viewport.js": "03b144a90379ce8a",
     "src/Sedna.UI/js-parts/40-interop.js": "f090f9aa71e10879",
-    "src/Sedna.UI/js-parts/42-modal.js": "a1cbde98ed34ca89"
+    "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/form-select": {
     "src/Sedna.UI.Catalogue/Components/Pages/FormSelect.razor": "920210d65259dcfe",

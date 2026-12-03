@@ -36,7 +36,7 @@
       { "text": "A hierarchy of rows", "instead": "/table-large#tree-grid" }
     ],
     "goals": [ "edit-cells-in-place", "work-in-a-grid" ],
-    "stamp": "3e134115f1c2d91f"
+    "stamp": "613dc819ffbc0e03"
   },
   {
     "page": "/table-large",

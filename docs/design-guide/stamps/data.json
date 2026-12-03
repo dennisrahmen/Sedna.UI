@@ -429,7 +429,7 @@
     "src/Sedna.UI/css-parts/59-table-extensions.css": "4ef17866a45d32aa",
     "src/Sedna.UI/js-parts/22-grid.js": "767a21f15bac85f7",
     "src/Sedna.UI/js-parts/29-sticky.js": "349d3b67771178ae",
-    "src/Sedna.UI/js-parts/42-modal.js": "a1cbde98ed34ca89"
+    "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/table-large": {
     "src/Sedna.UI.Catalogue/Components/Pages/TableLarge.razor": "062ce339b7e96838",
