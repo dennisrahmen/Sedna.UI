@@ -63,7 +63,11 @@
     padding: 0 var(--space-6);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    /* The capitals of a tinted or hovered line sit on its middle, and the line is as tall as it was. */
+}
+/* The capitals of a tinted or hovered line sit on its middle, and the line is as tall as it was.
+   A line in columns is a flex container, where the trim has no line to act on and the padding
+   would only make it taller, so it is given to the block line alone. */
+.output:not(.output--columns) .output-line {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

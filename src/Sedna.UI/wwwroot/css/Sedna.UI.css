@@ -14829,6 +14829,8 @@ button.inbox-item-title {
     padding: 0 var(--space-6);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+.output:not(.output--columns) .output-line {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

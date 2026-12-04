@@ -54,6 +54,34 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    [Theory]
+    [InlineData("output")]
+    [InlineData("output output--columns")]
+    [InlineData("output output--columns output--nowrap output--dense")]
+    public async Task A_line_is_as_tall_as_its_text_makes_it(string classes)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled($$"""
+            <ul class="{{classes}}" style="width:480px; max-height:none">
+              <li class="output-line output-line--info" id="line"><span class="output-level">INFO</span> <span class="output-msg">Order synced</span></li>
+              <li class="output-line output-line--warn" id="bare">Order synced</li>
+            </ul>
+            """);
+        var heights = await page.EvaluateAsync<double[]>("""
+            () => ['line', 'bare'].flatMap(id => {
+              const el = document.getElementById(id);
+              const with_ = el.getBoundingClientRect().height;
+              el.style.cssText = 'text-box: normal; padding-block: 0';
+              const without = el.getBoundingClientRect().height;
+              return [with_, without];
+            })
+            """);
+        // Taking the line's own trim away must leave its height alone, in a block line and in a flex one.
+        Assert.Equal(heights[1], heights[0], 0.05);
+        Assert.Equal(heights[3], heights[2], 0.05);
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task A_terminal_line_is_not_tinted_on_hover()
     {
