@@ -60,7 +60,7 @@ public class TriggerLifecycleTests : ScriptTestBase
 
         await Js.Run(page, "() => { const t = document.getElementById('t'); t.click(); t.remove(); }");
 
-        await Assertions.Expect(page.Locator("#p")).Not.ToBeVisibleAsync(new() { Timeout = 5000 });
+        await Assertions.Expect(page.Locator("#p")).Not.ToBeVisibleAsync();
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('p').matches(':popover-open')"));
     }
 }

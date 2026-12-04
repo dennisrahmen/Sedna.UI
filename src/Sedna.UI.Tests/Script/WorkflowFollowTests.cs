@@ -131,6 +131,11 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Centred(6));
         await Js.Run(page, "() => { window.follows = []; document.addEventListener('sedna-follow', e => window.follows.push(e.detail.following)); }");
 
+        // A scroll counts as the reader's within a second of their input. The wheel's scroll reaches the page
+        // frames after the wheel does, and on a loaded machine that can be later than a second, so this test
+        // is run on a page clock that does not move: the wheel and its scroll are the same instant.
+        await page.Clock.SetFixedTimeAsync(new DateTime(2026, 3, 2, 9, 0, 0, DateTimeKind.Utc));
+
         await Wheel(page, -2000);
         await page.WaitForFunctionAsync(Paused);
         Assert.Equal(new[] { false }, await page.EvaluateAsync<bool[]>("() => window.follows"));

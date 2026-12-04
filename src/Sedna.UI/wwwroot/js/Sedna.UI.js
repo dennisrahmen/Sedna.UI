@@ -204,16 +204,17 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('close', track, true);
     var watched = [];
     var observer = null;
+    function settle(fn) { try { fn(); } catch (e) { /* the next one still runs */ } }
     function check() {
         var gone = watched.filter(function (w) { return !w.el.isConnected; });
         if (!gone.length) return;
         watched = watched.filter(function (w) { return w.el.isConnected; });
         if (!watched.length && observer) { observer.disconnect(); observer = null; }
-        gone.forEach(function (w) { try { w.fn(); } catch (e) { /* the next one still runs */ } });
+        gone.forEach(function (w) { settle(w.fn); });
     }
     function whenGone(el, fn) {
         if (!el) return function () { };
-        if (!el.isConnected) { try { fn(); } catch (e) { /* nothing else to run */ } return function () { }; }
+        if (!el.isConnected) { settle(fn); return function () { }; }
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {
