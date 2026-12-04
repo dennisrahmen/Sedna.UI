@@ -135,7 +135,50 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     public async Task Every_row_and_every_box_paints_on_its_centre_line(string route)
     {
         if (app.NoBrowser || route.Length == 0) return;
+        var problems = await Walk(route, null, null);
+        var report = string.Join(Environment.NewLine, problems);
+        Assert.True(problems.Count == 0, $"{problems.Count} off their centre line:{Environment.NewLine}{report}");
+    }
 
+    /// <summary>
+    /// The mutation that proves the scan reports every box and not some: the text of every badge on the page is
+    /// put 2.8px below its middle, and each badge the scan collected is a finding, in each variant. Boxes
+    /// that a neighbour or an ancestor's painting made look right or wrong in the page as it stands are
+    /// judged alone, one box at a time, and only that box.
+    /// </summary>
+    [Fact]
+    public async Task A_badge_whose_text_stands_below_its_middle_is_reported_every_time()
+    {
+        if (app.NoBrowser) return;
+        var seen = new Dictionary<string, List<string>>();
+        var problems = await Walk("/badge", Shift, seen, Badge);
+        Assert.NotEmpty(seen);
+        foreach (var (variant, labels) in seen)
+        {
+            Assert.True(labels.Count >= 5, $"[{variant}] only {labels.Count} badges were collected: the scan has stopped finding them.");
+            var lines = problems.Where(p => p.StartsWith($"[{variant}] ", StringComparison.Ordinal) && p.Contains("from the middle of its box", StringComparison.Ordinal)).ToList();
+            var missing = labels.GroupBy(l => l).SelectMany(g => Enumerable.Repeat(g.Key, Math.Max(0, g.Count() - lines.Count(p => p.Contains($" {g.Key}: ", StringComparison.Ordinal))))).ToList();
+            Assert.True(missing.Count == 0, $"[{variant}] {labels.Count - missing.Count} of {labels.Count} badges were reported; not reported:{Environment.NewLine}{string.Join(Environment.NewLine, missing)}");
+        }
+    }
+
+    /// <summary>A badge that is only text: the segment of its path that names it, however its modifiers are spelled.</summary>
+    private static readonly System.Text.RegularExpressions.Regex Badge = new(@"(^|\s)(span|button|a)\.badge(\.[\w-]+)*$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>Every badge that is only text gets 2.8px more padding above it and as much less margin below, so its box is the same size and place and its text stands 2.8px lower in it.</summary>
+    private const string Shift = """
+        () => {
+          for (const e of document.querySelectorAll('.badge')) {
+            if (e.children.length) continue;
+            const cs = getComputedStyle(e);
+            e.style.setProperty('padding-top', (parseFloat(cs.paddingTop) + 2.8) + 'px', 'important');
+            e.style.setProperty('margin-bottom', (parseFloat(cs.marginBottom) - 2.8) + 'px', 'important');
+          }
+        }
+        """;
+
+    private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null)
+    {
         var context = await app.Browser!.NewContextAsync(new()
         {
             DeviceScaleFactor = Ink.Scale,
@@ -152,6 +195,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             var clock = System.Diagnostics.Stopwatch.StartNew();
             await Open(page, route);
             timing.Add($"load {clock.ElapsedMilliseconds}ms");
+            var variantsDone = 0;
             foreach (var (density, dir) in VariantList)
             {
                 // A page that moves while it is measured — a render that lands between reading
@@ -160,11 +204,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 string? moved = null;
                 for (var attempt = 0; attempt < 3 && found is null; attempt++)
                 {
-                    if (attempt > 0)
+                    // A mutated page is loaded again for each variant: the mutation is the page's, not the variant's.
+                    if (attempt > 0 || (mutate is not null && variantsDone > 0))
                     {
-                        CountMeasuredAgain();
+                        if (attempt > 0) CountMeasuredAgain();
                         await Open(page, route);
-                    }
+                                }
                     clock.Restart();
                     // Back at the top, as a fresh page is: the scan reads where things are from there.
                     await PageScroll.Install(page);
@@ -177,7 +222,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                         found = [$"{route}: text is rewritten as fast as the scan draws it, by {scan.Fight}"];
                         break;
                     }
+                    // After the scan has read where everything stands: a page that changes under the scan, so what is drawn is
+                    // not where the scan recorded the box.
+                    if (mutate is not null) await Js.Run(page, mutate);
                     await Js.Settle(page);
+                    if (seen is not null) seen[$"{density} {dir}"] = scan.Boxes.Where(b => match!.IsMatch(b.Label)).Select(b => b.Label).ToList();
                     var scanned = clock.ElapsedMilliseconds;
                     var outcome = await Measure(page, scan, route);
                     (found, moved) = (outcome.Found, outcome.Moved);
@@ -189,6 +238,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     if (found is not null) found.InsertRange(0, scan.Bare.Select(b => $"{route} {b}: a bare word beside an element"));
                 }
 
+                variantsDone++;
                 if (found is null) problems.Add($"{route}: the page kept moving while it was measured — {moved}");
                 else problems.AddRange(found.Select(p => $"[{density} {dir}] {p}"));
             }
@@ -197,8 +247,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         finally { await context.CloseAsync(); }
 
         output.WriteLine($"{route}: {string.Join("; ", timing)}; pages measured again so far: {_remeasured}");
-        var report = string.Join(Environment.NewLine, problems);
-        Assert.True(problems.Count == 0, $"{problems.Count} off their centre line:{Environment.NewLine}{report}");
+        return problems;
     }
 
     /// <summary>
@@ -333,7 +382,13 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 if (isolated)
                 {
                     await page.EvaluateAsync("({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = true });
-                    try { bareShot = await Shoot(before); }
+                    try
+                    {
+                        // A picture taken in the frame of the change can still be the one before it: what is painted
+                        // in it is a box that has not been drawn yet, and the difference is then the whole box.
+                        await Js.Frames(page);
+                        bareShot = await Shoot(before);
+                    }
                     finally { await page.EvaluateAsync("({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = false }); }
                 }
 
@@ -349,7 +404,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 var bare = bareShot;
                 var picked = rows.Where(r => r.Items.All(Clear)).ToList();
                 rows.RemoveAll(picked.Contains);
-                var boxed = boxes.Where(Clear).ToList();
+                // Alone, only the box that was brought forward is judged: the others are hidden by the isolation, so their
+                // ink is not what is drawn and a picture of them says nothing.
+                var boxed = boxes.Where(b => Clear(b) && (!isolated || b.K == Convert.ToInt32(at, System.Globalization.CultureInfo.InvariantCulture))).ToList();
                 boxes.RemoveAll(boxed.Contains);
                 judged += picked.Count + boxed.Count;
                 bands.Add(Task.Run(async () =>
@@ -419,8 +476,13 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             var centre = row.Centre + at.Items[row.Items[0].K][1];
             // A word and an icon are measured on what is drawn; anything else — an avatar, a
             // ring, a pill — on its box, since what it draws inside is its own design.
-            var centres = items
+            var measured = items
                 .Select(i => (Item: i, Ink: i.Kind == "box" ? [i.Y, i.Y + i.H] : Paint(image, without, left, top, i)))
+                .ToList();
+            // An item with nothing painted has no centre: it is named, not left out of a row that is then judged without it.
+            foreach (var (item, none) in measured.Where(m => m.Ink is null))
+                problems.Add($"{route} {row.Path}: {item.Kind} {item.Label} paints nothing, so where it stands cannot be measured");
+            var centres = measured
                 .Where(m => m.Ink is not null)
                 .Select(m => (m.Item, Centre: Ink.Centre(m.Ink!)))
                 .ToList();
@@ -436,7 +498,15 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         {
             var now = Now(box);
             var ink = Paint(image, without, left, top, now);
-            if (ink is null) continue;
+            if (ink is null)
+            {
+                // Nothing of its text is painted — text drawn in a transparent colour, or one clipped away — so it
+                // has no centre to judge. In the page as it stands it is measured again alone, where it is a finding
+                // if it is still not there: a box that is not measured is never counted as judged.
+                if (!isolated) suspects.Add(box);
+                else problems.Add($"{route} {box.Label}: nothing of its text is painted, so where it stands cannot be measured (box {now.Y:0.00}+{now.H:0.00}, fg {(now.Fg is null ? "-" : string.Join(",", now.Fg))})");
+                continue;
+            }
             var delta = Ink.Centre(ink) - (now.Y + now.H / 2);
             if (Math.Abs(delta) <= Tolerance) continue;
             // Off in the page as it stands: measured again alone, because what is drawn over or round the box — a
@@ -482,7 +552,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           // No underline: a link's rule is drawn under its letters and is not what is being centred.
           // No hover hint either: scrolling under a resting pointer hovers whatever passes under
           // it, and the hint it shows a moment later is drawn over what is being measured.
-          style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } [data-align-nofill], [data-align-nofill] *, [data-align-nofill]::before, [data-align-nofill] *::before, [data-align-nofill]::after, [data-align-nofill] *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; } * { scrollbar-width: none !important; text-decoration: none !important; } .sedna-tip { display: none !important; }';
+          style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } [data-align-nofill], [data-align-nofill] *, [data-align-nofill]::before, [data-align-nofill] *::before, [data-align-nofill]::after, [data-align-nofill] *::after { -webkit-text-fill-color: transparent !important; } * { scrollbar-width: none !important; text-decoration: none !important; } .sedna-tip { display: none !important; }';
           document.head.appendChild(style);
           // Every letter is drawn as an H, from here until the measurement ends: a page that renders its text again — a
           // virtual list that takes the density's row height, Blazor's first round trip — brings the words back, and
