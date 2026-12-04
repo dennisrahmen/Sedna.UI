@@ -117,9 +117,10 @@
     font-variant-numeric: tabular-nums;
     /* Over a background event, which is positioned across the whole day and paints over
        what is not: an opaque tint — a contrast mode's, a forced palette's — must not cover
-       the date. Local stacking, 1 over the event's 0. */
+       the date. The row's events are one layer, 1, with the background event inside it at 0, and that
+       layer is written after the days, so the number is local stacking 2: over the whole layer. */
     position: relative;
-    z-index: 1;
+    z-index: 2;
 }
 .cal-day[aria-current="date"] .cal-day-num { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-tint); }

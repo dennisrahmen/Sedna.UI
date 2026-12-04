@@ -33,6 +33,9 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
 
     private const int Scale = 2;
 
+    /// <summary>Where in the page an item is, for the message: x and y of its first rectangle.</summary>
+    private static string At(Seen seen, int k) => seen.Rects[k].Length > 0 && seen.Rects[k][0].Length > 1 ? $" at ({seen.Rects[k][0][0]:0}, {seen.Rects[k][0][1] + seen.Y:0})" : "";
+
     private sealed record Seen(double Y, bool[] Clear, double[][][] Rects, double[][][] Holes);
 
     /// <summary>Everything the example regions draw that can be measured: each word's rects and each leaf mark's box.</summary>
@@ -194,16 +197,16 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                             var large = item.FontSize >= 24 || (item.FontSize >= 18.66 && item.Weight >= 700);
                             var floor = large ? 3.0 : 4.5;
                             if (before.Ratio >= floor && after.Ratio < floor)
-                                scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground})");
+                                scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
                         }
                         else if (item.Kind == "icon")
                         {
                             // A graphic needs 3:1 against what it stands on.
                             if (before.Ratio >= 3.0 && after.Ratio < 3.0)
-                                scan.Add($"{item.Label}: an icon at {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground})");
+                                scan.Add($"{item.Label}: an icon at {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
                         }
                         else if (before.Ratio >= 1.25 && after.Ratio < 1.1)
-                            scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours");
+                            scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours{At(forcedSeen, item.K)}");
                     }
 
                 }

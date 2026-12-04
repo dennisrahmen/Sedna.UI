@@ -22953,9 +22953,10 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
     font-variant-numeric: tabular-nums;
     /* Over a background event, which is positioned across the whole day and paints over
        what is not: an opaque tint — a contrast mode's, a forced palette's — must not cover
-       the date. Local stacking, 1 over the event's 0. */
+       the date. The row's events are one layer, 1, with the background event inside it at 0, and that
+       layer is written after the days, so the number is local stacking 2: over the whole layer. */
     position: relative;
-    z-index: 1;
+    z-index: 2;
 }
 .cal-day[aria-current="date"] .cal-day-num { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-tint); }
@@ -29934,6 +29935,10 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* An avatar inside something that opts out — a filled event — is still a disc the mode
        flattens, and its initials are the user's text on it. */
     .avatar:not(.avatar--viz-1) { forced-color-adjust: auto; }
+
+    /* A step's marker is a disc whose edge is an inset box-shadow, which the mode does not paint:
+       a tinted disc becomes the page, and the check in it stands bare. A running step has no disc. */
+    .agent-steps > li:not([data-state="running"]) .agent-step-icon { outline: 1px solid CanvasText; outline-offset: -1px; }
 
     /* A tour step's hole is a box-shadow spread, which the mode does not paint: the hole and
        its ring are an outline round the target. */

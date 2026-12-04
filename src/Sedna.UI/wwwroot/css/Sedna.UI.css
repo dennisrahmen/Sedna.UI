@@ -13114,7 +13114,7 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     position: relative;
-    z-index: 1;
+    z-index: 2;
 }
 .cal-day[aria-current="date"] .cal-day-num { background: var(--brand-solid); color: var(--on-solid); }
 .cal-day:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--brand-tint); }
@@ -17633,6 +17633,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .avatar,
     .agent-avatar { outline: 1px solid CanvasText; outline-offset: -1px; }
     .avatar:not(.avatar--viz-1) { forced-color-adjust: auto; }
+    .agent-steps > li:not([data-state="running"]) .agent-step-icon { outline: 1px solid CanvasText; outline-offset: -1px; }
     .spotlight-hole { outline: 2px solid Highlight; outline-offset: 2px; }
     .inbox-item--unread .inbox-item-time::before,
     .nav-status-dot,
