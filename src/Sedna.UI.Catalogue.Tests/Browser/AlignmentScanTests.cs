@@ -177,7 +177,36 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         }
         """;
 
-    private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null)
+    /// <summary>
+    /// A label painted transparent is named and not measured only where `aria-busy="true"` makes it so, on purpose.
+    /// Anywhere else it is a finding, and text a busy element does paint is measured like any other.
+    /// </summary>
+    [Fact]
+    public async Task The_busy_rule_hides_nothing_that_a_page_could_get_wrong()
+    {
+        if (app.NoBrowser) return;
+        const string transparent = """
+            () => {
+              const host = document.createElement('div');
+              host.innerHTML = '<div class="sedna-row" style="display:flex; align-items:center; gap:8px; padding:8px"><span style="-webkit-text-fill-color: transparent">Hidden</span><span class="badge">Beside</span></div>';
+              document.querySelector('#main').prepend(host);
+            }
+            """;
+        var problems = await Walk("/badge", null, null, null, transparent);
+        Assert.Contains(problems, p => p.Contains("paints nothing", StringComparison.Ordinal));
+
+        const string painted = """
+            () => {
+              const host = document.createElement('div');
+              host.innerHTML = '<button class="btn" type="button" aria-busy="true"><span style="-webkit-text-fill-color: currentcolor; margin-top:6px">Painted</span><i class="ri-send-plane-line" style="-webkit-text-fill-color: currentcolor"></i></button>';
+              document.querySelector('#main').prepend(host);
+            }
+            """;
+        problems = await Walk("/badge", null, null, null, painted);
+        Assert.Contains(problems, p => p.Contains("from the row's centre line", StringComparison.Ordinal) && p.Contains("button.btn", StringComparison.Ordinal));
+    }
+
+    private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null, string? before = null)
     {
         var context = await app.Browser!.NewContextAsync(new()
         {
@@ -194,6 +223,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             var page = await context.NewPageAsync();
             var clock = System.Diagnostics.Stopwatch.StartNew();
             await Open(page, route);
+            if (before is not null) await Js.Run(page, before);
             timing.Add($"load {clock.ElapsedMilliseconds}ms");
             var variantsDone = 0;
             foreach (var (density, dir) in VariantList)
@@ -209,6 +239,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     {
                         if (attempt > 0) CountMeasuredAgain();
                         await Open(page, route);
+                        if (before is not null) await Js.Run(page, before);
                                 }
                     clock.Restart();
                     // Back at the top, as a fresh page is: the scan reads where things are from there.
