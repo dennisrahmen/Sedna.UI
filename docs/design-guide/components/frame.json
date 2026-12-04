@@ -91,7 +91,7 @@
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
     "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
-    "stamp": "49bc36b1282da6d2"
+    "stamp": "48e9418168ff1288"
   },
   {
     "page": "/search",
