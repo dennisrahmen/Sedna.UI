@@ -579,6 +579,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           window.__alignRestore = () => {
             for (const [e, v] of window.__alignHidden.reverse()) e.style.visibility = v;
             window.__alignHidden = [];
+            if (window.__alignGround) {
+              document.documentElement.style.background = window.__alignGround[0];
+              document.body.style.background = window.__alignGround[1];
+              window.__alignGround = null;
+            }
           };
           window.__alignIsolate = k => {
             const n = window.__alignNodes[k];
@@ -587,6 +592,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             const hide = e => { window.__alignHidden.push([e, e.style.visibility]); e.style.visibility = 'hidden'; };
             window.__alignHidden.push([n, n.style.visibility]);
             n.style.visibility = 'visible';
+            // What shows round the box once its ancestors are hidden is the page, and a page the colour of the word —
+            // dark text on a dark page — would be read as the word. The ground is the word's colour turned over.
+            const [fr, fg, fb] = sednaColour.rgba(getComputedStyle(n).color);
+            window.__alignGround = [document.documentElement.style.background, document.body.style.background];
+            document.documentElement.style.background = document.body.style.background = `rgb(${255 - fr}, ${255 - fg}, ${255 - fb})`;
             for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) hide(e);
             const r = n.getBoundingClientRect();
             for (const [fx, fy] of points)
