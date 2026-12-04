@@ -13639,6 +13639,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     white-space: nowrap;
 }
 .cal-mark > i { color: var(--muted); font-size: var(--text-3); }
+.cal-mark > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 button.cal-mark { cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast); }
 button.cal-mark:hover { background: var(--bg-hover); color: var(--fg); }
 button.cal-mark:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
