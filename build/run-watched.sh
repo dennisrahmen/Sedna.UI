@@ -31,6 +31,9 @@ done
 # falling back: on GNU `stat -f` means "file system" and prints a report instead of failing.
 if [ "$(uname -s)" = Darwin ]; then mtime() { stat -f %m "$1"; }; else mtime() { stat -c %Y "$1"; }; fi
 
+# `timeout` is coreutils, not part of macOS: used where it is there, and the command runs without it where it is not.
+bounded() { local n="$1"; shift; if command -v timeout > /dev/null 2>&1; then timeout "$n" "$@"; else "$@"; fi; }
+
 # `dotnet test` prints nothing until the run ends unless the console logger reports each test, and a
 # run that prints nothing for the idle limit is what this script calls a stall. So a `dotnet test`
 # without a logger of its own is given the console logger at normal verbosity.
@@ -85,10 +88,10 @@ evidence() {
 
     # The dump tool comes from nuget.org, only now, so a healthy run never needs it.
     local tools="$OUT/.tools"
-    if timeout 120 dotnet tool install --tool-path "$tools" dotnet-dump > "$OUT/dump-install.txt" 2>&1; then
+    if bounded 120 dotnet tool install --tool-path "$tools" dotnet-dump > "$OUT/dump-install.txt" 2>&1; then
         for p in $(for q in $(tree "$PID"); do ps -o pid=,args= -p "$q" | grep testhost | awk '{print $1}'; done); do
-            timeout 90 "$tools/dotnet-dump" collect -p "$p" --type Mini -o "$OUT/testhost-$p.dmp" >> "$OUT/dump.txt" 2>&1
-            timeout 90 "$tools/dotnet-dump" analyze "$OUT/testhost-$p.dmp" -c "clrthreads" -c "clrstack -all" -c "exit" \
+            bounded 90 "$tools/dotnet-dump" collect -p "$p" --type Mini -o "$OUT/testhost-$p.dmp" >> "$OUT/dump.txt" 2>&1
+            bounded 90 "$tools/dotnet-dump" analyze "$OUT/testhost-$p.dmp" -c "clrthreads" -c "clrstack -all" -c "exit" \
                 > "$OUT/testhost-$p.stacks.txt" 2>&1
         done
     fi
@@ -104,11 +107,12 @@ while kill -0 "$PID" 2>/dev/null; do
     if [ -z "$WHY" ] && [ "$LIMIT" -gt 0 ] && [ $(( NOW - START )) -gt "$LIMIT" ]; then WHY="over its limit of ${LIMIT} s"; fi
     if [ -n "$WHY" ]; then
         evidence "$WHY"
-        # Only what this script started: TERM to the tree, KILL to what is left of it after a grace period.
+        # Only what this script started. The tree is taken once, before anything is signalled, and that list
+        # is what is killed: a child whose parent has already died is no longer reachable from the PID.
         mine="$(tree "$PID")"
         kill -TERM $mine 2>/dev/null || true
         sleep 5
-        kill -KILL $(tree "$PID") 2>/dev/null || true
+        kill -KILL $mine 2>/dev/null || true
         rm -f "$LOG"
         exit 124
     fi
