@@ -1,7 +1,7 @@
 [
   {
     "page": "/utility-layout",
-    "useFor": "Arranging the children of one element of the app's own in a row or a stack, aligned, sized and divided, where no component already does.",
+    "useFor": "Arranging the children of one element of the app's own in a row or a stack, aligned, sized and divided, where no component already does; a label that is a direct child of the row is centred on its capitals.",
     "combineWith": [
       { "page": "/utility-spacing#gaps", "how": "A gap step on the row or column replaces its 8px default." },
       { "page": "/utility-text#overflow", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [],
-    "stamp": "cf97ad3c366eb1c8"
+    "stamp": "dbc5077300944fe4"
   },
   {
     "page": "/utility-spacing",
@@ -30,7 +30,7 @@
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
     "goals": [],
-    "stamp": "68c2c1b1c9d5a654"
+    "stamp": "02bf4e9ba83b6390"
   },
   {
     "page": "/utility-text",
