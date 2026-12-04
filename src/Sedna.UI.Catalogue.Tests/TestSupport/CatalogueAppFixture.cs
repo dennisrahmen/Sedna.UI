@@ -142,11 +142,11 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     /// </remarks>
     public async Task<IResponse?> GotoInteractiveAsync(IPage page, string route)
     {
-        var response = await page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load });
+        var response = await Bounded.Within(page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load }), Bounded.Start, $"{route}: loading the document");
         try { await page.WaitForSelectorAsync("[data-interactive='true']"); }
         catch (TimeoutException ex) { throw new TimeoutException($"{route}: the circuit never connected.", ex); }
         // The one reader of a computed colour, for the scans that read one.
-        await Sedna.UI.Tests.TestSupport.ColourReader.Install(page);
+        await Bounded.Within(Sedna.UI.Tests.TestSupport.ColourReader.Install(page), Bounded.Stop, $"{route}: installing the colour reader");
         return response;
     }
 

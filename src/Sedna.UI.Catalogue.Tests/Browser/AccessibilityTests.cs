@@ -64,10 +64,10 @@ public class AccessibilityTests(CatalogueAppFixture app)
         {
             var page = await app.OpenInteractiveAsync(route);
 
-            var result = await page.RunAxe(new AxeRunOptions
+            var result = await RouteWait.Of(route, page.RunAxe(new AxeRunOptions
             {
                 RunOnly = new RunOnlyOptions { Type = "tag", Values = Tags },
-            });
+            }), "running axe");
 
             foreach (var violation in result.Violations)
             {
@@ -82,7 +82,7 @@ public class AccessibilityTests(CatalogueAppFixture app)
                     + $"[{string.Join(", ", nodes.Take(3).Select(n => n.Target))}]");
             }
 
-            await page.CloseAsync();
+            await RouteWait.Of(route, page.CloseAsync(), "closing the page");
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
