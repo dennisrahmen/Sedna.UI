@@ -8856,8 +8856,9 @@ window.sednaUi = window.sednaUi || {};
     }
     function used(st, label) {
         var ref = st.refs[label];
-        if (!ref) return undefined;
-        st.written += esc(ref.dest).length + (ref.title === null ? 0 : esc(ref.title).length);
+        if (!ref || st.written > st.allowed) return undefined;
+        if (ref.cost === undefined) ref.cost = esc(ref.dest).length + (ref.title === null ? 0 : esc(ref.title).length);
+        st.written += ref.cost;
         return st.written > st.allowed ? undefined : ref;
     }
     function inline(src, st) {

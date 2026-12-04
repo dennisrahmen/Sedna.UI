@@ -13911,8 +13911,10 @@ window.sednaUi = window.sednaUi || {};
     // source allows; past that the label is text.
     function used(st, label) {
         var ref = st.refs[label];
-        if (!ref) return undefined;
-        st.written += esc(ref.dest).length + (ref.title === null ? 0 : esc(ref.title).length);
+        if (!ref || st.written > st.allowed) return undefined;
+        // The escaped length is worked out once, the first time the definition is used.
+        if (ref.cost === undefined) ref.cost = esc(ref.dest).length + (ref.title === null ? 0 : esc(ref.title).length);
+        st.written += ref.cost;
         return st.written > st.allowed ? undefined : ref;
     }
 
