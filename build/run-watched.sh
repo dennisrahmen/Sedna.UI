@@ -26,6 +26,15 @@ while [ $# -gt 0 ]; do
 done
 [ $# -gt 0 ] || { echo "run-watched.sh: no command" >&2; exit 2; }
 
+# The modification time of a file in epoch seconds: BSD stat (macOS) takes -f, GNU stat -c.
+mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }
+
+# Every process with its state, biggest first, in the form each platform's ps has.
+processes() {
+    if [ "$(uname -s)" = Darwin ]; then ps -axo pid,ppid,stat,etime,pcpu,rss,args -r | head -40
+    else ps -eo pid,ppid,stat,wchan:20,etime,pcpu,rss,args --sort=-rss | head -40; fi
+}
+
 LOG="$(mktemp)"
 "$@" > >(tee "$LOG") 2>&1 &
 PID=$!
@@ -36,9 +45,9 @@ evidence() {
     mkdir -p "$OUT"
     {
         echo "$why"
-        echo "after $(( $(date +%s) - START )) s; output idle for $(( $(date +%s) - $(stat -c %Y "$LOG") )) s"
+        echo "after $(( $(date +%s) - START )) s; output idle for $(( $(date +%s) - $(mtime "$LOG") )) s"
         echo; echo "--- processes (state, kernel wait) ---"
-        ps -eo pid,ppid,stat,wchan:20,etime,pcpu,rss,args --sort=-rss | head -40
+        processes
         echo; echo "--- last output ---"
         tail -n 40 "$LOG"
     } > "$OUT/stall.txt" 2>&1
@@ -59,7 +68,7 @@ evidence() {
 while kill -0 "$PID" 2>/dev/null; do
     sleep 15
     NOW=$(date +%s)
-    AGE=$(( NOW - $(stat -c %Y "$LOG") ))
+    AGE=$(( NOW - $(mtime "$LOG") ))
     WHY=""
     if [ "$AGE" -gt "$IDLE" ]; then WHY="stalled: no output for ${AGE} s (limit ${IDLE} s)"; fi
     if [ -z "$WHY" ] && [ "$LIMIT" -gt 0 ] && [ $(( NOW - START )) -gt "$LIMIT" ]; then WHY="over its limit of ${LIMIT} s"; fi
