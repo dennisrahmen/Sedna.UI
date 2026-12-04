@@ -17,4 +17,12 @@ internal static class RouteWait
 
     public static Task Of(string route, Task call, string what) =>
         Bounded.Within(call, Bounded.Stop, $"{route}: {what}");
+
+    /// <summary>The markup a route is served as; a status that is not a success fails with the route named.</summary>
+    public static async Task<string> Text(HttpClient client, string route)
+    {
+        var response = await Of(route, client.GetAsync(new Uri(route, UriKind.Relative)), "requesting the page");
+        Assert.True(response.IsSuccessStatusCode, $"{route} returned {(int)response.StatusCode}.");
+        return await Of(route, response.Content.ReadAsStringAsync(), "reading the page");
+    }
 }

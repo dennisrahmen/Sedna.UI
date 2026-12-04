@@ -30,7 +30,7 @@ public class SectionAnchorTests(CatalogueAppFixture app)
         var problems = new List<string>();
         foreach (var route in RoutedPages.All)
         {
-            var html = await Get(route);
+            var html = await RouteWait.Text(app.Client, route);
             var document = new Uri(app.BaseAddress, route);
             var baseUri = new Uri(document, Base.Match(html).Groups["href"].Value);
 
@@ -61,16 +61,10 @@ public class SectionAnchorTests(CatalogueAppFixture app)
         var found = 0;
         foreach (var route in RoutedPages.All.Where(r => r != "/"))
         {
-            found += Anchor.Matches(await Get(route)).Count;
+            found += Anchor.Matches(await RouteWait.Text(app.Client, route)).Count;
         }
 
         Assert.True(found >= 5, $"Only {found} section links rendered across the catalogue's sub-pages.");
     }
 
-    private async Task<string> Get(string route)
-    {
-        var response = await app.Client.GetAsync(new Uri(route, UriKind.Relative));
-        Assert.True(response.IsSuccessStatusCode, $"{route} returned {(int)response.StatusCode}.");
-        return await response.Content.ReadAsStringAsync();
-    }
 }
