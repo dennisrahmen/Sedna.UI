@@ -57,7 +57,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         public Box Shifted(double dy, double dx = 0) => this with { X = X + dx, Y = Y + dy, Line = Line is [var t, var b] ? [t + dy, b + dy] : null };
     }
     private sealed record Row(string Path, double Centre, Box[] Items);
-    private sealed record Scan(Row[] Rows, Box[] Boxes, string[] Bare, double MaxScroll, string Fight);
+    private sealed record Scan(Row[] Rows, Box[] Boxes, string[] Bare, string[] Silent, double MaxScroll, string Fight);
 
     /// <summary>How often a page moved while it was measured and was measured again, over the run.</summary>
     private static int _remeasured;
@@ -656,9 +656,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           // One box alone: what paints over it, and what paints round it from an ancestor — a status dot on the corner of
           // a wrapper — is hidden while the box itself stays drawn. Layout does not move; the next call puts it all back.
           window.__alignHidden = [];
+          window.__alignMasked = [];
           window.__alignRestore = () => {
             for (const [e, v] of window.__alignHidden.reverse()) e.style.visibility = v;
             window.__alignHidden = [];
+            for (const [e, v] of window.__alignMasked) e.style.maskImage = v;
+            window.__alignMasked = [];
           };
           window.__alignIsolate = k => {
             const n = window.__alignNodes[k];
@@ -667,6 +670,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             const hide = e => { window.__alignHidden.push([e, e.style.visibility]); e.style.visibility = 'hidden'; };
             window.__alignHidden.push([n, n.style.visibility]);
             n.style.visibility = 'visible';
+            // A hole a neighbour is cut out of it with — an avatar behind another — is that neighbour's mark on it: alone, the
+            // box is whole, and so is its glyph.
+            window.__alignMasked.push([n, n.style.maskImage]);
+            n.style.maskImage = 'none';
             for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) hide(e);
             const r = n.getBoundingClientRect();
             for (const [fx, fy] of points)
@@ -733,6 +740,16 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             return rects.every(x => Math.abs(x.top - rects[0].top) < 1) ? r.getBoundingClientRect() : null;
           };
 
+          // A button whose action is running paints its label and icon transparent on purpose, under the ring it draws over them
+          // (`aria-busy`, in 33-buttons.css): their words are not drawn, so there is nothing to measure. They are named in the result,
+          // and the ring, which is drawn, is the button's own.
+          const silent = [];
+          const byDesign = el => {
+            if (!el.closest('[aria-busy="true"]')) return false;
+            if (sednaColour.rgba(getComputedStyle(el).webkitTextFillColor)[3] !== 0) return false;
+            silent.push(path(el));
+            return true;
+          };
           const rows = [], boxes = [], bare = [];
           for (const el of document.body.querySelectorAll('*')) {
             if (el.closest('pre, svg, script, style, template, .cat-code')) continue;
@@ -748,6 +765,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                   if (!n.data.trim()) continue;
                   const r = oneLine(n);
                   if (!r) { skip = true; break; }
+                  if (byDesign(n.parentElement)) continue;
                   const it = box(r, 'bare', '"' + n.data.trim().length + 'ch"', n.parentElement);
                   it.line = [r.top + sy, r.bottom + sy];
                   items.push(it);
@@ -756,6 +774,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                   const c = getComputedStyle(n);
                   if (c.position === 'absolute' || c.position === 'fixed') continue;
                   if (c.alignSelf !== 'auto' && c.alignSelf !== 'center' && c.alignSelf !== 'normal') continue;
+                  if (byDesign(n)) continue;
                   // An item the stylesheet moves off the line by a relative inset is set there on
                   // purpose — a rating's figure sits on the stars' weight, below their middle — and
                   // its own test measures where it goes.
@@ -798,7 +817,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // Inline, a box is drawn around its font's ascent and descent on purpose: it is a
             // tint on running text, and running text has descenders. <code> is that tint
             // wherever it stands.
-            if (painted(cs) && cs.display !== 'inline' && el.tagName !== 'CODE' && !isIcon(el) && el.textContent.trim()
+            if (painted(cs) && cs.display !== 'inline' && el.tagName !== 'CODE' && !isIcon(el) && el.textContent.trim() && !(el.closest('[aria-busy="true"]') && byDesign(el))
                 && el.children.length === 0
                 && !['INPUT', 'SELECT', 'TEXTAREA', 'IMG', 'svg'].includes(el.tagName)) {
               const r = document.createRange(); r.selectNodeContents(el);
@@ -847,7 +866,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             }
             return 0;
           });
-          return JSON.stringify({ rows, boxes, bare, maxScroll: scroller.scrollHeight - scroller.clientHeight, fight: window.__alignFight });
+          return JSON.stringify({ rows, boxes, bare, silent, maxScroll: scroller.scrollHeight - scroller.clientHeight, fight: window.__alignFight });
         }
         """;
 }
