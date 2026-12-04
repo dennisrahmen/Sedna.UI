@@ -182,8 +182,13 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 
    Only an element can be trimmed. A word that is the row's own text node is set where
    its font puts it, so a label beside anything else is an element — a <span> holding
-   only its words, with no class or only utilities. Inline, the trim changes nothing but the box a background
-   would paint, and vertical padding moves nothing. */
+   only its words, with no class or only utilities.
+
+   The trim is given where the library knows the label is a flex item of a row it owns —
+   `.sedna-row` and `.sedna-row-wrap` — and nowhere else. A bare tag by itself may be running
+   text, where the trim would change the box a background or an outline is drawn on, or a block
+   its page gives padding, where the padding it replaces is the half-leading the trim took. The
+   components that set text in a row of their own carry their own trim. */
 :where([class^="ri-"], [class*=" ri-"]) { line-height: 1; }
 
 /* A row that sets its items against its first line — an icon beside a message that may
@@ -210,7 +215,12 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
 
-:where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, code, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
+}
+/* Code has padding of its own, which this rule must add to and not replace. */
+:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: calc(1px + var(--cap-gap));
 }

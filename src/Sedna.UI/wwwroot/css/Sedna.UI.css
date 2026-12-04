@@ -1334,9 +1334,13 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     initial-value: 0px;
 }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
-:where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, code, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
+}
+:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: calc(1px + var(--cap-gap));
 }
 }
 @layer sedna.frame {
