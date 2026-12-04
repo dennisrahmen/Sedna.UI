@@ -27,8 +27,9 @@ while [ $# -gt 0 ]; do
 done
 [ $# -gt 0 ] || { echo "run-watched.sh: no command" >&2; exit 2; }
 
-# The modification time of a file in epoch seconds: BSD stat (macOS) takes -f, GNU stat -c.
-mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }
+# The modification time of a file in epoch seconds. Chosen by platform, never by trying one form and
+# falling back: on GNU `stat -f` means "file system" and prints a report instead of failing.
+if [ "$(uname -s)" = Darwin ]; then mtime() { stat -f %m "$1"; }; else mtime() { stat -c %Y "$1"; }; fi
 
 # `dotnet test` prints nothing until the run ends unless the console logger reports each test, and a
 # run that prints nothing for the idle limit is what this script calls a stall. So a `dotnet test`
