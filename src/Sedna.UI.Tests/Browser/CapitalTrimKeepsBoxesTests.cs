@@ -85,6 +85,34 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    /// <summary>
+    /// A label that hides its own overflow — the brand's name, an ellipsis — is a box whose edge cuts what is drawn, so its
+    /// height has to hold the glyphs at any root size: the same label with its overflow visible draws the same pixels.
+    /// </summary>
+    [Theory]
+    [InlineData("brand", 16)]
+    [InlineData("brand", 32)]
+    [InlineData("truncate-in-row", 16)]
+    [InlineData("truncate-in-row", 32)]
+    public async Task A_label_that_hides_its_overflow_loses_no_ink(string case_, int root)
+    {
+        if (NoBrowser) return;
+        var markup = case_ == "brand"
+            ? """<div class="brand" style="width:360px"><span class="brand-text"><strong id="t">Dispatch Console gjpqy</strong><span class="brand-sub">Northwind Retail</span></span></div>"""
+            : """<div class="sedna-row" style="width:360px"><span class="text-truncate" id="t">Dispatch Console gjpqy</span></div>""";
+        var (page, errors) = await OpenStyled($"""<div style="padding:24px">{markup}</div>""");
+        await page.EvaluateAsync("r => document.documentElement.style.fontSize = r + 'px'", root);
+        await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
+        await Js.Settle(page);
+        var box = await page.Locator("#t").BoundingBoxAsync();
+        var clip = new Microsoft.Playwright.Clip { X = box!.X - 12, Y = box.Y - 12, Width = box.Width + 24, Height = box.Height + 24 };
+        var cut = await page.ScreenshotAsync(new() { Clip = clip });
+        await page.EvaluateAsync("() => { const t = document.getElementById('t'); t.style.overflow = 'visible'; t.style.textOverflow = 'clip'; }");
+        var whole = await page.ScreenshotAsync(new() { Clip = clip });
+        Assert.True(cut.SequenceEqual(whole), $"The label '{case_}' at a {root}px root has ink cut off by its own box ({box.Width:0.00} x {box.Height:0.00}px).");
+        Assert.Empty(errors);
+    }
+
     public static TheoryData<string> RowTags()
     {
         var data = new TheoryData<string>();
