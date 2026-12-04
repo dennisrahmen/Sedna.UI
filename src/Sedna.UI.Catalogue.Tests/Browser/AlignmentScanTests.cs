@@ -328,6 +328,15 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     after = await Read();
                 }
 
+                // Alone, the glyph ink is what differs from the same picture with the box's text transparent.
+                byte[]? bareShot = null;
+                if (isolated)
+                {
+                    await page.EvaluateAsync("({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = true });
+                    try { bareShot = await Shoot(before); }
+                    finally { await page.EvaluateAsync("({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = false }); }
+                }
+
                 // The scan draws every letter as an H: a word left on the page is measured as the word it is.
                 if (after.Words.Length > 0)
                     return new([$"{route}: text still has letters of its own while it is measured: {string.Join(" ; ", after.Words.Take(5))}"], null);
@@ -337,6 +346,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 var origin = before.Y;
                 lastOrigin = origin;
                 var here = before;
+                var bare = bareShot;
                 var picked = rows.Where(r => r.Items.All(Clear)).ToList();
                 rows.RemoveAll(picked.Contains);
                 var boxed = boxes.Where(Clear).ToList();
@@ -345,7 +355,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 bands.Add(Task.Run(async () =>
                 {
                     await Decoding.WaitAsync();
-                    try { return Judge(Ink.Png.Decode(shot), clip.X, origin + clip.Y, here, picked, boxed, route, isolated, suspects); }
+                    try { return Judge(Ink.Png.Decode(shot), bare is null ? null : Ink.Png.Decode(bare), clip.X, origin + clip.Y, here, picked, boxed, route, isolated, suspects); }
                     finally { Decoding.Release(); }
                 }));
                 return null;
@@ -399,7 +409,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     }
 
     /// <summary>What one band's picture says: the rows whose items are off their centre line and the boxes whose text is off its middle.</summary>
-    private static List<string> Judge(Ink.Png image, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route, bool isolated, System.Collections.Concurrent.ConcurrentBag<Box> suspects)
+    private static List<string> Judge(Ink.Png image, Ink.Png? without, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route, bool isolated, System.Collections.Concurrent.ConcurrentBag<Box> suspects)
     {
         var problems = new List<string>();
         Box Now(Box b) => b.Shifted(at.Items[b.K][1], at.Items[b.K][3]);
@@ -410,7 +420,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // A word and an icon are measured on what is drawn; anything else — an avatar, a
             // ring, a pill — on its box, since what it draws inside is its own design.
             var centres = items
-                .Select(i => (Item: i, Ink: i.Kind == "box" ? [i.Y, i.Y + i.H] : Paint(image, left, top, i)))
+                .Select(i => (Item: i, Ink: i.Kind == "box" ? [i.Y, i.Y + i.H] : Paint(image, without, left, top, i)))
                 .Where(m => m.Ink is not null)
                 .Select(m => (m.Item, Centre: Ink.Centre(m.Ink!)))
                 .ToList();
@@ -425,7 +435,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         foreach (var box in boxes)
         {
             var now = Now(box);
-            var ink = Paint(image, left, top, now);
+            var ink = Paint(image, without, left, top, now);
             if (ink is null) continue;
             var delta = Ink.Centre(ink) - (now.Y + now.H / 2);
             if (Math.Abs(delta) <= Tolerance) continue;
@@ -443,7 +453,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// the word, clear of the curve of a rounded end — a pill's radius reaches further in
     /// than its padding — and counting only the word's own colour.
     /// </summary>
-    private static double[]? Paint(Ink.Png image, double left, double top, Box b)
+    private static double[]? Paint(Ink.Png image, Ink.Png? without, double left, double top, Box b)
     {
         // Within the word's own line, as layout placed it, and two pixels either side: what is
         // drawn there is the word, and the box's middle is still what it is measured against.
@@ -451,7 +461,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         var y1 = b.Y + b.H - 1;
         if (b.Line is [var lt, var lb]) (y0, y1) = (Math.Max(y0, lt - 2), Math.Min(y1, lb + 2));
         return Ink.Paint(image, left, top, b.X + b.W * 0.2, y0, b.W * 0.6, y1 - y0,
-            b.Fg is { Length: 3 } c ? (c[0], c[1], c[2]) : null);
+            b.Fg is { Length: 3 } c ? (c[0], c[1], c[2]) : null, without: without);
     }
 
     /// <summary>
@@ -472,7 +482,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           // No underline: a link's rule is drawn under its letters and is not what is being centred.
           // No hover hint either: scrolling under a resting pointer hovers whatever passes under
           // it, and the hint it shows a moment later is drawn over what is being measured.
-          style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } * { scrollbar-width: none !important; text-decoration: none !important; } .sedna-tip { display: none !important; }';
+          style.textContent = '[class^="ri-"]::before, [class*=" ri-"]::before { content: "\\eb7c" !important; } *, *::before, *::after { caret-color: transparent !important; } [data-align-nofill], [data-align-nofill] *, [data-align-nofill]::before, [data-align-nofill] *::before, [data-align-nofill]::after, [data-align-nofill] *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; } * { scrollbar-width: none !important; text-decoration: none !important; } .sedna-tip { display: none !important; }';
           document.head.appendChild(style);
           // Every letter is drawn as an H, from here until the measurement ends: a page that renders its text again — a
           // virtual list that takes the density's row height, Blazor's first round trip — brings the words back, and
@@ -594,6 +604,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 if (e === n || n.contains(e)) break;
                 hide(e);
               }
+          };
+          // The box's own text made transparent, descendants included, backgrounds, borders and cut-outs untouched: the
+          // difference between this picture and the one before it is the glyph ink, whatever stands behind it.
+          window.__alignNoFill = (k, on) => {
+            const n = window.__alignNodes[k];
+            if (on) n.setAttribute('data-align-nofill', ''); else n.removeAttribute('data-align-nofill');
           };
           // Why an element that was brought to the middle of the window is still not wholly there and uncovered.
           window.__alignWhy = k => {
