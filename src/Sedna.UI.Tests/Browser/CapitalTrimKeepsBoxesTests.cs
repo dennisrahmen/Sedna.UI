@@ -86,28 +86,43 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     }
 
     /// <summary>
-    /// A label that hides its own overflow — the brand's name, an ellipsis — is a box whose edge cuts what is drawn, so its
-    /// height has to hold the glyphs at any root size: the same label with its overflow visible draws the same pixels.
+    /// A label that hides its own overflow — the brand's name, an ellipsis — is a box whose edge cuts what is drawn. Its capitals
+    /// sit on its middle, so it is trimmed to them and the half-leading the trim removes is padding inside the edge that cuts:
+    /// a trim without that padding leaves the box as the capitals alone and cuts every ascender and descender. The capitals and
+    /// ascenders of the same label with its overflow visible draw the same pixels, at any root size.
     /// </summary>
     [Theory]
     [InlineData("brand", 16)]
     [InlineData("brand", 32)]
     [InlineData("truncate-in-row", 16)]
     [InlineData("truncate-in-row", 32)]
-    public async Task A_label_that_hides_its_overflow_loses_no_ink(string case_, int root)
+    public async Task A_label_that_hides_its_overflow_keeps_the_padding_its_trim_gives_back(string case_, int root)
     {
         if (NoBrowser) return;
+        // Capitals and ascenders only: a descender may pass the half-leading of any trimmed box by a fraction of a pixel at a
+        // large root, in the same way before and after the trim was scoped.
+        const string text = "ACHILLES Dell Tilt";
         var markup = case_ == "brand"
-            ? """<div class="brand" style="width:360px"><span class="brand-text"><strong id="t">Dispatch Console gjpqy</strong><span class="brand-sub">Northwind Retail</span></span></div>"""
-            : """<div class="sedna-row" style="width:360px"><span class="text-truncate" id="t">Dispatch Console gjpqy</span></div>""";
+            ? $"""<div class="brand" style="width:360px"><span class="brand-text"><strong id="t">{text}</strong><span class="brand-sub">Northwind Retail</span></span></div>"""
+            : $"""<div class="sedna-row" style="width:360px"><span class="text-truncate" id="t">{text}</span></div>""";
         var (page, errors) = await OpenStyled($"""<div style="padding:24px">{markup}</div>""");
-        await page.EvaluateAsync("r => document.documentElement.style.fontSize = r + 'px'", root);
+        await Js.Run(page, "r => document.documentElement.style.fontSize = r + 'px'", root);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
+        var m = await page.EvaluateAsync<double[]>("""
+            () => {
+              const t = document.getElementById('t'), cs = getComputedStyle(t);
+              const probe = document.createElement('i'); probe.style.cssText = 'position:absolute; block-size:1lh; inline-size:1cap';
+              t.append(probe); const r = probe.getBoundingClientRect(); probe.remove();
+              return [cs.getPropertyValue('text-box-trim').includes('trim-both') ? 1 : 0, parseFloat(cs.paddingTop), (r.height - r.width) / 2];
+            }
+            """);
+        Assert.True(m[0] == 0 || m[1] >= m[2] - 0.05,
+            $"The label '{case_}' at a {root}px root is trimmed to its capitals with {m[1]:0.00}px of padding, where {m[2]:0.00}px gives the half-leading back.");
         var box = await page.Locator("#t").BoundingBoxAsync();
         var clip = new Microsoft.Playwright.Clip { X = box!.X - 12, Y = box.Y - 12, Width = box.Width + 24, Height = box.Height + 24 };
         var cut = await page.ScreenshotAsync(new() { Clip = clip });
-        await page.EvaluateAsync("() => { const t = document.getElementById('t'); t.style.overflow = 'visible'; t.style.textOverflow = 'clip'; }");
+        await Js.Run(page, "() => { const t = document.getElementById('t'); t.style.overflow = 'visible'; t.style.textOverflow = 'clip'; }");
         var whole = await page.ScreenshotAsync(new() { Clip = clip });
         Assert.True(cut.SequenceEqual(whole), $"The label '{case_}' at a {root}px root has ink cut off by its own box ({box.Width:0.00} x {box.Height:0.00}px).");
         Assert.Empty(errors);

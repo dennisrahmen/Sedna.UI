@@ -412,7 +412,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 byte[]? bareShot = null;
                 if (isolated)
                 {
-                    await page.EvaluateAsync("({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = true });
+                    await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = true });
                     try
                     {
                         // A picture taken in the frame of the change can still be the one before it: what is painted
@@ -420,7 +420,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                         await Js.Frames(page);
                         bareShot = await Shoot(before);
                     }
-                    finally { await page.EvaluateAsync("({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = false }); }
+                    finally { await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = false }); }
                 }
 
                 // The scan draws every letter as an H: a word left on the page is measured as the word it is.
