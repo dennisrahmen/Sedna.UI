@@ -153,8 +153,9 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     /// <summary>Opens a page and waits for the server-rendered document.</summary>
     public async Task<IPage> OpenAsync(string route)
     {
-        var page = await Browser!.NewPageAsync();
-        var response = await page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load });
+        // The driver opens the page and the browser loads it: neither has a limit of its own that a test could see.
+        var page = await Bounded.Within(Browser!.NewPageAsync(), Bounded.Start, $"{route}: opening a page");
+        var response = await Bounded.Within(page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load }), Bounded.Start, $"{route}: loading the document");
 
         Assert.NotNull(response);
         Assert.True(response!.Ok, $"{route} returned {response.Status}.");
