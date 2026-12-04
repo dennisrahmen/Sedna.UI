@@ -8857,11 +8857,16 @@ window.sednaUi = window.sednaUi || {};
     function used(st, label) {
         var ref = st.refs[label];
         if (!ref) return undefined;
-        st.written += ref.dest.length + (ref.title === null ? 0 : ref.title.length);
+        st.written += esc(ref.dest).length + (ref.title === null ? 0 : esc(ref.title).length);
         return st.written > st.allowed ? undefined : ref;
     }
     function inline(src, st) {
         var nodes = [], brackets = [], text = '', i = 0, n = src.length, m;
+        var inactiveBelow = 0;
+        function popBracket() {
+            brackets.pop();
+            if (inactiveBelow > brackets.length) inactiveBelow = brackets.length;
+        }
         var noClose = {};
         var meter = { work: WORK_PER_CHAR * src.length + WORK_FLOOR, noTitle: {} };
         var bare = /https?:\/\/|www\./i.test(src);
@@ -8938,13 +8943,13 @@ window.sednaUi = window.sednaUi || {};
                 var img = c === '!';
                 flush();
                 nodes.push({ t: 'text', v: img ? '![' : '[' });
-                brackets.push({ idx: nodes.length - 1, pos: i + (img ? 2 : 1), img: img, active: true });
+                brackets.push({ idx: nodes.length - 1, pos: i + (img ? 2 : 1), img: img });
                 i += img ? 2 : 1; continue;
             }
             if (c === ']') {
                 var op = brackets.length ? brackets[brackets.length - 1] : null;
                 if (!op) { text += c; i++; continue; }
-                if (!op.active) { brackets.pop(); text += c; i++; continue; }
+                if (!op.img && brackets.length <= inactiveBelow) { popBracket(); text += c; i++; continue; }
                 var res = null, j = i + 1, label = i - op.pos <= MAX_LABEL ? src.slice(op.pos, i) : null;
                 if (src.charAt(j) === '(') {
                     var tail = parseTail(src, j, meter);
@@ -8967,14 +8972,14 @@ window.sednaUi = window.sednaUi || {};
                     if (ref) res = { dest: ref.dest, title: ref.title, end: end };
                 }
                 if (!res) {
-                    brackets.pop(); text += c; i++; continue;
+                    popBracket(); text += c; i++; continue;
                 }
                 flush();
                 var kids = nodes.splice(op.idx).slice(1);
                 emphasis(kids);
                 nodes.push({ t: op.img ? 'img' : 'link', dest: res.dest, title: res.title, kids: kids });
-                brackets.pop();
-                if (!op.img) for (var b = 0; b < brackets.length; b++) if (!brackets[b].img) brackets[b].active = false;
+                popBracket();
+                if (!op.img) inactiveBelow = brackets.length;
                 i = res.end; continue;
             }
             if (c === '<') {
