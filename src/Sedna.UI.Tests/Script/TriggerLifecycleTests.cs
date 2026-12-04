@@ -44,4 +44,23 @@ public class TriggerLifecycleTests : ScriptTestBase
 
         await page.WaitForFunctionAsync("() => !document.getElementById('p').matches(':popover-open')");
     }
+
+    /// <summary>
+    /// A render can remove the invoker in the task that opened the panel, before the panel's `toggle` event is
+    /// dispatched. The panel closes all the same: what it hangs off is known when it opens, not when the event arrives.
+    /// </summary>
+    [Fact]
+    public async Task A_popover_closes_when_its_invoker_is_removed_in_the_task_that_opened_it()
+    {
+        if (NoBrowser) return;
+        var page = await Open("""
+            <button type="button" id="t" popovertarget="p">Details</button>
+            <div class="popover" id="p" popover>Three letters wait to be sent.</div>
+            """);
+
+        await Js.Run(page, "() => { const t = document.getElementById('t'); t.click(); t.remove(); }");
+
+        await Assertions.Expect(page.Locator("#p")).Not.ToBeVisibleAsync(new() { Timeout = 5000 });
+        Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('p').matches(':popover-open')"));
+    }
 }

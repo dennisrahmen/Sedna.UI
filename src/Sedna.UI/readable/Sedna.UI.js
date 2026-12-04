@@ -419,7 +419,8 @@ window.sednaUi = window.sednaUi || {};
                                       dialog that is closing and still matches :modal.
      ui._.layer.onChange(fn)          calls fn(closingDialog | null) whenever a modal
                                       dialog opens or closes.
-     ui._.layer.whenGone(el, fn)      calls fn once, when `el` leaves the document — a
+     ui._.layer.whenGone(el, fn)      calls fn once, when `el` leaves the document, or
+                                      at once if it already has — a
                                       trigger a render removed while its hint or its
                                       panel was showing. Returns a function that stops
                                       watching.
@@ -498,6 +499,8 @@ window.sednaUi = window.sednaUi || {};
     }
     function whenGone(el, fn) {
         if (!el) return function () { };
+        // Already out of the document: there is no later mutation to wait for.
+        if (!el.isConnected) { try { fn(); } catch (e) { /* nothing else to run */ } return function () { }; }
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {
@@ -2121,11 +2124,25 @@ window.sednaUi = window.sednaUi || {};
        button an open popover hangs off leaves the panel pointing at nothing. It closes,
        as it would on a scroll that moved the trigger away (ui._.layer.whenGone). A menu
        does the same from 22-menu.js, where it opens. */
+    /* What the panel hangs off is read when it opens — `beforetoggle` runs inside the call that opens
+       it — and not when `toggle` arrives, a task later, by which time a render may have removed the
+       invoker and left nothing to find. */
+    var openedFrom = new WeakMap();
+    function invokerOf(panel, source) {
+        return source || (ui.popover ? ui.popover.triggerOf(panel)
+            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+    }
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        var trigger = invokerOf(panel, e.source);
+        if (trigger) openedFrom.set(panel, trigger); else openedFrom.delete(panel);
+    }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
         if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
-        var trigger = ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+        var trigger = openedFrom.get(panel) || invokerOf(panel, null);
+        openedFrom.delete(panel);
         if (!trigger) return;
         ui._.layer.whenGone(trigger, function () {
             // A panel shared by many triggers may have moved on to another since.

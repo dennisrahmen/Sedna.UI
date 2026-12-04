@@ -213,6 +213,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function whenGone(el, fn) {
         if (!el) return function () { };
+        if (!el.isConnected) { try { fn(); } catch (e) { /* nothing else to run */ } return function () { }; }
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {
@@ -1155,11 +1156,22 @@ window.sednaUi = window.sednaUi || {};
         closePopovers(scroller);
         closeCombos(scroller);
     }, true);
+    var openedFrom = new WeakMap();
+    function invokerOf(panel, source) {
+        return source || (ui.popover ? ui.popover.triggerOf(panel)
+            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+    }
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        var trigger = invokerOf(panel, e.source);
+        if (trigger) openedFrom.set(panel, trigger); else openedFrom.delete(panel);
+    }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
         if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
-        var trigger = ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+        var trigger = openedFrom.get(panel) || invokerOf(panel, null);
+        openedFrom.delete(panel);
         if (!trigger) return;
         ui._.layer.whenGone(trigger, function () {
             var now = ui.popover ? ui.popover.triggerOf(panel) : null;
