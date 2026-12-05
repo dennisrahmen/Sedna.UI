@@ -131,10 +131,10 @@
     // The bar is in the flow, so its leaving makes the scroller taller — and near the
     // end of a page the browser answers by clamping scrollTop upwards, which reads as
     // the reader scrolling back up and brings the bar straight back. So for a moment
-    // after the bar moves, the scroll position is followed but not acted on.
+    // after the bar moves, the scroll position is followed but not acted on: until the
+    // browser reports the scrolling ended, not for a length of time.
     var lastY = new WeakMap();
-    var SETTLE_MS = 400;
-    var settledAt = new WeakMap();
+    var settling = new WeakSet();
 
     document.addEventListener('scroll', function (e) {
         var bars = document.querySelectorAll('.bottombar[data-hide-on-scroll]');
@@ -146,10 +146,10 @@
 
         var y = scroller.scrollTop;
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
-        if ((settledAt.get(scroller) || 0) > Date.now()) { lastY.set(scroller, y); return; }
+        if (settling.has(scroller)) { lastY.set(scroller, y); return; }
         // Up, and still at the very end: that is the browser clamping a scroller that grew,
         // never the reader, who leaves the end on the way up. A loaded machine can deliver the
-        // clamp after the moment above has passed, so it is recognised, not only timed out.
+        // clamp after the settling has ended, so it is recognised, not only waited out.
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
         lastY.set(scroller, y);
@@ -162,8 +162,12 @@
             if (away && !was && !bars[i].contains(document.activeElement)) bars[i].setAttribute('data-away', '');
             else if (!away && was) bars[i].removeAttribute('data-away');
             else continue;
-            settledAt.set(scroller, Date.now() + SETTLE_MS);
+            settling.add(scroller);
         }
+    }, true);
+
+    document.addEventListener('scrollend', function (e) {
+        settling.delete(e.target === document ? document.scrollingElement : e.target);
     }, true);
 
     document.addEventListener('focusin', function (e) {

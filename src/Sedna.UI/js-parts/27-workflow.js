@@ -23,9 +23,9 @@
 
    The scroll is smooth unless the reader asked for reduced motion. Only a scroll that
    follows the reader's own input — a wheel, a touch, a press, a key — can release
-   following. The diagram also scrolls when this part centres a step, and when a render
-   changes its width under the scroll position, and neither of those is the reader
-   looking away.
+   following, from the input until the browser reports the scrolling ended. The diagram
+   also scrolls when this part centres a step, and when a render changes its width under
+   the scroll position, and neither of those is the reader looking away.
 
    Out of view. Each part of a diagram — a step, a fork, a loop — that is well out of
    view carries
@@ -43,8 +43,6 @@
 
     var STATE = '_sednaWorkflow';
     var PAUSED = 'data-follow-paused';
-    // How long after the reader's input a scroll still counts as theirs.
-    var READER = 1000;
     // How long a smooth scroll gets to start moving before it is landed at once.
     var LAND = 1000;
 
@@ -113,16 +111,39 @@
 
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, input: 0, queued: 0, land: 0 };
+        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0 };
 
-        function readerInput() { state.input = Date.now(); }
-        canvas.addEventListener('wheel', readerInput, { passive: true });
-        canvas.addEventListener('touchstart', readerInput, { passive: true });
-        canvas.addEventListener('pointerdown', readerInput);
-        canvas.addEventListener('keydown', readerInput);
+        /* Whose scroll it is is decided by what happened, not by how long ago: a reader's input opens a
+           gesture, and every scroll until the browser says the scrolling has ended (`scrollend`) is that
+           gesture's, however late the browser delivers it. A gesture that moves nothing — a key on a
+           diagram with nowhere to go, a click — is closed once a frame has gone by with no scroll in it,
+           and a wheel that cannot move the diagram opens none. */
+        function open() { state.gesture = true; state.moved = false; }
+        function closeIfIdle() {
+            requestAnimationFrame(function () { if (!state.moved) state.gesture = false; });
+        }
+        // Whether a wheel can move the diagram is judged against where the diagram last was in a scroll event, not
+        // where it is now: a browser that scrolls off the main thread has moved it before the wheel is delivered.
+        canvas.addEventListener('wheel', function (e) {
+            var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
+            if ((e.deltaX < 0 && state.x > 0) || (e.deltaX > 0 && state.x < maxX) ||
+                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY)) open();
+        }, { passive: true });
+        canvas.addEventListener('touchstart', open, { passive: true });
+        canvas.addEventListener('pointerdown', open);
+        canvas.addEventListener('keydown', open);
+        canvas.addEventListener('pointerup', closeIfIdle);
+        canvas.addEventListener('pointercancel', closeIfIdle);
+        canvas.addEventListener('touchend', closeIfIdle, { passive: true });
+        canvas.addEventListener('keyup', closeIfIdle);
+        // The end of the scrolling the gesture began, not of a scroll this part made before it: one that
+        // has not moved the diagram yet leaves the gesture open.
+        canvas.addEventListener('scrollend', function () { if (state.moved) state.gesture = false; });
 
         canvas.addEventListener('scroll', function () {
-            if (Date.now() - state.input > READER) return;
+            state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
+            if (!state.gesture) return;
+            state.moved = true;
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
         });
@@ -137,6 +158,7 @@
 
         // Opens on the step at work. A diagram that fits has nowhere to scroll to.
         centre(canvas, false);
+        state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
     }
 
     function follow(canvas) {

@@ -4824,8 +4824,7 @@ window.sednaUi = window.sednaUi || {};
         moveRegion: function (step) { return moveRegion(step < 0 ? -1 : 1); }
     };
     var lastY = new WeakMap();
-    var SETTLE_MS = 400;
-    var settledAt = new WeakMap();
+    var settling = new WeakSet();
     document.addEventListener('scroll', function (e) {
         var bars = document.querySelectorAll('.bottombar[data-hide-on-scroll]');
         if (bars.length === 0) return;
@@ -4834,7 +4833,7 @@ window.sednaUi = window.sednaUi || {};
         if (!scroller || scroller.nodeType !== 1) return;
         var y = scroller.scrollTop;
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
-        if ((settledAt.get(scroller) || 0) > Date.now()) { lastY.set(scroller, y); return; }
+        if (settling.has(scroller)) { lastY.set(scroller, y); return; }
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
         lastY.set(scroller, y);
@@ -4846,8 +4845,11 @@ window.sednaUi = window.sednaUi || {};
             if (away && !was && !bars[i].contains(document.activeElement)) bars[i].setAttribute('data-away', '');
             else if (!away && was) bars[i].removeAttribute('data-away');
             else continue;
-            settledAt.set(scroller, Date.now() + SETTLE_MS);
+            settling.add(scroller);
         }
+    }, true);
+    document.addEventListener('scrollend', function (e) {
+        settling.delete(e.target === document ? document.scrollingElement : e.target);
     }, true);
     document.addEventListener('focusin', function (e) {
         var bar = e.target.closest && e.target.closest('.bottombar[data-away]');
@@ -7157,7 +7159,6 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var STATE = '_sednaWorkflow';
     var PAUSED = 'data-follow-paused';
-    var READER = 1000;
     var LAND = 1000;
     function stepAtWork(canvas) {
         var running = canvas.querySelectorAll('.workflow-step[data-state="running"]');
@@ -7208,14 +7209,28 @@ window.sednaUi = window.sednaUi || {};
     }
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, input: 0, queued: 0, land: 0 };
-        function readerInput() { state.input = Date.now(); }
-        canvas.addEventListener('wheel', readerInput, { passive: true });
-        canvas.addEventListener('touchstart', readerInput, { passive: true });
-        canvas.addEventListener('pointerdown', readerInput);
-        canvas.addEventListener('keydown', readerInput);
+        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0 };
+        function open() { state.gesture = true; state.moved = false; }
+        function closeIfIdle() {
+            requestAnimationFrame(function () { if (!state.moved) state.gesture = false; });
+        }
+        canvas.addEventListener('wheel', function (e) {
+            var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
+            if ((e.deltaX < 0 && state.x > 0) || (e.deltaX > 0 && state.x < maxX) ||
+                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY)) open();
+        }, { passive: true });
+        canvas.addEventListener('touchstart', open, { passive: true });
+        canvas.addEventListener('pointerdown', open);
+        canvas.addEventListener('keydown', open);
+        canvas.addEventListener('pointerup', closeIfIdle);
+        canvas.addEventListener('pointercancel', closeIfIdle);
+        canvas.addEventListener('touchend', closeIfIdle, { passive: true });
+        canvas.addEventListener('keyup', closeIfIdle);
+        canvas.addEventListener('scrollend', function () { if (state.moved) state.gesture = false; });
         canvas.addEventListener('scroll', function () {
-            if (Date.now() - state.input > READER) return;
+            state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
+            if (!state.gesture) return;
+            state.moved = true;
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
         });
@@ -7225,6 +7240,7 @@ window.sednaUi = window.sednaUi || {};
             state.queued = setTimeout(function () { centre(canvas, true); }, 0);
         }).observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
         centre(canvas, false);
+        state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
     }
     function follow(canvas) {
         if (!canvas) return;

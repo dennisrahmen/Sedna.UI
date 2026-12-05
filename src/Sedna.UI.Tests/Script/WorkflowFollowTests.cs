@@ -131,11 +131,6 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Centred(6));
         await Js.Run(page, "() => { window.follows = []; document.addEventListener('sedna-follow', e => window.follows.push(e.detail.following)); }");
 
-        // A scroll counts as the reader's within a second of their input. The wheel's scroll reaches the page
-        // frames after the wheel does, and on a loaded machine that can be later than a second, so this test
-        // is run on a page clock that does not move: the wheel and its scroll are the same instant.
-        await page.Clock.SetFixedTimeAsync(new DateTime(2026, 3, 2, 9, 0, 0, DateTimeKind.Utc));
-
         await Wheel(page, -2000);
         await page.WaitForFunctionAsync(Paused);
         Assert.Equal(new[] { false }, await page.EvaluateAsync<bool[]>("() => window.follows"));
@@ -150,6 +145,23 @@ public class WorkflowFollowTests : ScriptTestBase
         await Wheel(page, 2000);
         await page.WaitForFunctionAsync("() => !document.getElementById('wf').hasAttribute('data-follow-paused')");
         Assert.Equal(new[] { false, true }, await page.EvaluateAsync<bool[]>("() => window.follows"));
+    }
+
+    [Fact]
+    public async Task A_scroll_the_browser_delivers_late_is_still_the_readers()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDiagram(Diagram(running: 6));
+        await page.WaitForFunctionAsync(Centred(6));
+        await page.Clock.InstallAsync();
+
+        // The wheel reaches the diagram, and the scroll it causes reaches the page long after: a slow device, a loaded
+        // machine. What makes it the reader's is the wheel before it, not how long ago the wheel was.
+        await Js.Run(page, "() => document.getElementById('wf').dispatchEvent(new WheelEvent('wheel', { deltaX: -2000, bubbles: true }))");
+        await page.Clock.FastForwardAsync(5000);
+        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft = 0; }");
+
+        await page.WaitForFunctionAsync(Paused);
     }
 
     [Fact]
