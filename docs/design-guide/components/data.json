@@ -105,7 +105,7 @@
       { "text": "A figure over time", "instead": "/chart" }
     ],
     "goals": [ "show-a-key-figure", "show-usage-against-a-limit", "compare-with-last-period", "show-a-trend", "keep-working-through-an-outage", "see-how-things-stand", "lay-out-a-dashboard", "open-a-page-from-a-card" ],
-    "stamp": "cfa1512dc097e5a3"
+    "stamp": "874b632c0a79b6a7"
   },
   {
     "page": "/bars",
@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "cfe614197f5a7b22"
+    "stamp": "a8d1c33a7665c872"
   },
   {
     "page": "/sparkline",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "a23f3c1fbd1f16c7"
+    "stamp": "a02b0480a80780c4"
   },
   {
     "page": "/workflow-run",

@@ -29,7 +29,7 @@
     "src/Sedna.UI/css-parts/41-progress.css": "07b38d4cc62c3ba7",
     "src/Sedna.UI/css-parts/42-empty-state.css": "6381634f9193d06e",
     "src/Sedna.UI/css-parts/42-state-art.css": "100ed38817af0329",
-    "src/Sedna.UI/css-parts/47-form-file.css": "f715a06b1e5a23c4"
+    "src/Sedna.UI/css-parts/47-form-file.css": "1ef64fd16c0f06d8"
   },
   "/live-state": {
     "src/Sedna.UI.Catalogue/Components/Pages/LiveState.razor": "ae366fc1d7895346",
@@ -44,7 +44,7 @@
     "src/Sedna.UI/css-parts/18-frame-banner.css": "5a2cb68a71d9d3c3",
     "src/Sedna.UI/css-parts/41-progress.css": "07b38d4cc62c3ba7",
     "src/Sedna.UI/css-parts/42-empty-state.css": "6381634f9193d06e",
-    "src/Sedna.UI/css-parts/47-form-file.css": "f715a06b1e5a23c4",
+    "src/Sedna.UI/css-parts/47-form-file.css": "1ef64fd16c0f06d8",
     "src/Sedna.UI/css-parts/54-stat.css": "ab5d85d2d47af5ea",
     "src/Sedna.UI/css-parts/60-lists.css": "37e5effdab03c237",
     "src/Sedna.UI/css-parts/66-status-indicator.css": "90b65cbb174f90d8",
@@ -143,7 +143,7 @@
     "src/Sedna.UI/css-parts/40-skeleton.css": "33d1ee0284fcf59e",
     "src/Sedna.UI/css-parts/41-progress.css": "07b38d4cc62c3ba7",
     "src/Sedna.UI/css-parts/42-empty-state.css": "6381634f9193d06e",
-    "src/Sedna.UI/css-parts/47-form-file.css": "f715a06b1e5a23c4"
+    "src/Sedna.UI/css-parts/47-form-file.css": "1ef64fd16c0f06d8"
   },
   "/skeleton": {
     "src/Sedna.UI.Catalogue/Components/Pages/Skeleton.razor": "5e737e9b880d1be6",
@@ -163,7 +163,7 @@
     "src/Sedna.UI/css-parts/38-toasts.css": "6ed76881f00b95fe",
     "src/Sedna.UI/css-parts/40-skeleton.css": "33d1ee0284fcf59e",
     "src/Sedna.UI/css-parts/41-progress.css": "07b38d4cc62c3ba7",
-    "src/Sedna.UI/css-parts/47-form-file.css": "f715a06b1e5a23c4",
+    "src/Sedna.UI/css-parts/47-form-file.css": "1ef64fd16c0f06d8",
     "src/Sedna.UI/css-parts/54-stat.css": "ab5d85d2d47af5ea",
     "src/Sedna.UI/css-parts/60-lists.css": "37e5effdab03c237",
     "src/Sedna.UI/css-parts/62-media-and-prose.css": "4d18a320c7953065",
