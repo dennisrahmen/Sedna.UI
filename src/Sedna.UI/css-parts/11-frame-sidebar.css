@@ -65,7 +65,7 @@
 /* The name hides its own overflow, so its box has to hold the glyphs, and its capitals sit on the box's middle:
    the trim and the padding that gives its half-leading back, which the brand owns because the name is not
    in a row. Without the padding the box is the line and the ascenders and descenders are cut at a large root. */
-.brand-text > strong { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.brand-text > strong { text-box: trim-both cap alphabetic; box-sizing: content-box; min-block-size: 1lh; align-content: center; }
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--space-1);

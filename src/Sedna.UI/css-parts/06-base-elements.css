@@ -175,10 +175,13 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    hang above the middle of its line by an amount every font sets differently.
 
    So an icon's box is its glyph's em square, which the icon font draws centred, and a
-   word set in an element of its own is trimmed to its capitals and given its line back
-   in equal padding: the box is exactly as tall as before, and its capitals are in its
-   middle. Centring the row then centres what is drawn. Padding rather than margin, so a
-   label that clips its overflow — one cut short with an ellipsis — keeps its descenders.
+   word set in an element of its own is trimmed to its capitals and given its line back:
+   the box is exactly as tall as before, and its capitals are in its middle. Centring the
+   row then centres what is drawn. A label the app writes takes its line back as a minimum
+   height of one line with its content centred in it, never as padding, which the app's own
+   stylesheet replaces — so the box is the size it is untrimmed whatever padding the app gives
+   it. A component's own label gives the line back in padding, which only the library sets;
+   a label that clips its overflow clips the inline axis alone, so it keeps its descenders.
 
    Only an element can be trimmed. A word that is the row's own text node is set where
    its font puts it, so a label beside anything else is an element — a <span> holding
@@ -217,10 +220,14 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 
 :where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
-    padding-block: var(--cap-gap);
+    box-sizing: content-box;
+    min-block-size: 1lh;
+    align-content: center;
 }
-/* Code has padding of its own, which this rule must add to and not replace. */
+/* Code has padding and a border of its own, which this rule must add to and not replace. */
 :where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
-    padding-block: calc(1px + var(--cap-gap));
+    box-sizing: content-box;
+    min-block-size: 1lh;
+    align-content: center;
 }

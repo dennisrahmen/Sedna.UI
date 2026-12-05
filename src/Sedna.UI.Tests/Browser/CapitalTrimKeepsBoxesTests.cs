@@ -62,6 +62,48 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    // What an app's own stylesheet gives a label in a row: unlayered, so it replaces whatever the library sets.
+    private static readonly string[] AppPadding = ["padding:8px 12px", "padding-block:0", "padding-block:10px", "padding:0"];
+
+    public static TheoryData<string, string, string> PaddedCases()
+    {
+        var data = new TheoryData<string, string, string>();
+        foreach (var row in new[] { "sedna-row", "sedna-row-wrap" })
+            foreach (var tag in Tags) foreach (var style in AppPadding) data.Add(row, tag, style);
+        return data;
+    }
+
+    /// <summary>
+    /// A label in a library row whose box the app pads itself is the size it is without the trim, and its capitals stay on the middle
+    /// of that box. The app's padding replaces any the library sets, so the trim is given back by something the app cannot replace.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(PaddedCases))]
+    public async Task A_padded_label_in_a_library_row_keeps_its_box_and_its_capitals_on_the_middle(string row, string tag, string style)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled($$"""
+            <div style="padding:24px; width:480px">
+              <div class="{{row}}" id="plain"><{{tag}} id="t" style="text-decoration:none; {{style}}">HEHEH</{{tag}}></div>
+              <div class="{{row}}" id="opted"><{{tag}} id="o" class="own" style="text-decoration:none; {{style}}">HEHEH</{{tag}}></div>
+            </div>
+            """, deviceScaleFactor: Ink.Scale);
+        await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
+        await Js.Settle(page);
+        var a = await page.Locator("#t").BoundingBoxAsync();
+        var b = await page.Locator("#o").BoundingBoxAsync();
+        Assert.True(Math.Abs(a!.Height - b!.Height) < 0.05 && Math.Abs(a.Width - b.Width) < 0.05,
+            $"<{tag} style=\"{style}\"> in a .{row} is {a.Width:0.00} x {a.Height:0.00}px; with a class of its own, {b.Width:0.00} x {b.Height:0.00}px.");
+        // Struck, underlined, bordered and tinted tags paint more than their capitals, so their ink is not the capitals'.
+        if (tag is not ("s" or "u" or "code" or "kbd" or "mark"))
+        {
+            var ink = (await Ink.Of(page, "#t"))[0];
+            var off = Ink.Centre(ink) - (a.Y + a.Height / 2);
+            Assert.True(Math.Abs(off) <= IconTextInkTests.Tolerance, $"<{tag} style=\"{style}\"> in a .{row}: the capitals' ink is centred {off:0.00}px from its box's middle.");
+        }
+        Assert.Empty(errors);
+    }
+
     /// <summary>In a library row, where the trim is given, the box is the size it is without it.</summary>
     [Theory]
     [MemberData(nameof(RowTags))]

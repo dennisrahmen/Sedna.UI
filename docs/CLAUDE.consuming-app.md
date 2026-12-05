@@ -74,7 +74,8 @@ nothing: the library centres it.
 A label of the app's own is centred on its capitals when it is a direct child of a `.sedna-row` or
 `.sedna-row-wrap`: a `<span>`, `<strong>`, `<a>`, `<code>` or another inline text tag, with no class or
 only a `.text-*` utility. Put the label in a row to have it centred. The same tag in running text, or in
-a block the app pads itself, is set where its font puts it and its box is untouched.
+a block the app pads itself, is set where its font puts it and its box is untouched. In a row, padding the app gives the label
+changes nothing about the rule: the box is its untrimmed size, with the capitals in the middle.
 
 ### When a component needs something only this app needs
 

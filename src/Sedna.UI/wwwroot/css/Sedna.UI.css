@@ -1336,11 +1336,15 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
 :where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
-    padding-block: var(--cap-gap);
+    box-sizing: content-box;
+    min-block-size: 1lh;
+    align-content: center;
 }
 :where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
-    padding-block: calc(1px + var(--cap-gap));
+    box-sizing: content-box;
+    min-block-size: 1lh;
+    align-content: center;
 }
 }
 @layer sedna.frame {
@@ -1401,7 +1405,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 .brand-text > * { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
-.brand-text > strong { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.brand-text > strong { text-box: trim-both cap alphabetic; box-sizing: content-box; min-block-size: 1lh; align-content: center; }
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--space-1);
@@ -13645,7 +13649,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
     white-space: nowrap;
 }
 .cal-mark > i { color: var(--muted); font-size: var(--text-3); }
-.cal-mark > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.cal-mark > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; box-sizing: content-box; min-block-size: 1lh; align-content: center; }
 button.cal-mark { cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast); }
 button.cal-mark:hover { background: var(--bg-hover); color: var(--fg); }
 button.cal-mark:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }

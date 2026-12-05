@@ -2567,10 +2567,13 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    hang above the middle of its line by an amount every font sets differently.
 
    So an icon's box is its glyph's em square, which the icon font draws centred, and a
-   word set in an element of its own is trimmed to its capitals and given its line back
-   in equal padding: the box is exactly as tall as before, and its capitals are in its
-   middle. Centring the row then centres what is drawn. Padding rather than margin, so a
-   label that clips its overflow — one cut short with an ellipsis — keeps its descenders.
+   word set in an element of its own is trimmed to its capitals and given its line back:
+   the box is exactly as tall as before, and its capitals are in its middle. Centring the
+   row then centres what is drawn. A label the app writes takes its line back as a minimum
+   height of one line with its content centred in it, never as padding, which the app's own
+   stylesheet replaces — so the box is the size it is untrimmed whatever padding the app gives
+   it. A component's own label gives the line back in padding, which only the library sets;
+   a label that clips its overflow clips the inline axis alone, so it keeps its descenders.
 
    Only an element can be trimmed. A word that is the row's own text node is set where
    its font puts it, so a label beside anything else is an element — a <span> holding
@@ -2609,12 +2612,16 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 
 :where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
-    padding-block: var(--cap-gap);
+    box-sizing: content-box;
+    min-block-size: 1lh;
+    align-content: center;
 }
-/* Code has padding of its own, which this rule must add to and not replace. */
+/* Code has padding and a border of its own, which this rule must add to and not replace. */
 :where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class^="text-"], [class*=" text-"], [class^="sedna-"], [class*=" sedna-"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
-    padding-block: calc(1px + var(--cap-gap));
+    box-sizing: content-box;
+    min-block-size: 1lh;
+    align-content: center;
 }
 }
 
@@ -2740,7 +2747,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 /* The name hides its own overflow, so its box has to hold the glyphs, and its capitals sit on the box's middle:
    the trim and the padding that gives its half-leading back, which the brand owns because the name is not
    in a row. Without the padding the box is the line and the ascenders and descenders are cut at a large root. */
-.brand-text > strong { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.brand-text > strong { text-box: trim-both cap alphabetic; box-sizing: content-box; min-block-size: 1lh; align-content: center; }
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--space-1);
@@ -23731,8 +23738,8 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
 }
 .cal-mark > i { color: var(--muted); font-size: var(--text-3); }
 /* The count is a label of the marker's own row, so its capitals sit on the row's middle: the trim, and the
-   half-leading it removes given back as padding, so the marker is as tall as it was. */
-.cal-mark > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+   half-leading it removes given back as a minimum height of one line, so the marker is as tall as it was. */
+.cal-mark > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; box-sizing: content-box; min-block-size: 1lh; align-content: center; }
 button.cal-mark { cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast); }
 button.cal-mark:hover { background: var(--bg-hover); color: var(--fg); }
 button.cal-mark:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
