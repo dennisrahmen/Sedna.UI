@@ -16,6 +16,7 @@ public class TrimScopeKeepsComponentBoxesTests : ScriptTestBase
         { "nav-link > span", """<nav class="nav" style="width:240px"><div class="nav-scroll"><a class="nav-link" href="#"><i class="ri-home-line"></i><span id="t">Orders</span></a></div></nav>""", "#t", 1 },
         { "topbar-section--wrap > span", """<header class="topbar"><div class="topbar-section topbar-section--wrap" style="width:320px"><span id="t">Orders are read from the depot feed and may be a few minutes behind the warehouse system</span></div></header>""", "#t", 2 },
         { "output-frame", """<ol role="list" class="output-frames" style="width:90rem"><li class="output-frame" id="t"><span>Orders.Pricing.PriceListResolver.Resolve(String currency)</span> <a class="output-frame-loc" href="#">PriceListResolver.cs:58</a></li></ol>""", "#t", 1 },
+        { "file-batch-main", """<div class="file-batch" style="width:520px"><span class="file-batch-main" id="t"><span class="file-batch-title">Uploading 3 of 5</span><span class="file-meta"><span>45%</span><span>2.1 MB/s</span><span>12 s left</span></span></span></div>""", "#t", 1 },
         { "card-head-right", """<div class="card" style="width:420px"><div class="card-head"><strong>Order</strong><div class="card-head-right" id="t"><span class="text-muted">Updated 2 min ago</span></div></div></div>""", "#t", 1 },
     };
 

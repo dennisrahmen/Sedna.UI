@@ -5888,7 +5888,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: flex-start;
     column-gap: var(--space-4);
     row-gap: var(--space-1);
 }
