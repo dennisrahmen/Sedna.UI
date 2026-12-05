@@ -292,7 +292,7 @@ public class NavTests : ScriptTestBase
     [Fact]
     public async Task A_reversal_within_one_touch_brings_the_bar_back_before_the_finger_lifts()
     {
-        if (NoBrowser || Environment.GetEnvironmentVariable("SEDNA_UI_BROWSER") != "chromium") return;
+        if (NoBrowser || !BrowserEngine.HasRawTouch) return;
         var (page, _) = await OpenStyled(BottombarFixture);
         var cdp = await page.Context.NewCDPSessionAsync(page);
         await cdp.SendAsync("Emulation.setTouchEmulationEnabled", new Dictionary<string, object> { ["enabled"] = true, ["maxTouchPoints"] = 1 });

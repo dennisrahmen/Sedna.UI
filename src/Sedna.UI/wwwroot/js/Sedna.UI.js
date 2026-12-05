@@ -7184,6 +7184,11 @@ window.sednaUi = window.sednaUi || {};
         }));
     }
     var SCROLL_KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
+    function rangeOf(canvas) {
+        var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
+        var rtl = getComputedStyle(canvas).direction === 'rtl';
+        return { x0: rtl ? -maxX : 0, x1: rtl ? 0 : maxX, y0: 0, y1: maxY };
+    }
     function centre(canvas, smooth) {
         var state = canvas[STATE];
         var step = stepAtWork(canvas);
@@ -7195,44 +7200,59 @@ window.sednaUi = window.sednaUi || {};
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
-        var toX = Math.min(Math.max(left + dx, 0), canvas.scrollWidth - canvas.clientWidth);
-        var toY = Math.min(Math.max(top + dy, 0), canvas.scrollHeight - canvas.clientHeight);
+        var range = rangeOf(canvas);
+        var toX = Math.min(Math.max(left + dx, range.x0), range.x1);
+        var toY = Math.min(Math.max(top + dy, range.y0), range.y1);
         clearTimeout(state.land);
-        if (Math.abs(toX - left) < 0.5 && Math.abs(toY - top) < 0.5) { state.own = false; return; }
-        state.own = true;
+        if (Math.abs(toX - left) <= 1 && Math.abs(toY - top) <= 1) { state.own = null; return; }
+        state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top) };
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
         if (!smoothly) return;
         state.land = setTimeout(function () {
-            if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
+            if (canvas.scrollLeft === left && canvas.scrollTop === top) { state.own = null; centre(canvas, false); }
         }, LAND);
     }
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, own: false, wheel: null, queued: 0, land: 0 };
+        var state = canvas[STATE] = { following: true, own: null, wheel: null, queued: 0, land: 0 };
         function judge() {
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
         }
-        function take() { state.own = false; }
         function mine() {
-            if (state.own && state.wheel && !state.wheel.defaultPrevented) state.own = false;
-            state.wheel = null;
-            return state.own;
+            var o = state.own;
+            if (!o) return false;
+            if (state.wheel) {
+                var w = state.wheel;
+                state.wheel = null;
+                if (!w.defaultPrevented) { state.own = null; return false; }
+            }
+            var d = Math.hypot(o.x - canvas.scrollLeft, o.y - canvas.scrollTop);
+            if (d > Math.max(o.d, 1) + 0.5) { state.own = null; return false; }
+            o.d = d;
+            return true;
         }
-        canvas.addEventListener('wheel', function (e) { if (state.own) state.wheel = e; }, { passive: true });
-        canvas.addEventListener('touchmove', take, { passive: true });
-        canvas.addEventListener('keydown', function (e) { if (SCROLL_KEYS[e.key]) take(e); });
-        canvas.addEventListener('pointerdown', function (e) {
-            if (e.target !== canvas) return;
-            var r = canvas.getBoundingClientRect(), zoom = ui._.zoomOf(canvas);
-            if (e.clientX - r.left > (canvas.clientLeft + canvas.clientWidth) * zoom ||
-                e.clientY - r.top > (canvas.clientTop + canvas.clientHeight) * zoom) take(e);
+        function room(dx, dy) {
+            var r = rangeOf(canvas), x = canvas.scrollLeft, y = canvas.scrollTop;
+            return (dx < 0 && x > r.x0 + 0.5) || (dx > 0 && x < r.x1 - 0.5) || (dy < 0 && y > r.y0 + 0.5) || (dy > 0 && y < r.y1 - 0.5);
+        }
+        canvas.addEventListener('wheel', function (e) {
+            if (!state.own) return;
+            var across = e.shiftKey && !e.deltaX;
+            if (room(across ? e.deltaY : e.deltaX, across ? 0 : e.deltaY)) state.wheel = e;
+        }, { passive: true });
+        canvas.addEventListener('touchmove', function () { if (state.own) state.own = null; }, { passive: true });
+        canvas.addEventListener('keydown', function (e) {
+            if (!state.own || !SCROLL_KEYS[e.key]) return;
+            var r = rangeOf(canvas);
+            if (r.x1 - r.x0 > 0.5 || r.y1 - r.y0 > 0.5) state.own = null;
         });
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
         canvas.addEventListener('scrollend', function () {
-            if (mine()) state.own = false;
+            if (mine()) state.own = null;
             else judge();
         });
+        new ResizeObserver(function () { if (!canvas.clientWidth && !canvas.clientHeight) state.own = null; }).observe(canvas);
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
             clearTimeout(state.queued);

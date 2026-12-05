@@ -414,4 +414,107 @@ public class WorkflowFollowTests : ScriptTestBase
 
         await page.WaitForFunctionAsync(Paused);
     }
+
+    private static string Rtl(string html) => html.Replace("<div style=\"width: 600px\">", "<div dir=\"rtl\" style=\"width: 600px\">", StringComparison.Ordinal);
+
+    [Fact]
+    public async Task A_diagram_in_a_right_to_left_page_follows_the_step_at_work()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDiagram(Rtl(Diagram(running: 6)));
+        await page.WaitForFunctionAsync(Centred(6));
+
+        await Js.Run(page, Move(6, 8));
+        await page.WaitForFunctionAsync(Centred(8));
+        await Js.Run(page, Move(8, 3));
+        await page.WaitForFunctionAsync(Centred(3));
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+    }
+
+    [Fact]
+    public async Task In_a_right_to_left_page_the_reader_scrolling_away_releases_it_and_back_takes_it_up_again()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDiagram(Rtl(Diagram(running: 6)));
+        await page.WaitForFunctionAsync(Centred(6));
+        await Js.ScrollAtRest(page, "#wf");
+        var at = await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft");
+
+        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft = 0; }");
+        await page.WaitForFunctionAsync(Paused);
+        await Js.ScrollAtRest(page, "#wf");
+        await Js.Run(page, $"() => {{ document.getElementById('wf').scrollLeft = {at.ToString(System.Globalization.CultureInfo.InvariantCulture)}; }}");
+        await page.WaitForFunctionAsync("() => !document.getElementById('wf').hasAttribute('data-follow-paused')");
+    }
+
+    [Fact]
+    public async Task A_wheel_that_cannot_move_the_diagram_does_not_take_the_scroll_from_the_library()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await MoveAndStart(page, 6, 8);
+        // Turning down a diagram that only goes across moves nothing.
+        var box = await page.Locator("#wf").BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + box.Width / 2, box.Y + box.Height / 2);
+        await page.Mouse.WheelAsync(0, 300);
+
+        await AssertFollowedWithoutLettingGo(page, 8);
+    }
+
+    [Fact]
+    public async Task A_scroll_that_moves_away_from_where_the_library_is_going_is_the_readers_whatever_made_it()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await MoveAndStart(page, 6, 8);
+        // A focus that scrolls the diagram back: no wheel, touch, key or press in it.
+        await Js.Run(page, "() => { const n = document.getElementById('n0'); n.tabIndex = 0; n.focus(); }");
+
+        await page.WaitForFunctionAsync(Paused);
+    }
+
+    [Fact]
+    public async Task A_diagram_hidden_in_the_middle_of_a_scroll_leaves_no_mark_behind()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await MoveAndStart(page, 6, 8);
+        await Js.Run(page, "() => { document.getElementById('wf').parentElement.style.display = 'none'; }");
+        await Js.Frames(page, 4);
+        await Js.Run(page, "() => { document.getElementById('wf').parentElement.style.display = ''; }");
+        await Js.Frames(page, 4);
+        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft = 0; }");
+
+        await page.WaitForFunctionAsync(Paused);
+    }
+
+    [Fact]
+    public async Task A_focus_that_scrolls_the_diagram_after_it_was_hidden_in_the_middle_of_a_scroll_is_the_readers()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await MoveAndStart(page, 6, 8);
+        await Js.Run(page, "() => { document.getElementById('wf').parentElement.style.display = 'none'; }");
+        await Js.Frames(page, 4);
+        await Js.Run(page, "() => { document.getElementById('wf').parentElement.style.display = ''; }");
+        await Js.Frames(page, 4);
+        await Js.Run(page, "() => { const n = document.getElementById('n0'); n.tabIndex = 0; n.focus(); }");
+
+        await page.WaitForFunctionAsync(Paused);
+    }
+
+    [Fact]
+    public async Task A_target_within_a_pixel_is_not_scrolled_to_and_leaves_no_mark_behind()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        // Nudged a little from the middle, then the run touches the step again: the way to the middle is under a pixel.
+        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft += 0.6; }");
+        await Js.ScrollAtRest(page, "#wf");
+        await Js.Run(page, "() => { const s = document.getElementById('s6'); s.dataset.state = 'done'; s.dataset.state = 'running'; }");
+        await Js.Frames(page, 6);
+        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft = 0; }");
+
+        await page.WaitForFunctionAsync(Paused);
+    }
 }

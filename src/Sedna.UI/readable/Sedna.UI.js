@@ -11337,14 +11337,22 @@ window.sednaUi = window.sednaUi || {};
         }));
     }
 
-    /* Whose scroll it is is decided by what the diagram can know: this part's own scrolls are marked, and
-       every other scroll is the reader's. The mark goes up when this part scrolls the diagram and comes down
-       at that scroll's `scrollend`, or when this part scrolls it again, or when the reader's input that can
-       scroll it arrives — a wheel, a finger dragging, a key that scrolls, the press on a scrollbar — and
-       from then on the scrolling is theirs. Nothing is held for a reader's input that moves nothing, so a
-       Tab out, a press released elsewhere or a wheel the app cancelled leave nothing behind, and the order
-       the browser delivers a wheel and the scroll it caused in does not matter. */
+    /* Whose scroll it is is decided by what the diagram can know. This part marks the scroll it makes, with the
+       place it sent the diagram to; a scroll event is its own while the diagram is going to that place, each one
+       nearer than the last, and the reader's when it moves away from it or comes with the diagram already there.
+       The mark comes down at that scroll's `scrollend`, when this part scrolls again, when the diagram is no
+       longer drawn, and when the reader's input that can move it arrives — a wheel that turns the way the
+       diagram can go, a finger dragging, a key that scrolls it. A scroll that goes nowhere, or less than a pixel,
+       is not marked, because no browser reports its end. Nothing is held for an input that moves nothing: a Tab
+       out, a press released elsewhere or a wheel the app cancelled leave nothing behind. */
     var SCROLL_KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
+
+    // The positions the diagram can be scrolled to, in the diagram's own direction.
+    function rangeOf(canvas) {
+        var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
+        var rtl = getComputedStyle(canvas).direction === 'rtl';
+        return { x0: rtl ? -maxX : 0, x1: rtl ? 0 : maxX, y0: 0, y1: maxY };
+    }
 
     function centre(canvas, smooth) {
         var state = canvas[STATE];
@@ -11360,13 +11368,17 @@ window.sednaUi = window.sednaUi || {};
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
-        // Where it can go: a diagram that cannot scroll one way is held where it is that way, and a
-        // scroll that goes nowhere has no scrollend to take the mark down, so it is not marked.
-        var toX = Math.min(Math.max(left + dx, 0), canvas.scrollWidth - canvas.clientWidth);
-        var toY = Math.min(Math.max(top + dy, 0), canvas.scrollHeight - canvas.clientHeight);
+        // Where it can go, in the direction the diagram runs: scrollLeft is 0 to the most in a left-to-right
+        // diagram and the most negative to 0 in a right-to-left one. A diagram that cannot scroll one way is
+        // held where it is that way.
+        var range = rangeOf(canvas);
+        var toX = Math.min(Math.max(left + dx, range.x0), range.x1);
+        var toY = Math.min(Math.max(top + dy, range.y0), range.y1);
         clearTimeout(state.land);
-        if (Math.abs(toX - left) < 0.5 && Math.abs(toY - top) < 0.5) { state.own = false; return; }
-        state.own = true;
+        // A scroll that goes nowhere, or less than a pixel, has no scrollend to take the mark down — a
+        // browser does not report one for it — so it is not marked and not made.
+        if (Math.abs(toX - left) <= 1 && Math.abs(toY - top) <= 1) { state.own = null; return; }
+        state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top) };
         // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
         // a burst of changes would overshoot by the sum of them.
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
@@ -11374,43 +11386,62 @@ window.sednaUi = window.sednaUi || {};
         // A smooth scroll runs on animation frames, and a tab that is not being painted
         // gets none: one that has not moved by now is landed at once.
         state.land = setTimeout(function () {
-            if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
+            if (canvas.scrollLeft === left && canvas.scrollTop === top) { state.own = null; centre(canvas, false); }
         }, LAND);
     }
 
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, own: false, wheel: null, queued: 0, land: 0 };
+        var state = canvas[STATE] = { following: true, own: null, wheel: null, queued: 0, land: 0 };
 
         function judge() {
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
         }
-        // The reader's input that can scroll the diagram takes the scrolling from this part. A wheel is
-        // taken at the next scroll, once the app has had its say: one it cancels moves nothing.
-        function take() { state.own = false; }
+        // Whether this scroll is the one this part made. It is, while the diagram is going to the place it was
+        // sent to: each scroll event is nearer to it than the one before. One that moves away from it, or that
+        // comes while the diagram already rests there, is the reader's — a drag on an overlay scrollbar, a
+        // focus that scrolls, a selection that is dragged past the edge — whatever input made it.
         function mine() {
-            if (state.own && state.wheel && !state.wheel.defaultPrevented) state.own = false;
-            state.wheel = null;
-            return state.own;
+            var o = state.own;
+            if (!o) return false;
+            if (state.wheel) {
+                var w = state.wheel;
+                state.wheel = null;
+                if (!w.defaultPrevented) { state.own = null; return false; }
+            }
+            var d = Math.hypot(o.x - canvas.scrollLeft, o.y - canvas.scrollTop);
+            if (d > Math.max(o.d, 1) + 0.5) { state.own = null; return false; }
+            o.d = d;
+            return true;
         }
-        canvas.addEventListener('wheel', function (e) { if (state.own) state.wheel = e; }, { passive: true });
-        canvas.addEventListener('touchmove', take, { passive: true });
-        canvas.addEventListener('keydown', function (e) { if (SCROLL_KEYS[e.key]) take(e); });
-        // A press on the scrollbar: past the edge of what the diagram's content fills.
-        canvas.addEventListener('pointerdown', function (e) {
-            if (e.target !== canvas) return;
-            var r = canvas.getBoundingClientRect(), zoom = ui._.zoomOf(canvas);
-            if (e.clientX - r.left > (canvas.clientLeft + canvas.clientWidth) * zoom ||
-                e.clientY - r.top > (canvas.clientTop + canvas.clientHeight) * zoom) take(e);
+        // A wheel is the reader's when it can move the diagram the way it turns — across, or with shift down a
+        // diagram that runs across — and is taken at the next scroll, once the app has had its say: a wheel it
+        // cancels moves nothing. A finger drags it, and a key that scrolls moves it, where the diagram has room.
+        function room(dx, dy) {
+            var r = rangeOf(canvas), x = canvas.scrollLeft, y = canvas.scrollTop;
+            return (dx < 0 && x > r.x0 + 0.5) || (dx > 0 && x < r.x1 - 0.5) || (dy < 0 && y > r.y0 + 0.5) || (dy > 0 && y < r.y1 - 0.5);
+        }
+        canvas.addEventListener('wheel', function (e) {
+            if (!state.own) return;
+            var across = e.shiftKey && !e.deltaX;
+            if (room(across ? e.deltaY : e.deltaX, across ? 0 : e.deltaY)) state.wheel = e;
+        }, { passive: true });
+        canvas.addEventListener('touchmove', function () { if (state.own) state.own = null; }, { passive: true });
+        canvas.addEventListener('keydown', function (e) {
+            if (!state.own || !SCROLL_KEYS[e.key]) return;
+            var r = rangeOf(canvas);
+            if (r.x1 - r.x0 > 0.5 || r.y1 - r.y0 > 0.5) state.own = null;
         });
 
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
         // The end of the scrolling is the last look at where it left the diagram, and takes the mark down.
         canvas.addEventListener('scrollend', function () {
-            if (mine()) state.own = false;
+            if (mine()) state.own = null;
             else judge();
         });
+        // A diagram that is no longer drawn gets no scrolling and no end to it.
+        new ResizeObserver(function () { if (!canvas.clientWidth && !canvas.clientHeight) state.own = null; }).observe(canvas);
 
         // One render rewrites several states at once — the step that finished and the
         // one that started — so the scroll waits for the last of them.
