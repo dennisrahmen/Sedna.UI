@@ -47,7 +47,7 @@
       { "text": "A person", "instead": "/avatar" }
     ],
     "goals": [ "tell-agents-apart", "talk-to-an-agent" ],
-    "stamp": "4bbe1c48c71d6713"
+    "stamp": "48fbf314fd178404"
   },
   {
     "page": "/mochi",
@@ -84,7 +84,7 @@
       { "text": "A destructive confirmation the app asks for", "instead": "/modal#destructive-confirm" }
     ],
     "goals": [ "show-the-agents-reasoning", "check-the-tools-an-agent-ran", "approve-an-agent-action", "answer-an-agents-question", "follow-an-agents-plan", "ask-an-agent" ],
-    "stamp": "59b2690d50813523"
+    "stamp": "8720875f079db998"
   },
   {
     "page": "/agent-chat",
@@ -103,7 +103,7 @@
       { "text": "A spoken conversation", "instead": "/voice" }
     ],
     "goals": [ "highlight-what-the-agent-is-on", "show-an-answer-being-written", "show-context-usage", "ask-an-agent", "cite-sources", "rate-an-answer", "write-a-prompt", "choose-a-model", "suggest-the-rest", "act-on-selected-text", "restore-a-checkpoint" ],
-    "stamp": "0542ab1967566eb6"
+    "stamp": "f7bd0c59f6d4af23"
   },
   {
     "page": "/assistant-panels",
@@ -135,6 +135,6 @@
       { "text": "A typed conversation with an agent", "instead": "/agent-chat" }
     ],
     "goals": [ "talk-to-an-agent", "pick-a-microphone" ],
-    "stamp": "2780b2b9fc0089fe"
+    "stamp": "200e89e367771e8e"
   }
 ]

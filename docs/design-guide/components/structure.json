@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "0786a8161fb04bd5"
+    "stamp": "60bd0e17670f8bdb"
   },
   {
     "page": "/breadcrumbs",
@@ -72,7 +72,7 @@
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
     "goals": [ "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers" ],
-    "stamp": "46567133f02e3c7e"
+    "stamp": "67fcb05a0564ad76"
   },
   {
     "page": "/grid",
@@ -147,7 +147,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
-    "stamp": "5c3cb6bcc73e631c"
+    "stamp": "5a8a925d1d8c1153"
   },
   {
     "page": "/tree",
@@ -164,7 +164,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "9309f0d98d4760ce"
+    "stamp": "5c56bc0fcfd0aa0c"
   },
   {
     "page": "/timeline",

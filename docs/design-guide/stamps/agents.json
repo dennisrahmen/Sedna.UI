@@ -11,7 +11,7 @@
     "src/Sedna.UI/chart-parts/10-model.js": "8aa5e37a3eede187",
     "src/Sedna.UI/css-parts/52-avatar.css": "e85825a71cfc682c",
     "src/Sedna.UI/css-parts/66-agent-avatar.css": "9ec1deda689f93a5",
-    "src/Sedna.UI/js-parts/27-workflow.js": "31928476aaad7541"
+    "src/Sedna.UI/js-parts/27-workflow.js": "56a9a66bbd19a317"
   },
   "/agent-chat": {
     "src/Sedna.UI.Catalogue/Components/Pages/AgentChat.razor": "7efd2d9e6b0ecc24",
@@ -26,7 +26,7 @@
     "src/Sedna.UI.Catalogue/Examples/AgentChat/SendStates.razor": "21d3a351721edfc9",
     "src/Sedna.UI.Catalogue/Examples/AgentChat/Streaming.razor": "08852892cac6c459",
     "src/Sedna.UI.Catalogue/Examples/AgentChat/Turn.razor": "08c8f7bb0b21d5c2",
-    "src/Sedna.UI/css-parts/06-base-elements.css": "5b066065c5c78c22",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "9f8ba3ebc9e25cfc",
     "src/Sedna.UI/css-parts/13-frame-topbar.css": "7a0488ded078d853",
     "src/Sedna.UI/css-parts/31-kbd.css": "64b778c48b8665ca",
     "src/Sedna.UI/css-parts/34-forms.css": "e43f3e14b65f2fea",
@@ -55,7 +55,7 @@
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/23-combo.js": "c44195917a738013",
     "src/Sedna.UI/js-parts/23-ghost.js": "c52fd6271e6b0181",
-    "src/Sedna.UI/js-parts/27-workflow.js": "31928476aaad7541"
+    "src/Sedna.UI/js-parts/27-workflow.js": "56a9a66bbd19a317"
   },
   "/agent-status": {
     "src/Sedna.UI.Catalogue/Components/Pages/AgentStatus.razor": "640fef1393c7a48a",
@@ -79,7 +79,7 @@
     "src/Sedna.UI.Catalogue/Examples/AgentSteps/Steps.razor": "7b6ac721719059a7",
     "src/Sedna.UI.Catalogue/Examples/AgentSteps/Thinking.razor": "d24f5007115f5f17",
     "src/Sedna.UI.Catalogue/Examples/AgentSteps/ToolCalls.razor": "26327f1edeae828b",
-    "src/Sedna.UI/css-parts/06-base-elements.css": "5b066065c5c78c22",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "9f8ba3ebc9e25cfc",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b4a400af944090cc",
     "src/Sedna.UI/css-parts/30-cards.css": "09c17544c7bc668d",
     "src/Sedna.UI/css-parts/31-badges.css": "41e1060fba6e145c",
@@ -98,7 +98,7 @@
     "src/Sedna.UI/js-parts/21-copy.js": "23b39994ca4f6fe4",
     "src/Sedna.UI/js-parts/21-dependent.js": "d29a1b4bf9dca79f",
     "src/Sedna.UI/js-parts/21-readonly.js": "5b20258743ff7fbd",
-    "src/Sedna.UI/js-parts/27-workflow.js": "31928476aaad7541",
+    "src/Sedna.UI/js-parts/27-workflow.js": "56a9a66bbd19a317",
     "src/Sedna.UI/js-parts/28-code-block.js": "4bcd34687d4d7dca"
   },
   "/assistant-panels": {
@@ -167,7 +167,7 @@
     "src/Sedna.UI.Catalogue/Examples/Voice/Session.razor": "e8a477f4b73e7696",
     "src/Sedna.UI.Catalogue/Examples/Voice/Transcript.razor": "5f8e6762590eaaf1",
     "src/Sedna.UI.Catalogue/Examples/Voice/VoicePicker.razor": "2d6ac59733e0fb1c",
-    "src/Sedna.UI/css-parts/06-base-elements.css": "5b066065c5c78c22",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "9f8ba3ebc9e25cfc",
     "src/Sedna.UI/css-parts/33-buttons.css": "639c09078e043a74",
     "src/Sedna.UI/css-parts/34-forms.css": "e43f3e14b65f2fea",
     "src/Sedna.UI/css-parts/49-form-select-base.css": "6f6a5f05b3f08e55",
@@ -177,6 +177,6 @@
     "src/Sedna.UI/css-parts/66-chat.css": "cbc5798102ea2d1e",
     "src/Sedna.UI/css-parts/66-orb.css": "be43df8e3190da88",
     "src/Sedna.UI/css-parts/67-voice.css": "3810d2aa61d4ca1b",
-    "src/Sedna.UI/js-parts/27-workflow.js": "31928476aaad7541"
+    "src/Sedna.UI/js-parts/27-workflow.js": "56a9a66bbd19a317"
   }
 }
