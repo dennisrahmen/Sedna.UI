@@ -61,7 +61,7 @@
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one
    line, cut short with an ellipsis, so a long name never spills out of the row. */
-.brand-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-text > * { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
 /* The name hides its own overflow, so its box has to hold the glyphs, and its capitals sit on the box's middle:
    the trim and the padding that gives its half-leading back, which the brand owns because the name is not
    in a row. Without the padding the box is the line and the ascenders and descenders are cut at a large root. */

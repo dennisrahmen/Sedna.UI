@@ -96,7 +96,7 @@
 }
 .badge-text {
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);

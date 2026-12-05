@@ -124,10 +124,11 @@
 .output-source {
     display: inline-block;
     inline-size: var(--output-source-width);
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     vertical-align: top;
     color: var(--muted);
+    min-width: 0;
 }
 
 /* The columns. The message takes what is left and, below its floor, drops onto a line

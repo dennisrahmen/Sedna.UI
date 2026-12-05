@@ -152,7 +152,7 @@ a.topbar-version--pre:hover {
 .topbar-section { white-space: nowrap; }
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
 .topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
 }
 .topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }

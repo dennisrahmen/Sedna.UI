@@ -65,12 +65,13 @@
     gap: var(--space-1);
 }
 .media-player-title {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--fg);
     font-size: var(--text-5);
     font-weight: 600;
+    min-width: 0;
 }
 .media-player-actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
 /* The native audio control takes the text column's width, under the title. */

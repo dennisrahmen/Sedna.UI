@@ -86,45 +86,53 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     }
 
     /// <summary>
-    /// A label that hides its own overflow — the brand's name, an ellipsis — is a box whose edge cuts what is drawn. Its capitals
-    /// sit on its middle, so it is trimmed to them and the half-leading the trim removes is padding inside the edge that cuts:
-    /// a trim without that padding leaves the box as the capitals alone and cuts every ascender and descender. The capitals and
-    /// ascenders of the same label with its overflow visible draw the same pixels, at any root size.
+    /// A label that ends in an ellipsis is a box whose edge must cut the line sideways and nothing else: its height is its line,
+    /// or its capitals and their half-leading, and a descender or an accent that passes that is ink the box has no right to cut.
+    /// The same label with its overflow visible draws the same pixels, at any root size.
     /// </summary>
     [Theory]
     [InlineData("brand", 16)]
     [InlineData("brand", 32)]
     [InlineData("truncate-in-row", 16)]
     [InlineData("truncate-in-row", 32)]
-    public async Task A_label_that_hides_its_overflow_keeps_the_padding_its_trim_gives_back(string case_, int root)
+    [InlineData("chip", 32)]
+    [InlineData("nav-area-title", 32)]
+    [InlineData("topbar-state", 32)]
+    public async Task A_label_that_ends_in_an_ellipsis_loses_no_ink_to_its_box(string case_, int root)
     {
         if (NoBrowser) return;
-        // Capitals and ascenders only: a descender may pass the half-leading of any trimmed box by a fraction of a pixel at a
-        // large root, in the same way before and after the trim was scoped.
-        const string text = "ACHILLES Dell Tilt";
-        var markup = case_ == "brand"
-            ? $"""<div class="brand" style="width:360px"><span class="brand-text"><strong id="t">{text}</strong><span class="brand-sub">Northwind Retail</span></span></div>"""
-            : $"""<div class="sedna-row" style="width:360px"><span class="text-truncate" id="t">{text}</span></div>""";
-        var (page, errors) = await OpenStyled($"""<div style="padding:24px">{markup}</div>""");
+        const string text = "Dispatch Console gjpqy";
+        var markup = case_ switch
+        {
+            "brand" => $"""<div class="brand" style="width:360px"><span class="brand-text"><strong id="t">{text}</strong><span class="brand-sub">Northwind Retail Distribution Services</span></span></div>""",
+            "chip" => $"""<span class="chip" style="max-width:700px"><span class="chip-label" id="t">{text}</span></span>""",
+            "nav-area-title" => $"""<nav class="nav" style="width:360px"><div class="nav-area-title" id="t">{text}</div></nav>""",
+            "topbar-state" => $"""<div class="topbar-section" style="width:360px"><span id="t">{text}</span></div>""",
+            _ => $"""<div class="sedna-row" style="width:360px"><span class="text-truncate" id="t">{text}</span></div>""",
+        };
+        // A flex line, so that toggling the label's overflow below cannot move it by changing a baseline.
+        var (page, errors) = await OpenStyled($"""<div style="padding:24px; display:flex; align-items:flex-start">{markup}</div>""");
         await Js.Run(page, "r => document.documentElement.style.fontSize = r + 'px'", root);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
-        var m = await page.EvaluateAsync<double[]>("""
-            () => {
-              const t = document.getElementById('t'), cs = getComputedStyle(t);
-              const probe = document.createElement('i'); probe.style.cssText = 'position:absolute; block-size:1lh; inline-size:1cap';
-              t.append(probe); const r = probe.getBoundingClientRect(); probe.remove();
-              return [cs.getPropertyValue('text-box-trim').includes('trim-both') ? 1 : 0, parseFloat(cs.paddingTop), (r.height - r.width) / 2];
-            }
-            """);
-        Assert.True(m[0] == 0 || m[1] >= m[2] - 0.05,
-            $"The label '{case_}' at a {root}px root is trimmed to its capitals with {m[1]:0.00}px of padding, where {m[2]:0.00}px gives the half-leading back.");
+        // Only the label's own ink is compared: what is drawn round it — a chip's border, a bar's fill — is left out of both pictures.
+        await Js.Run(page, "() => { for (let a = document.getElementById('t').parentElement; a && a !== document.body; a = a.parentElement) { a.style.background = 'none'; a.style.borderColor = 'transparent'; a.style.boxShadow = 'none'; } }");
         var box = await page.Locator("#t").BoundingBoxAsync();
         var clip = new Microsoft.Playwright.Clip { X = box!.X - 12, Y = box.Y - 12, Width = box.Width + 24, Height = box.Height + 24 };
         var cut = await page.ScreenshotAsync(new() { Clip = clip });
         await Js.Run(page, "() => { const t = document.getElementById('t'); t.style.overflow = 'visible'; t.style.textOverflow = 'clip'; }");
         var whole = await page.ScreenshotAsync(new() { Clip = clip });
-        Assert.True(cut.SequenceEqual(whole), $"The label '{case_}' at a {root}px root has ink cut off by its own box ({box.Width:0.00} x {box.Height:0.00}px).");
+        var where = "";
+        if (!cut.SequenceEqual(whole))
+        {
+            var (a, b) = (Ink.Png.Decode(cut), Ink.Png.Decode(whole));
+            int x0 = int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1;
+            for (var y = 0; y < a.Height; y++)
+                for (var x = 0; x < a.Width; x++)
+                    if (a.Pixel(x, y) != b.Pixel(x, y)) { x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
+            where = $" Differs at x {x0}..{x1}, y {y0}..{y1} of a {a.Width} x {a.Height} picture whose box is x 12..{12 + box.Width:0.0}, y 12..{12 + box.Height:0.0}.";
+        }
+        Assert.True(where.Length == 0, $"The label '{case_}' at a {root}px root has ink cut off by its own box ({box.Width:0.00} x {box.Height:0.00}px).{where}");
         Assert.Empty(errors);
     }
 

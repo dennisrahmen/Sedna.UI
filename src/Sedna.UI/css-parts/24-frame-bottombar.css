@@ -168,7 +168,7 @@ html {
     width: auto;
     height: auto;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     clip-path: none;
 }
@@ -203,7 +203,7 @@ html {
     font-size: var(--text-3);
 }
 .bottombar-accessory > i { color: var(--brand-text); font-size: var(--text-6); }
-.bottombar-accessory-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bottombar-accessory-text { flex: 1; min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; }
 /* `--wrap` is for a sentence rather than a label: it takes a second line, and ends in an
    ellipsis after that. The accessory's height is a minimum, so it grows with the text. */
 .bottombar-accessory--wrap .bottombar-accessory-text {

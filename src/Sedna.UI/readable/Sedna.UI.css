@@ -2736,7 +2736,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one
    line, cut short with an ellipsis, so a long name never spills out of the row. */
-.brand-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-text > * { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
 /* The name hides its own overflow, so its box has to hold the glyphs, and its capitals sit on the box's middle:
    the trim and the padding that gives its half-leading back, which the brand owns because the name is not
    in a row. Without the padding the box is the line and the ascenders and descenders are cut at a large root. */
@@ -3118,7 +3118,7 @@ a.topbar-version--pre:hover {
 .topbar-section { white-space: nowrap; }
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
 .topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
 }
 .topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
@@ -4506,13 +4506,14 @@ a.topbar-version--pre:hover {
 .search-item:hover { background: var(--bg-hover); text-decoration: none; }
 
 .search-item-title {
-    overflow: hidden;
+    overflow-x: clip;
     color: var(--fg);
     font-size: var(--text-4);
     font-weight: 600;
     line-height: round(1.35em, 2px);
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
 }
 
 .search-item-meta {
@@ -4703,7 +4704,7 @@ a.topbar-version--pre:hover {
 .nav-area-title:not(:has(> *)) { display: block; align-content: center; text-box: trim-both cap alphabetic; }
 /* The title is one row of --topbar-height, on the brand's line: one line of words, cut
    short with an ellipsis, never a second line spilling out of the row. */
-.nav-area-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-area-title { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
 }
 
 /* ── 23-frame-topbar-nav.css → @layer sedna.frame ──────────────────────────────────────────────── */
@@ -4940,7 +4941,7 @@ html {
     width: auto;
     height: auto;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     clip-path: none;
 }
@@ -4975,7 +4976,7 @@ html {
     font-size: var(--text-3);
 }
 .bottombar-accessory > i { color: var(--brand-text); font-size: var(--text-6); }
-.bottombar-accessory-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bottombar-accessory-text { flex: 1; min-width: 0; overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; }
 /* `--wrap` is for a sentence rather than a label: it takes a second line, and ends in an
    ellipsis after that. The accessory's height is a minimum, so it grows with the text. */
 .bottombar-accessory--wrap .bottombar-accessory-text {
@@ -5758,7 +5759,7 @@ a.card.card--fill { display: flex; }
 }
 .badge-text {
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
@@ -9914,7 +9915,7 @@ fieldset.form-field > legend {
     cursor: pointer;
 }
 .form-trigger > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-5); line-height: 1; }
-.form-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.form-trigger > span { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
 .form-trigger::after {
     content: '';
     flex-shrink: 0;
@@ -11430,12 +11431,13 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > :is(.form-combo-value, .form-combo-input) { grid-column: 2; }
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-actions { grid-column: 3; }
 .form-combo-value {
-    overflow: hidden;
+    overflow-x: clip;
     padding: 0 var(--space-3);
     font-size: var(--text-4);
     text-overflow: ellipsis;
     white-space: nowrap;
     pointer-events: none;
+    min-width: 0;
 }
 .form-combo-value:not(:empty) ~ .form-combo-input::placeholder { color: transparent; }
 .form-combo-box:has(> .form-combo-input:not(:placeholder-shown)) > .form-combo-value { visibility: hidden; }
@@ -11762,7 +11764,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     background: var(--on-control);
 }
 
-.form-combo-option-text { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.form-combo-option-text { overflow-x: clip; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .form-combo-option-meta {
     flex-shrink: 0;
     margin-inline-start: auto;
@@ -11777,10 +11779,11 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .form-combo-option > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-6); }
 .form-combo-option-note {
     display: block;
-    overflow: hidden;
+    overflow-x: clip;
     color: var(--muted);
     font-size: var(--text-2);
     text-overflow: ellipsis;
+    min-width: 0;
 }
 .form-combo-option > .kbd { flex-shrink: 0; margin-inline-start: auto; }
 .form-combo-group {
@@ -13321,7 +13324,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    and is the later file, so an icon avatar inside a chip silently took the chip's
    14px and --muted instead of its own 15px — and .chip--active then recoloured it. */
 .chip > i { font-size: var(--text-5); color: var(--muted); }
-.chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-label { overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 /* A 22px .avatar--sm in a 28px chip leaves EXACTLY 3px of clearance — the chip's
    min-height is the small control tier, its block padding is 2px and its border 1px,
@@ -13855,9 +13858,10 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .bar-list-label {
     font-size: var(--text-3);
     color: var(--fg-soft);
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
 }
 .bar-list-track {
     display: block;
@@ -15291,7 +15295,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     align-content: center;
 }
 .page-head--collapse .page-head-text > p {
-    overflow: hidden;
+    overflow-x: clip;
     line-height: var(--page-head-lede);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -15301,6 +15305,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     animation-timeline: scroll();
     animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
         var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
+    min-width: 0;
 }
 /* Added to the margin and padding the head already has, so a head under a breadcrumb,
    with the page's rhythm above it, folds the same. The padding and the folded line are
@@ -16124,7 +16129,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .breadcrumb-item > a {
     display: block;
     min-inline-size: 0;
-    overflow: hidden;
+    overflow-x: clip;
     color: inherit;
     text-decoration: none;
     text-overflow: ellipsis;
@@ -16816,7 +16821,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .value-trigger[aria-disabled="true"]::after { display: none; }
 /* The value itself, so a long one truncates instead of pushing the chevron out. */
 .value-trigger > span {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
@@ -18898,7 +18903,7 @@ html { --group-head-h: 2rem; }
 
 .tree-label {
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     text-box: trim-both cap alphabetic;
@@ -19455,7 +19460,7 @@ html { --group-head-h: 2rem; }
     padding: var(--space-3) var(--space-4);
     font-size: var(--text-3);
 }
-.link-preview-body > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-preview-body > strong { overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .link-preview-body > span { color: var(--fg-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .link-preview-body > small { color: var(--muted); font-size: var(--text-2); }
 
@@ -20691,7 +20696,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
     display: block;
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -20699,7 +20704,7 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
     display: flex;
     overflow: visible;
 }
-.file-name-start { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.file-name-start { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
 .file-name-end { flex-shrink: 0; }
 /* The whole name over as many lines as it takes, for a reader who has to see every
    character of a name they did not choose — an upload straight off a phone. A token
@@ -21018,7 +21023,7 @@ dialog.lightbox::before {
 .lightbox-title {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--text-5);
@@ -21165,12 +21170,13 @@ dialog.lightbox::before {
     gap: var(--space-1);
 }
 .media-player-title {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--fg);
     font-size: var(--text-5);
     font-weight: 600;
+    min-width: 0;
 }
 .media-player-actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
 /* The native audio control takes the text column's width, under the title. */
@@ -22050,7 +22056,7 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
 }
 .agent-status > .orb { --orb-size: var(--status-orb); }
 /* Trimmed to its capitals, with its line in its padding: see 06-base-elements.css. */
-.agent-status-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-1) + var(--cap-gap)); }
+.agent-status-label { min-inline-size: 0; overflow-x: clip; text-overflow: ellipsis; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-1) + var(--cap-gap)); }
 .agent-status-time { color: var(--muted); font-size: var(--text-3); font-variant-numeric: tabular-nums; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .agent-status:has(> .btn:last-child) { padding-inline-end: calc((var(--status-h) - var(--control-height-sm)) / 2 - 1px); }
 .agent-status > .btn { border-radius: 50%; }
@@ -22598,7 +22604,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 }
 .agent-tool-name {
     min-inline-size: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--fg);
@@ -23118,7 +23124,7 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
    The icon, the dot and the avatars are all decoration to a screen reader unless the
    app names them: `aria-hidden` on the icon, a visually hidden "Live" beside the dot,
    and the people's names in the link's own text or label. */
-.cal-event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-event-title { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .cal-block .cal-event-title { white-space: normal; }
 .cal-event-icon {
     flex-shrink: 0;
@@ -23468,7 +23474,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     font-weight: 500;
     min-block-size: calc((var(--cal-lanes) + 1) * (var(--cal-event-height) + var(--space-1)) + 2 * var(--space-2));
 }
-.cal-timeline-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-timeline-label > span { overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 /* The edge, off until a column is scrolled under the label — the pinned table column's
    rule: on by default, and off while the scroller sits at its start, by the
    scroll-state query or, where there is none, by 22-scroll-edge.js's attribute. The
@@ -23660,7 +23666,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
 }
 .cal-holiday > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-4); }
 .cal-weekday > .cal-holiday { block-size: auto; min-block-size: 0; }
-.cal-holiday-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-holiday-name { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 @container cal-cell (max-width: 4.5rem) {
     .cal-holiday-name { display: none; }
 }
@@ -24353,9 +24359,10 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     background: var(--surface-soft);
     font-size: var(--text-3);
     color: var(--muted);
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
 }
 .chat-quote > strong { color: var(--fg-soft); margin-inline-end: var(--space-3); }
 
@@ -24526,7 +24533,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     font-size: var(--text-3);
     color: var(--muted);
 }
-.chat-composer-reply > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-composer-reply > span { flex: 1; min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .chat-composer-reply > strong { color: var(--fg-soft); }
 .chat-composer-files { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .chat-composer-row { display: flex; align-items: flex-end; gap: var(--space-3); }
@@ -24648,7 +24655,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     font-size: var(--text-3);
 }
 .chat-pinned > i { color: var(--muted); flex-shrink: 0; }
-.chat-pinned > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-pinned > span { flex: 1; min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .chat-pinned > span > strong { color: var(--fg-soft); margin-inline-end: var(--space-3); }
 
 /* ── Flat ───────────────────────────────────────────────────────────────────
@@ -24762,7 +24769,7 @@ html {
     padding: var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--divider);
 }
-.chat-flyover-head > strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-flyover-head > strong { flex: 1; min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .chat-flyover > .chat { flex: 1; min-height: 0; overflow-y: auto; padding-inline: var(--space-5); }
 .chat-flyover > .chat-composer { padding: var(--space-4) var(--space-5); }
 
@@ -25666,10 +25673,11 @@ button.inbox-item-title {
 .output-source {
     display: inline-block;
     inline-size: var(--output-source-width);
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     vertical-align: top;
     color: var(--muted);
+    min-width: 0;
 }
 
 /* The columns. The message takes what is left and, below its floor, drops onto a line
@@ -30244,7 +30252,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    work". */
 .text-truncate {
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
