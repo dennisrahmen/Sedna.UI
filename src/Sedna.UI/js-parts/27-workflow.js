@@ -111,14 +111,23 @@
 
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0 };
+        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0, stray: false };
 
         /* Whose scroll it is is decided by what happened, not by how long ago: a reader's input opens a
            gesture, and every scroll until the browser says the scrolling has ended (`scrollend`) is that
            gesture's, however late the browser delivers it. A gesture that moves nothing — a key on a
            diagram with nowhere to go, a click — is closed once a frame has gone by with no scroll in it,
            and a wheel that cannot move the diagram opens none. */
-        function open() { state.gesture = true; state.moved = false; }
+        function judge() {
+            var step = stepAtWork(canvas);
+            setFollowing(canvas, !step || inView(canvas, step));
+        }
+        // An input that comes after the scroll it caused — a browser that scrolls off the main thread can deliver the
+        // scroll first — owns that scroll too, for as long as the scrolling has not ended.
+        function open() {
+            state.gesture = true; state.moved = false;
+            if (state.stray) { state.moved = true; judge(); }
+        }
         function closeIfIdle() {
             requestAnimationFrame(function () { if (!state.moved) state.gesture = false; });
         }
@@ -127,7 +136,7 @@
         canvas.addEventListener('wheel', function (e) {
             var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
             if ((e.deltaX < 0 && state.x > 0) || (e.deltaX > 0 && state.x < maxX) ||
-                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY)) open();
+                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY) || state.stray) open();
         }, { passive: true });
         canvas.addEventListener('touchstart', open, { passive: true });
         canvas.addEventListener('pointerdown', open);
@@ -138,14 +147,13 @@
         canvas.addEventListener('keyup', closeIfIdle);
         // The end of the scrolling the gesture began, not of a scroll this part made before it: one that
         // has not moved the diagram yet leaves the gesture open.
-        canvas.addEventListener('scrollend', function () { if (state.moved) state.gesture = false; });
+        canvas.addEventListener('scrollend', function () { state.stray = false; if (state.moved) state.gesture = false; });
 
         canvas.addEventListener('scroll', function () {
             state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
-            if (!state.gesture) return;
+            if (!state.gesture) { state.stray = true; return; }
             state.moved = true;
-            var step = stepAtWork(canvas);
-            setFollowing(canvas, !step || inView(canvas, step));
+            judge();
         });
 
         // One render rewrites several states at once — the step that finished and the

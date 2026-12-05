@@ -165,6 +165,29 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     [Fact]
+    public async Task A_scroll_the_browser_delivers_before_the_wheel_is_still_the_readers()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDiagram(Diagram(running: 6));
+        await page.WaitForFunctionAsync(Centred(6));
+
+        // A browser that scrolls off the main thread has moved the diagram, and says so, before it delivers the wheel that
+        // moved it, so the scroll has been seen, and left alone, when the wheel arrives. The wheel owns the scroll it caused, for as long as the scrolling has not ended.
+        await Js.Run(page, """
+            () => new Promise(resolve => {
+              const w = document.getElementById('wf');
+              w.addEventListener('scroll', () => {
+                w.dispatchEvent(new WheelEvent('wheel', { deltaX: -2000, bubbles: true }));
+                resolve();
+              }, { once: true });
+              w.scrollLeft = 0;
+            })
+            """);
+
+        await page.WaitForFunctionAsync(Paused);
+    }
+
+    [Fact]
     public async Task A_scroll_the_reader_did_not_make_never_releases_it()
     {
         if (NoBrowser) return;

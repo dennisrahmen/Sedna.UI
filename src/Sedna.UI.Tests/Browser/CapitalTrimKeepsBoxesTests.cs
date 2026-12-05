@@ -171,7 +171,7 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
         // Only the label's own ink is compared: what is drawn round it — a chip's border, a bar's fill — is left out of both pictures.
-        await Js.Run(page, "() => { for (let a = document.getElementById('t').parentElement; a && a !== document.body; a = a.parentElement) { a.style.background = 'none'; a.style.borderColor = 'transparent'; a.style.boxShadow = 'none'; } }");
+        await Js.Run(page, "() => { for (let a = document.getElementById('t').parentElement; a && a !== document.body; a = a.parentElement) { a.style.background = 'none'; a.style.borderStyle = 'hidden'; a.style.boxShadow = 'none'; } }");
         var box = await page.Locator("#t").BoundingBoxAsync();
         var clip = new Microsoft.Playwright.Clip { X = box!.X - 12, Y = box.Y - 12, Width = box.Width + 24, Height = box.Height + 24 };
         var cut = await page.ScreenshotAsync(new() { Clip = clip });

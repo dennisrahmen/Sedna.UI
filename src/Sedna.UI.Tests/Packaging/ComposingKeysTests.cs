@@ -30,7 +30,7 @@ public class ComposingKeysTests
         ["26-drag.js::document.addEventListener('keydown', function (e) { >> // Alt, Ctrl and Meta with an arrow are the browser's and the system's, not a move."] = "runs while a handle, which is not a text field, carries an item",
         ["23-tabs.js::document.addEventListener('keydown', function (e) { >> if (e.altKey || e.ctrlKey || e.metaKey) return;"] = "the target is a tab",
         ["26-resize.js::document.addEventListener('keydown', function (e) { >> var el = e.target instanceof Element ? e.target : null;"] = "the target is a resize grip or the cell it sits in",
-        ["27-workflow.js::canvas.addEventListener('keydown', readerInput); >> canvas.addEventListener('wheel', readerInput, { passive: true });"] = "only stamps the time of the last reader input",
+        ["27-workflow.js::canvas.addEventListener('keydown', open); >> state.gesture = true; state.moved = false;"] = "only opens the gesture a scroll is judged by; no text is read",
         ["23-colour.js::document.addEventListener('keydown', onKeyDown); >> var area = e.target.closest && e.target.closest('[data-color-area]');"] = "the target is the colour area, which is not a text field",
         ["53-menu.js::menu.addEventListener('keydown', onKey); >> // A chord with Alt, Ctrl or Meta is the browser's, as in every list of this library."] = "the graph's menu holds buttons",
         ["53-menu.js::document.addEventListener('keydown', onEscape); >> window.addEventListener('scroll', onScroll, true);"] = "closes the graph's menu, which holds no text field",

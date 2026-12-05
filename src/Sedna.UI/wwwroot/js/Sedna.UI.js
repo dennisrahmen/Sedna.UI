@@ -7209,15 +7209,22 @@ window.sednaUi = window.sednaUi || {};
     }
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0 };
-        function open() { state.gesture = true; state.moved = false; }
+        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0, stray: false };
+        function judge() {
+            var step = stepAtWork(canvas);
+            setFollowing(canvas, !step || inView(canvas, step));
+        }
+        function open() {
+            state.gesture = true; state.moved = false;
+            if (state.stray) { state.moved = true; judge(); }
+        }
         function closeIfIdle() {
             requestAnimationFrame(function () { if (!state.moved) state.gesture = false; });
         }
         canvas.addEventListener('wheel', function (e) {
             var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
             if ((e.deltaX < 0 && state.x > 0) || (e.deltaX > 0 && state.x < maxX) ||
-                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY)) open();
+                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY) || state.stray) open();
         }, { passive: true });
         canvas.addEventListener('touchstart', open, { passive: true });
         canvas.addEventListener('pointerdown', open);
@@ -7226,13 +7233,12 @@ window.sednaUi = window.sednaUi || {};
         canvas.addEventListener('pointercancel', closeIfIdle);
         canvas.addEventListener('touchend', closeIfIdle, { passive: true });
         canvas.addEventListener('keyup', closeIfIdle);
-        canvas.addEventListener('scrollend', function () { if (state.moved) state.gesture = false; });
+        canvas.addEventListener('scrollend', function () { state.stray = false; if (state.moved) state.gesture = false; });
         canvas.addEventListener('scroll', function () {
             state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
-            if (!state.gesture) return;
+            if (!state.gesture) { state.stray = true; return; }
             state.moved = true;
-            var step = stepAtWork(canvas);
-            setFollowing(canvas, !step || inView(canvas, step));
+            judge();
         });
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
