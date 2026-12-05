@@ -494,6 +494,7 @@
     inline-size: var(--gauge-size);
     block-size: calc(var(--gauge-size) / 2);
     overflow: clip;   /* the dial is a whole circle; its unused half adds nothing to the page */
+    min-width: 0;
     color: var(--viz-1);
     transition: --gauge-fill var(--motion-slow) ease;
 }

@@ -2697,6 +2697,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
        every width in between. The rail's flyout is `position: fixed` and is not
        clipped by this. */
     overflow: clip;
+    min-width: 0;
     transition: width var(--motion-mid) ease-out;
     /* The rail's layout snaps in AFTER the width has arrived, through a zero-length
        transition delayed by the width's own duration — see the collapsed rail. */
@@ -3106,8 +3107,8 @@ a.topbar-version--pre:hover {
 .topbar > .topbar-btn--start { flex-shrink: 0; }
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
-.topbar > .topbar-section { overflow-x: clip; }
-.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
+.topbar > .topbar-section { overflow-x: clip; min-width: 0; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 0; }
 
 /* ── One line of words ─────────────────────────────────────────────────────
    The bar is one row of --topbar-height, so a word in a section stays on one line and a
@@ -3119,6 +3120,7 @@ a.topbar-version--pre:hover {
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
 .topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
     overflow-x: clip;
+    min-inline-size: 0;
     text-overflow: ellipsis;
 }
 .topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
@@ -4125,6 +4127,7 @@ a.topbar-version--pre:hover {
            column `min-width: 0` for free, and without it one wide table would widen
            the whole document and scroll the shell sideways under the toolbar. */
         overflow: clip visible;
+        min-width: 0;
     }
     .layout--flow > .content { overflow: visible; min-width: 0; }
     /* In the flow, and filling the column so a .page--fill foot still sits at the
@@ -4984,6 +4987,7 @@ html {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
+    overflow: hidden;
     white-space: normal;
     text-overflow: clip;
     line-height: round(1.3em, 2px);
@@ -10880,6 +10884,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     block-size: var(--code-cell);
     max-inline-size: 100%;
     overflow: clip;
+    min-width: 0;
     background-color: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -14298,6 +14303,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     inline-size: var(--gauge-size);
     block-size: calc(var(--gauge-size) / 2);
     overflow: clip;   /* the dial is a whole circle; its unused half adds nothing to the page */
+    min-width: 0;
     color: var(--viz-1);
     transition: --gauge-fill var(--motion-slow) ease;
 }
@@ -22721,6 +22727,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     /* Clipped rather than hidden: a hidden overflow is a scroll container, and the
        headings would stick to it instead of to the page or panel that scrolls. */
     overflow: clip;
+    min-width: 0;
     background: var(--card-bg);
     --surface-here: var(--card-bg);
     --muted-here: var(--muted);
@@ -23346,6 +23353,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     --cal-block-rest: max(0px, var(--cal-block-inner) - max(1lh, round(down, var(--cal-block-inner) - var(--space-1), 1lh)));
     padding-block-end: var(--cal-block-rest);
     overflow: clip;
+    min-width: 0;
 }
 .cal-block::after {
     content: '';
@@ -27200,6 +27208,7 @@ button.inbox-item-title {
     /* Clipped across for the ellipsis, never down: a tight line still keeps its
        descenders. */
     overflow-x: clip;
+    min-width: 0;
     color: var(--muted);
     font-size: var(--text-3);
     line-height: 1rem;

@@ -47,6 +47,7 @@
     /* Clipped rather than hidden: a hidden overflow is a scroll container, and the
        headings would stick to it instead of to the page or panel that scrolls. */
     overflow: clip;
+    min-width: 0;
     background: var(--card-bg);
     --surface-here: var(--card-bg);
     --muted-here: var(--muted);

@@ -487,6 +487,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     --cal-block-rest: max(0px, var(--cal-block-inner) - max(1lh, round(down, var(--cal-block-inner) - var(--space-1), 1lh)));
     padding-block-end: var(--cal-block-rest);
     overflow: clip;
+    min-width: 0;
 }
 .cal-block::after {
     content: '';

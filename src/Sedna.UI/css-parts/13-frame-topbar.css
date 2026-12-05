@@ -140,8 +140,8 @@ a.topbar-version--pre:hover {
 .topbar > .topbar-btn--start { flex-shrink: 0; }
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
-.topbar > .topbar-section { overflow-x: clip; }
-.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
+.topbar > .topbar-section { overflow-x: clip; min-width: 0; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 0; }
 
 /* ── One line of words ─────────────────────────────────────────────────────
    The bar is one row of --topbar-height, so a word in a section stays on one line and a
@@ -153,6 +153,7 @@ a.topbar-version--pre:hover {
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
 .topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
     overflow-x: clip;
+    min-inline-size: 0;
     text-overflow: ellipsis;
 }
 .topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }

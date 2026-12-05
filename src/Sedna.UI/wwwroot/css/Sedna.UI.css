@@ -1378,6 +1378,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     display: flex;
     flex-direction: column;
     overflow: clip;
+    min-width: 0;
     transition: width var(--motion-mid) ease-out;
     --sidebar-snap: 0s;
     --snap: var(--sidebar-snap) var(--motion-mid);
@@ -1622,12 +1623,13 @@ a.topbar-version--pre:hover {
 .topbar > .topbar-btn--start { flex-shrink: 0; }
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
-.topbar > .topbar-section { overflow-x: clip; }
-.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; }
+.topbar > .topbar-section { overflow-x: clip; min-width: 0; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 0; }
 .topbar-section { white-space: nowrap; }
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
 .topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
     overflow-x: clip;
+    min-inline-size: 0;
     text-overflow: ellipsis;
 }
 .topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
@@ -2125,6 +2127,7 @@ a.topbar-version--pre:hover {
         height: auto;
         min-height: 100dvh;
         overflow: clip visible;
+        min-width: 0;
     }
     .layout--flow > .content { overflow: visible; min-width: 0; }
     .layout--flow > .content > .page {
@@ -2633,6 +2636,7 @@ html {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
+    overflow: hidden;
     white-space: normal;
     text-overflow: clip;
     line-height: round(1.3em, 2px);
@@ -5989,6 +5993,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     block-size: var(--code-cell);
     max-inline-size: 100%;
     overflow: clip;
+    min-width: 0;
     background-color: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);
@@ -8027,6 +8032,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     inline-size: var(--gauge-size);
     block-size: calc(var(--gauge-size) / 2);
     overflow: clip;
+    min-width: 0;
     color: var(--viz-1);
     transition: --gauge-fill var(--motion-slow) ease;
 }
@@ -12957,6 +12963,7 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
     overflow: clip;
+    min-width: 0;
     background: var(--card-bg);
     --surface-here: var(--card-bg);
     --muted-here: var(--muted);
@@ -13371,6 +13378,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
     --cal-block-rest: max(0px, var(--cal-block-inner) - max(1lh, round(down, var(--cal-block-inner) - var(--space-1), 1lh)));
     padding-block-end: var(--cal-block-rest);
     overflow: clip;
+    min-width: 0;
 }
 .cal-block::after {
     content: '';
@@ -15810,6 +15818,7 @@ button.inbox-item-title {
     grid-row: 3;
     justify-self: stretch;
     overflow-x: clip;
+    min-width: 0;
     color: var(--muted);
     font-size: var(--text-3);
     line-height: 1rem;
