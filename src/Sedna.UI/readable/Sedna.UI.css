@@ -2574,7 +2574,9 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 
    Only an element can be trimmed. A word that is the row's own text node is set where
    its font puts it, so a label beside anything else is an element — a <span> holding
-   only its words, with no class or a utility class first — a component's own class first leaves it the component's.
+   only its words, with no class attribute: a class of any kind, in any place in the list, leaves the label
+   its own box, which the row centres, so what the trim does can never depend on the order of the classes
+   or on the whitespace round them.
 
    The trim is given where the library knows the label is a flex item of a row it owns —
    `.sedna-row` and `.sedna-row-wrap` — and nowhere else. A bare tag by itself may be running
@@ -2607,12 +2609,12 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
 
-:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class^="text-"], [class^="sedna-"]):not(:empty, :has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class=""]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
 /* Code has padding of its own, which this rule must add to and not replace. */
-:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class^="text-"], [class^="sedna-"]):not(:empty, :has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(1px + var(--cap-gap));
 }

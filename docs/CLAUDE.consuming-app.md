@@ -72,8 +72,10 @@ pixel off, because no rule can reach it. Text on its own — `<button class="btn
 nothing: the library centres it.
 
 A label of the app's own is centred on its capitals when it is a direct child of a `.sedna-row` or
-`.sedna-row-wrap`: a `<span>`, `<strong>`, `<a>`, `<code>` or another inline text tag, with no class or
-a `.text-*` or `.sedna-*` utility first. Put the label in a row to have it centred. The same tag in running text, or in
+`.sedna-row-wrap`: a `<span>`, `<strong>`, `<a>`, `<code>` or another inline text tag, with no `class`
+attribute at all. A label with a class — a utility such as `.text-sm` or a class of your own — is not trimmed,
+whatever the class is and wherever it stands in the list; its box is its line, which the row centres. Put the
+label in a row to have it centred. The same tag in running text, or in
 a block the app pads itself, is set where its font puts it and its box is untouched. A label of yours
 that gets padding of its own is given a class of your own (`app-tag`): the centring then leaves it alone
 and the padding is yours. Padding written for a classless label by a rule such as `.app-nav > *` replaces
