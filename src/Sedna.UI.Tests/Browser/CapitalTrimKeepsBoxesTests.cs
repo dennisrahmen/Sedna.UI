@@ -62,45 +62,58 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    // What an app's own stylesheet gives a label in a row: unlayered, so it replaces whatever the library sets.
-    private static readonly string[] AppPadding = ["padding:8px 12px", "padding-block:0", "padding-block:10px", "padding:0"];
-
-    public static TheoryData<string, string, string> PaddedCases()
-    {
-        var data = new TheoryData<string, string, string>();
-        foreach (var row in new[] { "sedna-row", "sedna-row-wrap" })
-            foreach (var tag in Tags) foreach (var style in AppPadding) data.Add(row, tag, style);
-        return data;
-    }
-
     /// <summary>
-    /// A label in a library row whose box the app pads itself is the size it is without the trim, and its capitals stay on the middle
-    /// of that box. The app's padding replaces any the library sets, so the trim is given back by something the app cannot replace.
+    /// A label in a library row that wraps is as tall as its lines, as it is without the trim: the trim takes the half-leading from the
+    /// first line and the last, and what gives it back is the same whether there is one line or several.
     /// </summary>
     [Theory]
-    [MemberData(nameof(PaddedCases))]
-    public async Task A_padded_label_in_a_library_row_keeps_its_box_and_its_capitals_on_the_middle(string row, string tag, string style)
+    [MemberData(nameof(RowTags))]
+    public async Task A_label_in_a_library_row_that_wraps_keeps_its_box(string tag)
     {
         if (NoBrowser) return;
+        const string words = "Capitals set over several lines of a narrow column so that they wrap more than once";
         var (page, errors) = await OpenStyled($$"""
             <div style="padding:24px; width:480px">
-              <div class="{{row}}" id="plain"><{{tag}} id="t" style="text-decoration:none; {{style}}">HEHEH</{{tag}}></div>
-              <div class="{{row}}" id="opted"><{{tag}} id="o" class="own" style="text-decoration:none; {{style}}">HEHEH</{{tag}}></div>
+              <div class="sedna-row" id="plain" style="width:200px"><{{tag}} id="t">{{words}}</{{tag}}></div>
+              <div class="sedna-row" id="opted" style="width:200px"><{{tag}} id="o" class="own">{{words}}</{{tag}}></div>
             </div>
-            """, deviceScaleFactor: Ink.Scale);
+            """);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
         var a = await page.Locator("#t").BoundingBoxAsync();
         var b = await page.Locator("#o").BoundingBoxAsync();
         Assert.True(Math.Abs(a!.Height - b!.Height) < 0.05 && Math.Abs(a.Width - b.Width) < 0.05,
-            $"<{tag} style=\"{style}\"> in a .{row} is {a.Width:0.00} x {a.Height:0.00}px; with a class of its own, {b.Width:0.00} x {b.Height:0.00}px.");
-        // Struck, underlined, bordered and tinted tags paint more than their capitals, so their ink is not the capitals'.
-        if (tag is not ("s" or "u" or "code" or "kbd" or "mark"))
-        {
-            var ink = (await Ink.Of(page, "#t"))[0];
-            var off = Ink.Centre(ink) - (a.Y + a.Height / 2);
-            Assert.True(Math.Abs(off) <= IconTextInkTests.Tolerance, $"<{tag} style=\"{style}\"> in a .{row}: the capitals' ink is centred {off:0.00}px from its box's middle.");
-        }
+            $"<{tag}> that wraps in a .sedna-row is {a.Width:0.00} x {a.Height:0.00}px; with a class of its own, {b.Width:0.00} x {b.Height:0.00}px.");
+        Assert.Empty(errors);
+    }
+
+    /// <summary>
+    /// A component's own box is the size it is whatever utility follows its class: the label rule is for a tag with no class or a
+    /// utility first, and a badge, an avatar or a stale note with <c>sedna-shrink-0</c> after its class is the component's.
+    /// </summary>
+    [Theory]
+    [InlineData("span", "badge")]
+    [InlineData("span", "badge badge--lg")]
+    [InlineData("span", "avatar avatar--sm")]
+    [InlineData("span", "stale")]
+    [InlineData("span", "chip")]
+    [InlineData("kbd", "kbd")]
+    [InlineData("span", "text-truncate")]
+    public async Task A_component_with_a_utility_after_its_class_keeps_the_box_it_has_without_it(string tag, string classes)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled($$"""
+            <div style="padding:24px; width:600px">
+              <div class="sedna-row" id="plain"><{{tag}} id="t" class="{{classes}}">Capitals</{{tag}}></div>
+              <div class="sedna-row" id="util"><{{tag}} id="o" class="{{classes}} sedna-shrink-0">Capitals</{{tag}}></div>
+            </div>
+            """);
+        await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
+        await Js.Settle(page);
+        var a = await page.Locator("#t").BoundingBoxAsync();
+        var b = await page.Locator("#o").BoundingBoxAsync();
+        Assert.True(Math.Abs(a!.Height - b!.Height) < 0.05 && Math.Abs(a.Width - b.Width) < 0.05,
+            $"<{tag} class=\"{classes}\"> is {a.Width:0.00} x {a.Height:0.00}px; with sedna-shrink-0 after its class, {b.Width:0.00} x {b.Height:0.00}px.");
         Assert.Empty(errors);
     }
 

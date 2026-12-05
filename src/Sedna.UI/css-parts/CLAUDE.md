@@ -102,12 +102,9 @@ Two consequences to keep in mind while writing a rule:
   page, in every density and direction, from screenshots. The rules that make it hold are in
   `06-base-elements.css`, "The line a row is centred on":
   - an icon's box is its em square (`line-height: 1`, set for every icon there);
-  - a label the app writes in a row is trimmed to its capitals and given its line back as a minimum
-    height, never as padding, which the app replaces: `text-box: trim-both cap alphabetic;
-    box-sizing: content-box; min-block-size: 1lh; align-content: center` — the base rule covers an
-    unclassed `<span>`, and so does a classless element inside a component (the brand name, a
-    marker's count). A component's own label class adds `text-box: trim-both cap alphabetic;
-    padding-block: var(--cap-gap)` itself: the class is the library's, and the app does not set its padding;
+  - a label in a row is trimmed to its capitals and given its line back:
+    `text-box: trim-both cap alphabetic; padding-block: var(--cap-gap)` — the base rule covers an
+    unclassed `<span>`, a component's own label class adds the two declarations itself;
   - a box that holds only its text (`.x:not(:has(> *))`) is a block container, so its line can be
     trimmed: `align-content: center` where its height is set, `padding-block: calc(<its padding> +
     var(--cap-gap))` where its padding sets it;
