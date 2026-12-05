@@ -271,6 +271,49 @@ public class NavTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('bar').hasAttribute('data-away')"));
     }
 
+    private const string BarAway = "() => document.getElementById('bar').hasAttribute('data-away')";
+
+    [Fact]
+    public async Task A_reversal_within_one_wheel_gesture_brings_the_bar_back_at_once()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(BottombarFixture);
+        var box = await page.Locator("#page").BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + 100, box.Y + 200);
+
+        // Down and then up with the wheel going on throughout: the scrolling has not ended in between.
+        for (var i = 0; i < 10; i++) { await page.Mouse.WheelAsync(0, 30); await Js.Frames(page, 1); }
+        await page.WaitForFunctionAsync(BarAway);
+        for (var i = 0; i < 10; i++) { await page.Mouse.WheelAsync(0, -30); await Js.Frames(page, 1); }
+
+        await page.WaitForFunctionAsync("() => !" + BarAway.Substring(6));
+    }
+
+    [Fact]
+    public async Task A_reversal_within_one_touch_brings_the_bar_back_before_the_finger_lifts()
+    {
+        if (NoBrowser || Environment.GetEnvironmentVariable("SEDNA_UI_BROWSER") != "chromium") return;
+        var (page, _) = await OpenStyled(BottombarFixture);
+        var cdp = await page.Context.NewCDPSessionAsync(page);
+        await cdp.SendAsync("Emulation.setTouchEmulationEnabled", new Dictionary<string, object> { ["enabled"] = true, ["maxTouchPoints"] = 1 });
+        var box = await page.Locator("#page").BoundingBoxAsync();
+        var x = box!.X + 100; var y0 = box.Y + 350;
+        async Task Touch(string type, double y) => await cdp.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+        {
+            ["type"] = type,
+            ["touchPoints"] = type == "touchEnd" ? Array.Empty<object>() : new object[] { new Dictionary<string, object> { ["x"] = x, ["y"] = y } }
+        });
+
+        await Touch("touchStart", y0);
+        for (var d = 10; d <= 300; d += 10) { await Touch("touchMove", y0 - d); await Js.Frames(page, 1); }
+        await page.WaitForFunctionAsync(BarAway);
+        for (var d = 290; d >= 100; d -= 10) { await Touch("touchMove", y0 - d); await Js.Frames(page, 1); }
+
+        // The finger is still down.
+        await page.WaitForFunctionAsync("() => !" + BarAway.Substring(6));
+        await Touch("touchEnd", 0);
+    }
+
     /// <summary>
     /// A frame: topbar, sidebar with a nav inside, main with a header scoped to an article,
     /// a hidden aside, an off-canvas drawer, a bottom bar, and a modeless sheet.

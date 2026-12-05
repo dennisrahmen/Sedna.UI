@@ -128,13 +128,13 @@
     // wherever on the page that happens. A few pixels either way is a trackpad settling,
     // not a decision.
     //
-    // The bar is in the flow, so its leaving makes the scroller taller — and near the
+    // The bar is in the flow, so its leaving makes the scroller taller — and at the
     // end of a page the browser answers by clamping scrollTop upwards, which reads as
-    // the reader scrolling back up and brings the bar straight back. So for a moment
-    // after the bar moves, the scroll position is followed but not acted on: until the
-    // browser reports the scrolling ended, not for a length of time.
+    // the reader scrolling back up. That clamp is recognised by what it is, a move up that
+    // lands on the very end, and is the only movement the bar causes that is not acted on:
+    // a reader's reversal of direction past the threshold brings the bar back at once, in
+    // the same gesture.
     var lastY = new WeakMap();
-    var settling = new WeakSet();
 
     document.addEventListener('scroll', function (e) {
         var bars = document.querySelectorAll('.bottombar[data-hide-on-scroll]');
@@ -146,10 +146,8 @@
 
         var y = scroller.scrollTop;
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
-        if (settling.has(scroller)) { lastY.set(scroller, y); return; }
         // Up, and still at the very end: that is the browser clamping a scroller that grew,
-        // never the reader, who leaves the end on the way up. A loaded machine can deliver the
-        // clamp after the settling has ended, so it is recognised, not only waited out.
+        // never the reader, who leaves the end on the way up.
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
         lastY.set(scroller, y);
@@ -162,12 +160,7 @@
             if (away && !was && !bars[i].contains(document.activeElement)) bars[i].setAttribute('data-away', '');
             else if (!away && was) bars[i].removeAttribute('data-away');
             else continue;
-            settling.add(scroller);
         }
-    }, true);
-
-    document.addEventListener('scrollend', function (e) {
-        settling.delete(e.target === document ? document.scrollingElement : e.target);
     }, true);
 
     document.addEventListener('focusin', function (e) {

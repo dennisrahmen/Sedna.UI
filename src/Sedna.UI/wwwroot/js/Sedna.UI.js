@@ -4824,7 +4824,6 @@ window.sednaUi = window.sednaUi || {};
         moveRegion: function (step) { return moveRegion(step < 0 ? -1 : 1); }
     };
     var lastY = new WeakMap();
-    var settling = new WeakSet();
     document.addEventListener('scroll', function (e) {
         var bars = document.querySelectorAll('.bottombar[data-hide-on-scroll]');
         if (bars.length === 0) return;
@@ -4833,7 +4832,6 @@ window.sednaUi = window.sednaUi || {};
         if (!scroller || scroller.nodeType !== 1) return;
         var y = scroller.scrollTop;
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
-        if (settling.has(scroller)) { lastY.set(scroller, y); return; }
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
         lastY.set(scroller, y);
@@ -4845,11 +4843,7 @@ window.sednaUi = window.sednaUi || {};
             if (away && !was && !bars[i].contains(document.activeElement)) bars[i].setAttribute('data-away', '');
             else if (!away && was) bars[i].removeAttribute('data-away');
             else continue;
-            settling.add(scroller);
         }
-    }, true);
-    document.addEventListener('scrollend', function (e) {
-        settling.delete(e.target === document ? document.scrollingElement : e.target);
     }, true);
     document.addEventListener('focusin', function (e) {
         var bar = e.target.closest && e.target.closest('.bottombar[data-away]');
@@ -7189,6 +7183,7 @@ window.sednaUi = window.sednaUi || {};
             detail: { following: following }
         }));
     }
+    var SCROLL_KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
     function centre(canvas, smooth) {
         var state = canvas[STATE];
         var step = stepAtWork(canvas);
@@ -7200,8 +7195,12 @@ window.sednaUi = window.sednaUi || {};
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
-        canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
+        var toX = Math.min(Math.max(left + dx, 0), canvas.scrollWidth - canvas.clientWidth);
+        var toY = Math.min(Math.max(top + dy, 0), canvas.scrollHeight - canvas.clientHeight);
         clearTimeout(state.land);
+        if (Math.abs(toX - left) < 0.5 && Math.abs(toY - top) < 0.5) { state.own = false; return; }
+        state.own = true;
+        canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
         if (!smoothly) return;
         state.land = setTimeout(function () {
             if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
@@ -7209,36 +7208,30 @@ window.sednaUi = window.sednaUi || {};
     }
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0, stray: false };
+        var state = canvas[STATE] = { following: true, own: false, wheel: null, queued: 0, land: 0 };
         function judge() {
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
         }
-        function open() {
-            state.gesture = true; state.moved = false;
-            if (state.stray) { state.moved = true; judge(); }
+        function take() { state.own = false; }
+        function mine() {
+            if (state.own && state.wheel && !state.wheel.defaultPrevented) state.own = false;
+            state.wheel = null;
+            return state.own;
         }
-        function closeIfIdle() {
-            requestAnimationFrame(function () { if (!state.moved) state.gesture = false; });
-        }
-        canvas.addEventListener('wheel', function (e) {
-            var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
-            if ((e.deltaX < 0 && state.x > 0) || (e.deltaX > 0 && state.x < maxX) ||
-                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY) || state.stray) open();
-        }, { passive: true });
-        canvas.addEventListener('touchstart', open, { passive: true });
-        canvas.addEventListener('pointerdown', open);
-        canvas.addEventListener('keydown', open);
-        canvas.addEventListener('pointerup', closeIfIdle);
-        canvas.addEventListener('pointercancel', closeIfIdle);
-        canvas.addEventListener('touchend', closeIfIdle, { passive: true });
-        canvas.addEventListener('keyup', closeIfIdle);
-        canvas.addEventListener('scrollend', function () { state.stray = false; if (state.moved) state.gesture = false; });
-        canvas.addEventListener('scroll', function () {
-            state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
-            if (!state.gesture) { state.stray = true; return; }
-            state.moved = true;
-            judge();
+        canvas.addEventListener('wheel', function (e) { if (state.own) state.wheel = e; }, { passive: true });
+        canvas.addEventListener('touchmove', take, { passive: true });
+        canvas.addEventListener('keydown', function (e) { if (SCROLL_KEYS[e.key]) take(e); });
+        canvas.addEventListener('pointerdown', function (e) {
+            if (e.target !== canvas) return;
+            var r = canvas.getBoundingClientRect(), zoom = ui._.zoomOf(canvas);
+            if (e.clientX - r.left > (canvas.clientLeft + canvas.clientWidth) * zoom ||
+                e.clientY - r.top > (canvas.clientTop + canvas.clientHeight) * zoom) take(e);
+        });
+        canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
+        canvas.addEventListener('scrollend', function () {
+            if (mine()) state.own = false;
+            else judge();
         });
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
@@ -7246,7 +7239,6 @@ window.sednaUi = window.sednaUi || {};
             state.queued = setTimeout(function () { centre(canvas, true); }, 0);
         }).observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
         centre(canvas, false);
-        state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
     }
     function follow(canvas) {
         if (!canvas) return;

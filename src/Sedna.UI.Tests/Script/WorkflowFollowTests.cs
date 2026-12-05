@@ -191,12 +191,11 @@ public class WorkflowFollowTests : ScriptTestBase
     public async Task A_scroll_the_reader_did_not_make_never_releases_it()
     {
         if (NoBrowser) return;
-        // A render that changes the diagram's width under the scroll position scrolls it,
-        // and so does the script itself — neither is the reader looking away.
+        // A render that changes the diagram's width, and the scrolls the script makes itself — neither is
+        // the reader looking away.
         var page = await OpenDiagram(Diagram(running: 6));
         await page.WaitForFunctionAsync(Centred(6));
 
-        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft = 0; }");
         await Js.Run(page, "() => { for (let i = 0; i < 10; i++) document.getElementById('m' + i).textContent = 'a much longer meta line than before'; }");
         await Js.Frames(page, 6);
         Assert.False(await page.EvaluateAsync<bool>(Paused));
@@ -271,5 +270,148 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Centred(2));
         await Js.Run(page, "() => { document.getElementById('s5').dataset.state = 'running'; document.getElementById('s8').dataset.state = 'running'; }");
         await page.WaitForFunctionAsync(Centred(8));
+    }
+
+    private const string Follows = "() => window.follows";
+
+    private async Task<IPage> Smooth(int running = 6)
+    {
+        var page = await OpenDiagram(Diagram(running), ReducedMotion.NoPreference);
+        await page.WaitForFunctionAsync(Centred(running));
+        await Js.ScrollAtRest(page, "#wf");
+        await Js.Run(page, "() => { window.follows = []; document.addEventListener('sedna-follow', e => window.follows.push(e.detail.following)); }");
+        return page;
+    }
+
+    /// <summary>The run moves on and the diagram scrolls to the new step; resolves once it is moving.</summary>
+    private static async Task MoveAndStart(IPage page, int from, int to)
+    {
+        var at = await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft");
+        await Js.Run(page, Move(from, to));
+        await page.WaitForFunctionAsync("a => document.getElementById('wf').scrollLeft !== a", at);
+    }
+
+    private async Task AssertFollowedWithoutLettingGo(IPage page, int step)
+    {
+        await page.WaitForFunctionAsync(Centred(step));
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+        Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
+    }
+
+    [Fact]
+    public async Task A_press_inside_released_outside_leaves_nothing_behind()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        var box = await page.Locator("#wf").BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + 5, box.Y + 5);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(box.X + 5, box.Y + box.Height + 200);
+        await page.Mouse.UpAsync();
+
+        await MoveAndStart(page, 6, 8);
+        await AssertFollowedWithoutLettingGo(page, 8);
+    }
+
+    [Fact]
+    public async Task A_key_that_does_not_scroll_leaves_nothing_behind()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        // Tab out of the diagram.
+        await Js.Run(page, "() => document.getElementById('wf').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))");
+
+        await MoveAndStart(page, 6, 8);
+        await AssertFollowedWithoutLettingGo(page, 8);
+    }
+
+    [Fact]
+    public async Task A_wheel_the_app_cancels_leaves_nothing_behind()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await Js.Run(page, "() => document.getElementById('wf').addEventListener('wheel', e => e.preventDefault())");
+        var box = await page.Locator("#wf").BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + box.Width / 2, box.Y + box.Height / 2);
+        await page.Mouse.WheelAsync(300, 0);
+        await Js.Frames(page, 3);
+
+        await MoveAndStart(page, 6, 8);
+        await AssertFollowedWithoutLettingGo(page, 8);
+    }
+
+    [Fact]
+    public async Task A_click_on_the_diagram_during_the_scroll_it_made_does_not_take_the_scroll()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await MoveAndStart(page, 6, 8);
+        var box = await page.Locator("#wf").BoundingBoxAsync();
+        await page.Mouse.ClickAsync(box!.X + 5, box.Y + 5);
+
+        await AssertFollowedWithoutLettingGo(page, 8);
+    }
+
+    [Fact]
+    public async Task A_wheel_the_app_cancels_during_the_scroll_it_made_does_not_take_the_scroll()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await Js.Run(page, "() => document.getElementById('wf').addEventListener('wheel', e => e.preventDefault())");
+        await MoveAndStart(page, 6, 8);
+        var box = await page.Locator("#wf").BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + box.Width / 2, box.Y + box.Height / 2);
+        await page.Mouse.WheelAsync(300, 0);
+
+        await AssertFollowedWithoutLettingGo(page, 8);
+    }
+
+    /// <summary>What takes the scroll from the library mid-scroll, and then the reader scrolls away.</summary>
+    public static TheoryData<string, string> Takers() => new()
+    {
+        { "wheel", "w => w.dispatchEvent(new WheelEvent('wheel', { deltaX: -300, bubbles: true }))" },
+        { "touch drag", "w => w.dispatchEvent(new Event('touchmove', { bubbles: true }))" },
+        { "scrolling key", "w => w.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))" },
+        { "press on the scrollbar", "w => { const r = w.getBoundingClientRect(); w.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + 5, clientY: r.top + w.clientHeight + 4, bubbles: true })); }" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Takers))]
+    public async Task The_readers_input_that_can_scroll_takes_the_scroll_from_the_library(string name, string input)
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await MoveAndStart(page, 6, 8);
+        await Js.Run(page, $"() => {{ const w = document.getElementById('wf'); ({input})(w); w.scrollTo({{ left: 0, behavior: 'instant' }}); }}");
+
+        await page.WaitForFunctionAsync(Paused);
+        Assert.True(await page.EvaluateAsync<bool>(Paused), name);
+    }
+
+    [Fact]
+    public async Task A_scroll_after_the_scrolling_the_library_made_ended_is_the_readers()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await MoveAndStart(page, 6, 8);
+        await page.WaitForFunctionAsync(Centred(8));
+        await Js.ScrollAtRest(page, "#wf");
+        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft = 0; }");
+
+        await page.WaitForFunctionAsync(Paused);
+    }
+
+    [Fact]
+    public async Task A_scroll_that_went_nowhere_does_not_mark_the_next_one_as_the_librarys()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        // The step at work is where it was: the diagram is centred already, so nothing is scrolled and no scrollend follows.
+        await Js.Run(page, "() => { const s = document.getElementById('s6'); s.dataset.state = 'done'; s.dataset.state = 'running'; }");
+        await Js.Frames(page, 6);
+        await Js.Run(page, "() => { document.getElementById('wf').scrollLeft = 0; }");
+
+        await page.WaitForFunctionAsync(Paused);
     }
 }

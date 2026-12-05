@@ -7519,13 +7519,13 @@ window.sednaUi = window.sednaUi || {};
     // wherever on the page that happens. A few pixels either way is a trackpad settling,
     // not a decision.
     //
-    // The bar is in the flow, so its leaving makes the scroller taller — and near the
+    // The bar is in the flow, so its leaving makes the scroller taller — and at the
     // end of a page the browser answers by clamping scrollTop upwards, which reads as
-    // the reader scrolling back up and brings the bar straight back. So for a moment
-    // after the bar moves, the scroll position is followed but not acted on: until the
-    // browser reports the scrolling ended, not for a length of time.
+    // the reader scrolling back up. That clamp is recognised by what it is, a move up that
+    // lands on the very end, and is the only movement the bar causes that is not acted on:
+    // a reader's reversal of direction past the threshold brings the bar back at once, in
+    // the same gesture.
     var lastY = new WeakMap();
-    var settling = new WeakSet();
 
     document.addEventListener('scroll', function (e) {
         var bars = document.querySelectorAll('.bottombar[data-hide-on-scroll]');
@@ -7537,10 +7537,8 @@ window.sednaUi = window.sednaUi || {};
 
         var y = scroller.scrollTop;
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
-        if (settling.has(scroller)) { lastY.set(scroller, y); return; }
         // Up, and still at the very end: that is the browser clamping a scroller that grew,
-        // never the reader, who leaves the end on the way up. A loaded machine can deliver the
-        // clamp after the settling has ended, so it is recognised, not only waited out.
+        // never the reader, who leaves the end on the way up.
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
         lastY.set(scroller, y);
@@ -7553,12 +7551,7 @@ window.sednaUi = window.sednaUi || {};
             if (away && !was && !bars[i].contains(document.activeElement)) bars[i].setAttribute('data-away', '');
             else if (!away && was) bars[i].removeAttribute('data-away');
             else continue;
-            settling.add(scroller);
         }
-    }, true);
-
-    document.addEventListener('scrollend', function (e) {
-        settling.delete(e.target === document ? document.scrollingElement : e.target);
     }, true);
 
     document.addEventListener('focusin', function (e) {
@@ -11286,10 +11279,8 @@ window.sednaUi = window.sednaUi || {};
    adding it again jumps to the step at work.
 
    The scroll is smooth unless the reader asked for reduced motion. Only a scroll that
-   follows the reader's own input — a wheel, a touch, a press, a key — can release
-   following, from the input until the browser reports the scrolling ended. The diagram
-   also scrolls when this part centres a step, and when a render changes its width under
-   the scroll position, and neither of those is the reader looking away.
+   is not this part's own can release following: this part marks the scrolls it makes
+   itself, until the browser reports each one ended.
 
    Out of view. Each part of a diagram — a step, a fork, a loop — that is well out of
    view carries
@@ -11346,6 +11337,15 @@ window.sednaUi = window.sednaUi || {};
         }));
     }
 
+    /* Whose scroll it is is decided by what the diagram can know: this part's own scrolls are marked, and
+       every other scroll is the reader's. The mark goes up when this part scrolls the diagram and comes down
+       at that scroll's `scrollend`, or when this part scrolls it again, or when the reader's input that can
+       scroll it arrives — a wheel, a finger dragging, a key that scrolls, the press on a scrollbar — and
+       from then on the scrolling is theirs. Nothing is held for a reader's input that moves nothing, so a
+       Tab out, a press released elsewhere or a wheel the app cancelled leave nothing behind, and the order
+       the browser delivers a wheel and the scroll it caused in does not matter. */
+    var SCROLL_KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
+
     function centre(canvas, smooth) {
         var state = canvas[STATE];
         var step = stepAtWork(canvas);
@@ -11360,11 +11360,16 @@ window.sednaUi = window.sednaUi || {};
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
-        // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
-        // a burst of changes would overshoot by the sum of them. A diagram that cannot
-        // scroll one way is simply held where it is that way.
-        canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
+        // Where it can go: a diagram that cannot scroll one way is held where it is that way, and a
+        // scroll that goes nowhere has no scrollend to take the mark down, so it is not marked.
+        var toX = Math.min(Math.max(left + dx, 0), canvas.scrollWidth - canvas.clientWidth);
+        var toY = Math.min(Math.max(top + dy, 0), canvas.scrollHeight - canvas.clientHeight);
         clearTimeout(state.land);
+        if (Math.abs(toX - left) < 0.5 && Math.abs(toY - top) < 0.5) { state.own = false; return; }
+        state.own = true;
+        // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
+        // a burst of changes would overshoot by the sum of them.
+        canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
         if (!smoothly) return;
         // A smooth scroll runs on animation frames, and a tab that is not being painted
         // gets none: one that has not moved by now is landed at once.
@@ -11375,49 +11380,36 @@ window.sednaUi = window.sednaUi || {};
 
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, gesture: false, moved: false, queued: 0, land: 0, x: 0, y: 0, stray: false };
+        var state = canvas[STATE] = { following: true, own: false, wheel: null, queued: 0, land: 0 };
 
-        /* Whose scroll it is is decided by what happened, not by how long ago: a reader's input opens a
-           gesture, and every scroll until the browser says the scrolling has ended (`scrollend`) is that
-           gesture's, however late the browser delivers it. A gesture that moves nothing — a key on a
-           diagram with nowhere to go, a click — is closed once a frame has gone by with no scroll in it,
-           and a wheel that cannot move the diagram opens none. */
         function judge() {
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
         }
-        // An input that comes after the scroll it caused — a browser that scrolls off the main thread can deliver the
-        // scroll first — owns that scroll too, for as long as the scrolling has not ended.
-        function open() {
-            state.gesture = true; state.moved = false;
-            if (state.stray) { state.moved = true; judge(); }
+        // The reader's input that can scroll the diagram takes the scrolling from this part. A wheel is
+        // taken at the next scroll, once the app has had its say: one it cancels moves nothing.
+        function take() { state.own = false; }
+        function mine() {
+            if (state.own && state.wheel && !state.wheel.defaultPrevented) state.own = false;
+            state.wheel = null;
+            return state.own;
         }
-        function closeIfIdle() {
-            requestAnimationFrame(function () { if (!state.moved) state.gesture = false; });
-        }
-        // Whether a wheel can move the diagram is judged against where the diagram last was in a scroll event, not
-        // where it is now: a browser that scrolls off the main thread has moved it before the wheel is delivered.
-        canvas.addEventListener('wheel', function (e) {
-            var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
-            if ((e.deltaX < 0 && state.x > 0) || (e.deltaX > 0 && state.x < maxX) ||
-                (e.deltaY < 0 && state.y > 0) || (e.deltaY > 0 && state.y < maxY) || state.stray) open();
-        }, { passive: true });
-        canvas.addEventListener('touchstart', open, { passive: true });
-        canvas.addEventListener('pointerdown', open);
-        canvas.addEventListener('keydown', open);
-        canvas.addEventListener('pointerup', closeIfIdle);
-        canvas.addEventListener('pointercancel', closeIfIdle);
-        canvas.addEventListener('touchend', closeIfIdle, { passive: true });
-        canvas.addEventListener('keyup', closeIfIdle);
-        // The end of the scrolling the gesture began, not of a scroll this part made before it: one that
-        // has not moved the diagram yet leaves the gesture open.
-        canvas.addEventListener('scrollend', function () { state.stray = false; if (state.moved) state.gesture = false; });
+        canvas.addEventListener('wheel', function (e) { if (state.own) state.wheel = e; }, { passive: true });
+        canvas.addEventListener('touchmove', take, { passive: true });
+        canvas.addEventListener('keydown', function (e) { if (SCROLL_KEYS[e.key]) take(e); });
+        // A press on the scrollbar: past the edge of what the diagram's content fills.
+        canvas.addEventListener('pointerdown', function (e) {
+            if (e.target !== canvas) return;
+            var r = canvas.getBoundingClientRect(), zoom = ui._.zoomOf(canvas);
+            if (e.clientX - r.left > (canvas.clientLeft + canvas.clientWidth) * zoom ||
+                e.clientY - r.top > (canvas.clientTop + canvas.clientHeight) * zoom) take(e);
+        });
 
-        canvas.addEventListener('scroll', function () {
-            state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
-            if (!state.gesture) { state.stray = true; return; }
-            state.moved = true;
-            judge();
+        canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
+        // The end of the scrolling is the last look at where it left the diagram, and takes the mark down.
+        canvas.addEventListener('scrollend', function () {
+            if (mine()) state.own = false;
+            else judge();
         });
 
         // One render rewrites several states at once — the step that finished and the
@@ -11430,7 +11422,6 @@ window.sednaUi = window.sednaUi || {};
 
         // Opens on the step at work. A diagram that fits has nowhere to scroll to.
         centre(canvas, false);
-        state.x = canvas.scrollLeft; state.y = canvas.scrollTop;
     }
 
     function follow(canvas) {
