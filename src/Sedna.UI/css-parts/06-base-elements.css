@@ -217,12 +217,16 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
 
-:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class=""], [class~="text-mono"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
-/* Code has padding of its own, which this rule must add to and not replace. */
-:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""]):not(:empty, :has(*)) {
+/* Monospace text and code are the exception to "a class leaves the label as it is": the monospace stack's own line sits
+   high in its box, by more than a pixel in the one the test image carries, so a class of any kind on a <code>, and the
+   `.text-mono` token among any others, still has them centred. A token is matched wherever it stands in the list, so
+   the order of the classes and the whitespace round them change nothing. Code has padding of its own, which this
+   rule must add to and not replace. */
+:where(.sedna-row, .sedna-row-wrap) > code:not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(1px + var(--cap-gap));
 }

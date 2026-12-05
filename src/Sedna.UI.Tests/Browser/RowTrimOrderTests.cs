@@ -19,6 +19,8 @@ public class RowTrimOrderTests : ScriptTestBase
         { "text-muted card-head-right" },
         { "text-sm badge-text" },
         { "text-muted app-tag" },
+        { "text-mono app-tag" },
+        { "text-mono stale" },
         { "text-sm" },
         { "sedna-shrink-0" },
     };
