@@ -7,6 +7,7 @@ namespace Sedna.UI.Tests;
 /// When the editor writes its document back to the textarea: at every change while the document is
 /// short, once after a pause while it is long, and always before anything reads it.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class EditorWriteBackTests : ScriptTestBase
 {
     private const string Toolbar = """

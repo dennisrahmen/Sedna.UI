@@ -92,7 +92,7 @@ public class EditorExportTests : ScriptTestBase
     private const string Offences = """
         // the allowed set for exported HTML
         (html) => {
-          const COLOR = /^(?:color|background-color): (?:rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)|#[0-9a-f]{3,8}|[a-z]{3,20});?$/i;
+          const COLOR = /^(?:color|background-color): (?:rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)|#[0-9a-f]{3,8}|[a-z]{3,20});?$/i; // colour-literal: the shape of a style attribute the editor wrote, not a computed colour
           const rules = {
             H1:[],H2:[],H3:[],H4:[],H5:[],H6:[],P:['class','dir'],STRONG:[],EM:[],U:[],S:[],CODE:[],SUB:[],SUP:[],BLOCKQUOTE:['class'],UL:[],OL:[],
             LI:['data-list','class'],HR:[],BR:[],SPAN:['style'],DATA:['value'],
