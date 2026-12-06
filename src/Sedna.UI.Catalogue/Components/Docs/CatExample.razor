@@ -31,7 +31,7 @@
     }
     @if (Companion is null)
     {
-        <CatCode Source="@Source" Label="@($"{Title} — markup")" />
+        <CatCode Source="@Source" Label="@($"{Title} — markup")" Lang="html" />
     }
     else
     {
@@ -54,10 +54,10 @@
             </div>
             <div class="card-body card-body--flush">
                 <div class="tab-panel" role="tabpanel" id="@($"{Anchor}-files-1")" aria-labelledby="@($"{Anchor}-file-1")">
-                    <CatCode Source="@Source" Label="@($"{Title} — {ExampleFile}")" Flush />
+                    <CatCode Source="@Source" Label="@($"{Title} — {ExampleFile}")" Lang="razor" Flush />
                 </div>
                 <div class="tab-panel" role="tabpanel" id="@($"{Anchor}-files-2")" aria-labelledby="@($"{Anchor}-file-2")" hidden="until-found">
-                    <CatCode Source="@ExampleSource.For(Companion)" Label="@($"{Title} — {CompanionFile}")" Flush />
+                    <CatCode Source="@ExampleSource.For(Companion)" Label="@($"{Title} — {CompanionFile}")" Lang="@CatCode.LangOf(Companion)" Flush />
                 </div>
             </div>
         </div>

@@ -45,6 +45,12 @@ RUN git init -q . \
  && bash build/class-history.sh
 ARG SOURCE_COMMIT=
 ARG RAILWAY_GIT_COMMIT_SHA=
+# The day each page last changed, for the sitemap and the structured data: the deployed
+# commit's history, fetched without file contents (dates need only the commits and
+# trees), or main's when the builder names no commit.
+RUN git fetch -q --filter=blob:none https://github.com/dennisrahmen/Sedna.UI.git \
+        "${SOURCE_COMMIT:-${RAILWAY_GIT_COMMIT_SHA:-main}}" \
+ && bash build/page-dates.sh FETCH_HEAD
 RUN dotnet publish src/Sedna.UI.Catalogue/Sedna.UI.Catalogue.csproj \
         -c Release -o /app --no-restore \
         -p:SourceRevisionId=${SOURCE_COMMIT:-${RAILWAY_GIT_COMMIT_SHA:-unknown}}

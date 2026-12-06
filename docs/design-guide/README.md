@@ -100,7 +100,7 @@ it a second way.
 
 A page that documents no component has no entry and is listed, with its reason, in
 `GuideFiles.Exempt` in `src/Sedna.UI.Catalogue.Tests/TestSupport/GuideFiles.cs`: the overview,
-getting started, the design guide itself, concepts, tokens, branding, the theme builder, the MCP
+getting started, the design guide itself, concepts, the comparison with component libraries, tokens, branding, the theme builder, the MCP
 server, the script, from C# and app tooling. Page recipes and common pages are not exempt: they are
 whole pages to copy and goals answer with them, so each has an entry. Exempt a page only when no
 goal could answer with it.

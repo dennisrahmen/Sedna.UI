@@ -16,7 +16,7 @@
         <h2 id="@Anchor">@Title<CatAnchor Id="@Anchor" /></h2>
     }
     @ChildContent
-    <CatCode Source="@Source" Label="@($"{Title} — snippet")" />
+    <CatCode Source="@Source" Label="@($"{Title} — snippet")" Lang="@CatCode.LangOf(Name)" />
 </section>
 
 @code {

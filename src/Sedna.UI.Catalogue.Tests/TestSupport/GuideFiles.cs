@@ -37,6 +37,7 @@ internal static class GuideFiles
         ["/design-guide"] = "The guide itself.",
         ["/principles"] = "The guide's principles, which apply to every page.",
         ["/concepts"] = "The rules an app writes its CSS against, which principles.md links to.",
+        ["/compared"] = "How the library compares with component libraries; it documents no component.",
         ["/tokens"] = "The token reference, read from the stylesheet.",
         ["/branding"] = "The mark, the palette and the theming decisions.",
         ["/theme-builder"] = "A tool for writing a brand.css, not a part of a page.",
