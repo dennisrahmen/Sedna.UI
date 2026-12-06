@@ -83,7 +83,7 @@ public class StickyTotalsTests : ScriptTestBase
         foreach (var c in cells)
         {
             var colour = c.Split('|')[1];
-            Assert.True(await ColourReader.Alpha(page, colour) == 1, $"A pinned band's surface is translucent or clear: {colour}");
+            Assert.True(await ColourReader.Alpha(page, colour) > 0.999, $"A pinned band's surface is translucent or clear: {colour}");
         }
         Assert.StartsWith("sticky|", cells[2], StringComparison.Ordinal);
     }

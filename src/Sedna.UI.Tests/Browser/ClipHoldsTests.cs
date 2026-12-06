@@ -40,10 +40,10 @@ public class ClipHoldsTests : ScriptTestBase
                     return [r.right - k.right, r.width, k.width, clipped(s.overflowX) ? 1 : 0, clipped(s.overflowY) ? 1 : 0, r.height, parseFloat(s.lineHeight) || 0, t.scrollWidth - t.clientWidth, t.scrollHeight - t.clientHeight]; }
             """);
         Assert.True(m[0] <= 1, $"{name}: the label ends {m[0]:0.0}px past its container ({m[1]:0.0}px wide in {m[2]:0.0}px).");
-        Assert.True(m[3] == 1, $"{name}: nothing clips the label on the inline axis.");
+        Assert.True(m[3] > 0.5, $"{name}: nothing clips the label on the inline axis.");
         if (lines > 0)
         {
-            Assert.True(m[4] == 1, $"{name}: the label is clamped to {lines} lines and its block axis is not clipped, so the lines past them are painted.");
+            Assert.True(m[4] > 0.5, $"{name}: the label is clamped to {lines} lines and its block axis is not clipped, so the lines past them are painted.");
             Assert.True(m[5] <= lines * m[6] + 1, $"{name}: the clamp to {lines} lines is {m[5]:0.0}px high, over {lines} lines of {m[6]:0.0}px.");
         }
         Assert.Empty(errors);

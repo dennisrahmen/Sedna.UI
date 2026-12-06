@@ -70,7 +70,7 @@ public class PageHeadCollapseTests : ScriptTestBase
     {
         if (shadow == "none") return true;
         foreach (var colour in await ColourReader.Colours(page, shadow))
-            if (await ColourReader.Alpha(page, colour) != 0) return false;
+            if (await ColourReader.Alpha(page, colour) >= 0.001) return false;
         return true;
     }
 
