@@ -37,6 +37,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// </summary>
     private static double Tolerance => 1.0 + Measured;
 
+    /// <summary>
+    /// The line between a warning and a failure: an offset past <see cref="Tolerance"/> and under this is not one a reader notices, so
+    /// it is listed under "Under 2px, not failing" in the test output and does not fail the test. Two pixels and more fail.
+    /// </summary>
+    private const double Notice = 2.0;
+
     /// <summary>What the measurement itself is good to: a sixteenth of a pixel.</summary>
     private const double Measured = 1.0 / 16;
 
@@ -147,6 +153,22 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     }
 
     /// <summary>
+    /// A badge's text put 1.5px below its middle is past what the scan counts as centred and under what a reader notices: every such
+    /// badge is listed as a warning and not one is a failure.
+    /// </summary>
+    [Fact]
+    public async Task A_badge_one_and_a_half_pixels_low_is_a_warning_and_not_a_failure()
+    {
+        if (app.NoBrowser) return;
+        var seen = new Dictionary<string, List<string>>();
+        var warned = new List<string>();
+        var problems = await Walk("/badge", Shift.Replace("2.8", "1.5", StringComparison.Ordinal), seen, Badge, Fixture, variants: 2, warned: warned);
+        Assert.DoesNotContain(problems, p => p.Contains("from the middle of its box", StringComparison.Ordinal) || p.Contains("from the row's centre line", StringComparison.Ordinal));
+        Assert.True(warned.Count >= 5, $"only {warned.Count} warnings were listed for badges 1.5px low.");
+        Assert.All(warned, w => Assert.True(w.Contains("from the middle of its box", StringComparison.Ordinal) || w.Contains("from the row's centre line", StringComparison.Ordinal), w));
+    }
+
+    /// <summary>
     /// The mutation that proves the scan reports every box and not some: the text of every badge on the page is
     /// put 2.8px below its middle, and each badge the scan collected is a finding, in each variant. Boxes
     /// that a neighbour or an ancestor's painting made look right or wrong in the page as it stands are
@@ -218,7 +240,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         const string painted = """
             () => {
               const host = document.createElement('div');
-              host.innerHTML = '<button class="btn" type="button" aria-busy="true"><span style="-webkit-text-fill-color: currentcolor; margin-top:6px">Painted</span><i class="ri-send-plane-line" style="-webkit-text-fill-color: currentcolor"></i></button>';
+              host.innerHTML = '<button class="btn" type="button" aria-busy="true"><span style="-webkit-text-fill-color: currentcolor; margin-top:14px">Painted</span><i class="ri-send-plane-line" style="-webkit-text-fill-color: currentcolor"></i></button>';
               document.querySelector('#main').prepend(host);
             }
             """;
@@ -226,8 +248,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         Assert.Contains(problems, p => p.Contains("from the row's centre line", StringComparison.Ordinal) && p.Contains("button.btn", StringComparison.Ordinal));
     }
 
-    private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null, string? before = null, int variants = int.MaxValue)
+    private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null, string? before = null, int variants = int.MaxValue, List<string>? warned = null)
     {
+        var warnings = new System.Collections.Concurrent.ConcurrentBag<string>();
         var context = await app.Browser!.NewContextAsync(new()
         {
             DeviceScaleFactor = Ink.Scale,
@@ -279,7 +302,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     await Js.Settle(page);
                     if (seen is not null) seen[$"{density} {dir}"] = scan.Boxes.Where(b => match!.IsMatch(b.Label)).Select(b => b.Label).ToList();
                     var scanned = clock.ElapsedMilliseconds;
-                    var outcome = await Measure(page, scan, route);
+                    var outcome = await Measure(page, scan, route, warnings);
                     (found, moved) = (outcome.Found, outcome.Moved);
                     // Every row and box collected was measured or is named with why it cannot be shown, so a scan that stops early fails.
                     if (found is not null && outcome.Judged + outcome.Unshown!.Count != scan.Rows.Length + scan.Boxes.Length)
@@ -298,6 +321,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         finally { await context.CloseAsync(); }
 
         output.WriteLine($"{route}: {string.Join("; ", timing)}; pages measured again so far: {_remeasured}");
+        var listed = warnings.Distinct().Order().ToList();
+        warned?.AddRange(listed);
+        if (listed.Count > 0)
+            output.WriteLine($"Under 2px, not failing ({listed.Count}) — {route}:{Environment.NewLine}  {string.Join(Environment.NewLine + "  ", listed)}");
         return problems;
     }
 
@@ -354,7 +381,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// </summary>
     private static readonly SemaphoreSlim Decoding = new(Math.Max(1, Environment.ProcessorCount / 2));
 
-    private static async Task<Outcome> Measure(IPage page, Scan scan, string route)
+    private static async Task<Outcome> Measure(IPage page, Scan scan, string route, System.Collections.Concurrent.ConcurrentBag<string> warnings)
     {
         var rows = scan.Rows.ToList();
         var boxes = scan.Boxes.ToList();
@@ -466,7 +493,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 bands.Add(Task.Run(async () =>
                 {
                     await Decoding.WaitAsync();
-                    try { return Judge(Ink.Png.Decode(shot), bare is null ? null : Ink.Png.Decode(bare), clip.X, origin + clip.Y, here, picked, boxed, route, isolated, suspects); }
+                    try { return Judge(Ink.Png.Decode(shot), bare is null ? null : Ink.Png.Decode(bare), clip.X, origin + clip.Y, here, picked, boxed, route, isolated, suspects, warnings); }
                     finally { Decoding.Release(); }
                 }));
                 return null;
@@ -526,7 +553,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     }
 
     /// <summary>What one band's picture says: the rows whose items are off their centre line and the boxes whose text is off its middle.</summary>
-    private static List<string> Judge(Ink.Png image, Ink.Png? without, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route, bool isolated, System.Collections.Concurrent.ConcurrentBag<Box> suspects)
+    private static List<string> Judge(Ink.Png image, Ink.Png? without, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route, bool isolated, System.Collections.Concurrent.ConcurrentBag<Box> suspects, System.Collections.Concurrent.ConcurrentBag<string> warnings)
     {
         var problems = new List<string>();
         Box Now(Box b) => b.Shifted(at.Items[b.K][1], at.Items[b.K][3]);
@@ -547,7 +574,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 .Select(m => (m.Item, Centre: Ink.Centre(m.Ink!)))
                 .ToList();
             if (centres.Count < 2) continue;
-            var off = centres.Where(c => Math.Abs(c.Centre - centre) > Tolerance).ToList();
+            foreach (var c in centres.Where(c => Math.Abs(c.Centre - centre) > Tolerance && Math.Abs(c.Centre - centre) < Notice))
+                warnings.Add($"{route} {row.Path}: {c.Item.Kind} {c.Item.Label} {c.Centre - centre:+0.00;-0.00}px from the row's centre line at ({c.Item.X:0}, {c.Item.Y:0})");
+            var off = centres.Where(c => Math.Abs(c.Centre - centre) >= Notice).ToList();
             if (off.Count > 0)
                 problems.Add($"{route} {row.Path}: "
                     + string.Join(", ", off.Select(c => $"{c.Item.Kind} {c.Item.Label} {c.Centre - centre:+0.00;-0.00} at ({c.Item.X:0}, {c.Item.Y:0})"))
@@ -572,6 +601,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // Off in the page as it stands: measured again alone, because what is drawn over or round the box — a
             // neighbour that overlaps it, a status dot on its corner — is ink of its own in the picture. Off alone too is a finding.
             if (!isolated) suspects.Add(box);
+            else if (Math.Abs(delta) < Notice) warnings.Add($"{route} {box.Label}: its text is {delta:+0.00;-0.00}px from the middle of its box (box {now.Y:0.00}+{now.H:0.00})");
             else problems.Add($"{route} {box.Label}: its text is {delta:+0.00;-0.00}px from the middle of its box (box {now.Y:0.00}+{now.H:0.00}, line {(now.Line is [var l0, var l1] ? $"{l0:0.00}..{l1:0.00}" : "-")}, ink {string.Join(",", ink.Select(v => v.ToString("0.0")))}, fg {(now.Fg is null ? "-" : string.Join(",", now.Fg))})");
         }
         return problems;

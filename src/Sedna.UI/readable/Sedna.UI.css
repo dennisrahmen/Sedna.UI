@@ -2613,52 +2613,6 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
-/* A label that carries one of the library's own utilities and nothing else is trimmed as an unclassed one is, so the font's
-   line, which an engine may draw a pixel and more high or low (Chromium on Linux does), does not decide where it stands. A
-   class attribute cannot be matched as "one token" when whitespace may surround it, so each utility is listed as it is
-   written alone, with and without the space a conditional render leaves at either end; a second class of any kind, a
-   component's or the app's, matches none of them and leaves the label its own box. */
-:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(
-    [class="text-sm"],
-    [class=" text-sm"],
-    [class="text-sm "],
-    [class=" text-sm "],
-    [class="text-xs"],
-    [class=" text-xs"],
-    [class="text-xs "],
-    [class=" text-xs "],
-    [class="text-lg"],
-    [class=" text-lg"],
-    [class="text-lg "],
-    [class=" text-lg "],
-    [class="text-xl"],
-    [class=" text-xl"],
-    [class="text-xl "],
-    [class=" text-xl "],
-    [class="text-muted"],
-    [class=" text-muted"],
-    [class="text-muted "],
-    [class=" text-muted "],
-    [class="text-nums"],
-    [class=" text-nums"],
-    [class="text-nums "],
-    [class=" text-nums "],
-    [class="text-strong"],
-    [class=" text-strong"],
-    [class="text-strong "],
-    [class=" text-strong "],
-    [class="text-truncate"],
-    [class=" text-truncate"],
-    [class="text-truncate "],
-    [class=" text-truncate "],
-    [class="sedna-shrink-0"],
-    [class=" sedna-shrink-0"],
-    [class="sedna-shrink-0 "],
-    [class=" sedna-shrink-0 "]
-):not(:empty, :has(*)) {
-    text-box: trim-both cap alphabetic;
-    padding-block: var(--cap-gap);
-}
 /* Monospace text is the one thing a class does not take the trim from: a <code> with no class and a label whose class
    is exactly `text-mono` are trimmed as an unclassed label is. The monospace stack's own line sits high in its box by
    more than a pixel in the one the test image carries, so the trim is what centres it. It is given to nothing that
@@ -25038,7 +24992,9 @@ html {
     overflow-x: clip;
     min-width: 0;
     text-align: center;
-    white-space: nowrap;
+    /* Every word shows: a long heading wraps, and a word wider than the thread breaks. On several lines the rule stands on the
+       first line's capitals at its start and on the last line's at its end. */
+    overflow-wrap: anywhere;
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

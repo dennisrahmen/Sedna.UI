@@ -1338,47 +1338,6 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
-:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(
-    [class="text-sm"],
-    [class=" text-sm"],
-    [class="text-sm "],
-    [class=" text-sm "],
-    [class="text-xs"],
-    [class=" text-xs"],
-    [class="text-xs "],
-    [class=" text-xs "],
-    [class="text-lg"],
-    [class=" text-lg"],
-    [class="text-lg "],
-    [class=" text-lg "],
-    [class="text-xl"],
-    [class=" text-xl"],
-    [class="text-xl "],
-    [class=" text-xl "],
-    [class="text-muted"],
-    [class=" text-muted"],
-    [class="text-muted "],
-    [class=" text-muted "],
-    [class="text-nums"],
-    [class=" text-nums"],
-    [class="text-nums "],
-    [class=" text-nums "],
-    [class="text-strong"],
-    [class=" text-strong"],
-    [class="text-strong "],
-    [class=" text-strong "],
-    [class="text-truncate"],
-    [class=" text-truncate"],
-    [class="text-truncate "],
-    [class=" text-truncate "],
-    [class="sedna-shrink-0"],
-    [class=" sedna-shrink-0"],
-    [class="sedna-shrink-0 "],
-    [class=" sedna-shrink-0 "]
-):not(:empty, :has(*)) {
-    text-box: trim-both cap alphabetic;
-    padding-block: var(--cap-gap);
-}
 :where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""], [class="text-mono"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(1px + var(--cap-gap));
@@ -14508,7 +14467,7 @@ html {
     overflow-x: clip;
     min-width: 0;
     text-align: center;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

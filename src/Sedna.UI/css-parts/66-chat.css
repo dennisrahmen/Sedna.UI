@@ -651,7 +651,9 @@ html {
     overflow-x: clip;
     min-width: 0;
     text-align: center;
-    white-space: nowrap;
+    /* Every word shows: a long heading wraps, and a word wider than the thread breaks. On several lines the rule stands on the
+       first line's capitals at its start and on the last line's at its end. */
+    overflow-wrap: anywhere;
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
