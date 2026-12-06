@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [],
-    "stamp": "d11ad67c3e1052ce"
+    "stamp": "4b2bf59f5d8d148f"
   },
   {
     "page": "/utility-spacing",
@@ -30,7 +30,7 @@
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
     "goals": [],
-    "stamp": "20f3ae104ce0ccda"
+    "stamp": "60e34381e0adacc3"
   },
   {
     "page": "/utility-text",
