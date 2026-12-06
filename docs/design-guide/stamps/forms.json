@@ -216,7 +216,7 @@
     "src/Sedna.UI/css-parts/48-form-numeric.css": "81f188691c96bf70",
     "src/Sedna.UI/js-parts/21-dependent.js": "d29a1b4bf9dca79f",
     "src/Sedna.UI/js-parts/21-range.js": "47811e3430ef30e1",
-    "src/Sedna.UI/js-parts/27-workflow.js": "e553fdb0f5118ba3"
+    "src/Sedna.UI/js-parts/27-workflow.js": "3e6e4d9ab6eeed13"
   },
   "/form-rating": {
     "src/Sedna.UI.Catalogue/Components/Pages/FormRating.razor": "81a98fa875e32550",
@@ -345,7 +345,7 @@
     "src/Sedna.UI/css-parts/43-content-grids.css": "03265448704c2854",
     "src/Sedna.UI/css-parts/46-form-layout.css": "ea2ece708bf568c9",
     "src/Sedna.UI/js-parts/21-dependent.js": "d29a1b4bf9dca79f",
-    "src/Sedna.UI/js-parts/27-workflow.js": "e553fdb0f5118ba3"
+    "src/Sedna.UI/js-parts/27-workflow.js": "3e6e4d9ab6eeed13"
   },
   "/segmented": {
     "src/Sedna.UI.Catalogue/Components/Pages/Segmented.razor": "dae5dc54c2b7a109",

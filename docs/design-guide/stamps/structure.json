@@ -55,7 +55,7 @@
     "src/Sedna.UI.Catalogue/Examples/Collections/AccordionInACard.razor": "9674968f4bd3d528",
     "src/Sedna.UI.Catalogue/Examples/Collections/Steps.razor": "d6a69cbb2808d6e3",
     "src/Sedna.UI/css-parts/60-lists.css": "37e5effdab03c237",
-    "src/Sedna.UI/js-parts/27-workflow.js": "e553fdb0f5118ba3"
+    "src/Sedna.UI/js-parts/27-workflow.js": "3e6e4d9ab6eeed13"
   },
   "/grid": {
     "src/Sedna.UI.Catalogue/Components/Pages/Grid.razor": "81d4e1cac0a842f3",
