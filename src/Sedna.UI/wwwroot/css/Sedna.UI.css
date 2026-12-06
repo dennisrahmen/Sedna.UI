@@ -14505,7 +14505,8 @@ html {
 .chat-day,
 .chat-unread {
     display: block;
-    overflow: hidden;
+    overflow-x: clip;
+    min-width: 0;
     text-align: center;
     white-space: nowrap;
     text-box: trim-both cap alphabetic;

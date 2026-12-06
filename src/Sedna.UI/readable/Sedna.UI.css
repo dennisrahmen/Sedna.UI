@@ -25034,7 +25034,9 @@ html {
 .chat-day,
 .chat-unread {
     display: block;
-    overflow: hidden;
+    /* The rule's halves run past the words; only the inline axis is cut, so a descender below the trimmed capitals still paints. */
+    overflow-x: clip;
+    min-width: 0;
     text-align: center;
     white-space: nowrap;
     text-box: trim-both cap alphabetic;
