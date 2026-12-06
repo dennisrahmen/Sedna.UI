@@ -40,13 +40,15 @@
     [Parameter, EditorRequired] public string Source { get; set; } = default!;
     [Parameter] public string? Label { get; set; }
 
+    /// <summary>
     /// The language the source is written in — html, css, razor, json — or null for plain
     /// text. The page's Markdown (<c>/&lt;route&gt;.md</c>) labels its fenced block with it.
     /// data-lang is written even when empty: it is what marks a catalogue code block apart
     /// from a <c>&lt;pre&gt;</c> inside a demo.
+    /// </summary>
     [Parameter] public string? Lang { get; set; }
 
-    /// The language of a file under Examples/, from its extension; a .txt is plain text.
+    /// <summary>The language of a file under Examples/, from its extension; a .txt is plain text.</summary>
     public static string? LangOf(string file)
     {
         var ext = Path.GetExtension(file).TrimStart('.').ToLowerInvariant();
