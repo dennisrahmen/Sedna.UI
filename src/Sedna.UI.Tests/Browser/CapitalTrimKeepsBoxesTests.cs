@@ -225,16 +225,23 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         var where = "";
         if (!cut.SequenceEqual(whole))
         {
+            // A box whose edge falls inside a pixel clips that pixel by the part it does not cover, whatever is drawn there: the one column
+            // an inline edge crosses is partly painted by definition, and what is wrong is ink gone from a column the box covers whole.
             var (a, b) = (Ink.Png.Decode(cut), Ink.Png.Decode(whole));
             int x0 = int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1;
             for (var y = 0; y < a.Height; y++)
                 for (var x = 0; x < a.Width; x++)
-                    if (a.Pixel(x, y) != b.Pixel(x, y)) { x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
-            where = $" Differs at x {x0}..{x1}, y {y0}..{y1} of a {a.Width} x {a.Height} picture whose box is x 12..{12 + box.Width:0.0}, y 12..{12 + box.Height:0.0}.";
+                    if (a.Pixel(x, y) != b.Pixel(x, y) && !Straddles(x, 12, box.Width + 12))
+                    { x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
+            if (x1 >= 0) where = $" Differs at x {x0}..{x1}, y {y0}..{y1} of a {a.Width} x {a.Height} picture whose box is x 12..{12 + box.Width:0.0}, y 12..{12 + box.Height:0.0}.";
         }
         Assert.True(where.Length == 0, $"The label '{case_}' at a {root}px root has ink cut off by its own box ({box.Width:0.00} x {box.Height:0.00}px).{where}");
         Assert.Empty(errors);
     }
+
+    /// <summary>Whether the pixel column <paramref name="x"/> is crossed by one of the box's inline edges, at <paramref name="start"/> and <paramref name="end"/>.</summary>
+    private static bool Straddles(int x, double start, double end) =>
+        (x < start && x + 1 > start) || (x < end && x + 1 > end);
 
     public static TheoryData<string> RowTags()
     {

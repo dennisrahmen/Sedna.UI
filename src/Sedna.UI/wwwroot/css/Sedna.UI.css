@@ -1338,6 +1338,51 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
+:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(
+    [class="text-sm"],
+    [class=" text-sm"],
+    [class="text-sm "],
+    [class=" text-sm "],
+    [class="text-xs"],
+    [class=" text-xs"],
+    [class="text-xs "],
+    [class=" text-xs "],
+    [class="text-lg"],
+    [class=" text-lg"],
+    [class="text-lg "],
+    [class=" text-lg "],
+    [class="text-xl"],
+    [class=" text-xl"],
+    [class="text-xl "],
+    [class=" text-xl "],
+    [class="text-muted"],
+    [class=" text-muted"],
+    [class="text-muted "],
+    [class=" text-muted "],
+    [class="text-nums"],
+    [class=" text-nums"],
+    [class="text-nums "],
+    [class=" text-nums "],
+    [class="text-strong"],
+    [class=" text-strong"],
+    [class="text-strong "],
+    [class=" text-strong "],
+    [class="text-truncate"],
+    [class=" text-truncate"],
+    [class="text-truncate "],
+    [class=" text-truncate "],
+    [class="sedna-shrink-0"],
+    [class=" sedna-shrink-0"],
+    [class="sedna-shrink-0 "],
+    [class=" sedna-shrink-0 "]
+):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+:where(.code-block-expand, .bare-brand, .badge, .stale, .spotlight-tip-do, .workflow-label, .workflow-loop-count) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 :where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""], [class="text-mono"]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(1px + var(--cap-gap));
@@ -2582,6 +2627,8 @@ html {
     line-height: 1rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
     box-shadow: 0 0 0 2px var(--bottombar-surface);
     order: 2;
 }
@@ -4068,6 +4115,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     color: var(--muted);
     transition: --progress var(--motion-slow) ease;
 }
+.progress-ring:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .progress-ring::before {
     content: "";
     position: absolute;
@@ -4660,7 +4708,12 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
 .markdown-body blockquote > :first-child { margin-top: 0; }
 .markdown-body blockquote > :last-child  { margin-bottom: 0; }
 .markdown-body table { display: block; overflow-x: auto; overflow-y: hidden; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
-.markdown-body th, .markdown-body td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
+.markdown-body th, .markdown-body td {
+    padding: calc(var(--space-3) + var(--cap-gap)) var(--space-5);
+    border: 1px solid var(--border);
+    text-align: start;
+    text-box: trim-both cap alphabetic;
+}
 .markdown-body th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 .markdown-body :is(th, td)[align="center"] { text-align: center; }
 .markdown-body :is(th, td)[align="right"] { text-align: end; }
@@ -6590,6 +6643,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     font-size-adjust: 0.52;
     font-size: var(--text-2);
     white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
 }
 .form-combo-option > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-6); }
 .form-combo-option-note {
@@ -13327,6 +13382,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .cal-week--by-lanes > .cal-week-head > .cal-weekday { padding-inline: var(--space-4); border-inline-start: 1px solid transparent; }
 .cal-week--by-lanes .cal-day-col { padding-inline: var(--space-4); }
 .cal-week-head { border-bottom: 1px solid var(--border); }
+.cal-week-head > .cal-weekday { align-content: center; }
 :is(.cal-week-head .cal-weekday, .cal-weekday.cal-weekday--date) { text-transform: none; letter-spacing: 0; font-size: var(--text-3); }
 .cal-week-head .cal-weekday[aria-current="date"] { color: var(--brand-text); }
 .cal-week-body { max-block-size: var(--cal-week-max-height); overflow-y: auto; }
@@ -13610,6 +13666,7 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
 }
 .cal-holiday > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-4); }
 .cal-weekday > .cal-holiday { block-size: auto; min-block-size: 0; }
+.cal-weekday:has(> .cal-holiday) { align-items: center; }
 .cal-holiday-name { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 @container cal-cell (max-width: 4.5rem) {
     .cal-holiday-name { display: none; }

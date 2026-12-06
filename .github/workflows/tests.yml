@@ -35,7 +35,7 @@ jobs:
         id: matrix
         env:
           # The number of shards the catalogue's page scans are split into.
-          SHARDS: '8'
+          SHARDS: '12'
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os

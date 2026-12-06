@@ -2613,6 +2613,63 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
+/* A label that carries one of the library's own utilities and nothing else is trimmed as an unclassed one is, so the font's
+   line, which an engine may draw a pixel and more high or low (Chromium on Linux does), does not decide where it stands. A
+   class attribute cannot be matched as "one token" when whitespace may surround it, so each utility is listed as it is
+   written alone, with and without the space a conditional render leaves at either end; a second class of any kind, a
+   component's or the app's, matches none of them and leaves the label its own box. */
+:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(
+    [class="text-sm"],
+    [class=" text-sm"],
+    [class="text-sm "],
+    [class=" text-sm "],
+    [class="text-xs"],
+    [class=" text-xs"],
+    [class="text-xs "],
+    [class=" text-xs "],
+    [class="text-lg"],
+    [class=" text-lg"],
+    [class="text-lg "],
+    [class=" text-lg "],
+    [class="text-xl"],
+    [class=" text-xl"],
+    [class="text-xl "],
+    [class=" text-xl "],
+    [class="text-muted"],
+    [class=" text-muted"],
+    [class="text-muted "],
+    [class=" text-muted "],
+    [class="text-nums"],
+    [class=" text-nums"],
+    [class="text-nums "],
+    [class=" text-nums "],
+    [class="text-strong"],
+    [class=" text-strong"],
+    [class="text-strong "],
+    [class=" text-strong "],
+    [class="text-truncate"],
+    [class=" text-truncate"],
+    [class="text-truncate "],
+    [class=" text-truncate "],
+    [class="sedna-shrink-0"],
+    [class=" sedna-shrink-0"],
+    [class="sedna-shrink-0 "],
+    [class=" sedna-shrink-0 "]
+):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+/* The word a library component sets beside its icon is a <span> of its own, and the component is a flex row, so the
+   word is a flex item and a block container: its line can be trimmed, and the row's `align-items: center` then
+   centres the capitals, in every font, where it would centre the font's whole line box. The font's ascent and
+   descent are not symmetric about its capitals, and an engine that rounds them (Chromium on Linux gives the descent
+   what the ascent loses) draws the word a pixel or more above the middle of the box. The height of the item is the
+   line's own, as the padding gives back what the trim took. Only a span or a strong with no class and nothing in it:
+   the component's own parts, which carry their own trim, are not reached. */
+:where(.code-block-expand, .bare-brand, .badge, .stale, .spotlight-tip-do, .workflow-label, .workflow-loop-count) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 /* Monospace text is the one thing a class does not take the trim from: a <code> with no class and a label whose class
    is exactly `text-mono` are trimmed as an unclassed label is. The monospace stack's own line sits high in its box by
    more than a pixel in the one the test image carries, so the trim is what centres it. It is given to nothing that
@@ -4929,6 +4986,8 @@ html {
     line-height: 1rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
     box-shadow: 0 0 0 2px var(--bottombar-surface);
     order: 2;
 }
@@ -7596,6 +7655,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     color: var(--muted);
     transition: --progress var(--motion-slow) ease;
 }
+.progress-ring:not(:has(> *)) { display: inline-block; align-content: center; text-align: center; text-box: trim-both cap alphabetic; }
 .progress-ring::before {
     content: "";
     position: absolute;
@@ -8678,7 +8738,12 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
    keyboard can reach the part that is off-screen. Alignment is the `align` attribute the
    renderer writes, which is what a GitHub-flavoured table says. */
 .markdown-body table { display: block; overflow-x: auto; overflow-y: hidden; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
-.markdown-body th, .markdown-body td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
+.markdown-body th, .markdown-body td {
+    padding: calc(var(--space-3) + var(--cap-gap)) var(--space-5);
+    border: 1px solid var(--border);
+    text-align: start;
+    text-box: trim-both cap alphabetic;
+}
 .markdown-body th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 .markdown-body :is(th, td)[align="center"] { text-align: center; }
 .markdown-body :is(th, td)[align="right"] { text-align: end; }
@@ -11788,6 +11853,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     font-size-adjust: 0.52;
     font-size: var(--text-2);
     white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
 }
 /* A richer row — a model in a model picker: a leading icon, a short note on a line
    of its own under the name, and a shortcut at the end. */
@@ -23291,6 +23358,9 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .cal-week--by-lanes > .cal-week-head > .cal-weekday { padding-inline: var(--space-4); border-inline-start: 1px solid transparent; }
 .cal-week--by-lanes .cal-day-col { padding-inline: var(--space-4); }
 .cal-week-head { border-bottom: 1px solid var(--border); }
+/* A heading is stretched to the tallest of its row, such as one that carries a holiday, so its words stand in the middle of what it is
+   and not at the top of it. */
+.cal-week-head > .cal-weekday { align-content: center; }
 /* A head that is a date rather than a weekday's name — "Sun 15", "Mon 16 Nov" — is set as
    words, not as a label: in a week's head always, and anywhere else with `.cal-weekday--date`,
    as in a row of next days under a month's `.cal-weekdays`. */
@@ -23686,6 +23756,8 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
 }
 .cal-holiday > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-4); }
 .cal-weekday > .cal-holiday { block-size: auto; min-block-size: 0; }
+/* A heading is one line, so its words and the holiday beside them share the middle of it; a day's head is the top of a tall cell. */
+.cal-weekday:has(> .cal-holiday) { align-items: center; }
 .cal-holiday-name { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 @container cal-cell (max-width: 4.5rem) {
     .cal-holiday-name { display: none; }

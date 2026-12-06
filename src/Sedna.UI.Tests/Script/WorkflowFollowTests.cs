@@ -291,9 +291,10 @@ public class WorkflowFollowTests : ScriptTestBase
     /// <summary>The run moves on and the diagram scrolls to the new step; resolves once it is moving.</summary>
     private static async Task MoveAndStart(IPage page, int from, int to)
     {
-        var at = await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft");
+        // Two scroll events: the part has judged the first and the one after it, so the scroll is under way for it, not only for the engine.
+        await Js.Run(page, "() => { window.moving = 0; document.getElementById('wf').addEventListener('scroll', () => window.moving++); }");
         await Js.Run(page, Move(from, to));
-        await page.WaitForFunctionAsync("a => document.getElementById('wf').scrollLeft !== a", at);
+        await page.WaitForFunctionAsync("() => window.moving >= 2");
     }
 
     private async Task AssertFollowedWithoutLettingGo(IPage page, int step)

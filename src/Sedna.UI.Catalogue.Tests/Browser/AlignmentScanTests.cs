@@ -265,7 +265,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     if (found is not null && outcome.Judged + outcome.Unshown!.Count != scan.Rows.Length + scan.Boxes.Length)
                         found.Add($"{route}: {scan.Rows.Length + scan.Boxes.Length - outcome.Judged - outcome.Unshown.Count} of {scan.Rows.Length + scan.Boxes.Length} rows and boxes were neither measured nor named as never shown");
                     if (outcome.Unshown!.Count > 0) timing.Add($"{density}/{dir} never shown whole: {string.Join(" | ", outcome.Unshown.Take(3))}");
-                    timing.Add($"{density}/{dir} judged {outcome.Judged} of {scan.Rows.Length + scan.Boxes.Length}, scan {scanned}ms measure {clock.ElapsedMilliseconds - scanned}ms{(attempt > 0 ? $" (attempt {attempt + 1})" : "")}");
+                    timing.Add($"{density}/{dir} judged {outcome.Judged} of {scan.Rows.Length + scan.Boxes.Length}, alone {outcome.Alone} in {outcome.AloneMs}ms, scan {scanned}ms measure {clock.ElapsedMilliseconds - scanned}ms{(attempt > 0 ? $" (attempt {attempt + 1})" : "")}");
                     if (found is not null) found.InsertRange(0, scan.Bare.Select(b => $"{route} {b}: a bare word beside an element"));
                 }
 
@@ -324,7 +324,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// holds. Each element is measured in the first band that shows all of it, uncovered.
     /// </summary>
     /// <summary>What was found, or what moved while it was being measured.</summary>
-    private sealed record Outcome(List<string>? Found, string? Moved, int Judged = 0, List<string>? Unshown = null);
+    private sealed record Outcome(List<string>? Found, string? Moved, int Judged = 0, List<string>? Unshown = null, int Alone = 0, long AloneMs = 0);
 
     /// <summary>
     /// Decoding a picture and reading the paint out of it is the longest step of a band, and
@@ -481,13 +481,14 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // it, nothing round it painting. A box off alone too is a finding.
             await Task.WhenAll(bands);
             isolated = true;
+            var aloneClock = System.Diagnostics.Stopwatch.StartNew();
             var alone = suspects.DistinctBy(b => b.K).ToList();
             boxes.AddRange(alone.Concat(again).DistinctBy(b => b.K));
             if (await Drain("k => window.__alignIsolate(k)") is { } stoppedAlone) return stoppedAlone;
             await Js.Run(page, "() => window.__alignRestore()");
             // A box measured twice is one judged box, or one named.
             judged -= alone.Count;
-            return new((await Task.WhenAll(bands)).SelectMany(p => p).ToList(), null, judged, unshown);
+            return new((await Task.WhenAll(bands)).SelectMany(p => p).ToList(), null, judged, unshown, alone.Count, aloneClock.ElapsedMilliseconds);
         }
         finally
         {
@@ -508,7 +509,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // A word and an icon are measured on what is drawn; anything else — an avatar, a
             // ring, a pill — on its box, since what it draws inside is its own design.
             var measured = items
-                .Select(i => (Item: i, Ink: i.Kind == "box" ? [i.Y, i.Y + i.H] : Paint(image, without, left, top, i)))
+                .Select(i => (Item: i, Ink: i.Kind == "box" ? [i.Y, i.Y + i.H] : Paint(image, null, left, top, i)))
                 .ToList();
             // An item with nothing painted has no centre: it is named, not left out of a row that is then judged without it.
             foreach (var (item, none) in measured.Where(m => m.Ink is null))

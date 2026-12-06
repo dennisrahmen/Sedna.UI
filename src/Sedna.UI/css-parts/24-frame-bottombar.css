@@ -146,6 +146,8 @@ html {
     line-height: 1rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
     box-shadow: 0 0 0 2px var(--bottombar-surface);
     order: 2;
 }

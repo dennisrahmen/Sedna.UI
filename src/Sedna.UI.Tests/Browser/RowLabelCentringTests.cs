@@ -3,15 +3,13 @@ using Sedna.UI.Tests.TestSupport;
 namespace Sedna.UI.Tests;
 
 /// <summary>
-/// A label in a row of the app's — whatever tag it is and whatever class it carries — is drawn with its capitals in the middle of
-/// the row, to the tolerance the catalogue's alignment scan holds every page to. A label with no class is trimmed to its capitals;
-/// one with a class is left as it is, and where the font draws its line a little high or low the label is that far off, so the
-/// size of that is held here for every tag, every utility and every control height, in both engines. A label whose class is
-/// exactly <c>text-mono</c>, and a <c>code</c> with no class, are trimmed as an unclassed one is. A <c>code</c> with a class of
-/// any kind is not: the trim hands its padding back, and a component's box that the trim does not reach (a flex box, a grid, a
-/// clamped block) would grow by it. Such a <c>code</c> is off its row's middle by 1.6px at a 16px root and 1.17px at a 20px
-/// root in Chromium, and by under a pixel in WebKit; <c>A_component_has_the_same_box_in_a_row_as_outside_it_whatever_utility_it_carries</c>
-/// holds the boxes the other way.
+/// A label in a row of the app's — whatever tag it is and whichever utility of the library's it carries alone — is drawn with its
+/// capitals in the middle of the row, to the tolerance the catalogue's alignment scan holds every page to. A label with no class or
+/// with one library utility is trimmed to its capitals, so the font's own line, which an engine may draw a pixel and more high or low
+/// (Chromium on Linux does), does not decide where it stands. A label with a class of the app's own, a component's, or two classes is
+/// left as it is: its box is its line and the row centres that, and it stands where its font puts it —
+/// <c>A_component_has_the_same_box_in_a_row_as_outside_it_whatever_utility_it_carries</c> holds those boxes. A <c>code</c> is
+/// trimmed with no class or with <c>.text-mono</c> alone: its padding is its own, and the trim would add to the box of a component.
 /// </summary>
 public class RowLabelCentringTests : ScriptTestBase
 {
@@ -23,7 +21,7 @@ public class RowLabelCentringTests : ScriptTestBase
     private static readonly string?[] Classes =
     [
         null, "text-sm", "text-xs", "text-lg", "text-xl", "text-mono", "text-muted", "text-nums", "text-strong", "text-truncate",
-        "sedna-shrink-0", "app-tag",
+        "sedna-shrink-0",
     ];
 
     public static TheoryData<int, string, string> Cases()
@@ -45,7 +43,7 @@ public class RowLabelCentringTests : ScriptTestBase
         var rows = string.Concat(classes.Select((c, i) =>
             $"<div class=\"sedna-row\" id=\"r{i}\" style=\"height:{height};width:300px\"><{tag}{(c is null ? "" : $" class=\"{c}\"")} id=\"c{i}\"{(tag == "a" ? " href=\"#\"" : "")}>HEH HEH</{tag}></div>"));
         var (page, errors) = await OpenStyled(
-            "<style>html { font-size: " + root + "px } .app-tag { background: none } code, a { background: none; text-decoration: none }</style>" + rows, deviceScaleFactor: Ink.Scale);
+            "<style>html { font-size: " + root + "px } code, a { background: none; text-decoration: none }</style>" + rows, deviceScaleFactor: Ink.Scale);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
 

@@ -416,6 +416,9 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 .cal-week--by-lanes > .cal-week-head > .cal-weekday { padding-inline: var(--space-4); border-inline-start: 1px solid transparent; }
 .cal-week--by-lanes .cal-day-col { padding-inline: var(--space-4); }
 .cal-week-head { border-bottom: 1px solid var(--border); }
+/* A heading is stretched to the tallest of its row, such as one that carries a holiday, so its words stand in the middle of what it is
+   and not at the top of it. */
+.cal-week-head > .cal-weekday { align-content: center; }
 /* A head that is a date rather than a weekday's name — "Sun 15", "Mon 16 Nov" — is set as
    words, not as a label: in a week's head always, and anywhere else with `.cal-weekday--date`,
    as in a row of next days under a month's `.cal-weekdays`. */
@@ -811,6 +814,8 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-
 }
 .cal-holiday > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-4); }
 .cal-weekday > .cal-holiday { block-size: auto; min-block-size: 0; }
+/* A heading is one line, so its words and the holiday beside them share the middle of it; a day's head is the top of a tall cell. */
+.cal-weekday:has(> .cal-holiday) { align-items: center; }
 .cal-holiday-name { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 @container cal-cell (max-width: 4.5rem) {
     .cal-holiday-name { display: none; }
