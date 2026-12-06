@@ -145,3 +145,8 @@
     outline: none;
     box-shadow: 0 0 0 3px var(--focus-ring);
 }
+
+:where(.auth-brand) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}

@@ -156,10 +156,14 @@
    drop shadow on one casts off the artwork's bounding box rather than off the mark. */
 .cat-hero-logo { width: 76px; height: 76px; flex-shrink: 0; }
 .cat-hero-text { flex: 1; min-width: 16.25rem; }
-.cat-hero-text h1 { font-size: 1.875rem; margin: 0 0 6px; letter-spacing: -0.01em; }
-.cat-hero-text p {
-    margin: 0;
+.cat-hero-text h1 { font-size: 1.875rem; margin: 0; letter-spacing: -0.01em; }
+/* The tagline, inside the h1 and drawn as the line under it. */
+.cat-hero-sub {
+    display: block;
+    margin-top: 6px;
     font-size: 0.9375rem;
+    font-weight: 400;
+    letter-spacing: 0;
     color: var(--muted);
     line-height: 1.6;
 }

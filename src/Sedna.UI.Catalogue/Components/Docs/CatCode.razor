@@ -13,7 +13,7 @@
 <div class="@BlockClass">
     @* tabindex on a scrollable region, or the keyboard cannot scroll it at all.
        A focusable scroll container needs a role and a name to go with it. *@
-    <pre tabindex="0" role="group" aria-label="@(Label ?? "Code example")"><code>@Source</code></pre>
+    <pre tabindex="0" role="group" aria-label="@(Label ?? "Code example")" data-lang="@(Lang ?? "")"><code>@Source</code></pre>
     <button class="code-block-copy" type="button" data-copy-target="">
         <i class="ri-file-copy-line" data-copied-hide></i><span data-copied-hide>Copy</span>
         <i class="ri-check-line" data-copied-show="ok"></i><span data-copied-show="ok">Copied</span>
@@ -39,6 +39,21 @@
 
     [Parameter, EditorRequired] public string Source { get; set; } = default!;
     [Parameter] public string? Label { get; set; }
+
+    /// <summary>
+    /// The language the source is written in — html, css, razor, json — or null for plain
+    /// text. The page's Markdown (<c>/&lt;route&gt;.md</c>) labels its fenced block with it.
+    /// data-lang is written even when empty: it is what marks a catalogue code block apart
+    /// from a <c>&lt;pre&gt;</c> inside a demo.
+    /// </summary>
+    [Parameter] public string? Lang { get; set; }
+
+    /// <summary>The language of a file under Examples/, from its extension; a .txt is plain text.</summary>
+    public static string? LangOf(string file)
+    {
+        var ext = Path.GetExtension(file).TrimStart('.').ToLowerInvariant();
+        return ext is "" or "txt" ? null : ext;
+    }
 
     /// Drops the block's own frame, for a block inside a card that draws it — the
     /// file tabs of an example with a companion file.

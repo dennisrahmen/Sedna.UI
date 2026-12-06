@@ -438,3 +438,9 @@ a.card.card--fill { display: flex; }
     :has(> .kv > .kv-action) > .kv > .k { flex-basis: 100%; }
 }
 
+
+/* A title in the card head's row, trimmed to its capitals with its leading in its padding. */
+.card-head :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}

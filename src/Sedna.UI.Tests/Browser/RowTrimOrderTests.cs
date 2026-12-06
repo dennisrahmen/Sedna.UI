@@ -21,8 +21,6 @@ public class RowTrimOrderTests : ScriptTestBase
         { "text-muted app-tag" },
         { "text-mono app-tag" },
         { "text-mono stale" },
-        { "text-sm" },
-        { "sedna-shrink-0" },
     };
 
     private static IEnumerable<string> Written(string tokens)

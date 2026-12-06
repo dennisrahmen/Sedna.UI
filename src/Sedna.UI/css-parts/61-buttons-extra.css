@@ -188,3 +188,11 @@
     box-shadow: var(--shadow-dropdown);
 }
 .fab-dial > .menu > .menu-item:hover { background: var(--bg-hover); }
+
+/* A bare button that holds only its words, in a row, is a block container, so its line is trimmed to its capitals with its leading in its padding
+   and the row it stands in centres the capitals, in every font. One with an icon beside its words stays a flex row. */
+:where(.sedna-row, .sedna-row-wrap, .chat-meta) > .btn-bare:not(:has(> *)) {
+    display: inline-block;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}

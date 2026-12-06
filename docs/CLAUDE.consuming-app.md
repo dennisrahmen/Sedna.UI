@@ -79,6 +79,8 @@ class that does not take the trim away is `.text-mono` when it is the only one: 
 in its box than a pixel, so `<span class="text-mono">` and a `<code>` with no class are centred like a classless
 label. With another class beside it — a library component's, whose box the trim would change — a monospace label is
 set where its font puts it, which in Chromium is up to 1.6px above the middle of the row's capitals.
+To size or colour a row's label, put the text utility on the row or on a wrapper and leave the label
+classless: it inherits the size and the colour and is still centred (`<div class="sedna-row text-sm text-muted"><span>Updated</span>…`).
 Put the label in a row to have it centred. The same tag in running text, or in
 a block the app pads itself, is set where its font puts it and its box is untouched. A label of yours
 that gets padding of its own is given a class of your own (`app-tag`): the centring then leaves it alone

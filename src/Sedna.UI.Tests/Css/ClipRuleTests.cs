@@ -18,18 +18,19 @@ public class ClipRuleTests
             .Select(m => (Assets.Squash(m.Groups["selector"].Value), m.Groups["body"].Value));
 
     [Fact]
-    public void A_rule_that_clips_the_inline_axis_with_clip_gives_the_item_a_minimum_size_of_nothing()
+    public void A_rule_that_clips_the_inline_axis_with_clip_states_the_item_s_minimum_size()
     {
         var offenders = Rules()
             .Where(r => Regex.IsMatch(r.Body, @"(^|;)\s*overflow(-x|-inline)?\s*:\s*clip\b"))
-            .Where(r => !Regex.IsMatch(r.Body, @"(^|;)\s*(min-width|min-inline-size)\s*:\s*0(px)?\s*(;|$)"))
+            .Where(r => !Regex.IsMatch(r.Body, @"(^|;)\s*(min-width|min-inline-size)\s*:\s*(?!auto\b)[^;]+(;|$)"))
             .Select(r => r.Selector)
             .Distinct()
             .ToList();
 
         Assert.True(offenders.Count == 0,
             "Each of these clips the inline axis with `clip`, which does not make a flex or grid item's minimum size nothing the way " +
-            $"`hidden` did, so it grows to its text. State min-width: 0 on the rule:{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
+            $"`hidden` did, so it grows to its text. State its minimum size on the rule: min-width: 0 is the usual value, and a floor such as the room " +
+            $"for an ellipsis is as good, since either says the item does not grow to its text:{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
     }
 
     [Fact]

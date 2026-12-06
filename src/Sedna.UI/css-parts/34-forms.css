@@ -232,3 +232,10 @@ textarea.form-input::-webkit-resizer {
 
 .form-hint { font-size: var(--text-3); color: var(--muted); margin: 0; }
 
+
+/* A label that is an item of a row is a box of its own, and its capitals are centred in it from their own
+   edges: the font's ascent and descent are not symmetric about them, and the row centres the box. */
+:where(.sedna-row, .sedna-row-wrap) > .form-label:not(:has(> *)) {
+    padding-block: var(--cap-gap);
+    text-box: trim-both cap alphabetic;
+}

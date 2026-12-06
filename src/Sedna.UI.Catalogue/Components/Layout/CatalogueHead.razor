@@ -20,6 +20,8 @@
 
         <meta name="description" content="@description" />
         <link rel="canonical" href="@url" />
+        @* The same page as Markdown, for an agent that reads the head before the body. *@
+        <link rel="alternate" type="text/markdown" href="@AgentText.MarkdownUrl(page.Route)" />
 
         <meta property="og:type" content="@(page.Route == "/" ? "website" : "article")" />
         <meta property="og:site_name" content="@SiteMeta.Name" />

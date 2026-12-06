@@ -1,0 +1,181 @@
+@page "/compared"
+
+@* A comparison asked for by name — "Blazor UI library X vs Y" — answered with what each
+   approach owns, not with a rating. Every claim about another library is one its own
+   documentation makes; keep it that way when editing. *@
+
+<CatHead Title="Compared with component libraries" Tier="@CatHead.Site">
+    Sedna.UI and a Blazor component library answer the same need from opposite ends. A component
+    library gives the app components that render their own markup. Sedna.UI gives the app classes for
+    markup the app writes itself.
+</CatHead>
+
+@* The same argument as the landing page's pitch and README.md, put against the libraries
+   this page compares. Change one and the others follow. *@
+<h2 id="why-sedna-ui">Why Sedna.UI <CatAnchor Id="why-sedna-ui" /></h2>
+
+<p>
+    Every component library gets you to ninety percent. The last ten is the button the component has
+    no parameter for, and it is where you copy the component&rsquo;s markup out and rebuild it yourself.
+    <strong>Sedna.UI starts you at a hundred.</strong>
+</p>
+
+<div class="cat-points sedna-mb-20">
+    <div class="cat-point">
+        <span class="cat-tile-ic"><i class="ri-code-s-slash-line"></i></span>
+        <div class="cat-point-text">
+            <strong>The markup is yours</strong>
+            <span>
+                Plain HTML with semantic classes from the first line, so there is no component to work
+                around and no parameter to wait for. An upgrade restyles your markup; it never rewrites it.
+            </span>
+        </div>
+    </div>
+    <div class="cat-point">
+        <span class="cat-tile-ic"><i class="ri-palette-line"></i></span>
+        <div class="cat-point-text">
+            <strong>Exact, and yours to brand</strong>
+            <span>
+                Every part is drawn for every state, size and theme, and stays right beside any other.
+                Redefine the tokens in your <code>brand.css</code> and the whole app is your brand.
+            </span>
+        </div>
+    </div>
+    <div class="cat-point">
+        <span class="cat-tile-ic"><i class="ri-cursor-line"></i></span>
+        <div class="cat-point-text">
+            <strong>The behaviour comes with it</strong>
+            <span>
+                Menus, tabs, popovers and the command palette work from attributes on your own markup, and
+                a small C# surface opens the dialogs your app writes.
+            </span>
+        </div>
+    </div>
+    <div class="cat-point">
+        <span class="cat-tile-ic"><i class="ri-robot-2-line"></i></span>
+        <div class="cat-point-text">
+            <strong>Built to be written by an agent</strong>
+            <span>
+                One URL adds the <a href="/mcp-server">MCP server</a>: your agent searches by what the user
+                should be able to do, copies the exact markup, and checks every class it wrote.
+            </span>
+        </div>
+    </div>
+</div>
+
+<h2 id="at-a-glance">At a glance <CatAnchor Id="at-a-glance" /></h2>
+
+<p>
+    MudBlazor, Radzen Blazor Components, Syncfusion Blazor and Fluent UI Blazor are component
+    libraries: a page writes <code>&lt;MudTable&gt;</code> or <code>&lt;RadzenDataGrid&gt;</code> and
+    sets parameters, and the component decides the HTML. Sedna.UI is a stylesheet with a design-token
+    contract: a page writes <code>&lt;table class="table"&gt;</code>, and that is the HTML the browser
+    gets.
+</p>
+
+<div class="card sedna-mb-20">
+    <table class="table">
+        <thead>
+            <tr><th>Aspect</th><th>A component library</th><th>Sedna.UI</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">What a page writes</th>
+                <td>Components and their parameters.</td>
+                <td>Plain HTML with semantic classes.</td>
+            </tr>
+            <tr>
+                <th scope="row">Who decides the HTML</th>
+                <td>The component, and it can change with a library upgrade.</td>
+                <td>The app. The markup in the <code>.razor</code> file is the markup on screen.</td>
+            </tr>
+            <tr>
+                <th scope="row">Restyling</th>
+                <td>The library's theme settings; anything further overrides the library's own internal
+                    classes.</td>
+                <td>Redefine tokens in the app's <code>brand.css</code>. The library sits in cascade layers,
+                    so any rule the app writes wins.</td>
+            </tr>
+            <tr>
+                <th scope="row">Behaviour</th>
+                <td>Built into each component: sorting, paging, editing, validation.</td>
+                <td>The app's own C#. State helpers such as <code>SednaSort</code> and
+                    <code>SednaPager</code> compute the attributes; one script adds generic behaviour like
+                    menus, tabs and toasts.</td>
+            </tr>
+            <tr>
+                <th scope="row">What an agent works from</th>
+                <td>Each component's API documentation.</td>
+                <td>The exact markup of every example, from the <a href="/mcp-server">MCP server</a>, and a
+                    check of every class a page uses against the stylesheet.</td>
+            </tr>
+            <tr>
+                <th scope="row">Dependencies</th>
+                <td>The library's packages.</td>
+                <td>One package, with no third-party dependency and nothing loaded from another host at runtime.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="when-to-choose-which">When to choose which <CatAnchor Id="when-to-choose-which" /></h2>
+
+<p><strong>A component library fits when</strong> the app needs a large ready-made widget more than it
+    needs control of its markup: a data grid with grouping, inline editing and export, a scheduler with
+    recurring events, a pivot table. Configuring a component is then less work than writing the
+    behaviour, and the library's look is acceptable as it ships.</p>
+
+<p><strong>Sedna.UI fits when</strong> the app should look exactly as designed and stay that way through
+    upgrades, when an agent writes most of the UI and needs markup it can read, copy and check, or when
+    the dependency surface should stay small. Tables, forms, the page frame and overlays are markup the
+    app owns; a graph, a chart and a rich-text editor are the few things the library draws.</p>
+
+<h2 id="library-by-library">Library by library <CatAnchor Id="library-by-library" /></h2>
+
+<div class="card sedna-mb-20">
+    <table class="table">
+        <thead>
+            <tr><th>Library</th><th>What it is</th><th>Licence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">MudBlazor</th>
+                <td>Components in Material Design, written in C# with little JavaScript.</td>
+                <td>MIT</td>
+            </tr>
+            <tr>
+                <th scope="row">Radzen Blazor Components</th>
+                <td>A broad free set, including a data grid, a scheduler and charts, with free themes and
+                    premium ones in a paid Pro subscription.</td>
+                <td>MIT</td>
+            </tr>
+            <tr>
+                <th scope="row">Syncfusion Blazor</th>
+                <td>A large commercial suite: data grids, a pivot table, a scheduler and charts, with DOCX and
+                    spreadsheet editors as separate SDKs.</td>
+                <td>Commercial, with a free community licence for small companies and individuals</td>
+            </tr>
+            <tr>
+                <th scope="row">Fluent UI Blazor</th>
+                <td>Components in Microsoft's Fluent design language, from an open-source project under
+                    Microsoft's GitHub organisation.</td>
+                <td>MIT</td>
+            </tr>
+            <tr>
+                <th scope="row">Sedna.UI</th>
+                <td>Semantic CSS classes, design tokens and one script for markup the app writes.</td>
+                <td>Apache-2.0</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="moving-over">Moving a page over <CatAnchor Id="moving-over" /></h2>
+
+<p>
+    A page moves one component at a time: replace a component with the markup of the
+    matching catalogue example, bind the app's data into it, and keep the behaviour the component held
+    in the page's C#. Start from what the page's user has to do: the <a href="/design-guide">design
+    guide</a> names the page to start from for each goal, and <a href="/getting-started">Getting
+    started</a> wires the stylesheet into the host page.
+</p>

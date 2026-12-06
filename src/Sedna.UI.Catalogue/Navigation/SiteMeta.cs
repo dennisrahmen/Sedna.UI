@@ -63,7 +63,9 @@ internal static class SiteMeta
     /// what a search engine reads the site's name from; every other page is an article
     /// about one family, inside that site, with a breadcrumb back to it.
     /// </summary>
-    public static string StructuredData(CataloguePage page)
+    public static string StructuredData(CataloguePage page) => StructuredData(page, PageDates.Embedded);
+
+    public static string StructuredData(CataloguePage page, IReadOnlyDictionary<string, string> dates)
     {
         var site = new Dictionary<string, object>
         {
@@ -98,22 +100,26 @@ internal static class SiteMeta
         else
         {
             var url = Canonical(page.Route);
+            var article = new Dictionary<string, object>
+            {
+                ["@type"] = "TechArticle",
+                ["@id"] = url + "#article",
+                ["headline"] = page.Label,
+                ["description"] = Description(page),
+                ["url"] = url,
+                ["mainEntityOfPage"] = url,
+                ["image"] = Image,
+                ["inLanguage"] = "en",
+                ["isPartOf"] = new Dictionary<string, object> { ["@id"] = site["@id"] },
+                ["about"] = new Dictionary<string, object> { ["@id"] = package["@id"] },
+                ["keywords"] = page.Keywords,
+            };
+            if (dates.TryGetValue(page.Route, out var modified))
+                article["dateModified"] = modified;
+
             graph = new object[]
             {
-                new Dictionary<string, object>
-                {
-                    ["@type"] = "TechArticle",
-                    ["@id"] = url + "#article",
-                    ["headline"] = page.Label,
-                    ["description"] = Description(page),
-                    ["url"] = url,
-                    ["mainEntityOfPage"] = url,
-                    ["image"] = Image,
-                    ["inLanguage"] = "en",
-                    ["isPartOf"] = new Dictionary<string, object> { ["@id"] = site["@id"] },
-                    ["about"] = new Dictionary<string, object> { ["@id"] = package["@id"] },
-                    ["keywords"] = page.Keywords,
-                },
+                article,
                 new Dictionary<string, object>
                 {
                     ["@type"] = "BreadcrumbList",
@@ -145,15 +151,18 @@ internal static class SiteMeta
         };
     }
 
-    /// <summary>Every registered page, at its canonical address.</summary>
-    public static string SitemapXml()
+    /// <summary>Every registered page, at its canonical address, with the day it last changed when that is known.</summary>
+    public static string SitemapXml() => SitemapXml(PageDates.Embedded);
+
+    public static string SitemapXml(IReadOnlyDictionary<string, string> dates)
     {
         XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
         var doc = new XDocument(
             new XDeclaration("1.0", "utf-8", null),
             new XElement(ns + "urlset",
                 CataloguePages.All.Select(p => new XElement(ns + "url",
-                    new XElement(ns + "loc", Canonical(p.Route))))));
+                    new XElement(ns + "loc", Canonical(p.Route)),
+                    dates.TryGetValue(p.Route, out var day) ? new XElement(ns + "lastmod", day) : null))));
 
         using var writer = new Utf8StringWriter();
         doc.Save(writer);
@@ -161,23 +170,49 @@ internal static class SiteMeta
     }
 
     /// <summary>
-    /// Everything a person reads is open to a crawler. The MCP transport, the
+    /// The crawlers that train or answer for an AI assistant, each named in a group of its own
+    /// as well as covered by <c>*</c>: a crawler obeys only the most specific group that names it,
+    /// and some read nothing but their own.
+    /// </summary>
+    public static readonly IReadOnlyList<string> AiCrawlers =
+    [
+        "GPTBot", "OAI-SearchBot", "ChatGPT-User",
+        "ClaudeBot", "Claude-SearchBot", "Claude-User",
+        "PerplexityBot", "Perplexity-User",
+        "Google-Extended", "Applebot-Extended",
+        "CCBot", "Amazonbot", "meta-externalagent", "MistralAI-User", "DuckAssistBot",
+    ];
+
+    /// <summary>
+    /// Everything a person reads is open to every crawler. The MCP transport, the
     /// healthcheck and Blazor's circuit are endpoints for programs, not pages.
     /// <c>_framework</c> and <c>_content</c> stay open: a crawler that renders the page
     /// needs its script and stylesheet. <c>/mcp$</c> is anchored because a rule is a
-    /// prefix, and a bare <c>/mcp</c> would also hide the <c>/mcp-server</c> page.
+    /// prefix, and a bare <c>/mcp</c> would also hide the <c>/mcp-server</c> page and the
+    /// server card. The AI crawlers' group repeats the rules, because a crawler that finds
+    /// its own name reads that group and ignores <c>*</c>.
     /// </summary>
-    public static string RobotsTxt() =>
-        $"""
-        User-agent: *
-        Disallow: /mcp$
-        Disallow: /health
-        Disallow: /_blazor
-        Allow: /
+    public static string RobotsTxt()
+    {
+        const string rules = """
+            Disallow: /mcp$
+            Disallow: /health
+            Disallow: /_blazor
+            Allow: /
+            """;
+        var named = string.Join("\n", AiCrawlers.Select(c => "User-agent: " + c));
+        return $"""
+            User-agent: *
+            {rules}
 
-        Sitemap: {CatalogueLinks.Site}sitemap.xml
+            # AI assistants and their crawlers: allowed, and named so it is not left to a default.
+            {named}
+            {rules}
 
-        """;
+            Sitemap: {CatalogueLinks.Site}sitemap.xml
+
+            """;
+    }
 
     private sealed class Utf8StringWriter : StringWriter
     {

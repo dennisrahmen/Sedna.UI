@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [],
-    "stamp": "d11ad67c3e1052ce"
+    "stamp": "df9703c9be82a776"
   },
   {
     "page": "/utility-spacing",
@@ -46,7 +46,7 @@
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
     "goals": [ "read-long-text-in-part" ],
-    "stamp": "cd0c6f94cc66c87a"
+    "stamp": "17510a4df4f268f6"
   },
   {
     "page": "/utility-visibility",
@@ -62,7 +62,7 @@
       { "text": "A link that jumps past the navigation", "instead": "/frame#skip-link" }
     ],
     "goals": [ "print-a-page" ],
-    "stamp": "56bb552711cd6e2a"
+    "stamp": "e6bc3a5cc42f74ce"
   },
   {
     "page": "/utility-scroll",
