@@ -441,6 +441,12 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
+    /// <summary>Holds the landing's timer instead of running it, so a test fires it when the scenario says and no time is waited for.</summary>
+    private static Task HoldLandings(IPage page) => Js.Run(page, "() => { const set = window.setTimeout; window.held = []; window.setTimeout = function (f, ms, ...a) { return ms >= 1000 ? window.held.push(f) : set.call(window, f, ms, ...a); }; }");
+
+    /// <summary>Runs the landings held so far, as the time they wait for passing would.</summary>
+    private static Task FireLandings(IPage page) => Js.Run(page, "() => { const h = window.held.splice(0); h.forEach(f => f()); }");
+
     /// <summary>The reader takes the diagram back where the library's scroll started: the landing that was waiting for it has nothing to land.</summary>
     [Fact]
     public async Task A_reader_who_scrolls_back_to_where_the_library_started_is_not_pulled_away_by_the_landing()
@@ -448,12 +454,15 @@ public class WorkflowFollowTests : ScriptTestBase
         if (NoBrowser) return;
         var page = await Smooth(2);
         var start = await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft");
+        await HoldLandings(page);
         await MoveAndStart(page, 2, 8);
         await Js.Run(page, $"() => {{ document.getElementById('wf').scrollTo({{ left: {start.ToString(System.Globalization.CultureInfo.InvariantCulture)}, behavior: 'instant' }}); }}");
         await page.WaitForFunctionAsync(Paused);
 
-        // Past the time a landing waits for.
-        await Task.Delay(1600);
+        // The time a landing waits for passes.
+        Assert.True(await page.EvaluateAsync<int>("() => window.held.length") > 0);
+        await FireLandings(page);
+        await Js.ScrollAtRest(page, "#wf");
         Assert.True(await page.EvaluateAsync<bool>(Paused));
         Assert.True(Math.Abs(await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft") - start) < 100);
         Assert.Contains(false, await page.EvaluateAsync<bool[]>(Follows));
@@ -496,13 +505,15 @@ public class WorkflowFollowTests : ScriptTestBase
         if (NoBrowser) return;
         var page = await Smooth();
         await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; window.scrolls = 0; w.scrollTo = function (o) { window.scrolls++; return scrollTo.call(this, o); }; }");
+        await HoldLandings(page);
         await MoveAndStart(page, 6, 8);
         await page.WaitForFunctionAsync(Centred(8));
         await Js.ScrollAtRest(page, "#wf");
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.scrolls"));
 
-        // Past the time a landing waits for.
-        await Task.Delay(1600);
+        // The time a landing waits for passes.
+        await FireLandings(page);
+        await Js.ScrollAtRest(page, "#wf");
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.scrolls"));
     }
 
