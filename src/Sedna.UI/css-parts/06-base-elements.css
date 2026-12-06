@@ -267,17 +267,6 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
-/* The word a library component sets beside its icon is a <span> of its own, and the component is a flex row, so the
-   word is a flex item and a block container: its line can be trimmed, and the row's `align-items: center` then
-   centres the capitals, in every font, where it would centre the font's whole line box. The font's ascent and
-   descent are not symmetric about its capitals, and an engine that rounds them (Chromium on Linux gives the descent
-   what the ascent loses) draws the word a pixel or more above the middle of the box. The height of the item is the
-   line's own, as the padding gives back what the trim took. Only a span or a strong with no class and nothing in it:
-   the component's own parts, which carry their own trim, are not reached. */
-:where(.code-block-expand, .bare-brand, .badge, .stale, .spotlight-tip-do, .workflow-label, .workflow-loop-count) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
-    text-box: trim-both cap alphabetic;
-    padding-block: var(--cap-gap);
-}
 /* Monospace text is the one thing a class does not take the trim from: a <code> with no class and a label whose class
    is exactly `text-mono` are trimmed as an unclassed label is. The monospace stack's own line sits high in its box by
    more than a pixel in the one the test image carries, so the trim is what centres it. It is given to nothing that

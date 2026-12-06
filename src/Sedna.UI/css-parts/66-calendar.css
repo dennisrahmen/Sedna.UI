@@ -268,7 +268,9 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
    The icon, the dot and the avatars are all decoration to a screen reader unless the
    app names them: `aria-hidden` on the icon, a visually hidden "Live" beside the dot,
    and the people's names in the link's own text or label. */
-.cal-event-title { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+/* The title gives way to what stands beside it, but never below the room for its ellipsis: a title cut to nothing says that the
+   event has no name. Past that floor the pill's own clip takes the tail — the avatars — and the title stays. */
+.cal-event-title { min-width: 1.25em; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .cal-block .cal-event-title { white-space: normal; }
 .cal-event-icon {
     flex-shrink: 0;
