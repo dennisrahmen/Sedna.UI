@@ -7208,7 +7208,7 @@ window.sednaUi = window.sednaUi || {};
         if (!smoothly) return;
         var mark = state.own;
         setTimeout(function () {
-            if (state.own === mark) centre(canvas, false);
+            if (state.own === mark && !mark.moved) centre(canvas, false);
         }, LAND);
     }
     function bind(canvas) {
@@ -7223,11 +7223,13 @@ window.sednaUi = window.sednaUi || {};
             if (!o) return false;
             var x = canvas.scrollLeft, y = canvas.scrollTop;
             var d = Math.hypot(o.x - x, o.y - y);
-            var carry = o.carry;
-            o.carry = null;
             if (d > Math.max(o.d, 1) + 0.5) {
+                var carry = o.carry;
                 if (!carry || (x - o.at.x) * carry.x + (y - o.at.y) * carry.y <= 0) { state.own = null; return false; }
+                o.d = d;
+                return true;
             }
+            o.carry = null;
             o.d = d;
             o.moved = true;
             return true;

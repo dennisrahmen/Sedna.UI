@@ -425,6 +425,87 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
     }
 
+    /// <summary>
+    /// The run moves on from a timer, a moment into the scroll, to a step behind the way the diagram was going: the scroll it was making
+    /// goes on the old way for some events before the new one is under way, and every one of them is the library's.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(3, 0)]
+    [InlineData(5, 1)]
+    [InlineData(9, 0)]
+    [InlineData(2, 2)]
+    [InlineData(7, 1)]
+    public async Task A_diagram_sent_back_from_a_timer_while_it_scrolls_is_followed_to_the_new_place_without_letting_go(int after, int frames)
+    {
+        if (NoBrowser) return;
+        var page = await Smooth(2);
+        // The change is made from a timer that is started on an event and a number of frames later, not from inside a scroll handler.
+        await Js.Run(page, "([after, frames]) => { const w = document.getElementById('wf'); let n = 0; const change = () => { document.getElementById('s9').dataset.state = 'done'; document.getElementById('s0').dataset.state = 'running'; }; const wait = k => k ? requestAnimationFrame(() => wait(k - 1)) : setTimeout(change, 0); w.addEventListener('scroll', () => { if (++n === after) wait(frames); }); }", new[] { after, frames });
+        await Js.Run(page, Move(2, 9));
+        await page.WaitForFunctionAsync("() => document.getElementById('s0').dataset.state === 'running'");
+        // The first step cannot be brought to the middle: the diagram goes as far as it can, which is the end where it begins.
+        await page.WaitForFunctionAsync("() => Math.abs(document.getElementById('wf').scrollLeft) < 2");
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+        Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
+    }
+
+    /// <summary>
+    /// A retarget behind the way the diagram was going: the scroll it was making delivers several more events the old way before
+    /// the one to the new step moves, as the engines differ in how many. Each is the library's, and the first one nearer is the end of that. The end of the scroll that was interrupted arrives in the middle of it.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(6)]
+    public async Task A_retarget_behind_the_way_the_diagram_was_going_delivers_every_step_that_way_as_the_librarys(int old)
+    {
+        if (NoBrowser) return;
+        var page = await Smooth(2);
+        // The scroll to the new step starts after the diagram has gone on the old way for `old` frames: it is sent to where it was going, and then to the new place.
+        await Js.Run(page, """
+            (old) => {
+                const w = document.getElementById('wf'), scrollTo = w.scrollTo;
+                let last = null;
+                window.armed = false;
+                const frame = () => new Promise(r => requestAnimationFrame(() => r()));
+                w.scrollTo = function (o) {
+                    if (!o || o.behavior !== 'smooth') return scrollTo.call(this, o);
+                    if (!window.armed) { last = o; return scrollTo.call(this, o); }
+                    window.armed = false;
+                    scrollTo.call(this, last);
+                    (async () => { for (let i = 0; i < old; i++) await frame(); w.dispatchEvent(new Event('scrollend')); scrollTo.call(w, o); window.sent = true; })();
+                };
+            }
+            """, old);
+        await MoveAndStart(page, 2, 9);
+        await Js.Run(page, "() => { window.armed = true; document.getElementById('s9').dataset.state = 'done'; document.getElementById('s0').dataset.state = 'running'; }");
+        await page.WaitForFunctionAsync("() => window.sent === true");
+        await page.WaitForFunctionAsync("() => Math.abs(document.getElementById('wf').scrollLeft) < 2");
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+        Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
+    }
+
+    /// <summary>A smooth scroll that is moving when the landing's time is up is not landed: it is left to come to rest.</summary>
+    [Fact]
+    public async Task A_smooth_scroll_that_is_still_moving_when_the_landing_is_due_is_not_cut_short()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; window.scrolls = 0; w.scrollTo = function (o) { window.scrolls++; return scrollTo.call(this, o); }; }");
+        await HoldLandings(page);
+        await MoveAndStart(page, 6, 0);
+        await FireLandings(page);
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.scrolls"));
+        await page.WaitForFunctionAsync("() => Math.abs(document.getElementById('wf').scrollLeft) < 2");
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.scrolls"));
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+    }
+
     /// <summary>The way the diagram was going is only the library's for the one step it still delivers: a reader going on that way after it is the reader's.</summary>
     [Fact]
     public async Task A_scroll_the_way_the_diagram_was_going_before_it_was_sent_back_is_the_readers_once_it_has_landed()

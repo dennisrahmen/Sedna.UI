@@ -116,8 +116,8 @@
         var range = rangeOf(canvas);
         var toX = Math.min(Math.max(left + dx, range.x0), range.x1);
         var toY = Math.min(Math.max(top + dy, range.y0), range.y1);
-        // A scroll under way that is sent somewhere else still delivers the step it had made: that one is
-        // behind the new place, and is judged by the way the diagram was going.
+        // A scroll under way that is sent somewhere else still delivers the steps it had made: those are
+        // behind the new place, and are judged by the way the diagram was going.
         var under = state.own;
         state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top), at: { x: left, y: top }, carry: under ? { x: under.x - left, y: under.y - top } : null };
         // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
@@ -125,11 +125,11 @@
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
         if (!smoothly) return;
         // A smooth scroll runs on animation frames, and a tab that is not being painted
-        // gets none, and no end to report: a scroll still marked as this part's after that is landed at once. Its
-        // end, a reader's scroll or a later change would each have taken the mark down.
+        // gets none, and no end to report: a scroll that has not made one step toward the place by then is landed at once.
+        // One that is moving is left to its end, and a reader's scroll or a later change takes the mark down.
         var mark = state.own;
         setTimeout(function () {
-            if (state.own === mark) centre(canvas, false);
+            if (state.own === mark && !mark.moved) centre(canvas, false);
         }, LAND);
     }
 
@@ -145,18 +145,22 @@
         // sent to: each scroll event is nearer to it than the one before. One that moves away from it is the
         // reader's — a drag on an overlay scrollbar, a focus that scrolls, a selection that is dragged past the
         // edge, a wheel, a finger or a key — and so is one that comes with the diagram already there, by the
-        // same measure. The one step a scroll that was sent somewhere else still delivers, going the way it was
-        // going, is the library's.
+        // same measure. The steps a scroll that was sent somewhere else still delivers, going the way it was
+        // going, are the library's until the first one that is nearer the new place.
         function mine() {
             var o = state.own;
             if (!o) return false;
             var x = canvas.scrollLeft, y = canvas.scrollTop;
             var d = Math.hypot(o.x - x, o.y - y);
-            var carry = o.carry;
-            o.carry = null;
             if (d > Math.max(o.d, 1) + 0.5) {
+                // Away from the place. Until the first event that is nearer it, the way the diagram was going before it
+                // was sent here is still delivering what it had made, and each step of it is the library's.
+                var carry = o.carry;
                 if (!carry || (x - o.at.x) * carry.x + (y - o.at.y) * carry.y <= 0) { state.own = null; return false; }
+                o.d = d;
+                return true;
             }
+            o.carry = null;
             o.d = d;
             o.moved = true;
             return true;
