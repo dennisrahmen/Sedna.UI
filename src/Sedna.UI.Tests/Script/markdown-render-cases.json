@@ -202,7 +202,7 @@
  {
   "name": "em in link text",
   "source": "[*a*](/x)",
-  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener\"><em>a</em></a></p>"
+  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener noreferrer\"><em>a</em></a></p>"
  },
  {
   "name": "code span",
@@ -237,77 +237,77 @@
  {
   "name": "fence",
   "source": "```\ncode\n```",
-  "html": "<pre><code>code</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>code</code></pre>"
  },
  {
   "name": "fence lang",
   "source": "```js\nlet a = 1;\n```",
-  "html": "<pre><code class=\"language-js\">let a = 1;</code></pre>"
+  "html": "<pre tabindex=\"0\"><code class=\"language-js\">let a = 1;</code></pre>"
  },
  {
   "name": "fence tilde",
   "source": "~~~\ncode\n~~~",
-  "html": "<pre><code>code</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>code</code></pre>"
  },
  {
   "name": "fence tilde lang",
   "source": "~~~python title=\"x\"\nx\n~~~",
-  "html": "<pre><code class=\"language-python\">x</code></pre>"
+  "html": "<pre tabindex=\"0\"><code class=\"language-python\">x</code></pre>"
  },
  {
   "name": "fence escapes html",
   "source": "```\n<script>x</script>\n```",
-  "html": "<pre><code>&lt;script&gt;x&lt;/script&gt;</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>&lt;script&gt;x&lt;/script&gt;</code></pre>"
  },
  {
   "name": "fence no format",
   "source": "```\n**a** _b_ # c\n- d\n```",
-  "html": "<pre><code>**a** _b_ # c\n- d</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>**a** _b_ # c\n- d</code></pre>"
  },
  {
   "name": "fence unclosed",
   "source": "```\na\nb",
-  "html": "<pre><code>a\nb</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>a\nb</code></pre>"
  },
  {
   "name": "fence longer closer",
   "source": "````\n```\n````",
-  "html": "<pre><code>```</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>```</code></pre>"
  },
  {
   "name": "fence blank lines kept",
   "source": "```\na\n\nb\n```",
-  "html": "<pre><code>a\n\nb</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>a\n\nb</code></pre>"
  },
  {
   "name": "fence bad lang chars",
   "source": "```\"><img src=x onerror=boom>\nx\n```",
-  "html": "<pre><code>x</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>x</code></pre>"
  },
  {
   "name": "fence between text",
   "source": "a\n```\nb\n```\nc",
-  "html": "<p>a</p><pre><code>b</code></pre><p>c</p>"
+  "html": "<p>a</p><pre tabindex=\"0\"><code>b</code></pre><p>c</p>"
  },
  {
   "name": "indented code",
   "source": "    a\n    b",
-  "html": "<pre><code>a\nb</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>a\nb</code></pre>"
  },
  {
   "name": "indented code keeps extra indent",
   "source": "    a\n      b",
-  "html": "<pre><code>a\n  b</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>a\n  b</code></pre>"
  },
  {
   "name": "tab indented code",
   "source": "\ta",
-  "html": "<pre><code>a</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>a</code></pre>"
  },
  {
   "name": "indented code blank between",
   "source": "    a\n\n    b",
-  "html": "<pre><code>a\n\nb</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>a\n\nb</code></pre>"
  },
  {
   "name": "indent continues paragraph",
@@ -357,7 +357,7 @@
  {
   "name": "quote code inside",
   "source": "> ```\n> x\n> ```",
-  "html": "<blockquote><pre><code>x</code></pre></blockquote>"
+  "html": "<blockquote><pre tabindex=\"0\"><code>x</code></pre></blockquote>"
  },
  {
   "name": "quote then paragraph",
@@ -492,7 +492,7 @@
  {
   "name": "item with code fence",
   "source": "- a\n  ```\n  x\n  ```",
-  "html": "<ul><li>a<pre><code>x</code></pre></li></ul>"
+  "html": "<ul><li>a<pre tabindex=\"0\"><code>x</code></pre></li></ul>"
  },
  {
   "name": "item with quote",
@@ -537,7 +537,7 @@
  {
   "name": "task with link",
   "source": "- [ ] see [x](/y)",
-  "html": "<ul><li class=\"task-list-item\"><label><input type=\"checkbox\" disabled> see <a href=\"/y\" target=\"_blank\" rel=\"noopener\">x</a></label></li></ul>"
+  "html": "<ul><li class=\"task-list-item\"><label><input type=\"checkbox\" disabled> see <a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></label></li></ul>"
  },
  {
   "name": "task needs space",
@@ -682,7 +682,7 @@
  {
   "name": "table link in cell",
   "source": "| a |\n|---|\n| [x](/y) |",
-  "html": "<table role=\"table\" tabindex=\"0\"><thead><tr><th>a</th></tr></thead><tbody><tr><td><a href=\"/y\" target=\"_blank\" rel=\"noopener\">x</a></td></tr></tbody></table>"
+  "html": "<table role=\"table\" tabindex=\"0\"><thead><tr><th>a</th></tr></thead><tbody><tr><td><a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></td></tr></tbody></table>"
  },
  {
   "name": "pipe text without delimiter",
@@ -692,72 +692,72 @@
  {
   "name": "link",
   "source": "[a](https://example.com)",
-  "html": "<p><a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"https://example.com\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link title",
   "source": "[a](https://example.com \"T\")",
-  "html": "<p><a href=\"https://example.com\" title=\"T\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"https://example.com\" title=\"T\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link title single quote",
   "source": "[a](/x 'T')",
-  "html": "<p><a href=\"/x\" title=\"T\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"/x\" title=\"T\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link title parens",
   "source": "[a](/x (T))",
-  "html": "<p><a href=\"/x\" title=\"T\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"/x\" title=\"T\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link angle dest",
   "source": "[a](</my url>)",
-  "html": "<p><a href=\"/my url\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"/my url\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link parens in dest",
   "source": "[a](https://x.test/a_(b))",
-  "html": "<p><a href=\"https://x.test/a_(b)\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"https://x.test/a_(b)\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link relative",
   "source": "[a](docs/x.md)",
-  "html": "<p><a href=\"docs/x.md\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"docs/x.md\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link anchor",
   "source": "[a](#top)",
-  "html": "<p><a href=\"#top\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"#top\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link mailto",
   "source": "[a](mailto:x@example.com)",
-  "html": "<p><a href=\"mailto:x@example.com\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"mailto:x@example.com\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link empty dest",
   "source": "[a]()",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link ampersand once",
   "source": "[a](https://example.test/?a=1&b=2)",
-  "html": "<p><a href=\"https://example.test/?a=1&amp;b=2\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"https://example.test/?a=1&amp;b=2\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "link underscores in url",
   "source": "[a](https://x.test/my_file_name.pdf) _b_",
-  "html": "<p><a href=\"https://x.test/my_file_name.pdf\" target=\"_blank\" rel=\"noopener\">a</a> <em>b</em></p>"
+  "html": "<p><a href=\"https://x.test/my_file_name.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">a</a> <em>b</em></p>"
  },
  {
   "name": "link text brackets",
   "source": "[a [b] c](/x)",
-  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener\">a [b] c</a></p>"
+  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener noreferrer\">a [b] c</a></p>"
  },
  {
   "name": "link no nested link",
   "source": "[a [b](/y) c](/x)",
-  "html": "<p>[a <a href=\"/y\" target=\"_blank\" rel=\"noopener\">b</a> c](/x)</p>"
+  "html": "<p>[a <a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">b</a> c](/x)</p>"
  },
  {
   "name": "link broken",
@@ -777,47 +777,47 @@
  {
   "name": "image link",
   "source": "[![alt](/i.png)](/x)",
-  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener\"><img src=\"/i.png\" alt=\"alt\" loading=\"lazy\"></a></p>"
+  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"/i.png\" alt=\"alt\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></a></p>"
  },
  {
   "name": "autolink",
   "source": "<https://example.com/a?b=1&c=2>",
-  "html": "<p><a href=\"https://example.com/a?b=1&amp;c=2\" target=\"_blank\" rel=\"noopener\">https://example.com/a?b=1&amp;c=2</a></p>"
+  "html": "<p><a href=\"https://example.com/a?b=1&amp;c=2\" target=\"_blank\" rel=\"noopener noreferrer\">https://example.com/a?b=1&amp;c=2</a></p>"
  },
  {
   "name": "autolink email",
   "source": "<alex@example.com>",
-  "html": "<p><a href=\"mailto:alex@example.com\" target=\"_blank\" rel=\"noopener\">alex@example.com</a></p>"
+  "html": "<p><a href=\"mailto:alex@example.com\" target=\"_blank\" rel=\"noopener noreferrer\">alex@example.com</a></p>"
  },
  {
   "name": "autolink js scheme is text",
   "source": "<javascript:boom>",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">javascript:boom</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">javascript:boom</a></p>"
  },
  {
   "name": "bare url",
   "source": "see https://example.com/a now",
-  "html": "<p>see <a href=\"https://example.com/a\" target=\"_blank\" rel=\"noopener\">https://example.com/a</a> now</p>"
+  "html": "<p>see <a href=\"https://example.com/a\" target=\"_blank\" rel=\"noopener noreferrer\">https://example.com/a</a> now</p>"
  },
  {
   "name": "bare url trailing dot",
   "source": "see https://example.com.",
-  "html": "<p>see <a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">https://example.com</a>.</p>"
+  "html": "<p>see <a href=\"https://example.com\" target=\"_blank\" rel=\"noopener noreferrer\">https://example.com</a>.</p>"
  },
  {
   "name": "bare url trailing paren",
   "source": "(https://example.com/a)",
-  "html": "<p>(<a href=\"https://example.com/a\" target=\"_blank\" rel=\"noopener\">https://example.com/a</a>)</p>"
+  "html": "<p>(<a href=\"https://example.com/a\" target=\"_blank\" rel=\"noopener noreferrer\">https://example.com/a</a>)</p>"
  },
  {
   "name": "bare url keeps balanced paren",
   "source": "https://x.test/a_(b)",
-  "html": "<p><a href=\"https://x.test/a_(b)\" target=\"_blank\" rel=\"noopener\">https://x.test/a_(b)</a></p>"
+  "html": "<p><a href=\"https://x.test/a_(b)\" target=\"_blank\" rel=\"noopener noreferrer\">https://x.test/a_(b)</a></p>"
  },
  {
   "name": "bare www",
   "source": "www.example.com",
-  "html": "<p><a href=\"http://www.example.com\" target=\"_blank\" rel=\"noopener\">www.example.com</a></p>"
+  "html": "<p><a href=\"http://www.example.com\" target=\"_blank\" rel=\"noopener noreferrer\">www.example.com</a></p>"
  },
  {
   "name": "bare url mid word is text",
@@ -832,32 +832,32 @@
  {
   "name": "bare url with underscores",
   "source": "https://x.test/a_b_c",
-  "html": "<p><a href=\"https://x.test/a_b_c\" target=\"_blank\" rel=\"noopener\">https://x.test/a_b_c</a></p>"
+  "html": "<p><a href=\"https://x.test/a_b_c\" target=\"_blank\" rel=\"noopener noreferrer\">https://x.test/a_b_c</a></p>"
  },
  {
   "name": "ref link",
   "source": "[a][x]\n\n[x]: https://example.com \"T\"",
-  "html": "<p><a href=\"https://example.com\" title=\"T\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"https://example.com\" title=\"T\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "ref shortcut",
   "source": "[x]\n\n[x]: /y",
-  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "ref collapsed",
   "source": "[x][]\n\n[x]: /y",
-  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "ref case insensitive",
   "source": "[a][X]\n\n[x]: /y",
-  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "ref defined first",
   "source": "[x]: /y\n\n[a][x]",
-  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener\">a</a></p>"
+  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">a</a></p>"
  },
  {
   "name": "ref missing is text",
@@ -867,32 +867,32 @@
  {
   "name": "ref image",
   "source": "![a][x]\n\n[x]: /i.png",
-  "html": "<p><img src=\"/i.png\" alt=\"a\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"/i.png\" alt=\"a\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "image",
   "source": "![alt](/a.png)",
-  "html": "<p><img src=\"/a.png\" alt=\"alt\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"/a.png\" alt=\"alt\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "image title",
   "source": "![alt](/a.png \"T\")",
-  "html": "<p><img src=\"/a.png\" alt=\"alt\" title=\"T\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"/a.png\" alt=\"alt\" title=\"T\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "image empty alt",
   "source": "![](/a.png)",
-  "html": "<p><img src=\"/a.png\" alt=\"\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"/a.png\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "image alt emphasis flattened",
   "source": "![a *b* c](/a.png)",
-  "html": "<p><img src=\"/a.png\" alt=\"a b c\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"/a.png\" alt=\"a b c\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "image underscore url",
   "source": "![Orders _w_](/charts/orders_week_12.png?a=1&b=2)",
-  "html": "<p><img src=\"/charts/orders_week_12.png?a=1&amp;b=2\" alt=\"Orders w\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"/charts/orders_week_12.png?a=1&amp;b=2\" alt=\"Orders w\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "image js scheme is alt",
@@ -907,22 +907,22 @@
  {
   "name": "video mp4",
   "source": "![tour](/t.mp4)",
-  "html": "<p><video controls preload=\"metadata\" src=\"/t.mp4\" aria-label=\"tour\"></video></p>"
+  "html": "<p><video controls preload=\"metadata\" referrerpolicy=\"no-referrer\" src=\"/t.mp4\" aria-label=\"tour\"></video></p>"
  },
  {
   "name": "video webm query",
   "source": "![](https://example.com/t.webm?v=2)",
-  "html": "<p><video controls preload=\"metadata\" src=\"https://example.com/t.webm?v=2\"></video></p>"
+  "html": "<p><video controls preload=\"metadata\" referrerpolicy=\"no-referrer\" src=\"https://example.com/t.webm?v=2\"></video></p>"
  },
  {
   "name": "video MOV case",
   "source": "![t](clips/tour.MOV)",
-  "html": "<p><video controls preload=\"metadata\" src=\"clips/tour.MOV\" aria-label=\"t\"></video></p>"
+  "html": "<p><video controls preload=\"metadata\" referrerpolicy=\"no-referrer\" src=\"clips/tour.MOV\" aria-label=\"t\"></video></p>"
  },
  {
   "name": "video title",
   "source": "![t](/t.mp4 \"T\")",
-  "html": "<p><video controls preload=\"metadata\" src=\"/t.mp4\" aria-label=\"t\" title=\"T\"></video></p>"
+  "html": "<p><video controls preload=\"metadata\" referrerpolicy=\"no-referrer\" src=\"/t.mp4\" aria-label=\"t\" title=\"T\"></video></p>"
  },
  {
   "name": "image in code stays text",
@@ -932,7 +932,7 @@
  {
   "name": "image src quote breakout",
   "source": "![x\"onerror=\"boom](https://example.com/a.png\"onerror=boom)",
-  "html": "<p><img src=\"https://example.com/a.png&quot;onerror=boom\" alt=\"x&quot;onerror=&quot;boom\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"https://example.com/a.png&quot;onerror=boom\" alt=\"x&quot;onerror=&quot;boom\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "backslash escapes",
@@ -1047,22 +1047,22 @@
  {
   "name": "html in link text",
   "source": "[<b>x</b>](/y)",
-  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener\">&lt;b&gt;x&lt;/b&gt;</a></p>"
+  "html": "<p><a href=\"/y\" target=\"_blank\" rel=\"noopener noreferrer\">&lt;b&gt;x&lt;/b&gt;</a></p>"
  },
  {
   "name": "js link",
   "source": "[x](javascript:boom)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "js link upper",
   "source": "[x](JAVASCRIPT:boom)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "js link space",
   "source": "[x]( javascript:boom )",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "js link tab",
@@ -1072,82 +1072,82 @@
  {
   "name": "js link entity",
   "source": "[x](&#106;avascript:boom)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "js link entity named colon",
   "source": "[x](javascript&colon;boom)",
-  "html": "<p><a href=\"javascript&amp;colon;boom\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"javascript&amp;colon;boom\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "js link escaped",
   "source": "[x](\\javascript:boom)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "js link angle",
   "source": "[x](<javascript:boom>)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "js link ref",
   "source": "[x]\n\n[x]: javascript:boom",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "data link",
   "source": "[x](data:text/html,<script>boom()</script>)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "vbscript link",
   "source": "[x](vbscript:boom)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "file link",
   "source": "[x](file:///etc/passwd)",
-  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "href quote breakout",
   "source": "[x](https://evil\"onmouseover=boom)",
-  "html": "<p><a href=\"https://evil&quot;onmouseover=boom\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"https://evil&quot;onmouseover=boom\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "title quote breakout",
   "source": "[x](/y \"a\\\" onmouseover=boom\")",
-  "html": "<p><a href=\"/y\" title=\"a&quot; onmouseover=boom\" target=\"_blank\" rel=\"noopener\">x</a></p>"
+  "html": "<p><a href=\"/y\" title=\"a&quot; onmouseover=boom\" target=\"_blank\" rel=\"noopener noreferrer\">x</a></p>"
  },
  {
   "name": "autolink quote breakout",
   "source": "<https://x.test/\"onmouseover=boom>",
-  "html": "<p><a href=\"https://x.test/&quot;onmouseover=boom\" target=\"_blank\" rel=\"noopener\">https://x.test/&quot;onmouseover=boom</a></p>"
+  "html": "<p><a href=\"https://x.test/&quot;onmouseover=boom\" target=\"_blank\" rel=\"noopener noreferrer\">https://x.test/&quot;onmouseover=boom</a></p>"
  },
  {
   "name": "bare url quote",
   "source": "https://x.test/a\"b",
-  "html": "<p><a href=\"https://x.test/a&quot;b\" target=\"_blank\" rel=\"noopener\">https://x.test/a&quot;b</a></p>"
+  "html": "<p><a href=\"https://x.test/a&quot;b\" target=\"_blank\" rel=\"noopener noreferrer\">https://x.test/a&quot;b</a></p>"
  },
  {
   "name": "video src breakout",
   "source": "![x](https://x.test/a.mp4\"onerror=boom)",
-  "html": "<p><img src=\"https://x.test/a.mp4&quot;onerror=boom\" alt=\"x\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"https://x.test/a.mp4&quot;onerror=boom\" alt=\"x\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "alt breakout",
   "source": "![a\"><script>boom()</script>](/x.png)",
-  "html": "<p><img src=\"/x.png\" alt=\"a&quot;&gt;&lt;script&gt;boom()&lt;/script&gt;\" loading=\"lazy\"></p>"
+  "html": "<p><img src=\"/x.png\" alt=\"a&quot;&gt;&lt;script&gt;boom()&lt;/script&gt;\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></p>"
  },
  {
   "name": "lang with quote",
   "source": "```a\"b\nx\n```",
-  "html": "<pre><code>x</code></pre>"
+  "html": "<pre tabindex=\"0\"><code>x</code></pre>"
  },
  {
   "name": "ref label html",
   "source": "[<script>]\n\n[<script>]: /x",
-  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener\">&lt;script&gt;</a></p>"
+  "html": "<p><a href=\"/x\" target=\"_blank\" rel=\"noopener noreferrer\">&lt;script&gt;</a></p>"
  },
  {
   "name": "nul char",
@@ -1157,12 +1157,12 @@
  {
   "name": "mixed doc",
   "source": "# T\n\nSome *text* with `code`.\n\n- a\n- b\n\n> q\n\n```\nx\n```",
-  "html": "<h1>T</h1><p>Some <em>text</em> with <code>code</code>.</p><ul><li>a</li><li>b</li></ul><blockquote><p>q</p></blockquote><pre><code>x</code></pre>"
+  "html": "<h1>T</h1><p>Some <em>text</em> with <code>code</code>.</p><ul><li>a</li><li>b</li></ul><blockquote><p>q</p></blockquote><pre tabindex=\"0\"><code>x</code></pre>"
  },
  {
   "name": "code after list",
   "source": "- a\n\n```\nx\n```",
-  "html": "<ul><li>a</li></ul><pre><code>x</code></pre>"
+  "html": "<ul><li>a</li></ul><pre tabindex=\"0\"><code>x</code></pre>"
  },
  {
   "name": "heading after list",
@@ -1177,6 +1177,6 @@
  {
   "name": "url in emphasis",
   "source": "*https://x.test/a*",
-  "html": "<p><em><a href=\"https://x.test/a\" target=\"_blank\" rel=\"noopener\">https://x.test/a</a></em></p>"
+  "html": "<p><em><a href=\"https://x.test/a\" target=\"_blank\" rel=\"noopener noreferrer\">https://x.test/a</a></em></p>"
  }
 ]

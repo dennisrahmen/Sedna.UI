@@ -67,7 +67,7 @@
     var timer = 0;
     var shown = new WeakMap();
     var ended = new WeakMap();
-    var formats = {};
+    var formats = Object.create(null);
 
     /* The formatters for a language, made once. A language the browser does not know
        falls back to its own. */

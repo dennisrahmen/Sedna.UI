@@ -6492,7 +6492,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function arrange(panels, columns, moved) {
         var cols = Math.max(1, whole(columns, 1));
-        var list = [], seen = {};
+        var list = [], seen = Object.create(null);
         (panels || []).forEach(function (p) {
             if (!p || seen[p.id]) return;
             seen[p.id] = true;
@@ -8349,7 +8349,7 @@ window.sednaUi = window.sednaUi || {};
     var timer = 0;
     var shown = new WeakMap();
     var ended = new WeakMap();
-    var formats = {};
+    var formats = Object.create(null);
     function intl(locale) {
         var key = locale || '';
         if (formats[key]) return formats[key];
@@ -8671,6 +8671,12 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var md = ui.md = ui.md || {};
     var MAX_DEPTH = 24;
+    var MAX_LABEL = 999;
+    var WORK_PER_CHAR = 32;
+    var WORK_FLOOR = 4096;
+    var PAD_FLOOR = 40000;
+    var EXPANSION = 2;
+    var EXPANSION_FLOOR = 1048576;
     var NAMED = {
         amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®',
         trade: '™', hellip: '…', mdash: '—', ndash: '–', lsquo: '‘', rsquo: '’',
@@ -8684,7 +8690,7 @@ window.sednaUi = window.sednaUi || {};
     var ENTITY = /&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|[A-Za-z][A-Za-z0-9]{1,31});/;
     var BLANK = /^\s*$/;
     var RE_FENCE = /^( {0,3})(`{3,}|~{3,})(.*)$/;
-    var RE_ATX = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+    var RE_ATX_OPEN = /^ {0,3}(#{1,6})([ \t]|$)/;
     var RE_HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
     var RE_QUOTE = /^ {0,3}>/;
     var RE_SETEXT = /^ {0,3}(=+|-+)[ \t]*$/;
@@ -8725,20 +8731,34 @@ window.sednaUi = window.sednaUi || {};
         return k;
     }
     function trimStart(s) { return s.replace(/^[ \t]+/, ''); }
+    function atxOf(line) {
+        var m = RE_ATX_OPEN.exec(line);
+        if (!m) return null;
+        var s = line.slice(m[0].length), e = s.length, b = 0;
+        while (e > 0 && (s.charAt(e - 1) === ' ' || s.charAt(e - 1) === '\t')) e--;
+        var k = e;
+        while (k > 0 && s.charAt(k - 1) === '#') k--;
+        if (k < e && (k === 0 || s.charAt(k - 1) === ' ' || s.charAt(k - 1) === '\t')) {
+            e = k;
+            while (e > 0 && (s.charAt(e - 1) === ' ' || s.charAt(e - 1) === '\t')) e--;
+        }
+        while (b < e && (s.charAt(b) === ' ' || s.charAt(b) === '\t')) b++;
+        return { n: m[1].length, raw: s.slice(b, e) };
+    }
     function mediaHtml(alt, url, title) {
         if (!/^(https?:|[^:\/?#]*(?:[\/?#]|$))/i.test(url.trim())) return esc(alt);
         url = url.trim();
         var t = title === null ? '' : ' title="' + esc(title) + '"';
         if (/\.(mp4|m4v|mov|webm|ogv)$/i.test(url.split(/[?#]/)[0])) {
-            return '<video controls preload="metadata" src="' + esc(url) + '"' +
+            return '<video controls preload="metadata" referrerpolicy="no-referrer" src="' + esc(url) + '"' +
                 (alt ? ' aria-label="' + esc(alt) + '"' : '') + t + '></video>';
         }
-        return '<img src="' + esc(url) + '" alt="' + esc(alt) + '"' + t + ' loading="lazy">';
+        return '<img src="' + esc(url) + '" alt="' + esc(alt) + '"' + t + ' loading="lazy" referrerpolicy="no-referrer">';
     }
     function linkOpen(url, title) {
         var safe = ui._.safeHref(url) || '#';
         return '<a href="' + esc(safe) + '"' + (title === null ? '' : ' title="' + esc(title) + '"') +
-            ' target="_blank" rel="noopener">';
+            ' target="_blank" rel="noopener noreferrer">';
     }
     function isWs(c) { return c === '' || /\s/.test(c); }
     function isPunct(c) { return c !== '' && PUNCT.test(c); }
@@ -8746,11 +8766,12 @@ window.sednaUi = window.sednaUi || {};
         while (j < src.length && /\s/.test(src.charAt(j))) j++;
         return j;
     }
-    function parseTail(src, j) {
+    function parseTail(src, j, meter) {
         var n = src.length, k, ch, buf = '', dest, title = null;
         j = skipWs(src, j + 1);
         if (src.charAt(j) === '<') {
             for (k = j + 1; k < n; k++) {
+                if (--meter.work < 0) return null;
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === '>') break;
@@ -8762,6 +8783,7 @@ window.sednaUi = window.sednaUi || {};
         } else {
             var depth = 0;
             for (k = j; k < n; k++) {
+                if (--meter.work < 0) return null;
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n && ESCAPABLE.test(src.charAt(k + 1))) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === '(') depth++;
@@ -8777,14 +8799,16 @@ window.sednaUi = window.sednaUi || {};
         var c = src.charAt(j);
         if (j > afterDest && (c === '"' || c === "'" || c === '(')) {
             var close = c === '(' ? ')' : c;
+            if (meter.noTitle[close]) return null;
             buf = '';
             for (k = j + 1; k < n; k++) {
+                if (--meter.work < 0) return null;
                 ch = src.charAt(k);
                 if (ch === '\\' && k + 1 < n) { buf += ch + src.charAt(k + 1); k++; continue; }
                 if (ch === close) break;
                 buf += ch;
             }
-            if (k >= n) return null;
+            if (k >= n) { meter.noTitle[close] = true; return null; }
             title = unesc(buf);
             j = skipWs(src, k + 1);
         }
@@ -8798,40 +8822,45 @@ window.sednaUi = window.sednaUi || {};
     var PLAIN = /[^\\`&\n*_~\[\]!<]+/y;
     var PLAIN_NO_URL = /[^\\`&\n*_~\[\]!<hHwW]+/y;
     function trimBare(url) {
-        for (;;) {
-            var last = url.charAt(url.length - 1);
-            if (/[?!.,:*_~'";]/.test(last)) { url = url.slice(0, -1); continue; }
-            if (last === ')') {
-                var open = (url.match(/\(/g) || []).length, close = (url.match(/\)/g) || []).length;
-                if (close > open) { url = url.slice(0, -1); continue; }
-            }
-            return url;
+        var end = url.length, open = 0, close = 0, k;
+        for (k = 0; k < end; k++) {
+            var ch = url.charAt(k);
+            if (ch === '(') open++;
+            else if (ch === ')') close++;
         }
+        while (end > 0) {
+            var last = url.charAt(end - 1);
+            if (/[?!.,:*_~'";]/.test(last)) { end--; continue; }
+            if (last === ')' && close > open) { end--; close--; continue; }
+            break;
+        }
+        return url.slice(0, end);
     }
     function plainOf(nodes) {
-        var s = '';
-        for (var i = 0; i < nodes.length; i++) {
-            var nd = nodes[i];
+        var s = '', stack = [{ list: nodes, at: 0 }];
+        while (stack.length) {
+            var top = stack[stack.length - 1];
+            if (top.at >= top.list.length) { stack.pop(); continue; }
+            var nd = top.list[top.at++];
             if (nd.t === 'text') s += nd.v;
             else if (nd.t === 'html') s += nd.p;
             else if (nd.t === 'delim') s += new Array(nd.n + 1).join(nd.ch);
-            else if (nd.t === 'link') s += plainOf(nd.kids);
-            else if (nd.t === 'img') s += plainOf(nd.kids);
+            else if (nd.t === 'link' || nd.t === 'img') stack.push({ list: nd.kids, at: 0 });
         }
         return s;
     }
     function emphasis(nodes) {
-        var bottoms = {};
+        var bottoms = {}, stack = [];
         for (var ci = 0; ci < nodes.length; ci++) {
             var c = nodes[ci];
-            if (c.t !== 'delim' || !c.close || c.dead) continue;
-            while (c.n > 0) {
+            if (c.t !== 'delim') continue;
+            while (c.close && c.n > 0) {
                 var key = c.ch + (c.orig % 3) + (c.open ? 'o' : '');
                 var bottom = Object.prototype.hasOwnProperty.call(bottoms, key) ? bottoms[key] : -1;
-                var o = null, oi;
-                for (oi = ci - 1; oi > bottom; oi--) {
-                    var d = nodes[oi];
-                    if (d.t !== 'delim' || !d.open || d.dead || d.n === 0 || d.ch !== c.ch) continue;
+                var o = null, sp;
+                for (sp = stack.length - 1; sp >= 0 && stack[sp] > bottom; sp--) {
+                    var d = nodes[stack[sp]];
+                    if (d.ch !== c.ch) continue;
                     if (c.ch === '~') { if (d.n === 2 && c.n === 2) { o = d; break; } continue; }
                     if ((d.close || c.open) && (d.orig + c.orig) % 3 === 0 && !(d.orig % 3 === 0 && c.orig % 3 === 0)) continue;
                     o = d; break;
@@ -8842,8 +8871,10 @@ window.sednaUi = window.sednaUi || {};
                 o.n -= use; c.n -= use;
                 o.opens = '<' + tag + '>' + o.opens;
                 c.closes += '</' + tag + '>';
-                for (var k = oi + 1; k < ci; k++) if (nodes[k].t === 'delim') nodes[k].dead = true;
+                for (var k = sp + 1; k < stack.length; k++) nodes[stack[k]].dead = true;
+                stack.length = o.n > 0 ? sp + 1 : sp;
             }
+            if (c.open && c.n > 0) stack.push(ci);
         }
     }
     function renderInline(nodes, depth) {
@@ -8863,9 +8894,22 @@ window.sednaUi = window.sednaUi || {};
         }
         return out;
     }
+    function used(st, label) {
+        var ref = st.refs[label];
+        if (!ref || st.written > st.allowed) return undefined;
+        if (ref.cost === undefined) ref.cost = esc(ref.dest).length + (ref.title === null ? 0 : esc(ref.title).length);
+        st.written += ref.cost;
+        return st.written > st.allowed ? undefined : ref;
+    }
     function inline(src, st) {
         var nodes = [], brackets = [], text = '', i = 0, n = src.length, m;
+        var inactiveBelow = 0;
+        function popBracket() {
+            brackets.pop();
+            if (inactiveBelow > brackets.length) inactiveBelow = brackets.length;
+        }
         var noClose = {};
+        var meter = { work: WORK_PER_CHAR * src.length + WORK_FLOOR, noTitle: {} };
         var bare = /https?:\/\/|www\./i.test(src);
         var plain = bare ? PLAIN_NO_URL : PLAIN;
         function flush() {
@@ -8940,16 +8984,16 @@ window.sednaUi = window.sednaUi || {};
                 var img = c === '!';
                 flush();
                 nodes.push({ t: 'text', v: img ? '![' : '[' });
-                brackets.push({ idx: nodes.length - 1, pos: i + (img ? 2 : 1), img: img, active: true });
+                brackets.push({ idx: nodes.length - 1, pos: i + (img ? 2 : 1), img: img });
                 i += img ? 2 : 1; continue;
             }
             if (c === ']') {
                 var op = brackets.length ? brackets[brackets.length - 1] : null;
                 if (!op) { text += c; i++; continue; }
-                if (!op.active) { brackets.pop(); text += c; i++; continue; }
-                var res = null, j = i + 1, label = src.slice(op.pos, i);
+                if (!op.img && brackets.length <= inactiveBelow) { popBracket(); text += c; i++; continue; }
+                var res = null, j = i + 1, label = i - op.pos <= MAX_LABEL ? src.slice(op.pos, i) : null;
                 if (src.charAt(j) === '(') {
-                    var tail = parseTail(src, j);
+                    var tail = parseTail(src, j, meter);
                     if (tail) res = { dest: tail.dest, title: tail.title, end: tail.end };
                 }
                 if (!res) {
@@ -8957,24 +9001,26 @@ window.sednaUi = window.sednaUi || {};
                     if (src.charAt(j) === '[') {
                         var close = src.indexOf(']', j + 1);
                         if (close !== -1) {
-                            var l2 = src.slice(j + 1, close);
-                            ref = st.refs[normLabel(l2 === '' ? label : l2)];
-                            end = close + 1;
+                            var l2 = close - j - 1 <= MAX_LABEL ? src.slice(j + 1, close) : null;
+                            if (l2 !== null) {
+                                ref = l2 === '' && label === null ? null : used(st, normLabel(l2 === '' ? label : l2));
+                                end = close + 1;
+                            }
                         }
-                    } else {
-                        ref = st.refs[normLabel(label)];
+                    } else if (label !== null) {
+                        ref = used(st, normLabel(label));
                     }
                     if (ref) res = { dest: ref.dest, title: ref.title, end: end };
                 }
                 if (!res) {
-                    brackets.pop(); text += c; i++; continue;
+                    popBracket(); text += c; i++; continue;
                 }
                 flush();
                 var kids = nodes.splice(op.idx).slice(1);
                 emphasis(kids);
                 nodes.push({ t: op.img ? 'img' : 'link', dest: res.dest, title: res.title, kids: kids });
-                brackets.pop();
-                if (!op.img) for (var b = 0; b < brackets.length; b++) if (!brackets[b].img) brackets[b].active = false;
+                popBracket();
+                if (!op.img) inactiveBelow = brackets.length;
                 i = res.end; continue;
             }
             if (c === '<') {
@@ -9039,12 +9085,32 @@ window.sednaUi = window.sednaUi || {};
     }
     function startsBlock(line, lazy) {
         if (indentOf(line) >= 4) return false;
-        if (RE_FENCE.test(line) || RE_ATX.test(line) || RE_HR.test(line) || RE_QUOTE.test(line)) return true;
+        if (RE_FENCE.test(line) || atxOf(line) || RE_HR.test(line) || RE_QUOTE.test(line)) return true;
         var m = RE_LIST.exec(line);
         if (!m) return false;
         if (lazy) return true;
         if (!m[6].trim()) return false;
         return !m[3] || +m[3] === 1;
+    }
+    function startsParagraph(lines) {
+        var n = lines.length, m;
+        for (var i = 0; i < n; i++) {
+            var line = lines[i];
+            if (BLANK.test(line)) continue;
+            if (indentOf(line) >= 4) return false;
+            if ((m = RE_FENCE.exec(line)) && !(m[2].charAt(0) === '`' && m[3].indexOf('`') !== -1)) return false;
+            if (atxOf(line) || RE_HR.test(line) || RE_QUOTE.test(line) || RE_LIST.test(line)) return false;
+            if (isTableStart(line, lines[i + 1])) return false;
+            if (RE_DEF.test(line)) continue;
+            for (var j = i + 1; j < n; j++) {
+                var pl = lines[j];
+                if (BLANK.test(pl)) return true;
+                if (indentOf(pl) < 4 && RE_SETEXT.test(pl)) return false;
+                if (startsBlock(pl, false) || isTableStart(pl, lines[j + 1])) return true;
+            }
+            return true;
+        }
+        return false;
     }
     function parseList(lines, i, st, depth) {
         var n = lines.length, first = RE_LIST.exec(lines[i]);
@@ -9084,13 +9150,12 @@ window.sednaUi = window.sednaUi || {};
             }
             var task = null, plainFirst = item[0];
             var tm = /^\[([ xX])\][ \t]+(?=\S)/.exec(item[0]);
-            if (tm) { task = tm[1] !== ' '; item[0] = item[0].slice(tm[0].length); }
-            var kids = parseBlocks(item, st, depth + 1);
-            if (task !== null && (!kids.length || kids[0].type !== 'p')) {
-                task = null;
-                item[0] = plainFirst;
-                kids = parseBlocks(item, st, depth + 1);
+            if (tm) {
+                item[0] = item[0].slice(tm[0].length);
+                if (startsParagraph(item)) task = tm[1] !== ' ';
+                else item[0] = plainFirst;
             }
+            var kids = parseBlocks(item, st, depth + 1);
             var loose = false;
             for (var k = 1; k < kids.length; k++) if (kids[k].gap) loose = true;
             if (gapAfter || loose) list.loose = true;
@@ -9098,7 +9163,7 @@ window.sednaUi = window.sednaUi || {};
         }
         return { node: list, next: i };
     }
-    function parseTable(lines, i) {
+    function parseTable(lines, i, st) {
         var head = splitRow(lines[i]), delim = splitRow(lines[i + 1]);
         var aligns = delim.map(function (c) {
             var l = c.charAt(0) === ':', r = c.charAt(c.length - 1) === ':';
@@ -9107,6 +9172,8 @@ window.sednaUi = window.sednaUi || {};
         var rows = [], j = i + 2;
         while (j < lines.length && !BLANK.test(lines[j]) && !startsBlock(lines[j], true)) {
             var cells = splitRow(lines[j]);
+            st.padded += Math.max(0, head.length - cells.length);
+            if (st.padded > st.padAllowed) break;
             while (cells.length < head.length) cells.push('');
             rows.push(cells.slice(0, head.length));
             j++;
@@ -9117,11 +9184,14 @@ window.sednaUi = window.sednaUi || {};
         var nodes = [], i = 0, n = lines.length, gap = false, m;
         function add(nd) { nd.gap = gap && nodes.length > 0; gap = false; nodes.push(nd); }
         if (depth > MAX_DEPTH) {
-            var flat = lines.map(trimStart).join('\n').replace(/\s+$/, '');
+            var flat = lines.map(trimStart).join('\n').trimEnd();
             if (flat) add({ type: 'p', raw: flat });
             return nodes;
         }
+        var last = -1;
         while (i < n) {
+            if (i === last) { i++; continue; }
+            last = i;
             var line = lines[i];
             if (BLANK.test(line)) { gap = true; i++; continue; }
             if (indentOf(line) >= 4) {
@@ -9144,8 +9214,8 @@ window.sednaUi = window.sednaUi || {};
                 add({ type: 'code', lang: lang, text: body.join('\n') });
                 continue;
             }
-            if ((m = RE_ATX.exec(line))) {
-                add({ type: 'h', n: m[1].length, raw: m[2] || '' });
+            if ((m = atxOf(line))) {
+                add({ type: 'h', n: m.n, raw: m.raw });
                 i++; continue;
             }
             if (RE_HR.test(line)) { add({ type: 'hr' }); i++; continue; }
@@ -9156,7 +9226,7 @@ window.sednaUi = window.sednaUi || {};
                     if (qm) { q.push(qm[1]); i++; continue; }
                     if (BLANK.test(ql)) break;
                     var lastQ = q[q.length - 1];
-                    if (!BLANK.test(lastQ) && !RE_FENCE.test(lastQ) && !RE_ATX.test(lastQ) && !RE_HR.test(lastQ) &&
+                    if (!BLANK.test(lastQ) && !RE_FENCE.test(lastQ) && !atxOf(lastQ) && !RE_HR.test(lastQ) &&
                         !startsBlock(ql, true)) { q.push(ql); i++; continue; }
                     break;
                 }
@@ -9169,7 +9239,7 @@ window.sednaUi = window.sednaUi || {};
                 continue;
             }
             if (isTableStart(line, lines[i + 1])) {
-                var tb = parseTable(lines, i);
+                var tb = parseTable(lines, i, st);
                 add(tb.node); i = tb.next;
                 continue;
             }
@@ -9191,7 +9261,7 @@ window.sednaUi = window.sednaUi || {};
                 if (startsBlock(pl, false) || isTableStart(pl, lines[i + 1])) break;
                 para.push(trimStart(pl)); i++;
             }
-            var raw = para.join('\n').replace(/\s+$/, '');
+            var raw = para.join('\n').trimEnd();
             add(setext ? { type: 'h', n: setext, raw: raw } : { type: 'p', raw: raw });
         }
         return nodes;
@@ -9213,7 +9283,7 @@ window.sednaUi = window.sednaUi || {};
                     break;
                 case 'hr': out += '<hr>'; break;
                 case 'code':
-                    out += '<pre><code' + (/^[\w#+.\-]+$/.test(nd.lang) ? ' class="language-' + nd.lang + '"' : '') + '>' +
+                    out += '<pre tabindex="0"><code' + (/^[\w#+.\-]+$/.test(nd.lang) ? ' class="language-' + nd.lang + '"' : '') + '>' +
                         esc(nd.text) + '</code></pre>';
                     break;
                 case 'quote':
@@ -9260,8 +9330,8 @@ window.sednaUi = window.sednaUi || {};
     }
     md.render = function (src) {
         if (!src) return '';
-        src = String(src).replace(/\r\n?/g, '\n').replace(/\u0000/g, '�');
-        var st = { refs: {} };
+        src = String(src).replace(/\r\n?|[\u2028\u2029]/g, '\n').replace(/\u0000/g, '�');
+        var st = { refs: Object.create(null), written: 0, allowed: Math.max(EXPANSION_FLOOR, EXPANSION * src.length), padded: 0, padAllowed: Math.max(PAD_FLOOR, src.length) };
         var nodes = parseBlocks(src.split('\n').map(expandTabs), st, 0);
         return renderBlocks(nodes, false, st);
     };
@@ -9661,12 +9731,12 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var readRaw = ui._.readRaw;
     ui.openTab = function (url) {
-        var address = String(url == null ? '' : url).trim();
+        var address = ui._.safeHref(url) || (/^blob:/i.test(String(url == null ? '' : url).trim()) ? String(url).trim() : null);
         if (!address) return false;
         var parsed;
         try { parsed = new URL(address, document.baseURI); } catch (e) { return false; }   // `new URL` throws on an address that cannot be parsed
         if (!/^(https?|blob):$/.test(parsed.protocol)) return false;
-        window.open(parsed.href, '_blank', 'noopener');
+        window.open(parsed.href, '_blank', 'noopener,noreferrer');
         return true;
     };
     ui.copyText = async function (text) {
@@ -9693,7 +9763,7 @@ window.sednaUi = window.sednaUi || {};
     ui.setItem = function (k, value) {
         try { localStorage.setItem(k, value); } catch (e) { /* ignore */ }
     };
-    var watchers = {};
+    var watchers = Object.create(null);
     var nextWatcher = 1;
     ui.watchSettings = function (ref) {
         var id = nextWatcher++;
@@ -10824,8 +10894,8 @@ window.sednaUi = window.sednaUi || {};
         }
     }
     layer.onChange(function (closing) { if (host && host.children.length) raise(closing); });
-    var live = {};       // id -> { el, remove, timer, waiters }
-    var ended = {};      // id -> how a toast that has gone ended, for a result() asked late
+    var live = Object.create(null);       // id -> { el, remove, timer, waiters }
+    var ended = Object.create(null);      // id -> how a toast that has gone ended, for a result() asked late
     var endedOrder = [];
     var REGION_SETTLE_MS = 150;
     var nextId = 1;
@@ -11043,7 +11113,7 @@ window.sednaUi = window.sednaUi || {};
     ui.toast.present = function (template, data, opts) {
         opts = opts || {};
         var t = typeof template === 'string' ? document.getElementById(template) : template;
-        var slots = {}, href = null;
+        var slots = Object.create(null), href = null;
         Object.keys(data || {}).forEach(function (k) {
             if (k === 'href') href = data[k]; else slots[k] = data[k];
         });

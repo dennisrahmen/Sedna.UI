@@ -239,7 +239,7 @@ function measureBoxes(g) {
 
 function nodeDetail(ele, extra) {
     const d = ele.data();
-    const fields = {};
+    const fields = Object.create(null);
     for (const [k, v] of Object.entries(d.fields || {})) fields[k] = v === null || v === undefined ? null : String(v);
     return Object.assign({
         id: d.id,

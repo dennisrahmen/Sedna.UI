@@ -48,6 +48,17 @@ const SHAPES = {
 const LINES = new Set(['solid', 'dashed', 'dotted']);
 // A lookup that answers only for its own keys: `data-tone="constructor"` is not a tone.
 const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
+
+// The app's own fields of a record: the ones in `fields` and every plain value the record
+// carries that the model does not read itself.
+function fieldsOf(raw, kept) {
+    const fields = Object.create(null);
+    for (const [k, v] of Object.entries(raw.fields || {})) fields[k] = v;
+    for (const [k, v] of Object.entries(raw)) {
+        if (!kept.has(k) && (typeof v !== 'object' || v === null)) fields[k] = v;
+    }
+    return fields;
+}
 const ARROWS = new Set(['none', 'target', 'source', 'both']);
 const WEIGHTS = { light: 0.6, thin: 0.6, normal: 1, heavy: 2, strong: 2, bold: 2.6 };
 // Where a run has got to (43-run.js). A record with none is a step the run has not reached.
@@ -115,15 +126,12 @@ const EDGE_KEYS = new Set(['id', 'edge', 'source', 'target', 'label', 'kind', 't
 function node(raw) {
     const id = text(raw.id ?? raw.node);
     if (!id) return null;
-    const tones = {};
+    const tones = Object.create(null);
     for (const [k, v] of Object.entries(raw.tones || {})) {
         const t = toneOf(v);
         if (t) tones[camel(k)] = t;
     }
-    const fields = Object.assign({}, raw.fields || {});
-    for (const [k, v] of Object.entries(raw)) {
-        if (!NODE_KEYS.has(k) && (typeof v !== 'object' || v === null)) fields[k] = v;
-    }
+    const fields = fieldsOf(raw, NODE_KEYS);
     const shape = text(raw.shape);
     if (shape && !own(SHAPES, shape)) warnOnce('shape:' + shape, `"${shape}" is not a shape; drawing a circle.`);
     const display = text(raw.display);
@@ -168,10 +176,7 @@ function edge(raw, seen) {
         seen.set(base, n);
         id = n === 1 ? base : base + '#' + n;
     }
-    const fields = Object.assign({}, raw.fields || {});
-    for (const [k, v] of Object.entries(raw)) {
-        if (!EDGE_KEYS.has(k) && (typeof v !== 'object' || v === null)) fields[k] = v;
-    }
+    const fields = fieldsOf(raw, EDGE_KEYS);
     const line = text(raw.line);
     const arrow = text(raw.arrow);
     const w = raw.weight;
@@ -259,11 +264,11 @@ function readList(el) {
 }
 
 function fromElement(li, isEdge) {
-    const raw = {};
+    const raw = Object.create(null);
     for (const [k, v] of Object.entries(li.dataset)) {
         // data-tone-<name> is a colouring; data-toner is a field of the app's own.
         if (/^tone[A-Z]/.test(k)) {
-            raw.tones = raw.tones || {};
+            raw.tones = raw.tones || Object.create(null);
             raw.tones[k.charAt(4).toLowerCase() + k.slice(5)] = v;
             continue;
         }
@@ -291,9 +296,9 @@ function readMarkup(el) {
 /* Whether a node or an edge matches a filter's field: the named property, else the
    field of that name, else its camelCase form — `data-team-lead` is `teamLead`. */
 function valueOf(item, field) {
-    if (field in item && field !== 'fields') return item[field];
+    if (field !== 'fields' && Object.hasOwn(item, field)) return item[field];
     const f = item.fields || {};
-    if (field in f) return f[field];
+    if (Object.hasOwn(f, field)) return f[field];
     const c = camel(field);
-    return c in f ? f[c] : undefined;
+    return Object.hasOwn(f, c) ? f[c] : undefined;
 }

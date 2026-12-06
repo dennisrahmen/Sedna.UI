@@ -97,7 +97,7 @@ const labelSide = options => (options.nodes !== 'box' && (options.layout === 'tr
    (`data-graph-colour="team"` reads `data-tone-team`), else its own, else the brand. */
 function nodeTone(n, options) {
     const key = options.colourBy;
-    const alt = key && key !== 'tone' ? (n.data('tones') || {})[camel(key)] : null;
+    const alt = key && key !== 'tone' ? own(n.data('tones') || {}, camel(key)) : null;
     return tokenOfTone(alt ?? n.data('tone') ?? (n.data('muted') || n.data('placeholder') ? 'muted' : '1'));
 }
 

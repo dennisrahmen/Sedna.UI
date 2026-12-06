@@ -108,14 +108,15 @@ function imageUrlFor(e, url) {
     return inline && inlineBytes(inline) <= e.inline.max ? inline : null;
 }
 
-/* A width or a height as the attribute holds it: a whole number of pixels above zero.
+/* A width or a height as the attribute holds it: a whole number of pixels above zero, of at
+   most six digits.
    `undefined` for no say in it, '' for none — null, '' and a number field's empty — the
    number as written for a good one, and null for what is not one. */
 function sizeOf(value) {
     if (value === undefined) return undefined;
     const s = String(value ?? '').trim();
     if (!s) return '';
-    return /^\d+$/.test(s) && Number(s) > 0 ? String(Number(s)) : null;
+    return /^\d{1,6}$/.test(s) && Number(s) > 0 ? String(Number(s)) : null;
 }
 
 /* A size for what an event says: the number, or null for none and for one that is not a
@@ -134,6 +135,21 @@ const QuillImage = Quill.import('formats/image');
    `.prose img[data-align]` styles it wherever the HTML is shown. Any other value is dropped. */
 const ALIGNS = ['start', 'end', 'center'];
 const IMAGE_ATTRIBUTES = ['alt', 'height', 'width', 'data-align'];
+
+/* Whether an attribute read from the document's markup is a value the format holds: an
+   alignment from the list, a size that is a whole number of pixels above zero. */
+function kept(name, value) {
+    if (name === 'data-align') return ALIGNS.includes(value);
+    if (name === 'width' || name === 'height') return !!sizeOf(value);
+    return true;
+}
+
+// A size written to the element — or removed, when it is not a whole number above zero.
+function setSize(node, name, value) {
+    const size = sizeOf(value);
+    if (size) node.setAttribute(name, size);
+    else node.removeAttribute(name);
+}
 class SednaImage extends QuillImage {
     // An inline raster picture is a format any editor can hold; whether one may enter is
     // decided per editor where it arrives — the paste and load matchers, insertImage, the
@@ -144,12 +160,13 @@ class SednaImage extends QuillImage {
         return IMAGE_ATTRIBUTES.reduce((f, name) => {
             if (!node.hasAttribute(name)) return f;
             const value = node.getAttribute(name);
-            if (name !== 'data-align' || ALIGNS.includes(value)) f[name] = value;
+            if (kept(name, value)) f[name] = value;
             return f;
         }, {});
     }
 
     format(name, value) {
+        if (name === 'width' || name === 'height') return setSize(this.domNode, name, value);
         if (name !== 'data-align') return super.format(name, value);
         if (ALIGNS.includes(value)) this.domNode.setAttribute(name, value);
         else this.domNode.removeAttribute(name);
@@ -180,12 +197,13 @@ class SednaVideo extends BlockEmbed {
         return VIDEO_ATTRIBUTES.reduce((f, name) => {
             if (!node.hasAttribute(name)) return f;
             const value = node.getAttribute(name);
-            if (name !== 'data-align' || ALIGNS.includes(value)) f[name] = value;
+            if (kept(name, value)) f[name] = value;
             return f;
         }, {});
     }
 
     format(name, value) {
+        if (name === 'width' || name === 'height') return setSize(this.domNode, name, value);
         if (!VIDEO_ATTRIBUTES.includes(name)) return super.format(name, value);
         if (name === 'poster' && value) value = mediaUrl(value);
         if (name === 'data-align' && !ALIGNS.includes(value)) value = null;

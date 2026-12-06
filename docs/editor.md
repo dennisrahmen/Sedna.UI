@@ -27,7 +27,15 @@ engine, [Quill](https://quilljs.com/) 2, and loads it the first time a page show
   so what is typed looks like what is later shown.
 - **`textarea[data-editor-value]`** is the field. It holds the document as HTML: the editor loads from
   it, writes every change back to it, and a form posts it. Keep it `hidden`; without the script it shows
-  in the frame instead, so the page still works.
+  in the frame instead, so the page still works. A change to a document longer than a few thousand
+  characters is written once after a short pause in the typing, not at every key; the textarea holds the
+  current document whenever anything reads it: when the focus leaves the editor, when a pointer or a click
+  lands inside it, when a key with a modifier, or Enter, is pressed inside it, when its form is submitted or
+  its `FormData` is built, when the page is hidden or left, when the handle's `state()` or `html()` is
+  called, and when a script reads the textarea's `value`. `input` and `change` are sent after the write, as
+  before. A timer or an autosave that reads the document reads it through the handle (`state()`, `html()`)
+  or through the textarea's `value`, never from a copy kept beside it; a bound `@bind` value in C# is
+  current after the `input` event has been sent, which a pause of up to 200 ms can delay.
 - **`data-editor-state`** on the element says where it is: `loading`, `ready`, or `error` when the
   markup lacks a textarea or a body.
 
@@ -122,7 +130,10 @@ which never plays by itself. Both are formats like any other: an editor holds th
 toolbar offers `data-editor-format="image"` or `"video"`, or `data-editor-formats` names them, and what
 is pasted into one that does not is cut down without them. `width` and `height` are kept on both,
 `alt` on an image, and `poster` and `aria-label` on a video; a video written with a `<source src>`
-inside it is written back with `src`.
+inside it is written back with `src`. A size is a whole number of pixels above zero, at most six
+digits; any other size is dropped. A code block keeps its language (`data-language` on the `<pre>`) only as a name — letters, digits and
+`+ # . _ -`, up to 32 — and is `plain` otherwise, and a table cell keeps its row (`data-row`) only as the
+editor writes it.
 
 **Only `http`, `https` and relative addresses are kept.** An image or a video from any other — a
 `data:` image, a `javascript:` anything — is dropped from what is loaded or pasted. A file pasted or
@@ -149,6 +160,11 @@ to keeping pictures in the document itself:
   Without the attribute, a `data:` address is dropped as before.
 - A page with a Content Security Policy that names `img-src` adds `data:` to it, or the pictures do not
   show.
+- **The pictures travel inside the value.** A Blazor Server app receives the textarea's value through
+  its SignalR connection, which refuses a message over `HubOptions.MaximumReceiveMessageSize`, 32 KB
+  unless the app sets it. A document with an inline picture over that size is not delivered to a bound
+  field: raise the limit to hold the largest document and every picture's base64 (a third larger than the
+  file), lower `data-editor-inline-max`, or upload the pictures and keep their addresses.
 
 ### The media form
 

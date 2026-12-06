@@ -51,6 +51,49 @@ function listen(e, target, type, fn, opts) {
 function composing(ev) {
     return window.sednaUi._.composing(ev);
 }
+const LANGUAGE = /^[A-Za-z0-9][A-Za-z0-9+#._-]{0,31}$/;
+const languageOf = value => (typeof value === 'string' && LANGUAGE.test(value) ? value : 'plain');
+const escapeCode = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+(() => {
+    const Container = Quill.import('formats/code-block-container');
+    const Block = Quill.import('formats/code-block');
+    class SednaCodeBlock extends Block {
+        static create(value) { return super.create(typeof value === 'string' ? languageOf(value) : value); }
+        static formats(node) { return languageOf(node.getAttribute('data-language')); }
+        format(name, value) {
+            super.format(name, name === this.statics.blotName && value ? languageOf(value) : value);
+        }
+    }
+    class SednaCodeBlockContainer extends Container {
+        html(index, length) {
+            const [child] = this.children.find(index);
+            return `<pre data-language="${child ? languageOf(child.domNode.getAttribute('data-language')) : 'plain'}">\n`
+                + `${escapeCode(this.code(index, length))}\n</pre>`;
+        }
+    }
+    SednaCodeBlock.requiredContainer = SednaCodeBlockContainer;
+    SednaCodeBlockContainer.allowedChildren = [SednaCodeBlock];
+    Quill.register({
+        'formats/code-block': SednaCodeBlock,
+        'formats/code-block-container': SednaCodeBlockContainer,
+    }, true);
+})();
+const ROW = /^(?:row-[A-Za-z0-9]{1,16}|[0-9]{1,6})$/;
+const rowId = () => 'row-' + Math.random().toString(36).slice(2, 6);
+const rowOf = value => ((typeof value === 'string' || typeof value === 'number') && ROW.test(String(value)) ? String(value) : null);
+(() => {
+    const Cell = Quill.import('formats/table');
+    if (!Cell) return;
+    class SednaTableCell extends Cell {
+        static create(value) { return super.create(rowOf(value) ?? undefined); }
+        static formats(node) { return rowOf(node.getAttribute('data-row')) ?? undefined; }
+        format(name, value) {
+            super.format(name, name === this.statics.blotName && value ? (rowOf(value) ?? rowId()) : value);
+        }
+    }
+    Quill.register({ 'formats/table': SednaTableCell }, true);
+})();
 const VALUE = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
 function htmlOf(quill) {
     if (quill.getLength() <= 1 && !quill.getContents().ops.some(op => typeof op.insert === 'object')) return '';
@@ -60,12 +103,15 @@ function htmlOf(quill) {
         .replace(/(?:&nbsp;)+/g, run => ' ' + '&nbsp;'.repeat(run.length / 6 - 1))
         .replace(/(<\/video>|<hr>)<p><\/p>$/, '$1');
 }
-function stateOf(e) {
-    const html = htmlOf(e.quill);
+function stateOf(e, known) {
+    flush(e);
+    const html = known ?? htmlOf(e.quill);
     const text = e.quill.getText().replace(/\n$/, '');
     return { html, text, length: text.length, isEmpty: html === '' };
 }
 function load(e, html) {
+    e.pending = false;
+    clearTimeout(e.writeTimer);
     e.loading = true;
     try {
         e.quill.setContents(e.quill.clipboard.convert({ html: html || '' }), 'silent');
@@ -90,7 +136,7 @@ function watchValue(e) {
     const ta = e.value;
     Object.defineProperty(ta, 'value', {
         configurable: true,
-        get() { return VALUE.get.call(this); },
+        get() { flush(e); return VALUE.get.call(this); },
         set(v) {
             VALUE.set.call(this, v);
             const value = v ?? '';
@@ -101,10 +147,60 @@ function watchValue(e) {
     e.cleanups.push(() => { delete ta.value; });
     const form = ta.form;
     if (form) {
+        const onSubmit = () => flush(e);
+        const onFormData = ev => {
+            const before = VALUE.get.call(ta);
+            if (!flush(e) || !ta.name || ta.matches(':disabled')) return;
+            const entries = ev.formData.getAll(ta.name), at = entries.indexOf(before);
+            if (at < 0) return;
+            entries[at] = VALUE.get.call(ta);
+            ev.formData.delete(ta.name);
+            entries.forEach(value => ev.formData.append(ta.name, value));
+        };
+        form.addEventListener('submit', onSubmit, true);
+        form.addEventListener('formdata', onFormData);
+        e.cleanups.push(() => {
+            form.removeEventListener('submit', onSubmit, true);
+            form.removeEventListener('formdata', onFormData);
+        });
+    }
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(e); };
+    const onLeave = () => flush(e);
+    const onPress = ev => { if (ev.type !== 'keydown' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.key === 'Enter') flush(e); };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onLeave);
+    for (const type of ['pointerdown', 'click', 'keydown']) e.el.addEventListener(type, onPress, true);
+    e.cleanups.push(() => {
+        document.removeEventListener('visibilitychange', onHide);
+        window.removeEventListener('pagehide', onLeave);
+        for (const type of ['pointerdown', 'click', 'keydown']) e.el.removeEventListener(type, onPress, true);
+    });
+    if (form) {
         const onReset = () => setTimeout(() => { if (!e.disposed) load(e, VALUE.get.call(ta)); }, 0);
         form.addEventListener('reset', onReset);
         e.cleanups.push(() => form.removeEventListener('reset', onReset));
     }
+}
+const WRITE_AT_ONCE = 5000;
+const WRITE_PAUSE = 200;
+function changed(e) {
+    if (e.loading) return;
+    if (e.quill.getLength() <= WRITE_AT_ONCE) {
+        e.pending = true;
+        flush(e);
+        return;
+    }
+    e.pending = true;
+    clearTimeout(e.writeTimer);
+    e.writeTimer = setTimeout(() => flush(e), WRITE_PAUSE);
+}
+function flush(e) {
+    if (!e.pending) return false;
+    e.pending = false;
+    clearTimeout(e.writeTimer);
+    e.writeTimer = 0;
+    written(e);
+    return true;
 }
 function written(e) {
     if (e.loading) return;
@@ -118,9 +214,10 @@ function written(e) {
         e.quill.root.removeAttribute('aria-invalid');
     }
     e.value.dispatchEvent(new Event('input', { bubbles: true }));
-    e.emit('sedna-editor-change', stateOf(e));
+    e.emit('sedna-editor-change', stateOf(e, html));
 }
 function left(e) {
+    flush(e);
     if (!e.changed) return;
     e.changed = false;
     e.value.dispatchEvent(new Event('change', { bubbles: true }));
@@ -633,7 +730,7 @@ function sizeOf(value) {
     if (value === undefined) return undefined;
     const s = String(value ?? '').trim();
     if (!s) return '';
-    return /^\d+$/.test(s) && Number(s) > 0 ? String(Number(s)) : null;
+    return /^\d{1,6}$/.test(s) && Number(s) > 0 ? String(Number(s)) : null;
 }
 function sizeEvent(value) {
     const n = sizeOf(value);
@@ -642,17 +739,28 @@ function sizeEvent(value) {
 const QuillImage = Quill.import('formats/image');
 const ALIGNS = ['start', 'end', 'center'];
 const IMAGE_ATTRIBUTES = ['alt', 'height', 'width', 'data-align'];
+function kept(name, value) {
+    if (name === 'data-align') return ALIGNS.includes(value);
+    if (name === 'width' || name === 'height') return !!sizeOf(value);
+    return true;
+}
+function setSize(node, name, value) {
+    const size = sizeOf(value);
+    if (size) node.setAttribute(name, size);
+    else node.removeAttribute(name);
+}
 class SednaImage extends QuillImage {
     static sanitize(url) { return mediaUrl(url) ?? inlineImage(url) ?? '//:0'; }
     static formats(node) {
         return IMAGE_ATTRIBUTES.reduce((f, name) => {
             if (!node.hasAttribute(name)) return f;
             const value = node.getAttribute(name);
-            if (name !== 'data-align' || ALIGNS.includes(value)) f[name] = value;
+            if (kept(name, value)) f[name] = value;
             return f;
         }, {});
     }
     format(name, value) {
+        if (name === 'width' || name === 'height') return setSize(this.domNode, name, value);
         if (name !== 'data-align') return super.format(name, value);
         if (ALIGNS.includes(value)) this.domNode.setAttribute(name, value);
         else this.domNode.removeAttribute(name);
@@ -676,11 +784,12 @@ class SednaVideo extends BlockEmbed {
         return VIDEO_ATTRIBUTES.reduce((f, name) => {
             if (!node.hasAttribute(name)) return f;
             const value = node.getAttribute(name);
-            if (name !== 'data-align' || ALIGNS.includes(value)) f[name] = value;
+            if (kept(name, value)) f[name] = value;
             return f;
         }, {});
     }
     format(name, value) {
+        if (name === 'width' || name === 'height') return setSize(this.domNode, name, value);
         if (!VIDEO_ATTRIBUTES.includes(name)) return super.format(name, value);
         if (name === 'poster' && value) value = mediaUrl(value);
         if (name === 'data-align' && !ALIGNS.includes(value)) value = null;
@@ -1537,7 +1646,7 @@ function start(e) {
     wireAutoformat(e);
     const q = e.quill;
     q.on('text-change', (delta, old, source) => {
-        written(e);
+        changed(e);
         if (source === 'user') notify(e, false);
     });
     q.on('editor-change', () => reflect(e));
@@ -1553,6 +1662,7 @@ function start(e) {
 }
 function dispose(e) {
     if (e.disposed) return;
+    flush(e);
     e.disposed = true;
     editors.delete(e.el);
     e.cleanups.splice(0).forEach(off => { try { off(); } catch (x) { /* ignore */ } });
@@ -1563,7 +1673,7 @@ function makeApi(e) {
         get element() { return e.el; },
         get quill() { return e.quill; },
         state: () => stateOf(e),
-        html: () => htmlOf(e.quill),
+        html: () => { flush(e); return htmlOf(e.quill); },
         set: html => {
             e.setting = true;
             try {
@@ -1613,7 +1723,7 @@ function invoke(e, method, args) {
 function attach(el) {
     let e = editors.get(el);
     if (!e) {
-        e = { el, written: [], files: new Map(), cleanups: [], disposed: false, changed: false, loading: false, lastRange: null };
+        e = { el, written: [], pending: false, writeTimer: 0, files: new Map(), cleanups: [], disposed: false, changed: false, loading: false, lastRange: null };
         e.emit = (name, detail, cancelable) => el.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail }));
         e.api = makeApi(e);
         editors.set(el, e);

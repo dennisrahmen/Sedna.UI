@@ -91,7 +91,7 @@ function restoreControls(g) {
    control mentions is left as the call set it. */
 function filterFromControls(g) {
     const spec = JSON.parse(JSON.stringify(g.baseFilter || {}));
-    for (const k of ['nodes', 'except', 'edges', 'edgesExcept']) spec[k] = spec[k] || {};
+    for (const k of ['nodes', 'except', 'edges', 'edgesExcept']) spec[k] = Object.assign(Object.create(null), spec[k]);
     const chosen = new Map();
     const off = new Map();
     const split = v => String(v ?? '').split(/\s+/).filter(Boolean);

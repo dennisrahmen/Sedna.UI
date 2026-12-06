@@ -11,7 +11,7 @@
    Events, bubbling from the element, each with plain data in `detail`:
 
      sedna-editor-ready    { html, text, length, isEmpty }
-     sedna-editor-change   the same, after each change
+     sedna-editor-change   the same, each time the document is written to the textarea
      sedna-editor-media    { kind, src, alt, width, height }, cancelable, before the media form opens
      sedna-editor-file     { files, index }, cancelable — cancelled when the app takes them
      sedna-editor-mention  { query }, cancelable — cancelled when the app fills the list itself
@@ -121,7 +121,7 @@ function start(e) {
 
     const q = e.quill;
     q.on('text-change', (delta, old, source) => {
-        written(e);
+        changed(e);
         // The reader has moved on: the notice about a file that was not taken goes.
         if (source === 'user') notify(e, false);
     });
@@ -145,6 +145,7 @@ function start(e) {
 
 function dispose(e) {
     if (e.disposed) return;
+    flush(e);
     e.disposed = true;
     editors.delete(e.el);
     e.cleanups.splice(0).forEach(off => { try { off(); } catch (x) { /* ignore */ } });
@@ -159,7 +160,7 @@ function makeApi(e) {
            vendored Quill changes. */
         get quill() { return e.quill; },
         state: () => stateOf(e),
-        html: () => htmlOf(e.quill),
+        html: () => { flush(e); return htmlOf(e.quill); },
         /* Replaces the document — and the textarea's value, with its events — as a paste of
            this HTML would, cut down to the formats the editor accepts. */
         set: html => {
@@ -226,7 +227,7 @@ function invoke(e, method, args) {
 function attach(el) {
     let e = editors.get(el);
     if (!e) {
-        e = { el, written: [], files: new Map(), cleanups: [], disposed: false, changed: false, loading: false, lastRange: null };
+        e = { el, written: [], pending: false, writeTimer: 0, files: new Map(), cleanups: [], disposed: false, changed: false, loading: false, lastRange: null };
         // False when a cancelable event was cancelled.
         e.emit = (name, detail, cancelable) => el.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail }));
         e.api = makeApi(e);

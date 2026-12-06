@@ -139,7 +139,7 @@ function edgeTools(g) {
 /* A link as the events carry it: plain data, every field a string or null. */
 function edgeDetail(e, value) {
     const d = e.data();
-    const fields = {};
+    const fields = Object.create(null);
     for (const [k, v] of Object.entries(d.fields || {})) fields[k] = v === null || v === undefined ? null : String(v);
     return {
         id: d.id,

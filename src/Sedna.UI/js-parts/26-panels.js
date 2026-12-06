@@ -78,7 +78,7 @@
 
     function arrange(panels, columns, moved) {
         var cols = Math.max(1, whole(columns, 1));
-        var list = [], seen = {};
+        var list = [], seen = Object.create(null);
         (panels || []).forEach(function (p) {
             if (!p || seen[p.id]) return;
             seen[p.id] = true;

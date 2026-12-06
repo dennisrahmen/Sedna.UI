@@ -87,7 +87,7 @@ public class MarkdownTests : ScriptTestBase
             ["/charts/orders_week_12.png?a=1&b=2", "Orders by week", "lazy"],
             await page.EvaluateAsync<string[]>(
                 "() => { const i = document.querySelector('#out p img'); return [i.getAttribute('src'), i.alt, i.loading]; }"));
-        Assert.Equal(["src", "alt", "loading"],
+        Assert.Equal(["src", "alt", "loading", "referrerpolicy"],
             await page.EvaluateAsync<string[]>("() => [...document.querySelector('#out img').attributes].map(a => a.name)"));
     }
 
@@ -127,7 +127,7 @@ public class MarkdownTests : ScriptTestBase
         if (NoBrowser) return;
         var page = await Render(Fixture, """![x"onerror="boom](https://example.com/a.png"onerror=boom)""");
 
-        Assert.Equal(["src", "alt", "loading"],
+        Assert.Equal(["src", "alt", "loading", "referrerpolicy"],
             await page.EvaluateAsync<string[]>("() => [...document.querySelector('#out img').attributes].map(a => a.name)"));
     }
 

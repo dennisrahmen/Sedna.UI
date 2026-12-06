@@ -16,12 +16,13 @@
        the empty string — is refused, and the call says whether a tab was asked for. A relative
        address is resolved against the document's base, which a Blazor app sets. */
     ui.openTab = function (url) {
-        var address = String(url == null ? '' : url).trim();
+        // The one address rule first (ui._.safeHref), then what only a tab needs: a blob: address.
+        var address = ui._.safeHref(url) || (/^blob:/i.test(String(url == null ? '' : url).trim()) ? String(url).trim() : null);
         if (!address) return false;
         var parsed;
         try { parsed = new URL(address, document.baseURI); } catch (e) { return false; }   // `new URL` throws on an address that cannot be parsed
         if (!/^(https?|blob):$/.test(parsed.protocol)) return false;
-        window.open(parsed.href, '_blank', 'noopener');
+        window.open(parsed.href, '_blank', 'noopener,noreferrer');
         return true;
     };
 
@@ -93,7 +94,7 @@
        A disposed reference throws on invoke. That is the normal end of a circuit,
        not an error, so the watcher removes itself — otherwise every navigation
        away leaves a dead listener behind for the life of the page. */
-    var watchers = {};
+    var watchers = Object.create(null);
     var nextWatcher = 1;
 
     ui.watchSettings = function (ref) {

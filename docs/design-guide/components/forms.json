@@ -69,7 +69,7 @@
       { "text": "Saving the cells edited in a table", "instead": "/table-editing" }
     ],
     "goals": [ "keep-unsaved-work", "keep-save-in-reach", "edit-cells-in-place", "create-or-edit-a-record", "change-settings" ],
-    "stamp": "7922c57bbefabb3b"
+    "stamp": "e23caae1b3c7cb47"
   },
   {
     "page": "/form-text",
