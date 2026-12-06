@@ -498,6 +498,24 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
     }
 
+    /// <summary>The end of the scroll a retarget interrupted arrives once the scroll to the new step has been sent and before it has moved: it says nothing about the new step.</summary>
+    [Fact]
+    public async Task The_end_of_an_interrupted_scroll_arriving_after_the_new_scroll_was_sent_does_not_pause_following()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth(2);
+        await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; window.stale = false; w.scrollTo = function (o) { const r = scrollTo.call(this, o); if (window.stale && o && o.behavior === 'smooth') { window.stale = false; this.dispatchEvent(new Event('scrollend')); } return r; }; }");
+        await MoveAndStart(page, 2, 9);
+        await Js.Run(page, "() => { window.stale = true; document.getElementById('s9').dataset.state = 'done'; document.getElementById('s5').dataset.state = 'running'; }");
+        await page.WaitForFunctionAsync("() => !window.stale");
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+
+        await page.WaitForFunctionAsync(Centred(5));
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+        Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
+    }
+
     /// <summary>A smooth scroll that has come to rest leaves nothing for the landing that waited for it to start.</summary>
     [Fact]
     public async Task A_smooth_scroll_that_came_to_rest_is_not_landed_again()

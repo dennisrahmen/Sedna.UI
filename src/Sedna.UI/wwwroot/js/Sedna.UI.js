@@ -7229,11 +7229,12 @@ window.sednaUi = window.sednaUi || {};
                 if (!carry || (x - o.at.x) * carry.x + (y - o.at.y) * carry.y <= 0) { state.own = null; return false; }
             }
             o.d = d;
+            o.moved = true;
             return true;
         }
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
         canvas.addEventListener('scrollend', function () {
-            if (state.queued) return;
+            if (state.queued || (state.own && !state.own.moved)) return;
             state.own = null;
             judge();
         });

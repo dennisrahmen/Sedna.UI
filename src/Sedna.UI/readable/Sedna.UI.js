@@ -11415,14 +11415,16 @@ window.sednaUi = window.sednaUi || {};
                 if (!carry || (x - o.at.x) * carry.x + (y - o.at.y) * carry.y <= 0) { state.own = null; return false; }
             }
             o.d = d;
+            o.moved = true;
             return true;
         }
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
         // A scroll this part made that comes to rest is looked at where it left the diagram: a reader who nudged it
         // the same way, or a scroll that stopped short, leaves the step out of view, and that is the reader's.
         canvas.addEventListener('scrollend', function () {
-            // The step at work has changed and the scroll to it is waiting: that scroll was not made for this one's end.
-            if (state.queued) return;
+            // The step at work has changed and the scroll to it is waiting, or has been sent and has not moved yet: the
+            // end that arrives is an earlier scroll's, not the end of the scroll to this step.
+            if (state.queued || (state.own && !state.own.moved)) return;
             state.own = null;
             judge();
         });
