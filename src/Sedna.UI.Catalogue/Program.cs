@@ -21,7 +21,8 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
-    options.MimeTypes = ["text/html"];
+    // HTML, and the text an agent reads: llms-full.txt is every page.
+    options.MimeTypes = ["text/html", "text/plain", AgentText.MarkdownType];
 });
 
 // The antiforgery cookie is never sent over plain HTTP.
@@ -58,6 +59,12 @@ builder.Services.AddHostedService<ReleasedHistoryFetcher>();
 // because it is the same list for everyone: the circuit only pushes it.
 builder.Services.AddSingleton<CatalogueSearch>();
 builder.Services.AddSingleton<PageContents>();
+
+// Each page as Markdown and the llms.txt pair, converted from the page's own HTML, which is
+// fetched from this server. No redirect is followed: the address is this server's own.
+builder.Services.AddHttpClient(AgentText.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30))
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<AgentText>();
 
 // docs/design-guide/, embedded: the design guide page, each page's guide panel, the topbar
 // search's goals and the MCP server's get_guide all read the one parse.
@@ -119,8 +126,13 @@ builder.Services.AddRateLimiter(options =>
 // Named, and applied to /mcp only. Not AddDefaultPolicy, which would also cover the
 // Blazor app. The endpoint is public and unauthenticated, so there is nothing for a
 // cross-origin caller to escalate to — and browser-based MCP clients need this.
-builder.Services.AddCors(options => options.AddPolicy("mcp", policy =>
-    policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("mcp", policy => policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+    // What the server-card extension requires of the card: any origin may read it.
+    options.AddPolicy("server-card", policy => policy.AllowAnyOrigin().WithMethods("GET")
+        .WithHeaders("Content-Type", "If-None-Match").WithExposedHeaders("ETag"));
+});
 
 // MCP JSON-RPC requests are a few hundred bytes. This closes the "POST a gigabyte
 // at it" hole.
@@ -177,6 +189,22 @@ app.Use((context, next) =>
     return next(context);
 });
 
+// A page asked for as Markdown — an agent that sends Accept: text/markdown — gets the text the
+// page's .md address answers with, at the page's own address. A browser never asks for it.
+app.Use(async (context, next) =>
+{
+    if (HttpMethods.IsGet(context.Request.Method)
+        && AgentText.PrefersMarkdown(context.Request.Headers.Accept)
+        && SiteMeta.PageAt(context.Request.Path.Value ?? "") is { } page)
+    {
+        context.Response.Headers.Vary = "Accept";
+        await WriteMarkdown(context, page);
+        return;
+    }
+
+    await next(context);
+});
+
 // No UseHttpsRedirection. Railway terminates TLS and always sends
 // X-Forwarded-Proto: https, so the app sees plain HTTP — with redirection on and
 // forwarded headers off, every request becomes an infinite redirect. The service
@@ -222,6 +250,31 @@ app.MapMcp("/mcp")
 // it is registered, and the canonical host is written in one place.
 app.MapGet("/sitemap.xml", () => Results.Text(SiteMeta.SitemapXml(), "application/xml"));
 app.MapGet("/robots.txt", () => Results.Text(SiteMeta.RobotsTxt(), "text/plain"));
+
+// For agents, from the same registry: the overview, every page in one file, and each page as
+// Markdown. The Link header names the HTML page as canonical, so a search engine indexes that
+// and not its copy.
+app.MapGet("/llms.txt", () => Results.Text(AgentText.LlmsTxt(), "text/plain; charset=utf-8"));
+app.MapGet("/llms-full.txt", async (HttpContext context, AgentText text) =>
+    Results.Text(await text.FullAsync(context, context.RequestAborted), "text/plain; charset=utf-8"));
+foreach (var page in CataloguePages.All)
+{
+    var target = page;
+    app.MapGet(AgentText.MarkdownPath(page.Route), (HttpContext context) => WriteMarkdown(context, target));
+}
+
+// The MCP Server Card, where the server-card extension says a client looks for it: the
+// Streamable HTTP endpoint's address followed by /server-card.
+app.MapGet(ServerCard.Path, (HttpContext context, VersionEnvelope versions) =>
+{
+    var json = ServerCard.Json(versions.LatestRelease);
+    var etag = ServerCard.ETag(json);
+    context.Response.Headers.ETag = etag;
+    context.Response.Headers.CacheControl = "public, max-age=3600";
+    return context.Request.Headers.IfNoneMatch.Contains(etag)
+        ? Results.StatusCode(StatusCodes.Status304NotModified)
+        : Results.Text(json, ServerCard.MediaType, System.Text.Encoding.UTF8);
+}).RequireCors("server-card");
 
 // The static catalogue's URLs, kept alive because published links outlive a site's
 // structure: nuget.org, the README and the docs all point at /catalogue/*.html.
@@ -275,6 +328,27 @@ static string CallerKey(HttpContext context)
     if (!string.IsNullOrEmpty(forwarded)) return forwarded.Split(',')[^1].Trim();
 
     return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+}
+
+// One page as Markdown: 503 when its HTML could not be read, so a client retries rather than
+// keeping an empty page.
+static async Task WriteMarkdown(HttpContext context, CataloguePage page)
+{
+    var text = await context.RequestServices.GetRequiredService<AgentText>().PageAsync(context, page, context.RequestAborted);
+    if (text is null)
+    {
+        // Plain text, not the not-found page the status-code pages would render as HTML.
+        if (context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodePagesFeature>() is { } statusPages)
+            statusPages.Enabled = false;
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        context.Response.Headers.RetryAfter = "5";
+        await context.Response.WriteAsync("This page's Markdown could not be produced. Try again shortly.", context.RequestAborted);
+        return;
+    }
+
+    context.Response.ContentType = AgentText.MarkdownType + "; charset=utf-8";
+    context.Response.Headers.Link = $"<{SiteMeta.Canonical(page.Route)}>; rel=\"canonical\"";
+    await context.Response.WriteAsync(text, context.RequestAborted);
 }
 
 /// <summary>

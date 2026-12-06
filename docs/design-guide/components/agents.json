@@ -65,7 +65,7 @@
       { "text": "A guided tour of the page", "instead": "/spotlight" }
     ],
     "goals": [ "give-the-agent-a-character", "perch-a-mascot-on-the-page" ],
-    "stamp": "f9cb5397a7811f3f"
+    "stamp": "d761926ee0618f5d"
   },
   {
     "page": "/agent-steps",

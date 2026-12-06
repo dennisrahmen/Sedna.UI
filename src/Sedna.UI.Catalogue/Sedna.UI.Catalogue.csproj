@@ -84,6 +84,9 @@
     <!-- Each class's variants and states, derived from the stylesheet by build/class-states.sh
          and committed; describe_class answers with it. -->
     <EmbeddedResource Include="Data\class-states.json" WithCulture="false" />
+    <!-- The day each page last changed, written by build/page-dates.sh from git history for the
+         sitemap and the structured data. Never committed; without it no page carries a date. -->
+    <EmbeddedResource Include="Data\page-dates.json" WithCulture="false" Condition="Exists('Data\page-dates.json')" />
   </ItemGroup>
 
   <ItemGroup>
