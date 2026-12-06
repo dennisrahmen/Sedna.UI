@@ -43,7 +43,9 @@ jobs:
           shards = int(os.environ["SHARDS"])
           # Minutes each slice may take: its expected time with headroom, so a stall fails
           # here instead of holding the run. A single hung test fails sooner, by --blame-hang.
-          timeout = {"unit": 30, "catalogue": 30, "scan": 30}
+          # Routes are hashed into shards, so shards are uneven: the longest WebKit scan
+          # shard runs about 24 minutes, and the scans get the headroom that needs.
+          timeout = {"unit": 30, "catalogue": 30, "scan": 40}
 
           slices = [
               {"kind": "unit", "label": "unit", "project": "src/Sedna.UI.Tests", "cov": "ui", "filter": "", "shard": ""},
