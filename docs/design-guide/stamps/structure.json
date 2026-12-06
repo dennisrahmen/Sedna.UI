@@ -28,7 +28,7 @@
     "src/Sedna.UI.Catalogue/Examples/Card/TableCard.razor": "d9436a95abd23b0a",
     "src/Sedna.UI.Catalogue/Examples/Card/Widgets.razor": "411142f76bf08892",
     "src/Sedna.UI.Catalogue/Examples/Interop/CardFoldFromCsharp.razor": "52f93a32ab55f43a",
-    "src/Sedna.UI/css-parts/06-base-elements.css": "9f8ba3ebc9e25cfc",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "787e4acf5644b8cf",
     "src/Sedna.UI/css-parts/13-frame-topbar.css": "7a0488ded078d853",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b4a400af944090cc",
     "src/Sedna.UI/css-parts/30-cards.css": "09c17544c7bc668d",
@@ -55,7 +55,7 @@
     "src/Sedna.UI.Catalogue/Examples/Collections/AccordionInACard.razor": "9674968f4bd3d528",
     "src/Sedna.UI.Catalogue/Examples/Collections/Steps.razor": "d6a69cbb2808d6e3",
     "src/Sedna.UI/css-parts/60-lists.css": "37e5effdab03c237",
-    "src/Sedna.UI/js-parts/27-workflow.js": "56a9a66bbd19a317"
+    "src/Sedna.UI/js-parts/27-workflow.js": "0fefb538bf4daeca"
   },
   "/grid": {
     "src/Sedna.UI.Catalogue/Components/Pages/Grid.razor": "81d4e1cac0a842f3",
@@ -110,7 +110,7 @@
     "src/Sedna.UI.Catalogue/Examples/PageNavigation/CurrentSection.razor": "ef65b74da38efe03",
     "src/Sedna.UI.Catalogue/Examples/PageNavigation/LongContents.razor": "c5290a97fc1315d6",
     "src/Sedna.UI.Catalogue/Examples/PageNavigation/Rail.razor": "cfe924018c202e61",
-    "src/Sedna.UI/css-parts/06-base-elements.css": "9f8ba3ebc9e25cfc",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "787e4acf5644b8cf",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b4a400af944090cc",
     "src/Sedna.UI/css-parts/43-content-grids.css": "03265448704c2854",
     "src/Sedna.UI/css-parts/57-navigation-aids.css": "5b98e9a5e7ad96ff",
@@ -199,7 +199,7 @@
     "src/Sedna.UI.Catalogue/Examples/Tree/Multi.razor": "586b6691c6a2b5a5",
     "src/Sedna.UI.Catalogue/Examples/Tree/Teams.razor": "fc5b1e0f82578571",
     "src/Sedna.UI/chart-parts/10-model.js": "8aa5e37a3eede187",
-    "src/Sedna.UI/css-parts/06-base-elements.css": "9f8ba3ebc9e25cfc",
+    "src/Sedna.UI/css-parts/06-base-elements.css": "787e4acf5644b8cf",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b4a400af944090cc",
     "src/Sedna.UI/css-parts/34-forms.css": "e43f3e14b65f2fea",
     "src/Sedna.UI/css-parts/60-tree.css": "4b9b07133ffa2345",

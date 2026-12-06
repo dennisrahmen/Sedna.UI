@@ -82,6 +82,27 @@ public class RowTrimOrderTests : ScriptTestBase
         Assert.Equal("3px 3px", string.Join(' ', (await Measure(" text-muted app-tag ")).Split(' ').Skip(1).Take(2)));
     }
 
+    [Theory]
+    [InlineData("span", "text-mono", true)]
+    [InlineData("span", "text-mono app-tag", false)]
+    [InlineData("span", "app-tag text-mono", false)]
+    [InlineData("span", "stale text-mono", false)]
+    [InlineData("code", "", true)]
+    [InlineData("code", "text-mono", true)]
+    [InlineData("code", "stale", false)]
+    [InlineData("code", "stale text-mono", false)]
+    public async Task Monospace_is_trimmed_in_a_row_when_nothing_else_is_on_the_label(string tag, string classes, bool trimmed)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled($$"""
+            <div class="sedna-row" style="width:420px"><{{tag}} id="t" class="{{classes}}">Updated 2 min ago</{{tag}}></div>
+            """);
+        await Js.Settle(page);
+        Assert.Empty(errors);
+        var trim = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('t')).textBoxTrim");
+        Assert.True(trim.Contains("trim-both", StringComparison.Ordinal) == trimmed, $"<{tag} class=\"{classes}\"> has text-box-trim {trim}.");
+    }
+
     private async Task<string> MeasureWithoutAttribute()
     {
         var (page, _) = await OpenStyled("""<div class="sedna-row" style="width:420px"><span id="t">Updated 2 min ago</span></div>""");

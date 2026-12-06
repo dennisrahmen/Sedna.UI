@@ -72,9 +72,11 @@ nothing: the library centres it.
 A label of the app's own is centred on its capitals when it is a direct child of a `.sedna-row` or
 `.sedna-row-wrap`: a `<span>`, `<strong>`, `<a>`, `<code>` or another inline text tag, with no `class`
 attribute at all. A label with a class — a utility such as `.text-sm` or a class of your own — is not trimmed,
-whatever the class is and wherever it stands in the list; its box is its line, which the row centres. Two things
-are trimmed whatever else they carry: a `<code>`, and any label with the `.text-mono` token, because the
-monospace stack draws its line higher in its box than a pixel; padding you write for those replaces the give-back.
+whatever the class is and wherever it stands in the list; its box is its line, which the row centres. The one
+class that does not take the trim away is `.text-mono` when it is the only one: monospace draws its line higher
+in its box than a pixel, so `<span class="text-mono">` and a `<code>` with no class are centred like a classless
+label. With another class beside it — a library component's, whose box the trim would change — a monospace label is
+set where its font puts it, which in Chromium is up to 1.6px above the middle of the row's capitals.
 Put the label in a row to have it centred. The same tag in running text, or in
 a block the app pads itself, is set where its font puts it and its box is untouched. A label of yours
 that gets padding of its own is given a class of your own (`app-tag`): the centring then leaves it alone

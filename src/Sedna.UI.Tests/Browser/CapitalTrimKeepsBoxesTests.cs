@@ -117,6 +117,51 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    /// <summary>Every <c>text-*</c> utility, and the one that is not a <c>text-</c> one, a component can carry after its class.</summary>
+    private static readonly string[] Utilities =
+    [
+        "", "text-start", "text-center", "text-end", "text-muted", "text-nums", "text-nowrap", "text-break", "text-sm", "text-lg", "text-mono",
+        "text-truncate", "text-clamp-2", "text-clamp-3", "text-brand", "text-go", "text-warn", "text-danger", "text-info", "text-secret",
+        "text-shimmer", "text-code", "sedna-shrink-0",
+    ];
+
+    public static TheoryData<string, string> Components()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var tag in new[] { "span", "code" })
+            foreach (var c in new[] { "badge", "badge badge--lg", "avatar avatar--sm", "stale", "chip", "file-meta", "card-head-right", "health-dot", "list-title", "text-truncate" })
+                data.Add(tag, c);
+        return data;
+    }
+
+    /// <summary>
+    /// A library component's box is the size it is whether or not it sits in a <c>.sedna-row</c>, and whichever utility it carries
+    /// after its class: <c>text-mono</c> and <c>code</c> are centred in a row, and neither may take the component's padding or size
+    /// with it.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Components))]
+    public async Task A_component_has_the_same_box_in_a_row_as_outside_it_whatever_utility_it_carries(string tag, string classes)
+    {
+        if (NoBrowser) return;
+        var rows = string.Concat(Utilities.Select((u, i) =>
+            $"<div class=\"sedna-row\"><{tag} id=\"i{i}\" class=\"{classes} {u}\">Capitals</{tag}></div>" +
+            $"<div style=\"display:flex;align-items:center;gap:var(--space-4)\"><{tag} id=\"o{i}\" class=\"{classes} {u}\">Capitals</{tag}></div>"));
+        var (page, errors) = await OpenStyled($"<div style=\"padding:24px; width:600px\">{rows}</div>");
+        await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
+        await Js.Settle(page);
+        var off = new List<string>();
+        for (var i = 0; i < Utilities.Length; i++)
+        {
+            var a = await page.Locator($"#i{i}").BoundingBoxAsync();
+            var b = await page.Locator($"#o{i}").BoundingBoxAsync();
+            if (Math.Abs(a!.Height - b!.Height) >= 0.05 || Math.Abs(a.Width - b.Width) >= 0.05)
+                off.Add($"\"{classes} {Utilities[i]}\" is {a.Width:0.00} x {a.Height:0.00}px in a row, {b.Width:0.00} x {b.Height:0.00}px outside one");
+        }
+        Assert.True(off.Count == 0, $"<{tag}>: {string.Join("; ", off)}.");
+        Assert.Empty(errors);
+    }
+
     /// <summary>In a library row, where the trim is given, the box is the size it is without it.</summary>
     [Theory]
     [MemberData(nameof(RowTags))]
