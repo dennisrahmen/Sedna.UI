@@ -116,7 +116,7 @@
     "src/Sedna.UI/css-parts/34-forms.css": "e43f3e14b65f2fea",
     "src/Sedna.UI/css-parts/46-form-layout.css": "ea2ece708bf568c9",
     "src/Sedna.UI/css-parts/49-form-combo.css": "ebd04928ea3861ae",
-    "src/Sedna.UI/css-parts/49-form-select-base.css": "6f6a5f05b3f08e55",
+    "src/Sedna.UI/css-parts/49-form-select-base.css": "785edcc4e9c54453",
     "src/Sedna.UI/css-parts/53-chip.css": "51aef119628b883c",
     "src/Sedna.UI/css-parts/60-tree.css": "4b9b07133ffa2345",
     "src/Sedna.UI/editor-parts/45-slash.js": "03a21dade25785d6",
@@ -245,7 +245,7 @@
     "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/form-select": {
-    "src/Sedna.UI.Catalogue/Components/Pages/FormSelect.razor": "920210d65259dcfe",
+    "src/Sedna.UI.Catalogue/Components/Pages/FormSelect.razor": "7852b3e99eb25170",
     "src/Sedna.UI.Catalogue/Examples/FormSelect/Dropdown.razor": "d90cc4381fa60375",
     "src/Sedna.UI.Catalogue/Examples/FormSelect/Groups.razor": "af1c1cee6d04880c",
     "src/Sedna.UI.Catalogue/Examples/FormSelect/InAToolbar.razor": "e896ac3d828884b4",
@@ -264,7 +264,7 @@
     "src/Sedna.UI/css-parts/34-forms.css": "e43f3e14b65f2fea",
     "src/Sedna.UI/css-parts/45-form-controls.css": "d3c3db1771dc3af3",
     "src/Sedna.UI/css-parts/46-form-layout.css": "ea2ece708bf568c9",
-    "src/Sedna.UI/css-parts/49-form-select-base.css": "6f6a5f05b3f08e55",
+    "src/Sedna.UI/css-parts/49-form-select-base.css": "785edcc4e9c54453",
     "src/Sedna.UI/css-parts/60-listbox.css": "12be2f83b50ff9cb",
     "src/Sedna.UI/css-parts/80-utilities.css": "74d0289fa78f6c44",
     "src/Sedna.UI/js-parts/21-transfer.js": "7e111d379a809ccb",

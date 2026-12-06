@@ -470,7 +470,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     {
                         // A box that is covered is measured alone below; a row, or a box that cannot be shown alone, is named.
                         if (!isolated && rows.Count == 0) again.Add(boxes[0]);
-                        else unshown.Add($"{label}: {await page.EvaluateAsync<string>("k => window.__alignWhy(k)", rows.Count > 0 && lastItem is not null ? rows[0].Items.Select(i => i.K).FirstOrDefault(i => lastItem[i][0] == 0, k) : k)} [shift {(k < lastShift.Length ? lastShift[k] : -1):0.00} item {(lastItem is null ? "-" : string.Join(",", lastItem[k]))}]");
+                        else unshown.Add($"{label}: {await page.EvaluateAsync<string>("k => window.__alignWhy(k)", rows.Count > 0 && lastItem is not null ? rows[0].Items.Select(i => i.K).FirstOrDefault(i => lastItem[i][0] < 0.5, k) : k)} [shift {(k < lastShift.Length ? lastShift[k] : -1):0.00} item {(lastItem is null ? "-" : string.Join(",", lastItem[k]))}]");
                         if (rows.Count > 0) rows.RemoveAt(0); else boxes.RemoveAt(0);
                     }
                 }
