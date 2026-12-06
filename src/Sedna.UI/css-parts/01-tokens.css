@@ -796,7 +796,7 @@
     --flow-duration:     1.6s;   /* a .workflow streak, one spacing along its way */
     --roll-duration:     1.2s;   /* a .stat-value--roll counting up to its figure */
     --stagger-step:      30ms;
-    --menu-sub-close-delay: 50ms;   /* how long a pointer may rest, without coming nearer, before a held submenu is let go; 0 closes at once */
+    --menu-sub-close-delay: 50ms;   /* how long a pointer may rest, without coming nearer, before a held submenu is let go; 0s closes at once */
     --hover-delay:       400ms;  /* before a hover card opens under a resting pointer */   /* between two rows arriving in .table--stagger, .list--stagger */
 
     /* ── Corner rounding ────────────────────────────────────────────────────

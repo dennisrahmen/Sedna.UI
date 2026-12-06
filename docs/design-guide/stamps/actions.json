@@ -78,7 +78,7 @@
     "src/Sedna.UI/js-parts/26-resize.js": "839d35a943e442be"
   },
   "/menu": {
-    "src/Sedna.UI.Catalogue/Components/Pages/Menu.razor": "71983dcc5170fdf1",
+    "src/Sedna.UI.Catalogue/Components/Pages/Menu.razor": "ab95e3f4897ae7e5",
     "src/Sedna.UI.Catalogue/Examples/Menu/AnchoredUnderTrigger.razor": "1ec54637c3614b58",
     "src/Sedna.UI.Catalogue/Examples/Menu/AtThePointer.razor": "a908032bf7cd144f",
     "src/Sedna.UI.Catalogue/Examples/Menu/BarAtTheFoot.razor": "7cf6fa5171cc339d",
