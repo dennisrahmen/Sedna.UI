@@ -635,3 +635,31 @@ html {
 @scope (.chat-bubble) {
     :where(pre, .chat-quote) { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }
 }
+
+/* The words of a message's meta line, of a read receipt and of a forwarding note are <span>s of their own and the rows are flex, so each is a
+   flex item and a block container: trimmed to its capitals, its leading in its padding, the row centres the capitals in every font. */
+:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+/* A day's heading is a block with the rule drawn on either side of its words as inline boxes: the words stand in a block container,
+   which can be trimmed to its capitals (a flex row could not), and the rule is set on the capitals' middle. */
+.chat-day,
+.chat-unread {
+    display: block;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+.chat-pane .chat-day { padding-block: calc(var(--space-3) + var(--cap-gap)); }
+.chat-day::before, .chat-day::after,
+.chat-unread::before, .chat-unread::after {
+    display: inline-block;
+    flex: none;
+    inline-size: 50%;
+    vertical-align: calc(0.5cap - 0.5px);
+}
+.chat-day::before, .chat-unread::before { margin-inline: -50% var(--space-5); }
+.chat-day::after, .chat-unread::after { margin-inline: var(--space-5) -50%; }

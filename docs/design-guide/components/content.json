@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "9e1114f1dc5ff0c2"
+    "stamp": "5ff7b6e406978423"
   },
   {
     "page": "/files",
@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "f7753372e64d3ac5"
+    "stamp": "be85c70bc3ee2274"
   },
   {
     "page": "/video",
@@ -65,7 +65,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "1149e494b8678cfb"
+    "stamp": "40f0d52d5b1f82b7"
   },
   {
     "page": "/audio",
@@ -81,7 +81,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "5addcf0c2c321d6c"
+    "stamp": "ef1da3bcbe16a989"
   },
   {
     "page": "/prose",
@@ -113,7 +113,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "25621b7245b27b6a"
+    "stamp": "b37161db26e740ba"
   },
   {
     "page": "/diff",
@@ -211,6 +211,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "969f6ade28bead95"
+    "stamp": "29cf4fe53dc6fe00"
   }
 ]

@@ -1311,3 +1311,26 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 @scope (.cal-timeline) {
     :where(.cal-timeline-corner, .cal-timeline-label) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
 }
+
+/* The words of a timeline's column heading and corner: trimmed to their capitals and centred, in every font. */
+.cal-timeline-col {
+    padding-block: calc(var(--space-3) + var(--cap-gap));
+    text-box: trim-both cap alphabetic;
+}
+.cal-timeline-corner:not(:has(> *)) {
+    display: block;
+    align-content: center;
+    text-box: trim-both cap alphabetic;
+}
+/* An event's words: a pill with only text is a block container, trimmed to its capitals, with its line height in its padding; the
+   time and the words beside it are trimmed as flex items. */
+.cal-event:not(.cal-event--background, :has(> *)) {
+    display: block;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+:where(.cal-event) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)),
+.cal-event-time:not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}

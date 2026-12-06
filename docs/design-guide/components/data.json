@@ -19,7 +19,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "f2ff94723e2c0a52"
+    "stamp": "02d73060b9c6da62"
   },
   {
     "page": "/table-editing",
@@ -53,7 +53,7 @@
       { "text": "A table of a few dozen rows", "instead": "/table" }
     ],
     "goals": [ "filter-table-columns", "browse-thousands-of-rows", "expand-a-hierarchy-in-a-table" ],
-    "stamp": "b4e1b8b92fc0b540"
+    "stamp": "bb885cc447d3d5ac"
   },
   {
     "page": "/table-columns",
@@ -69,7 +69,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "8a3bc9990cb5f5c0"
+    "stamp": "0844ef9f1a6e049b"
   },
   {
     "page": "/filtering",
@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "45b24300e2adb7d1"
+    "stamp": "fbfba89c273a7bfd"
   },
   {
     "page": "/stat",
@@ -105,7 +105,7 @@
       { "text": "A figure over time", "instead": "/chart" }
     ],
     "goals": [ "show-a-key-figure", "show-usage-against-a-limit", "compare-with-last-period", "show-a-trend", "keep-working-through-an-outage", "see-how-things-stand", "lay-out-a-dashboard", "open-a-page-from-a-card" ],
-    "stamp": "014e410898a4df52"
+    "stamp": "0e270bf9e3e5392f"
   },
   {
     "page": "/bars",
@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "3f11a2da06157c3a"
+    "stamp": "60672b61bb16543b"
   },
   {
     "page": "/sparkline",
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "6ece3c2443fa080d"
+    "stamp": "485f74834c17df8b"
   },
   {
     "page": "/calendar",
@@ -172,7 +172,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "6a54c8e2e31386a9"
+    "stamp": "6d06f8e074f1f248"
   },
   {
     "page": "/calendar-agenda",
@@ -189,7 +189,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "c48c1cfd3d7c15ed"
+    "stamp": "3d7499aa751a0236"
   },
   {
     "page": "/pager",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "3a0b81cd50c103cb"
+    "stamp": "3575a12cfae0ab1f"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "afb76543078d0716"
+    "stamp": "da67995a851ba89a"
   },
   {
     "page": "/graph-plugins",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "6f0c261e898f4fb9"
+    "stamp": "353dde9f871b11b7"
   },
   {
     "page": "/workflow-run",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "01632e4e7943de7e"
+    "stamp": "e4283dbac8457d08"
   }
 ]

@@ -4419,6 +4419,11 @@ a.topbar-version--pre:hover {
     outline: none;
     box-shadow: 0 0 0 3px var(--focus-ring);
 }
+
+:where(.auth-brand) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 }
 
 /* ── 21-frame-search.css → @layer sedna.frame ──────────────────────────────────────────────── */
@@ -5648,6 +5653,12 @@ a.card.card--fill { display: flex; }
     :has(> .kv > .kv-action) > .kv > .k { flex-basis: 100%; }
 }
 
+
+/* A title in the card head's row, trimmed to its capitals with its leading in its padding. */
+.card-head :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 }
 
 /* ── 30-ribbon.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -5918,6 +5929,13 @@ button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-
 :where(.badge) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
+}
+
+/* The key's words stand in a block container, stretched to the badge's height: trimmed to its capitals and centred, in every font. */
+.badge-key:not(:has(> *)) {
+    display: block;
+    align-content: center;
+    text-box: trim-both cap alphabetic;
 }
 }
 
@@ -6606,6 +6624,13 @@ textarea.form-input::-webkit-resizer {
 
 .form-hint { font-size: var(--text-3); color: var(--muted); margin: 0; }
 
+
+/* A label that is an item of a row is a box of its own, and its capitals are centred in it from their own
+   edges: the font's ascent and descent are not symmetric about them, and the row centres the box. */
+:where(.sedna-row, .sedna-row-wrap) > .form-label:not(:has(> *)) {
+    padding-block: var(--cap-gap);
+    text-box: trim-both cap alphabetic;
+}
 }
 
 /* ── 35-toolbar.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -7090,6 +7115,13 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 /* The panel names its head and foot, whatever wraps them: a `<form method="dialog">` does. */
 @scope (.modal) {
     :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
+}
+
+/* A title in the header's row, trimmed to its capitals with its leading in its padding. */
+.modal-header :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+    text-box: trim-both cap alphabetic;
 }
 }
 
@@ -10696,6 +10728,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
 .file-item-name { flex: 1; }
 .file-item-size { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; flex-shrink: 0; }
+.file-item-size:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* Failed upload or a rejected type. The icon carries it too, so it is not colour
    alone. */
 .file-item--error { border-color: var(--danger-border); color: var(--danger-fg); }
@@ -14993,6 +15026,12 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .heatmap-legend > :not(.heatmap-cell) { margin-inline: var(--space-2); }
 .heatmap-legend > :not(.heatmap-cell):first-child { margin-inline-start: 0; }
 .heatmap-legend > :not(.heatmap-cell):last-child { margin-inline-end: 0; }
+
+/* The legend's words are <span>s of their own in a flex row: trimmed to their capitals, with their leading in their padding. */
+.heatmap-legend > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 }
 
 /* ── 54-stat.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -18922,6 +18961,34 @@ html { --group-head-h: 2rem; }
    height, given back in a margin. See "The line a row is centred on" in 06-base-elements.css. */
 .sticky-group-count { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .list-meta:not(:has(> *)) { display: block; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+
+/* A group head's words, as a block container trimmed to its capitals and centred in the head's fixed height; with a rule, its label
+   and its toggle are trimmed the same way. */
+.sticky-group-head:not(.sticky-group-head--rule, :has(> *)) {
+    display: block;
+    align-content: center;
+    text-box: trim-both cap alphabetic;
+}
+.sticky-group-head > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+.sticky-group-toggle {
+    --toggle-chevron: 6px;
+    position: relative;
+    display: inline-block;
+    block-size: auto;
+    padding-block: calc((var(--group-head-height) - 1cap) / 2);
+    padding-inline-start: calc(var(--space-2) + var(--toggle-chevron) + var(--space-3));
+    text-box: trim-both cap alphabetic;
+}
+.sticky-group-toggle::before {
+    position: absolute;
+    inset-inline-start: var(--space-2);
+    inset-block-start: calc(50% - 4.5px);
+    margin-block-start: 0;
+}
+.sticky-group-toggle[aria-expanded="false"]::before { inset-block-start: calc(50% - 3px); }
 }
 
 /* ── 60-tree.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -19341,6 +19408,14 @@ html { --group-head-h: 2rem; }
     box-shadow: var(--shadow-dropdown);
 }
 .fab-dial > .menu > .menu-item:hover { background: var(--bg-hover); }
+
+/* A bare button that holds only its words, in a row, is a block container, so its line is trimmed to its capitals with its leading in its padding
+   and the row it stands in centres the capitals, in every font. One with an icon beside its words stays a flex row. */
+:where(.sedna-row, .sedna-row-wrap, .chat-meta) > .btn-bare:not(:has(> *)) {
+    display: inline-block;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 }
 
 /* ── 62-carousel.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -20727,6 +20802,12 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
         transition: none;
     }
 }
+
+/* A title in the header's row, trimmed to its capitals with its leading in its padding. */
+.drawer-header :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 }
 
 /* ── 64-files.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -21515,7 +21596,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     cursor: pointer;
 }
 .palette-item i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
-.palette-item-note { margin-inline-start: auto; color: var(--muted); font-size: var(--text-2); flex-shrink: 0; }
+.palette-item-note { margin-inline-start: auto; color: var(--muted); font-size: var(--text-2); flex-shrink: 0; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* Highlighted by keyboard, which is a different thing from :hover — the pointer must
    not move the keyboard's position. The app sets aria-selected as it arrows. */
 .palette-item[aria-selected="true"] { background: var(--brand-tint); color: var(--brand-text); }
@@ -24277,6 +24358,29 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 @scope (.cal-timeline) {
     :where(.cal-timeline-corner, .cal-timeline-label) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
 }
+
+/* The words of a timeline's column heading and corner: trimmed to their capitals and centred, in every font. */
+.cal-timeline-col {
+    padding-block: calc(var(--space-3) + var(--cap-gap));
+    text-box: trim-both cap alphabetic;
+}
+.cal-timeline-corner:not(:has(> *)) {
+    display: block;
+    align-content: center;
+    text-box: trim-both cap alphabetic;
+}
+/* An event's words: a pill with only text is a block container, trimmed to its capitals, with its line height in its padding; the
+   time and the words beside it are trimmed as flex items. */
+.cal-event:not(.cal-event--background, :has(> *)) {
+    display: block;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+:where(.cal-event) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)),
+.cal-event-time:not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
 }
 
 /* ── 66-chat.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -24918,6 +25022,34 @@ html {
 @scope (.chat-bubble) {
     :where(pre, .chat-quote) { --outer-radius: var(--radius-surface); --nest-gap: var(--space-4); }
 }
+
+/* The words of a message's meta line, of a read receipt and of a forwarding note are <span>s of their own and the rows are flex, so each is a
+   flex item and a block container: trimmed to its capitals, its leading in its padding, the row centres the capitals in every font. */
+:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+/* A day's heading is a block with the rule drawn on either side of its words as inline boxes: the words stand in a block container,
+   which can be trimmed to its capitals (a flex row could not), and the rule is set on the capitals' middle. */
+.chat-day,
+.chat-unread {
+    display: block;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+.chat-pane .chat-day { padding-block: calc(var(--space-3) + var(--cap-gap)); }
+.chat-day::before, .chat-day::after,
+.chat-unread::before, .chat-unread::after {
+    display: inline-block;
+    flex: none;
+    inline-size: 50%;
+    vertical-align: calc(0.5cap - 0.5px);
+}
+.chat-day::before, .chat-unread::before { margin-inline: -50% var(--space-5); }
+.chat-day::after, .chat-unread::after { margin-inline: var(--space-5) -50%; }
 }
 
 /* ── 66-inbox.css → @layer sedna.paint ──────────────────────────────────────────────── */

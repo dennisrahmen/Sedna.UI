@@ -475,3 +475,31 @@ html { --group-head-h: 2rem; }
    height, given back in a margin. See "The line a row is centred on" in 06-base-elements.css. */
 .sticky-group-count { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .list-meta:not(:has(> *)) { display: block; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+
+/* A group head's words, as a block container trimmed to its capitals and centred in the head's fixed height; with a rule, its label
+   and its toggle are trimmed the same way. */
+.sticky-group-head:not(.sticky-group-head--rule, :has(> *)) {
+    display: block;
+    align-content: center;
+    text-box: trim-both cap alphabetic;
+}
+.sticky-group-head > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+.sticky-group-toggle {
+    --toggle-chevron: 6px;
+    position: relative;
+    display: inline-block;
+    block-size: auto;
+    padding-block: calc((var(--group-head-height) - 1cap) / 2);
+    padding-inline-start: calc(var(--space-2) + var(--toggle-chevron) + var(--space-3));
+    text-box: trim-both cap alphabetic;
+}
+.sticky-group-toggle::before {
+    position: absolute;
+    inset-inline-start: var(--space-2);
+    inset-block-start: calc(50% - 4.5px);
+    margin-block-start: 0;
+}
+.sticky-group-toggle[aria-expanded="false"]::before { inset-block-start: calc(50% - 3px); }

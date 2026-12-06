@@ -40,9 +40,15 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// <summary>What the measurement itself is good to: a sixteenth of a pixel.</summary>
     private const double Measured = 1.0 / 16;
 
-    /// <summary>The variants one page is measured in: its density and its direction.</summary>
-    private static readonly (string Density, string Dir)[] VariantList =
-        [.. from dir in new[] { "ltr", "rtl" } from density in new[] { "comfortable", "compact", "touch" } select (density, dir)];
+    /// <summary>
+    /// The variants one page is measured in: its density and its direction. Chromium measures all six. WebKit measures each density
+    /// once, the direction alternating, because a picture of a page is its dearest step there and a direction does not change where a
+    /// line sits in its box: the stylesheet's direction rules are measured in every density by Chromium, and each direction is still
+    /// measured by WebKit.
+    /// </summary>
+    private static readonly (string Density, string Dir)[] VariantList = BrowserEngine.IsWebKit
+        ? [("comfortable", "ltr"), ("compact", "rtl"), ("touch", "ltr")]
+        : [.. from dir in new[] { "ltr", "rtl" } from density in new[] { "comfortable", "compact", "touch" } select (density, dir)];
 
     /// <summary>
     /// One case per page, so each lasts seconds and a failure names its page: the whole
@@ -151,7 +157,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     {
         if (app.NoBrowser) return;
         var seen = new Dictionary<string, List<string>>();
-        var problems = await Walk("/badge", Shift, seen, Badge);
+        var problems = await Walk("/badge", Shift, seen, Badge, Fixture, variants: 2);
         Assert.NotEmpty(seen);
         foreach (var (variant, labels) in seen)
         {
@@ -161,6 +167,20 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             Assert.True(missing.Count == 0, $"[{variant}] {labels.Count - missing.Count} of {labels.Count} badges were reported; not reported:{Environment.NewLine}{string.Join(Environment.NewLine, missing)}");
         }
     }
+
+    /// <summary>
+    /// The page cut down to what the self-test is about: eight of its text-only badges in one row. Scanning and measuring the whole page
+    /// in every variant proves nothing more about whether a badge that stands low is reported, and costs minutes in WebKit.
+    /// </summary>
+    private const string Fixture = """
+        () => {
+          const badges = [...document.querySelectorAll('#main .badge')].filter(e => !e.children.length && e.textContent.trim()).slice(0, 8).map(e => e.cloneNode(true));
+          const row = document.createElement('div');
+          row.className = 'sedna-row';
+          row.append(...badges);
+          document.querySelector('#main').replaceChildren(row);
+        }
+        """;
 
     /// <summary>A badge that is only text: the segment of its path that names it, however its modifiers are spelled.</summary>
     private static readonly System.Text.RegularExpressions.Regex Badge = new(@"(^|\s)(span|button|a)\.badge(\.[\w-]+)*$", System.Text.RegularExpressions.RegexOptions.Compiled);
@@ -192,7 +212,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
               document.querySelector('#main').prepend(host);
             }
             """;
-        var problems = await Walk("/badge", null, null, null, transparent);
+        var problems = await Walk("/badge", null, null, null, $"() => {{ ({Fixture})(); ({transparent})(); }}", variants: 1);
         Assert.Contains(problems, p => p.Contains("paints nothing", StringComparison.Ordinal));
 
         const string painted = """
@@ -202,11 +222,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
               document.querySelector('#main').prepend(host);
             }
             """;
-        problems = await Walk("/badge", null, null, null, painted);
+        problems = await Walk("/badge", null, null, null, $"() => {{ ({Fixture})(); ({painted})(); }}", variants: 1);
         Assert.Contains(problems, p => p.Contains("from the row's centre line", StringComparison.Ordinal) && p.Contains("button.btn", StringComparison.Ordinal));
     }
 
-    private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null, string? before = null)
+    private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null, string? before = null, int variants = int.MaxValue)
     {
         var context = await app.Browser!.NewContextAsync(new()
         {
@@ -226,7 +246,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             if (before is not null) await Js.Run(page, before);
             timing.Add($"load {clock.ElapsedMilliseconds}ms");
             var variantsDone = 0;
-            foreach (var (density, dir) in VariantList)
+            foreach (var (density, dir) in VariantList.Take(variants))
             {
                 // A page that moves while it is measured — a render that lands between reading
                 // the positions and taking the picture — is loaded and measured again from the start.
@@ -301,12 +321,13 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     private const string Left = "script, style, pre, code, textarea, svg, [data-range-value], time[data-relative], time[data-countdown]";
 
     private const string Band = $$"""
-        () => {
+        withWords => {
           const nodes = window.__alignNodes, at = window.__alignAt, pinned = window.__alignPinned;
           // Any text that still has a letter of its own: the scan draws every one as an H, so one left is a measurement of a word.
+          // Read after the picture only: the read before it is for where things stand, and walking every text node is its longest step.
           const words = [];
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          for (let n = withWords ? walker.nextNode() : null; n; n = walker.nextNode()) {
             if (n.parentElement && n.parentElement.closest('{{Left}}')) continue;
             if (/[^\sH]/.test(n.data)) words.push(n.data.trim().slice(0, 30) + ' in ' + n.parentElement?.tagName.toLowerCase() + '.' + (n.parentElement?.className || ''));
           }
@@ -354,15 +375,17 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             async Task<Outcome?> Take(string scroll, object at)
             {
                 await Js.Run(page, scroll, at);
+                // Alone, the boxes the page isolated together, which share no pixel.
+                int[] chosen = isolated ? await page.EvaluateAsync<int[]>("() => window.__alignChosen") : [];
                 await Js.Frames(page);
-                async Task<Where> Read() => System.Text.Json.JsonSerializer.Deserialize<Where>(await page.EvaluateAsync<string>(Band), options)!;
+                async Task<Where> Read(bool words = true) => System.Text.Json.JsonSerializer.Deserialize<Where>(await page.EvaluateAsync<string>(Band, words), options)!;
                 // The part of the viewport that holds what can be measured in this band, to the
                 // pixel so a clipped picture is the same pixels as the whole one: nothing else
                 // is read, and a picture is decoded in proportion to its area.
                 RectangleF ClipOf(Where w)
                 {
                     double x0 = width, y0 = viewport, x1 = 0, y1 = 0;
-                    foreach (var b in rows.SelectMany(r => r.Items).Concat(boxes).Where(b => w.Items[b.K][0] > 0))
+                    foreach (var b in rows.SelectMany(r => r.Items).Concat(boxes).Where(b => w.Items[b.K][0] > 0 && (!isolated || chosen.Contains(b.K))))
                     {
                         var at = b.Shifted(w.Items[b.K][1], w.Items[b.K][3]);
                         (x0, y0, x1, y1) = (Math.Min(x0, at.X), Math.Min(y0, at.Y - w.Y), Math.Max(x1, at.X + at.W), Math.Max(y1, at.Y - w.Y + at.H));
@@ -380,7 +403,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 // so what is measured is the page as it stays. A pinned element that moved is
                 // measured in a later band: WebKit moves one pinned to the viewport's bottom while it
                 // takes the picture.
-                var before = await Read();
+                var before = await Read(false);
                 // Nothing in this band is wholly shown and uncovered: there is no picture to take.
                 if (!rows.SelectMany(r => r.Items).Concat(boxes).Any(b => before.Items[b.K][0] > 0))
                 {
@@ -412,7 +435,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 byte[]? bareShot = null;
                 if (isolated)
                 {
-                    await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = true });
+                    await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = chosen, on = true });
                     try
                     {
                         // A picture taken in the frame of the change can still be the one before it: what is painted
@@ -420,7 +443,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                         await Js.Frames(page);
                         bareShot = await Shoot(before);
                     }
-                    finally { await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = at, on = false }); }
+                    finally { await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = chosen, on = false }); }
                 }
 
                 // The scan draws every letter as an H: a word left on the page is measured as the word it is.
@@ -437,7 +460,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 rows.RemoveAll(picked.Contains);
                 // Alone, only the box that was brought forward is judged: the others are hidden by the isolation, so their
                 // ink is not what is drawn and a picture of them says nothing.
-                var boxed = boxes.Where(b => Clear(b) && (!isolated || b.K == Convert.ToInt32(at, System.Globalization.CultureInfo.InvariantCulture))).ToList();
+                var boxed = boxes.Where(b => Clear(b) && (!isolated || chosen.Contains(b.K))).ToList();
                 boxes.RemoveAll(boxed.Contains);
                 judged += picked.Count + boxed.Count;
                 bands.Add(Task.Run(async () =>
@@ -452,6 +475,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // Down the scroller the page scrolls in, a viewport at a time.
             for (double top = 0; rows.Count > 0 || boxes.Count > 0; top += viewport - 300)
             {
+                // A stretch of page with nothing left to measure in it is not scrolled to and not pictured: the band goes to the
+                // first row or box still waiting, less what a page can move one while it settles.
+                var waiting = rows.SelectMany(r => r.Items).Concat(boxes).Min(b => b.Y);
+                if (waiting - 150 > top) top = Math.Min(waiting - 150, scan.MaxScroll);
                 if (await Take("y => window.__alignScrollTo(y)", top) is { } bad) return bad;
                 if (lastOrigin >= scan.MaxScroll - 1) break;
             }
@@ -465,7 +492,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 {
                     var (label, k) = rows.Count > 0 ? (rows[0].Path, rows[0].Items[0].K) : (boxes[0].Label, boxes[0].K);
                     var left = rows.Count + boxes.Count;
-                    if (await Take(show, k) is { } bad) return bad;
+                    // Alone, every box still waiting is offered with this one: those that stand clear of it in view are measured in its picture.
+                    if (await Take(show, isolated && rows.Count == 0 ? boxes.Select(b => b.K).ToArray() : k) is { } bad) return bad;
                     if (rows.Count + boxes.Count == left)
                     {
                         // A box that is covered is measured alone below; a row, or a box that cannot be shown alone, is named.
@@ -484,7 +512,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             var aloneClock = System.Diagnostics.Stopwatch.StartNew();
             var alone = suspects.DistinctBy(b => b.K).ToList();
             boxes.AddRange(alone.Concat(again).DistinctBy(b => b.K));
-            if (await Drain("k => window.__alignIsolate(k)") is { } stoppedAlone) return stoppedAlone;
+            if (await Drain("ks => window.__alignIsolate(ks)") is { } stoppedAlone) return stoppedAlone;
             await Js.Run(page, "() => window.__alignRestore()");
             // A box measured twice is one judged box, or one named.
             judged -= alone.Count;
@@ -643,6 +671,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           document.body.normalize();
           await document.fonts.ready;
           await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          // A colour a transition is still moving to is read where it has got to, and the picture then shows where it arrived: every
+          // running transition and finite animation is finished before a colour is read.
+          document.getAnimations().forEach(a => { if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           draw();
           document.body.normalize();
 
@@ -695,30 +727,53 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             for (const [e, v] of window.__alignMasked) e.style.maskImage = v;
             window.__alignMasked = [];
           };
-          window.__alignIsolate = k => {
-            const n = window.__alignNodes[k];
+          // The first of `ks` is brought to the middle and isolated; so is every other that is wholly in view there and clear of
+          // each one chosen before it — boxes that share no pixel cannot be ink of each other's, so one picture of them
+          // together says what a picture of each alone would. The chosen are kept in `__alignChosen`.
+          window.__alignChosen = [];
+          window.__alignIsolate = ks => {
             window.__alignRestore();
-            window.__alignShow(k);
-            const hide = e => { window.__alignHidden.push([e, e.style.visibility]); e.style.visibility = 'hidden'; };
-            window.__alignHidden.push([n, n.style.visibility]);
-            n.style.visibility = 'visible';
-            // A hole a neighbour is cut out of it with — an avatar behind another — is that neighbour's mark on it: alone, the
-            // box is whole, and so is its glyph.
-            window.__alignMasked.push([n, n.style.maskImage]);
-            n.style.maskImage = 'none';
-            for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) hide(e);
-            const r = n.getBoundingClientRect();
-            for (const [fx, fy] of points)
-              for (const e of document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy)) {
-                if (e === n || n.contains(e)) break;
-                hide(e);
+            window.__alignShow(ks[0]);
+            const pad = 6, chosen = [], taken = [];
+            for (const k of ks) {
+              const n = window.__alignNodes[k], r = n.getBoundingClientRect();
+              if (chosen.length > 0) {
+                const inView = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && unclipped(n, r);
+                if (!inView || taken.some(t => r.left < t.right + pad && r.right > t.left - pad && r.top < t.bottom + pad && r.bottom > t.top - pad)) continue;
               }
+              chosen.push(k);
+              taken.push(r);
+            }
+            const hide = e => { window.__alignHidden.push([e, e.style.visibility]); e.style.visibility = 'hidden'; };
+            for (const k of chosen) {
+              const n = window.__alignNodes[k];
+              for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) hide(e);
+              const r = n.getBoundingClientRect();
+              for (const [fx, fy] of points)
+                for (const e of document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy)) {
+                  if (e === n || n.contains(e)) break;
+                  hide(e);
+                }
+            }
+            // After every hiding, so a box that stands inside another's ancestor stays drawn.
+            for (const k of chosen) {
+              const n = window.__alignNodes[k];
+              window.__alignHidden.push([n, n.style.visibility]);
+              n.style.visibility = 'visible';
+              // A hole a neighbour is cut out of it with — an avatar behind another — is that neighbour's mark on it: alone, the
+              // box is whole, and so is its glyph.
+              window.__alignMasked.push([n, n.style.maskImage]);
+              n.style.maskImage = 'none';
+            }
+            window.__alignChosen = chosen;
           };
           // The box's own text made transparent, descendants included, backgrounds, borders and cut-outs untouched: the
           // difference between this picture and the one before it is the glyph ink, whatever stands behind it.
-          window.__alignNoFill = (k, on) => {
-            const n = window.__alignNodes[k];
-            if (on) n.setAttribute('data-align-nofill', ''); else n.removeAttribute('data-align-nofill');
+          window.__alignNoFill = (ks, on) => {
+            for (const k of ks) {
+              const n = window.__alignNodes[k];
+              if (on) n.setAttribute('data-align-nofill', ''); else n.removeAttribute('data-align-nofill');
+            }
           };
           // Why an element that was brought to the middle of the window is still not wholly there and uncovered.
           window.__alignWhy = k => {
@@ -747,7 +802,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           const ink = el => { const [r, g, b, a] = sednaColour.rgba(getComputedStyle(el).color); return a === 1 ? [r, g, b] : null; };
           const box = (r, kind, label, node) => { const b = { kind, label, x: r.left + sx, y: r.top + sy, w: r.width, h: r.height,
             fg: kind === 'text' || kind === 'bare' || kind === 'box' && node && !node.children?.length ? ink(node) : null };
-            Object.defineProperty(b, 'node', { value: node, enumerable: false }); return b; };
+            Object.defineProperty(b, 'node', { value: node, enumerable: false });
+            // Where its element stood when this record was made — not when the pass ended: a page that settles while the pass
+            // runs moves what it has not yet recorded, and a record read against a later position would be off by that.
+            const nr = node.getBoundingClientRect();
+            Object.defineProperty(b, 'stood', { value: [nr.top + sy, nr.left + sx], enumerable: false }); return b; };
           const name = el => el.tagName.toLowerCase() + (el.classList.length ? '.' + [...el.classList].join('.') : '');
           const path = el => {
             const parts = [];
@@ -886,8 +945,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           const all = [...rows.flatMap(r => r.items), ...boxes];
           all.forEach((it, k) => { it.k = k; });
           window.__alignNodes = all.map(it => it.node);
-          window.__alignAt = all.map(it => it.node.getBoundingClientRect().top + window.__alignPos());
-          window.__alignAtX = all.map(it => it.node.getBoundingClientRect().left + scrollX);
+          window.__alignAt = all.map(it => it.stood[0]);
+          window.__alignAtX = all.map(it => it.stood[1]);
           // Pinned — sticky or fixed, or inside something that is: placed by the viewport, so
           // it moves with the scroll, and WebKit moves one pinned to the viewport's bottom while
           // it takes a picture.

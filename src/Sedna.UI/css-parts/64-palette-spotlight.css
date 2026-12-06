@@ -77,7 +77,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     cursor: pointer;
 }
 .palette-item i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
-.palette-item-note { margin-inline-start: auto; color: var(--muted); font-size: var(--text-2); flex-shrink: 0; }
+.palette-item-note { margin-inline-start: auto; color: var(--muted); font-size: var(--text-2); flex-shrink: 0; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* Highlighted by keyboard, which is a different thing from :hover — the pointer must
    not move the keyboard's position. The app sets aria-selected as it arrows. */
 .palette-item[aria-selected="true"] { background: var(--brand-tint); color: var(--brand-text); }

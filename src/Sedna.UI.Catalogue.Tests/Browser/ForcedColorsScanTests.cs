@@ -283,14 +283,20 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
         }
         if (n < 4) return null;
         var ground = counts.MaxBy(c => c.Value).Key;
-        var floor = Math.Max(3, n * (text ? 0.006 : 0.004));
+        var floor = (int)Math.Ceiling(Math.Max(3, n * (text ? 0.006 : 0.004)));
+        // The ink is as contrasting as the floor-th most contrasting pixel is: at least that many pixels are drawn that far from the
+        // ground. A count of exact colours would not find a thin glyph at a small size, which is drawn in many greys of one stroke.
+        var ordered = counts.Where(c => c.Key != ground).Select(c => (Colour: c.Key, Ratio: Ratio(c.Key, ground), c.Value))
+            .OrderByDescending(c => c.Ratio).ToList();
         var ink = ground;
         var best = 1.0;
-        foreach (var (colour, count) in counts)
+        var seen = 0;
+        foreach (var (colour, ratio, count) in ordered)
         {
-            if (count < floor) continue;
-            var ratio = Ratio(colour, ground);
+            seen += count;
+            if (seen < floor) continue;
             if (ratio > best) { best = ratio; ink = colour; }
+            break;
         }
         return new(best, $"#{ink:x6}", $"#{ground:x6}");
     }
