@@ -496,6 +496,9 @@ public class WorkflowFollowTests : ScriptTestBase
     [Theory]
     // Behind the way it was going: the old way is the library's until the first step nearer the new place, and the one after that is the reader's.
     [InlineData(true, "+40,+20,+60", "F,F,T")]
+    // An event with the diagram where it was sent from is not a step either way: the old way goes on after it.
+    [InlineData(true, "+0,+40,+20", "F,F,F")]
+    [InlineData(true, "+0,E", "F,F")]
     // The end of a scroll that was interrupted is skipped through the old way, and counts once a step has been made toward the place.
     [InlineData(true, "+40,E", "F,F")]
     [InlineData(true, "+40,+20,E", "F,F,T")]

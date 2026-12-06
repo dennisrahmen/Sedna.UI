@@ -7229,9 +7229,11 @@ window.sednaUi = window.sednaUi || {};
                 o.d = d;
                 return true;
             }
-            o.carry = null;
-            o.d = d;
-            o.moved = true;
+            if (d < o.d - 0.5) {
+                o.carry = null;
+                o.d = d;
+                o.moved = true;
+            }
             return true;
         }
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });

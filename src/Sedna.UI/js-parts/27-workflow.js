@@ -160,9 +160,13 @@
                 o.d = d;
                 return true;
             }
-            o.carry = null;
-            o.d = d;
-            o.moved = true;
+            // Nearer: the scroll to the place is under way, and what it was doing before is over. An event that comes with the
+            // diagram where it was sent from is neither, and says nothing.
+            if (d < o.d - 0.5) {
+                o.carry = null;
+                o.d = d;
+                o.moved = true;
+            }
             return true;
         }
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
