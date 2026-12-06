@@ -489,6 +489,80 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
     }
 
+    /// <summary>
+    /// What each scroll event and each end of a scroll right after a retarget is judged to be, one at a time: the steps are made on the
+    /// diagram and handed to the part in the same task, so nothing else is going on between them, and the diagram is paused or not at once.
+    /// </summary>
+    [Theory]
+    // Behind the way it was going: the old way is the library's until the first step nearer the new place, and the one after that is the reader's.
+    [InlineData(true, "+40,+20,+60", "F,F,T")]
+    // The end of a scroll that was interrupted is skipped through the old way, and counts once a step has been made toward the place.
+    [InlineData(true, "+40,E", "F,F")]
+    [InlineData(true, "+40,+20,E", "F,F,T")]
+    // Ahead of the way it was going, a step back is against both the old way and the new place: the reader's at once.
+    [InlineData(false, "-200", "T")]
+    public async Task A_retarget_is_judged_event_by_event(bool behind, string steps, string expected)
+    {
+        if (NoBrowser) return;
+        var page = await Smooth(2);
+        await Js.Run(page, """
+            (steps) => {
+                const w = document.getElementById('wf'), scrollTo = w.scrollTo;
+                window.armed = false; window.probe = null;
+                w.scrollTo = function (o) {
+                    const r = scrollTo.call(this, o);
+                    if (!window.armed || !o || o.behavior !== 'smooth') return r;
+                    window.armed = false;
+                    const at = w.scrollLeft, seen = [];
+                    for (const step of steps.split(',')) {
+                        if (step === 'E') w.dispatchEvent(new Event('scrollend'));
+                        else { w.scrollLeft = at + Number(step); w.dispatchEvent(new Event('scroll')); }
+                        seen.push(w.hasAttribute('data-follow-paused') ? 'T' : 'F');
+                    }
+                    window.probe = seen.join(',');
+                    return r;
+                };
+            }
+            """, steps);
+        await MoveAndStart(page, 2, behind ? 9 : 6);
+        await Js.Run(page, behind
+            ? "() => { window.armed = true; document.getElementById('s9').dataset.state = 'done'; document.getElementById('s0').dataset.state = 'running'; }"
+            : "() => { window.armed = true; document.getElementById('s6').dataset.state = 'done'; document.getElementById('s9').dataset.state = 'running'; }");
+        await page.WaitForFunctionAsync("() => window.probe !== null");
+        var seen = await page.EvaluateAsync<string>("() => window.probe");
+        Assert.Equal(expected, seen);
+    }
+
+    /// <summary>The reader takes the diagram away before the scroll the library sent has made a step: the landing that waits for that scroll is the reader's to cancel.</summary>
+    [Fact]
+    public async Task A_reader_who_takes_the_diagram_away_before_the_scroll_made_a_step_is_not_pulled_back_by_the_landing()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth(2);
+        await Js.Run(page, """
+            () => {
+                const w = document.getElementById('wf'), scrollTo = w.scrollTo;
+                window.away = null;
+                w.scrollTo = function (o) {
+                    const r = scrollTo.call(this, o);
+                    if (!o || o.behavior !== 'smooth') return r;
+                    w.scrollLeft = w.scrollLeft - 300;
+                    window.away = w.scrollLeft;
+                    w.dispatchEvent(new Event('scroll'));
+                    return r;
+                };
+            }
+            """);
+        await HoldLandings(page);
+        await Js.Run(page, Move(2, 6));
+        await page.WaitForFunctionAsync("() => window.away !== null");
+        Assert.True(await page.EvaluateAsync<bool>(Paused));
+        await FireLandings(page);
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.True(Math.Abs(await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft - window.away")) < 2);
+        Assert.True(await page.EvaluateAsync<bool>(Paused));
+    }
+
     /// <summary>A smooth scroll that is moving when the landing's time is up is not landed: it is left to come to rest.</summary>
     [Fact]
     public async Task A_smooth_scroll_that_is_still_moving_when_the_landing_is_due_is_not_cut_short()

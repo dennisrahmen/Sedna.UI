@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "66f7a77d57b4fe18"
+    "stamp": "feefbf1da5e76d35"
   },
   {
     "page": "/graph-blazor",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "389f5d9bac5634bd"
+    "stamp": "ef309a2529414d87"
   },
   {
     "page": "/workflow-run",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "b33adf9a81191d1e"
+    "stamp": "611b8125ccd7f93f"
   }
 ]

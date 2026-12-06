@@ -7204,9 +7204,9 @@ window.sednaUi = window.sednaUi || {};
         var toY = Math.min(Math.max(top + dy, range.y0), range.y1);
         var under = state.own;
         state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top), at: { x: left, y: top }, carry: under ? { x: under.x - left, y: under.y - top } : null };
+        var mark = state.own;
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
         if (!smoothly) return;
-        var mark = state.own;
         setTimeout(function () {
             if (state.own === mark && !mark.moved) centre(canvas, false);
         }, LAND);
@@ -7237,7 +7237,6 @@ window.sednaUi = window.sednaUi || {};
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
         canvas.addEventListener('scrollend', function () {
             if (state.queued || (state.own && !state.own.moved)) return;
-            state.own = null;
             judge();
         });
         new MutationObserver(function () {

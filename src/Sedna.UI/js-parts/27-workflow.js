@@ -85,8 +85,8 @@
     /* Whose scroll it is is decided by what the diagram can know, and by nothing the reader did. This part marks
        the scroll it makes, with the place it sent the diagram to; a scroll event is its own while the diagram is
        going to that place, each one nearer than the last, and the reader's when it moves away from it. The mark
-       is replaced when this part scrolls again and comes down when the scrolling comes to rest, where the step at
-       work is looked for once more; a scroll away from the place before that is the reader's. No input is listened
+       is replaced when this part scrolls again, and when the scrolling comes to rest the step at work is looked for
+       once more; a scroll away from the place before that is the reader's. No input is listened
        to: a wheel, a finger, a key or a press that moves the diagram away from the place is seen as that move, and
        one that moves it toward the place or nowhere changes nothing the part would not have done itself. */
     // The positions the diagram can be scrolled to, in the diagram's own direction.
@@ -120,6 +120,7 @@
         // behind the new place, and are judged by the way the diagram was going.
         var under = state.own;
         state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top), at: { x: left, y: top }, carry: under ? { x: under.x - left, y: under.y - top } : null };
+        var mark = state.own;
         // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
         // a burst of changes would overshoot by the sum of them.
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
@@ -127,7 +128,6 @@
         // A smooth scroll runs on animation frames, and a tab that is not being painted
         // gets none, and no end to report: a scroll that has not made one step toward the place by then is landed at once.
         // One that is moving is left to its end, and a reader's scroll or a later change takes the mark down.
-        var mark = state.own;
         setTimeout(function () {
             if (state.own === mark && !mark.moved) centre(canvas, false);
         }, LAND);
@@ -172,7 +172,6 @@
             // The step at work has changed and the scroll to it is waiting, or has been sent and has not moved yet: the
             // end that arrives is an earlier scroll's, not the end of the scroll to this step.
             if (state.queued || (state.own && !state.own.moved)) return;
-            state.own = null;
             judge();
         });
         // One render rewrites several states at once — the step that finished and the
