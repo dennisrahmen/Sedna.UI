@@ -59,12 +59,15 @@ public class RenameMapTests
     /// <summary>
     /// The release notes call the attached map renames-&lt;version&gt;.json. An asset is
     /// named after its file, and the file in the repository is named after the version
-    /// alone, so the release has to upload it under the other name.
+    /// alone, so the release has to carry it under the other name. Releases are immutable,
+    /// so it goes in with the release and nothing is uploaded to one afterwards.
     /// </summary>
     [Fact]
     public void The_release_attaches_the_map_under_the_name_the_notes_give_it()
     {
         var yaml = File.ReadAllText(Path.Combine(Assets.RepoRoot, ".github", "workflows", "release.yml"));
-        Assert.Matches(@"gh release upload [^\n]*""renames-\$VERSION\.json""", yaml);
+        Assert.Matches(@"ASSETS\+=\(""renames-\$VERSION\.json""\)", yaml);
+        Assert.Matches(@"gh release create [^\n]*\\\n(?:[^\n]*\\\n)*\s*""\$\{ASSETS\[@\]\}""", yaml);
+        Assert.DoesNotContain("gh release upload", yaml, StringComparison.Ordinal);
     }
 }

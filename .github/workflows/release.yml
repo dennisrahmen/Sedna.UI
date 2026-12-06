@@ -252,35 +252,27 @@ jobs:
           # describe it. The compare link above covers what --generate-notes adds.
           # (gh also has --notes-from-tag, which reads the annotation but leaves
           # no room for the install snippet.)
+          # Releases are immutable: an asset can only be added when the release is
+          # created, so everything it carries goes into this one call.
+          ASSETS=(artifacts/*.nupkg artifacts/*.snupkg)
+
+          # The class history at this tag, from "Generate the class history" above, so every
+          # entry this release ships is dated by it. This asset is where the history lives:
+          # nothing in the repo records it. The running site re-reads it (ReleasedHistory, in
+          # the catalogue project).
+          ASSETS+=(src/Sedna.UI/Contract/class-history.json)
+
+          # The renames, for a release that has any: docs/renames/<version>.json maps every
+          # class the release renames to the class or classes that look the same, so an app
+          # converts by the map and not by a prefix. Uploaded under the name the release
+          # notes give it.
+          MAP="docs/renames/$VERSION.json"
+          if [[ -f "$MAP" ]]; then
+            cp "$MAP" "renames-$VERSION.json"
+            ASSETS+=("renames-$VERSION.json")
+          fi
+
           gh release create "$GITHUB_REF_NAME" \
             --title "$TITLE" \
             --notes-file release-notes.md \
-            artifacts/*.nupkg artifacts/*.snupkg
-      # ── The class history at this tag ──────────────────────────────────────
-      # Generated here, with the tag present, so every entry this release ships is
-      # dated by it. This asset is where the history lives: nothing in the repo
-      # records it. The catalogue image takes it at build time, and the running site
-      # re-reads it every hour (ReleasedHistory, in the catalogue project).
-      - name: Attach the class history at this tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          bash build/class-history.sh
-          gh release upload "$GITHUB_REF_NAME" \
-            src/Sedna.UI/Contract/class-history.json --clobber
-
-      # ── The renames, for a release that has any ────────────────────────────
-      # docs/renames/<version>.json maps every class the release renames to the class
-      # or classes that look the same, so an app converts by the map and not by a prefix.
-      - name: Attach the rename map
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          MAP="docs/renames/$VERSION.json"
-          if [[ -f "$MAP" ]]; then
-            # Uploaded under the name the release notes give it; an asset is named after
-            # its file, and the file in the repository is named after the version alone.
-            cp "$MAP" "renames-$VERSION.json"
-            gh release upload "$GITHUB_REF_NAME" "renames-$VERSION.json" --clobber
-          fi
+            "${ASSETS[@]}"
