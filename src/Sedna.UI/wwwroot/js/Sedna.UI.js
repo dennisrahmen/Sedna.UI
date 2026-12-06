@@ -7206,8 +7206,9 @@ window.sednaUi = window.sednaUi || {};
         state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top), at: { x: left, y: top }, carry: under ? { x: under.x - left, y: under.y - top } : null };
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
         if (!smoothly) return;
+        var mark = state.own;
         setTimeout(function () {
-            if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
+            if (state.own === mark) centre(canvas, false);
         }, LAND);
     }
     function bind(canvas) {
@@ -7231,10 +7232,15 @@ window.sednaUi = window.sednaUi || {};
             return true;
         }
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
+        canvas.addEventListener('scrollend', function () {
+            if (state.queued) return;
+            state.own = null;
+            judge();
+        });
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
             clearTimeout(state.queued);
-            state.queued = setTimeout(function () { centre(canvas, true); }, 0);
+            state.queued = setTimeout(function () { state.queued = 0; centre(canvas, true); }, 0);
         }).observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
         centre(canvas, false);
     }

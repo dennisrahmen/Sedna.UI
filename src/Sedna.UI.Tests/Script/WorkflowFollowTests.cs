@@ -441,6 +441,71 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
+    /// <summary>The reader takes the diagram back where the library's scroll started: the landing that was waiting for it has nothing to land.</summary>
+    [Fact]
+    public async Task A_reader_who_scrolls_back_to_where_the_library_started_is_not_pulled_away_by_the_landing()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth(2);
+        var start = await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft");
+        await MoveAndStart(page, 2, 8);
+        await Js.Run(page, $"() => {{ document.getElementById('wf').scrollTo({{ left: {start.ToString(System.Globalization.CultureInfo.InvariantCulture)}, behavior: 'instant' }}); }}");
+        await page.WaitForFunctionAsync(Paused);
+
+        // Past the time a landing waits for.
+        await Task.Delay(1600);
+        Assert.True(await page.EvaluateAsync<bool>(Paused));
+        Assert.True(Math.Abs(await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft") - start) < 100);
+        Assert.Contains(false, await page.EvaluateAsync<bool[]>(Follows));
+    }
+
+    /// <summary>The reader nudges the diagram the way the library is taking it and it comes to rest short, the step out of view.</summary>
+    [Fact]
+    public async Task A_nudge_the_way_the_library_is_going_that_rests_short_of_the_step_is_the_readers()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth(2);
+        await MoveAndStart(page, 2, 8);
+        await Js.Run(page, "() => { document.getElementById('wf').scrollBy({ left: 300, behavior: 'instant' }); }");
+        await Js.ScrollAtRest(page, "#wf");
+
+        Assert.False(await page.EvaluateAsync<bool>(Centred(8)));
+        await page.WaitForFunctionAsync(Paused);
+        Assert.Contains(false, await page.EvaluateAsync<bool[]>(Follows));
+    }
+
+    /// <summary>The end of an earlier scroll arrives after the step at work has changed and before the scroll to it: it says nothing about that step.</summary>
+    [Fact]
+    public async Task The_end_of_an_earlier_scroll_arriving_after_the_run_moved_on_does_not_pause_following()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await Js.Run(page, "async () => { document.getElementById('s6').dataset.state = 'done'; document.getElementById('s2').dataset.state = 'running'; await Promise.resolve(); document.getElementById('wf').dispatchEvent(new Event('scrollend')); }");
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+
+        await page.WaitForFunctionAsync(Centred(2));
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.False(await page.EvaluateAsync<bool>(Paused));
+        Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
+    }
+
+    /// <summary>A smooth scroll that has come to rest leaves nothing for the landing that waited for it to start.</summary>
+    [Fact]
+    public async Task A_smooth_scroll_that_came_to_rest_is_not_landed_again()
+    {
+        if (NoBrowser) return;
+        var page = await Smooth();
+        await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; window.scrolls = 0; w.scrollTo = function (o) { window.scrolls++; return scrollTo.call(this, o); }; }");
+        await MoveAndStart(page, 6, 8);
+        await page.WaitForFunctionAsync(Centred(8));
+        await Js.ScrollAtRest(page, "#wf");
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.scrolls"));
+
+        // Past the time a landing waits for.
+        await Task.Delay(1600);
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.scrolls"));
+    }
+
     /// <summary>A smooth scroll that never starts — a tab that is not being painted gets no animation frames — is landed at once.</summary>
     [Fact]
     public async Task A_smooth_scroll_that_never_starts_is_landed_at_once()

@@ -11281,7 +11281,8 @@ window.sednaUi = window.sednaUi || {};
    The scroll is smooth unless the reader asked for reduced motion. Only a scroll that
    is not this part's own can release following: this part marks the place it sends the
    diagram to, and a scroll that moves away from that place is the reader's, whatever
-   input made it. No input is listened to.
+   input made it, and so is one this part's scroll comes to rest short of, with the step out of view. No input
+   is listened to.
 
    Out of view. Each part of a diagram — a step, a fork, a loop — that is well out of
    view carries
@@ -11341,8 +11342,8 @@ window.sednaUi = window.sednaUi || {};
     /* Whose scroll it is is decided by what the diagram can know, and by nothing the reader did. This part marks
        the scroll it makes, with the place it sent the diagram to; a scroll event is its own while the diagram is
        going to that place, each one nearer than the last, and the reader's when it moves away from it. The mark
-       is replaced when this part scrolls again and is never taken down by anything else: a diagram at rest at the
-       place has nothing nearer to go to, so the first scroll away from it is the reader's. No input is listened
+       is replaced when this part scrolls again and comes down when the scrolling comes to rest, where the step at
+       work is looked for once more; a scroll away from the place before that is the reader's. No input is listened
        to: a wheel, a finger, a key or a press that moves the diagram away from the place is seen as that move, and
        one that moves it toward the place or nowhere changes nothing the part would not have done itself. */
     // The positions the diagram can be scrolled to, in the diagram's own direction.
@@ -11381,9 +11382,11 @@ window.sednaUi = window.sednaUi || {};
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
         if (!smoothly) return;
         // A smooth scroll runs on animation frames, and a tab that is not being painted
-        // gets none: one that has not moved by now is landed at once.
+        // gets none, and no end to report: a scroll still marked as this part's after that is landed at once. Its
+        // end, a reader's scroll or a later change would each have taken the mark down.
+        var mark = state.own;
         setTimeout(function () {
-            if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
+            if (state.own === mark) centre(canvas, false);
         }, LAND);
     }
 
@@ -11415,12 +11418,20 @@ window.sednaUi = window.sednaUi || {};
             return true;
         }
         canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
+        // A scroll this part made that comes to rest is looked at where it left the diagram: a reader who nudged it
+        // the same way, or a scroll that stopped short, leaves the step out of view, and that is the reader's.
+        canvas.addEventListener('scrollend', function () {
+            // The step at work has changed and the scroll to it is waiting: that scroll was not made for this one's end.
+            if (state.queued) return;
+            state.own = null;
+            judge();
+        });
         // One render rewrites several states at once — the step that finished and the
         // one that started — so the scroll waits for the last of them.
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
             clearTimeout(state.queued);
-            state.queued = setTimeout(function () { centre(canvas, true); }, 0);
+            state.queued = setTimeout(function () { state.queued = 0; centre(canvas, true); }, 0);
         }).observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
 
         // Opens on the step at work. A diagram that fits has nowhere to scroll to.

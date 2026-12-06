@@ -263,7 +263,7 @@
     "src/Sedna.UI/graph-parts/55-controls.js": "dddbe19683581ea9",
     "src/Sedna.UI/graph-parts/56-edge-tools.js": "e1191707cbc0e80a",
     "src/Sedna.UI/graph-parts/70-graph.js": "b5d9d914974aee0f",
-    "src/Sedna.UI/js-parts/27-workflow.js": "0fefb538bf4daeca",
+    "src/Sedna.UI/js-parts/27-workflow.js": "e553fdb0f5118ba3",
     "src/Sedna.UI/js-parts/43-graph.js": "8e7deac267b8a0eb"
   },
   "/graph-layouts": {
@@ -492,7 +492,7 @@
     "src/Sedna.UI/css-parts/66-orb.css": "be43df8e3190da88",
     "src/Sedna.UI/css-parts/68-workflow.css": "785fac00a8b6d933",
     "src/Sedna.UI/js-parts/27-output.js": "6db4b99224fd7e26",
-    "src/Sedna.UI/js-parts/27-workflow.js": "0fefb538bf4daeca"
+    "src/Sedna.UI/js-parts/27-workflow.js": "e553fdb0f5118ba3"
   },
   "/workflow-run": {
     "src/Sedna.UI.Catalogue/Components/Pages/WorkflowRun.razor": "60c4c8f8dc2c8a3a",
@@ -508,7 +508,7 @@
     "src/Sedna.UI/css-parts/68-workflow.css": "785fac00a8b6d933",
     "src/Sedna.UI/editor-parts/10-markup.js": "b5983a7eb80e24fa",
     "src/Sedna.UI/js-parts/27-output.js": "6db4b99224fd7e26",
-    "src/Sedna.UI/js-parts/27-workflow.js": "0fefb538bf4daeca",
+    "src/Sedna.UI/js-parts/27-workflow.js": "e553fdb0f5118ba3",
     "src/Sedna.UI/js-parts/29-fullscreen.js": "cfe0a483382ac13c"
   }
 }
