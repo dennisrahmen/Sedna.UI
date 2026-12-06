@@ -164,7 +164,7 @@
       { "page": "/page-recipes#step-in-a-longer-task", "role": "part" },
       { "page": "/form-flow", "role": "part" }
     ],
-    "how": "An ol.steps of short names, each li with data-state done or current and the rest left plain; the numbers come from a CSS counter, so a step added is no renumbering.",
+    "how": "An ol.steps of short names, each finished li with data-state=\"done\", the current one with aria-current=\"step\" and the rest left plain; the numbers come from a CSS counter, so a step added is no renumbering.",
     "avoid": "Steps for a record with no end, which is a timeline: the reader can only be on a step of something that finishes."
   },
   {
