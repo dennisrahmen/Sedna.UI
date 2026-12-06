@@ -41,7 +41,7 @@ public class StickyGroupRowTests : ScriptTestBase
               const rows = [...document.querySelectorAll('.tr-group > th')].map(e => e.getBoundingClientRect());
               const pinned = rows.filter(r => r.top <= head.bottom + 2 && r.bottom > head.bottom - 2);
               const bg = getComputedStyle(document.querySelector('.tr-group > th')).backgroundColor;
-              const alpha = bg.startsWith('rgba') ? parseFloat(bg.split(',')[3]) : 1;
+              const alpha = sednaColour.rgba(bg)[3];
               return [pinned.length ? pinned[0].top - head.bottom : -99, alpha, head.height];
             }
             """);

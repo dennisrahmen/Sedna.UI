@@ -51,7 +51,7 @@ public class FocusRingScanTests(CatalogueAppFixture app)
             if (c.boxShadow !== 'none') {
               for (const sh of c.boxShadow.split(/,(?![^(]*\))/)) {
                 if (/inset/.test(sh)) continue;
-                const n = (sh.replace(/rgba?\([^)]*\)|color\([^)]*\)/g, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+                const n = (sednaColour.strip(sh).match(/-?[\d.]+px/g) || []).map(parseFloat);
                 if (n.length >= 4 && n[0] === 0 && n[1] === 0 && n[2] === 0 && n[3] > 0) { any = true; ext = Math.max(ext, n[3]); }
               }
             }

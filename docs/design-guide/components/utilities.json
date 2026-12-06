@@ -1,7 +1,7 @@
 [
   {
     "page": "/utility-layout",
-    "useFor": "Arranging the children of one element of the app's own in a row or a stack, aligned, sized and divided, where no component already does.",
+    "useFor": "Arranging the children of one element of the app's own in a row or a stack, aligned, sized and divided, where no component already does; a label with no class attribute that is a direct child of the row is centred on its capitals.",
     "combineWith": [
       { "page": "/utility-spacing#gaps", "how": "A gap step on the row or column replaces its 8px default." },
       { "page": "/utility-text#overflow", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [],
-    "stamp": "cf97ad3c366eb1c8"
+    "stamp": "d11ad67c3e1052ce"
   },
   {
     "page": "/utility-spacing",
@@ -30,7 +30,7 @@
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
     "goals": [],
-    "stamp": "68c2c1b1c9d5a654"
+    "stamp": "20f3ae104ce0ccda"
   },
   {
     "page": "/utility-text",
@@ -46,7 +46,7 @@
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
     "goals": [ "read-long-text-in-part" ],
-    "stamp": "e80679c9a4d0fb30"
+    "stamp": "cd0c6f94cc66c87a"
   },
   {
     "page": "/utility-visibility",
@@ -62,7 +62,7 @@
       { "text": "A link that jumps past the navigation", "instead": "/frame#skip-link" }
     ],
     "goals": [ "print-a-page" ],
-    "stamp": "083dc35ea7a8397c"
+    "stamp": "56bb552711cd6e2a"
   },
   {
     "page": "/utility-scroll",
@@ -80,7 +80,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "378f7c17b7657bd7"
+    "stamp": "3116301d6b2d167e"
   },
   {
     "page": "/utility-safe-area",
@@ -94,6 +94,6 @@
       { "text": "The app's own frame", "instead": "/frame#full-shell" }
     ],
     "goals": [ "keep-a-bar-clear-of-the-notch" ],
-    "stamp": "52a7c2b3da802b4b"
+    "stamp": "88b4f451e33036f0"
   }
 ]

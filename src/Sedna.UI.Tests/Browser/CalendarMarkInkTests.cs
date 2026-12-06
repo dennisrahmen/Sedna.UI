@@ -33,6 +33,17 @@ public class CalendarMarkInkTests : ScriptTestBase
 
         Assert.True(Math.Abs(icon - count) <= IconTextInkTests.Tolerance, $"The icon's ink is centred {icon - count:0.00}px from the count's.");
         Assert.True(Math.Abs(count - num) <= IconTextInkTests.Tolerance, $"The count's ink is centred {count - num:0.00}px from the day number's.");
+
+        // And the count's capitals stand on the middle of the count's own box, which is the line it is the height of.
+        var box = (await page.Locator("#count").BoundingBoxAsync())!;
+        var off = count - (box.Y + box.Height / 2);
+        Assert.True(Math.Abs(off) <= IconTextInkTests.Tolerance, $"The count's ink is centred {off:0.00}px from the middle of its {box.Height:0.00}px box.");
+        // The count is trimmed to its capitals and is as tall as its line: where an engine happens to draw an untrimmed line on
+        // the same centre, the rule is still what keeps it there, and the box says so.
+        var trim = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('count')).getPropertyValue('text-box-trim')");
+        var line = await page.EvaluateAsync<double>("() => parseFloat(getComputedStyle(document.getElementById('count')).fontSize)");
+        Assert.True(trim.Contains("trim-both", StringComparison.Ordinal), $"The count's text-box-trim is \"{trim}\".");
+        Assert.True(Math.Abs(box.Height - line) < 0.05, $"The count's box is {box.Height:0.00}px high; its line is {line:0.00}px.");
         Assert.Empty(errors);
     }
 }

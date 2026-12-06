@@ -75,7 +75,7 @@ public class CascadeTests : ScriptTestBase
                 new[] { c.Markup, c.Selector, c.Pseudo, c.Property });
 
             // A colour worked out from a main colour is serialised as color() or oklch(): the 8-bit sRGB it paints is compared.
-            if (c.Expected.StartsWith("rgb(", StringComparison.Ordinal))
+            if (c.Property.EndsWith("Color", StringComparison.Ordinal))
                 got = await PaintedRgb(page, System.Text.Json.JsonSerializer.Serialize(got));
 
             if (got != c.Expected)

@@ -474,6 +474,7 @@
     /* Clipped across for the ellipsis, never down: a tight line still keeps its
        descenders. */
     overflow-x: clip;
+    min-width: 0;
     color: var(--muted);
     font-size: var(--text-3);
     line-height: 1rem;

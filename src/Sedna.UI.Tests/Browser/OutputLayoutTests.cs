@@ -9,6 +9,7 @@ namespace Sedna.UI.Tests;
 /// lined up by icon and time, and an environment variable masked until it is revealed — in
 /// either direction.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class OutputLayoutTests : ScriptTestBase
 {
     private const string Terminal = """
@@ -53,6 +54,34 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    [Theory]
+    [InlineData("output")]
+    [InlineData("output output--columns")]
+    [InlineData("output output--columns output--nowrap output--dense")]
+    public async Task A_line_is_as_tall_as_its_text_makes_it(string classes)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled($$"""
+            <ul class="{{classes}}" style="width:480px; max-height:none">
+              <li class="output-line output-line--info" id="line"><span class="output-level">INFO</span> <span class="output-msg">Order synced</span></li>
+              <li class="output-line output-line--warn" id="bare">Order synced</li>
+            </ul>
+            """);
+        var heights = await page.EvaluateAsync<double[]>("""
+            () => ['line', 'bare'].flatMap(id => {
+              const el = document.getElementById(id);
+              const with_ = el.getBoundingClientRect().height;
+              el.style.cssText = 'text-box: normal; padding-block: 0';
+              const without = el.getBoundingClientRect().height;
+              return [with_, without];
+            })
+            """);
+        // Taking the line's own trim away must leave its height alone, in a block line and in a flex one.
+        Assert.Equal(heights[1], heights[0], 0.05);
+        Assert.Equal(heights[3], heights[2], 0.05);
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task A_terminal_line_is_not_tinted_on_hover()
     {
@@ -64,8 +93,8 @@ public class OutputLayoutTests : ScriptTestBase
         var term = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('out')).backgroundColor");
         await page.HoverAsync("#log");
         var log = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('log')).backgroundColor");
-        Assert.Equal("rgba(0, 0, 0, 0)", term);
-        Assert.NotEqual("rgba(0, 0, 0, 0)", log);
+        Assert.Equal(0, await ColourReader.Alpha(page, term));
+        Assert.NotEqual(0, await ColourReader.Alpha(page, log));
         Assert.Empty(errors);
     }
 
@@ -299,7 +328,7 @@ public class OutputLayoutTests : ScriptTestBase
         var (page, errors) = await OpenStyled(Env);
         await page.ClickAsync("#copy");
         await Assertions.Expect(page.Locator("#copy")).ToHaveAttributeAsync("data-copied", "ok");
-        Assert.Equal("Host=203.0.113.14;Password=example-only", await ClipboardText(page));
+        await AssertClipboard(page, "Host=203.0.113.14;Password=example-only");
         Assert.Empty(errors);
     }
 

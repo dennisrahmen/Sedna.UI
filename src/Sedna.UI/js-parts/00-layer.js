@@ -10,7 +10,8 @@
                                       dialog that is closing and still matches :modal.
      ui._.layer.onChange(fn)          calls fn(closingDialog | null) whenever a modal
                                       dialog opens or closes.
-     ui._.layer.whenGone(el, fn)      calls fn once, when `el` leaves the document — a
+     ui._.layer.whenGone(el, fn)      calls fn once, when `el` leaves the document, or
+                                      at once if it already has — a
                                       trigger a render removed while its hint or its
                                       panel was showing. Returns a function that stops
                                       watching.
@@ -80,15 +81,19 @@
     // One observer for every watched element, alive only while something is watched.
     var watched = [];
     var observer = null;
+    /* One watcher's callback must not stop the rest. */
+    function settle(fn) { try { fn(); } catch (e) { /* the next one still runs */ } }
     function check() {
         var gone = watched.filter(function (w) { return !w.el.isConnected; });
         if (!gone.length) return;
         watched = watched.filter(function (w) { return w.el.isConnected; });
         if (!watched.length && observer) { observer.disconnect(); observer = null; }
-        gone.forEach(function (w) { try { w.fn(); } catch (e) { /* the next one still runs */ } });
+        gone.forEach(function (w) { settle(w.fn); });
     }
     function whenGone(el, fn) {
         if (!el) return function () { };
+        // Already out of the document: there is no later mutation to wait for.
+        if (!el.isConnected) { settle(fn); return function () { }; }
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {

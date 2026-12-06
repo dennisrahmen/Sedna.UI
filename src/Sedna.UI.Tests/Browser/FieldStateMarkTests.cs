@@ -59,7 +59,7 @@ public class FieldStateMarkTests : ScriptTestBase
         await page.EvaluateAsync<object?>("id => document.getElementById(id).focus()", focus);
 
         var shadow = await page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).boxShadow", box);
-        Assert.Contains("rgb(1, 2, 3)", shadow, StringComparison.Ordinal);
+        Assert.Contains("rgb(1, 2, 3)", await ColourReader.Colours(page, shadow));
     }
 
     /// <summary>

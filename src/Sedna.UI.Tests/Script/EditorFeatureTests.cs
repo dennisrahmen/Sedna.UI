@@ -8,6 +8,7 @@ namespace Sedna.UI.Tests;
 /// picture sits against its text, the horizontal rule, Markdown shortcuts while typing, mentions and
 /// the length limit — each on a real page, with real keys and presses.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class EditorFeatureTests : ScriptTestBase
 {
     private const string Bar = """
@@ -544,7 +545,7 @@ public class EditorFeatureTests : ScriptTestBase
             await page.Locator(".ql-editor img").ClickAsync();
             await Assertions.Expect(page.Locator("#bar")).ToBeVisibleAsync();
             var colours = await page.EvaluateAsync<string[]>("() => { const b = getComputedStyle(document.getElementById('bar')); const i = getComputedStyle(document.querySelector('.ql-editor img')); return [b.backgroundColor, b.borderTopColor, i.outlineStyle]; }");
-            Assert.NotEqual("rgba(0, 0, 0, 0)", colours[0]);
+            Assert.NotEqual(0, await ColourReader.Alpha(page, colours[0]));
             Assert.Equal("solid", colours[2]);
             await page.CloseAsync();
         }

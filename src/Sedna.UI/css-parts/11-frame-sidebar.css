@@ -22,6 +22,7 @@
        every width in between. The rail's flyout is `position: fixed` and is not
        clipped by this. */
     overflow: clip;
+    min-width: 0;
     transition: width var(--motion-mid) ease-out;
     /* The rail's layout snaps in AFTER the width has arrived, through a zero-length
        transition delayed by the width's own duration — see the collapsed rail. */
@@ -29,10 +30,11 @@
     --snap: var(--sidebar-snap) var(--motion-mid);
 }
 /* The columns hold their expanded width while the sidebar narrows over them; the
-   collapsed rules release it once the width has arrived. */
+   collapsed rules release it once the width has arrived. The width is the sidebar's inside,
+   which the 1px edge it draws takes from: a column held at the full width ran under the edge. */
 .sidebar > .brand,
 .sidebar > .nav,
-.sidebar > .nav-tools { min-width: var(--sidebar-width); }
+.sidebar > .nav-tools { min-width: calc(var(--sidebar-width) - 1px); }
 
 /* flex-shrink: 0 because the sidebar is a flex column and the brand is the only
    item in it that can shrink. A nav taller than the viewport — a collapsed rail
@@ -60,7 +62,11 @@
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one
    line, cut short with an ellipsis, so a long name never spills out of the row. */
-.brand-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-text > * { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
+/* The name hides its own overflow, so its box has to hold the glyphs, and its capitals sit on the box's middle:
+   the trim and the padding that gives its half-leading back, which the brand owns because the name is not
+   in a row. Without the padding the box is the line and the ascenders and descenders are cut at a large root. */
+.brand-text > strong { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--space-1);

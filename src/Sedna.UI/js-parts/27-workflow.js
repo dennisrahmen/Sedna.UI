@@ -22,10 +22,10 @@
    adding it again jumps to the step at work.
 
    The scroll is smooth unless the reader asked for reduced motion. Only a scroll that
-   follows the reader's own input — a wheel, a touch, a press, a key — can release
-   following. The diagram also scrolls when this part centres a step, and when a render
-   changes its width under the scroll position, and neither of those is the reader
-   looking away.
+   is not this part's own can release following: this part marks the place it sends the
+   diagram to, and a scroll that moves away from that place is the reader's, whatever
+   input made it, and so is one this part's scroll comes to rest short of, with the step out of view. No input
+   is listened to.
 
    Out of view. Each part of a diagram — a step, a fork, a loop — that is well out of
    view carries
@@ -43,8 +43,6 @@
 
     var STATE = '_sednaWorkflow';
     var PAUSED = 'data-follow-paused';
-    // How long after the reader's input a scroll still counts as theirs.
-    var READER = 1000;
     // How long a smooth scroll gets to start moving before it is landed at once.
     var LAND = 1000;
 
@@ -84,6 +82,20 @@
         }));
     }
 
+    /* Whose scroll it is is decided by what the diagram can know, and by nothing the reader did. This part marks
+       the scroll it makes, with the place it sent the diagram to; a scroll event is its own while the diagram is
+       going to that place, each one nearer than the last, and the reader's when it moves away from it. The mark
+       is replaced when this part scrolls again, and when the scrolling comes to rest the step at work is looked for
+       once more; a scroll away from the place before that is the reader's. No input is listened
+       to: a wheel, a finger, a key or a press that moves the diagram away from the place is seen as that move, and
+       one that moves it toward the place or nowhere changes nothing the part would not have done itself. */
+    // The positions the diagram can be scrolled to, in the diagram's own direction.
+    function rangeOf(canvas) {
+        var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
+        var rtl = getComputedStyle(canvas).direction === 'rtl';
+        return { x0: rtl ? -maxX : 0, x1: rtl ? 0 : maxX, y0: 0, y1: maxY };
+    }
+
     function centre(canvas, smooth) {
         var state = canvas[STATE];
         var step = stepAtWork(canvas);
@@ -98,41 +110,80 @@
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
+        // Where it can go, in the direction the diagram runs: scrollLeft is 0 to the most in a left-to-right
+        // diagram and the most negative to 0 in a right-to-left one. A diagram that cannot scroll one way is
+        // held where it is that way.
+        var range = rangeOf(canvas);
+        var toX = Math.min(Math.max(left + dx, range.x0), range.x1);
+        var toY = Math.min(Math.max(top + dy, range.y0), range.y1);
+        // A scroll under way that is sent somewhere else still delivers the steps it had made: those are
+        // behind the new place, and are judged by the way the diagram was going.
+        var under = state.own;
+        state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top), at: { x: left, y: top }, carry: under ? { x: under.x - left, y: under.y - top } : null };
+        var mark = state.own;
         // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
-        // a burst of changes would overshoot by the sum of them. A diagram that cannot
-        // scroll one way is simply held where it is that way.
+        // a burst of changes would overshoot by the sum of them.
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
-        clearTimeout(state.land);
         if (!smoothly) return;
         // A smooth scroll runs on animation frames, and a tab that is not being painted
-        // gets none: one that has not moved by now is landed at once.
-        state.land = setTimeout(function () {
-            if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
+        // gets none, and no end to report: a scroll that has not made one step toward the place by then is landed at once.
+        // One that is moving is left to its end, and a reader's scroll or a later change takes the mark down.
+        setTimeout(function () {
+            if (state.own === mark && !mark.moved) centre(canvas, false);
         }, LAND);
     }
 
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, input: 0, queued: 0, land: 0 };
+        var state = canvas[STATE] = { following: true, own: null, queued: 0 };
 
-        function readerInput() { state.input = Date.now(); }
-        canvas.addEventListener('wheel', readerInput, { passive: true });
-        canvas.addEventListener('touchstart', readerInput, { passive: true });
-        canvas.addEventListener('pointerdown', readerInput);
-        canvas.addEventListener('keydown', readerInput);
-
-        canvas.addEventListener('scroll', function () {
-            if (Date.now() - state.input > READER) return;
+        function judge() {
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
+        }
+        // Whether this scroll is the one this part made. It is, while the diagram is going to the place it was
+        // sent to: each scroll event is nearer to it than the one before. One that moves away from it is the
+        // reader's — a drag on an overlay scrollbar, a focus that scrolls, a selection that is dragged past the
+        // edge, a wheel, a finger or a key — and so is one that comes with the diagram already there, by the
+        // same measure. The steps a scroll that was sent somewhere else still delivers, going the way it was
+        // going, are the library's until the first one that is nearer the new place.
+        function mine() {
+            var o = state.own;
+            if (!o) return false;
+            var x = canvas.scrollLeft, y = canvas.scrollTop;
+            var d = Math.hypot(o.x - x, o.y - y);
+            if (d > Math.max(o.d, 1) + 0.5) {
+                // Away from the place. Until the first event that is nearer it, the way the diagram was going before it
+                // was sent here is still delivering what it had made, and each step of it is the library's.
+                var carry = o.carry;
+                if (!carry || (x - o.at.x) * carry.x + (y - o.at.y) * carry.y <= 0) { state.own = null; return false; }
+                o.d = d;
+                return true;
+            }
+            // Nearer: the scroll to the place is under way, and what it was doing before is over. An event that comes with the
+            // diagram where it was sent from is neither, and says nothing.
+            if (d < o.d - 0.5) {
+                o.carry = null;
+                o.d = d;
+                o.moved = true;
+            }
+            return true;
+        }
+        canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
+        // A scroll this part made that comes to rest is looked at where it left the diagram: a reader who nudged it
+        // the same way, or a scroll that stopped short, leaves the step out of view, and that is the reader's.
+        canvas.addEventListener('scrollend', function () {
+            // The step at work has changed and the scroll to it is waiting, or has been sent and has not moved yet: the
+            // end that arrives is an earlier scroll's, not the end of the scroll to this step.
+            if (state.queued || (state.own && !state.own.moved)) return;
+            judge();
         });
-
         // One render rewrites several states at once — the step that finished and the
         // one that started — so the scroll waits for the last of them.
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
             clearTimeout(state.queued);
-            state.queued = setTimeout(function () { centre(canvas, true); }, 0);
+            state.queued = setTimeout(function () { state.queued = 0; centre(canvas, true); }, 0);
         }).observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
 
         // Opens on the step at work. A diagram that fits has nowhere to scroll to.

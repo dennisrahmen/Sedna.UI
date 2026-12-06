@@ -117,12 +117,13 @@
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > :is(.form-combo-value, .form-combo-input) { grid-column: 2; }
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-actions { grid-column: 3; }
 .form-combo-value {
-    overflow: hidden;
+    overflow-x: clip;
     padding: 0 var(--space-3);
     font-size: var(--text-4);
     text-overflow: ellipsis;
     white-space: nowrap;
     pointer-events: none;
+    min-width: 0;
 }
 .form-combo-value:not(:empty) ~ .form-combo-input::placeholder { color: transparent; }
 .form-combo-box:has(> .form-combo-input:not(:placeholder-shown)) > .form-combo-value { visibility: hidden; }
@@ -449,7 +450,7 @@
     background: var(--on-control);
 }
 
-.form-combo-option-text { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.form-combo-option-text { overflow-x: clip; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .form-combo-option-meta {
     flex-shrink: 0;
     margin-inline-start: auto;
@@ -464,10 +465,11 @@
 .form-combo-option > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-6); }
 .form-combo-option-note {
     display: block;
-    overflow: hidden;
+    overflow-x: clip;
     color: var(--muted);
     font-size: var(--text-2);
     text-overflow: ellipsis;
+    min-width: 0;
 }
 .form-combo-option > .kbd { flex-shrink: 0; margin-inline-start: auto; }
 .form-combo-group {

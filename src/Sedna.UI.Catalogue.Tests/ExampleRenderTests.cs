@@ -55,7 +55,7 @@ public class ExampleRenderTests(CatalogueAppFixture app)
         var problems = new List<string>();
         foreach (var route in RoutedPages.All)
         {
-            var html = await Get(route);
+            var html = await RouteWait.Text(app.Client, route);
 
             if (CodeBlock.Matches(html).Any(block => string.IsNullOrWhiteSpace(block.Groups["body"].Value)))
                 problems.Add($"{route} rendered an empty code block. Either an example's embedded source is "
@@ -78,16 +78,10 @@ public class ExampleRenderTests(CatalogueAppFixture app)
         var found = 0;
         foreach (var route in RoutedPages.All)
         {
-            found += CodeBlock.Matches(await Get(route)).Count;
+            found += CodeBlock.Matches(await RouteWait.Text(app.Client, route)).Count;
         }
 
         Assert.True(found >= 5, $"Only {found} code blocks rendered across the whole catalogue.");
     }
 
-    private async Task<string> Get(string route)
-    {
-        var response = await app.Client.GetAsync(new Uri(route, UriKind.Relative));
-        Assert.True(response.IsSuccessStatusCode, $"{route} returned {(int)response.StatusCode}.");
-        return await response.Content.ReadAsStringAsync();
-    }
 }

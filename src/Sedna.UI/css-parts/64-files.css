@@ -63,7 +63,7 @@
     display: block;
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -71,7 +71,7 @@
     display: flex;
     overflow: visible;
 }
-.file-name-start { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.file-name-start { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
 .file-name-end { flex-shrink: 0; }
 /* The whole name over as many lines as it takes, for a reader who has to see every
    character of a name they did not choose — an upload straight off a phone. A token

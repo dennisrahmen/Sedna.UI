@@ -68,8 +68,7 @@ public class RangeLayoutTests : ScriptTestBase
         var on = await page.EvaluateAsync<int[]>("""
             () => { const m = getComputedStyle(document.getElementById('lo')).getPropertyValue('--range-on');
                     const p = document.createElement('i'); p.style.color = m; document.body.append(p);
-                    const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true });
-                    x.fillStyle = getComputedStyle(p).color; x.fillRect(0, 0, 1, 1); p.remove(); return Array.from(x.getImageData(0, 0, 1, 1).data).slice(0, 3); }
+                    const c = sednaColour.rgb(getComputedStyle(p).color); p.remove(); return c; }
             """);
         return new(Ink.Png.Decode(png), left, top, (on[0], on[1], on[2]));
     }

@@ -20,6 +20,15 @@
         arrangements, each with the same 8px gap. <code>.sedna-push</code> is an empty span that eats
         the remaining space, so everything after it sits at the far end.
     </p>
+    <p>
+        A label that is a direct child of a <code>.sedna-row</code> or a <code>.sedna-row-wrap</code> —
+        a <code>&lt;span&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;a&gt;</code>,
+        <code>&lt;code&gt;</code> and the other inline text tags, with no
+        <code>class</code> attribute — is centred on the middle of its capitals, and its box keeps its
+        size. The same tags anywhere else are set where their font puts them: they may be running text
+        or a block the app pads itself. Put a label in a row to have it centred; a label with a class of any kind — a utility, or a class
+        of the app's own for padding it writes itself — is left as it is, and its box is its line — except a label whose only class is <code>.text-mono</code>, which is centred as a classless one is.
+    </p>
 </CatExample>
 
 <CatExample TExample="Examples.UtilityLayout.Alignment" Title="Alignment" Demo="ex-demo--block">

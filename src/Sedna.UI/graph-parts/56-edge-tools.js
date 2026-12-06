@@ -95,11 +95,13 @@ function edgeTools(g) {
         }
     }
 
-    // Placed once for everything that moved in one turn — a layout moves every record.
+    // Placed once for everything that moved in one turn — a layout moves every record — and after every frame the engine draws:
+    // a record that changed size has its link's midpoint worked out when it is drawn, which can be a frame after the change.
     const soon = () => {
-        if (queued) return;
-        queued = true;
-        queueMicrotask(place);
+        if (!queued) {
+            queued = true;
+            queueMicrotask(place);
+        }
     };
 
     function onClick(ev) {
@@ -117,6 +119,7 @@ function edgeTools(g) {
     }
 
     cy.on('viewport resize', soon);
+    cy.on('render', place);
     cy.on('position', 'node', soon);
     g.el.addEventListener('click', onClick);
 
@@ -124,6 +127,7 @@ function edgeTools(g) {
         sync,
         destroy() {
             cy.off('viewport resize', soon);
+            cy.off('render', place);
             cy.off('position', 'node', soon);
             g.el.removeEventListener('click', onClick);
             for (const copy of copies.values()) copy.remove();

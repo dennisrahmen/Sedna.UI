@@ -45,6 +45,7 @@
     block-size: var(--code-cell);
     max-inline-size: 100%;
     overflow: clip;
+    min-width: 0;
     background-color: var(--bg);
     border: 1px solid var(--field-border);
     border-radius: var(--radius-control);

@@ -120,11 +120,25 @@
        button an open popover hangs off leaves the panel pointing at nothing. It closes,
        as it would on a scroll that moved the trigger away (ui._.layer.whenGone). A menu
        does the same from 22-menu.js, where it opens. */
+    /* What the panel hangs off is read when it opens — `beforetoggle` runs inside the call that opens
+       it — and not when `toggle` arrives, a task later, by which time a render may have removed the
+       invoker and left nothing to find. */
+    var openedFrom = new WeakMap();
+    function invokerOf(panel, source) {
+        return source || (ui.popover ? ui.popover.triggerOf(panel)
+            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+    }
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        var trigger = invokerOf(panel, e.source);
+        if (trigger) openedFrom.set(panel, trigger); else openedFrom.delete(panel);
+    }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
         if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
-        var trigger = ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+        var trigger = openedFrom.get(panel) || invokerOf(panel, null);
+        openedFrom.delete(panel);
         if (!trigger) return;
         ui._.layer.whenGone(trigger, function () {
             // A panel shared by many triggers may have moved on to another since.

@@ -162,7 +162,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .breadcrumb-item > a {
     display: block;
     min-inline-size: 0;
-    overflow: hidden;
+    overflow-x: clip;
     color: inherit;
     text-decoration: none;
     text-overflow: ellipsis;

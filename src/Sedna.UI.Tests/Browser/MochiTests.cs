@@ -276,7 +276,7 @@ public class MochiTests : ScriptTestBase
         var outside = await Pixel(page, outsideX, outsideY);
         var cardColour = await Pixel(page, D(card, "left") + 8, D(card, "bottom") - 8);
         var bodyColour = await page.EvaluateAsync<int[]>("""
-            () => { const c = getComputedStyle(document.querySelector('#m .sedna-mochi-body')).fill.match(/\d+/g).map(Number); return c.slice(0, 3); }
+            () => { const c = getComputedStyle(document.querySelector('#m .sedna-mochi-body')).fill; return sednaColour.rgb(c); }
             """);
 
         Assert.True(Distance(inside, cardColour) <= 16,
@@ -703,12 +703,12 @@ public class MochiTests : ScriptTestBase
                 t === 'pink' ? m.removeAttribute('data-tone') : m.setAttribute('data-tone', t);
                 const s = getComputedStyle(m.querySelector('.sedna-mochi-body')).fill;
                 const l = getComputedStyle(m.querySelector('.sedna-mochi-seg')).fill;
-                return s + ' / ' + l;
+                return sednaColour.rgb(s).join(',') + ' / ' + sednaColour.rgb(l).join(',');
             })
             """);
 
         Assert.Equal(fills.Length, fills.Distinct().Count());
-        Assert.DoesNotContain(fills, f => f.Contains("rgb(0, 0, 0)", StringComparison.Ordinal));
+        Assert.DoesNotContain(fills, f => f.Contains("0,0,0", StringComparison.Ordinal));
     }
 
     // ── Paint ─────────────────────────────────────────────────────────────────

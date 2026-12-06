@@ -189,10 +189,7 @@ public class QrScanTests : ScriptTestBase
                 async () => {
                   const el = document.getElementById('{{id}}');
                   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-                  const lum = c => {
-                    const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-                    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-                  };
+                  const lum = c => sednaColour.luminance(sednaColour.rgb(c));
                   const a = lum(getComputedStyle(el.querySelector('svg')).fill), b = lum(getComputedStyle(el).backgroundColor);
                   return [el.dataset.qrContrast, ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2), String(a < b)];
                 }
@@ -222,11 +219,11 @@ public class QrScanTests : ScriptTestBase
         foreach (var id in new[] { "pale", "lighter", "clear" })
         {
             Assert.Equal("rgb(15, 23, 42)", await PaintedRgb(page, $"getComputedStyle(document.querySelector('#{id} > svg')).fill"));
-            Assert.Equal("rgb(255, 255, 255)", await page.EvaluateAsync<string>($"() => getComputedStyle(document.getElementById('{id}')).backgroundColor"));
+            Assert.Equal("rgb(255, 255, 255)", await PaintedRgb(page, $"getComputedStyle(document.getElementById('{id}')).backgroundColor"));
             Assert.Equal(Url, await QrReader.Scan(page, id));
         }
 
-        Assert.Equal("rgb(122, 31, 92)", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#good > svg')).fill"));
+        Assert.Equal("rgb(122, 31, 92)", await PaintedRgb(page, "getComputedStyle(document.querySelector('#good > svg')).fill"));
         Assert.Equal(Url, await QrReader.Scan(page, "good"));
     }
 
@@ -239,7 +236,7 @@ public class QrScanTests : ScriptTestBase
             new Spec("refused", Url, "style=\"--qr-ink:#f1f5f9;--qr-paper:#0f172a\""));
 
         Assert.Equal("inverted", await page.GetAttributeAsync("#allowed", "data-qr-contrast"));
-        Assert.Equal("rgb(241, 245, 249)", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#allowed > svg')).fill"));
+        Assert.Equal("rgb(241, 245, 249)", await PaintedRgb(page, "getComputedStyle(document.querySelector('#allowed > svg')).fill"));
         Assert.Equal("fallback", await page.GetAttributeAsync("#refused", "data-qr-contrast"));
         var (rgba, size) = await QrReader.Pixels(page, "allowed");
         Assert.Equal(Url, QrReader.Read(rgba, size, size, inverted: true));
@@ -365,9 +362,12 @@ public class QrScanTests : ScriptTestBase
         var text = await page.EvaluateAsync<string>("async () => (await sednaUi.qr.get('q')).toSvg({ size: 600 })");
         var logo = Uri.UnescapeDataString(text.Split("href=\"data:image/svg+xml;charset=utf-8,", 2)[1].Split('"')[0]);
         Assert.DoesNotContain("var(", logo, StringComparison.Ordinal);
-        // Set through the CSSOM, which writes a colour as rgb(); a plain value either way, never a var().
-        Assert.Matches(@"fill:\s*(?:#|rgb)", logo);
-        Assert.Matches(@"stroke:\s*(?:#ffffff|rgb\(255, 255, 255\))", logo);
+        // Set through the CSSOM, which writes a colour in whichever notation the engine chooses; a plain value, never a var().
+        var fill = System.Text.RegularExpressions.Regex.Match(logo, @"<circle[^>]*?fill:\s*([^;""]+)").Groups[1].Value.Trim();
+        var stroke = System.Text.RegularExpressions.Regex.Match(logo, @"<path[^>]*?stroke:\s*([^;""]+)").Groups[1].Value.Trim();
+        Assert.NotEmpty(fill);
+        Assert.Equal("rgb(210, 68, 9)", await ColourReader.Rgb(page, fill));
+        Assert.Equal("rgb(255, 255, 255)", await ColourReader.Rgb(page, stroke));
         Assert.Equal(Url, await QrReader.Scan(page, "q"));
     }
 

@@ -55,8 +55,13 @@ internal static class Ink
     /// Read the columns instead of the rows: [left, right] of the paint, in page pixels. The same
     /// measurement turned a quarter, for what has to be centred across as well as down.
     /// </param>
+    /// <param name="without">
+    /// The same clip taken again with the text made transparent. The paint is then the pixels that differ
+    /// between the two pictures, whatever colour the ground behind the text is, so a ground that is the
+    /// text's own colour is not taken for it; <paramref name="colour"/> is not used.
+    /// </param>
     public static double[]? Paint(Png image, double left, double top, double x, double y, double width, double height,
-        (int R, int G, int B)? colour = null, bool columns = false)
+        (int R, int G, int B)? colour = null, bool columns = false, Png? without = null)
     {
         int x0 = Math.Max(0, (int)Math.Ceiling((x - left) * Scale)), x1 = Math.Min(image.Width, (int)Math.Floor((x + width - left) * Scale));
         int y0 = Math.Max(0, (int)Math.Ceiling((y - top) * Scale)), y1 = Math.Min(image.Height, (int)Math.Floor((y + height - top) * Scale));
@@ -69,6 +74,7 @@ internal static class Ink
                 counts[p] = counts.GetValueOrDefault(p) + 1;
             }
         var bg = counts.MaxBy(c => c.Value).Key;
+        if (without is not null) colour = null;
 
         // How far each row's most-painted pixel is from the background. A horizontal edge that
         // covers part of a device pixel paints that row in proportion, so the edge rows say
@@ -95,6 +101,11 @@ internal static class Ink
                     var along = (dr * fr + dg * fg + db * fb) / span;
                     var off = Math.Sqrt(Math.Max(0, dr * dr + dg * dg + db * db - along * along * span));
                     d = along > 0 && off < 0.35 * Math.Sqrt(span) * Math.Max(along, 0.2) ? along * 255 : 0;
+                }
+                else if (without is not null)
+                {
+                    var q = without.Pixel(px, py);
+                    d = Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B);
                 }
                 else d = Math.Abs(p.R - bg.Item1) + Math.Abs(p.G - bg.Item2) + Math.Abs(p.B - bg.Item3);
                 var at = columns ? px - x0 : py - y0;
@@ -206,6 +217,20 @@ internal static class Ink
         {
             var o = (y * Width + x) * Bpp;
             return (Data[o], Data[o + 1], Data[o + 2]);
+        }
+
+        /// <summary>A picture drawn by <paramref name="pixel"/>, for a test that needs one without a browser.</summary>
+        public static Png FromPixels(int width, int height, Func<int, int, (int R, int G, int B)> pixel)
+        {
+            var data = new byte[width * height * 3];
+            for (var y = 0; y < height; y++)
+                for (var x = 0; x < width; x++)
+                {
+                    var (r, g, b) = pixel(x, y);
+                    var o = (y * width + x) * 3;
+                    (data[o], data[o + 1], data[o + 2]) = ((byte)r, (byte)g, (byte)b);
+                }
+            return new Png { Width = width, Height = height, Data = data, Bpp = 3 };
         }
 
         public static Png Decode(byte[] bytes)

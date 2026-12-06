@@ -143,11 +143,7 @@ public class ContainmentLayoutTests : ScriptTestBase
                 const paint = mark
                     ? getComputedStyle(mark).backgroundColor
                     : getComputedStyle(li, '::before').backgroundColor;
-                // Any notation the engine may resolve to — rgb(), rgba(), color().
-                const parts = paint.match(/[\d.]+/g) ?? [];
-                return paint.includes('/') || parts.length === 4
-                    ? parseFloat(parts[parts.length - 1])
-                    : 1;
+                return sednaColour.rgba(paint)[3];
             })
             """);
 

@@ -60,7 +60,7 @@ public class StickyReachScanTests(CatalogueAppFixture app)
     private const string Opaque = """
         () => {
           const allowed = '.sedna-split-aside, .code-block-lip, .page-toc, [data-sedna-toasts]';
-          const alpha = c => { const m = c.match(/^rgba?\(([^)]*)\)$/); if (!m) return c === 'transparent' ? 0 : 1; const p = m[1].split(/[ ,\/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; };
+          const alpha = c => sednaColour.rgba(c)[3];
           const out = [];
           const name = e => e.tagName.toLowerCase() + ([...e.classList].filter(c => !/^(ri-|sedna-|ex-|cat-)/.test(c)).map(c => '.' + c).join(''));
           for (const e of document.querySelectorAll('.cat-main *')) {

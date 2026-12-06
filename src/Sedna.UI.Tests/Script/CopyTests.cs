@@ -7,6 +7,7 @@ namespace Sedna.UI.Tests;
 /// Declarative copy: the outcome is an attribute on the app's button, and the app's own
 /// words for it are shown by the stylesheet.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class CopyTests : ScriptTestBase
 {
     private const string Button = """
@@ -55,7 +56,7 @@ public class CopyTests : ScriptTestBase
         await page.Locator("#c").ClickAsync();
         await page.WaitForFunctionAsync("() => window.marks === 2");
 
-        Assert.Equal("orders-console-01", await ClipboardText(page));
+        await AssertClipboard(page, "orders-console-01");
         // innerText, which is what is rendered: textContent would include the hidden words.
         Assert.Equal("Kopiert", await page.EvaluateAsync<string>("() => document.getElementById('c').innerText.trim()"));
 
@@ -85,7 +86,6 @@ public class CopyTests : ScriptTestBase
 
         await page.Locator("#c").ClickAsync();
 
-        Assert.Equal("dotnet add package Sedna.UI",
-            (await ClipboardText(page)).Trim());
+        await AssertClipboard(page, "dotnet add package Sedna.UI");
     }
 }

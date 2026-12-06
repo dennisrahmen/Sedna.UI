@@ -31,8 +31,6 @@ public class RollingNumberTests : ScriptTestBase
         }
         """;
 
-    private const string Transparent = "rgba(0, 0, 0, 0)";
-
     private static double Px(string css) =>
         double.Parse(css.Replace("px", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture);
 
@@ -59,8 +57,8 @@ public class RollingNumberTests : ScriptTestBase
         var digit = Px(start[6]);
         Assert.InRange(Px(mid[6]) / digit, 2.5, 4.5);
         Assert.Equal("1", mid[1]);                 // the count is shown
-        Assert.Equal(Transparent, mid[2]);         // over a text whose fill is transparent
-        Assert.NotEqual(Transparent, mid[3]);      // a unit keeps its ink
+        Assert.Equal(0, await ColourReader.Alpha(page, mid[2]));         // over a text whose fill is transparent
+        Assert.NotEqual(0, await ColourReader.Alpha(page, mid[3]));      // a unit keeps its ink
         Assert.Equal("1 240 orders", mid[4]);      // and the text never changed
 
         var spoken = await page.Locator("#tile").AriaSnapshotAsync();
@@ -77,7 +75,7 @@ public class RollingNumberTests : ScriptTestBase
         var end = await page.EvaluateAsync<string[]>(Read);
 
         Assert.Equal("0", end[1]);
-        Assert.NotEqual(Transparent, end[2]);
+        Assert.NotEqual(0, await ColourReader.Alpha(page, end[2]));
         Assert.Equal("0", end[5]);
     }
 
@@ -90,6 +88,6 @@ public class RollingNumberTests : ScriptTestBase
 
         Assert.Equal("0", still[5]);               // nothing runs
         Assert.Equal("0", still[1]);               // no count is drawn
-        Assert.NotEqual(Transparent, still[2]);    // and the text is painted
+        Assert.NotEqual(0, await ColourReader.Alpha(page, still[2]));    // and the text is painted
     }
 }

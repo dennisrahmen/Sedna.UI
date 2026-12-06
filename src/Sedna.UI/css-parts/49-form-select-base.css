@@ -87,8 +87,10 @@
    clone drops it rather than being allowed to grow. */
 .form-select selectedcontent .option-hint { display: none; }
 
-/* The base-appearance select lays the label and the hint out itself, so the
-   separator between them is noise here and goes. */
+/* The select lays the label and the hint out itself, so the separator is not
+   drawn. It stays in the markup for the option's text: `option.text`, the
+   typeahead and a value without a `value` attribute read every text node, and
+   without it they run together as "Frankfurteu-central-1". */
 .form-select .option-sep { display: none; }
 
 /* ── The caret ──────────────────────────────────────────────────────────────

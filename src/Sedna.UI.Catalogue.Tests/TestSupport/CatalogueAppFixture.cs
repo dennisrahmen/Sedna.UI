@@ -142,17 +142,20 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     /// </remarks>
     public async Task<IResponse?> GotoInteractiveAsync(IPage page, string route)
     {
-        var response = await page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load });
+        var response = await Bounded.Within(page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load }), Bounded.Start, $"{route}: loading the document");
         try { await page.WaitForSelectorAsync("[data-interactive='true']"); }
         catch (TimeoutException ex) { throw new TimeoutException($"{route}: the circuit never connected.", ex); }
+        // The one reader of a computed colour, for the scans that read one.
+        await Bounded.Within(Sedna.UI.Tests.TestSupport.ColourReader.Install(page), Bounded.Stop, $"{route}: installing the colour reader");
         return response;
     }
 
     /// <summary>Opens a page and waits for the server-rendered document.</summary>
     public async Task<IPage> OpenAsync(string route)
     {
-        var page = await Browser!.NewPageAsync();
-        var response = await page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load });
+        // The driver opens the page and the browser loads it: neither has a limit of its own that a test could see.
+        var page = await Bounded.Within(Browser!.NewPageAsync(), Bounded.Start, $"{route}: opening a page");
+        var response = await Bounded.Within(page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load }), Bounded.Start, $"{route}: loading the document");
 
         Assert.NotNull(response);
         Assert.True(response!.Ok, $"{route} returned {response.Status}.");

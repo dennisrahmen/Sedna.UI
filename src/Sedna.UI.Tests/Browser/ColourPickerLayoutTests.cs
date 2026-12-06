@@ -85,14 +85,14 @@ public class ColourPickerLayoutTests : ScriptTestBase
         Assert.Equal(l.AreaWidth * 0.743, l.ThumbLeft, 1.0);
         Assert.Equal(l.AreaHeight * 0.114, l.ThumbTop, 1.0);
         // White ring, black edge — the same in both variants, so it shows on any colour.
-        Assert.Equal("rgb(255, 255, 255)", l.ThumbBorder);
-        Assert.Contains("rgb(0, 0, 0)", l.ThumbShadow, StringComparison.Ordinal);
+        Assert.Equal("rgb(255, 255, 255)", await ColourReader.Rgb(page, l.ThumbBorder));
+        Assert.Contains("rgb(0, 0, 0)", await ColourReader.Colours(page, l.ThumbShadow));
 
         // The preview is the field's height, on the field's centre line, and carries the colour
         // with its opacity over the checkerboard.
         Assert.Equal(l.HexHeight, l.PreviewHeight, 0.5);
         Assert.Equal(l.HexCentre, l.PreviewCentre, 0.5);
-        Assert.Contains("rgba(58, 168, 226, 0.5", l.PreviewImage, StringComparison.Ordinal);
+        Assert.Contains("rgba(58, 168, 226, 0.5)", await ColourReader.Colours(page, l.PreviewImage));
         Assert.Contains("conic-gradient", l.PreviewImage, StringComparison.Ordinal);
         Assert.Equal("ltr", l.HueDirection);
         Assert.Empty(errors);
@@ -127,8 +127,8 @@ public class ColourPickerLayoutTests : ScriptTestBase
         var l = await Read(page);
         Assert.Equal(l.PureHue, l.AreaBackground);
         Assert.Contains("linear-gradient", l.AreaImage, StringComparison.Ordinal);
-        Assert.Equal("rgb(255, 255, 255)", l.ThumbBorder);
-        Assert.Contains(", 0.5)", l.PreviewImage, StringComparison.Ordinal);
+        Assert.Equal("rgb(255, 255, 255)", await ColourReader.Rgb(page, l.ThumbBorder));
+        Assert.Contains(0.5, (await ColourReader.Colours(page, l.PreviewImage)).Select(c => c.EndsWith(", 0.5)", StringComparison.Ordinal) ? 0.5 : 1));
 
         var outline = await page.EvaluateAsync<string[]>("""
             () => { const s = getComputedStyle(document.getElementById('area'));

@@ -306,7 +306,7 @@
     cursor: pointer;
 }
 .form-trigger > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-5); line-height: 1; }
-.form-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.form-trigger > span { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
 .form-trigger::after {
     content: '';
     flex-shrink: 0;

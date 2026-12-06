@@ -101,8 +101,8 @@ public class ContrastModeTests : ScriptTestBase
             }
             """, attribute);
 
-        if (expected is null) Assert.NotEqual("rgb(255, 240, 246)", bg);
-        else Assert.Equal(expected, bg);
+        if (expected is null) Assert.NotEqual("rgb(255, 240, 246)", await ColourReader.Rgb(page, bg));
+        else Assert.Equal(expected, await ColourReader.Rgb(page, bg));
         Assert.Empty(errors);
     }
 
@@ -123,7 +123,7 @@ public class ContrastModeTests : ScriptTestBase
             """);
 
         var normal = await Brand();
-        Assert.Equal("rgb(214, 40, 40)", normal);
+        Assert.Equal("rgb(214, 40, 40)", await ColourReader.Rgb(page, normal));
 
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
         var forced = await Brand();

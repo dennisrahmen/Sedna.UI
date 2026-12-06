@@ -116,7 +116,7 @@ public class ListboxTests : ScriptTestBase
                 const tint = getComputedStyle(probe).backgroundColor; probe.remove();
                 const tick = getComputedStyle(on, '::after');
                 return [getComputedStyle(on).backgroundColor === tint ? 'tint' : 'no tint: ' + getComputedStyle(on).backgroundColor,
-                        getComputedStyle(off).backgroundColor === 'rgba(0, 0, 0, 0)' ? 'bare' : 'filled',
+                        sednaColour.rgba(getComputedStyle(off).backgroundColor)[3] === 0 ? 'bare' : 'filled',
                         tick.content !== 'none' && tick.maskImage !== 'none' ? 'tick' : 'no tick'];
             }
             """);

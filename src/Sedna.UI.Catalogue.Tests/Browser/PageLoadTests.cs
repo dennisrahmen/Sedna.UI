@@ -25,7 +25,7 @@ public class PageLoadTests(CatalogueAppFixture app)
 
         foreach (var route in RoutedPages.Scanned)
         {
-            var page = await app.Browser!.NewPageAsync();
+            var page = await RouteWait.Of(route, app.Browser!.NewPageAsync(), "opening a page");
             page.Console += (_, message) =>
             {
                 // A photograph that did not arrive is not this page's fault. /media
@@ -47,14 +47,14 @@ public class PageLoadTests(CatalogueAppFixture app)
             try
             {
                 response = await app.GotoInteractiveAsync(page, route);
-                await Js.Frames(page);
+                await RouteWait.Of(route, Js.Frames(page), "waiting two frames");
             }
             catch (TimeoutException ex) { problems.Add(ex.Message); }
 
             if (response is null || !response.Ok)
                 problems.Add($"{route}: returned {response?.Status.ToString() ?? "nothing"}");
 
-            await page.CloseAsync();
+            await RouteWait.Of(route, page.CloseAsync(), "closing the page");
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
@@ -132,22 +132,22 @@ public class PageLoadTests(CatalogueAppFixture app)
             // The sidebar is built from the registry, so a page that renders none of
             // it has lost its layout rather than its content. The rail carries every
             // group; the panel carries only the current one's pages.
-            var areas = await sidebar.Locator(".nav-area").CountAsync();
+            var areas = await RouteWait.Of(route, sidebar.Locator(".nav-area").CountAsync(), "counting the areas");
             if (areas != CataloguePages.Groups.Count)
                 problems.Add($"{route}: {areas} areas rendered, expected {CataloguePages.Groups.Count}");
 
-            var activeAreas = await sidebar.Locator(".nav-area.active").CountAsync();
+            var activeAreas = await RouteWait.Of(route, sidebar.Locator(".nav-area.active").CountAsync(), "counting the active areas");
             if (activeAreas != 1) problems.Add($"{route}: {activeAreas} areas are active, expected 1");
 
-            var active = await sidebar.Locator(".nav-link.active").CountAsync();
+            var active = await RouteWait.Of(route, sidebar.Locator(".nav-link.active").CountAsync(), "counting the active links");
             if (active != 1) problems.Add($"{route}: {active} nav links are active, expected 1");
 
             // Server-rendered, so this holds before the circuit connects.
-            var blocks = await page.Locator(".code-block pre code").AllTextContentsAsync();
+            var blocks = await RouteWait.Of(route, page.Locator(".code-block pre code").AllTextContentsAsync(), "reading the code blocks");
             if (blocks.Any(string.IsNullOrWhiteSpace))
                 problems.Add($"{route}: a code block rendered empty");
 
-            await page.CloseAsync();
+            await RouteWait.Of(route, page.CloseAsync(), "closing the page");
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
@@ -254,12 +254,12 @@ public class PageLoadTests(CatalogueAppFixture app)
             // prerendered document, and a hover landing on a node mid-swap finds no box
             // and fails as "Element is not visible" — about one run in three.
             var page = await app.OpenInteractiveAsync(route);
-            await page.SetViewportSizeAsync(width, 900);
-            await Js.Run(page, "d => document.documentElement.setAttribute('dir', d)", dir);
+            await RouteWait.Of(route, page.SetViewportSizeAsync(width, 900), "resizing");
+            await RouteWait.Of(route, Js.Run(page, "d => document.documentElement.setAttribute('dir', d)", dir), "setting the direction");
             // What a script places — the spotlight's tip — follows the resize a frame later.
-            await Js.Settle(page);
+            await RouteWait.Of(route, Js.Settle(page), "settling");
 
-            var spills = new List<string>(await page.EvaluateAsync<string[]>(measure));
+            var spills = new List<string>(await RouteWait.Of(route, page.EvaluateAsync<string[]>(measure), "measuring"));
 
             // Then once per delegated menu, because a closed panel is `hidden` and
             // the static render therefore cannot show the commonest cause of a
@@ -267,29 +267,29 @@ public class PageLoadTests(CatalogueAppFixture app)
             // trigger. One at a time — an open panel covers the next trigger, and
             // `data-menu-toggle` is handled by the library's own script, which runs
             // without the circuit.
-            var toggles = await page.Locator(".ex-demo [data-menu-toggle]").CountAsync();
+            var toggles = await RouteWait.Of(route, page.Locator(".ex-demo [data-menu-toggle]").CountAsync(), "counting the menu toggles");
             for (var i = 0; i < toggles; i++)
             {
                 var toggle = page.Locator(".ex-demo [data-menu-toggle]").Nth(i);
                 // A menu folded away by .page-head-actions--fold or .toolbar-actions--fold
                 // has no box at this width, and no reader can open it there.
-                if (await toggle.EvaluateAsync<bool>("el => el.getClientRects().length === 0")) continue;
+                if (await RouteWait.Of(route, toggle.EvaluateAsync<bool>("el => el.getClientRects().length === 0"), "asking if a toggle has a box")) continue;
                 // A toggle inside a chat message's action row is hidden until the
                 // message is hovered, which a real reader does before reaching it.
-                await toggle.HoverAsync(new() { Force = true });
-                await toggle.ClickAsync(new() { Force = true });
-                spills.AddRange(await page.EvaluateAsync<string[]>(measure));
-                await page.Keyboard.PressAsync("Escape");
+                await RouteWait.Of(route, toggle.HoverAsync(new() { Force = true }), "hovering a menu toggle");
+                await RouteWait.Of(route, toggle.ClickAsync(new() { Force = true }), "opening a menu");
+                spills.AddRange(await RouteWait.Of(route, page.EvaluateAsync<string[]>(measure), "measuring an open menu"));
+                await RouteWait.Of(route, page.Keyboard.PressAsync("Escape"), "closing a menu");
             }
 
             foreach (var spill in spills.Distinct(StringComparer.Ordinal))
                 problems.Add($"{route} at {width}px {dir}: '{spill}' extends outside its .ex-demo box");
 
-            var overflow = await page.EvaluateAsync<int>(documentScroll);
+            var overflow = await RouteWait.Of(route, page.EvaluateAsync<int>(documentScroll), "measuring the document");
             if (overflow > 2)
                 problems.Add($"{route} at {width}px {dir}: the page scrolls {overflow}px sideways");
 
-            await page.CloseAsync();
+            await RouteWait.Of(route, page.CloseAsync(), "closing the page");
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));

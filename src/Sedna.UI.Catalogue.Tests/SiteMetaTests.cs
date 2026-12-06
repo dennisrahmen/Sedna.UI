@@ -30,7 +30,7 @@ public class SiteMetaTests(CatalogueAppFixture app)
             try
             {
                 var page = Assert.Single(CataloguePages.All, p => p.Route == route);
-                var html = await app.Client.GetStringAsync(new Uri(route, UriKind.Relative));
+                var html = await RouteWait.Text(app.Client, route);
                 var canonical = SiteMeta.Canonical(route);
 
                 Assert.Equal([canonical], Links(html, "canonical"));

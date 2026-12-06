@@ -235,20 +235,18 @@ public class NavTests : ScriptTestBase
     public async Task The_bottom_bar_steps_away_on_the_way_down_and_returns_on_the_way_up()
     {
         if (NoBrowser) return;
-        // The moment after the bar moves is measured on the page clock, which is paused, so it
-        // passes exactly when the test runs it.
-        var (page, _) = await OpenStyled(BottombarFixture, clockPausedAt: new DateTime(2030, 1, 1));
+        var (page, _) = await OpenStyled(BottombarFixture);
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
 
         await Js.Run(page, "() => document.getElementById('page').scrollTop = 400");
         await page.WaitForFunctionAsync("() => document.getElementById('bar').hasAttribute('data-away')");
         Assert.Equal(0, await page.EvaluateAsync<double>("() => document.querySelector('.bottombar-items').getBoundingClientRect().height"));
 
-        // The scroller's resize is not acted on for a moment after the bar moves; run that out.
-        await page.Clock.RunForAsync(500);
+        // The scroller's resize is not acted on until the scrolling it came with has ended.
+        await Js.ScrollAtRest(page, "#page");
         await Js.Run(page, "() => document.getElementById('page').scrollTop = 200");
         await page.WaitForFunctionAsync("() => !document.getElementById('bar').hasAttribute('data-away')");
-        await page.Clock.RunForAsync(500);
+        await Js.ScrollAtRest(page, "#page");
 
         // Focus arriving in a bar that is away brings it back, so a keyboard user never lands on an item they cannot see.
         await Js.Run(page, "() => document.getElementById('page').scrollTop = 900");
@@ -263,14 +261,57 @@ public class NavTests : ScriptTestBase
         if (NoBrowser) return;
         // Barely taller than its scroller: the bar leaving grows the scroller, the browser
         // clamps scrollTop upwards, and that must not read as the reader scrolling up.
-        var (page, _) = await OpenStyled(BottombarFixture.Replace("height:2000px", "height:520px", StringComparison.Ordinal), clockPausedAt: new DateTime(2030, 1, 1));
+        var (page, _) = await OpenStyled(BottombarFixture.Replace("height:2000px", "height:520px", StringComparison.Ordinal));
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
 
         await Js.Run(page, "() => { const p = document.getElementById('page'); p.scrollTop = p.scrollHeight; }");
         await page.WaitForFunctionAsync("() => document.getElementById('bar').hasAttribute('data-away')");
-        await page.Clock.RunForAsync(700);
+        await Js.ScrollAtRest(page, "#page");
 
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('bar').hasAttribute('data-away')"));
+    }
+
+    private const string BarAway = "() => document.getElementById('bar').hasAttribute('data-away')";
+
+    [Fact]
+    public async Task A_reversal_within_one_wheel_gesture_brings_the_bar_back_at_once()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(BottombarFixture);
+        var box = await page.Locator("#page").BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + 100, box.Y + 200);
+
+        // Down and then up with the wheel going on throughout: the scrolling has not ended in between.
+        for (var i = 0; i < 10; i++) { await page.Mouse.WheelAsync(0, 30); await Js.Frames(page, 1); }
+        await page.WaitForFunctionAsync(BarAway);
+        for (var i = 0; i < 10; i++) { await page.Mouse.WheelAsync(0, -30); await Js.Frames(page, 1); }
+
+        await page.WaitForFunctionAsync("() => !" + BarAway.Substring(6));
+    }
+
+    [Fact]
+    public async Task A_reversal_within_one_touch_brings_the_bar_back_before_the_finger_lifts()
+    {
+        if (NoBrowser || !BrowserEngine.HasRawTouch) return;
+        var (page, _) = await OpenStyled(BottombarFixture);
+        var cdp = await page.Context.NewCDPSessionAsync(page);
+        await cdp.SendAsync("Emulation.setTouchEmulationEnabled", new Dictionary<string, object> { ["enabled"] = true, ["maxTouchPoints"] = 1 });
+        var box = await page.Locator("#page").BoundingBoxAsync();
+        var x = box!.X + 100; var y0 = box.Y + 350;
+        async Task Touch(string type, double y) => await cdp.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+        {
+            ["type"] = type,
+            ["touchPoints"] = type == "touchEnd" ? Array.Empty<object>() : new object[] { new Dictionary<string, object> { ["x"] = x, ["y"] = y } }
+        });
+
+        await Touch("touchStart", y0);
+        for (var d = 10; d <= 300; d += 10) { await Touch("touchMove", y0 - d); await Js.Frames(page, 1); }
+        await page.WaitForFunctionAsync(BarAway);
+        for (var d = 290; d >= 100; d -= 10) { await Touch("touchMove", y0 - d); await Js.Frames(page, 1); }
+
+        // The finger is still down.
+        await page.WaitForFunctionAsync("() => !" + BarAway.Substring(6));
+        await Touch("touchEnd", 0);
     }
 
     /// <summary>
