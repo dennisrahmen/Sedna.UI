@@ -22,7 +22,7 @@ public class CarouselTests : ScriptTestBase
           <div class="carousel-track" tabindex="0" aria-label="Slides" id="track">
             <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 of 4" style="height:80px">One</div>
             <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="2 of 4" style="height:80px">Two <input type="checkbox" id="check" aria-label="Keep" /></div>
-            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="3 of 4" style="height:80px">Three <input id="field" /></div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="3 of 4" style="height:80px">Three <input id="field" /> <input type="email" id="email" aria-label="Email" /> <input type="number" id="num" aria-label="Number" /> <input type="date" id="date" aria-label="Date" /> <input type="range" id="range" aria-label="Range" /> <textarea id="area" aria-label="Notes" rows="2" style="height:40px">{{string.Join("\n", Enumerable.Range(1, 30))}}</textarea></div>
             <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="4 of 4" style="height:80px">Four</div>
           </div>
           <div class="carousel-controls">
@@ -317,21 +317,76 @@ public class CarouselTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('next').getAttribute('aria-disabled') === 'true'");
     }
 
-    [Fact]
-    public async Task Home_and_End_in_a_typed_field_scroll_nothing_where_they_are_not_caret_keys()
+    private const string ApplePlatform = "MacIntel";
+    private const string OtherPlatform = "Linux x86_64";
+
+    /// <summary>Makes the page report <paramref name="platform"/>, so both branches of the Home and End rule run in every engine on every OS.</summary>
+    private static Task ForcePlatform(IPage page, string platform) =>
+        page.EvaluateAsync("p => Object.defineProperty(navigator, 'platform', { get: () => p, configurable: true })", platform);
+
+    [Theory]
+    [InlineData(ApplePlatform, "#field", true)]
+    [InlineData(ApplePlatform, "#email", true)]
+    [InlineData(ApplePlatform, "#num", true)]
+    [InlineData(ApplePlatform, "#date", true)]
+    [InlineData(ApplePlatform, "#range", false)]
+    [InlineData(OtherPlatform, "#field", false)]
+    [InlineData(OtherPlatform, "#email", false)]
+    [InlineData(OtherPlatform, "#num", false)]
+    [InlineData(OtherPlatform, "#date", false)]
+    [InlineData(OtherPlatform, "#range", false)]
+    public async Task Home_and_End_in_a_typed_field_scroll_nothing_where_they_are_not_caret_keys(string platform, string selector, bool cancelled)
     {
         if (NoBrowser) return;
         var page = await OpenReduced();
+        await ForcePlatform(page, platform);
         await Js.Run(page, "() => sednaUi.carousel.go('c', 2)");
         await WaitForCurrent(page, 3);
-        await page.FocusAsync("#field");
-        await page.Keyboard.TypeAsync("abc");
-        var mac = await page.EvaluateAsync<bool>("() => /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)");
+        await page.FocusAsync(selector);
+        // The caret inside the word: Home and End are then the field's own, on a platform where they are caret keys.
+        if (selector == "#field") { await page.Keyboard.TypeAsync("abc"); await page.EvaluateAsync("() => document.getElementById('field').setSelectionRange(1, 1)"); }
         await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
         await page.Keyboard.PressAsync("Home");
         await page.Keyboard.PressAsync("End");
         // Where Home and End are not caret keys they would scroll the track, so they are cancelled; elsewhere the field keeps them.
-        Assert.Equal(mac ? new[] { true, true } : new[] { false, false }, await Cancelled(page));
+        Assert.Equal(new[] { cancelled, cancelled }, await Cancelled(page));
+        // Cancelled, they leave the track where it is; uncancelled, the engine may scroll it, which is its own to do.
+        if (cancelled)
+        {
+            await Js.ScrollAtRest(page, "#track");
+            Assert.Equal(2, await Current(page));
+        }
+    }
+
+    [Fact]
+    public async Task Home_and_End_in_a_scrollable_textarea_are_the_textareas_own_until_it_is_at_that_end()
+    {
+        if (NoBrowser) return;
+        var page = await OpenReduced();
+        await ForcePlatform(page, ApplePlatform);
+        await Js.Run(page, "() => sednaUi.carousel.go('c', 2)");
+        await WaitForCurrent(page, 3);
+        await page.FocusAsync("#area");
+        await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
+
+        // Each key is pressed from a scroll position set just before, since the browser moves the textarea on the key.
+        async Task<bool> Press(string key, string scrollTop)
+        {
+            await page.EvaluateAsync("t => { const a = document.getElementById('area'); a.scrollTop = eval(t); }", scrollTop);
+            await page.Keyboard.PressAsync(key);
+            return (await Cancelled(page))[0];
+        }
+
+        // In the middle both keys scroll the textarea, so neither is cancelled.
+        const string middle = "(a.scrollHeight - a.clientHeight) / 2", top = "0", bottom = "a.scrollHeight";
+        Assert.False(await Press("Home", middle));
+        Assert.False(await Press("End", middle));
+        // At an end the key has nowhere to go and is cancelled before it scrolls the track.
+        Assert.True(await Press("Home", top));
+        Assert.False(await Press("End", top));
+        Assert.False(await Press("Home", bottom));
+        Assert.True(await Press("End", bottom));
+
         await Js.ScrollAtRest(page, "#track");
         Assert.Equal(2, await Current(page));
     }
