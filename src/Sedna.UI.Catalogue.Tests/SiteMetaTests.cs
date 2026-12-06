@@ -114,6 +114,49 @@ public class SiteMetaTests(CatalogueAppFixture app)
         Assert.Empty(hidden);
     }
 
+    [Fact]
+    public async Task Robots_allows_every_crawler_and_names_each_AI_crawler_under_the_same_rules()
+    {
+        var robots = await app.Client.GetStringAsync(new Uri("/robots.txt", UriKind.Relative));
+
+        // A group is its User-agent lines and the rules under them; a crawler reads only the
+        // most specific group that names it, so every group must say the same thing.
+        var groups = robots.Split("\n\n")
+            .Select(g => g.Split('\n').Where(l => l.Length > 0 && !l.StartsWith('#')).ToList())
+            .Where(g => g.Any(l => l.StartsWith("User-agent:", StringComparison.Ordinal)))
+            .Select(g => (
+                Agents: g.Where(l => l.StartsWith("User-agent:", StringComparison.Ordinal)).Select(l => l["User-agent:".Length..].Trim()).ToList(),
+                Rules: string.Join("\n", g.Where(l => !l.StartsWith("User-agent:", StringComparison.Ordinal)))))
+            .ToList();
+
+        Assert.Contains(groups, g => g.Agents.SequenceEqual(["*"]));
+        Assert.Single(groups.Select(g => g.Rules).Distinct());
+        Assert.Contains("Allow: /", groups[0].Rules, StringComparison.Ordinal);
+        Assert.Equal(SiteMeta.AiCrawlers.Order(), groups.SelectMany(g => g.Agents).Where(a => a != "*").Order());
+    }
+
+    [Fact]
+    public void A_page_carries_its_date_in_the_sitemap_and_structured_data_only_when_it_is_known()
+    {
+        var dates = new Dictionary<string, string> { ["/nav"] = "2026-12-02" };
+        XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
+        var urls = XDocument.Parse(SiteMeta.SitemapXml(dates)).Descendants(ns + "url")
+            .ToDictionary(u => u.Element(ns + "loc")!.Value, u => u.Element(ns + "lastmod")?.Value);
+
+        Assert.Equal("2026-12-02", urls[SiteMeta.Canonical("/nav")]);
+        Assert.Null(urls[SiteMeta.Canonical("/table")]);
+
+        string? Modified(string route)
+        {
+            using var doc = JsonDocument.Parse(SiteMeta.StructuredData(CataloguePages.All.Single(p => p.Route == route), dates));
+            var article = doc.RootElement.GetProperty("@graph")[0];
+            return article.TryGetProperty("dateModified", out var d) ? d.GetString() : null;
+        }
+
+        Assert.Equal("2026-12-02", Modified("/nav"));
+        Assert.Null(Modified("/table"));
+    }
+
     [Theory]
     [InlineData(SiteMeta.ImagePath)]
     [InlineData("brand/sedna-ui-tile-256.png")]

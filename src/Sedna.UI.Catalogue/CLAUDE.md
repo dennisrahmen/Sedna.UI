@@ -127,10 +127,17 @@ survives re-renders by construction.
   it is not in `All`; `NotFoundTests` covers it.
 - **A page's search and preview metadata comes from the registry.** `Navigation/SiteMeta.cs` derives
   the description, canonical, Open Graph and X card, JSON-LD, `/sitemap.xml` and `/robots.txt` from
-  `CataloguePages`; `Components/Layout/CatalogueHead.razor` writes them into the head. **A page's
+  `CataloguePages`, with each page's date from `build/page-dates.sh` when the build has it (`PageDates`); `Components/Layout/CatalogueHead.razor` writes them into the head. **A page's
   `Blurb` is its search description** — one sentence, short enough that `SiteMetaTests` keeps the result
   under 160 characters. An address that is no registered page is `noindex`. Nothing is hand-listed, so
   registering a page is the whole job.
+- **What an agent reads comes from the same registry.** `/llms.txt` lists every page;
+  `/<route>.md` (`/index.md` for the landing page), and a page's own address asked for with
+  `Accept: text/markdown`, answer with the page's prerendered HTML converted by
+  `Navigation/HtmlMarkdown.cs`; `/llms-full.txt` is every page in one file (`Navigation/AgentText.cs`).
+  A demo is left out and its code block kept, so a code block carries its language as `data-lang`
+  (`CatCode`'s `Lang`). `/mcp/server-card` is the MCP server card (`Mcp/ServerCard.cs`), which
+  `build/mcp-registry.sh` publishes to the MCP Registry.
 - **`z-index` comes from the documented scale** in `docs/architecture.md`, here too.
 - **One remote host, and only for a photograph.** `images.unsplash.com`, named once in
   `CatalogueAssets.PhotoHost` and allowed in a page and in an example. Nothing else, and nothing at

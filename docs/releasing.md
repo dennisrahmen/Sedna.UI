@@ -38,6 +38,18 @@ Release notes come from the annotated tag message. There is no `CHANGELOG.md` â€
    leaves the site's own copy in charge, which under-reports and never over-reports. Locally, run the
    script after cloning and after fetching a new tag; it needs bash 4 or later.
 
+5. Once the catalogue reports the new release (its server card at `/mcp/server-card` carries the
+   version), list it in the official MCP Registry:
+
+   ```bash
+   mcp-publisher login github
+   build/mcp-registry.sh
+   ```
+
+   The script turns the deployed card into the registry's `server.json` and publishes it under
+   `io.github.dennisrahmen/sedna-ui`; `--dry-run` prints the record instead. The registry refuses a
+   version it already holds. `mcp-publisher` is `brew install mcp-publisher`.
+
 Every change reaches `main` through a pull request, and every commit on `main` and every release runs
 the same suite from one workflow, `.github/workflows/tests.yml`: every test project in every engine
 (Chromium and WebKit) on Linux, in Microsoft's Playwright image. The catalogue's page scans (tests
@@ -196,6 +208,11 @@ image too, but never pushes it â€” a broken Dockerfile should fail the pull requ
 CI runs on pull requests only. The `main` ruleset requires its `build` check on a branch that is up to
 date with `main`, so a merge lands exactly the tree that was tested. On `main` itself only CodeQL runs,
 and that is what Railway's **Wait for CI** waits for.
+
+Each page's `lastmod` in the sitemap and `dateModified` in its structured data come from
+`build/page-dates.sh`, which the image runs against the deployed commit's history, fetched from GitHub
+without file contents. Locally the script writes the same file from `HEAD`; without it no page carries
+a date.
 
 The custom domain needs **both** a CNAME and the TXT record Railway shows. A missing TXT record makes
 the domain 404 even once the CNAME resolves, which reads as a broken deploy.
