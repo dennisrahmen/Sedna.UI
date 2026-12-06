@@ -420,7 +420,7 @@
        The hold ends as soon as the pointer leaves the polygon, or rests for
        `--menu-sub-close-delay` without coming nearer to the submenu, and the row the pointer
        is on then opens its own submenu at once. While the hold lasts, a neighbouring row's
-       submenu waits, so the one the pointer is heading for stays on top. 0 closes at once. */
+       submenu waits, so the one the pointer is heading for stays on top. 0s closes at once. */
     var held = null;   // { anchor, menu, hull, rect, near, timer, x, y } while a submenu is held for the pointer
 
     // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the
