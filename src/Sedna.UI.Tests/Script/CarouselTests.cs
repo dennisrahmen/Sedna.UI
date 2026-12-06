@@ -322,7 +322,7 @@ public class CarouselTests : ScriptTestBase
 
     /// <summary>Makes the page report <paramref name="platform"/>, so both branches of the Home and End rule run in every engine on every OS.</summary>
     private static Task ForcePlatform(IPage page, string platform) =>
-        page.EvaluateAsync("p => Object.defineProperty(navigator, 'platform', { get: () => p, configurable: true })", platform);
+        Js.Run(page, "p => { Object.defineProperty(navigator, 'platform', { get: () => p, configurable: true }); }", platform);
 
     [Theory]
     [InlineData(ApplePlatform, "#field", true)]
@@ -344,7 +344,7 @@ public class CarouselTests : ScriptTestBase
         await WaitForCurrent(page, 3);
         await page.FocusAsync(selector);
         // The caret inside the word: Home and End are then the field's own, on a platform where they are caret keys.
-        if (selector == "#field") { await page.Keyboard.TypeAsync("abc"); await page.EvaluateAsync("() => document.getElementById('field').setSelectionRange(1, 1)"); }
+        if (selector == "#field") { await page.Keyboard.TypeAsync("abc"); await Js.Run(page, "() => document.getElementById('field').setSelectionRange(1, 1)"); }
         await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
         await page.Keyboard.PressAsync("Home");
         await page.Keyboard.PressAsync("End");
@@ -372,13 +372,13 @@ public class CarouselTests : ScriptTestBase
         // Each key is pressed from a scroll position set just before, since the browser moves the textarea on the key.
         async Task<bool> Press(string key, string scrollTop)
         {
-            await page.EvaluateAsync("t => { const a = document.getElementById('area'); a.scrollTop = eval(t); }", scrollTop);
+            await Js.Run(page, "at => { const a = document.getElementById('area'); a.scrollTop = { top: 0, middle: (a.scrollHeight - a.clientHeight) / 2, bottom: a.scrollHeight }[at]; }", scrollTop);
             await page.Keyboard.PressAsync(key);
             return (await Cancelled(page))[0];
         }
 
         // In the middle both keys scroll the textarea, so neither is cancelled.
-        const string middle = "(a.scrollHeight - a.clientHeight) / 2", top = "0", bottom = "a.scrollHeight";
+        const string middle = "middle", top = "top", bottom = "bottom";
         Assert.False(await Press("Home", middle));
         Assert.False(await Press("End", middle));
         // At an end the key has nowhere to go and is cancelled before it scrolls the track.
