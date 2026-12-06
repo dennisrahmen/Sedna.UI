@@ -61,12 +61,19 @@ public class MarkdownBoundsTests : ScriptTestBase
             () => {
                 const shapes = {{Shapes}};
                 const sizes = { 'an address followed by parentheses': 2500, 'an address followed by dots': 2500 };
-                const take = (src) => { let best = Infinity; for (let k = 0; k < 3; k++) { const t = performance.now(); sednaUi.md.render(src); best = Math.min(best, performance.now() - t); } return best; };
+                const take = (src, runs) => { let best = Infinity; for (let k = 0; k < runs; k++) { const t = performance.now(); sednaUi.md.render(src); best = Math.min(best, performance.now() - t); } return best; };
+                // A shape over the line is measured again with more runs, so one pause of the runner's
+                // is not read as growth; a quadratic shape stays near sixteen times on the second pass.
+                const over = (make, n, runs) => {
+                    const small = Math.max(take(make(n), runs), 2), large = take(make(n * 4), runs);
+                    return { small, large, slow: large > small * 8 && large > 40 };
+                };
                 const found = [];
                 for (const [name, make] of Object.entries(shapes)) {
                     const n = sizes[name] || 1500;
-                    const small = Math.max(take(make(n)), 2), large = take(make(n * 4));
-                    if (large > small * 8 && large > 40) found.push(`${name}: ${small.toFixed(1)} ms at ${n}, ${large.toFixed(1)} ms at ${n * 4}`);
+                    let m = over(make, n, 3);
+                    if (m.slow) m = over(make, n, 7);
+                    if (m.slow) found.push(`${name}: ${m.small.toFixed(1)} ms at ${n}, ${m.large.toFixed(1)} ms at ${n * 4}`);
                 }
                 return found;
             }

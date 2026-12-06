@@ -232,9 +232,17 @@ window.sednaUi = window.sednaUi || {};
     function keyIdle(el, k) {
         if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
         // On Apple platforms Home and End are not caret keys in a field (Cmd+Arrow is): they scroll the
-        // nearest scroller, so in a field with a caret to read or edit they do nothing there, at any caret.
-        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
-            && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
+        // nearest scroller. In a single-line field, including one whose caret cannot be read (email, number,
+        // a date or time; not a slider, whose Home and End set its ends), they do nothing there, at any caret.
+        // In a textarea or an editable block they scroll its own content, so they are idle only where that
+        // content is already at the end they go to.
+        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)) {
+            if (el.tagName === 'TEXTAREA' || el.isContentEditable) {
+                return k === 'Home' ? el.scrollTop <= 0 : el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            }
+            if (el.tagName === 'INPUT' && (typeof el.selectionStart === 'number'
+                || /^(email|number|date|time|datetime-local|month|week)$/i.test(el.type))) return true;
+        }
         var start = el.selectionStart, end = el.selectionEnd;
         if (start === null || start === undefined || start !== end) return false;
         var length = String(el.value || '').length;

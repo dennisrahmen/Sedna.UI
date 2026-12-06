@@ -309,9 +309,17 @@ window.sednaUi = window.sednaUi || {};
     function keyIdle(el, k) {
         if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
         // On Apple platforms Home and End are not caret keys in a field (Cmd+Arrow is): they scroll the
-        // nearest scroller, so in a field with a caret to read or edit they do nothing there, at any caret.
-        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
-            && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
+        // nearest scroller. In a single-line field, including one whose caret cannot be read (email, number,
+        // a date or time; not a slider, whose Home and End set its ends), they do nothing there, at any caret.
+        // In a textarea or an editable block they scroll its own content, so they are idle only where that
+        // content is already at the end they go to.
+        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)) {
+            if (el.tagName === 'TEXTAREA' || el.isContentEditable) {
+                return k === 'Home' ? el.scrollTop <= 0 : el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            }
+            if (el.tagName === 'INPUT' && (typeof el.selectionStart === 'number'
+                || /^(email|number|date|time|datetime-local|month|week)$/i.test(el.type))) return true;
+        }
         var start = el.selectionStart, end = el.selectionEnd;
         if (start === null || start === undefined || start !== end) return false;
         var length = String(el.value || '').length;
@@ -3680,7 +3688,7 @@ window.sednaUi = window.sednaUi || {};
        The hold ends as soon as the pointer leaves the polygon, or rests for
        `--menu-sub-close-delay` without coming nearer to the submenu, and the row the pointer
        is on then opens its own submenu at once. While the hold lasts, a neighbouring row's
-       submenu waits, so the one the pointer is heading for stays on top. 0 closes at once. */
+       submenu waits, so the one the pointer is heading for stays on top. 0s closes at once. */
     var held = null;   // { anchor, menu, hull, rect, near, timer, x, y } while a submenu is held for the pointer
 
     // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the

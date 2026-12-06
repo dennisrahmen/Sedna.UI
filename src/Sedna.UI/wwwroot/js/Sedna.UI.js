@@ -98,8 +98,13 @@ window.sednaUi = window.sednaUi || {};
     }
     function keyIdle(el, k) {
         if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) return false;
-        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
-            && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && typeof el.selectionStart === 'number'))) return true;
+        if ((k === 'Home' || k === 'End') && /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)) {
+            if (el.tagName === 'TEXTAREA' || el.isContentEditable) {
+                return k === 'Home' ? el.scrollTop <= 0 : el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            }
+            if (el.tagName === 'INPUT' && (typeof el.selectionStart === 'number'
+                || /^(email|number|date|time|datetime-local|month|week)$/i.test(el.type))) return true;
+        }
         var start = el.selectionStart, end = el.selectionEnd;
         if (start === null || start === undefined || start !== end) return false;
         var length = String(el.value || '').length;

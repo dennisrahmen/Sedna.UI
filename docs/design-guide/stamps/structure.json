@@ -45,7 +45,7 @@
     "src/Sedna.UI/graph-parts/70-graph.js": "5988935170f3decb",
     "src/Sedna.UI/js-parts/10-settings.js": "828e45b50c529777",
     "src/Sedna.UI/js-parts/22-anchored.js": "329c6cdf3801d331",
-    "src/Sedna.UI/js-parts/22-menu.js": "d55daf6386f06af9",
+    "src/Sedna.UI/js-parts/22-menu.js": "bbc84d64d88030d5",
     "src/Sedna.UI/js-parts/26-drag.js": "374cc05435530ed0",
     "src/Sedna.UI/js-parts/26-resize.js": "839d35a943e442be"
   },
@@ -171,7 +171,7 @@
     "src/Sedna.UI/css-parts/54-stat.css": "ab5d85d2d47af5ea",
     "src/Sedna.UI/css-parts/58-menu.css": "31dae46f052e2ca6",
     "src/Sedna.UI/js-parts/22-anchored.js": "329c6cdf3801d331",
-    "src/Sedna.UI/js-parts/22-menu.js": "d55daf6386f06af9",
+    "src/Sedna.UI/js-parts/22-menu.js": "bbc84d64d88030d5",
     "src/Sedna.UI/js-parts/23-tabs.js": "f18e3ea192257253"
   },
   "/timeline": {

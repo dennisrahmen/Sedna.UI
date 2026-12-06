@@ -114,6 +114,17 @@
     </CatSnippet>
 </CatGroup>
 
+<div class="callout callout--info">
+    <i class="ri-scroll-to-bottom-line"></i>
+    <div class="callout-body">
+        <span class="callout-title">A page whose document scrolls: reserve the scrollbar</span>
+        An open modal stops the document scrolling and adds no gutter, so a page that scrolls with a
+        classic scrollbar (a <code>.layout--flow</code> page, for example) widens by the scrollbar's
+        width. Set <code>html { scrollbar-gutter: stable; }</code> in the app's own stylesheet and
+        opening a modal moves nothing. An app shell that scrolls inside its main area needs no rule.
+    </div>
+</div>
+
 <CatGroup Title="Panel and widths">
     <CatExample TExample="Examples.Modal.ConfirmDialog" Title="Header, body and footer" Demo="ex-demo--block">
         <p>

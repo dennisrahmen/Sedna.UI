@@ -61,7 +61,7 @@
     "src/Sedna.UI/css-parts/71-forced-colors.css": "857c1b54cda46a82",
     "src/Sedna.UI/css-parts/80-utilities.css": "74d0289fa78f6c44",
     "src/Sedna.UI/js-parts/22-anchored.js": "329c6cdf3801d331",
-    "src/Sedna.UI/js-parts/22-menu.js": "d55daf6386f06af9",
+    "src/Sedna.UI/js-parts/22-menu.js": "bbc84d64d88030d5",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/27-output.js": "6db4b99224fd7e26",
     "src/Sedna.UI/js-parts/29-sticky.js": "c79ed384bbf8dcec"
@@ -124,7 +124,7 @@
     "src/Sedna.UI/js-parts/21-dependent.js": "d29a1b4bf9dca79f",
     "src/Sedna.UI/js-parts/22-anchored.js": "329c6cdf3801d331",
     "src/Sedna.UI/js-parts/22-listbox.js": "b678c9dca0dd308f",
-    "src/Sedna.UI/js-parts/22-menu.js": "d55daf6386f06af9",
+    "src/Sedna.UI/js-parts/22-menu.js": "bbc84d64d88030d5",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
     "src/Sedna.UI/js-parts/22-tree.js": "154082819058297f",
     "src/Sedna.UI/js-parts/23-combo.js": "c44195917a738013",

@@ -173,7 +173,7 @@
       { "page": "/agent-steps#queue-and-todo", "role": "part" },
       { "page": "/progress#determinate-and-indeterminate", "role": "part" }
     ],
-    "how": "A ul.agent-plan with data-state done, current or skipped on each item and aria-current=\"step\" on the current one, a progress bar above it with the count. The queue and the todo list are lists the reader works through, each item's actions shown on hover and focus.",
+    "how": "A ul.agent-plan with data-state=\"done\" or \"skipped\" on each finished or skipped item and aria-current=\"step\" on the current one, a progress bar above it with the count. The queue and the todo list are lists the reader works through, each item's actions shown on hover and focus.",
     "avoid": "Marking the current step by its colour alone, without aria-current."
   },
   {

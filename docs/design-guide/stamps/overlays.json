@@ -22,7 +22,7 @@
     "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
   "/modal": {
-    "src/Sedna.UI.Catalogue/Components/Pages/Modal.razor": "ad647b5d6e871542",
+    "src/Sedna.UI.Catalogue/Components/Pages/Modal.razor": "8b804e6ff343cac2",
     "src/Sedna.UI.Catalogue/Examples/Interop/ConfirmFromCsharp.razor": "bba91593a5edcd7d",
     "src/Sedna.UI.Catalogue/Examples/Interop/EditWebhook.razor": "d1e061c9ca12acf8",
     "src/Sedna.UI.Catalogue/Examples/Interop/ModalFromComponent.razor": "223865fb891b0259",
@@ -38,9 +38,12 @@
     "src/Sedna.UI.Catalogue/Examples/Modal/DialogModal.razor": "6030fbd1f885e098",
     "src/Sedna.UI.Catalogue/Examples/Modal/ScrollingBody.razor": "ebac4d4c817d7d10",
     "src/Sedna.UI.Catalogue/Examples/Modal/Widths.razor": "eb301c8a7abc370f",
+    "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b4a400af944090cc",
+    "src/Sedna.UI/css-parts/19-frame-responsive.css": "4e0e47d7b660b56f",
     "src/Sedna.UI/css-parts/36-modal.css": "b43abbb039901d6b",
     "src/Sedna.UI/css-parts/63-drawer.css": "977080ed72a2cb3d",
     "src/Sedna.UI/js-parts/29-sheet.js": "fb885219d405d8a9",
+    "src/Sedna.UI/js-parts/29-viewport.js": "03b144a90379ce8a",
     "src/Sedna.UI/js-parts/42-modal-exit.js": "9940b26319a1ab11",
     "src/Sedna.UI/js-parts/42-modal.js": "c500c0fedac02da7"
   },
