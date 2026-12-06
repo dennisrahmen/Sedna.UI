@@ -13,6 +13,7 @@ namespace Sedna.UI.Tests;
 /// these fixtures are unmanaged, and assert that the script <i>clicked</i> something rather than
 /// that anything changed.
 /// </remarks>
+[Collection(ClipboardCollection.Name)]
 public class ComboTests : ScriptTestBase
 {
     private static string Options(bool multi, params string[] names) => Options(multi, false, names);

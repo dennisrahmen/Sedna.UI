@@ -40,7 +40,7 @@ public class InboxUnreadDotTests : ScriptTestBase
                     const probe = document.createElement('i');
                     probe.style.color = value;
                     document.body.append(probe);
-                    const c = (() => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); return (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }; })()(getComputedStyle(probe).color).slice(0, 3);
+                    const c = sednaColour.rgb(getComputedStyle(probe).color);
                     probe.remove();
                     return c;
                 };

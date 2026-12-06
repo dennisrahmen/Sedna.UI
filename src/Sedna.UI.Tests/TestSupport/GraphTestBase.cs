@@ -66,21 +66,13 @@ public abstract class GraphTestBase : ScriptTestBase
             const p = cyOf(id).getElementById(node).renderedPosition();
             return { x: host.left + p.x, y: host.top + p.y };
         };
-        // What an element with this colour paints, as the rgb() the engine reports. An rgb()
-        // or rgba() is read as it is, as the engine reads it: a translucent one painted and
-        // read back loses a step to premultiplied alpha — Linux's forced-colour Highlight is.
+        // What an element with this colour paints, as the rgb() the engine reports: read by the one reader of a computed colour.
         window.paintOf = css => {
             const probe = document.createElement('span');
             probe.style.color = css;
             document.body.appendChild(probe);
-            const value = getComputedStyle(probe).color;
+            const [r, g, b] = sednaColour.rgb(getComputedStyle(probe).color);
             probe.remove();
-            const plain = /^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)\s*(,[^)]*)?\)$/.exec(value);
-            if (plain) return `rgb(${plain[1]},${plain[2]},${plain[3]})`;
-            const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-            c.fillStyle = value;
-            c.fillRect(0, 0, 1, 1);
-            const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
             return `rgb(${r},${g},${b})`;
         };
         window.flat = colour => String(colour).replace(/\s+/g, '');
@@ -129,6 +121,16 @@ public abstract class GraphTestBase : ScriptTestBase
     protected sealed record Logged(string Name, string On, bool Cancelable, JsonElement Detail);
 
     /// <summary>
+    /// Whether this class's graphs run on the page clock: installed paused before the first script, resumed at once,
+    /// so the graph starts as it does for a reader, and a test lets the page's time pass with
+    /// <c>page.Clock.RunForAsync</c> — every timer and frame due in that time has run, whatever the load of the runner.
+    /// A single test asks for it with <c>onClock</c> on <see cref="OpenGraph"/>.
+    /// </summary>
+    protected virtual bool OnPageClock => false;
+
+    private static readonly DateTime ClockStart = new(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>
     /// Opens a fixture with the stylesheet and the graph probe, listening to the console
     /// from before the first byte.
     /// </summary>
@@ -140,10 +142,12 @@ public abstract class GraphTestBase : ScriptTestBase
         IReadOnlyDictionary<string, Served>? serve = null,
         ColorScheme colorScheme = ColorScheme.Light,
         bool hasTouch = false,
-        DateTime? clockPausedAt = null)
+        DateTime? clockPausedAt = null,
+        bool? onClock = null)
     {
-        return await Open(body, head: StylesheetTag + Probe + head,
-            clockPausedAt: clockPausedAt,
+        onClock = (onClock ?? OnPageClock) && clockPausedAt is null;
+        var page = await Open(body, head: StylesheetTag + Probe + head,
+            clockPausedAt: onClock is true ? ClockStart : clockPausedAt,
             colorScheme: colorScheme,
             hasTouch: hasTouch,
             reducedMotion: reduceMotion ? ReducedMotion.Reduce : ReducedMotion.NoPreference,
@@ -164,6 +168,8 @@ public abstract class GraphTestBase : ScriptTestBase
                     lock (_gate) _errors.Add(error);
                 };
             });
+        if (onClock is true) await page.Clock.ResumeAsync();
+        return page;
     }
 
     /// <summary>Console errors and uncaught exceptions so far.</summary>

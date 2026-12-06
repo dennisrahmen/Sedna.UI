@@ -51,9 +51,9 @@ public class GraphEdgeToolTests : GraphTestBase
         return json.RootElement.EnumerateArray().ToDictionary(p => p[0].GetString()!, p => p[1].GetDouble());
     }
 
-    // How far a copy may sit from its link's midpoint, in pixels: a record takes its size from its text, which
-    // each platform measures a pixel or two differently.
-    private const double Within = 2.5;
+    // How far a copy may sit from its link's midpoint, in pixels: a copy is placed on a whole pixel, which is
+    // at most a little over half a pixel off on each axis, and nothing else may add to it.
+    private const double Within = 1.0;
 
     [Fact]
     public async Task Every_link_on_screen_gets_a_copy_on_its_midpoint_filled_with_its_fields()
@@ -97,9 +97,30 @@ public class GraphEdgeToolTests : GraphTestBase
         await page.WaitForFunctionAsync(
             "before => JSON.stringify(cyOf('g').nodes().map(n => n.position())) !== before && !cyOf('g').animated() && !cyOf('g').nodes().some(n => n.animated())", before);
         // The records take their size for the zoom when the view settles, which moves a link's
-        // midpoint by a pixel or two a moment after the layout has stopped.
+        // midpoint; the copies are placed again when it moves.
         await page.WaitForFunctionAsync($"() => JSON.parse(({Offsets})()).every(p => p[1] === -1 || p[1] <= {Within.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
         Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= Within, $"{p.Key} is {p.Value}px off its link"));
+        AssertQuiet();
+    }
+
+    [Fact]
+    public async Task A_copy_follows_its_link_when_a_record_changes_size()
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(Graph(inside: Services + Tool));
+        await Ready(page);
+        // Quiet first: the engine draws once more, in a way that moves nothing, so what the start left waiting for a draw has had it.
+        await Js.Run(page, "() => cyOf('g').getElementById('web').addClass('quiet-draw')");
+        await Js.Frames(page, 6);
+        var before = await page.EvaluateAsync<double[]>("() => { const m = cyOf('g').getElementById('api→db').midpoint(); return [m.x, m.y]; }");
+
+        // A record that takes its size from its label: a longer label is a wider record, and a link that ends on its edge ends further out.
+        await Js.Run(page, "() => cyOf('g').getElementById('db').data('size', 120)");
+        await page.WaitForFunctionAsync("([x, y]) => { const m = cyOf('g').getElementById('api→db').midpoint(); return Math.hypot(m.x - x, m.y - y) > 2; }", before);
+
+        // The frames the engine draws the record's new size in, and the copy is placed after them.
+        await Js.Frames(page, 3);
+        Assert.InRange((await CopiesAt(page))["api→db"], 0, Within);
         AssertQuiet();
     }
 

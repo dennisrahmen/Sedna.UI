@@ -85,7 +85,7 @@ public class DataVizLayoutTests : ScriptTestBase
               const w = id => document.getElementById(id).getBoundingClientRect().width;
               const bg = id => getComputedStyle(document.getElementById(id)).backgroundColor;
               return [w('fill') / w('track'), w('a') / w('fill'), w('b') / w('fill'),
-                      bg('a') === bg('b') ? 1 : 0, bg('fill') === 'rgba(0, 0, 0, 0)' ? 1 : 0];
+                      bg('a') === bg('b') ? 1 : 0, sednaColour.rgba(bg('fill'))[3] === 0 ? 1 : 0];
             }
             """);
 

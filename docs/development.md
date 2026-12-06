@@ -164,9 +164,8 @@ test is about:
 | Waiting for | Use |
 |---|---|
 | a result | `WaitForFunctionAsync`, an `Expect`, a load state |
-| the library's own timer — a hold, a delay, a timeout, a debounce | `clockPausedAt`, then `page.Clock.RunForAsync(ms)` |
+| the library's own timer — a hold, a delay, a timeout, a debounce, a drawing settling | the page clock: `clockPausedAt` and `page.Clock.ResumeAsync()`, or `context.Clock.InstallAsync()`, then `page.Clock.RunForAsync(ms)` |
 | nothing to happen after a change | `Js.Frames(page)` — not on a page whose clock is paused |
-| time to pass on the page, where its clock cannot be paused | `Js.Elapse(page, ms)` |
 | an animation's middle or end | pause and seek it, or `Js.Settle(page)` |
 | a scroll to land | `Js.ScrollAtRest(page, selector, from)` |
 
@@ -177,7 +176,20 @@ moment later — and its line says so with `page-timer:` and why. A zero delay i
 No wait is given a limit below the suite's patience. An expectation keeps trying for fifteen seconds
 (`TestSupport/Expectations.cs`) and Playwright's own waits for thirty, so a result still has to come true
 but is not cut off on a slow runner. What a test proves did not happen, it proves with the page clock or
-its frames, never with a timeout. `WaitTests` fails on all three.
+its frames, never with a timeout. `WaitTests` fails on all three, on a page script that counts `performance.now()`
+to a deadline, and on a `page-timer:` outside the list it keeps with the reason for each.
+
+### Reading a colour
+
+An engine serialises a computed colour as `rgb()`, `color(srgb …)`, `color(srgb-linear …)`, `oklab()` or `oklch()`,
+and Linux's browsers choose differently from the Mac's. A test reads one through `sednaColour` in the page
+(`TestSupport/ColourReader.cs`: `rgba`, `rgb`, `luminance`, `ratio`, `find`, `strip`) or `ColourReader` in C# (`Alpha`,
+`Rgb`, `Colours`). "Nothing is painted" is an alpha of 0 through the reader, never the text `rgba(0, 0, 0, 0)`.
+`ColourReaderGuardTests` fails on a line of a test that takes a colour's text apart (a pattern for `rgb(`, `color(`,
+`oklab(` or `oklch(`, a match for digits, a split on commas to the alpha, `startsWith('rgb`, `fillStyle`) or that
+compares anything with a colour written as text (`rgb(…)`, `rgba(…)`, `color(…)`, `transparent`) without the line naming
+the reader. A value that is not a computed colour says so on its line with `colour-literal:` and why. Two computed values
+compared with each other are not read, and are not checked.
 
 `Script/` uses the same browser for the `sednaUi` behaviour, over a fake HTTPS origin served by request
 interception rather than `file://`: `localStorage` needs a real origin, which `boot.js` depends on

@@ -96,7 +96,7 @@
 }
 .badge-text {
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
@@ -180,3 +180,19 @@ button.badge-more {
 }
 button.badge-more:hover { background: var(--badge-bg); color: var(--fg); }
 button.badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* The word beside this component's icon is a <span> of its own and the component is a flex row, so the word is a flex item and a
+   block container: its line is trimmed to its capitals, and the row's centring then centres them in every font, where it would
+   centre the font's whole line box (which an engine that rounds ascent and descent draws a pixel or more high). Only a span or a
+   strong with no class and nothing in it; the box is the line's own, as the padding gives back what the trim took. */
+:where(.badge) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+
+/* The key's words stand in a block container, stretched to the badge's height: trimmed to its capitals and centred, in every font. */
+.badge-key:not(:has(> *)) {
+    display: block;
+    align-content: center;
+    text-box: trim-both cap alphabetic;
+}

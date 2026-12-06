@@ -348,3 +348,10 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 @scope (.modal) {
     :where(.modal-header, .modal-footer) { --outer-radius: var(--radius-panel); --nest-gap: 1px; }
 }
+
+/* A title in the header's row, trimmed to its capitals with its leading in its padding. */
+.modal-header :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+    text-box: trim-both cap alphabetic;
+}

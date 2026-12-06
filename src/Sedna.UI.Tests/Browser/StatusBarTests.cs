@@ -168,7 +168,7 @@ public class StatusBarTests : ScriptTestBase
             ".status-bar-action", "el => getComputedStyle(el).backgroundColor");
 
         Assert.False(
-            background is "transparent" or "rgba(0, 0, 0, 0)",
+            await ColourReader.Alpha(page, background) < 0.001,
             $".status-bar-action has no fill ({background}). It sits on a coloured bar, so "
             + "an unfilled control is unreadable.");
 

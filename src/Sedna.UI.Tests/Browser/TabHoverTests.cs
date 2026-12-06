@@ -34,9 +34,9 @@ public class TabHoverTests : ScriptTestBase
         await Js.Settle(page);
         var hover = await Look(page, "off");
 
-        Assert.Equal("rgba(0, 0, 0, 0)", hover[0]);
-        Assert.Equal("rgba(0, 0, 0, 0)", idle[1]);
-        Assert.NotEqual("rgba(0, 0, 0, 0)", hover[1]);
+        Assert.Equal(0, await ColourReader.Alpha(page, hover[0]));
+        Assert.Equal(0, await ColourReader.Alpha(page, idle[1]));
+        Assert.NotEqual(0, await ColourReader.Alpha(page, hover[1]));
         Assert.NotEqual(idle[2], hover[2]);
     }
 
@@ -59,7 +59,7 @@ public class TabHoverTests : ScriptTestBase
         await page.Locator("#gone").HoverAsync(new() { Force = true });
         await Js.Settle(page);
         var hover = await Look(page, "gone");
-        Assert.Equal("rgba(0, 0, 0, 0)", hover[0]);
-        Assert.Equal("rgba(0, 0, 0, 0)", hover[1]);
+        Assert.Equal(0, await ColourReader.Alpha(page, hover[0]));
+        Assert.Equal(0, await ColourReader.Alpha(page, hover[1]));
     }
 }

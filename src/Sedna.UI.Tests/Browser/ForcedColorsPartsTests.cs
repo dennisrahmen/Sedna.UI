@@ -39,7 +39,7 @@ public class ForcedColorsPartsTests : ScriptTestBase
 
         // The busy button paints its words transparent through a fill the mode would override.
         Assert.Equal("none", await Computed(page, "busy", "forcedColorAdjust"));
-        Assert.Equal("rgba(0, 0, 0, 0)", await Computed(page, "busy", "webkitTextFillColor"));
+        Assert.Equal(0, await ColourReader.Alpha(page, await Computed(page, "busy", "webkitTextFillColor")));
 
         // A press: an outline while the button is down.
         await page.Mouse.MoveAsync(0, 0);

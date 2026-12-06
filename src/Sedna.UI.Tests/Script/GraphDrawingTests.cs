@@ -204,10 +204,7 @@ public class GraphDrawingTests : GraphTestBase
                 const probe = document.createElement('span');
                 probe.style.color = 'var(--fg)';
                 document.body.appendChild(probe);
-                const k = document.createElement('canvas'); k.width = k.height = 1;
-                const cx = k.getContext('2d', { willReadFrequently: true });
-                cx.fillStyle = getComputedStyle(probe).color; cx.fillRect(0, 0, 1, 1);
-                const [r, g, b] = cx.getImageData(0, 0, 1, 1).data;
+                const [r, g, b] = sednaColour.rgb(getComputedStyle(probe).color);
                 const fg = `rgb(${r}, ${g}, ${b})`;
                 probe.remove();
                 return { border: n.style('border-color'), fg, halo: n.numericStyle('underlay-opacity') };

@@ -127,11 +127,7 @@ public class StateArtTests : ScriptTestBase
     /// <summary>The colour an expression gives, as the 8-bit sRGB the browser paints: a colour worked out from a main colour is not serialised as rgb().</summary>
     private static async Task<int[]> Rgb(IPage page, string expression) =>
         await page.EvaluateAsync<int[]>($$"""
-            () => { const css = {{expression}};
-                    const k = document.createElement('canvas'); k.width = k.height = 1;
-                    const x = k.getContext('2d', { willReadFrequently: true });
-                    x.fillStyle = css; x.fillRect(0, 0, 1, 1);
-                    const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; }
+            () => sednaColour.rgb({{expression}})
             """);
 
     private static int Distance(int[] a, int[] b) =>

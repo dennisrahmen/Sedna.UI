@@ -41,27 +41,29 @@ public class SheetTests : ScriptTestBase
     /// distance — or, given <paramref name="slowMs"/>, with at least that much of the page's
     /// own time between the press and the release, which no flick survives.
     /// </summary>
-    private static Task Drag(IPage page, double share, int slowMs = 0) =>
-        Js.Run(page, """
-            async ([share, slowMs]) => {
-                const sheet = document.getElementById('sheet');
-                const grip = sheet.querySelector('.drawer-header');
-                const r = grip.getBoundingClientRect();
-                const x = r.left + r.width / 2, y = r.top + r.height / 2;
-                const dy = share * sheet.getBoundingClientRect().height;
-                const fire = (type, at) => grip.dispatchEvent(new PointerEvent(type, {
-                    bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0, isPrimary: true,
-                    clientX: x, clientY: at }));
-                fire('pointerdown', y);
-                if (slowMs) await new Promise(done => {
-                    const until = performance.now() + slowMs;
-                    const step = () => performance.now() < until ? requestAnimationFrame(step) : done();
-                    step();
-                });
-                for (let i = 1; i <= 6; i++) fire('pointermove', y + dy * i / 6);
-                fire('pointerup', y + dy);
-            }
-            """, new object[] { share, slowMs });
+    private static async Task Drag(IPage page, double share, int slowMs = 0)
+    {
+        await Js.Run(page, DragSteps, new object[] { share, "down" });
+        // The page's own clock runs the time between the press and the release, so the drag is slow by it, not by the runner's.
+        if (slowMs > 0) await page.Clock.RunForAsync(slowMs);
+        await Js.Run(page, DragSteps, new object[] { share, "up" });
+    }
+
+    private const string DragSteps = """
+        ([share, phase]) => {
+            const sheet = document.getElementById('sheet');
+            const grip = sheet.querySelector('.drawer-header');
+            const r = grip.getBoundingClientRect();
+            const x = r.left + r.width / 2, y = r.top + r.height / 2;
+            const dy = share * sheet.getBoundingClientRect().height;
+            const fire = (type, at) => grip.dispatchEvent(new PointerEvent(type, {
+                bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0, isPrimary: true,
+                clientX: x, clientY: at }));
+            if (phase === 'down') { fire('pointerdown', y); return; }
+            for (let i = 1; i <= 6; i++) fire('pointermove', y + dy * i / 6);
+            fire('pointerup', y + dy);
+        }
+        """;
 
     [Fact]
     public async Task A_snapping_sheet_opens_at_its_first_height_and_is_as_tall_as_a_sheet_may_be()
@@ -118,9 +120,14 @@ public class SheetTests : ScriptTestBase
     public async Task A_slow_drag_lets_go_at_the_nearest_height()
     {
         if (NoBrowser) return;
-        var (page, errors) = await OpenStyled(Fixture);
+        var (page, errors) = await OpenStyled(Fixture, clockPausedAt: new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        await page.Clock.ResumeAsync();
 
         await page.Locator("#open").ClickAsync();
+        await Js.Settle(page);
+        // Up by a tenth, slowly: nearer half height than full, so it stays — the same drag as a flick goes on to full height.
+        await Drag(page, -0.1, slowMs: 1200);
+        Assert.Equal("50%", await At(page));
         await Js.Settle(page);
         // Up by four tenths of the sheet, slowly: past the middle of the way to full height.
         await Drag(page, -0.4, slowMs: 1200);

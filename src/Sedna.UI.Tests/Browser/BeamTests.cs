@@ -41,7 +41,7 @@ public class BeamTests : ScriptTestBase
         var image = await page.EvaluateAsync<string>(Style(id, "backgroundImage"));
         Assert.Contains($"linear-gradient(90deg, {colours[0]}, {colours[1]})", image, StringComparison.Ordinal);
         Assert.Equal("padding-box, border-box", await page.EvaluateAsync<string>(Style(id, "backgroundClip")));
-        Assert.Equal("rgba(0, 0, 0, 0)", await page.EvaluateAsync<string>(Style(id, "borderTopColor")));
+        Assert.Equal(0, await ColourReader.Alpha(page, await page.EvaluateAsync<string>(Style(id, "borderTopColor"))));
         // Nothing moves: no frame of it is ever restyled or repainted.
         Assert.Equal("none", await page.EvaluateAsync<string>(Style(id, "animationName")));
     }

@@ -89,7 +89,8 @@ public class VirtualizedRowsTests : ScriptTestBase
                 return [String(s.cells.length), String(Math.round(s.getBoundingClientRect().height)), cs.backgroundColor, cs.borderBottomWidth];
             }
             """);
-        Assert.Equal(["0", "120", "rgba(0, 0, 0, 0)", "0px"], spacer);
+        Assert.Equal(["0", "120", "0px"], new[] { spacer[0], spacer[1], spacer[3] });
+        Assert.Equal(0, await ColourReader.Alpha(page, spacer[2]));
         Assert.Empty(errors);
     }
 
@@ -211,7 +212,7 @@ public class VirtualizedRowsTests : ScriptTestBase
                         String(Math.abs(middle - (c.left + c.width / 2)) < 2), String(n.left > go.right)];
             }
             """);
-        Assert.Equal("rgba(0, 0, 0, 0)", r[0]);
+        Assert.Equal(0, await ColourReader.Alpha(page, r[0]));
         Assert.NotEqual(r[0], r[1]);
         Assert.Equal("true", r[2]);
         Assert.Equal("true", r[3]);

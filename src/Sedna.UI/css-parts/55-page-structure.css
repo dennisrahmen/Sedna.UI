@@ -85,7 +85,7 @@
     align-content: center;
 }
 .page-head--collapse .page-head-text > p {
-    overflow: hidden;
+    overflow-x: clip;
     line-height: var(--page-head-lede);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -95,6 +95,7 @@
     animation-timeline: scroll();
     animation-range: 0 var(--page-head-range), 0 var(--page-head-range),
         var(--page-head-range) calc(100% + 1px), var(--page-head-range) calc(100% + 1px);
+    min-width: 0;
 }
 /* Added to the margin and padding the head already has, so a head under a breadcrumb,
    with the page's rhythm above it, folds the same. The padding and the folded line are

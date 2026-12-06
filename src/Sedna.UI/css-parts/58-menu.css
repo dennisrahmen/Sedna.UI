@@ -347,7 +347,7 @@
 .value-trigger[aria-disabled="true"]::after { display: none; }
 /* The value itself, so a long one truncates instead of pushing the chevron out. */
 .value-trigger > span {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;

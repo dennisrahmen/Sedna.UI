@@ -131,6 +131,7 @@
            column `min-width: 0` for free, and without it one wide table would widen
            the whole document and scroll the shell sideways under the toolbar. */
         overflow: clip visible;
+        min-width: 0;
     }
     .layout--flow > .content { overflow: visible; min-width: 0; }
     /* In the flow, and filling the column so a .page--fill foot still sits at the

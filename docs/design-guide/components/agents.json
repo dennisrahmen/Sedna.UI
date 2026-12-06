@@ -13,7 +13,7 @@
       { "text": "A wait with no agent behind it", "instead": "/progress#spinner" }
     ],
     "goals": [ "show-the-agent-state-at-a-glance", "show-what-an-agent-is-doing" ],
-    "stamp": "1a20572f38ff7d1f"
+    "stamp": "117f476601b35ec0"
   },
   {
     "page": "/agent-status",
@@ -30,7 +30,7 @@
       { "text": "Work with a known figure of done", "instead": "/progress#determinate-and-indeterminate" }
     ],
     "goals": [ "show-what-an-agent-is-doing", "highlight-what-the-agent-is-on", "show-an-answer-being-written", "mark-ai-generated-content", "show-how-sure-the-agent-is", "show-context-usage", "mark-ai-generated-values" ],
-    "stamp": "431c82070791d767"
+    "stamp": "9de135921b7f1345"
   },
   {
     "page": "/agent-avatar",
@@ -47,7 +47,7 @@
       { "text": "A person", "instead": "/avatar" }
     ],
     "goals": [ "tell-agents-apart", "talk-to-an-agent" ],
-    "stamp": "afcd5cdef1d0daa3"
+    "stamp": "e1b2c2e855d78ad3"
   },
   {
     "page": "/mochi",
@@ -65,7 +65,7 @@
       { "text": "A guided tour of the page", "instead": "/spotlight" }
     ],
     "goals": [ "give-the-agent-a-character", "perch-a-mascot-on-the-page" ],
-    "stamp": "d761926ee0618f5d"
+    "stamp": "4c15353b79b254d8"
   },
   {
     "page": "/agent-steps",
@@ -84,7 +84,7 @@
       { "text": "A destructive confirmation the app asks for", "instead": "/modal#destructive-confirm" }
     ],
     "goals": [ "show-the-agents-reasoning", "check-the-tools-an-agent-ran", "approve-an-agent-action", "answer-an-agents-question", "follow-an-agents-plan", "ask-an-agent" ],
-    "stamp": "100a1976b78ed596"
+    "stamp": "143577908c782f81"
   },
   {
     "page": "/agent-chat",
@@ -103,7 +103,7 @@
       { "text": "A spoken conversation", "instead": "/voice" }
     ],
     "goals": [ "highlight-what-the-agent-is-on", "show-an-answer-being-written", "show-context-usage", "ask-an-agent", "cite-sources", "rate-an-answer", "write-a-prompt", "choose-a-model", "suggest-the-rest", "act-on-selected-text", "restore-a-checkpoint" ],
-    "stamp": "e2141f9af392f1ac"
+    "stamp": "14a6f56c17a6fc14"
   },
   {
     "page": "/assistant-panels",
@@ -119,7 +119,7 @@
       { "text": "The conversation itself", "instead": "/agent-chat" }
     ],
     "goals": [ "dock-an-assistant", "keep-generated-work-open" ],
-    "stamp": "76943ef796f528d9"
+    "stamp": "c8b796081d443606"
   },
   {
     "page": "/voice",
@@ -135,6 +135,6 @@
       { "text": "A typed conversation with an agent", "instead": "/agent-chat" }
     ],
     "goals": [ "talk-to-an-agent", "pick-a-microphone" ],
-    "stamp": "ac6e5df646837a99"
+    "stamp": "1784f9f4066505e2"
   }
 ]

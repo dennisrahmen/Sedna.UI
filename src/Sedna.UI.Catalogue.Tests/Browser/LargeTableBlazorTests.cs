@@ -20,6 +20,7 @@ public class LargeTableBlazorTests(CatalogueAppFixture app)
 
         await page.GotoAsync(app.Url("/table-large"), new() { WaitUntil = WaitUntilState.Load });
         await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await Sedna.UI.Tests.TestSupport.ColourReader.Install(page);
         return page;
     }
 
@@ -80,8 +81,7 @@ public class LargeTableBlazorTests(CatalogueAppFixture app)
             s => {
                 const rows = [...s.querySelectorAll('tbody tr[aria-rowindex]')];
                 const bg = r => getComputedStyle(r.cells[0]).backgroundColor;
-                const clear = 'rgba(0, 0, 0, 0)';
-                return rows.filter(r => (+r.getAttribute('aria-rowindex') % 2 === 1) !== (bg(r) !== clear))
+                return rows.filter(r => (+r.getAttribute('aria-rowindex') % 2 === 1) !== (sednaColour.rgba(bg(r))[3] > 0))
                     .map(r => r.getAttribute('aria-rowindex') + ':' + bg(r));
             }
             """);

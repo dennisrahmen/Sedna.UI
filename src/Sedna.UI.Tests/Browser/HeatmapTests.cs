@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
@@ -100,8 +98,8 @@ public class HeatmapTests : ScriptTestBase
                    getComputedStyle(document.getElementById('c0')).outlineColor]
             """);
 
-        var steps = c.Take(5).Select(Luminance).ToArray();
-        var canvas = Luminance(c[5]);
+        var steps = await Luminance(page, [.. c.Take(5)]);
+        var canvas = (await Luminance(page, c[5]))[0];
         Assert.True(steps.Distinct().Count() == 5, $"The steps are not five colours in forced colours: {string.Join(" / ", c.Take(5))}.");
 
         // Each step is further from the canvas than the one before it.
@@ -113,16 +111,10 @@ public class HeatmapTests : ScriptTestBase
         Assert.NotEqual(c[5], c[7]);   // the empty cell's outline is not the canvas
     }
 
-    private static double Luminance(string css)
-    {
-        // A mix of two system colours serialises as color(srgb …) with channels from 0 to 1.
-        var srgb = Regex.Match(css, @"color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)");
-        var m = srgb.Success ? srgb : Regex.Match(css, @"rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)");
-        Assert.True(m.Success, $"\"{css}\" is not a colour this can read.");
-        var scale = srgb.Success ? 1.0 : 255;
-        double N(int g) => double.Parse(m.Groups[g].Value, CultureInfo.InvariantCulture) / scale;
-        return 0.2126 * N(1) + 0.7152 * N(2) + 0.0722 * N(3);
-    }
+    /// <summary>The luma of each colour — its encoded channels weighted — as the page's one reader paints it.</summary>
+    private static async Task<double[]> Luminance(IPage page, params string[] css) =>
+        [.. (await page.EvaluateAsync<double[][]>("list => list.map(c => sednaColour.rgb(c))", css))
+            .Select(c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255)];
 
     private static Task SetPalette(IPage page, string flags) =>
         Js.Run(page, """

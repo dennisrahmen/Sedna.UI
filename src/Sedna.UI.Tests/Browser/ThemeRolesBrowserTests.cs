@@ -28,8 +28,8 @@ public class ThemeRolesBrowserTests : ScriptTestBase
             }
             """, new[] { variant, contrast });
 
-        if (expected is null) Assert.NotEqual("rgb(255, 240, 246)", bg);
-        else Assert.Equal(expected, bg);
+        if (expected is null) Assert.NotEqual("rgb(255, 240, 246)", await ColourReader.Rgb(page, bg));
+        else Assert.Equal(expected, await ColourReader.Rgb(page, bg));
         Assert.Empty(errors);
     }
 }

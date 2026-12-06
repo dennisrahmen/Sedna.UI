@@ -157,6 +157,7 @@
 .file-item > i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
 .file-item-name { flex: 1; }
 .file-item-size { color: var(--muted); font-family: var(--font-mono); font-size-adjust: 0.52; flex-shrink: 0; }
+.file-item-size:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* Failed upload or a rejected type. The icon carries it too, so it is not colour
    alone. */
 .file-item--error { border-color: var(--danger-border); color: var(--danger-fg); }
@@ -240,7 +241,10 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    /* Not `baseline`: the title is trimmed to its capitals and padded back, so its baseline sits a
+       fraction off the untrimmed meta line's, and aligning them grew the box. Both are one line
+       tall, so the top edge is the line. */
+    align-items: flex-start;
     column-gap: var(--space-4);
     row-gap: var(--space-1);
 }

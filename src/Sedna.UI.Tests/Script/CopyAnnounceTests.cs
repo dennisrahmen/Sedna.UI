@@ -9,6 +9,7 @@ namespace Sedna.UI.Tests;
 /// Clipboard API alone and says false where there is none; <c>openTab</c> opens web and
 /// <c>blob:</c> addresses and refuses the rest.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public partial class CopyAnnounceTests : ScriptTestBase
 {
     private const string Body = """

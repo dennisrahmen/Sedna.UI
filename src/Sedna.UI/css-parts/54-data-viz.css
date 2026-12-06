@@ -57,9 +57,10 @@
 .bar-list-label {
     font-size: var(--text-3);
     color: var(--fg-soft);
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
 }
 .bar-list-track {
     display: block;
@@ -493,6 +494,7 @@
     inline-size: var(--gauge-size);
     block-size: calc(var(--gauge-size) / 2);
     overflow: clip;   /* the dial is a whole circle; its unused half adds nothing to the page */
+    min-width: 0;
     color: var(--viz-1);
     transition: --gauge-fill var(--motion-slow) ease;
 }

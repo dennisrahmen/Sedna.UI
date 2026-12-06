@@ -52,8 +52,33 @@ public class PdfPageTests(CatalogueAppFixture app)
         var errors = new List<string>();
         var page = await Open(errors);
 
-        var result = await page.EvaluateAsync<string>("""
-            () => {
+        var result = await page.EvaluateAsync<string>(Measure, false);
+        var parts = result.Split("; ");
+        Assert.True(parts.Length == 1, $"{BrowserEngine.Name}: {result}");
+        // What each engine says of itself. Where it says it has a viewer, it may draw the document in the object, which leaves
+        // the fallback unlaid out: Safari on Apple's platforms does, Playwright's WebKit on Linux does not.
+        Assert.Equal(BrowserEngine.IsWebKit ? "viewer flag true" : "viewer flag false", parts[0]);
+        Assert.Empty(errors);
+        await page.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task The_fallback_is_centred_and_inside_its_frame_when_the_object_has_no_viewer_to_take_it()
+    {
+        if (app.NoBrowser) return;
+        var errors = new List<string>();
+        var page = await Open(errors);
+
+        // An object of a type no browser draws shows its fallback in every engine on every platform, so the
+        // fallback's layout is held whether or not this machine has a PDF viewer.
+        var result = await page.EvaluateAsync<string>(Measure, true);
+        Assert.Equal("viewer flag " + (BrowserEngine.IsWebKit ? "true" : "false"), result);
+        Assert.Empty(errors);
+        await page.Context.CloseAsync();
+    }
+
+    private const string Measure = """
+            force => {
                 const out = [];
                 out.push('viewer flag ' + navigator.pdfViewerEnabled);
                 const frames = [...document.querySelectorAll('.pdf-frame')];
@@ -61,7 +86,14 @@ public class PdfPageTests(CatalogueAppFixture app)
                 for (const [i, frame] of frames.entries()) {
                     frame.scrollIntoView({ block: 'center' });
                     const f = frame.getBoundingClientRect();
-                    const obj = frame.querySelector(':scope > object');
+                    let obj = frame.querySelector(':scope > object');
+                    if (force) {
+                        const bare = obj.cloneNode(true);
+                        bare.setAttribute('type', 'application/x-sedna-no-viewer');
+                        bare.removeAttribute('data');
+                        obj.replaceWith(bare);
+                        obj = bare;
+                    }
                     const bar = frame.querySelector(':scope > .pdf-frame-bar');
                     const o = obj.getBoundingClientRect();
                     const barHeight = bar ? bar.getBoundingClientRect().height : 0;
@@ -92,7 +124,8 @@ public class PdfPageTests(CatalogueAppFixture app)
                     const fallback = obj.querySelector('.empty-state');
                     const b = fallback.getBoundingClientRect();
                     const shown = b.width > 0 && b.height > 0 && getComputedStyle(fallback).visibility !== 'hidden';
-                    if (!shown) out.push(`#${i} fallback hidden`);
+                    // Without a viewer the fallback is what the reader sees. Where the engine has one, it may have taken the object.
+                    if (!shown && (force || !navigator.pdfViewerEnabled)) out.push(`#${i} fallback hidden`);
                     if (shown) {
                         // Centred where the document would have been, inside the object's box.
                         const dx = (b.left + b.width / 2) - (o.left + o.width / 2);
@@ -105,13 +138,5 @@ public class PdfPageTests(CatalogueAppFixture app)
                 }
                 return out.join('; ');
             }
-            """);
-
-        var parts = result.Split("; ");
-        Assert.True(parts.Length == 1, $"{BrowserEngine.Name}: {result}");
-        // What each engine says of itself, and draws regardless.
-        Assert.Equal(BrowserEngine.IsWebKit ? "viewer flag true" : "viewer flag false", parts[0]);
-        Assert.Empty(errors);
-        await page.Context.CloseAsync();
-    }
+            """;
 }

@@ -102,11 +102,7 @@ public class TableModalLayoutTests : ScriptTestBase
         {
             var alpha = await page.EvaluateAsync<double>($$"""
                 () => {
-                    const c = getComputedStyle(document.getElementById('{{id}}')).backgroundColor;
-                    const k = document.createElement('canvas'); k.width = k.height = 1;
-                    const x = k.getContext('2d', { willReadFrequently: true });
-                    x.fillStyle = c; x.fillRect(0, 0, 1, 1);
-                    return x.getImageData(0, 0, 1, 1).data[3] / 255;
+                    return sednaColour.rgba(getComputedStyle(document.getElementById('{{id}}')).backgroundColor)[3];
                 }
                 """);
             Assert.Equal(1, alpha);
@@ -217,9 +213,9 @@ public class TableModalLayoutTests : ScriptTestBase
                 const s = getComputedStyle(document.getElementById('pinned')).boxShadow;
                 if (s === 'none') return false;
                 return s.split(/,(?![^(]*\))/).some(part => {
-                    const alpha = part.match(/rgba\([^)]*,\s*([\d.]+)\s*\)/);
-                    if (alpha && parseFloat(alpha[1]) === 0) return false;
-                    return /[1-9]/.test(part.replace(/rgba?\([^)]*\)/g, ''));
+                    const [colour] = sednaColour.find(part);
+                    if (colour && sednaColour.rgba(colour)[3] === 0) return false;
+                    return /[1-9]/.test(sednaColour.strip(part));
                 });
             }
             """);

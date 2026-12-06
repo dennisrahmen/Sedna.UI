@@ -6,6 +6,7 @@ namespace Sedna.UI.Tests;
 /// The pages of a multi-page form measured in a layout engine: the confirmation panel at the
 /// end and the question page's legend.
 /// </summary>
+[Collection(ClipboardCollection.Name)]
 public class FormFlowLayoutTests : ScriptTestBase
 {
     private static string Panel(string width, string reference) =>

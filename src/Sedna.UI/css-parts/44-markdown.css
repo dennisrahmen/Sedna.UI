@@ -254,7 +254,12 @@ html:has(.md-editor[data-md-fullscreen]) { overflow: hidden; }
    keyboard can reach the part that is off-screen. Alignment is the `align` attribute the
    renderer writes, which is what a GitHub-flavoured table says. */
 .markdown-body table { display: block; overflow-x: auto; overflow-y: hidden; max-inline-size: 100%; border-collapse: collapse; margin: 0.6em 0; }
-.markdown-body th, .markdown-body td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
+.markdown-body th, .markdown-body td {
+    padding: calc(var(--space-3) + var(--cap-gap)) var(--space-5);
+    border: 1px solid var(--border);
+    text-align: start;
+    text-box: trim-both cap alphabetic;
+}
 .markdown-body th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 .markdown-body :is(th, td)[align="center"] { text-align: center; }
 .markdown-body :is(th, td)[align="right"] { text-align: end; }

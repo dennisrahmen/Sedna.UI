@@ -204,15 +204,17 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('close', track, true);
     var watched = [];
     var observer = null;
+    function settle(fn) { try { fn(); } catch (e) { /* the next one still runs */ } }
     function check() {
         var gone = watched.filter(function (w) { return !w.el.isConnected; });
         if (!gone.length) return;
         watched = watched.filter(function (w) { return w.el.isConnected; });
         if (!watched.length && observer) { observer.disconnect(); observer = null; }
-        gone.forEach(function (w) { try { w.fn(); } catch (e) { /* the next one still runs */ } });
+        gone.forEach(function (w) { settle(w.fn); });
     }
     function whenGone(el, fn) {
         if (!el) return function () { };
+        if (!el.isConnected) { settle(fn); return function () { }; }
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {
@@ -1155,11 +1157,22 @@ window.sednaUi = window.sednaUi || {};
         closePopovers(scroller);
         closeCombos(scroller);
     }, true);
+    var openedFrom = new WeakMap();
+    function invokerOf(panel, source) {
+        return source || (ui.popover ? ui.popover.triggerOf(panel)
+            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+    }
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        var trigger = invokerOf(panel, e.source);
+        if (trigger) openedFrom.set(panel, trigger); else openedFrom.delete(panel);
+    }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
         if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
-        var trigger = ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+        var trigger = openedFrom.get(panel) || invokerOf(panel, null);
+        openedFrom.delete(panel);
         if (!trigger) return;
         ui._.layer.whenGone(trigger, function () {
             var now = ui.popover ? ui.popover.triggerOf(panel) : null;
@@ -4811,8 +4824,6 @@ window.sednaUi = window.sednaUi || {};
         moveRegion: function (step) { return moveRegion(step < 0 ? -1 : 1); }
     };
     var lastY = new WeakMap();
-    var SETTLE_MS = 400;
-    var settledAt = new WeakMap();
     document.addEventListener('scroll', function (e) {
         var bars = document.querySelectorAll('.bottombar[data-hide-on-scroll]');
         if (bars.length === 0) return;
@@ -4821,7 +4832,6 @@ window.sednaUi = window.sednaUi || {};
         if (!scroller || scroller.nodeType !== 1) return;
         var y = scroller.scrollTop;
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
-        if ((settledAt.get(scroller) || 0) > Date.now()) { lastY.set(scroller, y); return; }
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
         lastY.set(scroller, y);
@@ -4833,7 +4843,6 @@ window.sednaUi = window.sednaUi || {};
             if (away && !was && !bars[i].contains(document.activeElement)) bars[i].setAttribute('data-away', '');
             else if (!away && was) bars[i].removeAttribute('data-away');
             else continue;
-            settledAt.set(scroller, Date.now() + SETTLE_MS);
         }
     }, true);
     document.addEventListener('focusin', function (e) {
@@ -7144,7 +7153,6 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var STATE = '_sednaWorkflow';
     var PAUSED = 'data-follow-paused';
-    var READER = 1000;
     var LAND = 1000;
     function stepAtWork(canvas) {
         var running = canvas.querySelectorAll('.workflow-step[data-state="running"]');
@@ -7175,6 +7183,11 @@ window.sednaUi = window.sednaUi || {};
             detail: { following: following }
         }));
     }
+    function rangeOf(canvas) {
+        var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
+        var rtl = getComputedStyle(canvas).direction === 'rtl';
+        return { x0: rtl ? -maxX : 0, x1: rtl ? 0 : maxX, y0: 0, y1: maxY };
+    }
     function centre(canvas, smooth) {
         var state = canvas[STATE];
         var step = stepAtWork(canvas);
@@ -7186,30 +7199,52 @@ window.sednaUi = window.sednaUi || {};
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
+        var range = rangeOf(canvas);
+        var toX = Math.min(Math.max(left + dx, range.x0), range.x1);
+        var toY = Math.min(Math.max(top + dy, range.y0), range.y1);
+        var under = state.own;
+        state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top), at: { x: left, y: top }, carry: under ? { x: under.x - left, y: under.y - top } : null };
+        var mark = state.own;
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
-        clearTimeout(state.land);
         if (!smoothly) return;
-        state.land = setTimeout(function () {
-            if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
+        setTimeout(function () {
+            if (state.own === mark && !mark.moved) centre(canvas, false);
         }, LAND);
     }
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, input: 0, queued: 0, land: 0 };
-        function readerInput() { state.input = Date.now(); }
-        canvas.addEventListener('wheel', readerInput, { passive: true });
-        canvas.addEventListener('touchstart', readerInput, { passive: true });
-        canvas.addEventListener('pointerdown', readerInput);
-        canvas.addEventListener('keydown', readerInput);
-        canvas.addEventListener('scroll', function () {
-            if (Date.now() - state.input > READER) return;
+        var state = canvas[STATE] = { following: true, own: null, queued: 0 };
+        function judge() {
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
+        }
+        function mine() {
+            var o = state.own;
+            if (!o) return false;
+            var x = canvas.scrollLeft, y = canvas.scrollTop;
+            var d = Math.hypot(o.x - x, o.y - y);
+            if (d > Math.max(o.d, 1) + 0.5) {
+                var carry = o.carry;
+                if (!carry || (x - o.at.x) * carry.x + (y - o.at.y) * carry.y <= 0) { state.own = null; return false; }
+                o.d = d;
+                return true;
+            }
+            if (d < o.d - 0.5) {
+                o.carry = null;
+                o.d = d;
+                o.moved = true;
+            }
+            return true;
+        }
+        canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
+        canvas.addEventListener('scrollend', function () {
+            if (state.queued || (state.own && !state.own.moved)) return;
+            judge();
         });
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
             clearTimeout(state.queued);
-            state.queued = setTimeout(function () { centre(canvas, true); }, 0);
+            state.queued = setTimeout(function () { state.queued = 0; centre(canvas, true); }, 0);
         }).observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
         centre(canvas, false);
     }
@@ -8263,25 +8298,30 @@ window.sednaUi = window.sednaUi || {};
         var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
         if (!top && !bottom) return;
         var scrollers = scrollersOf(el);
-        for (var i = 0; i < scrollers.length; i++) {
-            var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
-            if (scroller) {
-                var box = scroller.getBoundingClientRect();
-                edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
-            } else {
-                edge = { top: 0, bottom: document.documentElement.clientHeight };
+        for (var pass = 0; pass < scrollers.length; pass++) {
+            var moved = false;
+            for (var i = 0; i < scrollers.length; i++) {
+                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+                if (scroller) {
+                    var box = scroller.getBoundingClientRect();
+                    edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+                } else {
+                    edge = { top: 0, bottom: document.documentElement.clientHeight };
+                }
+                if (rect.height > edge.bottom - edge.top - top - bottom) continue;
+                var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+                var by = 0;
+                if (rect.top < edge.top + top - 1) {
+                    if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+                } else if (rect.bottom > edge.bottom - bottom + 1) {
+                    if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                }
+                if (!by) continue;
+                moved = true;
+                if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+                else window.scrollBy({ top: by, behavior: 'instant' });
             }
-            if (rect.height > edge.bottom - edge.top - top - bottom) continue;
-            var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
-            var by = 0;
-            if (rect.top < edge.top + top - 1) {
-                if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
-            } else if (rect.bottom > edge.bottom - bottom + 1) {
-                if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
-            }
-            if (!by) continue;
-            if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
-            else window.scrollBy({ top: by, behavior: 'instant' });
+            if (!moved) break;
         }
     }
     document.addEventListener('focusin', function (e) {

@@ -102,7 +102,7 @@
 
 /* The panel. Its width is what the sidebar leaves beside the rail, and it holds that width
    while the sidebar closes over it (11-frame-sidebar.css). */
-.sidebar--areas > .nav { flex: 1; min-width: calc(var(--sidebar-width) - var(--nav-areas-width)); }
+.sidebar--areas > .nav { flex: 1; min-width: calc(var(--sidebar-width) - var(--nav-areas-width) - 1px); }
 
 /* The panel's heading sits on the brand's line, so the two columns share one
    divider across the top of the sidebar. */
@@ -123,4 +123,4 @@
 .nav-area-title:not(:has(> *)) { display: block; align-content: center; text-box: trim-both cap alphabetic; }
 /* The title is one row of --topbar-height, on the brand's line: one line of words, cut
    short with an ellipsis, never a second line spilling out of the row. */
-.nav-area-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-area-title { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }

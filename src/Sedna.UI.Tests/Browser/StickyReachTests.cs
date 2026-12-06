@@ -259,4 +259,49 @@ public class StickyReachTests : ScriptTestBase
         Assert.Equal(["0px", "0px", "0px"], margins[..3]);
         Assert.NotEqual("0px", margins[3]);
     }
+
+    /// <summary>
+    /// A field in a scroller of its own, whose sticky row sits partly below the viewport, is cleared of the row: the
+    /// row is found by what is painted, and what lies below the viewport is not painted until an outer scroll
+    /// brings it in, so one pass over the scrollers is not enough.
+    /// </summary>
+    [Theory]
+    [InlineData(695)]   // five pixels of the row are in the viewport
+    [InlineData(690)]
+    [InlineData(660)]
+    public async Task A_field_in_a_scroller_is_cleared_of_a_sticky_row_that_is_partly_below_the_viewport(int barTop)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <div style="height:500px"></div>
+            <div class="sedna-scroll" id="sc" style="height:360px">
+              <form>
+                <div style="height:200px"></div>
+                <input class="form-input" id="a">
+                <div style="height:60px"></div>
+                <textarea class="form-input" id="b" style="display:block; height:86px; box-sizing:border-box"></textarea>
+                <div style="height:400px"></div>
+                <div class="form-actions form-actions--sticky"><button class="btn" type="button">Cancel</button></div>
+              </form>
+            </div>
+            <div style="height:2000px"></div>
+            """);
+        await page.SetViewportSizeAsync(390, 700);
+        await Js.Frames(page, 3);
+        await page.Locator("#a").FocusAsync();
+        await Js.Frames(page, 3);
+        // The row's top at barTop in the viewport, and the textarea's foot 25 px under the row's top edge.
+        await Js.Run(page, """
+            () => {
+              const sc = document.getElementById('sc'), b = document.getElementById('b'), bar = sc.querySelector('.form-actions');
+              sc.scrollTop += b.getBoundingClientRect().bottom - (bar.getBoundingClientRect().top + 25);
+              window.scrollBy(0, bar.getBoundingClientRect().top - %BARTOP%);
+            }
+            """.Replace("%BARTOP%", barTop.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal));
+        await Js.Frames(page, 2);
+        await page.Keyboard.PressAsync(Keys.Tab);
+        await Js.Frames(page, 4);
+        Assert.Equal("b", await page.EvaluateAsync<string>("() => document.activeElement.id"));
+        Assert.Equal("", await page.EvaluateAsync<string>(FocusReach.Covered));
+    }
 }

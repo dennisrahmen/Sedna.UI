@@ -2784,9 +2784,10 @@ function edgeTools(g) {
         }
     }
     const soon = () => {
-        if (queued) return;
-        queued = true;
-        queueMicrotask(place);
+        if (!queued) {
+            queued = true;
+            queueMicrotask(place);
+        }
     };
     function onClick(ev) {
         const copy = ev.target.closest?.('[data-graph-edge-id]');
@@ -2802,12 +2803,14 @@ function edgeTools(g) {
         }
     }
     cy.on('viewport resize', soon);
+    cy.on('render', place);
     cy.on('position', 'node', soon);
     g.el.addEventListener('click', onClick);
     return {
         sync,
         destroy() {
             cy.off('viewport resize', soon);
+            cy.off('render', place);
             cy.off('position', 'node', soon);
             g.el.removeEventListener('click', onClick);
             for (const copy of copies.values()) copy.remove();

@@ -327,7 +327,8 @@ public class FrameLayoutTests : ScriptTestBase
         var mid = await page.EvaluateAsync<object[]>(probe);
         var midWidth = Convert.ToInt32(mid[0], System.Globalization.CultureInfo.InvariantCulture);
         Assert.True(midWidth is > 56 and < 220, $"The sidebar should be mid-way, it is {midWidth}px.");
-        Assert.Equal(220, Convert.ToInt32(mid[1], System.Globalization.CultureInfo.InvariantCulture));
+        // The full width less the sidebar's 1px edge: the column holds its inside, not a width that runs under the edge.
+        Assert.Equal(219, Convert.ToInt32(mid[1], System.Globalization.CultureInfo.InvariantCulture));
         Assert.Equal("static", (string)mid[2]);
         // `auto` to `1px` cannot interpolate, so without allow-discrete the size
         // snapped at once while position waited: a 1px-wide span in the flow,
@@ -355,7 +356,7 @@ public class FrameLayoutTests : ScriptTestBase
         var opening = await page.EvaluateAsync<object[]>(probe);
         var openingWidth = Convert.ToInt32(opening[0], System.Globalization.CultureInfo.InvariantCulture);
         Assert.True(openingWidth is > 56 and < 220, $"The sidebar should be opening, it is {openingWidth}px.");
-        Assert.Equal(220, Convert.ToInt32(opening[1], System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(219, Convert.ToInt32(opening[1], System.Globalization.CultureInfo.InvariantCulture));
         Assert.Equal("static", (string)opening[2]);
     }
 

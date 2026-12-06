@@ -393,3 +393,9 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
         transition: none;
     }
 }
+
+/* A title in the header's row, trimmed to its capitals with its leading in its padding. */
+.drawer-header :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}

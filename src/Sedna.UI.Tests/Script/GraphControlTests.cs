@@ -16,6 +16,8 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class GraphControlTests : GraphTestBase
 {
+    protected override bool OnPageClock => true;
+
     private static string Framed(string toolbar, string inside = Services, string attrs = "data-graph-eager") => $"""
         <div class="graph-frame" data-graph-frame>
           <div class="toolbar">{toolbar}</div>
@@ -255,7 +257,7 @@ public class GraphControlTests : GraphTestBase
             }
             """));
         await Heard(page, "sedna-graph-change");
-        await Js.Elapse(page, 300);
+        await page.Clock.RunForAsync(300);
 
         // Then one search, for all of it.
         var changes = await Log(page, "sedna-graph-change");

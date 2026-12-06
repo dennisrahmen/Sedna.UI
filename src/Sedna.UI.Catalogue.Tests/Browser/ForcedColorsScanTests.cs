@@ -33,6 +33,9 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
 
     private const int Scale = 2;
 
+    /// <summary>Where in the page an item is, for the message: x and y of its first rectangle.</summary>
+    private static string At(Seen seen, int k) => seen.Rects[k].Length > 0 && seen.Rects[k][0].Length > 1 ? $" at ({seen.Rects[k][0][0]:0}, {seen.Rects[k][0][1] + seen.Y:0})" : "";
+
     private sealed record Seen(double Y, bool[] Clear, double[][][] Rects, double[][][] Holes);
 
     /// <summary>Everything the example regions draw that can be measured: each word's rects and each leaf mark's box.</summary>
@@ -66,7 +69,7 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
             // An icon is a glyph its pseudo-element draws: measured as a mark, by its own pixels against its surroundings.
             if (el.tagName === 'I') { nodes.push({ kind: 'icon', node: null, el }); continue; }
             const c = getComputedStyle(el);
-            const alpha = v => { const m = v.match(/rgba?\(([^)]+)\)/); if (!m) return v && v !== 'transparent' ? 1 : 0; const q = m[1].split(/[ ,\/]+/); return q.length > 3 ? parseFloat(q[3]) : 1; };
+            const alpha = v => v ? sednaColour.rgba(v)[3] : 0;
             const paints = alpha(c.backgroundColor) > 0 || c.backgroundImage !== 'none'
               || ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && alpha(c['border' + s + 'Color']) > 0);
             if (!paints || c.backgroundImage.includes('url(')) continue;
@@ -161,13 +164,14 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                     new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
                 if (items.Count == 0) continue;
 
-                var height = await page.EvaluateAsync<double>("() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)");
+                // The page scrolls in `.page`, not in the window: bands go down that, and what they leave is brought to the middle.
+                await PageScroll.Install(page);
+                var maxScroll = await PageScroll.Max(page);
                 var viewport = page.ViewportSize!.Height;
                 var done = new HashSet<int>();
                 var scan = new List<string>();
-                for (double top = 0; ; top += viewport - 200)
+                async Task Band()
                 {
-                    await Js.Run(page, "y => window.scrollTo(0, y)", top);
                     await Js.Frames(page);
                     await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.None });
                     await Js.Frames(page);
@@ -193,20 +197,42 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
                             var large = item.FontSize >= 24 || (item.FontSize >= 18.66 && item.Weight >= 700);
                             var floor = large ? 3.0 : 4.5;
                             if (before.Ratio >= floor && after.Ratio < floor)
-                                scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground})");
+                                scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
                         }
                         else if (item.Kind == "icon")
                         {
                             // A graphic needs 3:1 against what it stands on.
                             if (before.Ratio >= 3.0 && after.Ratio < 3.0)
-                                scan.Add($"{item.Label}: an icon at {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground})");
+                                scan.Add($"{item.Label}: an icon at {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
                         }
                         else if (before.Ratio >= 1.25 && after.Ratio < 1.1)
-                            scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours");
+                            scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours{At(forcedSeen, item.K)}");
                     }
 
-                    if (top + viewport >= height - 1) break;
                 }
+
+                for (double top = 0; ; top += viewport - 200)
+                {
+                    await PageScroll.To(page, top);
+                    await Band();
+                    if (await page.EvaluateAsync<double>("() => window.sednaPage.pos()") >= maxScroll - 1) break;
+                }
+                // What the bands never showed whole and uncovered — inside a scroller of its own, say — is brought to the middle of the
+                // window and measured there; one that still cannot be is named, so every item collected is measured or accounted for.
+                var unshown = new List<string>();
+                foreach (var item in items.Where(i => !done.Contains(i.K)).ToList())
+                {
+                    if (done.Contains(item.K)) continue;
+                    await Js.Run(page, "k => window.__fcNodes[k].el.scrollIntoView({ block: 'center', inline: 'center' })", item.K);
+                    await Js.Frames(page);
+                    // Not wholly there and uncovered even in the middle of the window: named, with no pictures taken.
+                    if (!(await ReadAsync(page)).Clear[item.K]) { unshown.Add(item.Label); continue; }
+                    await Band();
+                    if (!done.Contains(item.K)) unshown.Add(item.Label);
+                }
+                if (items.Count != items.Count(i => done.Contains(i.K)) + unshown.Count)
+                    scan.Add($"{items.Count - items.Count(i => done.Contains(i.K)) - unshown.Count} of {items.Count} items were neither measured nor named as never shown");
+                if (unshown.Count > 0) output.WriteLine($"{route}: never shown whole: {string.Join(" | ", unshown.Take(3))}");
                 problems.AddRange(scan.Select(p => $"{(scheme == ColorScheme.Dark ? "dark" : "light")}: {p}"));
             }
             finally { await context.CloseAsync(); }
@@ -257,14 +283,20 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
         }
         if (n < 4) return null;
         var ground = counts.MaxBy(c => c.Value).Key;
-        var floor = Math.Max(3, n * (text ? 0.006 : 0.004));
+        var floor = (int)Math.Ceiling(Math.Max(3, n * (text ? 0.006 : 0.004)));
+        // The ink is as contrasting as the floor-th most contrasting pixel is: at least that many pixels are drawn that far from the
+        // ground. A count of exact colours would not find a thin glyph at a small size, which is drawn in many greys of one stroke.
+        var ordered = counts.Where(c => c.Key != ground).Select(c => (Colour: c.Key, Ratio: Ratio(c.Key, ground), c.Value))
+            .OrderByDescending(c => c.Ratio).ToList();
         var ink = ground;
         var best = 1.0;
-        foreach (var (colour, count) in counts)
+        var seen = 0;
+        foreach (var (colour, ratio, count) in ordered)
         {
-            if (count < floor) continue;
-            var ratio = Ratio(colour, ground);
+            seen += count;
+            if (seen < floor) continue;
             if (ratio > best) { best = ratio; ink = colour; }
+            break;
         }
         return new(best, $"#{ink:x6}", $"#{ground:x6}");
     }

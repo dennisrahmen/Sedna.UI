@@ -38,7 +38,7 @@
    and is the later file, so an icon avatar inside a chip silently took the chip's
    14px and --muted instead of its own 15px — and .chip--active then recoloured it. */
 .chip > i { font-size: var(--text-5); color: var(--muted); }
-.chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-label { overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 /* A 22px .avatar--sm in a 28px chip leaves EXACTLY 3px of clearance — the chip's
    min-height is the small control tier, its block padding is 2px and its border 1px,

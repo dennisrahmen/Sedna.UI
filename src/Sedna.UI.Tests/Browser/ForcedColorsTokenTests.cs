@@ -52,7 +52,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
             if (!text) continue;
             probe.style.backgroundColor = '';
             probe.style.setProperty('background-color', 'var(' + n + ')');
-            if (getComputedStyle(probe).backgroundColor === 'rgba(0, 0, 0, 0)' && !/transparent/.test(text)) {
+            if (sednaColour.rgba(getComputedStyle(probe).backgroundColor)[3] === 0 && !/transparent/.test(text)) {
               // Not a colour, or a transparent one. A colour with alpha 0 reads the same, which is
               // no paint at all.
               continue;
@@ -62,7 +62,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
             if (rest) {
               // A token registered as a colour is read back as the colour it computed to, which is a system
               // colour's own when the mode mapped it: compared as painted, with the system's.
-              if (/^(?:rgba?|color)\(/.test(text) && system.has(getComputedStyle(probe).backgroundColor)) continue;
+              if (sednaColour.isFunction(text) && system.has(getComputedStyle(probe).backgroundColor)) continue;
               out.push(n + ': ' + text);
             }
           }

@@ -26,7 +26,7 @@ public class ControlStateTests : ScriptTestBase
                 const ring = getComputedStyle(b, '::after');
                 return [idle.width - busy.width, idle.height - busy.height,
                         ring.borderTopColor === getComputedStyle(b).color ? 1 : 0,
-                        getComputedStyle(b).webkitTextFillColor === 'rgba(0, 0, 0, 0)' ? 1 : 0];
+                        sednaColour.rgba(getComputedStyle(b).webkitTextFillColor)[3] === 0 ? 1 : 0];
             }
             """);
 
@@ -172,7 +172,7 @@ public class ControlStateTests : ScriptTestBase
         Assert.Equal("none", styles[0]);
         Assert.NotEqual("none", styles[1]);
         // The swatch's own colour comes through --swatch, not a default.
-        Assert.NotEqual("rgba(0, 0, 0, 0)", styles[2]);
+        Assert.NotEqual(0, await ColourReader.Alpha(page, styles[2]));
         // The frame shows the same ring a focused field does.
         Assert.Equal(styles[4], styles[3]);
     }

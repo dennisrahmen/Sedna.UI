@@ -419,7 +419,8 @@ window.sednaUi = window.sednaUi || {};
                                       dialog that is closing and still matches :modal.
      ui._.layer.onChange(fn)          calls fn(closingDialog | null) whenever a modal
                                       dialog opens or closes.
-     ui._.layer.whenGone(el, fn)      calls fn once, when `el` leaves the document — a
+     ui._.layer.whenGone(el, fn)      calls fn once, when `el` leaves the document, or
+                                      at once if it already has — a
                                       trigger a render removed while its hint or its
                                       panel was showing. Returns a function that stops
                                       watching.
@@ -489,15 +490,19 @@ window.sednaUi = window.sednaUi || {};
     // One observer for every watched element, alive only while something is watched.
     var watched = [];
     var observer = null;
+    /* One watcher's callback must not stop the rest. */
+    function settle(fn) { try { fn(); } catch (e) { /* the next one still runs */ } }
     function check() {
         var gone = watched.filter(function (w) { return !w.el.isConnected; });
         if (!gone.length) return;
         watched = watched.filter(function (w) { return w.el.isConnected; });
         if (!watched.length && observer) { observer.disconnect(); observer = null; }
-        gone.forEach(function (w) { try { w.fn(); } catch (e) { /* the next one still runs */ } });
+        gone.forEach(function (w) { settle(w.fn); });
     }
     function whenGone(el, fn) {
         if (!el) return function () { };
+        // Already out of the document: there is no later mutation to wait for.
+        if (!el.isConnected) { settle(fn); return function () { }; }
         var entry = { el: el, fn: fn };
         watched.push(entry);
         if (!observer) {
@@ -2121,11 +2126,25 @@ window.sednaUi = window.sednaUi || {};
        button an open popover hangs off leaves the panel pointing at nothing. It closes,
        as it would on a scroll that moved the trigger away (ui._.layer.whenGone). A menu
        does the same from 22-menu.js, where it opens. */
+    /* What the panel hangs off is read when it opens — `beforetoggle` runs inside the call that opens
+       it — and not when `toggle` arrives, a task later, by which time a render may have removed the
+       invoker and left nothing to find. */
+    var openedFrom = new WeakMap();
+    function invokerOf(panel, source) {
+        return source || (ui.popover ? ui.popover.triggerOf(panel)
+            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+    }
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        var trigger = invokerOf(panel, e.source);
+        if (trigger) openedFrom.set(panel, trigger); else openedFrom.delete(panel);
+    }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
         if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
-        var trigger = ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+        var trigger = openedFrom.get(panel) || invokerOf(panel, null);
+        openedFrom.delete(panel);
         if (!trigger) return;
         ui._.layer.whenGone(trigger, function () {
             // A panel shared by many triggers may have moved on to another since.
@@ -7500,13 +7519,13 @@ window.sednaUi = window.sednaUi || {};
     // wherever on the page that happens. A few pixels either way is a trackpad settling,
     // not a decision.
     //
-    // The bar is in the flow, so its leaving makes the scroller taller — and near the
+    // The bar is in the flow, so its leaving makes the scroller taller — and at the
     // end of a page the browser answers by clamping scrollTop upwards, which reads as
-    // the reader scrolling back up and brings the bar straight back. So for a moment
-    // after the bar moves, the scroll position is followed but not acted on.
+    // the reader scrolling back up. That clamp is recognised by what it is, a move up that
+    // lands on the very end, and is the only movement the bar causes that is not acted on:
+    // a reader's reversal of direction past the threshold brings the bar back at once, in
+    // the same gesture.
     var lastY = new WeakMap();
-    var SETTLE_MS = 400;
-    var settledAt = new WeakMap();
 
     document.addEventListener('scroll', function (e) {
         var bars = document.querySelectorAll('.bottombar[data-hide-on-scroll]');
@@ -7518,10 +7537,8 @@ window.sednaUi = window.sednaUi || {};
 
         var y = scroller.scrollTop;
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
-        if ((settledAt.get(scroller) || 0) > Date.now()) { lastY.set(scroller, y); return; }
         // Up, and still at the very end: that is the browser clamping a scroller that grew,
-        // never the reader, who leaves the end on the way up. A loaded machine can deliver the
-        // clamp after the moment above has passed, so it is recognised, not only timed out.
+        // never the reader, who leaves the end on the way up.
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
         lastY.set(scroller, y);
@@ -7534,7 +7551,6 @@ window.sednaUi = window.sednaUi || {};
             if (away && !was && !bars[i].contains(document.activeElement)) bars[i].setAttribute('data-away', '');
             else if (!away && was) bars[i].removeAttribute('data-away');
             else continue;
-            settledAt.set(scroller, Date.now() + SETTLE_MS);
         }
     }, true);
 
@@ -11263,10 +11279,10 @@ window.sednaUi = window.sednaUi || {};
    adding it again jumps to the step at work.
 
    The scroll is smooth unless the reader asked for reduced motion. Only a scroll that
-   follows the reader's own input — a wheel, a touch, a press, a key — can release
-   following. The diagram also scrolls when this part centres a step, and when a render
-   changes its width under the scroll position, and neither of those is the reader
-   looking away.
+   is not this part's own can release following: this part marks the place it sends the
+   diagram to, and a scroll that moves away from that place is the reader's, whatever
+   input made it, and so is one this part's scroll comes to rest short of, with the step out of view. No input
+   is listened to.
 
    Out of view. Each part of a diagram — a step, a fork, a loop — that is well out of
    view carries
@@ -11284,8 +11300,6 @@ window.sednaUi = window.sednaUi || {};
 
     var STATE = '_sednaWorkflow';
     var PAUSED = 'data-follow-paused';
-    // How long after the reader's input a scroll still counts as theirs.
-    var READER = 1000;
     // How long a smooth scroll gets to start moving before it is landed at once.
     var LAND = 1000;
 
@@ -11325,6 +11339,20 @@ window.sednaUi = window.sednaUi || {};
         }));
     }
 
+    /* Whose scroll it is is decided by what the diagram can know, and by nothing the reader did. This part marks
+       the scroll it makes, with the place it sent the diagram to; a scroll event is its own while the diagram is
+       going to that place, each one nearer than the last, and the reader's when it moves away from it. The mark
+       is replaced when this part scrolls again, and when the scrolling comes to rest the step at work is looked for
+       once more; a scroll away from the place before that is the reader's. No input is listened
+       to: a wheel, a finger, a key or a press that moves the diagram away from the place is seen as that move, and
+       one that moves it toward the place or nowhere changes nothing the part would not have done itself. */
+    // The positions the diagram can be scrolled to, in the diagram's own direction.
+    function rangeOf(canvas) {
+        var maxX = canvas.scrollWidth - canvas.clientWidth, maxY = canvas.scrollHeight - canvas.clientHeight;
+        var rtl = getComputedStyle(canvas).direction === 'rtl';
+        return { x0: rtl ? -maxX : 0, x1: rtl ? 0 : maxX, y0: 0, y1: maxY };
+    }
+
     function centre(canvas, smooth) {
         var state = canvas[STATE];
         var step = stepAtWork(canvas);
@@ -11339,41 +11367,80 @@ window.sednaUi = window.sednaUi || {};
         var dy = ((node.top + node.height / 2) - (box.top + box.height / 2)) / zoom;
         var smoothly = smooth && !ui._.reducedMotion();
         var left = canvas.scrollLeft, top = canvas.scrollTop;
+        // Where it can go, in the direction the diagram runs: scrollLeft is 0 to the most in a left-to-right
+        // diagram and the most negative to 0 in a right-to-left one. A diagram that cannot scroll one way is
+        // held where it is that way.
+        var range = rangeOf(canvas);
+        var toX = Math.min(Math.max(left + dx, range.x0), range.x1);
+        var toY = Math.min(Math.max(top + dy, range.y0), range.y1);
+        // A scroll under way that is sent somewhere else still delivers the steps it had made: those are
+        // behind the new place, and are judged by the way the diagram was going.
+        var under = state.own;
+        state.own = { x: toX, y: toY, d: Math.hypot(toX - left, toY - top), at: { x: left, y: top }, carry: under ? { x: under.x - left, y: under.y - top } : null };
+        var mark = state.own;
         // To a place, not by an amount: a smooth scrollBy adds onto one still under way, so
-        // a burst of changes would overshoot by the sum of them. A diagram that cannot
-        // scroll one way is simply held where it is that way.
+        // a burst of changes would overshoot by the sum of them.
         canvas.scrollTo({ left: left + dx, top: top + dy, behavior: smoothly ? 'smooth' : 'auto' });
-        clearTimeout(state.land);
         if (!smoothly) return;
         // A smooth scroll runs on animation frames, and a tab that is not being painted
-        // gets none: one that has not moved by now is landed at once.
-        state.land = setTimeout(function () {
-            if (canvas.scrollLeft === left && canvas.scrollTop === top) centre(canvas, false);
+        // gets none, and no end to report: a scroll that has not made one step toward the place by then is landed at once.
+        // One that is moving is left to its end, and a reader's scroll or a later change takes the mark down.
+        setTimeout(function () {
+            if (state.own === mark && !mark.moved) centre(canvas, false);
         }, LAND);
     }
 
     function bind(canvas) {
         if (canvas[STATE]) return;
-        var state = canvas[STATE] = { following: true, input: 0, queued: 0, land: 0 };
+        var state = canvas[STATE] = { following: true, own: null, queued: 0 };
 
-        function readerInput() { state.input = Date.now(); }
-        canvas.addEventListener('wheel', readerInput, { passive: true });
-        canvas.addEventListener('touchstart', readerInput, { passive: true });
-        canvas.addEventListener('pointerdown', readerInput);
-        canvas.addEventListener('keydown', readerInput);
-
-        canvas.addEventListener('scroll', function () {
-            if (Date.now() - state.input > READER) return;
+        function judge() {
             var step = stepAtWork(canvas);
             setFollowing(canvas, !step || inView(canvas, step));
+        }
+        // Whether this scroll is the one this part made. It is, while the diagram is going to the place it was
+        // sent to: each scroll event is nearer to it than the one before. One that moves away from it is the
+        // reader's — a drag on an overlay scrollbar, a focus that scrolls, a selection that is dragged past the
+        // edge, a wheel, a finger or a key — and so is one that comes with the diagram already there, by the
+        // same measure. The steps a scroll that was sent somewhere else still delivers, going the way it was
+        // going, are the library's until the first one that is nearer the new place.
+        function mine() {
+            var o = state.own;
+            if (!o) return false;
+            var x = canvas.scrollLeft, y = canvas.scrollTop;
+            var d = Math.hypot(o.x - x, o.y - y);
+            if (d > Math.max(o.d, 1) + 0.5) {
+                // Away from the place. Until the first event that is nearer it, the way the diagram was going before it
+                // was sent here is still delivering what it had made, and each step of it is the library's.
+                var carry = o.carry;
+                if (!carry || (x - o.at.x) * carry.x + (y - o.at.y) * carry.y <= 0) { state.own = null; return false; }
+                o.d = d;
+                return true;
+            }
+            // Nearer: the scroll to the place is under way, and what it was doing before is over. An event that comes with the
+            // diagram where it was sent from is neither, and says nothing.
+            if (d < o.d - 0.5) {
+                o.carry = null;
+                o.d = d;
+                o.moved = true;
+            }
+            return true;
+        }
+        canvas.addEventListener('scroll', function () { if (!mine()) judge(); });
+        // A scroll this part made that comes to rest is looked at where it left the diagram: a reader who nudged it
+        // the same way, or a scroll that stopped short, leaves the step out of view, and that is the reader's.
+        canvas.addEventListener('scrollend', function () {
+            // The step at work has changed and the scroll to it is waiting, or has been sent and has not moved yet: the
+            // end that arrives is an earlier scroll's, not the end of the scroll to this step.
+            if (state.queued || (state.own && !state.own.moved)) return;
+            judge();
         });
-
         // One render rewrites several states at once — the step that finished and the
         // one that started — so the scroll waits for the last of them.
         new MutationObserver(function () {
             if (!canvas.hasAttribute('data-follow') || !state.following) return;
             clearTimeout(state.queued);
-            state.queued = setTimeout(function () { centre(canvas, true); }, 0);
+            state.queued = setTimeout(function () { state.queued = 0; centre(canvas, true); }, 0);
         }).observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
 
         // Opens on the step at work. A diagram that fits has nowhere to scroll to.
@@ -12793,14 +12860,17 @@ window.sednaUi = window.sednaUi || {};
    towards it) or past it (its parent is leaving). A compact toolbar that is shrunk is
    not measured, so the height written is the one it has when it is whole.
 
-   Focus is the one other thing it does. The stylesheet keeps what the keyboard reaches
-   clear of a sticky part with `scroll-margin`, which Chromium honours when it scrolls a
-   focused element into view and WebKit does not: Safari leaves a field it finds partly in
-   view where it is, under the part. So after the keyboard moves focus, a focused element that
-   a sticky or fixed box is over, inside the margin its own `scroll-margin-block` states, is
-   scrolled out of it, in every scroller round it. Nothing moves for a click or a tap, where
-   the browser has kept the element clear already, or for an element taller than the room
-   between the parts.
+   Focus is the one other thing it does. The stylesheet states how far a sticky part
+   covers as the `scroll-margin` of what the keyboard reaches, and a browser's own scroll
+   to a focused element honours that for a link or a button but not for a text field, which
+   it scrolls to its caret and not to its box. So after the keyboard moves focus, a focused
+   element that a sticky or fixed box is over, inside the margin its own `scroll-margin-block`
+   states, is scrolled out of it, in every scroller round it, and the scrollers are gone
+   over again until one moves nothing: what is over an element is found by what is painted,
+   and nothing is painted outside the viewport, so a part of an inner scroller that an outer
+   scroll has only now brought into view is found by the next pass. Nothing moves for a
+   click or a tap, where the browser has kept the element clear already, or for an element
+   taller than the room between the parts.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -13000,26 +13070,34 @@ window.sednaUi = window.sednaUi || {};
         var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
         if (!top && !bottom) return;
         var scrollers = scrollersOf(el);
-        for (var i = 0; i < scrollers.length; i++) {
-            var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
-            if (scroller) {
-                var box = scroller.getBoundingClientRect();
-                edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
-            } else {
-                edge = { top: 0, bottom: document.documentElement.clientHeight };
+        // A pass moves the element in each scroller that has a part over it, nearest first. What is over it is
+        // found by what is painted, and nothing is painted outside the viewport: a part of an inner scroller that
+        // an outer scroll brings into view is found by the next pass, so the passes go on until one moves nothing.
+        for (var pass = 0; pass < scrollers.length; pass++) {
+            var moved = false;
+            for (var i = 0; i < scrollers.length; i++) {
+                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+                if (scroller) {
+                    var box = scroller.getBoundingClientRect();
+                    edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+                } else {
+                    edge = { top: 0, bottom: document.documentElement.clientHeight };
+                }
+                if (rect.height > edge.bottom - edge.top - top - bottom) continue;
+                var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+                var by = 0;
+                // A pixel of play: a sub-pixel overlap of a fractional layout is not worth a scroll.
+                if (rect.top < edge.top + top - 1) {
+                    if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+                } else if (rect.bottom > edge.bottom - bottom + 1) {
+                    if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                }
+                if (!by) continue;
+                moved = true;
+                if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+                else window.scrollBy({ top: by, behavior: 'instant' });
             }
-            if (rect.height > edge.bottom - edge.top - top - bottom) continue;
-            var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
-            var by = 0;
-            // A pixel of play: a sub-pixel overlap of a fractional layout is not worth a scroll.
-            if (rect.top < edge.top + top - 1) {
-                if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
-            } else if (rect.bottom > edge.bottom - bottom + 1) {
-                if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
-            }
-            if (!by) continue;
-            if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
-            else window.scrollBy({ top: by, behavior: 'instant' });
+            if (!moved) break;
         }
     }
 

@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
@@ -137,9 +135,10 @@ public class ComparisonBarTests : ScriptTestBase
             }
             """);
 
-        var stripe = Parse(c[0]);
-        var card = Parse(c[3]);
-        var track = Over(Parse(c[2]), card);
+        var read = await Read(page, c[0], c[3], c[2]);
+        var stripe = read[0];
+        var card = read[1];
+        var track = Over(read[2], card);
 
         Assert.Contains("repeating-linear-gradient", c[1], StringComparison.Ordinal);
         Assert.Equal("none", c[4]);
@@ -172,11 +171,12 @@ public class ComparisonBarTests : ScriptTestBase
             ]
             """);
 
-        var card = Parse(c[3]);
-        var fill = Over(Parse(c[0]), card).Rgb;
-        var stripe = Parse(c[1]).Rgb;
-        var track = Over(Parse(c[2]), card).Rgb;
-        var line = Over(Parse(c[5]), card).Rgb;
+        var read = await Read(page, c[3], c[0], c[1], c[2], c[5]);
+        var card = read[0];
+        var fill = Over(read[1], card).Rgb;
+        var stripe = read[2].Rgb;
+        var track = Over(read[3], card).Rgb;
+        var line = Over(read[4], card).Rgb;
 
         Assert.Contains("repeating-linear-gradient", c[4], StringComparison.Ordinal);
         Assert.True(fill != track, $"The fill ({c[0]}) is the track's colour ({c[2]}) in forced colours.");
@@ -197,57 +197,11 @@ public class ComparisonBarTests : ScriptTestBase
             """, flags);
     }
 
-    private static readonly Regex RgbFunction = new(
-        @"rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)", RegexOptions.Compiled);
-
-    // A token mixed with transparent computes to color(srgb r g b / a), in the 0–1 range.
-    private static readonly Regex SrgbFunction = new(
-        @"color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*/\s*([\d.e-]+))?\s*\)", RegexOptions.Compiled);
-
-    // A colour worked out from a main colour is serialised as color(srgb-linear …), oklab() or oklch().
-    private static readonly Regex LinearFunction = new(
-        @"color\(srgb-linear\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*/\s*([\d.e-]+))?\s*\)", RegexOptions.Compiled);
-
-    private static readonly Regex OklabFunction = new(
-        @"ok(lab|lch)\(\s*([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:deg)?(?:\s*/\s*([\d.e-]+))?\s*\)", RegexOptions.Compiled);
-
-    private static double Encode(double linear)
+    /// <summary>A computed colour as the page's one reader paints it: channels from 0 to 1, and the alpha.</summary>
+    private static async Task<((double R, double G, double B) Rgb, double A)[]> Read(IPage page, params string[] css)
     {
-        linear = Math.Clamp(linear, 0, 1);
-        return linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.Pow(linear, 1 / 2.4) - 0.055;
-    }
-
-    private static ((double R, double G, double B) Rgb, double A) Parse(string css)
-    {
-        double N(Match m, int g) => double.Parse(m.Groups[g].Value, NumberStyles.Float, CultureInfo.InvariantCulture);
-
-        var linear = LinearFunction.Match(css);
-        if (linear.Success)
-            return ((Encode(N(linear, 1)), Encode(N(linear, 2)), Encode(N(linear, 3))), linear.Groups[4].Success ? N(linear, 4) : 1);
-
-        var ok = OklabFunction.Match(css);
-        if (ok.Success)
-        {
-            double l = N(ok, 2), a = N(ok, 3), b = N(ok, 4);
-            if (ok.Groups[1].Value == "lch")
-            {
-                var hue = b * Math.PI / 180;
-                (a, b) = (N(ok, 3) * Math.Cos(hue), N(ok, 3) * Math.Sin(hue));
-            }
-            var lp = Math.Pow(l + 0.3963377774 * a + 0.2158037573 * b, 3);
-            var mp = Math.Pow(l - 0.1055613458 * a - 0.0638541728 * b, 3);
-            var sp = Math.Pow(l - 0.0894841775 * a - 1.2914855480 * b, 3);
-            return ((Encode(4.0767416621 * lp - 3.3077115913 * mp + 0.2309699292 * sp),
-                     Encode(-1.2684380046 * lp + 2.6097574011 * mp - 0.3413193965 * sp),
-                     Encode(-0.0041960863 * lp - 0.7034186147 * mp + 1.7076147010 * sp)),
-                    ok.Groups[5].Success ? N(ok, 5) : 1);
-        }
-
-        var srgb = SrgbFunction.Match(css);
-        var m = srgb.Success ? srgb : RgbFunction.Match(css);
-        Assert.True(m.Success, $"\"{css}\" is not an rgb(), color(srgb), color(srgb-linear), oklab() or oklch() colour.");
-        var scale = srgb.Success ? 1 : 255;
-        return ((N(m, 1) / scale, N(m, 2) / scale, N(m, 3) / scale), m.Groups[4].Success ? N(m, 4) : 1);
+        var read = await page.EvaluateAsync<double[][]>("list => list.map(c => sednaColour.rgba(c))", css);
+        return [.. read.Select(c => ((c[0] / 255, c[1] / 255, c[2] / 255), c[3]))];
     }
 
     private static ((double R, double G, double B) Rgb, double A) Over(

@@ -474,6 +474,7 @@
     /* Clipped across for the ellipsis, never down: a tight line still keeps its
        descenders. */
     overflow-x: clip;
+    min-width: 0;
     color: var(--muted);
     font-size: var(--text-3);
     line-height: 1rem;
@@ -1590,4 +1591,13 @@
     grid-row: 2;
     color: var(--muted);
     font-size: var(--text-3);
+}
+
+/* The word beside this component's icon is a <span> of its own and the component is a flex row, so the word is a flex item and a
+   block container: its line is trimmed to its capitals, and the row's centring then centres them in every font, where it would
+   centre the font's whole line box (which an engine that rounds ascent and descent draws a pixel or more high). Only a span or a
+   strong with no class and nothing in it; the box is the line's own, as the padding gives back what the trim took. */
+:where(.workflow-label, .workflow-loop-count) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
 }
