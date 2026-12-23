@@ -82,6 +82,51 @@ public class WorkflowAwayTests : ScriptTestBase
         await page.WaitForFunctionAsync($"() => !({Away(0)})()");
     }
 
+    /// <summary>
+    /// A part marked away before the browser has laid it out has no size of its own to keep and folds
+    /// to nothing. Whether the page paints between the sweep's two frames is a race the engine decides,
+    /// so here it is always lost: the frames asked for are held and run in the task that adds the parts.
+    /// </summary>
+    [Theory]
+    [InlineData("a whole diagram")]
+    [InlineData("parts of a diagram")]
+    public async Task Parts_swept_before_they_are_ever_painted_keep_their_size(string added)
+    {
+        if (NoBrowser) return;
+        var whole = added == "a whole diagram";
+        var page = await Open($"""<div id="host">{(whole ? "" : Long(2))}</div><template id="more">{Long(40)}</template>""",
+            head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
+
+        var folded = await page.EvaluateAsync<string[]>("""
+            async whole => {
+                const painted = window.requestAnimationFrame.bind(window);
+                const frames = async n => { for (let i = 0; i < n; i++) await new Promise(r => painted(r)); };
+                await frames(6);
+
+                let held = [];
+                window.requestAnimationFrame = f => held.push(f);
+                const more = document.getElementById('more').content.cloneNode(true);
+                if (whole) document.getElementById('host').append(more);
+                else document.getElementById('wf').append(...[...more.querySelectorAll('.workflow > li')].slice(2));
+                // The observers have run once these are through, and nothing has been painted.
+                for (let i = 0; i < 4; i++) await null;
+                for (let i = 0; i < 2; i++) { const now = held; held = []; now.forEach(f => f(performance.now())); }
+                window.requestAnimationFrame = painted;
+                held.forEach(f => painted(f));
+                await frames(10);
+
+                // The second step is in view and never let go; the first has no wire before it.
+                const size = el => { const r = el.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); };
+                const steps = [...document.querySelectorAll('#wf > li')].slice(1);
+                const out = steps.filter(s => size(s) !== size(steps[0])).map(s => s.id + ' ' + size(s));
+                if (!steps[steps.length - 1].hasAttribute('data-workflow-away')) out.push('the last step was not let go');
+                return out;
+            }
+            """, whole);
+
+        Assert.True(folded.Length == 0, $"{added}: {string.Join(", ", folded)}");
+    }
+
     [Fact]
     public async Task A_diagram_taken_off_the_page_is_let_go_of_without_a_scroll()
     {
