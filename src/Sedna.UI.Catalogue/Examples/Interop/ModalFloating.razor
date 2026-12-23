@@ -1,0 +1,33 @@
+@inject ISednaUi Ui
+
+<div class="sedna-row-wrap">
+    <button class="btn" type="button" @onclick="@(() => Ui.ShowModalAsync("late-start"))">Ask about the late start</button>
+    <button class="btn" type="button" @onclick="@(() => Ui.ShowModalAsync("dock-note"))">Show the dock note</button>
+</div>
+
+<dialog class="modal modal--sm modal--floating" data-modeless data-movable id="late-start" aria-labelledby="late-start-title">
+    <form method="dialog">
+        <div class="modal-header">
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-move-handle aria-label="Move this window with the arrow keys"><i class="ri-drag-move-2-line"></i></button>
+            <h3 id="late-start-title">Start ORD-4212 late?</h3>
+            <button class="modal-close" aria-label="Close"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="modal-body"><p>The dock is still busy. You can go on working while you decide.</p></div>
+        <div class="modal-footer">
+            <button class="btn btn--ghost" type="button" @onclick="@(() => Ui.MoveDialogAsync("late-start", 0, 160))">Move down</button>
+            <button class="btn" value="wait">Wait</button>
+            <button class="btn btn--brand btn--solid" value="start">Start late</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="modal modal--sm modal--floating" data-modeless data-movable id="dock-note" aria-labelledby="dock-note-title">
+    <form method="dialog">
+        <div class="modal-header">
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-move-handle aria-label="Move this window with the arrow keys"><i class="ri-drag-move-2-line"></i></button>
+            <h3 id="dock-note-title">Dock 4</h3>
+            <button class="modal-close" aria-label="Close"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="modal-body"><p>Free again at 14:30.</p></div>
+    </form>
+</dialog>

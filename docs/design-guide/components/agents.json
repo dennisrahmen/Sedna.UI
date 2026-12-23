@@ -123,7 +123,7 @@
   },
   {
     "page": "/voice",
-    "useFor": "A spoken conversation with an agent: the stage, live captions, bars moving with the voice, the mic button and the choice of microphone.",
+    "useFor": "A spoken conversation with an agent: the stage, live captions as a short column or across a wall screen, bars moving with the voice, the mic button and the choice of microphone.",
     "combineWith": [
       { "page": "/agent-avatar#where-the-agent-is-the-page", "how": "The stage holds one thing to look at: a hero agent avatar, a hero orb or Mochi." },
       { "page": "/chat#flat-channel", "how": "The transcript is a flat chat beside the call, with the time into the call on each line." },

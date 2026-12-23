@@ -9,7 +9,7 @@ namespace Sedna.UI.Tests;
 public class LinkUnderlineTests : ScriptTestBase
 {
     private static readonly string[] Running = ["", "class=\"\"", "class=\"text-sm\"", "class=\"sedna-mt-12\"", "class=\"active\"", "class=\"sedna-push text-sm\""];
-    private static readonly string[] Linklike = ["btn", "btn btn--sm", "tab", "nav-link", "nav-link active", "list-row", "card", "chip", "cal-event", "page-link", "menu-item", "page-toc-link", "bottombar-item", "back-link"];
+    private static readonly string[] Linklike = ["btn", "btn btn--sm", "tab", "nav-link", "nav-link active", "list-row", "card", "chip", "cal-event", "page-link", "menu-item", "page-toc-link", "bottombar-item", "back-link", "brand", "bare-brand"];
 
     [Fact]
     public async Task Running_text_links_are_underlined_whatever_their_class_and_link_like_families_are_not()

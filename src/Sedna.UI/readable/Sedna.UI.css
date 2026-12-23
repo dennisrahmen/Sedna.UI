@@ -2454,7 +2454,7 @@ a:hover { text-decoration: underline; }
    told from text by their frame and keep `none` above. So a link with no class, `class=""`, a
    NavLink's `active` or a text utility is underlined, and a link that names a family below is not.
    A new family that can be an <a> is added to this list (`LinkUnderlineTests` reads the examples). */
-a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.nav-link):not(.nav-link-tool):not(.nav-area):not(.nav-status-card):not(.topbar-nav-link):not(.topbar-btn):not(.topbar-version):not(.bottombar-item):not(.list-row):not(.card):not(.stat):not(.chip):not(.cal-event):not(.cal-block):not(.cal-agenda-title):not(.file-tile):not(.file-tile-open):not(.file-item):not(.file-cell):not(.app-switcher-item):not(.menu-item):not(.tree-row):not(.source-card):not(.link-preview):not(.search-item):not(.inbox-item-title):not(.toast-body):not(.skip-link):not(.back-link):not(.back-to-top):not(.breadcrumb-item):not(.form-section-action):not(.user-signout):not(.workflow-node):not(.chat-mention):not(.chat-replies):not(.output-frame-loc):not(.media-open):not(.gallery):not(.th-sort):not(.brand) {
+a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.nav-link):not(.nav-link-tool):not(.nav-area):not(.nav-status-card):not(.topbar-nav-link):not(.topbar-btn):not(.topbar-version):not(.bottombar-item):not(.list-row):not(.card):not(.stat):not(.chip):not(.cal-event):not(.cal-block):not(.cal-agenda-title):not(.file-tile):not(.file-tile-open):not(.file-item):not(.file-cell):not(.app-switcher-item):not(.menu-item):not(.tree-row):not(.source-card):not(.link-preview):not(.search-item):not(.inbox-item-title):not(.toast-body):not(.skip-link):not(.back-link):not(.back-to-top):not(.breadcrumb-item):not(.form-section-action):not(.user-signout):not(.workflow-node):not(.chat-mention):not(.chat-replies):not(.output-frame-loc):not(.media-open):not(.gallery):not(.th-sort):not(.brand):not(.bare-brand) {
     text-decoration: underline;
     text-decoration-thickness: from-font;
     text-underline-offset: 0.14em;
@@ -2674,6 +2674,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     overflow: hidden;
 }
 .bare-brand  { display: flex; align-items: center; gap: var(--space-5); padding: 0 var(--space-7); font-size: var(--text-6); }
+/* As `.brand`: a wordmark that links home is told from text by its place, not by a line under it. */
+.bare-brand:hover { text-decoration: none; }
 .bare-brand .brand-logo { width: 28px; height: 28px; border-radius: var(--radius-surface); flex-shrink: 0; }
 
 /* The word beside this component's icon is a <span> of its own and the component is a flex row, so the word is a flex item and a
@@ -3143,9 +3145,14 @@ a.topbar-version--pre:hover {
 /* ── Information that may take two lines ────────────────────────────────────
    `.topbar-section--wrap` is for a section whose text is a sentence — a status, a notice, a
    last-sync line — rather than a label: it wraps onto a second line and ends in an ellipsis
-   after that, at a smaller size and a tighter line so both lines stand inside the bar. One
-   text per section, in one element that may hold inline words of its own; a stack of labels
-   keeps the one line each of the rule above.
+   after that. It keeps the bar's own text size, on a tighter line so both lines stand inside
+   the bar. One text per section, in one element that may hold inline words of its own; a stack
+   of labels keeps the one line each of the rule above.
+
+   It gives way before anything beside it: a sentence can take a second line, and a name or a
+   button beside it can only be cut. Its shrink factor is so far above the other items' that
+   their share of what is missing rounds to nothing: a tenth of a pixel would already end their
+   text in an ellipsis.
 
      <div class="topbar-section topbar-section--wrap">
        <span>Orders are read from the depot feed and may be a few minutes behind</span>
@@ -3155,9 +3162,9 @@ a.topbar-version--pre:hover {
    is still a name. */
 .topbar-section--wrap {
     white-space: normal;
-    font-size: var(--text-3);
     line-height: round(1.2em, 2px);
 }
+.topbar > .topbar-section.topbar-section--wrap { flex-shrink: 1000000000; }
 .topbar-section--wrap > :where(span, small, strong, em, b, time, a, p, div):not(.menu, .popover, .search-panel, .form-combo-panel, dialog) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -3395,6 +3402,19 @@ a.topbar-version--pre:hover {
     }
     .layout--flow:has(> .content > .bottombar) > .content > .page { --page-sticky-bottom: var(--bottombar-reach); }
 }
+
+/* Every other scroller holds what is positioned inside it, for the reason `.page` does: a
+   `.visually-hidden` column head or button label is absolutely positioned, and a scroller that is
+   not its containing block neither clips it nor scrolls it, so a table wider than its frame made
+   the whole page scroll sideways into nothing. At no specificity, so a scroller that is placed —
+   a sticky contents list, a panel — keeps its own position. A new scroller is added here
+   (`ScrollerContainmentTests` reads the stylesheet for them). */
+:where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
+    .nav-scroll, .nav-areas-list, .topbar-nav, .modal-body, .deck-body, .drawer-body, .editor-body, .md-preview, .markdown-body pre, .markdown-body table,
+    .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-frame:fullscreen,
+    .code-block pre, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
+    .drag-board, .media-transcript > ol, .palette-list, .cal-week-body, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
+    .inbox-list, .artifact-body, .output, .workflow) { position: relative; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
    A box that sticks to an edge of what scrolls covers whatever scrolls under it, and
@@ -6858,6 +6878,53 @@ dialog.modal[data-sedna-closing] {
     box-shadow: var(--shadow-modal), 0 0 0 100vmax var(--dialog-backdrop);
     animation: sedna-dim-out var(--sedna-exit-duration) var(--sedna-exit-easing) forwards;
 }
+/* ── A window beside the work ───────────────────────────────────────────────
+   `.modal--floating` on a `data-modeless` dialog is a small window that never blocks the page: no
+   backdrop, nothing inert, and whatever is under it stays usable. It opens under the topbar in the
+   middle of the window, on the drawer's rung: above the page and under a real modal, a menu and a
+   toast. A second one opens a step down and across, so the head of the first stays in reach
+   (26-move.js counts them in `--float-index`).
+
+     <dialog class="modal modal--sm modal--floating" data-modeless data-movable id="late" aria-labelledby="late-t">
+       <div class="modal-header">
+         <button class="btn btn--ghost btn--icon btn--sm" type="button" data-move-handle aria-label="Move this window"><i class="ri-drag-move-2-line"></i></button>
+         <h3 id="late-t">Late start</h3>
+         <button class="modal-close" type="button" aria-label="Close" command="close" commandfor="late">…</button>
+       </div>
+       …
+     </dialog>
+
+   `data-movable` lets the reader drag any `dialog.modal` by its header, and 26-move.js writes where
+   to in `--move-x` and `--move-y`. `translate` and not `transform`, which is the opening's. */
+dialog.modal--floating {
+    --modal-max-height: calc(100dvh - var(--topbar-height) - 2 * var(--space-8) - var(--safe-block-start) - var(--safe-block-end));
+    position: fixed;
+    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
+    inset-inline: 0;
+    margin: 0 auto;
+    max-width: min(var(--modal-width), calc(100% - 2 * var(--space-7)));
+    z-index: 490;
+}
+/* Closing, it fades where it stands. */
+dialog.modal--floating[data-sedna-closing] {
+    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
+    margin: 0 auto;
+    z-index: 490;
+}
+dialog.modal:is([data-movable], .modal--floating) {
+    --move-x: 0px;
+    --move-y: 0px;
+    --float-index: 0;
+    translate:
+        calc(var(--move-x) + var(--float-index) * var(--space-9))
+        calc(var(--move-y) + var(--float-index) * var(--space-9));
+}
+/* The whole header is the handle: a finger on it moves the window and scrolls nothing. */
+dialog.modal[data-movable] .modal-header { cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; }
+dialog.modal[data-movable] .modal-header > :is(h1, h2, h3, h4, h5, h6) { flex: 1; min-width: 0; }
+dialog.modal[data-movable] .modal-header:has(> [data-move-handle]) { gap: var(--space-4); }
+[data-move-handle] { cursor: move; touch-action: none; }
+
 /* A scroll that runs out inside a modal, or that starts on its backdrop, does not carry on to the
    page behind: every modal dialog — a modal, a drawer, a sheet, the palette, a lightbox — and the
    div forms of the same panels contain it, and so do the parts that scroll inside them. */
@@ -12506,9 +12573,11 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .tab[aria-selected="true"] .tab-count { background: var(--brand-tint); color: var(--brand-text); }
 
 .tab-panel { padding-top: var(--space-7); }
-/* A panel the tabs hide keeps no box: `hidden="until-found"` still lays the element out, so its
-   padding, border and margin would be space on the page. */
-.tab-panel[hidden] { padding: 0; border: 0; margin: 0; }
+/* A panel the tabs hide keeps no room: `hidden="until-found"` still lays the element out, so its
+   padding, border and margin would be space on the page, and in a column with a `gap` — a modal's
+   body, a drawer's, a `.sedna-col` — so would the gap on either side of it. Out of the flow it is
+   no item of that column, and find-in-page still reaches its words. */
+.tab-panel[hidden] { position: absolute; padding: 0; border: 0; margin: 0; }
 
 /* Tabs that share the row equally, so a short strip of them — four on a phone — stays
    in view without scrolling. A long label wraps onto a second line inside its tab, between
@@ -15920,6 +15989,10 @@ td.diff-gap { background: var(--surface-soft); }
        </div>
      </header>
 
+   The picture is an <img>, a <video> or a <canvas> the app draws on: `.page-head-image` lays any
+   of them out the same way. Something that moves stops for a reader who asked for reduced motion,
+   and that is the app's to do.
+
    An <img>, not a CSS `url()`: the app owns the picture, its `srcset`, its `loading`, its
    `fetchpriority` and its alternative text, and a stylesheet cannot carry any of them.
    `alt=""` when the picture only decorates the words beside it. The eyebrow is the
@@ -15985,6 +16058,7 @@ td.diff-gap { background: var(--surface-soft); }
 }
 /* The picture fills the head and is cropped to it, around `--hero-focus`. */
 .page-head-image {
+    display: block;
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -16005,7 +16079,7 @@ td.diff-gap { background: var(--surface-soft); }
         var(--hero-scrim-strong) var(--hero-hold-at),
         var(--hero-scrim-soft) var(--hero-end-at));
 }
-.page-head--hero > :is(.page-head-text, .page-head-actions) { position: relative; z-index: 2; }
+.page-head--hero > :is(.page-head-text, .page-head-actions, .page-head-foot) { position: relative; z-index: 2; }
 .page-head--hero .page-head-text {
     flex: 0 1 auto;
     inline-size: 100%;
@@ -16054,6 +16128,61 @@ td.diff-gap { background: var(--surface-soft); }
         var(--hero-scrim-strong) calc(50% + var(--hero-hold-at) / 2),
         var(--hero-scrim-soft) calc(50% + var(--hero-end-at) / 2));
 }
+
+/* ── The whole screen ────────────────────────────────────────────────────────
+   `.page-head--hero-fullscreen` is the start page in front of a sign-in: the head fills the
+   window from edge to edge, square and with no margin under it, so the page does not scroll by
+   that margin. It grows past the window when its words need more.
+
+     <header class="page-head page-head--hero page-head--hero-fullscreen page-head--hero-center page-head--hero-middle" data-variant="dark">
+       <canvas class="page-head-image" aria-hidden="true"></canvas>
+       <div class="page-head-text">
+         <span class="page-head-icon"><img src="…" alt=""></span>
+         <h1>Orders console</h1>
+         <p>Every order, from the shelf to the door.</p>
+       </div>
+       <div class="page-head-actions"><a class="btn btn--brand btn--solid btn--lg" href="…">Sign in</a></div>
+       <footer class="page-head-foot">© Northwind Retail</footer>
+     </header>
+
+   `.page-head-icon` is the app's icon on a tile above the title: an <img>, an <svg> or a glyph.
+   `.page-head-foot` is one quiet line at the foot of the head — a company, a version, the legal
+   links — and stays there wherever the words sit. Both work in a hero of any height. */
+.page-head--hero.page-head--hero-fullscreen {
+    --hero-height: 100dvh;
+    --hero-radius: 0px;
+    --hero-max: none;
+    margin-block: 0;
+    padding-block: calc(var(--hero-pad-block) + var(--safe-block-start)) calc(var(--hero-pad-block) + var(--safe-block-end));
+}
+.page-head-icon {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    margin-block-end: var(--space-7);
+    padding: var(--space-5);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-float);
+    color: var(--fg);
+    font-size: 2.25rem;
+}
+.page-head-icon > :is(img, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.page-head-foot {
+    inline-size: 100%;
+    max-inline-size: var(--hero-measure);
+    color: var(--fg-soft);
+    background: var(--hero-text-bg);
+    font-size: var(--text-3);
+    text-shadow: var(--hero-text-shadow);
+}
+/* The line goes to the foot and the words keep their place in the room above it: an auto margin
+   takes the free room before `justify-content` does. */
+.page-head--hero:is(.page-head--hero-top, .page-head--hero-middle) > .page-head-foot { margin-block-start: auto; }
+.page-head--hero.page-head--hero-middle:has(> .page-head-foot) > .page-head-text { margin-block-start: auto; }
 }
 
 /* ── 57-navigation-aids.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -26259,6 +26388,8 @@ button.inbox-item-title {
      </div>
 
    `.voice-caption-interim` is the words the recogniser may still change.
+   `.voice-caption--wide` takes the width it is given instead of a short column: the subtitle
+   line of a wall screen, where a sentence belongs on one line.
    `.voice-bars` is the agent's voice; `.voice-bars--mine` the reader's. A recorded clip
    is `.audio-wave`, not this — bars here follow a live level, not a stored one.
    `.btn-mic[data-state]` — listening, muted — on any `.btn`; listening rings out with
@@ -26281,6 +26412,7 @@ button.inbox-item-title {
     line-height: 1.45;
     text-wrap: balance;
 }
+.voice-caption--wide { inline-size: 100%; max-inline-size: none; }
 .voice-caption-interim { color: var(--muted); }
 .voice-controls { display: flex; align-items: center; gap: var(--space-6); }
 .voice-controls > .btn { inline-size: var(--control-height-lg); min-height: var(--control-height-lg); padding: 0; border-radius: 50%; justify-content: center; }
@@ -30625,7 +30757,11 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 
    `--scroll-fit-max` is what a viewport leaves under the topbar and the page's padding, and
    no less than a screenful of rows. Without the script the frame never scrolls. A pinned
-   column reads the frame's edges as it does a `.sedna-scroll-x`'s. */
+   column reads the frame's edges as it does a `.sedna-scroll-x`'s.
+
+   `data-scroll-page-first` on the frame gives a mouse wheel over it to the page until the frame
+   stands at the top of what scrolls it, under the parts that stick there, and to the frame from
+   then on (22-scroll-edge.js). */
 .sedna-scroll-fit { --scroll-fit-max: max(20rem, calc(100dvh - var(--topbar-height) - 2 * var(--page-pad))); }
 .sedna-scroll-fit[data-scroll-fit] {
     overflow: auto;

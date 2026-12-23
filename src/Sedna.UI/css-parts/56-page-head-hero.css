@@ -15,6 +15,10 @@
        </div>
      </header>
 
+   The picture is an <img>, a <video> or a <canvas> the app draws on: `.page-head-image` lays any
+   of them out the same way. Something that moves stops for a reader who asked for reduced motion,
+   and that is the app's to do.
+
    An <img>, not a CSS `url()`: the app owns the picture, its `srcset`, its `loading`, its
    `fetchpriority` and its alternative text, and a stylesheet cannot carry any of them.
    `alt=""` when the picture only decorates the words beside it. The eyebrow is the
@@ -80,6 +84,7 @@
 }
 /* The picture fills the head and is cropped to it, around `--hero-focus`. */
 .page-head-image {
+    display: block;
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -100,7 +105,7 @@
         var(--hero-scrim-strong) var(--hero-hold-at),
         var(--hero-scrim-soft) var(--hero-end-at));
 }
-.page-head--hero > :is(.page-head-text, .page-head-actions) { position: relative; z-index: 2; }
+.page-head--hero > :is(.page-head-text, .page-head-actions, .page-head-foot) { position: relative; z-index: 2; }
 .page-head--hero .page-head-text {
     flex: 0 1 auto;
     inline-size: 100%;
@@ -149,3 +154,58 @@
         var(--hero-scrim-strong) calc(50% + var(--hero-hold-at) / 2),
         var(--hero-scrim-soft) calc(50% + var(--hero-end-at) / 2));
 }
+
+/* ── The whole screen ────────────────────────────────────────────────────────
+   `.page-head--hero-fullscreen` is the start page in front of a sign-in: the head fills the
+   window from edge to edge, square and with no margin under it, so the page does not scroll by
+   that margin. It grows past the window when its words need more.
+
+     <header class="page-head page-head--hero page-head--hero-fullscreen page-head--hero-center page-head--hero-middle" data-variant="dark">
+       <canvas class="page-head-image" aria-hidden="true"></canvas>
+       <div class="page-head-text">
+         <span class="page-head-icon"><img src="…" alt=""></span>
+         <h1>Orders console</h1>
+         <p>Every order, from the shelf to the door.</p>
+       </div>
+       <div class="page-head-actions"><a class="btn btn--brand btn--solid btn--lg" href="…">Sign in</a></div>
+       <footer class="page-head-foot">© Northwind Retail</footer>
+     </header>
+
+   `.page-head-icon` is the app's icon on a tile above the title: an <img>, an <svg> or a glyph.
+   `.page-head-foot` is one quiet line at the foot of the head — a company, a version, the legal
+   links — and stays there wherever the words sit. Both work in a hero of any height. */
+.page-head--hero.page-head--hero-fullscreen {
+    --hero-height: 100dvh;
+    --hero-radius: 0px;
+    --hero-max: none;
+    margin-block: 0;
+    padding-block: calc(var(--hero-pad-block) + var(--safe-block-start)) calc(var(--hero-pad-block) + var(--safe-block-end));
+}
+.page-head-icon {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    margin-block-end: var(--space-7);
+    padding: var(--space-5);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-float);
+    color: var(--fg);
+    font-size: 2.25rem;
+}
+.page-head-icon > :is(img, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.page-head-foot {
+    inline-size: 100%;
+    max-inline-size: var(--hero-measure);
+    color: var(--fg-soft);
+    background: var(--hero-text-bg);
+    font-size: var(--text-3);
+    text-shadow: var(--hero-text-shadow);
+}
+/* The line goes to the foot and the words keep their place in the room above it: an auto margin
+   takes the free room before `justify-content` does. */
+.page-head--hero:is(.page-head--hero-top, .page-head--hero-middle) > .page-head-foot { margin-block-start: auto; }
+.page-head--hero.page-head--hero-middle:has(> .page-head-foot) > .page-head-text { margin-block-start: auto; }

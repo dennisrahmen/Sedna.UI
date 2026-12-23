@@ -2744,7 +2744,51 @@ window.sednaUi = window.sednaUi || {};
             if (el) mark(el);
         }
     });
+    function dockOf(frame, scroller) {
+        var edge = 0, pad = 0;
+        if (scroller) {
+            edge = scroller.getBoundingClientRect().top + scroller.clientTop;
+            pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+        }
+        var dock = edge + pad;
+        for (var at = frame; at && at !== scroller && at !== document.documentElement; at = at.parentElement) {
+            for (var s = at.previousElementSibling; s; s = s.previousElementSibling) {
+                var style = getComputedStyle(s);
+                if (style.position !== 'sticky' || style.top === 'auto') continue;
+                var band = s.classList.contains('toolbar--sticky') ? parseFloat(style.getPropertyValue('--toolbar-sticky-pad')) || 0 : 0;
+                dock = Math.max(dock, edge + pad + parseFloat(style.top) + s.getBoundingClientRect().height + band);
+            }
+        }
+        return dock;
+    }
+    function scrollsInside(target, frame) {
+        for (var p = target; p && p !== frame; p = p.parentElement) {
+            var o = getComputedStyle(p).overflowY;
+            if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return true;
+        }
+        return false;
+    }
+    function pageFirst(e) {
+        var frame = e.currentTarget;
+        if (e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (!frame.hasAttribute('data-scroll-page-first') || !frame.hasAttribute('data-scroll-fit')) return;
+        if (scrollsInside(e.target, frame)) return;
+        var scroller = ui._.scrollerOf(frame), page = scroller || document.scrollingElement;
+        var off = frame.getBoundingClientRect().top - dockOf(frame, scroller);
+        if (Math.abs(off) <= 1 || (off < 0 && e.deltaY > 0)) return;
+        var room = e.deltaY > 0 ? page.scrollHeight - page.clientHeight - page.scrollTop : page.scrollTop;
+        if (room <= 1) return;
+        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight : 1);
+        if ((off > 0) === (by > 0) && Math.abs(by) > Math.abs(off)) by = off;
+        e.preventDefault();
+        page.scrollBy({ top: by, behavior: 'instant' });
+    }
+    var wheeled = new WeakSet();
     function mark(el) {
+        if (el.hasAttribute('data-scroll-page-first') && !wheeled.has(el)) {
+            wheeled.add(el);
+            el.addEventListener('wheel', pageFirst, { passive: false });
+        }
         var max = el.scrollWidth - el.clientWidth;
         if (el.classList.contains('sedna-scroll-fit')) el.toggleAttribute('data-scroll-fit', max > 1);
         var pos = Math.abs(el.scrollLeft);
@@ -6471,6 +6515,126 @@ window.sednaUi = window.sednaUi || {};
         if (e.key !== 'Escape' || ui._.composing(e)) return;
         var page = pageZone();
         if (page && page.classList.contains(OVER)) setPage(false);
+    });
+})(window.sednaUi);
+(function (ui) {
+    var STEP = 16, KEEP = 48;
+    var CONTROL = 'a[href], button, input, select, textarea, summary, label, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+    function dialogOf(ref) {
+        var d = typeof ref === 'string' ? document.getElementById(ref) : ref;
+        return d instanceof Element && d.matches('dialog.modal[data-movable]') ? d : null;
+    }
+    function at(d) {
+        return {
+            x: parseFloat(d.style.getPropertyValue('--move-x')) || 0,
+            y: parseFloat(d.style.getPropertyValue('--move-y')) || 0
+        };
+    }
+    function place(d, x, y) {
+        var was = at(d), head = (d.querySelector('.modal-header') || d).getBoundingClientRect();
+        if (d.open && head.width) {
+            var root = document.documentElement, keep = Math.min(KEEP, head.width);
+            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, x - was.x));
+            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, y - was.y));
+            x = was.x + dx;
+            y = was.y + dy;
+        }
+        x = Math.round(x);
+        y = Math.round(y);
+        if (x === was.x && y === was.y) return false;
+        d.style.setProperty('--move-x', x + 'px');
+        d.style.setProperty('--move-y', y + 'px');
+        return true;
+    }
+    function reset(d) {
+        var was = at(d);
+        d.style.removeProperty('--move-x');
+        d.style.removeProperty('--move-y');
+        return was.x !== 0 || was.y !== 0;
+    }
+    ui.move = {
+        by: function (ref, x, y) {
+            var d = dialogOf(ref);
+            if (!d) return false;
+            var was = at(d);
+            return place(d, was.x + (Number(x) || 0), was.y + (Number(y) || 0));
+        },
+        reset: function (ref) {
+            var d = dialogOf(ref);
+            return d ? reset(d) : false;
+        }
+    };
+    var drag = null;
+    document.addEventListener('pointerdown', function (e) {
+        if (drag || e.button !== 0 || e.defaultPrevented || !(e.target instanceof Element)) return;
+        var head = e.target.closest('.modal-header');
+        var d = head ? dialogOf(head.closest('dialog')) : null;
+        if (!d || !d.open) return;
+        if (!e.target.closest('[data-move-handle]')) {
+            var control = e.target.closest(CONTROL);
+            if (control && head.contains(control)) return;
+        }
+        var from = at(d);
+        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from };
+        try { head.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has gone already */ }
+    });
+    document.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        place(drag.d, drag.from.x + e.clientX - drag.x, drag.from.y + e.clientY - drag.y);
+    });
+    function end(e) { if (drag && e.pointerId === drag.id) drag = null; }
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !drag || ui._.composing(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var was = drag;
+        drag = null;
+        place(was.d, was.from.x, was.from.y);
+    }, true);
+    var KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    document.addEventListener('keydown', function (e) {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !(e.target instanceof Element) || ui._.composing(e)) return;
+        if (!e.target.closest('[data-move-handle]')) return;
+        var d = dialogOf(e.target.closest('dialog'));
+        if (!d) return;
+        if (e.key === 'Home') {
+            e.preventDefault();
+            reset(d);
+            return;
+        }
+        var way = KEYS[e.key];
+        if (!way) return;
+        e.preventDefault();
+        var step = e.shiftKey ? 4 * STEP : STEP, was = at(d);
+        place(d, was.x + way[0] * step, was.y + way[1] * step);
+    });
+    function index(d) {
+        var taken = {}, others = document.querySelectorAll('dialog.modal--floating[open]');
+        for (var i = 0; i < others.length; i++) {
+            if (others[i] !== d) taken[others[i].style.getPropertyValue('--float-index') || '0'] = true;
+        }
+        var n = 0;
+        while (taken[n]) n++;
+        if (n) d.style.setProperty('--float-index', String(n));
+        else d.style.removeProperty('--float-index');
+    }
+    function settle(d) {
+        if (!dialogOf(d)) return;
+        var now = at(d);
+        place(d, now.x, now.y);
+    }
+    function opened(d) {
+        if (d.tagName !== 'DIALOG' || !d.open) return;
+        if (d.matches('.modal--floating')) index(d);
+        settle(d);
+    }
+    new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) opened(records[i].target);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
+    window.addEventListener('resize', function () {
+        document.querySelectorAll('dialog.modal[data-movable][open]').forEach(settle);
     });
 })(window.sednaUi);
 (function (ui) {

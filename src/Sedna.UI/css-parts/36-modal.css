@@ -136,6 +136,53 @@ dialog.modal[data-sedna-closing] {
     box-shadow: var(--shadow-modal), 0 0 0 100vmax var(--dialog-backdrop);
     animation: sedna-dim-out var(--sedna-exit-duration) var(--sedna-exit-easing) forwards;
 }
+/* ── A window beside the work ───────────────────────────────────────────────
+   `.modal--floating` on a `data-modeless` dialog is a small window that never blocks the page: no
+   backdrop, nothing inert, and whatever is under it stays usable. It opens under the topbar in the
+   middle of the window, on the drawer's rung: above the page and under a real modal, a menu and a
+   toast. A second one opens a step down and across, so the head of the first stays in reach
+   (26-move.js counts them in `--float-index`).
+
+     <dialog class="modal modal--sm modal--floating" data-modeless data-movable id="late" aria-labelledby="late-t">
+       <div class="modal-header">
+         <button class="btn btn--ghost btn--icon btn--sm" type="button" data-move-handle aria-label="Move this window"><i class="ri-drag-move-2-line"></i></button>
+         <h3 id="late-t">Late start</h3>
+         <button class="modal-close" type="button" aria-label="Close" command="close" commandfor="late">…</button>
+       </div>
+       …
+     </dialog>
+
+   `data-movable` lets the reader drag any `dialog.modal` by its header, and 26-move.js writes where
+   to in `--move-x` and `--move-y`. `translate` and not `transform`, which is the opening's. */
+dialog.modal--floating {
+    --modal-max-height: calc(100dvh - var(--topbar-height) - 2 * var(--space-8) - var(--safe-block-start) - var(--safe-block-end));
+    position: fixed;
+    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
+    inset-inline: 0;
+    margin: 0 auto;
+    max-width: min(var(--modal-width), calc(100% - 2 * var(--space-7)));
+    z-index: 490;
+}
+/* Closing, it fades where it stands. */
+dialog.modal--floating[data-sedna-closing] {
+    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
+    margin: 0 auto;
+    z-index: 490;
+}
+dialog.modal:is([data-movable], .modal--floating) {
+    --move-x: 0px;
+    --move-y: 0px;
+    --float-index: 0;
+    translate:
+        calc(var(--move-x) + var(--float-index) * var(--space-9))
+        calc(var(--move-y) + var(--float-index) * var(--space-9));
+}
+/* The whole header is the handle: a finger on it moves the window and scrolls nothing. */
+dialog.modal[data-movable] .modal-header { cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; }
+dialog.modal[data-movable] .modal-header > :is(h1, h2, h3, h4, h5, h6) { flex: 1; min-width: 0; }
+dialog.modal[data-movable] .modal-header:has(> [data-move-handle]) { gap: var(--space-4); }
+[data-move-handle] { cursor: move; touch-action: none; }
+
 /* A scroll that runs out inside a modal, or that starts on its backdrop, does not carry on to the
    page behind: every modal dialog — a modal, a drawer, a sheet, the palette, a lightbox — and the
    div forms of the same panels contain it, and so do the parts that scroll inside them. */

@@ -253,6 +253,17 @@
     "avoid": "Setting the picture as a CSS background: the app then cannot give it a srcset, a loading hint or an alternative text."
   },
   {
+    "id": "welcome-before-the-sign-in",
+    "goal": "Let the user arrive on a full screen that says what the app is and leads to the sign-in",
+    "phrases": [ "landing page", "full screen hero", "welcome screen", "animated background", "splash page" ],
+    "answer": [
+      { "page": "/structure#a-whole-screen-before-the-sign-in", "role": "primary" },
+      { "page": "/structure#with-a-picture", "role": "part" }
+    ],
+    "how": "A .page-head--hero with .page-head--hero-fullscreen, centred with .page-head--hero-center and .page-head--hero-middle: an <img>, a <video> or a <canvas> as .page-head-image, the app's icon in .page-head-icon, one large sign-in button and a .page-head-foot line.",
+    "avoid": "A picture that keeps moving for a reader who asked for reduced motion."
+  },
+  {
     "id": "read-light-text-on-a-dark-band",
     "goal": "Let the user read text and buttons on a band that stays dark in both variants",
     "phrases": [ "always dark section", "dark section on a light page", "inverse surface", "buttons on a dark photo", "text on an image overlay" ],

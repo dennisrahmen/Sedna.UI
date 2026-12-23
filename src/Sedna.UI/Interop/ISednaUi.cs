@@ -409,6 +409,22 @@ public interface ISednaUi
     /// </remarks>
     Task<bool> ResizeByStepsAsync(ElementReference handle, double steps);
 
+    /// <summary>
+    /// Moves an open <c>dialog.modal</c> that carries <c>data-movable</c>, as a button the app writes
+    /// would, where dragging its header is not the only way to move it.
+    /// </summary>
+    /// <param name="id">The dialog's id.</param>
+    /// <param name="x">Pixels to the right; negative to the left.</param>
+    /// <param name="y">Pixels down; negative up.</param>
+    /// <returns><see langword="true"/> when the dialog moved.</returns>
+    /// <remarks>Within the same bounds as a drag: the header never leaves the window.</remarks>
+    Task<bool> MoveDialogAsync(string id, double x, double y);
+
+    /// <summary>Puts a dialog moved by the reader or by <see cref="MoveDialogAsync"/> back where it opens.</summary>
+    /// <param name="id">The dialog's id.</param>
+    /// <returns><see langword="true"/> when the dialog had been moved.</returns>
+    Task<bool> ResetDialogPositionAsync(string id);
+
     /// <summary>Scrolls the frame's page column back to the top.</summary>
     /// <returns>A task that completes once it is scrolled.</returns>
     /// <remarks>

@@ -1,7 +1,7 @@
 [
   {
     "page": "/structure",
-    "useFor": "The parts that hold a page together: its title row with the actions for the whole page, a head with a picture for a start page, a band that keeps its own variant, a break between sections, and an aside in the content.",
+    "useFor": "The parts that hold a page together: its title row with the actions for the whole page, a head with a picture for a start page, or one that fills the screen before a sign-in, a band that keeps its own variant, a break between sections, and an aside in the content.",
     "combineWith": [
       { "page": "/breadcrumbs#above-the-page-head", "how": "A .breadcrumb straight above the page head, for a record a few levels deep." },
       { "page": "/frame#spacing-between-sections", "how": "The page head is the first child of .page, and the page's own rhythm spaces every section after it." },
@@ -19,7 +19,7 @@
       { "text": "Separating sub-sections inside one card", "instead": "/card#sections-inside-one-body" },
       { "text": "A block of code or output to copy", "instead": "/code-blocks" }
     ],
-    "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
+    "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "welcome-before-the-sign-in", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
     "stamp": "1531d5741d371d6f"
   },
   {
