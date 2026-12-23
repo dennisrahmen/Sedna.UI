@@ -200,6 +200,8 @@ public class PageLoadTests(CatalogueAppFixture app)
                 return Array.from(demo.querySelectorAll('*')).filter(el => {
                     const style = getComputedStyle(el);
                     if (style.display === 'none' || style.visibility === 'hidden') return false;
+                    // Nor what is laid out and not drawn: a tab panel kept for find-in-page is out of the flow until it is shown.
+                    if (!el.checkVisibility()) return false;
 
                     // The top layer is not in the box at all and is not meant to be.
                     if (el.matches(':popover-open') || el.matches('dialog[open]')) return false;

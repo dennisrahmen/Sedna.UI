@@ -130,7 +130,7 @@
     "src/Sedna.UI/js-parts/26-panels.js": "df8fd1ddb24b66b1"
   },
   "/structure": {
-    "src/Sedna.UI.Catalogue/Components/Pages/Structure.razor": "c14a42c610c87a51",
+    "src/Sedna.UI.Catalogue/Components/Pages/Structure.razor": "d6cc5b4c83fe8ac1",
     "src/Sedna.UI.Catalogue/Examples/Structure/Callouts.razor": "db2ec493c5d11c5b",
     "src/Sedna.UI.Catalogue/Examples/Structure/DarkBand.razor": "fa53c429d92897e2",
     "src/Sedna.UI.Catalogue/Examples/Structure/Dividers.razor": "1d076e93f2f2215c",

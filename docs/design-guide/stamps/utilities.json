@@ -19,7 +19,7 @@
     "src/Sedna.UI/css-parts/80-utilities.css": "5d8669949d141299"
   },
   "/utility-scroll": {
-    "src/Sedna.UI.Catalogue/Components/Pages/UtilityScroll.razor": "e26a6321a3f7a042",
+    "src/Sedna.UI.Catalogue/Components/Pages/UtilityScroll.razor": "4831b8db319e3c1a",
     "src/Sedna.UI.Catalogue/Examples/UtilityScroll/Fit.razor": "209b45ec1e145610",
     "src/Sedna.UI.Catalogue/Examples/UtilityScroll/Horizontal.razor": "10f350dedf46d6ea",
     "src/Sedna.UI.Catalogue/Examples/UtilityScroll/PageFirst.razor": "e4f801e0993a4faa",

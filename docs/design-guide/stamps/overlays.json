@@ -22,7 +22,7 @@
     "src/Sedna.UI/js-parts/42-modal.js": "de6bc760de3f0c24"
   },
   "/modal": {
-    "src/Sedna.UI.Catalogue/Components/Pages/Modal.razor": "2d0c14059ff41baf",
+    "src/Sedna.UI.Catalogue/Components/Pages/Modal.razor": "8027158388f61eb7",
     "src/Sedna.UI.Catalogue/Examples/Interop/ConfirmFromCsharp.razor": "bba91593a5edcd7d",
     "src/Sedna.UI.Catalogue/Examples/Interop/EditWebhook.razor": "d1e061c9ca12acf8",
     "src/Sedna.UI.Catalogue/Examples/Interop/ModalFloating.razor": "5ca1bdf96744db85",
