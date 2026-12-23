@@ -25,7 +25,6 @@ namespace Sedna.UI.Catalogue.Tests;
 /// </para>
 /// </remarks>
 [Collection(CatalogueAppCollection.Name)]
-[Trait(ScanKind.Name, ScanKind.Scan)]
 public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper output)
 {
     /// <summary>
@@ -142,7 +141,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         finally { await context.CloseAsync(); }
     }
 
+    // The trait is the scan's alone: the self-tests beside it walk no page list, so they run once with the
+    // catalogue's other tests and not again in every shard.
     [Theory]
+    [Trait(ScanKind.Name, ScanKind.Scan)]
     [MemberData(nameof(Pages))]
     public async Task Every_row_and_every_box_paints_on_its_centre_line(string route)
     {
@@ -254,6 +256,41 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         Assert.Contains(problems, p => p.Contains("from the row's centre line", StringComparison.Ordinal) && p.Contains("button.btn", StringComparison.Ordinal));
     }
 
+    /// <summary>A badge that moves half a pixel further down in every frame, from its first load on or in its first load alone.</summary>
+    private static string Moving(string when) => $$"""
+        () => {
+          const loads = Number(sessionStorage.getItem('alignment-loads') || 0) + 1;
+          sessionStorage.setItem('alignment-loads', loads);
+          if (!({{when}})) return;
+          const badge = document.querySelector('#main .badge');
+          badge.style.position = 'relative';
+          let down = 0;
+          const step = () => { badge.style.top = (down += 0.5) + 'px'; requestAnimationFrame(step); };
+          step();
+        }
+        """;
+
+    /// <summary>A page that moves while it is measured is loaded and measured again, and what is reported is the page as it then stands.</summary>
+    [Fact]
+    public async Task A_page_that_moves_while_it_is_measured_is_measured_again()
+    {
+        if (app.NoBrowser) return;
+        var before = _remeasured;
+        var problems = await Walk("/badge", Moving("loads === 1"), null, null, Fixture, variants: 1);
+        Assert.Equal(before + 1, _remeasured);
+        Assert.DoesNotContain(problems, p => p.Contains("kept moving", StringComparison.Ordinal));
+    }
+
+    /// <summary>A page that never stands still is a finding that names what moved, and not an error in the scan.</summary>
+    [Fact]
+    public async Task A_page_that_never_stands_still_is_reported_with_what_moved()
+    {
+        if (app.NoBrowser) return;
+        var problem = Assert.Single(await Walk("/badge", Moving("true"), null, null, Fixture, variants: 1));
+        Assert.Contains("the page kept moving while it was measured", problem, StringComparison.Ordinal);
+        Assert.Contains("badge", problem, StringComparison.Ordinal);
+    }
+
     private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null, string? before = null, int variants = int.MaxValue, List<string>? warned = null)
     {
         var warnings = new System.Collections.Concurrent.ConcurrentBag<string>();
@@ -311,9 +348,13 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                     var outcome = await Measure(page, scan, route, warnings);
                     (found, moved) = (outcome.Found, outcome.Moved);
                     // Every row and box collected was measured or is named with why it cannot be shown, so a scan that stops early fails.
-                    if (found is not null && outcome.Judged + outcome.Unshown!.Count != scan.Rows.Length + scan.Boxes.Length)
-                        found.Add($"{route}: {scan.Rows.Length + scan.Boxes.Length - outcome.Judged - outcome.Unshown.Count} of {scan.Rows.Length + scan.Boxes.Length} rows and boxes were neither measured nor named as never shown");
-                    if (outcome.Unshown!.Count > 0) timing.Add($"{density}/{dir} never shown whole: {string.Join(" | ", outcome.Unshown.Take(3))}");
+                    // A measurement that stopped, because the page moved or a word was left on it, has no such count.
+                    if (outcome.Unshown is { } unshown)
+                    {
+                        if (found is not null && outcome.Judged + unshown.Count != scan.Rows.Length + scan.Boxes.Length)
+                            found.Add($"{route}: {scan.Rows.Length + scan.Boxes.Length - outcome.Judged - unshown.Count} of {scan.Rows.Length + scan.Boxes.Length} rows and boxes were neither measured nor named as never shown");
+                        if (unshown.Count > 0) timing.Add($"{density}/{dir} never shown whole: {string.Join(" | ", unshown.Take(3))}");
+                    }
                     timing.Add($"{density}/{dir} judged {outcome.Judged} of {scan.Rows.Length + scan.Boxes.Length}, alone {outcome.Alone} in {outcome.AloneMs}ms, scan {scanned}ms measure {clock.ElapsedMilliseconds - scanned}ms{(attempt > 0 ? $" (attempt {attempt + 1})" : "")}");
                     if (found is not null) found.InsertRange(0, scan.Bare.Select(b => $"{route} {b}: a bare word beside an element"));
                 }

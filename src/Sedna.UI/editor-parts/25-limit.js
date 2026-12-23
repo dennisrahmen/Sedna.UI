@@ -20,8 +20,14 @@ function wireLimit(e) {
         if (source === 'user' && !e.setting && max && length > max) {
             const over = length - max;
             const caret = caretAfter(delta) ?? (q.getSelection()?.index ?? length);
-            const from = Math.max(0, caret - over);
-            q.deleteText(from, over, 'silent');
+            let from = Math.max(0, caret - over);
+            let cut = over;
+            // A character outside the basic plane is two units: both go, never one of them.
+            if (from > 0 && /^[\uD800-\uDBFF][\uDC00-\uDFFF]$/.test(q.getText(from - 1, 2))) {
+                from -= 1;
+                cut += 1;
+            }
+            q.deleteText(from, cut, 'silent');
             q.setSelection(from, 0, 'silent');
             if (!e.el.hasAttribute('aria-invalid')) {
                 e.el.setAttribute('aria-invalid', 'true');

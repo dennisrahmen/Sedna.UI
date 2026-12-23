@@ -36,8 +36,9 @@ public sealed class SednaSpotlight : IAsyncDisposable
     /// <summary>Ends the step: detaches its listeners, releases any lock, and hides the hole.</summary>
     /// <returns>A task that completes once the step has ended.</returns>
     /// <remarks>
-    /// A <see cref="JSDisconnectedException"/> is swallowed here: disposal runs when a circuit
-    /// ends, and by then the browser — and the step with it — is already gone.
+    /// A <see cref="JSDisconnectedException"/> or <see cref="TaskCanceledException"/> is swallowed
+    /// here: disposal runs when a circuit ends, and by then the browser — and the step with it —
+    /// is already gone.
     /// </remarks>
     public async ValueTask DisposeAsync()
     {
@@ -46,9 +47,11 @@ public sealed class SednaSpotlight : IAsyncDisposable
 
         try
         {
-            await _step.InvokeVoidAsync("stop");
-            await _step.DisposeAsync();
+            // The reference is released even when stopping failed.
+            try { await _step.InvokeVoidAsync("stop"); }
+            finally { await _step.DisposeAsync(); }
         }
         catch (JSDisconnectedException) { /* the circuit went first */ }
+        catch (TaskCanceledException) { /* shutting down mid-call */ }
     }
 }

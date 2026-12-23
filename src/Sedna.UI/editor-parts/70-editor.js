@@ -21,6 +21,20 @@
 
 const editors = new Map();
 
+/* A click on a label lands in the document, as it would in the textarea — which takes none
+   while it is disabled. The labels are told again on every change of the textarea's state, so
+   the ones wired before are let go first. */
+function wireLabels(e, labels) {
+    if (e.unlabel) e.unlabel();
+    const onLabel = ev => {
+        if (e.value.disabled) return;
+        ev.preventDefault();
+        e.quill.focus();
+    };
+    labels.forEach(l => l.addEventListener('click', onLabel));
+    e.unlabel = () => labels.forEach(l => l.removeEventListener('click', onLabel));
+}
+
 /* The editable element answers to the textarea's label, as the textarea would have: its
    `aria-labelledby`, else the `<label for>` pointing at it, else its `aria-label` — and
    its description, placeholder, required and disabled state the same way. */
@@ -38,15 +52,10 @@ function describe(e) {
             if (!l.id) l.id = `${ta.id}-label${i ? '-' + i : ''}`;
             return l.id;
         }).join(' '));
-        // A click on the label lands in the document, as it would in the textarea.
-        const onLabel = ev => { ev.preventDefault(); e.quill.focus(); };
-        labels.forEach(l => {
-            l.addEventListener('click', onLabel);
-            e.cleanups.push(() => l.removeEventListener('click', onLabel));
-        });
     } else if (ta.getAttribute('aria-label')) {
         root.setAttribute('aria-label', ta.getAttribute('aria-label'));
     }
+    wireLabels(e, labelledBy ? [] : labels);
     const describedBy = ta.getAttribute('aria-describedby');
     if (describedBy) root.setAttribute('aria-describedby', describedBy);
     else root.removeAttribute('aria-describedby');
@@ -138,6 +147,7 @@ function start(e) {
     const attrs = new MutationObserver(() => { if (!e.disposed) describe(e); });
     attrs.observe(value, { attributes: true, attributeFilter: ['disabled', 'readonly', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'placeholder'] });
     e.cleanups.push(() => attrs.disconnect());
+    e.cleanups.push(() => wireLabels(e, []));
 
     e.el.setAttribute('data-editor-state', 'ready');
     e.emit('sedna-editor-ready', stateOf(e));

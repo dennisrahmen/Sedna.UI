@@ -91,6 +91,8 @@ internal sealed class CatalogueIndex
     private static readonly Regex LayerBlock = new(
         @"@layer\s+(?<layer>[\w.]+)\s*\{", RegexOptions.Compiled);
 
+    private readonly HashSet<string> _declared;
+
     public CatalogueIndex(IWebHostEnvironment environment)
     {
         RawStylesheet = ReadStaticAsset(environment, "css/Sedna.UI.css");
@@ -107,6 +109,7 @@ internal sealed class CatalogueIndex
         Classes = WithUsage(declaredClasses, Examples, e => e.Classes)
             .Select(c => c with { States = states.GetValueOrDefault(c.Name, ClassStates.None) })
             .ToList();
+        _declared = Classes.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
         ClassStateNames = states.Keys.ToHashSet(StringComparer.Ordinal);
         Ids = WithUsage(declaredIds, Examples, e => e.Ids);
         Tokens = ReadTokens(environment);
@@ -162,6 +165,13 @@ internal sealed class CatalogueIndex
     public IndexedExample? Example(string id) =>
         Examples.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Whether the stylesheet declares exactly this class, spelled as a <c>class</c> attribute
+    /// spells it: a class name is case-sensitive and carries no dot.
+    /// </summary>
+    public bool Declares(string name) => _declared.Contains(name);
+
+    /// <summary>A class as a person asks for it, with or without the dot and in any case.</summary>
     public IndexedClass? Class(string name)
     {
         // A leading '#' is never a class, however the rest of it reads: without this,

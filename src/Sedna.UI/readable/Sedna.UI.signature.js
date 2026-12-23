@@ -226,9 +226,11 @@ function size(p) {
     // The canvas fills the pad inside its border; its own box is the drawing's.
     const r = p.canvas.getBoundingClientRect();
     const dpr = Math.min(3, window.devicePixelRatio || 1);
-    p.cssWidth = r.width;
+    // The ink's width is the pad's own pixels, which a CSS zoom draws larger.
+    const z = window.sednaUi._.zoomOf(p.canvas);
+    p.cssWidth = r.width / z;
     p.height = r.width ? (WIDTH * r.height) / r.width : 0;
-    p.dpr = dpr;
+    p.dpr = dpr * z;
     p.canvas.width = Math.max(1, Math.round(r.width * dpr));
     p.canvas.height = Math.max(1, Math.round(r.height * dpr));
     paint(p);

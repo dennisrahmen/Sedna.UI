@@ -56,7 +56,9 @@ function place(e, panel, range) {
     let y = box.top - frame.top + bounds.bottom + 6;
     x = Math.max(8, Math.min(x, frame.width - own.width - 8));
     if (y + own.height > frame.height - 8) y = Math.max(8, box.top - frame.top + bounds.top - own.height - 6);
-    panel.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    // Reckoned as drawn, and written in its own pixels: they differ under a CSS zoom.
+    const z = window.sednaUi._.zoomOf(panel);
+    panel.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 
 function closeLink(e, refocus) {

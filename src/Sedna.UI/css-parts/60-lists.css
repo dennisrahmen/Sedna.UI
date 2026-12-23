@@ -51,6 +51,7 @@ button.list-row {
    keep getting neither, which is why the element scope stays rather than going away.
    The forced-colours outline in 71-forced-colors.css is scoped the same way. */
 :is(a, button).list-row:hover { background: var(--bg-hover); text-decoration: none; }
+:is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):hover { background: var(--brand-tint-strong); }
 :is(a, button).list-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* Pressed, which on a touch screen is the only feedback there is — a hover state a
    finger never enters says nothing. The same `--bg-hover` / `--btn-active-bg` pair
@@ -224,6 +225,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .steps > li {
     position: relative;
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -380,12 +383,8 @@ html { --group-head-h: 2rem; }
    22-group.js marks the folded group's rows `data-group-hidden`; they leave the layout and
    the accessibility tree, and the head stays where it is pinned. */
 .sticky-group-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
     flex: 0 1 auto;
     min-width: 0;
-    block-size: 100%;
     margin-inline-start: calc(var(--space-2) * -1);
     padding-inline: var(--space-2);
     background: none;
@@ -400,16 +399,14 @@ html { --group-head-h: 2rem; }
 }
 .sticky-group-toggle::before {
     content: "";
-    flex-shrink: 0;
     inline-size: 6px;
     block-size: 6px;
-    margin-block-start: -3px;
     border-inline-end: 1.5px solid currentColor;
     border-block-end: 1.5px solid currentColor;
     transform: rotate(45deg);
     transition: transform var(--motion-fast);
 }
-.sticky-group-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin-block-start: 0; }
+.sticky-group-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); }
 .sticky-group-toggle[aria-expanded="false"]:dir(rtl)::before { transform: rotate(135deg); }
 .sticky-group-toggle:hover { color: var(--fg); }
 .sticky-group-toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
@@ -491,7 +488,6 @@ html { --group-head-h: 2rem; }
     --toggle-chevron: 6px;
     position: relative;
     display: inline-block;
-    block-size: auto;
     padding-block: calc((var(--group-head-height) - 1cap) / 2);
     padding-inline-start: calc(var(--space-2) + var(--toggle-chevron) + var(--space-3));
     text-box: trim-both cap alphabetic;
@@ -500,6 +496,5 @@ html { --group-head-h: 2rem; }
     position: absolute;
     inset-inline-start: var(--space-2);
     inset-block-start: calc(50% - 4.5px);
-    margin-block-start: 0;
 }
 .sticky-group-toggle[aria-expanded="false"]::before { inset-block-start: calc(50% - 3px); }

@@ -102,11 +102,13 @@
 
     /* One editor. Private: init() is the entry point. */
     md._initOne = function (root) {
-        if (!root || root.dataset.mdReady === '1') return;
+        if (!root) return;
+        // Wired already: what a render may have replaced is taken again, and a value set from
+        // code since reaches the preview and the counts.
+        if (root._mdTake) { root._mdTake(); return; }
+        if (!root.querySelector('[data-md-input]')) return;
         root.dataset.mdReady = '1';
-        var ta = root.querySelector('[data-md-input]');
-        var preview = root.querySelector('[data-md-preview]');
-        if (!ta) return;
+        var ta = null, preview = null;
 
         var timer = 0;
         var rendered = null;
@@ -148,15 +150,15 @@
         // per editor or two editors on a page fight over one selection. Assigned
         // here rather than in the markup, because only this code knows how many
         // roots exist.
-        var views = root.querySelectorAll('input[data-md-tab]');
-        if (views.length) {
-            var group = 'sedna-md-view-' + (++md._seq);
+        var group = 'sedna-md-view-' + (++md._seq);
+        var takeViews = function () {
             var current = root.getAttribute('data-md-view') || 'write';
-            views.forEach(function (r) {
+            root.querySelectorAll('input[data-md-tab]').forEach(function (r) {
+                if (r.name === group) return;
                 r.name = group;
                 r.checked = r.getAttribute('data-md-tab') === current;
             });
-        }
+        };
 
         // Switches the view. The height is carried between panes (both are
         // resize:vertical), reading the visible one before the flip. The preview then fills
@@ -195,24 +197,37 @@
         });
 
         // Side by side, the preview follows the textarea: the same share of the way down.
-        ta.addEventListener('scroll', function () {
+        var follow = function () {
             if (!preview || root.getAttribute('data-md-view') !== 'split') return;
             var from = ta.scrollHeight - ta.clientHeight, to = preview.scrollHeight - preview.clientHeight;
             if (from > 0 && to > 0) preview.scrollTop = ta.scrollTop / from * to;
-        });
+        };
 
         // A view written by the app, not chosen with the radios, reaches the preview the same way.
         new MutationObserver(function () { renderPreview(); })
             .observe(root, { attributes: true, attributeFilter: ['data-md-view'] });
 
-        ta.addEventListener('input', update);
-        update();
-        md._wire(root, ta);
+        // The textarea and the preview as they are now: a render can replace either.
+        root._mdTake = function () {
+            var input = root.querySelector('[data-md-input]'), shown = root.querySelector('[data-md-preview]');
+            if (shown !== preview) { preview = shown; rendered = null; }
+            if (input && input !== ta) {
+                ta = input;
+                ta.addEventListener('scroll', follow);
+                ta.addEventListener('input', update);
+                md._wire(root, ta);
+            }
+            takeViews();
+            update();
+        };
+        root._mdTake();
     };
 
     // Full-screen: the editor fills the window, and the page behind it is inert, so
     // neither the keyboard nor a screen reader reaches what the editor covers. The root
-    // keeps its place in the document; `data-md-fullscreen` is what the stylesheet draws.
+    // keeps its place in the document; `data-md-fullscreen` is what the stylesheet draws. An
+    // editor a render removes while it is full-screen leaves full-screen, or the page it
+    // covered would stay inert.
     md._fullscreen = function (root, button, on) {
         var is = root.hasAttribute('data-md-fullscreen');
         if (on === undefined) on = !is;
@@ -220,7 +235,9 @@
         var ta = root.querySelector('[data-md-input]');
         var preview = root.querySelector('[data-md-preview]');
         var held = root._mdInert || [];
+        if (root._mdUnwatch) { root._mdUnwatch(); root._mdUnwatch = null; }
         if (on) {
+            if (ui._.layer) root._mdUnwatch = ui._.layer.whenGone(root, function () { md._fullscreen(root, null, false); });
             // The panes keep the heights they were resized to; full-screen sets its own.
             root._mdHeights = [ta && ta.style.height, preview && preview.style.height];
             if (ta) ta.style.height = '';

@@ -11,6 +11,9 @@ namespace Sedna.UI;
 /// </remarks>
 public sealed class SednaUiOptions
 {
+    /// <summary>Whether only <c>AddSednaUi()</c> without options has registered this, so a later call may still set it.</summary>
+    internal bool Unconfigured { get; set; }
+
     /// <summary>
     /// The <c>localStorage</c> key prefix. Defaults to <c>sedna.</c>.
     /// </summary>

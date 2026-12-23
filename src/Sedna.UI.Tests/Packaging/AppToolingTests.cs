@@ -124,6 +124,8 @@ public class AppToolingTests
             """);
         app.Write("wwwroot/lib/vendor/vendor.css", ".panel-old { gap: 0; }");
         app.Write("bin/Debug/stale.html", "<div class=\"panel-old\"></div>");
+        app.Write("src/Orders/bin/Debug/stale.html", "<div class=\"panel-old\"></div>");
+        app.Write("src/Orders/obj/stale.html", "<div class=\"panel-old\"></div>");
 
         var (exit, warnings, output) = app.Build(
             $"-p:SednaUiRenameMapDirectory={Path.GetDirectoryName(maps)}{Path.DirectorySeparatorChar}",
@@ -235,6 +237,52 @@ public class AppToolingTests
 
         Assert.True(exit == 0, output);
         Assert.Equal("<button class=\"btn btn--go btn--solid\">Send</button>", File.ReadAllText(app.PathOf("Pages/Send.razor")));
+    }
+
+    [Fact]
+    public void The_rename_script_reads_a_class_anywhere_in_a_compound_selector()
+    {
+        using var app = CodemodFixture();
+        app.Write("wwwroot/css/compound.css", """
+            .myapp.panel-old { gap: 0; }
+            section.panel-old:hover, .panel-old.chip-old { gap: 0; }
+            .panel.panel-old { gap: 0; }
+            .my-panel-old, .panel-old-x { gap: 0; }
+            """);
+        app.Write("Pages/Compound.razor", """
+            <style>.myapp.panel-old, section.panel-old { gap: 0; }</style>
+            """);
+
+        var (exit, output) = Run("python3", app.Root, "-I", CodemodPath, "--maps", app.PathOf("maps"), "--from", "9.0.0", ".");
+
+        Assert.True(exit == 0, output);
+        Assert.Equal("""
+            .myapp.panel.panel--raised { gap: 0; }
+            section.panel.panel--raised:hover, .panel.panel--raised.chip { gap: 0; }
+            .panel.panel--raised { gap: 0; }
+            .my-panel-old, .panel-old-x { gap: 0; }
+            """, File.ReadAllText(app.PathOf("wwwroot/css/compound.css")));
+        Assert.Equal("""
+            <style>.myapp.panel.panel--raised, section.panel.panel--raised { gap: 0; }</style>
+            """, File.ReadAllText(app.PathOf("Pages/Compound.razor")));
+    }
+
+    [Fact]
+    public void The_rename_script_names_a_file_it_cannot_read_and_does_the_rest()
+    {
+        using var app = CodemodFixture();
+        var latin = app.Write("Pages/Latin.html", "");
+        var bytes = System.Text.Encoding.Latin1.GetBytes("<div class=\"panel-old\">Schließen</div>");
+        File.WriteAllBytes(latin, bytes);
+        app.Write("maps/notes.json", "{}");
+
+        var (exit, output) = Run("python3", app.Root, "-I", CodemodPath, "--maps", app.PathOf("maps"), "--from", "9.0.0", ".");
+
+        Assert.Equal(1, exit);
+        Assert.Contains("Latin.html: not UTF-8", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Traceback", output, StringComparison.Ordinal);
+        Assert.Equal(bytes, File.ReadAllBytes(latin));
+        Assert.Contains("panel panel--raised", File.ReadAllText(app.PathOf("Pages/Orders.razor")), StringComparison.Ordinal);
     }
 
     private static Fixture CodemodFixture()

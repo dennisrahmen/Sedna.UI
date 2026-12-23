@@ -80,6 +80,7 @@ public class ColourReaderGuardTests
     private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal)
     {
         ["TestSupport/ColourReader.cs"] = "the reader itself",
+        ["Packaging/ColourReaderGuardTests.cs"] = "this guard, whose planted lines are what it catches",
         ["TestSupport/Tokens.cs"] = "reads the declared value of a token in the stylesheet's text, not a computed one",
         ["Browser/ColourFormulaTests.cs"] = "lays colours over one another on a canvas to compare compositing with the formula's own arithmetic",
         ["Catalogue.Tests/CatalogueCssTests.cs"] = "a source scan of the catalogue's stylesheet",
@@ -87,8 +88,18 @@ public class ColourReaderGuardTests
         ["Catalogue.Tests/ThemeBuilderTests.cs"] = "the theme builder's own C# colour code, with no browser",
     };
 
-    /// <summary>Folders whose tests scan the text of the stylesheet or an asset, never a computed value.</summary>
+    /// <summary>
+    /// Folders whose tests scan the text of the stylesheet or an asset, never a computed value. A file in one that
+    /// opens a page is no source scan, and is read like any other.
+    /// </summary>
     private static readonly string[] SourceScans = ["Css/", "Branding/", "Packaging/"];
+
+    /// <summary>A class that runs in a browser: it derives from the browser test base, or opens a page.</summary>
+    private static readonly Regex OpensAPage = new(@":\s*\w*TestBase\b|\bOpenStyled\(", RegexOptions.Compiled);
+
+    /// <summary>Whether the named file, with this text, only scans sources.</summary>
+    internal static bool ScansSources(string file, string text) =>
+        SourceScans.Any(s => file.Contains("/" + s, StringComparison.Ordinal)) && !OpensAPage.IsMatch(text);
 
     [Fact]
     public void No_test_reads_a_computed_colour_except_through_the_one_reader()
@@ -101,7 +112,7 @@ public class ColourReaderGuardTests
             .Select(f => (File: f, Name: Path.GetRelativePath(src, f).Replace('\\', '/').Replace("Sedna.UI.", "", StringComparison.Ordinal)))
             .Where(f => !f.Name.Contains("/bin/", StringComparison.Ordinal) && !f.Name.Contains("/obj/", StringComparison.Ordinal))
             .Where(f => !Allowed.Keys.Any(a => f.Name.EndsWith(a, StringComparison.Ordinal))
-                        && !SourceScans.Any(s => f.Name.Contains("/" + s, StringComparison.Ordinal)))
+                        && !ScansSources(f.Name, File.ReadAllText(f.File)))
             .SelectMany(f => File.ReadAllLines(f.File)
                 .Select((line, i) => (line, i))
                 .Where(x => Flagged(f.Name, x.line))
@@ -156,6 +167,15 @@ public class ColourReaderGuardTests
         Assert.False(Flagged("Sedna.UI.Tests/Browser/ColourReaderTests.cs", line));
         Assert.True(Flagged("Sedna.UI.Tests/Browser/MochiTests.cs", line));
         Assert.True(Flagged("Sedna.UI.Tests/Browser/ColourReaderTests.cs", "x.fillStyle = css;"));
+    }
+
+    [Fact]
+    public void A_browser_test_in_a_folder_of_source_scans_is_read_like_any_other()
+    {
+        const string scan = "public class TokenTests { }", browser = "public class FrameTests : ScriptTestBase { }";
+        Assert.True(ScansSources("Tests/Css/TokenTests.cs", scan));
+        Assert.False(ScansSources("Tests/Css/FrameTests.cs", browser));
+        Assert.False(ScansSources("Tests/Browser/TokenTests.cs", scan));
     }
 
     [Fact]

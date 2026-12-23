@@ -46,9 +46,7 @@
     document.querySelectorAll('dialog[open]').forEach(seen);
 
     function seconds(value) {
-        var n = parseFloat(value);
-        if (!isFinite(n)) return 0;
-        return /ms\s*$/.test(value) ? n / 1000 : n;
+        return ui._.msOf(value, 0) / 1000;
     }
 
     // The transform transition's own duration and easing, from the comma lists.

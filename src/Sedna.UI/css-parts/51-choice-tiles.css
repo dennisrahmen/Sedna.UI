@@ -92,6 +92,7 @@
 .choice-tile:has(> input:disabled) {
     background: var(--disabled-bg);
     border-color: var(--disabled-border);
+    box-shadow: none;
     color: var(--disabled-fg);
     cursor: not-allowed;
 }

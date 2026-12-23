@@ -185,8 +185,7 @@
     <CatExample TExample="Examples.Modal.DestructiveConfirm" Title="Destructive confirm" Demo="ex-demo--block">
         <p>
             Name the consequence in the body, and make the confirming button the destructive one. Put
-            Cancel first in source order — <code>showModal()</code> focuses the first focusable element,
-            so the safe choice is the one that takes focus. A dialog that is its own component and hands
+            <code>autofocus</code> on Cancel, so the safe choice takes the focus. A dialog that is its own component and hands
             back a typed result is <a href="/drawer#opened-from-c"><code>ISednaOverlays</code></a>.
         </p>
     </CatExample>

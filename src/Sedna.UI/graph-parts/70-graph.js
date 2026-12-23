@@ -282,6 +282,8 @@ function colouring(g) {
 }
 
 function changed(g) {
+    // Taken down while what changed it was still under way: there is no one to tell.
+    if (g.disposed) return null;
     const s = stats(g);
     const empty = g.model.nodes.length === 0;
     // Still waiting for the records a call will bring: the wait stays up, not "empty".
@@ -330,6 +332,7 @@ function open(g, ele, keyboard) {
    the records travel from where they were — except in a crowd, where a hundred moving
    dots read as noise and cost frames the reader wanted for something else. */
 async function arrange(g, animate) {
+    if (g.disposed) return;
     const cy = g.cy;
     const run = (g.arranging = (g.arranging || 0) + 1);
     const moving = cy.nodes().not('.hidden').filter(n => !n.isParent());
@@ -356,7 +359,7 @@ async function arrange(g, animate) {
     g.laying = (g.laying || 0) + 1;
     try {
         await arrangeWith(cy, g.options.layout, g.options, g.el);
-        await atScale(g, run);
+        if (!g.disposed) await atScale(g, run);
     } finally {
         g.laying--;
         if (quiet.nonempty() && !cy.destroyed()) cy.batch(() => quiet.filter(n => n.inside()).addClass('unlabelled'));
@@ -522,6 +525,8 @@ function positionsNear(g, ids) {
 async function setData(g, data, opts = {}) {
     await g.started;
     if (g.disposed) return;
+    // Records that arrived: whatever could not be read before is answered.
+    g.failed = false;
     const cy = g.cy;
     const first = g.awaiting;
     if (first) {
@@ -608,6 +613,7 @@ async function setData(g, data, opts = {}) {
                 report(e);
                 await arrange(g, true);
             }
+            if (g.disposed) return;
             settle(g);
             g.minimap?.now();
         }
@@ -615,8 +621,10 @@ async function setData(g, data, opts = {}) {
         settle(g);
         g.minimap?.now();
     }
+    if (g.disposed) return;
     const arriving = addedNodes.filter(n => n.isParent() && flag(n.data('fields')?.collapsed));
     if (arriving.nonempty() && !g.ec) await collapsible(g).catch(report);
+    if (g.disposed) return;
     if (g.ec) {
         const again = cy.collection(folded.map(id => cy.getElementById(id)).filter(n => n.nonempty())).union(arriving);
         if (again.nonempty()) g.ec.collapse(again, { animate: false, fisheye: false });
@@ -896,18 +904,33 @@ function wire(g) {
         }, 60);
     });
 
-    // The markup is the data: a render that changes the list changes the drawing.
-    const lists = readList(el);
-    if (lists.length && !g.given.data && !g.options.src) {
+    // The markup is the data: a render that changes the list changes the drawing, and so does
+    // one that puts another list in its place or brings the first. A list taken away leaves the
+    // drawing as it is — the records may come by call from then on.
+    if (!g.given.data && !g.options.src) {
         let queued = 0;
-        const reread = new MutationObserver(() => {
+        let lists = [];
+        const later = () => {
             clearTimeout(queued);
             queued = setTimeout(() => {
-                if (!g.disposed) setData(g, readMarkup(el) || { nodes: [], edges: [] }).catch(report);
+                const data = g.disposed ? null : readMarkup(el);
+                if (data) setData(g, data).catch(report);
             }, 40);
-        });
-        lists.forEach(list => reread.observe(list, { childList: true, subtree: true, attributes: true, characterData: true }));
-        g.observers.push(reread);
+        };
+        const reread = new MutationObserver(later);
+        const follow = () => {
+            const now = readList(el);
+            if (now.length === lists.length && now.every((list, i) => list === lists[i])) return false;
+            lists = now;
+            reread.disconnect();
+            lists.forEach(list => reread.observe(list, { childList: true, subtree: true, attributes: true, characterData: true }));
+            return lists.length > 0;
+        };
+        follow();
+        const found = new MutationObserver(() => { if (follow()) later(); });
+        // A list named by id is anywhere in the page.
+        found.observe(el.getAttribute('data-graph-data') ? document.documentElement : el, { childList: true, subtree: true });
+        g.observers.push(reread, found);
         g.listeners.push(() => clearTimeout(queued));
     }
 }
@@ -1003,6 +1026,7 @@ async function plugins(g) {
     const jobs = [];
     if (g.options.collapse || g.model.nodes.some(n => n.fields.collapsed !== undefined)) {
         jobs.push(collapsible(g).then(ec => {
+            if (!ec) return;
             const folded = g.cy.nodes(':parent').filter(n => flag(n.data('fields')?.collapsed));
             g.quietFolds = true;
             try {
@@ -1012,9 +1036,10 @@ async function plugins(g) {
             }
         }));
     }
-    if (g.options.hulls) jobs.push(hulls(g, true).then(() => pressed('hulls', true)));
-    if (g.options.connect) jobs.push(connect(g, true).then(() => pressed('connect', true)));
+    if (g.options.hulls) jobs.push(hulls(g, true).then(() => pressed('hulls', !!g.hullsOn)));
+    if (g.options.connect) jobs.push(connect(g, true).then(() => pressed('connect', !!g.drawing)));
     const results = await Promise.allSettled(jobs);
+    if (g.disposed) return;
     results.filter(r => r.status === 'rejected').forEach(r => report(r.reason));
     if (jobs.length) changed(g);
 }

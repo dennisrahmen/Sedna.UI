@@ -83,6 +83,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
 .palette-item[aria-selected="true"] { background: var(--brand-tint); color: var(--brand-text); }
 .palette-item[aria-selected="true"] i { color: var(--brand-text); }
 .palette-item:hover { background: var(--bg-hover); color: var(--fg); }
+.palette-item[aria-selected="true"]:hover { background: var(--brand-tint-strong); color: var(--brand-text); }
 .palette-group {
     padding: var(--space-5) var(--space-5) var(--space-2);
     color: var(--muted);

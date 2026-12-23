@@ -452,7 +452,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    scrolled a screen down: a scroll-driven fade, so nothing measures. `--back-to-top-after` is how far
    the page scrolls first. */
 .back-to-top {
-    --back-to-top-after: 100vh;
+    --back-to-top-after: 100dvh;
     position: sticky;
     inset-block-end: var(--space-8);
     z-index: 60;

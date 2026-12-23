@@ -100,8 +100,7 @@ public class MenuPointerTests : ScriptTestBase
 
         await Scroll("scroller", "60");
         // A scroll event can land a frame later under load; the close is what is waited for.
-        await page.WaitForFunctionAsync("() => !document.getElementById('m').matches(':popover-open')",
-            null, new() { Timeout = 15_000 });
+        await page.WaitForFunctionAsync("() => !document.getElementById('m').matches(':popover-open')");
         Assert.Empty(errors);
     }
 

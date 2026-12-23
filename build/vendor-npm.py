@@ -2,7 +2,7 @@
 
 Called by the build/vendor-*.sh scripts, each of which pins its packages and passes them in:
 
-    python build/vendor-npm.py <manifest.json> <out dir> <calling script>
+    python3 -I build/vendor-npm.py <manifest.json> <out dir> <calling script>
 
 The manifest is a JSON list of packages:
 

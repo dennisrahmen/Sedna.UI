@@ -63,4 +63,34 @@ public class TriggerLifecycleTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#p")).Not.ToBeVisibleAsync();
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('p').matches(':popover-open')"));
     }
+
+    /// <summary>Counts what waits for an element to leave: opened ten times, one panel may leave one watch.</summary>
+    [Theory]
+    [InlineData("""<div class="menu-anchor"><button type="button" id="t" data-menu-toggle aria-expanded="false">Actions</button><div class="menu" id="m" hidden><button class="menu-item" type="button">Copy</button></div></div>""",
+        "() => document.getElementById('t').getAttribute('aria-expanded') === '{0}'", "true", "false")]
+    [InlineData("""<button type="button" id="t" popovertarget="p">Details</button><div class="popover" id="p" popover>Three letters.</div>""",
+        "() => window.toggled === '{0}'", "open", "closed")]
+    public async Task A_panel_opened_again_and_again_waits_once_for_its_trigger(string body, string reached, string open, string closed)
+    {
+        if (NoBrowser) return;
+        var page = await Open(body + """
+            <script>document.addEventListener('toggle', e => { window.toggled = e.newState; }, true);</script>
+            """);
+        await Js.Run(page, """
+            () => {
+                const watch = sednaUi._.layer.whenGone;
+                window.live = 0;
+                sednaUi._.layer.whenGone = (el, fn) => { live++; const stop = watch(el, fn); return () => { live--; stop(); }; };
+            }
+            """);
+        for (var i = 0; i < 5; i++)
+        {
+            await Js.Run(page, "() => document.getElementById('t').click()");
+            await page.WaitForFunctionAsync(reached.Replace("{0}", open, StringComparison.Ordinal));
+            Assert.Equal(1, await page.EvaluateAsync<int>("() => live"));
+            await Js.Run(page, "() => document.getElementById('t').click()");
+            await page.WaitForFunctionAsync(reached.Replace("{0}", closed, StringComparison.Ordinal));
+        }
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => live"));
+    }
 }

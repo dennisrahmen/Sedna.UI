@@ -513,9 +513,27 @@
             var lockOpts = opts.lock === true ? {} : (opts.lock || null);
             var root = one(opts.root) || document.body;
             var raf = 0, stopped = false, observer = null, scrolled = false, back = null;
+            var loose = false, seen = false, held = null;   // the lock this step took, and whether it let go
+
+            /* stop() ends a step, and is the app's to call. A page left without it takes the
+               hole and the bubble with it, and must not leave the next one locked with nothing
+               on it to unlock it: once both have been there and neither is, the lock is let go,
+               and taken again if a render brings one back. A lock the next page has taken since
+               is that page's, and stays. */
+            function hold() {
+                if (!lockOpts || stopped) return;
+                var box = one(hole), tip = one(opts.tip);
+                var gone = !(box && box.isConnected) && !(tip && tip.isConnected);
+                if (!gone) seen = true;
+                if (!seen || gone === loose) return;
+                loose = gone;
+                if (!gone) { ui.spotlight.lock(lockOpts); held = lock; }
+                else if (lock === held) ui.spotlight.unlock();
+            }
 
             function place() {
                 if (stopped) return null;
+                hold();
                 // Resolved every time rather than captured: when these were given as
                 // selectors, a re-render has replaced the nodes they named.
                 var box = one(hole);
@@ -525,7 +543,7 @@
                 scrolled = true;
                 if (!rect) {
                     if (box) box.style.display = 'none';
-                    if (lockOpts) mark(null);
+                    if (lockOpts && !loose) mark(null);
                     handle.side = null;
                     return null;
                 }
@@ -564,7 +582,8 @@
                     document.removeEventListener('animationend', onDialog, true);
                     document.removeEventListener('transitionend', onDialog, true);
                     if (observer) { observer.disconnect(); observer = null; }
-                    if (lockOpts) ui.spotlight.unlock();
+                    if (rootGone) rootGone();
+                    if (lockOpts && !loose) ui.spotlight.unlock();
                     var box = one(hole);
                     // Back to the page first: a step that ends while its dialog is
                     // still open must not leave the bubble inside it.
@@ -581,7 +600,7 @@
                 }
             };
 
-            if (lockOpts) ui.spotlight.lock(lockOpts);
+            if (lockOpts) { ui.spotlight.lock(lockOpts); held = lock; }
             window.addEventListener('scroll', schedule, true);
             window.addEventListener('resize', schedule);
             document.addEventListener('toggle', onDialog, true);
@@ -590,6 +609,8 @@
             document.addEventListener('transitionend', onDialog, true);
             observer = new MutationObserver(schedule);
             observer.observe(root, { childList: true, subtree: true });
+            // A `root` that leaves takes what is observed with it, and says nothing.
+            var rootGone = root === document.body || !ui._.layer ? null : ui._.layer.whenGone(root, schedule);
             place();
             var bubble = opts.focus ? one(opts.tip) : null;
             if (bubble) {

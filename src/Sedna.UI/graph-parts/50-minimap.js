@@ -154,8 +154,9 @@ function minimap(g, canvas) {
     const toModel = e => {
         const r = canvas.getBoundingClientRect();
         const dpr = canvas.width / Math.max(canvas.clientWidth, 1);
-        const px = (e.clientX - r.left - canvas.clientLeft) * dpr;
-        const py = (e.clientY - r.top - canvas.clientTop) * dpr;
+        const z = cssZoomOf(canvas);
+        const px = ((e.clientX - r.left) / z - canvas.clientLeft) * dpr;
+        const py = ((e.clientY - r.top) / z - canvas.clientTop) * dpr;
         return { x: (px - ox) / scale, y: (py - oy) / scale };
     };
     const centreOn = e => {
@@ -183,6 +184,8 @@ function minimap(g, canvas) {
         settle(g);
     };
     const onWheel = e => {
+        // A sideways wheel is no zoom.
+        if (!e.deltaY) return;
         e.preventDefault();
         g.touched = true;
         const m = toModel(e);

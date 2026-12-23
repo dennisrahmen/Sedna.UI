@@ -42,16 +42,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1333,
-          0.7725,
-          0.3686
+          0.6157,
+          0.7059,
+          0.8667
         ],
         "alpha": 0.14,
-        "hex": "#22c55e"
+        "hex": "#9db4dd"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--green-500) 14%, transparent)"
+          "css": "color-mix(in srgb, var(--navy-400) 14%, transparent)"
         }
       }
     },
@@ -60,16 +60,16 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1333,
-          0.7725,
-          0.3686
+          0.6157,
+          0.7059,
+          0.8667
         ],
         "alpha": 0.11,
-        "hex": "#22c55e"
+        "hex": "#9db4dd"
       },
       "$extensions": {
         "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--green-500) 11%, transparent)"
+          "css": "color-mix(in srgb, var(--navy-400) 11%, transparent)"
         }
       }
     },

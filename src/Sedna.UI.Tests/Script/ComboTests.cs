@@ -725,4 +725,27 @@ public class ComboTests : ScriptTestBase
         Assert.Equal("true", await page.EvaluateAsync<string>("() => q.getAttribute('aria-expanded')"));
         Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement === q"));
     }
+
+    [Fact]
+    public async Task A_chip_is_made_from_a_template_a_renderer_filled()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Field("multi", attributes: "data-combo-managed", panel: Options(true, Products)));
+        // A renderer appends into the template element, and `content` stays empty.
+        await Js.Run(page, """
+            () => {
+                const t = document.createElement('template'), chip = document.createElement('span'), label = document.createElement('span');
+                t.setAttribute('data-combo-chip', '');
+                chip.className = 'chip'; label.className = 'chip-label';
+                chip.append(label);
+                t.append(chip);
+                document.querySelector('.form-combo').append(t);
+            }
+            """);
+        await page.FocusAsync("#q");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+        await Microsoft.Playwright.Assertions.Expect(page.Locator(".form-combo-box .chip")).ToHaveTextAsync("Chai");
+        Assert.Empty(errors);
+    }
 }

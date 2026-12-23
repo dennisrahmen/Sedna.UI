@@ -48,14 +48,19 @@
         if (button) button.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
+    // The button of a field, found as the button finds its field: by id, else beside it.
+    function buttonOf(field) {
+        var named = field.id ? document.querySelector('[data-reveal][aria-controls~="' + CSS.escape(field.id) + '"]') : null;
+        if (named || !field.parentElement) return named;
+        var beside = field.parentElement.querySelectorAll('[data-reveal]');
+        for (var i = 0; i < beside.length; i++) if (fieldOf(beside[i]) === field) return beside[i];
+        return null;
+    }
+
     // Every revealed field back to a password field, and its button to not pressed.
     function mask(scope) {
         var fields = scope.querySelectorAll('input[data-sedna-revealed]');
-        for (var i = 0; i < fields.length; i++) {
-            var id = fields[i].id;
-            var button = id ? document.querySelector('[data-reveal][aria-controls~="' + CSS.escape(id) + '"]') : null;
-            show(fields[i], button, false);
-        }
+        for (var i = 0; i < fields.length; i++) show(fields[i], buttonOf(fields[i]), false);
     }
 
     // Capturing, so the field is a password field again before anything the app does on submit.

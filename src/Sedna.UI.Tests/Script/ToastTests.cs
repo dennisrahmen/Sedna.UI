@@ -584,4 +584,15 @@ public class ToastTests : ScriptTestBase
                 : $"Without reduced motion the pile has no transition at all: {d}; the measurement is not reading the rule.");
         }
     }
+
+    [Fact]
+    public async Task A_kind_that_is_a_property_of_every_object_is_no_kind()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("");
+        await Js.Run(page, "() => { sednaUi.toast('Saved', { kind: 'constructor' }); }");
+        await page.WaitForSelectorAsync(".toast");
+        Assert.DoesNotContain("function", await page.EvaluateAsync<string>("() => document.querySelector('.toast').outerHTML"), StringComparison.Ordinal);
+        Assert.Empty(errors);
+    }
 }

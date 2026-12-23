@@ -425,7 +425,7 @@
         var sentence = live && live.getAttribute('data-combo-' + kind);
         if (!sentence) return null;
         var said = sentence.replace(/\{(label|labels|query)\}/g, function (all, name) { return values && values[name] !== undefined ? values[name] : ''; });
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
         return said;
     }
 
@@ -433,11 +433,10 @@
     var empty = new WeakMap();
 
     function addChip(host, value, label) {
-        var template = host.querySelector('template[data-combo-chip]');
+        var chip = ui._.fill(host.querySelector('template[data-combo-chip]'));
         var input = inputOf(host);
-        if (!template || !input || findChip(host, value)) return;
+        if (!chip || !input || findChip(host, value)) return;
 
-        var chip = template.content.firstElementChild.cloneNode(true);
         chip.setAttribute('data-value', value);
         [chip].concat(Array.from(chip.querySelectorAll('*'))).forEach(function (el) {
             Array.from(el.attributes).forEach(function (a) {

@@ -24,7 +24,7 @@
             <code>&lt;html data-theme&gt;</code> when nothing is stored, and it has to be the same name
             as <code>SednaUiOptions.Default</code> — the theme whose palette
             <code>SednaBrandStyle</code> writes at bare <code>:root</code>. Every other registered theme
-            sits behind <code>[data-theme="&lt;name&gt;"]</code>, so a first visit stamped with the wrong
+            sits behind <code>:root[data-theme="&lt;name&gt;"]</code>, so a first visit stamped with the wrong
             name gets the wrong palette, and an app that registers the built-in theme beside its own
             default hands every first visit Sedna's colours.
         </p>
@@ -173,7 +173,7 @@
         <p>
             <code>ToastAsync</code> takes the message and a <code>ToastKind</code>, whose members are the
             CSS modifier suffixes, so <code>ToastKind.Go</code> and <code>.toast--go</code> cannot drift
-            apart. A toast is one of the two pieces of UI the library draws for you, because a line of
+            apart. A toast is one of the few things the library draws for you, because a line of
             text has nothing to author. It returns a <a href="/toast#upload-from-c">handle</a>
             for dismissing or replacing it.
         </p>

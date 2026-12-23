@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Sedna.UI.Catalogue.Mcp;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 using Sedna.UI.Tests.TestSupport;
@@ -54,7 +55,9 @@ public class McpToolTests(CatalogueAppFixture app)
         // The endpoint is public and unauthenticated, and a client honouring the
         // read-only hint calls these without prompting. There must never be a
         // tool that writes.
-        foreach (var tool in (await Rpc("tools/list")).GetProperty("tools").EnumerateArray())
+        var tools = (await Rpc("tools/list")).GetProperty("tools").EnumerateArray().ToList();
+        Assert.NotEmpty(tools);
+        foreach (var tool in tools)
         {
             var hints = tool.GetProperty("annotations");
             Assert.True(hints.GetProperty("readOnlyHint").GetBoolean(),
@@ -71,7 +74,9 @@ public class McpToolTests(CatalogueAppFixture app)
         // list drops every tool in it — while the server stays connected and its
         // instructions load. The whole surface disappears with no error anywhere,
         // which is why this is a test and not a comment.
-        foreach (var tool in (await Rpc("tools/list")).GetProperty("tools").EnumerateArray())
+        var tools = (await Rpc("tools/list")).GetProperty("tools").EnumerateArray().ToList();
+        Assert.NotEmpty(tools);
+        foreach (var tool in tools)
         {
             var name = tool.GetProperty("name").GetString();
 
@@ -173,6 +178,24 @@ public class McpToolTests(CatalogueAppFixture app)
         {
             Assert.False(hit.TryGetProperty("markup", out _));
         }
+    }
+
+    [Fact]
+    public async Task Every_example_asked_for_alone_is_whole()
+    {
+        var examples = app.Services.GetRequiredService<CatalogueIndex>().Examples;
+        Assert.All(examples, e => Assert.True(e.Markup.Length <= CatalogueTools.MarkupBudget, $"{e.Id} is {e.Markup.Length} characters."));
+
+        var longest = examples.OrderByDescending(e => e.Markup.Length).Take(3).ToList();
+        var alone = (await Tool("get_example", new { ids = new[] { longest[0].Id } })).GetProperty("examples")[0];
+        Assert.False(alone.GetProperty("truncated").GetBoolean());
+        Assert.Equal(longest[0].Markup, alone.GetProperty("markup").GetString());
+
+        // Together they are over the room one answer has, and the one cut says how to get it whole.
+        var together = (await Tool("get_example", new { ids = longest.Select(e => e.Id) })).GetProperty("examples").EnumerateArray().ToList();
+        Assert.False(together[0].GetProperty("truncated").GetBoolean());
+        var cut = together.First(e => e.GetProperty("truncated").GetBoolean());
+        Assert.Contains("this id alone", cut.GetProperty("markup").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]

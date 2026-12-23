@@ -169,4 +169,15 @@ public class TransferTests : ScriptTestBase
         Assert.Equal(["Hotel"], await Rows(page, select ? "st" : "to"));
         Assert.Equal("", await Said(page));
     }
+
+    [Fact]
+    public async Task A_disabled_select_posts_nothing()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Selects("data-transfer-managed"));
+        Assert.Equal(["h"], await Posted(page));
+        await Js.Run(page, "() => { document.getElementById('st').disabled = true; }");
+        Assert.Empty(await Posted(page));
+        Assert.Empty(errors);
+    }
 }

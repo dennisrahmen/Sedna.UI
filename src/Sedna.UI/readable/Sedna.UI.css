@@ -1903,6 +1903,8 @@
 :root[data-variant="light"][data-cvd="1"] {
     --go-mark:   var(--navy-800);
     --go-bg:     color-mix(in srgb, var(--navy-400) 8%, transparent);
+    --go-bg-hover:  color-mix(in srgb, var(--navy-400) 11%, transparent);
+    --go-bg-active: color-mix(in srgb, var(--navy-400) 14%, transparent);
     --go-border: var(--navy-300);
     --go-fg:     var(--navy-800);
     --danger-fg: var(--crimson-800);
@@ -2004,9 +2006,13 @@
     --go-border:  var(--green-400);
     --go-fg:      var(--green-300);
     --warn-bg:     var(--amber-900);
+    --warn-bg-hover:  color-mix(in srgb, var(--amber-900), var(--amber-800) 40%);
+    --warn-bg-active: color-mix(in srgb, var(--amber-900), var(--amber-800) 55%);
     --warn-border: var(--amber-400);
     --warn-fg:     var(--amber-300);
     --danger-bg:            var(--crimson-900);
+    --danger-bg-hover:  color-mix(in srgb, var(--crimson-900), var(--crimson-800) 40%);
+    --danger-bg-active: color-mix(in srgb, var(--crimson-900), var(--crimson-800) 55%);
     --danger-border:        var(--crimson-400);
     --danger-border-strong: var(--crimson-300);
     --field-border-danger:  var(--crimson-300);
@@ -2113,12 +2119,18 @@
     --sidebar-hover:   var(--slate-200);
 
     --go-bg:      var(--green-200);
+    --go-bg-hover:  var(--green-300);
+    --go-bg-active: var(--green-300);
     --go-border:  var(--green-800);
     --go-fg:      var(--green-900);
     --warn-bg:     var(--amber-200);
+    --warn-bg-hover:  var(--amber-300);
+    --warn-bg-active: var(--amber-300);
     --warn-border: var(--amber-800);
     --warn-fg:     var(--amber-900);
     --danger-bg:            var(--crimson-200);
+    --danger-bg-hover:  var(--crimson-300);
+    --danger-bg-active: var(--crimson-300);
     --danger-border:        var(--crimson-800);
     --danger-border-strong: var(--crimson-900);
     --field-border-danger:  var(--crimson-900);
@@ -2228,9 +2240,13 @@
         --go-border:  var(--green-400);
         --go-fg:      var(--green-300);
         --warn-bg:     var(--amber-900);
+        --warn-bg-hover:  color-mix(in srgb, var(--amber-900), var(--amber-800) 40%);
+        --warn-bg-active: color-mix(in srgb, var(--amber-900), var(--amber-800) 55%);
         --warn-border: var(--amber-400);
         --warn-fg:     var(--amber-300);
         --danger-bg:            var(--crimson-900);
+        --danger-bg-hover:  color-mix(in srgb, var(--crimson-900), var(--crimson-800) 40%);
+        --danger-bg-active: color-mix(in srgb, var(--crimson-900), var(--crimson-800) 55%);
         --danger-border:        var(--crimson-400);
         --danger-border-strong: var(--crimson-300);
         --field-border-danger:  var(--crimson-300);
@@ -2319,12 +2335,18 @@
         --sidebar-fg:      var(--black);
         --sidebar-hover:   var(--slate-200);
         --go-bg:      var(--green-200);
+        --go-bg-hover:  var(--green-300);
+        --go-bg-active: var(--green-300);
         --go-border:  var(--green-800);
         --go-fg:      var(--green-900);
         --warn-bg:     var(--amber-200);
+        --warn-bg-hover:  var(--amber-300);
+        --warn-bg-active: var(--amber-300);
         --warn-border: var(--amber-800);
         --warn-fg:     var(--amber-900);
         --danger-bg:            var(--crimson-200);
+        --danger-bg-hover:  var(--crimson-300);
+        --danger-bg-active: var(--crimson-300);
         --danger-border:        var(--crimson-800);
         --danger-border-strong: var(--crimson-900);
         --field-border-danger:  var(--crimson-900);
@@ -3414,7 +3436,18 @@ a.topbar-version--pre:hover {
     .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-frame:fullscreen,
     .code-block pre, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
     .drag-board, .media-transcript > ol, .palette-list, .cal-week-body, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
-    .inbox-list, .artifact-body, .output, .workflow) { position: relative; }
+    .inbox-list, .artifact-body, .output, .workflow, .menu) { position: relative; }
+
+/* A scroller that is a column keeps its children's height and scrolls. As flex items they would
+   shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
+   height it stops at, so in a low window it was squeezed to a sliver with its buttons cut off. A
+   child that scrolls down on its own still gives way: nothing in it is out of reach. At no
+   specificity, so `flex: 1` on a child stands. `ScrollerContainmentTests` reads the stylesheet for
+   scrollers missing here. */
+:where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
+    .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
+    .menu, .chart-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week-body, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
    A box that sticks to an edge of what scrolls covers whatever scrolls under it, and
@@ -4109,6 +4142,16 @@ a.topbar-version--pre:hover {
     .layout--responsive .sidebar .nav-status-dot { width: 9px; height: 9px; }
     .layout--responsive .sidebar .nav-tools-sep { margin: var(--space-3) var(--space-7); }
     .layout--responsive .sidebar .nav-filter { display: none; }
+    .layout--responsive .sidebar .nav-group > summary { justify-content: center; padding: var(--space-4) 0; gap: 0; }
+    .layout--responsive .sidebar .nav-group > summary::after { display: none; }
+    .layout--responsive .sidebar .nav-group > summary > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .layout--responsive .sidebar .nav-group .nav-link { padding-inline-start: 0; }
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
     .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
 
@@ -6821,6 +6864,8 @@ textarea.form-input::-webkit-resizer {
    leaves a panel in a background tab at `scale(0.97) translateY(-10px)` for good. */
 dialog.modal {
     padding: 0;
+    /* A narrow window keeps a gap at the sides, as the height cap keeps one above and below. */
+    max-width: min(var(--modal-width), calc(100% - 2 * var(--space-7) - var(--safe-inline-start) - var(--safe-inline-end)));
     color: var(--fg);
     --dialog-backdrop: var(--backdrop);
     /* Closed is where the panel rests before and after, and `[open]` is the one place it is
@@ -6895,19 +6940,21 @@ dialog.modal[data-sedna-closing] {
      </dialog>
 
    `data-movable` lets the reader drag any `dialog.modal` by its header, and 26-move.js writes where
-   to in `--move-x` and `--move-y`. `translate` and not `transform`, which is the opening's. */
+   to in `--move-x` and `--move-y`. The insets carry it and not a `translate`: a translated dialog is
+   the containing block of what is fixed inside it, and a combo box's sheet on a phone would open at
+   the dialog's edge instead of the screen's. Physical sides, because a pointer's distance is. */
 dialog.modal--floating {
     --modal-max-height: calc(100dvh - var(--topbar-height) - 2 * var(--space-8) - var(--safe-block-start) - var(--safe-block-end));
     position: fixed;
-    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
-    inset-inline: 0;
+    top: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start) + var(--shift-y));
+    bottom: auto;
     margin: 0 auto;
-    max-width: min(var(--modal-width), calc(100% - 2 * var(--space-7)));
     z-index: 490;
 }
 /* Closing, it fades where it stands. */
 dialog.modal--floating[data-sedna-closing] {
-    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
+    top: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start) + var(--shift-y));
+    bottom: auto;
     margin: 0 auto;
     z-index: 490;
 }
@@ -6915,14 +6962,21 @@ dialog.modal:is([data-movable], .modal--floating) {
     --move-x: 0px;
     --move-y: 0px;
     --float-index: 0;
-    translate:
-        calc(var(--move-x) + var(--float-index) * var(--space-9))
-        calc(var(--move-y) + var(--float-index) * var(--space-9));
+    --shift-x: calc(var(--move-x) + var(--float-index) * var(--space-9));
+    --shift-y: calc(var(--move-y) + var(--float-index) * var(--space-9));
+    /* rtl-ok: a pointer's distance, the same way in both directions. */
+    left: var(--shift-x);
+    /* rtl-ok: the other end of the same distance. */
+    right: calc(-1 * var(--shift-x));
+}
+/* A modal one is centred by auto margins between two insets, so both move by the same length. */
+dialog.modal[data-movable]:not(.modal--floating):is(:modal, [data-sedna-closing]) {
+    top: var(--shift-y);
+    bottom: calc(-1 * var(--shift-y));
 }
 /* The whole header is the handle: a finger on it moves the window and scrolls nothing. */
 dialog.modal[data-movable] .modal-header { cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; }
 dialog.modal[data-movable] .modal-header > :is(h1, h2, h3, h4, h5, h6) { flex: 1; min-width: 0; }
-dialog.modal[data-movable] .modal-header:has(> [data-move-handle]) { gap: var(--space-4); }
 [data-move-handle] { cursor: move; touch-action: none; }
 
 /* A scroll that runs out inside a modal, or that starts on its backdrop, does not carry on to the
@@ -6958,6 +7012,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-4);
     flex-shrink: 0;
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
@@ -6966,8 +7021,11 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     border-start-end-radius: var(--radius-inner);
 }
 .modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
+/* A long title wraps beside the close button, and a word wider than the panel breaks. */
+:is(.modal-header, .drawer-header) > :is(h1, h2, h3, h4, h5, h6) { min-width: 0; overflow-wrap: anywhere; }
 .modal-close {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 1.75rem; height: 1.75rem;
@@ -7142,7 +7200,6 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .modal-header :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
-    text-box: trim-both cap alphabetic;
 }
 }
 
@@ -9665,6 +9722,7 @@ fieldset.form-field > legend {
 .form-check-list--cards > .form-check:has(> input:disabled) {
     background: var(--disabled-bg);
     border-color: var(--disabled-border);
+    box-shadow: none;
 }
 .form-check-list--cards.form-check-list--sm > .form-check { padding: var(--space-3) var(--space-4); }
 
@@ -9899,6 +9957,11 @@ fieldset.form-field > legend {
 }
 .input-group .form-input:focus,
 .input-group .form-select:focus { box-shadow: none; }
+/* A group whose every field is disabled looks it, as a field on its own does. */
+.input-group:has(> :is(.form-input, .form-select):disabled):not(:has(> :is(.form-input, .form-select):enabled)) {
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+}
 /* --radius-inner, not --radius-control: the inner corner is concentric with the outer
    one, one border-width inside it. */
 .input-group > :first-child { border-start-start-radius: var(--radius-inner); border-end-start-radius: var(--radius-inner); }
@@ -10062,7 +10125,7 @@ fieldset.form-field > legend {
     opacity: 0.5;
     transition: transform var(--motion-fast);
 }
-.form-trigger:hover { border-color: var(--border-hover); }
+.form-trigger:hover:not(:disabled, [aria-invalid="true"], [data-state="warn"]) { border-color: var(--border-hover); }
 .form-trigger:hover::after { opacity: 1; }
 .form-trigger[aria-expanded="true"]::after,
 .form-trigger:has(+ :popover-open)::after { transform: rotate(180deg); }
@@ -10319,6 +10382,8 @@ fieldset.form-field > legend {
    edges evenly rather than pushing the frame down. */
 .form-section--box > legend,
 .form-section--box > summary > .form-section-legend { block-size: var(--section-line); }
+/* A title of words alone may wrap, and then takes the lines it needs. */
+.form-section--box > legend:not(:has(> *)) { block-size: auto; min-block-size: var(--section-line); }
 .form-section--box > .form-section-hint { margin-block-start: calc(-1 * var(--space-3)); }
 
 /* A summary is laid out in the flow, not in the frame: it is lifted by half its line
@@ -11418,7 +11483,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .stepper > * + * { margin-inline-start: -1px; }
 /* The focused control has to paint above its neighbour, or half its ring is
    covered. 1 is local stacking, not a rung on the documented scale. */
-.stepper .form-input:focus,
+.stepper .form-input:is(:focus, [aria-invalid="true"], [data-state="warn"]),
 .stepper .btn:focus-visible { position: relative; z-index: 1; }
 
 /* ── Date and time ──────────────────────────────────────────────────────────
@@ -11518,8 +11583,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 /* Disabled is the INPUT's attribute, which is where a screen reader reads it, and the
    box follows. So do the field states, in 46-form-layout.css. */
 .form-combo-box:has(> .form-combo-input:disabled) {
-    background: var(--surface-soft);
-    color: var(--muted);
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    color: var(--disabled-fg);
     cursor: not-allowed;
 }
 
@@ -12734,6 +12800,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
 .choice-tile:has(> input:disabled) {
     background: var(--disabled-bg);
     border-color: var(--disabled-border);
+    box-shadow: none;
     color: var(--disabled-fg);
     cursor: not-allowed;
 }
@@ -16641,7 +16708,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    scrolled a screen down: a scroll-driven fade, so nothing measures. `--back-to-top-after` is how far
    the page scrolls first. */
 .back-to-top {
-    --back-to-top-after: 100vh;
+    --back-to-top-after: 100dvh;
     position: sticky;
     inset-block-end: var(--space-8);
     z-index: 60;
@@ -16728,6 +16795,9 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .menu {
     width: max-content;
     max-width: min(20rem, calc(100vw - 32px));
+    /* A menu longer than the window scrolls, so its last item can be reached. */
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
     padding: var(--space-2);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -16738,13 +16808,12 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 
 /* A panel the script has put in the top layer (22-menu.js, `raise`) keeps the place and the look
-   it had: a popover's own styles — an inset on every side, auto margins, scrolling, the
-   canvas colours — are undone, and what the panel is placed by is its own below. It comes first,
+   it had: a popover's own styles — an inset on every side, auto margins, the canvas
+   colours — are undone, and what the panel is placed by is its own below. It comes first,
    so the panel's own margins, later, outrank the reset. */
 .menu[data-menu-raised] {
     inset: auto;
     margin: 0;
-    overflow: visible;
     color: inherit;
 }
 
@@ -16816,7 +16885,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
        other edge when there is none beside it. A try tactic takes the margin and
        the self-alignment with it, so the gap stays on the side facing the trigger
        and the panel stays flush with one of its edges. */
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
     position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     /* At least as wide as the trigger. */
@@ -16881,6 +16950,14 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     align-self: end;
     margin: 0 0 var(--space-2);
 }
+/* Longer than the room above and below the trigger: it takes the window's height, over the trigger,
+   for WebKit does not move a panel back into the window itself. */
+@position-try --sedna-panel-window {
+    position-area: span-all span-inline-end;
+    justify-self: start;
+    align-self: center;
+    margin: 0;
+}
 @container style(--panel-placement: block-start) {
     .menu-anchor > .menu {
         position-area: block-start span-inline-start;
@@ -16897,7 +16974,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         margin-block: 0;
         margin-inline: var(--space-2) 0;
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 @container style(--panel-placement: inline-start) {
@@ -16908,7 +16986,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         margin-block: 0;
         margin-inline: 0 var(--space-2);
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 
@@ -16966,7 +17045,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     margin: 0;
     position: fixed;
     position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
     z-index: 550;
 }
 
@@ -17227,7 +17306,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         margin-block: 0;
         margin-inline: var(--space-2) 0;
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 @container style(--panel-placement: inline-start) {
@@ -17238,7 +17318,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
         margin-block: 0;
         margin-inline: 0 var(--space-2);
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 .chat-composer-row > .mention-field { flex: 1; }
@@ -17440,8 +17521,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > :is(td, th),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > :is(td, th),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"])::after { background: var(--surface-soft); }
-.table--zebra .tr-clickable:hover > :is(td, th),
-.table--zebra .tr-clickable:hover::after { background: var(--bg-hover); }
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover > :is(td, th),
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover::after { background: var(--bg-hover); }
 
 /* ── Sortable header ────────────────────────────────────────────────────────
    The whole header cell is the control, so put a <button> inside it filling the
@@ -17995,8 +18076,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) { --pin-tint: var(--surface-soft); }
 .table tbody tr[aria-selected="true"] { --pin-tint: var(--brand-tint); }
-.tr-clickable:hover { --pin-tint: var(--bg-hover); }
-.table--zebra .tr-clickable:hover { --pin-tint: var(--bg-hover); }
+.tr-clickable:not([aria-selected="true"]):hover { --pin-tint: var(--bg-hover); }
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover { --pin-tint: var(--bg-hover); }
 .table tfoot tr { --pin-tint: var(--surface-soft); }
 
 /* ── A keyboard grid ────────────────────────────────────────────────────────
@@ -18543,6 +18624,8 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 .listbox [role="option"][aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
 .listbox [role="option"][aria-disabled="true"]:hover { background: none; }
 .listbox [role="option"][aria-disabled="true"][aria-selected="true"] { background: var(--brand-tint); }
+.listbox[aria-disabled="true"] [role="option"] { color: inherit; cursor: inherit; }
+.listbox[aria-disabled="true"] [role="option"]:not([aria-selected="true"]):is(:hover, [data-active]) { background: none; }
 
 /* The tick is the one `.form-check` draws (34-forms.css), at the trailing edge. */
 .listbox [role="option"][aria-selected="true"]::after {
@@ -18620,6 +18703,7 @@ button.list-row {
    keep getting neither, which is why the element scope stays rather than going away.
    The forced-colours outline in 71-forced-colors.css is scoped the same way. */
 :is(a, button).list-row:hover { background: var(--bg-hover); text-decoration: none; }
+:is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):hover { background: var(--brand-tint-strong); }
 :is(a, button).list-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* Pressed, which on a touch screen is the only feedback there is — a hover state a
    finger never enters says nothing. The same `--bg-hover` / `--btn-active-bg` pair
@@ -18793,6 +18877,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .steps > li {
     position: relative;
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -18949,12 +19035,8 @@ html { --group-head-h: 2rem; }
    22-group.js marks the folded group's rows `data-group-hidden`; they leave the layout and
    the accessibility tree, and the head stays where it is pinned. */
 .sticky-group-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
     flex: 0 1 auto;
     min-width: 0;
-    block-size: 100%;
     margin-inline-start: calc(var(--space-2) * -1);
     padding-inline: var(--space-2);
     background: none;
@@ -18969,16 +19051,14 @@ html { --group-head-h: 2rem; }
 }
 .sticky-group-toggle::before {
     content: "";
-    flex-shrink: 0;
     inline-size: 6px;
     block-size: 6px;
-    margin-block-start: -3px;
     border-inline-end: 1.5px solid currentColor;
     border-block-end: 1.5px solid currentColor;
     transform: rotate(45deg);
     transition: transform var(--motion-fast);
 }
-.sticky-group-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin-block-start: 0; }
+.sticky-group-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); }
 .sticky-group-toggle[aria-expanded="false"]:dir(rtl)::before { transform: rotate(135deg); }
 .sticky-group-toggle:hover { color: var(--fg); }
 .sticky-group-toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
@@ -19060,7 +19140,6 @@ html { --group-head-h: 2rem; }
     --toggle-chevron: 6px;
     position: relative;
     display: inline-block;
-    block-size: auto;
     padding-block: calc((var(--group-head-height) - 1cap) / 2);
     padding-inline-start: calc(var(--space-2) + var(--toggle-chevron) + var(--space-3));
     text-box: trim-both cap alphabetic;
@@ -19069,7 +19148,6 @@ html { --group-head-h: 2rem; }
     position: absolute;
     inset-inline-start: var(--space-2);
     inset-block-start: calc(50% - 4.5px);
-    margin-block-start: 0;
 }
 .sticky-group-toggle[aria-expanded="false"]::before { inset-block-start: calc(50% - 3px); }
 }
@@ -21685,6 +21763,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
 .palette-item[aria-selected="true"] { background: var(--brand-tint); color: var(--brand-text); }
 .palette-item[aria-selected="true"] i { color: var(--brand-text); }
 .palette-item:hover { background: var(--bg-hover); color: var(--fg); }
+.palette-item[aria-selected="true"]:hover { background: var(--brand-tint-strong); color: var(--brand-text); }
 .palette-group {
     padding: var(--space-5) var(--space-5) var(--space-2);
     color: var(--muted);
@@ -22105,12 +22184,14 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
        near the top corner otherwise had no fallback that fitted and covered its own
        invoker. The flip takes the margin with it, so the gap stays on the side facing
        the invoker. */
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
     margin-block-start: var(--space-3);
     z-index: 550;
 
     width: max-content;
     max-width: min(20rem, calc(100vw - 32px));
+    /* Never taller than the window; past that it scrolls, as the platform's popover does. */
+    max-height: calc(100dvh - 32px);
     padding: var(--space-6) var(--space-7);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -22165,7 +22246,8 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
         margin-block: 0;
         margin-inline: var(--space-3) 0;
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline;
+            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 @container style(--panel-placement: inline-start) {
@@ -22176,7 +22258,8 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
         margin-block: 0;
         margin-inline: 0 var(--space-3);
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline;
+            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 
@@ -22244,6 +22327,7 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
     margin: 0;
     position: fixed;
     z-index: 550;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1);
     max-inline-size: calc(100vw - 16px);
@@ -23841,7 +23925,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
    date picker below. */
 .cal-year {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(13.75rem, 100%), 1fr));
     gap: var(--space-7);
 }
 .cal-year-month { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -23890,8 +23974,9 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 }
 
 /* A day that is a control — a date picker's, or a clickable month cell. */
+/* The element's own look goes at no specificity, so a weekend's or a holiday's shade stands. */
+:where(button.cal-day) { background: none; }
 button.cal-day {
-    background: none;
     border: none;
     font-family: inherit;
     cursor: pointer;
@@ -24190,6 +24275,8 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 .cal-month--mini .cal-day--range-start { border-start-end-radius: 0; border-end-end-radius: 0; }
 .cal-month--mini .cal-day--range-end { border-start-start-radius: 0; border-end-start-radius: 0; }
 .cal-month--mini .cal-day--range-start.cal-day--range-end { border-radius: var(--radius-small); }
+.cal-month--mini button.cal-day--in-range.cal-day:hover { background: var(--brand-tint-strong); }
+.cal-month--mini button.cal-day:is(.cal-day--range-start, .cal-day--range-end):hover { background: var(--brand-solid); }
 
 /* ── More, opened ──────────────────────────────────────────────────────────
    "+2 more" that shows the rest is a <button class="cal-more"> with `data-popover`, and
@@ -24512,9 +24599,6 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 /* A line across the thread: the day, or "new messages". */
 .chat-day,
 .chat-unread {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
     margin-block: var(--space-4);
     font-size: var(--text-2);
     font-weight: 600;
@@ -24525,7 +24609,6 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 .chat-day::before, .chat-day::after,
 .chat-unread::before, .chat-unread::after {
     content: '';
-    flex: 1;
     height: 1px;
     background: var(--divider);
 }
@@ -25007,7 +25090,7 @@ html {
 }
 .chat-launcher {
     position: fixed;
-    inset-block-end: calc(var(--space-8) + var(--safe-block-end));
+    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 60;
     display: inline-flex;
@@ -25049,13 +25132,13 @@ html {
     inset: auto;
     margin: 0;
     position: fixed;
-    inset-block-end: calc(var(--chat-flyover-offset) + var(--safe-block-end));
+    inset-block-end: calc(var(--chat-flyover-offset) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 550;
     display: none;
     flex-direction: column;
     width: min(23.75rem, calc(100vw - 2 * var(--space-8)));
-    height: min(35rem, calc(100dvh - var(--chat-flyover-offset) - 2 * var(--space-8) - var(--safe-block-end)));
+    height: min(35rem, calc(100dvh - var(--chat-flyover-offset) - 2 * var(--space-8) - anchor-size(--sedna-bottombar block, var(--safe-block-end))));
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
@@ -25131,7 +25214,6 @@ html {
 .chat-day::before, .chat-day::after,
 .chat-unread::before, .chat-unread::after {
     display: inline-block;
-    flex: none;
     box-sizing: border-box;
     inline-size: 50%;
     vertical-align: calc(0.5cap - 0.5px);
@@ -29623,6 +29705,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    two selectors are (0,3,1) apiece and source order decides again — this file is
    later than 63-drawer.css, which is the whole reason its rules land. */
 @starting-style {
+    [dir="rtl"] dialog.drawer.drawer--start[open] { transform: translateX(100%); }
     [dir="rtl"] dialog.sheet[open] { transform: translateY(100%); }
 }
 
@@ -29775,7 +29858,6 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
            and a muted line in it reads as disabled; the disabled ink and the placeholder
            keep it, so each is still told from a typed value. */
         --muted:           CanvasText;
-        --disabled-fg:     GrayText;
         --placeholder:     GrayText;
         --field-border:    CanvasText;
         --control-border:  CanvasText;
@@ -30382,6 +30464,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
        the content has no meaning on paper. */
     .sidebar,
     .topbar,
+    .bottombar,
     .skip-link,
     .toast-stack,
     .sedna-tip,
@@ -30453,8 +30536,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .table tr:is(*, [data-editing]) > :is(td, th):is(*, [data-editing]) > .cell-editor { display: none; }
 
     /* Scroll containers have no scrollbar on paper, so their content must be allowed
-       out rather than clipped to the box it had on screen. */
-    .sedna-scroll,
+       out rather than clipped to the box it had on screen. `.sedna-scroll` and its fitted
+       kin say so in 80-utilities.css, whose layer is later than this one. */
+    .output,
     .drawer-body,
     .artifact-body,
     .md-editor .md-preview,
@@ -30792,6 +30876,11 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 .sedna-scroll--sm { --scroll-max: 12rem; }
 .sedna-scroll--md { --scroll-max: 20rem; }
 .sedna-scroll--lg { --scroll-max: 32rem; }
+/* On paper nothing scrolls, so what a scroller holds is let out (72-print.css). */
+@media print {
+    .sedna-scroll,
+    .sedna-scroll-fit[data-scroll-fit] { max-height: none; overflow: visible; }
+}
 /* A scroller the keyboard can reach rings inside itself: it is clipped by the card or the frame it
    sits in, and its own overflow cuts a ring drawn outside it. */
 :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
@@ -30814,7 +30903,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 
 /* Marks a block as busy without removing it. Pair it with aria-busy="true", which is
    what is announced; this only stops the reader interacting with stale content. */
-.sedna-busy { opacity: 0.55; pointer-events: none; cursor: progress; }
+.sedna-busy { opacity: 0.55; pointer-events: none; }
 
 /* For something unavailable that is NOT a <button>, <input> or <a> — those have the
    `disabled` attribute, which is announced and removes them from the tab order, and
@@ -30822,7 +30911,6 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 .sedna-disabled {
     color: var(--muted);
     pointer-events: none;
-    cursor: not-allowed;
 }
 
 /* A copy button's outcome, which the script reports as `data-copied="ok"` or

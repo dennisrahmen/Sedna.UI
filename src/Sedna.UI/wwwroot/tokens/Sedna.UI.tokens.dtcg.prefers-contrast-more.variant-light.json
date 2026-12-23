@@ -431,6 +431,14 @@
       "$type": "color",
       "$value": "{crimson.crimson-200}"
     },
+    "danger-bg-active": {
+      "$type": "color",
+      "$value": "{crimson.crimson-300}"
+    },
+    "danger-bg-hover": {
+      "$type": "color",
+      "$value": "{crimson.crimson-300}"
+    },
     "danger-border": {
       "$type": "color",
       "$value": "{crimson.crimson-800}"
@@ -491,6 +499,14 @@
     "go-bg": {
       "$type": "color",
       "$value": "{green.green-200}"
+    },
+    "go-bg-active": {
+      "$type": "color",
+      "$value": "{green.green-300}"
+    },
+    "go-bg-hover": {
+      "$type": "color",
+      "$value": "{green.green-300}"
     },
     "go-border": {
       "$type": "color",
@@ -863,6 +879,14 @@
     "warn-bg": {
       "$type": "color",
       "$value": "{amber.amber-200}"
+    },
+    "warn-bg-active": {
+      "$type": "color",
+      "$value": "{amber.amber-300}"
+    },
+    "warn-bg-hover": {
+      "$type": "color",
+      "$value": "{amber.amber-300}"
     },
     "warn-border": {
       "$type": "color",

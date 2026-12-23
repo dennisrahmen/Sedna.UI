@@ -115,7 +115,8 @@ public class ResponsiveTests
         // therefore forced, and duplication drifts — a rule added to the rail and not
         // to the responsive arm means the narrow-screen rail is subtly broken, on a
         // width nobody develops at.
-        var rail = Assets.StripComments(ReadPart("12-frame-collapsed-rail.css"));
+        // The rail of a collapsible group stands beside the group, in 20-frame-layouts.css.
+        var rail = Assets.StripComments(ReadPart("12-frame-collapsed-rail.css") + ReadPart("20-frame-layouts.css"));
         var responsive = Assets.StripComments(ReadPart("19-frame-responsive.css"));
 
         // The rail part has no wrapper; the responsive part's rail is the one
@@ -131,7 +132,7 @@ public class ResponsiveTests
         var extra = responsiveSelectors.Except(railSelectors).ToList();
 
         Assert.True(missing.Count == 0 && extra.Count == 0,
-            "12-frame-collapsed-rail.css and 19-frame-responsive.css must cover the same selectors, or "
+            "12-frame-collapsed-rail.css with 20-frame-layouts.css, and 19-frame-responsive.css, must cover the same selectors, or "
             + "the forced rail below 900px behaves differently from the toggled one."
             + (missing.Count > 0 ? $"{Environment.NewLine}Only in the rail: {string.Join(", ", missing)}" : "")
             + (extra.Count > 0 ? $"{Environment.NewLine}Only in the responsive arm: {string.Join(", ", extra)}" : ""));

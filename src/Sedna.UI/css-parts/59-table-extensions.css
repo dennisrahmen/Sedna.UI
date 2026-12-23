@@ -114,8 +114,8 @@
 .table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > :is(td, th),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > :is(td, th),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"])::after { background: var(--surface-soft); }
-.table--zebra .tr-clickable:hover > :is(td, th),
-.table--zebra .tr-clickable:hover::after { background: var(--bg-hover); }
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover > :is(td, th),
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover::after { background: var(--bg-hover); }
 
 /* ── Sortable header ────────────────────────────────────────────────────────
    The whole header cell is the control, so put a <button> inside it filling the
@@ -669,8 +669,8 @@
 .table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])),
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) { --pin-tint: var(--surface-soft); }
 .table tbody tr[aria-selected="true"] { --pin-tint: var(--brand-tint); }
-.tr-clickable:hover { --pin-tint: var(--bg-hover); }
-.table--zebra .tr-clickable:hover { --pin-tint: var(--bg-hover); }
+.tr-clickable:not([aria-selected="true"]):hover { --pin-tint: var(--bg-hover); }
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover { --pin-tint: var(--bg-hover); }
 .table tfoot tr { --pin-tint: var(--surface-soft); }
 
 /* ── A keyboard grid ────────────────────────────────────────────────────────

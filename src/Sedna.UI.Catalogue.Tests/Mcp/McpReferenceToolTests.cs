@@ -94,6 +94,53 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         Assert.Contains("@Extra", result.GetProperty("dynamicClasses").EnumerateArray().Select(n => n.GetString()));
     }
 
+    [Theory]
+    [InlineData("Btn")]
+    [InlineData("BTN")]
+    [InlineData(".btn")]
+    public async Task A_class_is_known_only_as_the_stylesheet_spells_it(string written)
+    {
+        var result = await Mcp.Tool("check_markup", new { markup = $"<button class=\"{written}\">Save</button>" });
+
+        Assert.False(result.GetProperty("ok").GetBoolean());
+        var unknown = result.GetProperty("unknown")[0];
+        Assert.Equal("." + written, unknown.GetProperty("name").GetString());
+        Assert.Contains(".btn", unknown.GetProperty("nearest").EnumerateArray().Select(n => n.GetString()));
+    }
+
+    [Theory]
+    [InlineData("""<a class="btn @(active ? "is-on" : "is-off") btn--sm">""", "btn|@(active ? \"is-on\" : \"is-off\")|btn--sm")]
+    [InlineData("""<a class="@Css("a )", x) card">""", "@Css(\"a )\", x)|card")]
+    [InlineData("""<a class="btn btn--@(Tone["x y"])">""", "btn|btn--@(Tone[\"x y\"])")]
+    [InlineData("""<a class="@(open" data-x="1">""", "@(open")]
+    [InlineData("""<a data-class="foo" class = 'card'>""", "card")]
+    [InlineData("""<Card Class="card" BodyClass="x" />""", "card")]
+    [InlineData("""<a class="btn""", "")]
+    public void The_tokens_of_a_class_attribute_are_read_with_a_razor_expression_as_one(string markup, string tokens) =>
+        Assert.Equal(tokens, string.Join('|', ClassTokens.In(markup)));
+
+    [Fact]
+    public async Task A_razor_expression_with_quotes_is_left_unchecked_whole()
+    {
+        var result = await Mcp.Tool("check_markup", new { markup = """<a class="btn @(active ? "is-on" : "is-off")" data-class="foo">x</a>""" });
+
+        Assert.True(result.GetProperty("ok").GetBoolean(), result.ToString());
+        Assert.Equal("@(active ? \"is-on\" : \"is-off\")", Assert.Single(result.GetProperty("dynamicClasses").EnumerateArray()).GetString());
+    }
+
+    [Fact]
+    public void Every_member_reads_the_same_when_it_is_described_from_many_calls_at_once()
+    {
+        var reference = new ApiReference();
+        List<string> All() => reference.Types.SelectMany(t => reference.Csharp(t.Name)).SelectMany(m => m.Signatures).ToList();
+        var expected = All();
+
+        var read = new List<string>[16];
+        Parallel.For(0, read.Length, i => read[i] = All());
+
+        Assert.All(read, r => Assert.Equal(expected, r));
+    }
+
     [Fact]
     public async Task An_icon_the_font_does_not_have_is_reported()
     {

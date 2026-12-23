@@ -30,9 +30,10 @@ public static class SednaUiServiceCollectionExtensions
     /// into whichever browser connected first.
     /// </para>
     /// <para>
-    /// Calling this more than once is harmless — the registration is idempotent, so
-    /// a library that also calls it does not produce a second, differently
-    /// configured service.
+    /// Calling this more than once is harmless: the services are registered once, and the
+    /// options are those of the first call that passes <paramref name="configure"/>. So a
+    /// library can call <c>AddSednaUi()</c> before or after the app does and the app's
+    /// options stand; a library should pass none of its own.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="services"/> is null.</exception>
@@ -42,10 +43,20 @@ public static class SednaUiServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        var options = new SednaUiOptions();
-        configure?.Invoke(options);
+        var registered = services.LastOrDefault(d => d.ServiceType == typeof(SednaUiOptions) && !d.IsKeyedService);
+        if (registered is null)
+        {
+            var options = new SednaUiOptions { Unconfigured = configure is null };
+            configure?.Invoke(options);
+            services.AddSingleton(options);
+        }
+        else if (configure is not null && registered.ImplementationInstance is SednaUiOptions { Unconfigured: true } defaults)
+        {
+            // Registered by a call that set nothing: this is the first one with something to say.
+            configure(defaults);
+            defaults.Unconfigured = false;
+        }
 
-        services.TryAddSingleton(options);
         services.TryAddScoped<ISednaUi, SednaUi>();
         services.TryAddScoped<ISednaSettings, SednaSettings>();
         services.TryAddScoped<ISednaOverlays, SednaOverlays>();

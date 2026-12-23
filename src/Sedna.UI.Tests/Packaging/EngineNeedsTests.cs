@@ -19,7 +19,7 @@ public class EngineNeedsTests
     private static readonly Need[] Needs =
     [
         new("js-parts/00-core.js", "currentCSSZoom", "WebKit (Linux build, the CI engine)",
-            "Playwright's Linux WebKit has no currentCSSZoom, while macOS WebKit does; the zoom is measured there (SpotlightZoomTests)."),
+            "Playwright's Linux WebKit has no currentCSSZoom, while macOS WebKit does; the zoom is reckoned from the ancestors there (CssZoomTests, SpotlightZoomTests)."),
         new("06-base-elements.css", "-webkit-box-decoration-break", "WebKit",
             "Safari draws a split inline box's edges only with the prefix; Chromium reads the unprefixed property."),
         new("06-base-elements.css", "-webkit-text-size-adjust", "Safari on iOS",

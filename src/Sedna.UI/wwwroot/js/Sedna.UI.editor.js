@@ -257,8 +257,13 @@ function wireLimit(e) {
         if (source === 'user' && !e.setting && max && length > max) {
             const over = length - max;
             const caret = caretAfter(delta) ?? (q.getSelection()?.index ?? length);
-            const from = Math.max(0, caret - over);
-            q.deleteText(from, over, 'silent');
+            let from = Math.max(0, caret - over);
+            let cut = over;
+            if (from > 0 && /^[\uD800-\uDBFF][\uDC00-\uDFFF]$/.test(q.getText(from - 1, 2))) {
+                from -= 1;
+                cut += 1;
+            }
+            q.deleteText(from, cut, 'silent');
             q.setSelection(from, 0, 'silent');
             if (!e.el.hasAttribute('aria-invalid')) {
                 e.el.setAttribute('aria-invalid', 'true');
@@ -406,7 +411,7 @@ function wireToolbar(e) {
             e.quill.focus();
             return;
         }
-        if (i < 0) return;
+        if (i < 0 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
         const rtl = getComputedStyle(e.toolbar).direction === 'rtl';
         const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ev.key];
         let next = null;
@@ -463,7 +468,8 @@ function place(e, panel, range) {
     let y = box.top - frame.top + bounds.bottom + 6;
     x = Math.max(8, Math.min(x, frame.width - own.width - 8));
     if (y + own.height > frame.height - 8) y = Math.max(8, box.top - frame.top + bounds.top - own.height - 6);
-    panel.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    const z = window.sednaUi._.zoomOf(panel);
+    panel.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 function closeLink(e, refocus) {
     if (!e.link || e.link.hidden) return;
@@ -589,7 +595,8 @@ function placeSlash(e, index) {
     x = Math.max(0, Math.min(x, frame.width - own.width));
     let y = box.top - frame.top + b.bottom + 4;
     if (frame.top + y + own.height > window.innerHeight - 8) y = box.top - frame.top + b.top - own.height - 4;
-    menu.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    const z = window.sednaUi._.zoomOf(menu);
+    menu.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 function updateSlash(e, typed, caret) {
     if (!e.slash || e.disposed) return;
@@ -1183,7 +1190,8 @@ function placeBar(e) {
     x = Math.max(8, Math.min(x, frame.width - own.width - 8));
     let y = rect.top - frame.top - own.height - 6;
     if (y < 8) y = Math.min(rect.bottom - frame.top + 6, frame.height - own.height - 8);
-    bar.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    const z = window.sednaUi._.zoomOf(bar);
+    bar.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 function barAct(e, c) {
     const p = pickedRange(e);
@@ -1244,7 +1252,7 @@ function wireBar(e) {
             if (p && e.picked.kind === 'image') e.quill.setSelection(p.index, 1, 'silent');
             return;
         }
-        if (i < 0) return;
+        if (i < 0 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
         const rtl = getComputedStyle(bar).direction === 'rtl';
         const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ev.key];
         let next = null;
@@ -1435,7 +1443,8 @@ function placeMention(e, index) {
     x = Math.max(0, Math.min(x, frame.width - own.width));
     let y = box.top - frame.top + b.bottom + 4;
     if (frame.top + y + own.height > window.innerHeight - 8) y = box.top - frame.top + b.top - own.height - 4;
-    menu.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    const z = window.sednaUi._.zoomOf(menu);
+    menu.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 function updateMention(e, typed, caret) {
     if (!e.mention || e.disposed) return;
@@ -1562,6 +1571,16 @@ function wireMention(e) {
     });
 }
 const editors = new Map();
+function wireLabels(e, labels) {
+    if (e.unlabel) e.unlabel();
+    const onLabel = ev => {
+        if (e.value.disabled) return;
+        ev.preventDefault();
+        e.quill.focus();
+    };
+    labels.forEach(l => l.addEventListener('click', onLabel));
+    e.unlabel = () => labels.forEach(l => l.removeEventListener('click', onLabel));
+}
 function describe(e) {
     const ta = e.value;
     const root = e.quill.root;
@@ -1576,14 +1595,10 @@ function describe(e) {
             if (!l.id) l.id = `${ta.id}-label${i ? '-' + i : ''}`;
             return l.id;
         }).join(' '));
-        const onLabel = ev => { ev.preventDefault(); e.quill.focus(); };
-        labels.forEach(l => {
-            l.addEventListener('click', onLabel);
-            e.cleanups.push(() => l.removeEventListener('click', onLabel));
-        });
     } else if (ta.getAttribute('aria-label')) {
         root.setAttribute('aria-label', ta.getAttribute('aria-label'));
     }
+    wireLabels(e, labelledBy ? [] : labels);
     const describedBy = ta.getAttribute('aria-describedby');
     if (describedBy) root.setAttribute('aria-describedby', describedBy);
     else root.removeAttribute('aria-describedby');
@@ -1657,6 +1672,7 @@ function start(e) {
     const attrs = new MutationObserver(() => { if (!e.disposed) describe(e); });
     attrs.observe(value, { attributes: true, attributeFilter: ['disabled', 'readonly', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'placeholder'] });
     e.cleanups.push(() => attrs.disconnect());
+    e.cleanups.push(() => wireLabels(e, []));
     e.el.setAttribute('data-editor-state', 'ready');
     e.emit('sedna-editor-ready', stateOf(e));
 }

@@ -121,9 +121,11 @@
         });
     }
 
+    /* In the target's own pixels, as the property is written: under a CSS zoom the box is
+       drawn larger than that. */
     function size(p) {
         var r = p.measured.getBoundingClientRect();
-        return p.block ? r.height : r.width;
+        return (p.block ? r.height : r.width) / ui._.zoomOf(p.target);
     }
 
     /* +1 when the handle moving down or right on screen grows the measured box: the box
@@ -235,11 +237,12 @@
         list.forEach(function (a) {
             a.start = a.value = size(a.p);
             a.dir = sign(handle, a.p);
+            a.zoom = ui._.zoomOf(a.p.target);
         });
         return {
             move: function (ev) {
                 list.forEach(function (a) {
-                    var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) * a.dir);
+                    var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) / a.zoom * a.dir);
                     if (single) {
                         folding = threshold !== null && wanted < threshold;
                         if (folding) handle.setAttribute('data-resize-folding', '');
@@ -285,16 +288,18 @@
     }
 
     /* Ends a panel's resize: one sedna-resize for each size that changed, carrying the
-       arrangement the app stores. */
+       arrangement the app stores. False when none did. */
     function panelDone(s, target, was, keep) {
-        var arranged = ui._.panels.end(s, keep);
-        if (!arranged) return;
+        var arranged = ui._.panels.end(s, keep), sent = false;
+        if (!arranged) return false;
         var id = target.getAttribute('data-drag-item');
         var now = ui._.panels.find(arranged, id);
         ['w', 'h'].forEach(function (dim) {
             if (now[dim] === was[dim]) return;
+            sent = true;
             done({ target: target, property: '--panel-' + dim, key: id }, now[dim], false, arranged);
         });
+        return sent;
     }
 
     function panelSession(handle, list, grid, x0, y0) {
@@ -330,8 +335,7 @@
         var want = { w: was.w, h: was.h };
         want[dim] += cells;
         panelPreview(s, p.target, want, panelLimits(handle, p.target, s.cols, was), dim);
-        panelDone(s, p.target, was, true);
-        return true;
+        return panelDone(s, p.target, was, true);
     }
 
     /* ── Input ────────────────────────────────────────────────────────────── */
@@ -352,19 +356,24 @@
             ? panelSession(handle, list, grid, e.clientX, e.clientY)
             : sizeSession(handle, list, e.clientX, e.clientY);
 
-        // Only the pointer that pressed moves or ends the resize.
-        function move(ev) { if (ev.pointerId === e.pointerId) session.move(ev); }
+        // Only the pointer that pressed moves or ends the resize. Heard on the document: a
+        // handle a render replaces takes the capture and its own listeners with it, and the
+        // resize ends there, saying the size it reached.
+        function move(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            if (handle.isConnected) session.move(ev); else up(ev);
+        }
         function up(ev) {
             if (ev.pointerId !== e.pointerId) return;
-            handle.removeEventListener('pointermove', move);
-            handle.removeEventListener('pointerup', up);
-            handle.removeEventListener('pointercancel', up);
+            document.removeEventListener('pointermove', move, true);
+            document.removeEventListener('pointerup', up, true);
+            document.removeEventListener('pointercancel', up, true);
             handle.removeAttribute('data-resizing');
             session.end(ev.type === 'pointerup');
         }
-        handle.addEventListener('pointermove', move);
-        handle.addEventListener('pointerup', up);
-        handle.addEventListener('pointercancel', up);
+        document.addEventListener('pointermove', move, true);
+        document.addEventListener('pointerup', up, true);
+        document.addEventListener('pointercancel', up, true);
     });
 
     document.addEventListener('dblclick', function (e) {
@@ -381,7 +390,8 @@
     }
 
     /* The handle grown by `n` steps — negative to shrink — and the same events as a drag
-       that ended there. A panel grows by `n` cells. False when the handle cannot move. */
+       that ended there. A panel grows by `n` cells. False when nothing moved: the handle
+       cannot, or the size is at its bound already, which sends no event. */
     function grow(handle, n) {
         if (!(handle instanceof Element) || !handle.hasAttribute('data-resize')) return false;
         var p = parts(handle);
@@ -390,24 +400,30 @@
         if (grid) return !ui._.panels.resting(grid) && panelGrow(handle, p, grid, Math.round(n));
         var a = { handle: handle, p: p, aria: true };
         var current = size(p), wanted = current + stepOf(handle) * n;
+        var before = p.target.style.getPropertyValue(p.property), now = handle.getAttribute('aria-valuenow');
         // Already as small as it goes, and asked for less: put it away.
         if (foldAt(handle) !== null && wanted < current && current <= bounds(handle).min + 0.5) {
-            fold(handle, p, p.target.style.getPropertyValue(p.property), handle.getAttribute('aria-valuenow'));
+            fold(handle, p, before, now);
             return true;
         }
-        done(p, apply(a, wanted));
+        var value = apply(a, wanted);
+        if (Math.abs(value - current) < 0.5) { restore(handle, p, before, now); return false; }
+        done(p, value);
         return true;
     }
 
     /* One key on a handle: Home resets it, an arrow along its axis moves it `steps` steps.
-       False for any other key. */
+       False for any other key, and for a handle at rest; a key at the bound is still the handle's. */
     function press(handle, key, steps) {
         var p = parts(handle);
         if (!p) return false;
         if (!panelGrid(p.target) && key === 'Home') { reset(handle); return true; }
         var by = arrow(handle, key);
         if (!by) return false;
-        return grow(handle, by * sign(handle, p) * steps);
+        var grid = panelGrid(p.target);
+        if (grid && (ui._.panels.resting(grid) || properties(handle).length !== 1)) return false;
+        grow(handle, by * sign(handle, p) * steps);
+        return true;
     }
 
     /* The grip that belongs to `el` itself — a header cell's own — not one further in. */

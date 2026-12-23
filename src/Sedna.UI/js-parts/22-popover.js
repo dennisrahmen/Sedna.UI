@@ -260,8 +260,7 @@
     function hoverOnly(trigger) { return trigger.getAttribute('data-popover-hover') === 'only'; }
 
     function delayOf(trigger) {
-        var d = parseFloat(getComputedStyle(trigger).getPropertyValue('--hover-delay'));
-        return isNaN(d) ? 400 : d;
+        return ui._.msOf(getComputedStyle(trigger).getPropertyValue('--hover-delay'), 400);
     }
 
     function enter(trigger) {

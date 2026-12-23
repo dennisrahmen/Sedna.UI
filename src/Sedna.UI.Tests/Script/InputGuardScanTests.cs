@@ -10,7 +10,7 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public partial class InputGuardScanTests
 {
-    private static readonly string[] Directories =
+    internal static readonly string[] Directories =
         ["js-parts", "graph-parts", "chart-parts", "editor-parts", "orb-parts", "signature-parts", "qr-parts"];
 
     private static IEnumerable<(string File, string Text)> Parts() =>
@@ -35,7 +35,7 @@ public partial class InputGuardScanTests
         return text[open..];
     }
 
-    [GeneratedRegex(@"addEventListener\(\s*'keydown'\s*,\s*(?<fn>function\b|[\w.]+)")]
+    [GeneratedRegex(@"(?:addEventListener\(\s*|\b(?:on|listen)\(\s*[\w.$]+\s*,\s*)'keydown'\s*,\s*(?<fn>function\b|\w+(?=\s*=>)|[\w.]+)")]
     private static partial Regex KeydownListener();
 
     [GeneratedRegex(@"\b(?:ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End|PageUp|PageDown)\b")]
@@ -63,7 +63,7 @@ public partial class InputGuardScanTests
             {
                 var fn = m.Groups["fn"].Value;
                 string body;
-                if (fn == "function") body = Block(text, m.Index);
+                if (fn == "function" || Regex.IsMatch(text[(m.Index + m.Length)..], @"^\s*=>")) body = Block(text, m.Index);
                 else
                 {
                     var name = fn[(fn.LastIndexOf('.') + 1)..];

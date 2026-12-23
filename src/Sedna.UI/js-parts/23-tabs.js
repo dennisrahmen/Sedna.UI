@@ -48,9 +48,10 @@
        distances are measured on screen. */
     function bringIn(strip, tab) {
         if (!strip || strip.scrollWidth <= strip.clientWidth) return;
-        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect();
-        if (t.left < s.left) strip.scrollLeft -= s.left - t.left;
-        else if (t.right > s.right) strip.scrollLeft += t.right - s.right;
+        // Measured on screen and scrolled in the strip's own pixels, which a CSS zoom draws larger.
+        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect(), z = ui._.zoomOf(strip);
+        if (t.left < s.left) strip.scrollLeft -= (s.left - t.left) / z;
+        else if (t.right > s.right) strip.scrollLeft += (t.right - s.right) / z;
     }
 
     function reveal(tab) { bringIn(tab.closest('[data-tabs]') || tab.parentElement, tab); }

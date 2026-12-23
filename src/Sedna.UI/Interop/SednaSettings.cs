@@ -19,7 +19,8 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
 
     private DotNetObjectReference<SednaSettings>? _self;
     private int _watcher;
-    private bool _starting;
+    private Task? _starting;
+    private bool _disposed;
 
     public SednaSettings(ISednaUi ui, IJSRuntime jsRuntime, SednaUiOptions options)
     {
@@ -39,31 +40,46 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
 
     public event Action<SednaUiSettings>? Changed;
 
-    public async Task StartAsync()
+    public Task StartAsync()
     {
         // Idempotent in both directions: already watching, or a second call arriving while the
-        // first is still awaiting interop. A component calling this from OnAfterRenderAsync and
-        // a layout doing the same is the ordinary case, not a misuse.
-        if (_watcher != 0 || _starting) return;
-        _starting = true;
+        // first is still awaiting interop, which waits for that one — Current is loaded when
+        // either returns. A component calling this from OnAfterRenderAsync and a layout doing
+        // the same is the ordinary case, not a misuse. A start that failed is tried again.
+        if (_watcher != 0) return Task.CompletedTask;
+        if (_starting is { IsCompleted: false } running) return running;
+        return _starting = StartOnceAsync();
+    }
 
+    private async Task StartOnceAsync()
+    {
+        Current = await _ui.LoadSettingsAsync();
+        IsLive = true;
+        if (_disposed) return;
+
+        var self = _self = DotNetObjectReference.Create(this);
         try
         {
-            Current = await _ui.LoadSettingsAsync();
-            IsLive = true;
-
-            _self = DotNetObjectReference.Create(this);
-            _watcher = await _js.InvokeAsync<int>("sednaUi.watchSettings", _self);
-
-            // After the watcher, so a change arriving between the read and the subscription is
-            // not announced as if it were the initial state — and announced at all, because a
-            // component that subscribed before calling this has not yet seen a single value.
-            Changed?.Invoke(Current);
+            _watcher = await _js.InvokeAsync<int>("sednaUi.watchSettings", self);
         }
-        finally
+        catch
         {
-            _starting = false;
+            self.Dispose();
+            _self = null;
+            throw;
         }
+
+        // Disposed while the browser was answering: there was no number to stop it by then.
+        if (Volatile.Read(ref _disposed))
+        {
+            await StopAsync();
+            return;
+        }
+
+        // After the watcher, so a change arriving between the read and the subscription is
+        // not announced as if it were the initial state — and announced at all, because a
+        // component that subscribed before calling this has not yet seen a single value.
+        Changed?.Invoke(Current);
     }
 
     /// <summary>Called from JavaScript whenever the applied settings change.</summary>
@@ -143,7 +159,13 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
     /// already be gone — a JSDisconnectedException there is the normal case, not a fault worth
     /// propagating out of a Dispose.
     /// </remarks>
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        return StopAsync();
+    }
+
+    private async ValueTask StopAsync()
     {
         if (_watcher != 0)
         {

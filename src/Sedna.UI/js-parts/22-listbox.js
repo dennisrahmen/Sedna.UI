@@ -138,23 +138,6 @@
         return all[0] || null;
     }
 
-    function typeahead(box, key) {
-        var now = Date.now();
-        var st = typed.get(box) || { text: '', at: 0 };
-        st.text = (now - st.at > 700 ? '' : st.text) + key.toLowerCase();
-        st.at = now;
-        typed.set(box, st);
-        var all = reachable(box);
-        var from = all.indexOf(activeOf(box));
-        var same = st.text.length > 1 && st.text.split('').every(function (c) { return c === st.text[0]; });
-        var needle = same ? st.text[0] : st.text;
-        for (var n = 1; n <= all.length; n++) {
-            var o = all[(from + n + all.length) % all.length];
-            if (o && labelOf(o).indexOf(needle) === 0) return o;
-        }
-        return null;
-    }
-
     document.addEventListener('focusin', function (e) {
         var box = e.target && e.target.matches && e.target.matches('.listbox[role="listbox"]') ? e.target : null;
         if (!box || disabled(box) || activeOf(box)) return;
@@ -209,7 +192,8 @@
         }
         else if ((e.ctrlKey || e.metaKey) && (key === 'a' || key === 'A') && multi(box)) choose(box, reachable(box));
         else if (key.length === 1 && !e.ctrlKey && !e.metaKey) {
-            var hit = typeahead(box, key);
+            if (!typed.has(box)) typed.set(box, {});
+            var hit = ui._.typeahead(typed.get(box), key, reachable(box), activeOf(box), labelOf);
             if (hit) moveTo(box, hit, false);
             else handled = false;
         }

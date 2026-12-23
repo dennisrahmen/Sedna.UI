@@ -11,7 +11,7 @@
                        it lands wherever the flow puts it, which is below the toolbar's own
                        margin and 60px wider than the field. --start aligns it to the leading
                        edge, because this box is at the leading end of the row. *@
-                    <span class="menu-anchor">
+                    <div class="menu-anchor">
                         <input enterkeyhint="search" class="form-input toolbar-input toolbar-input--wide" type="search"
                                placeholder="Search shipments…" aria-label="Search shipments" data-live="@Live(0)" />
 
@@ -21,7 +21,7 @@
                              style="display:@(_step == 0 ? "block" : "none")">
                             <span class="menu-item">SHP-4471 — Rotterdam, held</span>
                         </div>
-                    </span>
+                    </div>
                 </div>
                 <button class="btn btn--warn" type="button" data-live="@Live(1)">Hold selected</button>
             </div>

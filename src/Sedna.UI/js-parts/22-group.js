@@ -26,20 +26,26 @@
         return rows;
     }
 
+    // Marks the rows under a toggle's head, and returns the ones it hid.
     function apply(toggle) {
         var head = toggle.closest('.sticky-group-head');
-        if (!head) return;
+        if (!head) return [];
         var folded = toggle.getAttribute('aria-expanded') === 'false';
         var rows = rowsOf(head);
         for (var i = 0; i < rows.length; i++) {
             if (folded) rows[i].setAttribute('data-group-hidden', '');
             else rows[i].removeAttribute('data-group-hidden');
         }
+        return folded ? rows : [];
     }
 
-    function applyAll(root) {
-        var toggles = (root || document).querySelectorAll('[data-group-toggle]');
-        for (var i = 0; i < toggles.length; i++) apply(toggles[i]);
+    // Every group, and every row marked under a head that has gone since or folds no longer:
+    // with nothing left to unfold it, it would stay hidden.
+    function applyAll() {
+        var toggles = document.querySelectorAll('[data-group-toggle]'), folded = new Set();
+        for (var i = 0; i < toggles.length; i++) apply(toggles[i]).forEach(function (row) { folded.add(row); });
+        var marked = document.querySelectorAll('[data-group-hidden]');
+        for (var j = 0; j < marked.length; j++) if (!folded.has(marked[j])) marked[j].removeAttribute('data-group-hidden');
     }
 
     ui.groups = {
@@ -51,7 +57,7 @@
         },
         /* Marks every group's rows from its toggle's aria-expanded, for a page that
            changed them some way this part did not see. */
-        refresh: function () { applyAll(document); }
+        refresh: function () { applyAll(); }
     };
 
     document.addEventListener('click', function (e) {
@@ -62,16 +68,17 @@
     });
 
     /* A managed toggle's aria-expanded changes by a render, and a new row can arrive in a
-       folded group; both are a mutation. Only a page with a toggle on it does any work. */
+       folded group; both are a mutation. Only a page with a toggle or a hidden row on it does
+       any work. */
     var scheduled = false;
     function later() {
         if (scheduled) return;
         scheduled = true;
-        requestAnimationFrame(function () { scheduled = false; applyAll(document); });
+        requestAnimationFrame(function () { scheduled = false; applyAll(); });
     }
     function watch() {
         new MutationObserver(function (records) {
-            if (!document.querySelector('[data-group-toggle]')) return;
+            if (!document.querySelector('[data-group-toggle], [data-group-hidden]')) return;
             for (var i = 0; i < records.length; i++) {
                 var r = records[i];
                 if (r.type === 'childList' || (r.attributeName === 'aria-expanded' && r.target.hasAttribute('data-group-toggle'))) {
@@ -80,7 +87,7 @@
                 }
             }
         }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
-        applyAll(document);
+        applyAll();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();

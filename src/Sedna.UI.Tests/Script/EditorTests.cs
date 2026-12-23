@@ -1025,4 +1025,53 @@ public class EditorTests : ScriptTestBase
             """);
         Assert.True(Math.Abs(right[0] - right[1]) < 40, $"The menu ends at {right[1]}, the line at {right[0]}.");
     }
+
+    [Fact]
+    public async Task A_character_of_two_units_that_does_not_fit_is_left_out_whole()
+    {
+        if (NoBrowser) return;
+        var page = await OpenEditor(Editor(textarea: "maxlength=\"5\""));
+        await TypeAtEnd(page, "abcd");
+        await page.Keyboard.InsertTextAsync("\U0001F600");
+        Assert.Equal("<p>abcd</p>", await Value(page));
+    }
+
+    [Fact]
+    public async Task A_label_is_wired_once_however_often_the_textarea_changes_and_not_while_it_is_disabled()
+    {
+        if (NoBrowser) return;
+        var page = await OpenEditor(Editor());
+        await Js.Run(page, """
+            () => {
+                const label = document.getElementById('note-label'), add = label.addEventListener, remove = label.removeEventListener;
+                window.live = 0;
+                label.addEventListener = function () { live++; return add.apply(this, arguments); };
+                label.removeEventListener = function () { live--; return remove.apply(this, arguments); };
+            }
+            """);
+        foreach (var (disabled, editable) in new[] { (true, "false"), (false, "true"), (true, "false") })
+        {
+            await Js.Run(page, "d => { document.getElementById('note-value').disabled = d; }", disabled);
+            await page.WaitForFunctionAsync("e => document.querySelector('.ql-editor').getAttribute('contenteditable') === e", editable);
+        }
+        // The one of the start went, and one is there.
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => live"));
+        const string Taken = "() => !document.getElementById('note-label').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))";
+        Assert.False(await page.EvaluateAsync<bool>(Taken));
+        await Js.Run(page, "() => { document.getElementById('note-value').disabled = false; }");
+        await page.WaitForFunctionAsync("() => document.querySelector('.ql-editor').getAttribute('contenteditable') === 'true'");
+        Assert.True(await page.EvaluateAsync<bool>(Taken));
+    }
+
+    [Fact]
+    public async Task A_chord_with_an_arrow_on_the_toolbar_is_the_browsers()
+    {
+        if (NoBrowser) return;
+        var page = await OpenEditor(Editor());
+        await page.FocusAsync("#bold");
+        Assert.Empty(await page.EvaluateAsync<string[]>("""
+            () => ['altKey', 'ctrlKey', 'metaKey'].filter(mod => !document.getElementById('bold').dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'ArrowLeft', [mod]: true, bubbles: true, cancelable: true })))
+            """));
+    }
 }

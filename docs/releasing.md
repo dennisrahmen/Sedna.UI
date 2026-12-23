@@ -91,7 +91,9 @@ the tag, merge the fix, and tag the same version again:
 ```bash
 git push --delete origin v0.2.0
 git tag -d v0.2.0
-``` The release body is the tag message plus an install snippet and a compare link to the
+```
+
+The release body is the tag message plus an install snippet and a compare link to the
 previous tag.
 
 The first line of the tag message becomes the release title suffix; the rest becomes the body. A
@@ -134,7 +136,7 @@ Judged by what a consuming app sees. Take the highest applicable level.
   miss, because nothing in this repo breaks and the app's own CSS is what changes appearance. Two ways
   it happens: lowering a library rule's specificity, and moving a rule into a cascade layer — an
   unlayered app rule beats every layered one. Compact density is the worked example in
-  [`architecture.md`](architecture.md#three-things-it-means-for-your-own-stylesheet).
+  [`architecture.md`](architecture.md#four-things-it-means-for-your-own-stylesheet).
 - moving a part into a different cascade layer, or reordering the layers
 
 **Minor** — additive and backwards compatible:
@@ -181,7 +183,7 @@ long-lived API key is stored in the repository.
 The catalogue is an application, not a static site: `src/Sedna.UI.Catalogue`, containerised from
 `src/Sedna.UI.Catalogue/Dockerfile` and deployed to Railway at
 <https://www.sedna-ui.com/>. The build and deploy settings live on the Railway service `catalogue`,
-not in the repository — Railway stops reading `railway.json` on 2026-12-01. They are:
+not in the repository. They are:
 
 | Setting | Value |
 |---|---|
@@ -205,9 +207,8 @@ Railway builds the image itself from the GitHub source, gated by its **Wait for 
 Railway credential exists in this repository and there is no deploy workflow to maintain. CI builds the
 image too, but never pushes it — a broken Dockerfile should fail the pull request that broke it.
 
-CI runs on pull requests only. The `main` ruleset requires its `build` check on a branch that is up to
-date with `main`, so a merge lands exactly the tree that was tested. On `main` itself only CodeQL runs,
-and that is what Railway's **Wait for CI** waits for.
+The `main` ruleset requires the `ready` check on a branch that is up to date with `main`, so a merge lands
+exactly the tree that was tested. On `main` itself `main.yml` runs the full suite again, beside CodeQL.
 
 Each page's `lastmod` in the sitemap and `dateModified` in its structured data come from
 `build/page-dates.sh`, which the image runs against the deployed commit's history, fetched from GitHub

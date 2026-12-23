@@ -138,4 +138,23 @@ public class ListboxTests : ScriptTestBase
         Assert.Equal(["Hotel", "Kilo", "Lima"], await Rows(page, "to"));
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task Letters_typed_together_stay_on_the_row_that_still_matches()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <div class="listbox" role="listbox" id="l" aria-label="Products" tabindex="0">
+              <div role="option" id="a">Apple</div><div role="option" id="b">Chai</div><div role="option" id="c">Cheese</div></div>
+            """, clockPausedAt: new DateTime(2030, 1, 1));
+        var active = "() => document.getElementById('l').getAttribute('aria-activedescendant')";
+        await page.FocusAsync("#l");
+        await page.Keyboard.PressAsync("c");
+        Assert.Equal("b", await page.EvaluateAsync<string>(active));
+        await page.Keyboard.PressAsync("h");
+        Assert.Equal("b", await page.EvaluateAsync<string>(active));
+        await page.Keyboard.PressAsync("e");
+        Assert.Equal("c", await page.EvaluateAsync<string>(active));
+        Assert.Empty(errors);
+    }
 }

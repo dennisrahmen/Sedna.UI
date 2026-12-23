@@ -18,7 +18,7 @@ public class GridSpanExampleTests(CatalogueAppFixture app)
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1700, Height = 900 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/grid"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
 
         var off = await page.EvaluateAsync<string[]>("""
             () => [...document.querySelectorAll('.sedna-grid-24 > .card:has(> .card-body > code)')].filter(card => /^\d+$/.test(card.querySelector('code').textContent)).map(card => {

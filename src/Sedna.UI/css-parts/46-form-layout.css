@@ -155,6 +155,11 @@
 }
 .input-group .form-input:focus,
 .input-group .form-select:focus { box-shadow: none; }
+/* A group whose every field is disabled looks it, as a field on its own does. */
+.input-group:has(> :is(.form-input, .form-select):disabled):not(:has(> :is(.form-input, .form-select):enabled)) {
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+}
 /* --radius-inner, not --radius-control: the inner corner is concentric with the outer
    one, one border-width inside it. */
 .input-group > :first-child { border-start-start-radius: var(--radius-inner); border-end-start-radius: var(--radius-inner); }
@@ -318,7 +323,7 @@
     opacity: 0.5;
     transition: transform var(--motion-fast);
 }
-.form-trigger:hover { border-color: var(--border-hover); }
+.form-trigger:hover:not(:disabled, [aria-invalid="true"], [data-state="warn"]) { border-color: var(--border-hover); }
 .form-trigger:hover::after { opacity: 1; }
 .form-trigger[aria-expanded="true"]::after,
 .form-trigger:has(+ :popover-open)::after { transform: rotate(180deg); }
@@ -575,6 +580,8 @@
    edges evenly rather than pushing the frame down. */
 .form-section--box > legend,
 .form-section--box > summary > .form-section-legend { block-size: var(--section-line); }
+/* A title of words alone may wrap, and then takes the lines it needs. */
+.form-section--box > legend:not(:has(> *)) { block-size: auto; min-block-size: var(--section-line); }
 .form-section--box > .form-section-hint { margin-block-start: calc(-1 * var(--space-3)); }
 
 /* A summary is laid out in the flow, not in the frame: it is lifted by half its line

@@ -156,6 +156,7 @@ public class BrandTextContrastTests
         [".tree [aria-selected=\"true\"] > .tree-row"] = (Ink.Text, ["--brand-tint"]),
         [".tree [aria-current]:not([aria-current=\"false\"]) > .tree-row"] = (Ink.Text, ["--brand-tint"]),
         [".palette-item[aria-selected=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
+        [".palette-item[aria-selected=\"true\"]:hover"] = (Ink.Text, ["--brand-tint-strong"]),
         [".palette-item[aria-selected=\"true\"] i"] = (Ink.Icon, ["--brand-tint"]),
         [".editor-toolbar [aria-pressed=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
         // The Markdown toolbar's full-screen button, drawn the same way as the rich-text one.

@@ -82,7 +82,8 @@ jobs:
           DEADLINE=$(( $(date +%s) + 50 * 60 ))
           while true; do
             RUN="$(gh api "repos/$REPO/actions/workflows/main.yml/runs?head_sha=$GITHUB_SHA&branch=main&per_page=1" \
-              --jq 'if (.workflow_runs | length) == 0 then "none" else .workflow_runs[0] | "\(.id) \(.status) \(.conclusion)" end')"
+              --jq 'if (.workflow_runs | length) == 0 then "none" else .workflow_runs[0] | "\(.id) \(.status) \(.conclusion)" end')" \
+              || RUN="unknown: the API did not answer"      # asked again below, like a run still going
             echo "main.yml run for $GITHUB_SHA: $RUN"
             case "$RUN" in
               *" completed success") VERIFIED=true; break ;;
@@ -125,12 +126,17 @@ jobs:
       id-token: write        # to request the GitHub OIDC token for trusted publishing
 
     steps:
-      - uses: actions/checkout@v7
+      # Every action in this job is pinned to a commit: the job can write to the repository and
+      # mint a publishing key. Bump the SHA and the version comment together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0      # full history so SourceLink records real commits
+          # The token is not left in .git/config for the build to read. Nothing below needs it
+          # there: the one fetch reads a public repository, and gh is given its own.
+          persist-credentials: false
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
@@ -190,10 +196,12 @@ jobs:
           user: ${{ secrets.NUGET_USER }}
 
       - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push "artifacts/*.nupkg" \
             --source https://api.nuget.org/v3/index.json \
-            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --api-key "$NUGET_API_KEY" \
             --skip-duplicate
 
       # ── Release notes ──────────────────────────────────────────────────────

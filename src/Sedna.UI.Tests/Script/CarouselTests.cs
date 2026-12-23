@@ -391,4 +391,16 @@ public class CarouselTests : ScriptTestBase
         await Js.ScrollAtRest(page, "#track");
         Assert.Equal(2, await Current(page));
     }
+
+    [Fact]
+    public async Task A_slide_taken_away_moves_the_end()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Fixture());
+        await WaitForCurrent(page, 1);
+        Assert.Null(await Disabled(page, "next"));
+        await Js.Run(page, "() => { while (document.getElementById('track').children.length > 1) document.getElementById('track').lastElementChild.remove(); }");
+        await page.WaitForFunctionAsync("() => document.getElementById('next').getAttribute('aria-disabled') === 'true'");
+        Assert.Empty(errors);
+    }
 }

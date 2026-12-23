@@ -168,11 +168,10 @@
             null id.
         </p>
         <p>
-            <code>ExportAsync</code> answers with the whole drawing, not only the part in view, as a
-            <code>data:</code> URL. The answer comes back through the circuit, and a SignalR message is limited
-            to 32&nbsp;KB unless the app raises <code>MaximumReceiveMessageSize</code>: a PNG, or the SVG of
-            more than a small graph, is over it and drops the connection. Keep it for a small picture the page
-            shows. <code>DownloadAsync</code> saves a file of any size in the browser, and only its name is sent.
+            <code>ExportAsync</code> answers with the whole drawing, not only the part in view, as the file's
+            bytes, or null when there is no such graph. They are streamed, so the circuit's message-size limit
+            does not apply; <code>maxBytes</code> is the ceiling. <code>DownloadAsync</code> saves the file in
+            the browser, and only its name is sent.
         </p>
     </CatExample>
 
@@ -213,7 +212,7 @@
                 <tr><td><code>LayoutAsync(id, layout, direction)</code></td><td>Lays out again, in a <code>SednaGraphLayout</code>.</td><td>&mdash;</td></tr>
                 <tr><td><code>SetOptionAsync(id, option, value)</code></td><td><code>labels</code>, <code>edge-labels</code>, <code>colour</code>, <code>nodes</code>, <code>curve</code>, <code>arrows</code>, <code>spacing</code>, <code>direction</code>, <code>layout</code>, <code>depth</code>.</td><td>&mdash;</td></tr>
                 <tr><td><code>FitAsync(id)</code>, <code>ZoomAsync(id, factor)</code></td><td>The view: everything in the frame, or a zoom about the middle.</td><td>&mdash;</td></tr>
-                <tr><td><code>ExportAsync(id, format)</code></td><td>The whole drawing as SVG or PNG, as a <code>data:</code> URL.</td><td>string</td></tr>
+                <tr><td><code>ExportAsync(id, format)</code></td><td>The whole drawing as SVG or PNG, as the file's bytes.</td><td>byte[]</td></tr>
                 <tr><td><code>DownloadAsync(id, format, fileName)</code></td><td>Saves it as a file, in the browser.</td><td>&mdash;</td></tr>
                 <tr><td><code>CollapseAsync(id, groupId)</code>, <code>ExpandAsync(id, groupId)</code></td><td>Folds or unfolds a group, or every group with null.</td><td>stats</td></tr>
                 <tr><td><code>SetDrawingAsync(id, on)</code></td><td>Drawing links by dragging between records.</td><td>&mdash;</td></tr>

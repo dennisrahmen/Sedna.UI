@@ -31,7 +31,7 @@ public class CloseGuardTests(CatalogueAppFixture app)
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/modal"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Reply on ORD-4209" }).ClickAsync();
         await page.WaitForFunctionAsync("() => document.querySelector('dialog.modal[data-close-guard]')?.open === true");

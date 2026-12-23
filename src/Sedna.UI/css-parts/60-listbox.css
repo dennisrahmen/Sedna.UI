@@ -96,6 +96,8 @@
 .listbox [role="option"][aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
 .listbox [role="option"][aria-disabled="true"]:hover { background: none; }
 .listbox [role="option"][aria-disabled="true"][aria-selected="true"] { background: var(--brand-tint); }
+.listbox[aria-disabled="true"] [role="option"] { color: inherit; cursor: inherit; }
+.listbox[aria-disabled="true"] [role="option"]:not([aria-selected="true"]):is(:hover, [data-active]) { background: none; }
 
 /* The tick is the one `.form-check` draws (34-forms.css), at the trailing edge. */
 .listbox [role="option"][aria-selected="true"]::after {

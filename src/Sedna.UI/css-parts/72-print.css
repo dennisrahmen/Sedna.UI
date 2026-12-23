@@ -25,6 +25,7 @@
        the content has no meaning on paper. */
     .sidebar,
     .topbar,
+    .bottombar,
     .skip-link,
     .toast-stack,
     .sedna-tip,
@@ -96,8 +97,9 @@
     .table tr:is(*, [data-editing]) > :is(td, th):is(*, [data-editing]) > .cell-editor { display: none; }
 
     /* Scroll containers have no scrollbar on paper, so their content must be allowed
-       out rather than clipped to the box it had on screen. */
-    .sedna-scroll,
+       out rather than clipped to the box it had on screen. `.sedna-scroll` and its fitted
+       kin say so in 80-utilities.css, whose layer is later than this one. */
+    .output,
     .drawer-body,
     .artifact-body,
     .md-editor .md-preview,

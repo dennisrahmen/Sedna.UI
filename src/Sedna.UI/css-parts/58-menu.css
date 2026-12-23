@@ -32,6 +32,9 @@
 .menu {
     width: max-content;
     max-width: min(20rem, calc(100vw - 32px));
+    /* A menu longer than the window scrolls, so its last item can be reached. */
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
     padding: var(--space-2);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -42,13 +45,12 @@
 }
 
 /* A panel the script has put in the top layer (22-menu.js, `raise`) keeps the place and the look
-   it had: a popover's own styles — an inset on every side, auto margins, scrolling, the
-   canvas colours — are undone, and what the panel is placed by is its own below. It comes first,
+   it had: a popover's own styles — an inset on every side, auto margins, the canvas
+   colours — are undone, and what the panel is placed by is its own below. It comes first,
    so the panel's own margins, later, outrank the reset. */
 .menu[data-menu-raised] {
     inset: auto;
     margin: 0;
-    overflow: visible;
     color: inherit;
 }
 
@@ -120,7 +122,7 @@
        other edge when there is none beside it. A try tactic takes the margin and
        the self-alignment with it, so the gap stays on the side facing the trigger
        and the panel stays flush with one of its edges. */
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
     position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     /* At least as wide as the trigger. */
@@ -185,6 +187,14 @@
     align-self: end;
     margin: 0 0 var(--space-2);
 }
+/* Longer than the room above and below the trigger: it takes the window's height, over the trigger,
+   for WebKit does not move a panel back into the window itself. */
+@position-try --sedna-panel-window {
+    position-area: span-all span-inline-end;
+    justify-self: start;
+    align-self: center;
+    margin: 0;
+}
 @container style(--panel-placement: block-start) {
     .menu-anchor > .menu {
         position-area: block-start span-inline-start;
@@ -201,7 +211,8 @@
         margin-block: 0;
         margin-inline: var(--space-2) 0;
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 @container style(--panel-placement: inline-start) {
@@ -212,7 +223,8 @@
         margin-block: 0;
         margin-inline: 0 var(--space-2);
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 
@@ -270,7 +282,7 @@
     margin: 0;
     position: fixed;
     position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
     z-index: 550;
 }
 
@@ -531,7 +543,8 @@
         margin-block: 0;
         margin-inline: var(--space-2) 0;
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 @container style(--panel-placement: inline-start) {
@@ -542,7 +555,8 @@
         margin-block: 0;
         margin-inline: 0 var(--space-2);
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline;
+            --sedna-panel-below, --sedna-panel-below flip-inline, --sedna-panel-above, --sedna-panel-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 .chat-composer-row > .mention-field { flex: 1; }

@@ -55,7 +55,7 @@ public class MenuContextSelectionTests : ScriptTestBase
 
         await page.Mouse.DblClickAsync(box.X + 30, box.Y + 20);
 
-        Assert.All(await Presses(page), prevented => Assert.False(prevented));
+        Assert.Equal(new[] { false, false }, await Presses(page));
     }
 
     [Fact]
@@ -69,6 +69,6 @@ public class MenuContextSelectionTests : ScriptTestBase
         await page.Mouse.ClickAsync(plain.X + 20, plain.Y + 8, new() { Button = MouseButton.Right });
         await page.Mouse.ClickAsync(stray.X + 20, stray.Y + 20, new() { Button = MouseButton.Right });
 
-        Assert.All(await Presses(page), prevented => Assert.False(prevented));
+        Assert.Equal(new[] { false, false }, await Presses(page));
     }
 }

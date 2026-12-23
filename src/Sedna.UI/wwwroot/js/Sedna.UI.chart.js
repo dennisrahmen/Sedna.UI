@@ -577,6 +577,7 @@ function fields(c, p) {
     }
     const share = p.share ?? (total ? v / total : null);
     return {
+        __proto__: null,
         series: s ? s.name : '',
         category: cat ? cat.label : '',
         value: cell ? cell.text || (v === null ? '' : c.format.value(v)) : '',
@@ -674,13 +675,13 @@ function drawActive(c) {
 function fillSlots(root, f, outside) {
     const all = (sel) => (root.matches(sel) ? [root] : []).concat(Array.from(root.querySelectorAll(sel)));
     for (const slot of all('[data-chart-field]')) {
-        if (outside && slot.closest('[data-chart-row]')) continue;
+        if (slot.closest('template') || (outside && slot.closest('[data-chart-row]'))) continue;
         const value = f[slot.getAttribute('data-chart-field')] ?? '';
         slot.textContent = value;
         slot.hidden = value === '';
     }
     for (const dep of all('[data-chart-if]')) {
-        if (outside && dep.closest('[data-chart-row]')) continue;
+        if (dep.closest('template') || (outside && dep.closest('[data-chart-row]'))) continue;
         dep.hidden = !(f[dep.getAttribute('data-chart-if')] ?? '');
     }
 }
@@ -694,9 +695,9 @@ function showTip(c, p) {
         const said = c.data.series.length > 1 && !c.pie ? `${f.series}: ${f.value}` : f.value;
         const words = [f.category, said].filter(Boolean).join(' — ');
         const host = c.svg.getBoundingClientRect();
-        const r = p.box
-            ? { left: host.left + p.box.x, top: host.top + p.box.y, width: p.box.w, height: p.box.h }
-            : { left: host.left + p.x - 6, top: host.top + p.y - 6, width: 12, height: 12 };
+        const b = p.box || { x: p.x - 6, y: p.y - 6, w: 12, h: 12 };
+        const z = window.sednaUi._.zoomOf(c.el);
+        const r = { left: host.left + b.x * z, top: host.top + b.y * z, width: b.w * z, height: b.h * z };
         r.right = r.left + r.width;
         r.bottom = r.top + r.height;
         if (words) window.sednaUi.tips.at(r, words, 'top');
@@ -707,18 +708,18 @@ function showTip(c, p) {
     const row = tip.querySelector('template[data-chart-tip-row]');
     if (row && !c.pie) {
         let after = row;
+        const source = row.content && row.content.firstElementChild ? row.content : row;
         for (const { s, i } of shownSeries(c)) {
             const point = c.points.find(q => q.s === i && q.i === p.i);
             if (!point) continue;
-            const frag = row.content.cloneNode(true);
-            const made = Array.from(frag.children);
+            const made = Array.from(source.children, el => el.cloneNode(true));
             for (const el of made) {
                 el.setAttribute('data-chart-row', '');
                 el.setAttribute('data-chart-tone', point.tone || s.tone);
                 el.toggleAttribute('data-chart-current', i === p.s);
                 fillSlots(el, fields(c, point), false);
             }
-            row.parentNode.insertBefore(frag, after.nextSibling);
+            after.after(...made);
             if (made.length) after = made[made.length - 1];
         }
         fillSlots(tip, f, true);
@@ -735,7 +736,8 @@ function placeTip(c, tip, p) {
     tip.style.transform = 'translate(0px, 0px)';
     const t = tip.getBoundingClientRect();
     const ox = host.left - stage.left, oy = host.top - stage.top;
-    const px = ox + p.x, py = oy + p.y;
+    const z = window.sednaUi._.zoomOf(c.el);
+    const px = ox + p.x * z, py = oy + p.y * z;
     const gap = 12;
     let x = c.rtl ? px - gap - t.width : px + gap;
     if (x + t.width > stage.width - 4 || x < 4) x = c.rtl ? px + gap : px - gap - t.width;
@@ -743,7 +745,7 @@ function placeTip(c, tip, p) {
     if (y < 4) y = py + gap;
     x = Math.max(4, Math.min(x, stage.width - t.width - 4));
     y = Math.max(4, Math.min(y, Math.max(4, stage.height - t.height - 4)));
-    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    tip.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 function hideTip(c) {
     const tip = tipOf(c);
@@ -887,8 +889,8 @@ function render(c) {
     c.data = readData(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
     c.el.setAttribute('data-chart-state', hasValues(c.data) ? 'ready' : 'empty');
-    const box = c.plot.getBoundingClientRect();
-    c.size = { w: Math.round(box.width), h: Math.round(box.height) };
+    const box = c.plot.getBoundingClientRect(), z = window.sednaUi._.zoomOf(c.plot);
+    c.size = { w: Math.round(box.width / z), h: Math.round(box.height / z) };
     const svg = c.svg;
     if (c.drawn) svg.removeAttribute('data-chart-enter');
     svg.replaceChildren();
@@ -931,7 +933,8 @@ function setActive(c, p, keyed, quiet) {
 function activate(c, p, keyed) { setActive(c, p, keyed, false); }
 function pointerAt(c, e) {
     const r = c.svg.getBoundingClientRect();
-    return pick(c, e.clientX - r.left, e.clientY - r.top);
+    const z = window.sednaUi._.zoomOf(c.el);
+    return pick(c, (e.clientX - r.left) / z, (e.clientY - r.top) / z);
 }
 const sizes = new ResizeObserver(entries => {
     for (const e of entries) {
@@ -1034,6 +1037,7 @@ function attach(el) {
 function sweep() {
     for (const c of charts) {
         if (c.el.isConnected) continue;
+        if (c.active) hideTip(c);
         charts.delete(c);
         sizes.unobserve(c.plot);
         c.watch.disconnect();

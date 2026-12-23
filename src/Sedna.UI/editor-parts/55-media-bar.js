@@ -74,7 +74,9 @@ function placeBar(e) {
     x = Math.max(8, Math.min(x, frame.width - own.width - 8));
     let y = rect.top - frame.top - own.height - 6;
     if (y < 8) y = Math.min(rect.bottom - frame.top + 6, frame.height - own.height - 8);
-    bar.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    // Reckoned as drawn, and written in its own pixels: they differ under a CSS zoom.
+    const z = window.sednaUi._.zoomOf(bar);
+    bar.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 
 function barAct(e, c) {
@@ -141,7 +143,8 @@ function wireBar(e) {
             if (p && e.picked.kind === 'image') e.quill.setSelection(p.index, 1, 'silent');
             return;
         }
-        if (i < 0) return;
+        // A chord with Alt, Ctrl or Meta is the browser's.
+        if (i < 0 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
         const rtl = getComputedStyle(bar).direction === 'rtl';
         const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ev.key];
         let next = null;

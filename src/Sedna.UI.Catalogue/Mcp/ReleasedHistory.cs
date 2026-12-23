@@ -44,22 +44,34 @@ internal sealed class ReleasedHistoryFetcher(
     ILogger<ReleasedHistoryFetcher> log) : BackgroundService
 {
     private static readonly TimeSpan Every = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(15);
+
+    /// <summary>
+    /// Fetches and reads the maps, giving up after <paramref name="patience"/>. The client's own
+    /// timeout ends at the response's headers when the body is streamed; this covers the body too.
+    /// </summary>
+    internal static async Task<HistoryMaps> FetchAsync(HttpClient http, string url, TimeSpan patience, CancellationToken stopping)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+        limit.CancelAfter(patience);
+        await using var stream = await http.GetStreamAsync(url, limit.Token);
+        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: limit.Token);
+        return HistoryMaps.Parse(document.RootElement);
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stopping)
     {
         var url = configuration["ReleasedHistory:Url"] ?? ReleasedHistory.DefaultUrl;
         if (string.IsNullOrWhiteSpace(url)) return;
 
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        using var http = new HttpClient();
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Sedna.UI.Catalogue");
 
         while (!stopping.IsCancellationRequested)
         {
             try
             {
-                await using var stream = await http.GetStreamAsync(url, stopping);
-                using var document = await JsonDocument.ParseAsync(stream, cancellationToken: stopping);
-                var maps = HistoryMaps.Parse(document.RootElement);
+                var maps = await FetchAsync(http, url, Patience, stopping);
                 target.Set(maps);
                 log.LogInformation("Class history of release {Release} loaded from {Url}.", maps.LatestRelease, url);
             }

@@ -45,9 +45,11 @@ function menus(g) {
         menu.hidden = false;
         const stage = g.el.getBoundingClientRect();
         const m = menu.getBoundingClientRect();
+        // `at` is in the graph's own pixels, the boxes in the viewport's: a CSS zoom sets them apart.
+        const z = cssZoomOf(g.el), w = m.width / z, h = m.height / z;
         let x = at.x, y = at.y;
-        if (x + m.width > stage.width - 6) x = Math.max(6, at.x - m.width);
-        if (y + m.height > stage.height - 6) y = Math.max(6, at.y - m.height);
+        if (x + w > stage.width / z - 6) x = Math.max(6, at.x - w);
+        if (y + h > stage.height / z - 6) y = Math.max(6, at.y - h);
         menu.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
         if (keyboard) items()[0]?.focus();
     }

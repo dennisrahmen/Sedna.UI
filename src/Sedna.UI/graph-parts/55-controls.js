@@ -340,6 +340,7 @@ async function reset(g) {
     restyle(g);
     if (!!g.hullsOn !== !!g.options.hulls) await hulls(g, g.options.hulls);
     if (!!g.drawing !== !!g.options.connect) await connect(g, g.options.connect);
+    if (g.disposed) return;
     if (g.ec) {
         const cy = g.cy;
         g.quietFolds = true;
@@ -353,6 +354,7 @@ async function reset(g) {
     }
     g.touched = false;
     await refilter(g, true);
+    if (g.disposed) return;
     search(g, '', false);
     changed(g);
     showZoom(g, true);

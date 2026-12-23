@@ -711,7 +711,7 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
    date picker below. */
 .cal-year {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(13.75rem, 100%), 1fr));
     gap: var(--space-7);
 }
 .cal-year-month { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -760,8 +760,9 @@ button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
 }
 
 /* A day that is a control — a date picker's, or a clickable month cell. */
+/* The element's own look goes at no specificity, so a weekend's or a holiday's shade stands. */
+:where(button.cal-day) { background: none; }
 button.cal-day {
-    background: none;
     border: none;
     font-family: inherit;
     cursor: pointer;
@@ -1060,6 +1061,8 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 .cal-month--mini .cal-day--range-start { border-start-end-radius: 0; border-end-end-radius: 0; }
 .cal-month--mini .cal-day--range-end { border-start-start-radius: 0; border-end-start-radius: 0; }
 .cal-month--mini .cal-day--range-start.cal-day--range-end { border-radius: var(--radius-small); }
+.cal-month--mini button.cal-day--in-range.cal-day:hover { background: var(--brand-tint-strong); }
+.cal-month--mini button.cal-day:is(.cal-day--range-start, .cal-day--range-end):hover { background: var(--brand-solid); }
 
 /* ── More, opened ──────────────────────────────────────────────────────────
    "+2 more" that shows the rest is a <button class="cal-more"> with `data-popover`, and

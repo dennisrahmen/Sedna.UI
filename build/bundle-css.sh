@@ -41,6 +41,11 @@
 #
 set -euo pipefail
 
+if (( BASH_VERSINFO[0] < 4 )); then
+    echo "::error::$(basename "$0") needs bash 4 or later, and this is $BASH_VERSION. macOS ships 3.2: brew install bash, and put it first in PATH." >&2
+    exit 1
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PARTS="$ROOT/src/Sedna.UI/css-parts"
 OUT="$ROOT/src/Sedna.UI/wwwroot/css/Sedna.UI.css"

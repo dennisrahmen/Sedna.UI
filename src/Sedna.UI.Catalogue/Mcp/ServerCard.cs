@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Primitives;
+using Microsoft.Net.Http.Headers;
 using Sedna.UI.Catalogue.Navigation;
 
 namespace Sedna.UI.Catalogue.Mcp;
@@ -68,6 +70,14 @@ internal static class ServerCard
             },
         },
     }, new JsonSerializerOptions { WriteIndented = true });
+
+    /// <summary>
+    /// Whether an <c>If-None-Match</c> header names <paramref name="etag"/>: a list, a weak
+    /// tag — a proxy that recompresses weakens it — and <c>*</c> all count.
+    /// </summary>
+    public static bool Matches(StringValues ifNoneMatch, string etag) =>
+        EntityTagHeaderValue.TryParseList(ifNoneMatch, out var tags)
+        && tags.Any(t => t.Equals(EntityTagHeaderValue.Any) || t.Compare(new EntityTagHeaderValue(etag), useStrongComparison: false));
 
     /// <summary>A strong validator for the card's bytes.</summary>
     public static string ETag(string json) =>

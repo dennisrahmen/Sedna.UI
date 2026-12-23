@@ -378,7 +378,7 @@
         });
         // The same sentence twice is not a change, so a screen reader would stay silent
         // on the second "position 1 of 1". A trailing no-break space makes it one.
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
 
     /* ── Marking ─────────────────────────────────────────────────────────────── */
@@ -464,7 +464,9 @@
             name: itemName(item), id: id,
             hadStyle: item.hasAttribute('style'),
             grabX: x - rect.left, grabY: y - rect.top, x: x, y: y, x0: x, y0: y, tx: 0, ty: 0,
-            left0: rect.left, top0: rect.top, width: rect.width, ref: null,
+            left0: rect.left, top0: rect.top, width: rect.width, ref: null, unwatch: null,
+            // Between the item's own pixels, which its style is written in, and the viewport's.
+            zoom: ui._.zoomOf(item),
             zone: null, index: fromIndex, over: null, edge: null, zones: [], frame: 0, cells: null
         };
         if (isCells(from)) {
@@ -508,6 +510,12 @@
         if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
         window.getSelection().removeAllRanges();
+
+        // An item a render removes ends its drag. A pointer's is found by its next frame; a
+        // keyboard's has none, and not every engine sends `focusout` for a removed element.
+        if (mode === 'keyboard' && ui._.layer) {
+            drag.unwatch = ui._.layer.whenGone(item, function () { if (drag && drag.item === item) finish(false); });
+        }
 
         if (mode === 'keyboard') {
             if (drag.home) target(drag.home, 0);
@@ -562,10 +570,11 @@
             slot(next, 'column', '--drag-slot-column', String(column));
         }
 
-        item.style.setProperty('--drag-left', rect.left + 'px');
-        item.style.setProperty('--drag-top', rect.top + 'px');
-        item.style.setProperty('--drag-width', rect.width + 'px');
-        item.style.setProperty('--drag-height', rect.height + 'px');
+        var z = drag.zoom;
+        item.style.setProperty('--drag-left', rect.left / z + 'px');
+        item.style.setProperty('--drag-top', rect.top / z + 'px');
+        item.style.setProperty('--drag-width', rect.width / z + 'px');
+        item.style.setProperty('--drag-height', rect.height / z + 'px');
         item.setAttribute('popover', 'manual');
         try {
             item.showPopover();
@@ -583,12 +592,12 @@
             var after = next.getBoundingClientRect();
             var moved = inline ? Math.abs(nextBefore.left - after.left) : nextBefore.top - after.top;
             var own = parseFloat(getComputedStyle(next)[inline ? 'marginInlineStart' : 'marginBlockStart']) || 0;
-            if (moved > 0) slot(next, 'start', '--drag-slot-size', (moved + own) + 'px');
+            if (moved > 0) slot(next, 'start', '--drag-slot-size', (moved / z + own) + 'px');
         } else if (prev) {
             var zoneAfter = zone.getBoundingClientRect();
             var shrunk = inline ? zoneBefore.width - zoneAfter.width : zoneBefore.height - zoneAfter.height;
             var end = parseFloat(getComputedStyle(prev)[inline ? 'marginInlineEnd' : 'marginBlockEnd']) || 0;
-            if (shrunk > 0) slot(prev, 'end', '--drag-slot-size', (shrunk + end) + 'px');
+            if (shrunk > 0) slot(prev, 'end', '--drag-slot-size', (shrunk / z + end) + 'px');
         }
         follow(next || prev);
     }
@@ -611,8 +620,9 @@
         var r = ref.el.getBoundingClientRect();
         var x = r.left - ref.left, y = r.top - ref.top;
         if (ref.own) {
-            x -= ref.el.scrollLeft - ref.sl;
-            y -= ref.el.scrollTop - ref.st;
+            var z = ui._.zoomOf(ref.el);
+            x -= (ref.el.scrollLeft - ref.sl) * z;
+            y -= (ref.el.scrollTop - ref.st) * z;
         }
         return { x: x, y: y };
     }
@@ -638,6 +648,7 @@
         if (!drag) return false;
         var d = drag;
         cancelAnimationFrame(d.frame);
+        if (d.unwatch) d.unwatch();
 
         var zone = d.zone;
         var landed = commit && zone && zone.getAttribute('data-drop-state') === 'valid' && d.item.isConnected;
@@ -850,29 +861,29 @@
        A frame loop rather than work in pointermove, because a scrolling container moves
        the slot under a pointer that is standing still. */
     function update() {
-        var d = drag;
+        var d = drag, z = d.zoom;
         if (d.lifted && d.copy) {
             // The original stays over its place, and the copy travels from there.
             var by = shift();
-            d.item.style.setProperty('--drag-left', (d.left0 + by.x) + 'px');
-            d.item.style.setProperty('--drag-top', (d.top0 + by.y) + 'px');
-            d.tx = Math.round(d.x - d.x0 - by.x);
-            d.ty = Math.round(d.y - d.y0 - by.y);
+            d.item.style.setProperty('--drag-left', (d.left0 + by.x) / z + 'px');
+            d.item.style.setProperty('--drag-top', (d.top0 + by.y) / z + 'px');
+            d.tx = Math.round((d.x - d.x0 - by.x) / z);
+            d.ty = Math.round((d.y - d.y0 - by.y) / z);
         } else if (d.lifted) {
             // Pinned to the viewport, so the distance the pointer has travelled is the offset.
-            d.tx = Math.round(d.x - d.x0);
-            d.ty = Math.round(d.y - d.y0);
+            d.tx = Math.round((d.x - d.x0) / z);
+            d.ty = Math.round((d.y - d.y0) / z);
         } else if (d.copy) {
             // Not raised, and not moved: the copy travels from the item's own box.
             var box = d.item.getBoundingClientRect();
-            d.tx = Math.round(d.x - d.grabX - box.left);
-            d.ty = Math.round(d.y - d.grabY - box.top);
+            d.tx = Math.round((d.x - d.grabX - box.left) / z);
+            d.ty = Math.round((d.y - d.grabY - box.top) / z);
         } else {
             // Still in the flow: from the untransformed box, which moves when anything
             // around it scrolls.
             var r = d.item.getBoundingClientRect();
-            d.tx = Math.round(d.x - d.grabX - (r.left - d.tx));
-            d.ty = Math.round(d.y - d.grabY - (r.top - d.ty));
+            d.tx = Math.round((d.x - d.grabX - (r.left - d.tx * z)) / z);
+            d.ty = Math.round((d.y - d.grabY - (r.top - d.ty * z)) / z);
         }
         d.item.style.setProperty('--drag-x', d.tx + 'px');
         d.item.style.setProperty('--drag-y', d.ty + 'px');

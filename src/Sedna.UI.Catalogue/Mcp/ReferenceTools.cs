@@ -27,11 +27,6 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
 
     // ── check_markup ────────────────────────────────────────────────────────
 
-    private static readonly char[] Whitespace = [' ', '\t', '\n', '\r'];
-
-    private static readonly Regex ClassAttribute = new(
-        @"\bclass\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)')", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
-
     [McpServerTool(Name = "check_markup", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
@@ -55,23 +50,19 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
 
         var used = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var dynamic = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (Match attribute in ClassAttribute.Matches(markup))
+        foreach (var token in ClassTokens.In(markup))
         {
-            foreach (var token in attribute.Groups["v"].Value.Split(Whitespace, StringSplitOptions.RemoveEmptyEntries))
+            // Razor that builds a class at render time cannot be checked from the source.
+            if (token.AsSpan().ContainsAny('@', '{', '('))
             {
-                // Razor that builds a class at render time cannot be checked from the source.
-                if (token.Contains('@', StringComparison.Ordinal) || token.Contains('{', StringComparison.Ordinal)
-                    || token.Contains('(', StringComparison.Ordinal))
-                {
-                    dynamic.Add(token);
-                    continue;
-                }
-                used[token] = used.GetValueOrDefault(token) + 1;
-                if (used.Count > McpLimits.MarkupClasses)
-                    throw new McpException(
-                        $"markup uses more than {McpLimits.MarkupClasses} distinct classes, which is more than one page or component holds. "
-                        + "Check one component at a time.");
+                dynamic.Add(token);
+                continue;
             }
+            used[token] = used.GetValueOrDefault(token) + 1;
+            if (used.Count > McpLimits.MarkupClasses)
+                throw new McpException(
+                    $"markup uses more than {McpLimits.MarkupClasses} distinct classes, which is more than one page or component holds. "
+                    + "Check one component at a time.");
         }
 
         // Validated before anything is compared against it.
@@ -95,7 +86,7 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
                 continue;
             }
 
-            if (index.Class(name) is not null)
+            if (index.Declares(name))
             {
                 known.Add(("." + name, versions.SinceClass(name)));
                 continue;
@@ -135,7 +126,7 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
                 // A nearest name costs a comparison against every class, so only the first
                 // few unknown ones get one; the rest are listed as they are.
                 nearest = suggested++ < McpLimits.MarkupSuggestions
-                    ? Nearest(name, index.Classes.Select(c => c.Name)).Select(n => "." + n)
+                    ? Nearest(name.TrimStart('.').ToLowerInvariant(), index.Classes.Select(c => c.Name)).Select(n => "." + n)
                     : Enumerable.Empty<string>(),
             });
         }

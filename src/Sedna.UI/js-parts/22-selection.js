@@ -99,7 +99,8 @@
         // shrunk against whatever is left of the viewport where it last stood.
         bar.style.left = '0px';
         bar.style.top = '0px';
-        var w = bar.offsetWidth, h = bar.offsetHeight;
+        // Placed in the viewport's pixels, and written in the bar's own, which a CSS zoom draws larger.
+        var z = ui._.zoomOf(bar), w = bar.offsetWidth * z, h = bar.offsetHeight * z;
         var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
 
         var side = 'top';
@@ -110,8 +111,8 @@
         var left = rect.left + rect.width / 2 - w / 2;
         left = Math.max(MARGIN, Math.min(left, vw - MARGIN - w));
 
-        bar.style.left = Math.round(left) + 'px';
-        bar.style.top = Math.round(top) + 'px';
+        bar.style.left = Math.round(left / z) + 'px';
+        bar.style.top = Math.round(top / z) + 'px';
         bar.setAttribute('data-side', side);
     }
 

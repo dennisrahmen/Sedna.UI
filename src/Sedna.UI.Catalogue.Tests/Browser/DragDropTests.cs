@@ -27,7 +27,7 @@ public class DragDropTests(CatalogueAppFixture app)
         });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/drag-drop"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         return page;
     }
 

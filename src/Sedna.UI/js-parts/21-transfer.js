@@ -136,7 +136,7 @@
             if (name === 'items') return rows.map(textOf).join(', ');
             return nameOf(name === 'from' ? from : to);
         });
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
 
     /* Only for a page with no framework behind it: the script moves the rows itself. */
@@ -256,7 +256,8 @@
         for (var i = 0; i < hosts.length; i++) {
             var to = hosts[i].querySelector('[data-transfer-to]');
             var name = to ? (isBox(to) ? to.getAttribute('data-transfer-name') : to.name) : '';
-            if (!name) continue;
+            // A disabled select posts nothing, here as anywhere.
+            if (!name || to.matches(':disabled')) continue;
             e.formData.delete(name);
             rowsOf(to).forEach(function (row) {
                 var off = isBox(to) ? row.getAttribute('aria-disabled') === 'true' : row.disabled;

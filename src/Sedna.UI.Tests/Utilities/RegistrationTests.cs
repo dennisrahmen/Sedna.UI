@@ -44,6 +44,31 @@ public class RegistrationTests
     }
 
     [Fact]
+    public void A_registration_without_options_leaves_them_to_the_one_that_has_some()
+    {
+        // A library's plain AddSednaUi() ahead of the app's own call.
+        var services = WithJsRuntime();
+        services.AddSednaUi();
+        services.AddSednaUi(o => o.StoragePrefix = "app-a.");
+        services.AddSednaUi(o => o.StoragePrefix = "app-b.");
+        services.AddSednaUi();
+
+        using var provider = services.BuildServiceProvider();
+        Assert.Equal("app-a.", Assert.Single(provider.GetServices<SednaUiOptions>()).StoragePrefix);
+    }
+
+    [Fact]
+    public void Options_the_app_registered_itself_stand()
+    {
+        var services = WithJsRuntime();
+        services.AddSingleton(new SednaUiOptions { StoragePrefix = "app-a." });
+        services.AddSednaUi(o => o.StoragePrefix = "app-b.");
+
+        using var provider = services.BuildServiceProvider();
+        Assert.Equal("app-a.", Assert.Single(provider.GetServices<SednaUiOptions>()).StoragePrefix);
+    }
+
+    [Fact]
     public void The_options_default_to_the_documented_values()
     {
         var services = WithJsRuntime();

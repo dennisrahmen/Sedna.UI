@@ -7,7 +7,8 @@
 # rather than a CDN.
 #
 #   build/vendor-remixicon.sh            # the pinned version below
-#   build/vendor-remixicon.sh 4.9.1      # a specific version
+#   build/vendor-remixicon.sh 4.9.2      # another version: fails and prints its hashes until
+#                                        # the three pinned below are that version's
 #   build/vendor-remixicon.sh --check    # vendor into a temporary folder and compare it with
 #                                        # what is committed; writes nothing, fails on a difference
 #
@@ -40,6 +41,13 @@ fi
 
 VERSION="${1:-4.9.1}"
 DEST="src/Sedna.UI/wwwroot/lib/remixicon"
+# The sha256 of each file as it is downloaded, checked before anything is written: the CDN
+# serves a copy of the npm package, and a copy that differs stops the script. To move to
+# another version, check its files against the tarball on registry.npmjs.org, whose sha512
+# npm publishes, and change VERSION and these together.
+CSS_SHA256="50be2f9339fa2de9ad9a0832100219a909fd5401c6c07612c02c937827f9319c"
+FONT_SHA256="e92dc38bfb1d15dbb9d9ca9e645754f68e7c5b224e33c45a17048bd0cf2407a6"
+LICENSE_SHA256="6f2f21c5f8db34635d31848e9ff831d5dc421bb83ffc9d37f82651364047ae58"
 BASE="https://cdn.jsdelivr.net/npm/remixicon@${VERSION}"
 
 if [[ ! -d src/Sedna.UI ]]; then
@@ -56,6 +64,20 @@ curl -fsSL "${BASE}/fonts/remixicon.css"   -o "$tmp/remixicon.css"
 curl -fsSL "${BASE}/fonts/remixicon.woff2" -o "$tmp/remixicon.woff2"
 curl -fsSL "${BASE}/License"               -o "$tmp/LICENSE"
 
+python3 -I - "$tmp/remixicon.css" "$CSS_SHA256" "$tmp/remixicon.woff2" "$FONT_SHA256" "$tmp/LICENSE" "$LICENSE_SHA256" <<'PY'
+import hashlib, os, sys
+
+wrong = False
+for path, pinned in zip(sys.argv[1::2], sys.argv[2::2]):
+    with open(path, "rb") as f:
+        served = hashlib.sha256(f.read()).hexdigest()
+    if served != pinned:
+        wrong = True
+        print(f"::error::{os.path.basename(path)}: the sha256 served is {served}, not the pinned {pinned}.", file=sys.stderr)
+if wrong:
+    sys.exit("Nothing was written.")
+PY
+
 # Sanity-check what we downloaded before overwriting anything committed.
 grep -q "Remix Icon v${VERSION}" "$tmp/remixicon.css" \
     || { echo "::error::CSS header does not say v${VERSION}. Aborting." >&2; exit 1; }
@@ -68,7 +90,7 @@ grep -q "Remix Icon License" "$tmp/LICENSE" \
 # string goes too — the file is versioned by the package it ships in.
 # The upstream copyright header above the @font-face block is left intact, as
 # Section 5 of the licence requires.
-python - "$tmp/remixicon.css" <<'PY'
+python3 -I - "$tmp/remixicon.css" <<'PY'
 import re, sys
 
 path = sys.argv[1]

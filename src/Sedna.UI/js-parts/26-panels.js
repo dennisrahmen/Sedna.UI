@@ -199,27 +199,31 @@
        where the first cell starts — from the inline-end edge in a right-to-left grid. */
     function geometry(grid) {
         var cs = getComputedStyle(grid), r = grid.getBoundingClientRect();
+        // In the viewport's pixels, as the pointer and the boxes are: a computed length is the
+        // grid's own, which a CSS zoom draws larger.
+        var z = ui._.zoomOf(grid);
+        var drawn = function (value) { return px(value) * z; };
         var cols = Math.max(1, whole(parseFloat(cs.getPropertyValue('--panel-cols')), 24));
-        var gapY = px(cs.rowGap);
-        var left = r.left + px(cs.borderLeftWidth) + px(cs.paddingLeft);
-        var right = r.right - px(cs.borderRightWidth) - px(cs.paddingRight);
-        var top = r.top + px(cs.borderTopWidth) + px(cs.paddingTop);
+        var gapY = drawn(cs.rowGap);
+        var left = r.left + drawn(cs.borderLeftWidth) + drawn(cs.paddingLeft);
+        var right = r.right - drawn(cs.borderRightWidth) - drawn(cs.paddingRight);
+        var top = r.top + drawn(cs.borderTopWidth) + drawn(cs.paddingTop);
         /* A band above the panels takes the first row, and the cells start below it. */
         var band = bandOf(grid);
         if (band) top = band.getBoundingClientRect().bottom + gapY;
         /* The column gap is capped at a share of the width, so its computed value can be a
            percentage the browser leaves unresolved. The drawn tracks are always in pixels:
            the gap is what is left of the width between them. */
-        var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(isFinite);
+        var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(isFinite).map(function (n) { return n * z; });
         var col, gapX;
         if (cols > 1 && tracks.length === cols) {
             col = tracks[0];
             gapX = Math.max(0, (right - left - tracks.reduce(function (a, b) { return a + b; }, 0)) / (cols - 1));
         } else {
-            gapX = px(cs.columnGap);
+            gapX = drawn(cs.columnGap);
             col = (right - left - gapX * (cols - 1)) / cols;
         }
-        var row = px(cs.gridAutoRows) || 48;
+        var row = drawn(cs.gridAutoRows) || 48 * z;
         return {
             cols: cols, col: col, row: row, gapX: gapX, gapY: gapY,
             pitchX: col + gapX, pitchY: row + gapY,

@@ -233,4 +233,52 @@ public class DropzoneTests : ScriptTestBase
         Assert.Equal(box[2], box[3], 0.5);
         Assert.True(box[0] > 0, "The overlay keeps a margin from the window's edge.");
     }
+
+    [Fact]
+    public async Task A_zone_whose_input_is_disabled_refuses_the_drop_and_the_browser_does_not_open_the_file()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDrop(Zone);
+        await Js.Run(page, "() => { document.getElementById('zone-input').disabled = true; }");
+        await Drag(page, "dragenter", "#icon");
+        Assert.False(await Over(page, "zone"));
+        Assert.True(await Drag(page, "dragover", "#icon"));
+        Assert.True(await Drag(page, "drop", "#icon"));
+        Assert.Empty(await Heard(page));
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => document.getElementById('zone-input').files.length"));
+    }
+
+    [Fact]
+    public async Task A_page_target_whose_input_is_disabled_stays_down_and_takes_nothing()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDrop(PageTarget);
+        await Js.Run(page, "() => { document.getElementById('attach').disabled = true; }");
+        await Drag(page, "dragenter", "#text");
+        Assert.True(await Drag(page, "dragover", "#text"));
+        Assert.False(await Over(page, "overlay"));
+        Assert.True(await Drag(page, "drop", "#text"));
+        Assert.Empty(await Heard(page));
+    }
+
+    [Fact]
+    public async Task A_zone_leaves_a_drag_without_files_alone()
+    {
+        if (NoBrowser) return;
+        var page = await OpenDrop(Zone);
+        foreach (var type in new[] { "dragenter", "dragover", "drop" })
+            Assert.False(await Drag(page, type, "#icon", noFiles: true), type + " was taken.");
+        Assert.False(await Over(page, "zone"));
+    }
+
+    [Fact]
+    public async Task A_file_accept_does_not_name_reaches_the_app_which_says_why_it_refuses_it()
+    {
+        if (NoBrowser) return;
+        // The browser's own rule for a file dropped on an input: `accept` narrows the picker only.
+        var page = await OpenDrop(Zone);
+        await Js.Run(page, "() => { document.getElementById('zone-input').accept = '.pdf'; }");
+        await Drag(page, "drop", "#icon", ["note.txt"]);
+        Assert.Equal(["zone-input:note.txt"], await Heard(page));
+    }
 }

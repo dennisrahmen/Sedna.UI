@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Sedna.UI.Catalogue.Navigation;
@@ -130,6 +131,53 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
         Assert.Equal("#800080", mixed.Hex);
         Assert.Equal("#f4a6bc", CssColour.Resolve("rgb(244, 166, 188)", new Dictionary<string, string>())!.Value.Hex);
         Assert.Null(CssColour.Resolve("currentColor", new Dictionary<string, string>()));
+    }
+
+    [Fact]
+    public void Every_value_the_library_writes_is_within_the_length_a_token_takes()
+    {
+        Assert.All(Library.DarkDefaults.Concat(Library.LightDefaults), t =>
+            Assert.True(t.Value.Length * 2 < BrandCssBuilder.MaxValueLength, $"{t.Key} is {t.Value.Length} characters."));
+        Assert.All(Library.ByName.Values, t => Assert.Null(BrandCssBuilder.Refuse(t.Dark)));
+    }
+
+    [Fact]
+    public void A_value_over_the_length_a_token_takes_is_refused_in_words()
+    {
+        Assert.Null(BrandCssBuilder.Refuse(new string('a', BrandCssBuilder.MaxValueLength)));
+        var problem = BrandCssBuilder.Refuse(new string('a', BrandCssBuilder.MaxValueLength + 1));
+        Assert.Contains(BrandCssBuilder.MaxValueLength.ToString(CultureInfo.InvariantCulture), problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_value_that_reads_many_others_is_measured_up_to_a_bound()
+    {
+        static string Repeat(string text, int times) => string.Concat(Enumerable.Repeat(text, times));
+
+        // Three steps of ninety: far past the bound, and small enough to finish without one.
+        var steps = Set(("--a", "x"), ("--b", Repeat("var(--a)", 90)), ("--c", Repeat("var(--b)", 90)), ("--d", Repeat("var(--c)", 90)));
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        Assert.Null(CssColour.Resolve("var(--d)", steps));
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 4 * 1024 * 1024);
+
+        // A chain within it still resolves.
+        Assert.Equal("#ff0000", CssColour.Resolve("var(--two)", Set(("--one", "#ff0000"), ("--two", "var(--one)")))!.Value.Hex);
+    }
+
+    [Theory]
+    [InlineData("color(from ", "#ff0000", " srgb r g b)")]
+    [InlineData("color-mix(in srgb, ", "#ff0000", ", #ff0000)")]
+    [InlineData("oklch(from ", "#ff0000", " l c h)")]
+    [InlineData("color(srgb ", "1", " 0 0)", "(", ")")]
+    [InlineData("color(srgb ", "1", " 0 0)", "--", "")]
+    public void Functions_are_read_to_a_bounded_depth(string open, string core, string close, string? innerOpen = null, string innerClose = "")
+    {
+        string Nested(int depth) => innerOpen is null
+            ? string.Concat(Enumerable.Repeat(open, depth)) + core + string.Concat(Enumerable.Repeat(close, depth))
+            : open + string.Concat(Enumerable.Repeat(innerOpen, depth)) + core + string.Concat(Enumerable.Repeat(innerClose, depth)) + close;
+
+        Assert.Equal("#ff0000", CssColour.Resolve(Nested(10), None)!.Value.Hex);
+        Assert.Null(CssColour.Resolve(Nested(CssColour.MaxDepth + 10), None));
     }
 
     // ── What it generates ──────────────────────────────────────────────────

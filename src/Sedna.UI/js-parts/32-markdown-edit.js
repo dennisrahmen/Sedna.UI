@@ -484,7 +484,8 @@
             }
         });
 
-        root.addEventListener('keydown', function (e) {
+        // Once per editor: a textarea a render replaced is wired again, its root is not.
+        if (!root._mdEscape) root.addEventListener('keydown', root._mdEscape = function (e) {
             if (e.key === 'Escape' && !e.defaultPrevented && !ui._.composing(e) && root.hasAttribute('data-md-fullscreen')) {
                 e.preventDefault();
                 md._fullscreen(root, null, false);

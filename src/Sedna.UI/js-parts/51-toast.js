@@ -86,14 +86,15 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var ICONS = {
+    // No prototype: a kind is data, and `constructor` is no kind.
+    var ICONS = Object.assign(Object.create(null), {
         go: 'ri-check-line',
         warn: 'ri-alert-line',
         danger: 'ri-error-warning-line',
         info: 'ri-information-line',
         brand: 'ri-megaphone-line',
         secret: 'ri-lock-line'
-    };
+    });
 
     var host = null;     // our stack, while it exists
     var unwatch = null;  // stops watching for the stack being taken out with a dialog

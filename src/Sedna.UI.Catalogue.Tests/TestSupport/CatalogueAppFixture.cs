@@ -126,7 +126,7 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     public async Task<IPage> OpenInteractiveAsync(string route)
     {
         var page = await OpenAsync(route);
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         return page;
     }
 

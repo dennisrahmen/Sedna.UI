@@ -14,7 +14,6 @@ internal static class CatalogueAssets
 
     public static string ExamplesDir => Path.Combine(AppDir, "Examples");
     public static string PagesDir => Path.Combine(AppDir, "Components", "Pages");
-    public static string LayoutDir => Path.Combine(AppDir, "Components", "Layout");
     public static string NavigationDir => Path.Combine(AppDir, "Navigation");
     public static string CatalogueCssPath => Path.Combine(AppDir, "wwwroot", "catalogue.css");
 

@@ -432,7 +432,7 @@
       { "page": "/form-validation", "role": "part" },
       { "page": "/form-saving#actions-that-stay-in-reach", "role": "part" }
     ],
-    "how": "One form in one card, in .form-sections that each name a subject. After a rejected submit a summary at the top links to every field at fault, and .form-actions--sticky keeps the commit button in reach, with the draft on the far side.",
+    "how": "One form in one card, in .form-section blocks that each name a subject. After a rejected submit a summary at the top links to every field at fault, and .form-actions--sticky keeps the commit button in reach, with the draft on the far side.",
     "avoid": "Putting fields side by side because there is room, rather than because they belong together."
   },
   {

@@ -71,4 +71,17 @@ public class GroupFoldTests : ScriptTestBase
         Assert.Equal(new[] { false, false, true, true }, await Shown(page));
         Assert.Empty(errors);
     }
+
+    [Theory]
+    [InlineData("() => document.getElementById('t1').closest('li').remove()")]
+    [InlineData("() => { document.querySelectorAll('.sticky-group-head').forEach(h => h.remove()); }")]
+    public async Task The_rows_of_a_folded_group_show_again_when_its_head_goes(string change)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(List(expanded: "false"));
+        await page.WaitForFunctionAsync("() => document.getElementById('a1').hasAttribute('data-group-hidden')");
+        await Js.Run(page, change);
+        await page.WaitForFunctionAsync("() => !document.querySelector('[data-group-hidden]')");
+        Assert.Empty(errors);
+    }
 }

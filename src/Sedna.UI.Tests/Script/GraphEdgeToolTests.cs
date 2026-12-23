@@ -55,6 +55,13 @@ public class GraphEdgeToolTests : GraphTestBase
     // at most a little over half a pixel off on each axis, and nothing else may add to it.
     private const double Within = 1.0;
 
+    /// <summary>Every copy that is shown sits on its link, and at least one is shown: with every copy hidden, none is off.</summary>
+    private static void AssertOnTheirLinks(Dictionary<string, double> at)
+    {
+        Assert.Contains(at, p => p.Value >= 0);
+        Assert.All(at, p => Assert.True(p.Value <= Within, $"{p.Key} is {p.Value}px off its link"));
+    }
+
     [Fact]
     public async Task Every_link_on_screen_gets_a_copy_on_its_midpoint_filled_with_its_fields()
     {
@@ -84,7 +91,7 @@ public class GraphEdgeToolTests : GraphTestBase
         await Js.Run(page, "() => cyOf('g').panBy({ x: 37, y: -21 })");
         await Js.Run(page, "() => readerZoom('g', cyOf('g').zoom() * 1.4)");
         await Js.Run(page, "() => resizeDelivered('g', true)");
-        Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= Within, $"{p.Key} is {p.Value}px off its link"));
+        AssertOnTheirLinks(await CopiesAt(page));
 
         // Panned far away, every copy is hidden rather than drawn outside the frame.
         await Js.Run(page, "() => cyOf('g').panBy({ x: 5000, y: 0 })");
@@ -98,8 +105,8 @@ public class GraphEdgeToolTests : GraphTestBase
             "before => JSON.stringify(cyOf('g').nodes().map(n => n.position())) !== before && !cyOf('g').animated() && !cyOf('g').nodes().some(n => n.animated())", before);
         // The records take their size for the zoom when the view settles, which moves a link's
         // midpoint; the copies are placed again when it moves.
-        await page.WaitForFunctionAsync($"() => JSON.parse(({Offsets})()).every(p => p[1] === -1 || p[1] <= {Within.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
-        Assert.All(await CopiesAt(page), p => Assert.True(p.Value is -1 or <= Within, $"{p.Key} is {p.Value}px off its link"));
+        await page.WaitForFunctionAsync($"() => {{ const at = JSON.parse(({Offsets})()).map(p => p[1]); return at.some(d => d >= 0) && at.every(d => d <= {Within.ToString(System.Globalization.CultureInfo.InvariantCulture)}); }}");
+        AssertOnTheirLinks(await CopiesAt(page));
         AssertQuiet();
     }
 

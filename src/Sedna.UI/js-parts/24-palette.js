@@ -84,7 +84,7 @@
     var list = null;
     var shown = [];      // the currently visible commands, in ranked order
     var at = 0;          // index into shown
-    var wired = [];      // dialogs whose listeners are attached
+    var wired = new WeakSet();   // dialogs whose listeners are attached
     var warned = false;
     // The pages opened since the root, innermost last: { id, label, query, at } —
     // the page's id, the label of the command that opened it, and the query and
@@ -310,8 +310,8 @@
         input.setAttribute('aria-controls', list.id);
         input.setAttribute('autocomplete', 'off');
 
-        if (wired.indexOf(dialog) >= 0) return true;
-        wired.push(dialog);
+        if (wired.has(dialog)) return true;
+        wired.add(dialog);
 
         // Closured on the element, not the module's `dialog`, which a later adopt()
         // may have pointed at a replacement.

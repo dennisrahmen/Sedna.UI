@@ -3,7 +3,7 @@ using System.Text;
 namespace Sedna.UI.Catalogue.Tests.TestSupport;
 
 /// <summary>
-/// The trait that marks a scan of every catalogue page, which CI splits across jobs with
+/// The trait that marks a scan of every catalogue page, on a class or on one test of it, which CI splits across jobs with
 /// <c>SEDNA_UI_SHARD</c>.
 /// </summary>
 public static class ScanKind
@@ -11,7 +11,7 @@ public static class ScanKind
     /// <summary>The trait's name.</summary>
     public const string Name = "Kind";
 
-    /// <summary>The value for a class that walks every page.</summary>
+    /// <summary>The value for a test that walks every page.</summary>
     public const string Scan = "Scan";
 }
 

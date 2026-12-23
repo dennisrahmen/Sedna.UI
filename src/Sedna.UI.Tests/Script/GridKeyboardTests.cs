@@ -432,4 +432,31 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("e02", await Active(page));
         Assert.Equal(1, await page.EvaluateAsync<int>("() => document.getElementById('e02').selectionStart"));
     }
+
+    [Fact]
+    public async Task A_range_does_not_start_in_a_row_a_filter_has_hidden()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Grid);
+        await page.FocusAsync("#c00");
+        await page.Keyboard.PressAsync("Shift+ArrowDown");
+        await Js.Run(page, "() => { document.getElementById('c00').parentElement.hidden = true; }");
+        await page.Keyboard.PressAsync("Shift+ArrowDown");
+        Assert.Equal(["c10", "c20"], await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#g [aria-selected=true]')].map(c => c.id)"));
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task A_cell_whose_editor_is_disabled_does_not_go_into_editing()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Grid);
+        await Js.Run(page, "() => { document.getElementById('e02').disabled = true; }");
+        await page.FocusAsync("#c02");
+        await page.Keyboard.PressAsync("Enter");
+        Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('c02').hasAttribute('data-editing')"));
+        await page.Keyboard.PressAsync("ArrowDown");
+        Assert.Equal("c12", await Active(page));
+        Assert.Empty(errors);
+    }
 }

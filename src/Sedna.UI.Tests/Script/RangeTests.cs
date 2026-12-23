@@ -223,4 +223,18 @@ public class RangeTests : ScriptTestBase
         Assert.Equal("650 EUR", await page.GetAttributeAsync("#hi", "aria-valuetext"));
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task A_readout_outside_the_box_follows_a_range_in_it()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <div class="form-range-box"><input class="form-range" id="r" type="range" value="10" aria-label="Share"></div>
+            <output for="r" data-range-value id="o"></output>
+            """);
+        Assert.Equal("10", await page.TextContentAsync("#o"));
+        await Drag(page, "r", 40);
+        Assert.Equal("40", await page.TextContentAsync("#o"));
+        Assert.Empty(errors);
+    }
 }

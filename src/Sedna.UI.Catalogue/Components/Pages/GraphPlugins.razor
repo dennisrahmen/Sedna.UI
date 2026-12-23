@@ -77,7 +77,7 @@
             The SVG is Sedna.UI's own: each record a group with a <code>&lt;title&gt;</code>, the text as text, and every
             colour the one the canvas resolved from the tokens. The PNG is the engine's, at twice the resolution. From
             script, <code>graph.export('svg')</code> resolves a <code>Blob</code>; from C#, <code>ExportAsync</code>
-            returns a <code>data:</code> URL and <code>DownloadAsync</code> saves the file.
+            returns the file's bytes and <code>DownloadAsync</code> saves the file.
         </p>
     </CatExample>
 </CatGroup>

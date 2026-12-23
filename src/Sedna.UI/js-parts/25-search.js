@@ -192,10 +192,11 @@
         if (!box || !panel || panel.hidden) return;
         // Anchored by CSS inside the box: nothing to measure.
         if (panel.classList.contains('search-panel--anchored')) return;
-        var r = box.getBoundingClientRect();
-        panel.style.top = (r.bottom + 6) + 'px';
-        panel.style.left = r.left + 'px';
-        panel.style.width = r.width + 'px';
+        // Measured as drawn, and written in the panel's own pixels: they differ under a CSS zoom.
+        var r = box.getBoundingClientRect(), z = ui._.zoomOf(panel);
+        panel.style.top = (r.bottom / z + 6) + 'px';
+        panel.style.left = r.left / z + 'px';
+        panel.style.width = r.width / z + 'px';
     }
 
     function row(item, i) {

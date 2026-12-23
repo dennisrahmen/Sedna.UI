@@ -24,6 +24,10 @@
    InputFile — sees a dropped file exactly as it sees a chosen one, and there is
    nothing extra to bind. Nothing here calls into .NET.
 
+   A disabled input takes nothing, as when a file is dropped on it directly, and its zone does
+   not light up; nor does a zone for a drag with no files in it. `accept` is not checked, which
+   is the browser's own rule for a drop: the app gets the file and says why it refuses it.
+
    Delegated from document, so a zone rendered by a later render works unwired.
 
    ── The whole page as the target ──
@@ -61,6 +65,9 @@
         return false;
     }
 
+    // Whether a drag could end in this input. A zone with none is the app's to handle.
+    function takes(input) { return !input || !input.matches(':disabled'); }
+
     var pageDepth = 0;
 
     function setPage(on) {
@@ -71,7 +78,7 @@
 
     // Files into an input, and the `change` the app already listens for.
     function deliver(input, list) {
-        if (!input || !list || !list.length) return;
+        if (!input || !takes(input) || !list || !list.length) return;
         // Assigning a FileList is only possible through DataTransfer, so the list is rebuilt.
         var transfer = new DataTransfer();
         var many = input.multiple ? list.length : Math.min(1, list.length);
@@ -87,6 +94,15 @@
         var id = page.getAttribute('data-dropzone-input');
         var named = id ? document.getElementById(id) : null;
         return named && named.matches('input[type="file"]') ? named : page.querySelector('input[type="file"]');
+    }
+
+    function zoneInput(zone) { return zone.querySelector('input[type="file"]'); }
+
+    // Cancelled whether the files are wanted or not: otherwise the browser opens the file,
+    // replacing the page. `none` is the refusal the reader sees, and no drop follows it.
+    function over(e, input) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = takes(input) ? 'copy' : 'none';
     }
 
     function setOver(zone, on) {
@@ -106,34 +122,31 @@
 
     document.addEventListener('dragenter', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
+        if (!takes(zoneInput(zone))) return;
         zone[DEPTH] = (zone[DEPTH] || 0) + 1;
         zone.classList.add(OVER);
     });
 
     document.addEventListener('dragover', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
-        // Without this the drop is refused and the browser opens the file, replacing
-        // the page.
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        if (zone && carriesFiles(e)) over(e, zoneInput(zone));
     });
 
     document.addEventListener('dragleave', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         zone[DEPTH] = (zone[DEPTH] || 1) - 1;
         if (zone[DEPTH] <= 0) setOver(zone, false);
     });
 
     document.addEventListener('drop', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
         setOver(zone, false);
-        deliver(zone.querySelector('input[type="file"]'), e.dataTransfer && e.dataTransfer.files);
+        deliver(zoneInput(zone), e.dataTransfer.files);
     });
 
     /* ── The page ─────────────────────────────────────────────────────────────
@@ -141,18 +154,20 @@
        leaving its parent, so the count stays above zero while the pointer is anywhere
        in the window and reaches zero when it leaves or the drag is called off. */
     document.addEventListener('dragenter', function (e) {
-        if (!pageZone() || !carriesFiles(e)) return;
+        var page = pageZone();
+        if (!page || !carriesFiles(e)) return;
         e.preventDefault();
+        if (!takes(pageInput(page))) return;
         pageDepth++;
         setPage(true);
     });
 
     document.addEventListener('dragover', function (e) {
-        if (!pageZone() || !carriesFiles(e) || zoneOf(e.target)) return;
-        // Without this the drop is refused and the browser opens the file.
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-        setPage(true);
+        var page = pageZone();
+        if (!page || !carriesFiles(e) || zoneOf(e.target)) return;
+        var input = pageInput(page);
+        over(e, input);
+        if (takes(input)) setPage(true);
     });
 
     document.addEventListener('dragleave', function (e) {

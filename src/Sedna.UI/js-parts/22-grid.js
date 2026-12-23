@@ -230,7 +230,9 @@
         var x = scroller(cell, 'x');
         if (x && getComputedStyle(cell).position !== 'sticky') {
             var box = x.getBoundingClientRect();
-            var left = box.left + x.clientLeft, right = left + x.clientWidth, middle = (left + right) / 2;
+            // Measured on screen and scrolled in the scroller's own pixels, which a CSS zoom draws larger.
+            var zx = ui._.zoomOf(x);
+            var left = box.left + x.clientLeft * zx, right = left + x.clientWidth * zx, middle = (left + right) / 2;
             var cells = cell.parentElement.cells;
             for (var i = 0; i < cells.length; i++) {
                 if (cells[i] === cell || getComputedStyle(cells[i]).position !== 'sticky') continue;
@@ -239,19 +241,19 @@
                 else right = Math.min(right, pin.left);
             }
             var r = cell.getBoundingClientRect();
-            if (r.left < left) x.scrollLeft -= left - r.left;
-            else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left);
+            if (r.left < left) x.scrollLeft -= (left - r.left) / zx;
+            else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left) / zx;
         }
         var y = scroller(cell, 'y');
         if (y) {
-            var yb = y.getBoundingClientRect();
-            var top = yb.top + y.clientTop, bottom = top + y.clientHeight;
+            var yb = y.getBoundingClientRect(), zy = ui._.zoomOf(y);
+            var top = yb.top + y.clientTop * zy, bottom = top + y.clientHeight * zy;
             var table = cell.closest('table'), head = table.tHead, foot = table.tFoot;
             if (head && !head.contains(cell) && getComputedStyle(head).position === 'sticky') top = Math.max(top, head.getBoundingClientRect().bottom);
             if (foot && !foot.contains(cell) && getComputedStyle(foot).position === 'sticky') bottom = Math.min(bottom, foot.getBoundingClientRect().top);
             var c = cell.getBoundingClientRect();
-            if (c.top < top) y.scrollTop -= top - c.top;
-            else if (c.bottom > bottom) y.scrollTop += Math.min(c.bottom - bottom, c.top - top);
+            if (c.top < top) y.scrollTop -= (top - c.top) / zy;
+            else if (c.bottom > bottom) y.scrollTop += Math.min(c.bottom - bottom, c.top - top) / zy;
         }
     }
 
@@ -299,7 +301,7 @@
         if (editRow && editRow !== s.rowEdit) {
             s.rowEdit = editRow;
             if (holder === grid && (lostFocus() || editRow.contains(document.activeElement))) {
-                var first = editRow.querySelector('.cell-editor');
+                var first = editRow.querySelector('.cell-editor:not(:disabled)');
                 if (first && first !== document.activeElement) first.focus();
             }
         } else if (!editRow) {
@@ -350,6 +352,14 @@
         s.picked = picked;
     }
 
+    /* Where a range starts: the cell it was started from, while its row is still shown — one a
+       filter has hidden, or a render removed, is no corner of anything — else `cell`. */
+    function anchorFrom(grid, cell) {
+        var s = stateOf(grid);
+        if (!s.anchor || rowsOf(grid).indexOf(s.anchor.parentElement) < 0) s.anchor = cell;
+        return s.anchor;
+    }
+
     function clearPick(grid) {
         var s = stateOf(grid);
         s.anchor = null;
@@ -360,7 +370,7 @@
 
     function pageRows(grid, cell) {
         var y = scroller(cell, 'y');
-        var height = y ? y.clientHeight : window.innerHeight;
+        var height = y ? y.clientHeight * ui._.zoomOf(y) : window.innerHeight;
         var row = cell.parentElement.getBoundingClientRect().height || 1;
         var head = grid.tHead && y && getComputedStyle(grid.tHead).position === 'sticky' ? grid.tHead.getBoundingClientRect().height : 0;
         var foot = grid.tFoot && y && getComputedStyle(grid.tFoot).position === 'sticky' ? grid.tFoot.getBoundingClientRect().height : 0;
@@ -406,11 +416,10 @@
         // which may scroll with it.
         if (to.cell === cell && /^(Arrow|Page)/.test(e.key)) return false;
         e.preventDefault();
-        var s = stateOf(grid);
         if (e.shiftKey && multi(grid)) {
-            if (!s.anchor || !s.anchor.isConnected) s.anchor = cell;
+            var anchor = anchorFrom(grid, cell);
             go(grid, to.cell, to.keepWant);
-            pick(grid, s.anchor, to.cell);
+            pick(grid, anchor, to.cell);
         } else {
             clearPick(grid);
             go(grid, to.cell, to.keepWant);
@@ -422,7 +431,8 @@
 
     function begin(grid, cell, caretAtEnd) {
         var editor = editorOf(cell);
-        if (!editor) return false;
+        // A disabled editor takes no focus, so there would be nothing to end the edit with.
+        if (!editor || editor.matches(':disabled')) return false;
         activate(grid, cell);
         editing.set(cell, { value: 'value' in editor ? editor.value : null, ending: false });
         cell.setAttribute('data-editing', '');
@@ -702,9 +712,11 @@
         var s = stateOf(grid);
         if (e.shiftKey && multi(grid) && s.cell && s.cell !== cell) {
             e.preventDefault();
-            if (!s.anchor || !s.anchor.isConnected) s.anchor = s.cell;
+            var anchor = anchorFrom(grid, s.cell);
+            // The cell the keyboard was on can be hidden as well; the pressed one is not.
+            if (rowsOf(grid).indexOf(anchor.parentElement) < 0) anchor = s.anchor = cell;
             go(grid, cell);
-            pick(grid, s.anchor, cell);
+            pick(grid, anchor, cell);
             return;
         }
         var control = e.target.closest(CONTROLS);

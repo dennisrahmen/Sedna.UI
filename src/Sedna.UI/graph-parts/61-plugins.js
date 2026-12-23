@@ -27,6 +27,8 @@ async function connect(g, on) {
         return;
     }
     await plugin('edgehandles');
+    // Turned off again, or taken down, while it loaded.
+    if (g.disposed || !g.drawing) return;
     if (!g.eh) {
         g.eh = g.cy.edgehandles({
             canConnect: (source, target) => !source.same(target) && !source.isParent() && !target.isParent()
@@ -49,15 +51,17 @@ async function connect(g, on) {
             g.emit('sedna-graph-connect', detail);
         });
     }
-    if (g.drawing) {
-        g.eh.enableDrawMode();
-        g.el.setAttribute('data-graph-drawing', '');
-    }
+    g.eh.enableDrawMode();
+    g.el.setAttribute('data-graph-drawing', '');
 }
 
+// The folding plugin of a graph, made once; null when the graph went while it loaded.
 async function collapsible(g) {
     if (g.ec) return g.ec;
     await plugin('expandCollapse');
+    if (g.disposed) return null;
+    // Another call that waited for the same load has made it.
+    if (g.ec) return g.ec;
     const p = palette(g.colours);
     g.ec = g.cy.expandCollapse({
         layoutBy: null,
@@ -113,6 +117,7 @@ async function collapsible(g) {
 
 async function collapseGroups(g, mode, ele) {
     const ec = await collapsible(g);
+    if (!ec) return;
     if (ele) {
         if (mode === 'expand' && ec.isExpandable(ele)) ec.expand(ele);
         else if (mode === 'collapse' && ec.isCollapsible(ele)) ec.collapse(ele);
@@ -156,6 +161,8 @@ async function hulls(g, on) {
     }
     await plugin('layers');
     await plugin('bubblesets');
+    // Turned off again, or taken down, while they loaded.
+    if (g.disposed || !g.hullsOn) return;
     if (!g.bb) g.bb = g.cy.bubbleSets({ interactive: false, throttle: 60 });
     drawHulls(g);
 }

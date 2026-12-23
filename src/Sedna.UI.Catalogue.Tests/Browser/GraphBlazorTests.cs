@@ -29,16 +29,16 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         }
 
         await page.GotoAsync(app.Url("/graph-blazor"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         // The records arrive by call, so a deferred graph that is ready has heard from C#.
-        await page.WaitForSelectorAsync("#checkout-services[data-graph-state='ready']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("#checkout-services[data-graph-state='ready']");
         return page;
     }
 
     private static async Task Ready(IPage page, string graph)
     {
         await page.Locator("#" + graph).ScrollIntoViewIfNeededAsync();
-        await page.WaitForSelectorAsync($"#{graph}[data-graph-state='ready']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync($"#{graph}[data-graph-state='ready']");
         // The first drawing travels into place; a click during it lands where a record was.
         await page.Clock.RunForAsync(600);
     }
