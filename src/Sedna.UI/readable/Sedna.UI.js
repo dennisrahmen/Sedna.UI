@@ -10415,7 +10415,7 @@ window.sednaUi = window.sednaUi || {};
     /* ── Opening, and the window changing size ────────────────────────────── */
 
     function index(d) {
-        var taken = {}, others = document.querySelectorAll('dialog.modal--floating[open]');
+        var taken = Object.create(null), others = document.querySelectorAll('dialog.modal--floating[open]');
         for (var i = 0; i < others.length; i++) {
             if (others[i] !== d) taken[others[i].style.getPropertyValue('--float-index') || '0'] = true;
         }
