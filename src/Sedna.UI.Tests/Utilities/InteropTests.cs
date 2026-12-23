@@ -424,7 +424,8 @@ public class InteropTests : BunitContext
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
         {
-            if (identifier == "sednaUi.settings.load") return new((TValue)(object)new SednaUiSettings());
+            object settings = new SednaUiSettings();
+            if (identifier == "sednaUi.settings.load") return new((TValue)settings);
             if (identifier != "sednaUi.watchSettings") return new(default(TValue)!);
             References.Add((DotNetObjectReference<SednaSettings>)args![0]!);
             return References.Count == 1

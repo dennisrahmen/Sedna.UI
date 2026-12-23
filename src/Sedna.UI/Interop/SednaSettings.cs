@@ -70,7 +70,7 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
         }
 
         // Disposed while the browser was answering: there was no number to stop it by then.
-        if (_disposed)
+        if (Volatile.Read(ref _disposed))
         {
             await StopAsync();
             return;

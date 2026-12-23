@@ -98,12 +98,18 @@ internal static class ClassTokens
                     if (--depth == 0) return i + 1;
                     break;
                 case '"' or '\'':
-                    var quote = text[i];
-                    for (i++; i < end && text[i] != quote; i++)
-                        if (text[i] == '\\') i++;
+                    i = ClosingQuote(text, i, end);
                     break;
             }
         }
         return -1;
+    }
+
+    // Where the literal that starts at <paramref name="open"/> closes, or <paramref name="end"/> or later.
+    private static int ClosingQuote(string text, int open, int end)
+    {
+        var at = open + 1;
+        while (at < end && text[at] != text[open]) at += text[at] == '\\' ? 2 : 1;
+        return at;
     }
 }

@@ -96,7 +96,8 @@ public class McpLimiterTests
     public async Task Each_caller_has_a_limit_of_its_own()
     {
         await using var root = new WebApplicationFactory<Program>();
-        await using var app = App(root, ("Mcp:CallerTokenLimit", "2"));
+        // One a minute comes back, so none does while the test runs: the budget refills all the time, not at each period's end.
+        await using var app = App(root, ("Mcp:CallerTokenLimit", "2"), ("Mcp:CallerTokensPerMinute", "1"));
         using var client = app.CreateClient();
 
         Assert.Equal(HttpStatusCode.OK, await Post(client, "192.0.2.1"));

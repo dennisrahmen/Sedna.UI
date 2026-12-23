@@ -107,7 +107,7 @@ public class ScrollPageFirstTests : ScriptTestBase
             }
             """;
         Assert.Equal(0, await page.EvaluateAsync<double>(Wheel, false));
-        await page.EvaluateAsync(Wheel, true);
+        await Js.Run(page, Wheel, true);
         await page.WaitForFunctionAsync("() => document.getElementById('page').scrollTop > 0");
     }
 }

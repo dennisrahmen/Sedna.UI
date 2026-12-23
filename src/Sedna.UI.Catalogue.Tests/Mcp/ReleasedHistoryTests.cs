@@ -121,7 +121,8 @@ public class ReleasedHistoryTests
     [Fact]
     public async Task A_copy_whose_body_never_ends_is_given_up_on()
     {
-        using var http = new HttpClient(new StalledBody());
+        using var response = new HttpResponseMessage { Content = new StreamContent(new Stalled()) };
+        using var http = new HttpClient(new StalledBody(response));
 
         var fetch = ReleasedHistoryFetcher.FetchAsync(http, "http://localhost/history.json", TimeSpan.FromMilliseconds(200), CancellationToken.None);
 
@@ -129,18 +130,18 @@ public class ReleasedHistoryTests
     }
 
     /// <summary>Answers its headers at once and its body never.</summary>
-    private sealed class StalledBody : HttpMessageHandler
+    private sealed class StalledBody(HttpResponseMessage response) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage { Content = new StreamContent(new Stalled()) });
+            Task.FromResult(response);
+    }
 
-        private sealed class Stalled : MemoryStream
+    private sealed class Stalled : MemoryStream
+    {
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-            {
-                await new TaskCompletionSource().Task.WaitAsync(cancellationToken);
-                return 0;
-            }
+            await new TaskCompletionSource().Task.WaitAsync(cancellationToken);
+            return 0;
         }
     }
 }

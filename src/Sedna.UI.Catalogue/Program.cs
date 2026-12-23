@@ -126,7 +126,7 @@ builder.Services.AddRateLimiter(options =>
                 // from one address, does not run into it; production keeps 240. Sized for
                 // several agent sessions on one developer machine, which share an address.
                 TokenLimit = builder.Configuration.GetValue("Mcp:CallerTokenLimit", 240),
-                TokensPerPeriod = 120,
+                TokensPerPeriod = builder.Configuration.GetValue("Mcp:CallerTokensPerMinute", 120),
                 ReplenishmentPeriod = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));

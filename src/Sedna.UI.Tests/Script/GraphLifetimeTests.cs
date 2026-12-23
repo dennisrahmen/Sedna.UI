@@ -80,7 +80,7 @@ public class GraphLifetimeTests : GraphTestBase
         var arrived = page.WaitForResponseAsync(r => r.Url.Contains(file, StringComparison.Ordinal));
         gone.SetResult();
         await (await arrived).FinishedAsync();
-        await page.EvaluateAsync("() => new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 0))");
+        await Js.Run(page, "() => new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 0))");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         AssertQuiet();
     }
