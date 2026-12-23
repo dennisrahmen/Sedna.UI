@@ -153,7 +153,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     }
 
     /// <summary>
-    /// A badge's text put 1.5px below its middle is past what the scan counts as centred and under what a reader notices: every such
+    /// A badge's text put about 1.5px below its middle is past what the scan counts as centred and under what a reader notices: every such
     /// badge is listed as a warning and not one is a failure.
     /// </summary>
     [Fact]
@@ -162,9 +162,15 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         if (app.NoBrowser) return;
         var seen = new Dictionary<string, List<string>>();
         var warned = new List<string>();
-        var problems = await Walk("/badge", Shift.Replace("2.8", "1.5", StringComparison.Ordinal), seen, Badge, Fixture, variants: 2, warned: warned);
+        // Chromium draws text on a whole pixel, so badges that all stand at the same fraction of one are all a pixel low or all two, and
+        // which it is depends on the platform's font. Each stands at an eighth of a pixel of its own, so what is drawn is spread over the
+        // pixel around 1.4, inside the band between the tolerance and the notice.
+        var spread = Fixture.Replace(".map(e => e.cloneNode(true))",
+            ".map((e, i) => { const c = e.cloneNode(true); c.style.position = 'relative'; c.style.top = i / 8 + 'px'; return c; })", StringComparison.Ordinal);
+        Assert.NotEqual(Fixture, spread);
+        var problems = await Walk("/badge", Shift.Replace("2.8", "1.4", StringComparison.Ordinal), seen, Badge, spread, variants: 2, warned: warned);
         Assert.DoesNotContain(problems, p => p.Contains("from the middle of its box", StringComparison.Ordinal) || p.Contains("from the row's centre line", StringComparison.Ordinal));
-        Assert.True(warned.Count >= 5, $"only {warned.Count} warnings were listed for badges 1.5px low.");
+        Assert.True(warned.Count >= 5, $"only {warned.Count} warnings were listed for badges about 1.5px low.");
         Assert.All(warned, w => Assert.True(w.Contains("from the middle of its box", StringComparison.Ordinal) || w.Contains("from the row's centre line", StringComparison.Ordinal), w));
     }
 
