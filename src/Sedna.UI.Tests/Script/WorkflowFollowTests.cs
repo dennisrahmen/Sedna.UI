@@ -633,8 +633,21 @@ public class WorkflowFollowTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var page = await Smooth(2);
-        await MoveAndStart(page, 2, 8);
-        await Js.Run(page, "() => { document.getElementById('wf').scrollBy({ left: 300, behavior: 'instant' }); }");
+        // Nudged by the page itself on the first event of the scroll that moved, after the part has judged it: asked for from here, a busy
+        // machine lets the scroll run on until the step is in view, and then there is nothing to let go of.
+        await Js.Run(page, """
+            () => {
+              const w = document.getElementById('wf'), from = w.scrollLeft;
+              w.addEventListener('scroll', function nudge() {
+                if (w.scrollLeft - from < 1) return;
+                w.removeEventListener('scroll', nudge);
+                w.scrollBy({ left: 300, behavior: 'instant' });
+                window.nudged = true;
+              });
+            }
+            """);
+        await Js.Run(page, Move(2, 8));
+        await page.WaitForFunctionAsync("() => window.nudged");
         await Js.ScrollAtRest(page, "#wf");
 
         Assert.False(await page.EvaluateAsync<bool>(Centred(8)));
