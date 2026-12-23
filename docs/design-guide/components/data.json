@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "c375f8bf5ea722b7"
+    "stamp": "b4efde09f981cf17"
   },
   {
     "page": "/graph-plugins",

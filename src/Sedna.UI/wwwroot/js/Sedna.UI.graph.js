@@ -1988,6 +1988,7 @@ function tips(g) {
     const forNodes = stage.querySelector('[data-graph-tip]:not([data-graph-tip="edge"])');
     const forEdges = stage.querySelector('[data-graph-tip="edge"]');
     let showing = null, timer = 0;
+    let up = null;
     function fill(tip, ele) {
         const data = ele.data();
         fillSlots(tip, data);
@@ -2003,9 +2004,8 @@ function tips(g) {
             width: bb.w, height: bb.h,
         };
     }
-    function place(tip, ele) {
+    function place(tip, r) {
         const stageBox = stage.getBoundingClientRect();
-        const r = rectOf(ele);
         tip.hidden = false;
         tip.style.transform = 'translate(0px, 0px)';
         const t = tip.getBoundingClientRect();
@@ -2017,22 +2017,50 @@ function tips(g) {
         y = Math.max(8, Math.min(y, stageBox.height - t.height - 8));
         tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
+    const whereOf = r => [r.left, r.top, r.right, r.bottom, stage.clientWidth, stage.clientHeight].map(Math.round).join(' ');
+    function put(r) {
+        up.at = whereOf(r);
+        if (up.tip) place(up.tip, r);
+        else window.sednaUi.tips.at(r, up.words, 'top');
+    }
+    const holdsBubble = () => {
+        const bubble = document.getElementById('sedna-tip');
+        return !!bubble && bubble.classList.contains('sedna-tip--visible') && bubble.textContent === up.words;
+    };
+    function follow() {
+        if (!up || g.disposed) return;
+        if (!up.tip && !holdsBubble()) {
+            up = null;
+            return;
+        }
+        if (showing.removed()) return hide();
+        const r = rectOf(showing);
+        if (whereOf(r) === up.at) return;
+        const host = g.host.getBoundingClientRect();
+        if (r.right < host.left || r.left > host.right || r.bottom < host.top || r.top > host.bottom) return hide();
+        put(r);
+    }
+    g.cy.on('render', follow);
     function show(ele, now) {
         if (!ele || ele.empty() || ele.removed()) return hide();
         clearTimeout(timer);
+        if (showing !== ele) up = null;
         showing = ele;
         const go = () => {
             if (showing !== ele || !ele.inside() || ele.hasClass('hidden')) return;
             const tip = ele.isNode() ? forNodes : forEdges;
             if (tip) {
                 fill(tip, ele);
-                place(tip, ele);
+                up = { tip };
+                put(rectOf(ele));
                 (ele.isNode() ? forEdges : forNodes)?.setAttribute('hidden', '');
                 return;
             }
             const d = ele.data();
             const words = ele.isNode() ? [d.label, d.meta].filter(Boolean).join(' — ') : d.label;
-            if (words) window.sednaUi.tips.at(rectOf(ele), words, 'top');
+            if (!words) return;
+            up = { words };
+            put(rectOf(ele));
         };
         if (now) go();
         else timer = setTimeout(go, 120);
@@ -2040,7 +2068,7 @@ function tips(g) {
     function hide() {
         clearTimeout(timer);
         if (!showing) return;
-        showing = null;
+        showing = up = null;
         forNodes?.setAttribute('hidden', '');
         forEdges?.setAttribute('hidden', '');
         window.sednaUi.tips.hide();
