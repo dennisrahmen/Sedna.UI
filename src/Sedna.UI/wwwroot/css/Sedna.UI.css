@@ -14543,11 +14543,13 @@ html {
 .chat-unread::before, .chat-unread::after {
     display: inline-block;
     flex: none;
+    box-sizing: border-box;
     inline-size: 50%;
     vertical-align: calc(0.5cap - 0.5px);
+    background-clip: content-box;
 }
-.chat-day::before, .chat-unread::before { margin-inline: -50% var(--space-5); }
-.chat-day::after, .chat-unread::after { margin-inline: var(--space-5) -50%; }
+.chat-day::before, .chat-unread::before { margin-inline: -50% 0; padding-inline-end: var(--space-5); }
+.chat-day::after, .chat-unread::after { margin-inline: 0 -50%; padding-inline-start: var(--space-5); }
 }
 @layer sedna.paint {
 .inbox {

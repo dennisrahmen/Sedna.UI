@@ -25132,11 +25132,15 @@ html {
 .chat-unread::before, .chat-unread::after {
     display: inline-block;
     flex: none;
+    box-sizing: border-box;
     inline-size: 50%;
     vertical-align: calc(0.5cap - 0.5px);
+    /* The gap to the words is inside the rule's own box, undrawn, and the margin takes the whole box back: a half adds nothing
+       to the line's width, so words that only just fit never push it onto an empty line of its own. */
+    background-clip: content-box;
 }
-.chat-day::before, .chat-unread::before { margin-inline: -50% var(--space-5); }
-.chat-day::after, .chat-unread::after { margin-inline: var(--space-5) -50%; }
+.chat-day::before, .chat-unread::before { margin-inline: -50% 0; padding-inline-end: var(--space-5); }
+.chat-day::after, .chat-unread::after { margin-inline: 0 -50%; padding-inline-start: var(--space-5); }
 }
 
 /* ── 66-inbox.css → @layer sedna.paint ──────────────────────────────────────────────── */
