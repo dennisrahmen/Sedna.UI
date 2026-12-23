@@ -618,12 +618,17 @@ public class WorkflowFollowTests : ScriptTestBase
         await Js.Run(page, $"() => {{ document.getElementById('wf').scrollTo({{ left: {start.ToString(System.Globalization.CultureInfo.InvariantCulture)}, behavior: 'instant' }}); }}");
         await page.WaitForFunctionAsync(Paused);
 
+        // Where the reader's scroll rests: on a busy machine the engine still applies a step of the smooth scroll it was
+        // making after the jump, so that is not always where the jump went.
+        await Js.ScrollAtRest(page, "#wf");
+        var rests = await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft");
+
         // The time a landing waits for passes.
         Assert.True(await page.EvaluateAsync<int>("() => window.held.length") > 0);
         await FireLandings(page);
         await Js.ScrollAtRest(page, "#wf");
         Assert.True(await page.EvaluateAsync<bool>(Paused));
-        Assert.True(Math.Abs(await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft") - start) < 100);
+        Assert.Equal(rests, await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft"), 1.0);
         Assert.Contains(false, await page.EvaluateAsync<bool[]>(Follows));
     }
 
