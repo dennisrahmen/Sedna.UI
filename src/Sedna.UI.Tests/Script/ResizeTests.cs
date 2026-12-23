@@ -214,7 +214,9 @@ public class ResizeTests : ScriptTestBase
         await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '120px')");
         await page.FocusAsync("#h");
         await page.Keyboard.PressAsync("ArrowUp");
-        Assert.Equal("[120]", await page.EvaluateAsync<string>("() => JSON.stringify(window.ended)"));
+        // Neither a fold nor a resize: nothing moved, so there is nothing to say.
+        Assert.Equal("[]", await page.EvaluateAsync<string>("() => JSON.stringify(window.ended)"));
+        Assert.Equal("120px", await page.EvaluateAsync<string>("() => document.getElementById('card').style.getPropertyValue('--card-height')"));
         Assert.Empty(errors);
     }
 
@@ -448,5 +450,41 @@ public class ResizeTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.getElementById('h'), -5)"));
         Assert.Equal(360, await Height(page, "card"), 1);
         Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.body, 1)"));
+    }
+
+    [Fact]
+    public async Task A_handle_replaced_during_a_drag_ends_it_and_the_size_is_sent_once()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Card);
+        await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '200px')");
+        var box = (await page.Locator("#h").BoundingBoxAsync())!;
+        var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 2);
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x, y + 40, new() { Steps = 3 });
+        await Js.Run(page, "() => { const h = document.getElementById('h'); h.replaceWith(h.cloneNode(true)); }");
+        await page.Mouse.MoveAsync(x, y + 80);
+        await page.Mouse.UpAsync();
+        Assert.Equal(new[] { 240.0 }, await page.EvaluateAsync<double[]>("() => window.ended"));
+        Assert.Equal(240, await Height(page, "card"), 0.5);
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task A_step_at_the_bound_moves_nothing_and_says_nothing()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Card);
+        await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '400px')");
+        Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.getElementById('h'), 1)"));
+        Assert.Empty(await page.EvaluateAsync<double[]>("() => window.ended"));
+        Assert.Equal("400px", await page.EvaluateAsync<string>("() => document.getElementById('card').style.getPropertyValue('--card-height')"));
+        Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.getElementById('h'), -1)"));
+        Assert.Equal(new[] { 392.0 }, await page.EvaluateAsync<double[]>("() => window.ended"));
+        // The key is the handle's all the same: at the bound it must not scroll the page.
+        await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '400px')");
+        Assert.True(await page.EvaluateAsync<bool>("() => !document.getElementById('h').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))"));
+        Assert.Empty(errors);
     }
 }

@@ -18,6 +18,7 @@ skipping bin/, obj/, node_modules/ and wwwroot/lib/.
 
 --dry-run writes nothing and prints a unified diff of what would change. Without it the files
 are rewritten in place. Either way the last line says how many classes changed in how many files.
+A file that is not UTF-8 is named and left alone, and the exit code is then 1.
 
 The maps are found beside this script: tooling/renames/ in the NuGet package, docs/renames/ in
 the repository. --maps names another directory. Classes a release removed without a rename are
@@ -33,6 +34,8 @@ import sys
 EXTENSIONS = (".razor", ".cshtml", ".html", ".htm", ".css")
 SKIP_DIRS = {"bin", "obj", "node_modules", ".git"}
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
+COMPOUND_BEFORE = re.compile(r"(?:\.[\w-]+)*$")
+COMPOUND_AFTER = re.compile(r"(?:\.[\w-]+)*")
 CLASS_ATTR = re.compile(r"""(\bclass\s*=\s*)(["'])([^"'@]*)\2""")
 
 
@@ -48,10 +51,14 @@ def default_maps():
     return None
 
 
+def is_map(name):
+    return name.endswith(".json") and VERSION.match(name[:-5]) is not None
+
+
 def load_maps(directory, start, end):
     maps = []
     for name in sorted(os.listdir(directory)):
-        if not name.endswith(".json"):
+        if not is_map(name):
             continue
         with open(os.path.join(directory, name), encoding="utf-8") as f:
             doc = json.load(f)
@@ -63,7 +70,9 @@ def load_maps(directory, start, end):
 
 def compile_map(renames):
     names = "|".join(re.escape(n) for n in sorted(renames, key=len, reverse=True))
-    return re.compile(r"(?<![\w-])(\.?)(" + names + r")(?![\w-])")
+    # The dot of a selector counts after anything, so .btn.old and button.old are both read; a
+    # name without one has to start a token.
+    return re.compile(r"(?:(\.)|(?<![\w.-]))(" + names + r")(?![\w-])")
 
 
 def dedupe(line):
@@ -90,7 +99,12 @@ def rewrite(text, is_css, compiled):
                     return m.group(0)
                 count += 1
                 new = renames[old]
-                return "." + ".".join(new) if dot else " ".join(new)
+                if not dot:
+                    return " ".join(new)
+                # The other classes of the same compound selector are not written twice.
+                beside = (COMPOUND_BEFORE.search(m.string, 0, m.start()).group(0)
+                          + COMPOUND_AFTER.match(m.string, m.end()).group(0)).split(".")
+                return "".join("." + n for n in new if n not in beside)
             line = pattern.sub(replace, line)
         if line != original and not is_css:
             line = dedupe(line)
@@ -124,7 +138,7 @@ def main(argv):
     maps_dir = args.maps or default_maps()
     if not maps_dir or not os.path.isdir(maps_dir):
         parser.error("no rename maps found; pass --maps <directory>")
-    available = sorted((n[:-5] for n in os.listdir(maps_dir) if n.endswith(".json")), key=version_key)
+    available = sorted((n[:-5] for n in os.listdir(maps_dir) if is_map(n)), key=version_key)
     end = args.end or (available[-1] if available else args.start)
     for label, value in (("--from", args.start), ("--to", end)):
         if not VERSION.match(value):
@@ -138,10 +152,15 @@ def main(argv):
         return 0
     compiled = [(compile_map(renames), renames) for _, renames in maps]
 
-    total, changed = 0, 0
+    total, changed, unread = 0, 0, 0
     for path in files_under(args.paths):
-        with open(path, encoding="utf-8", newline="") as f:
-            text = f.read()
+        try:
+            with open(path, encoding="utf-8", newline="") as f:
+                text = f.read()
+        except UnicodeDecodeError:
+            print(f"{path}: not UTF-8, so it was left alone. Save it as UTF-8 and run this again.", file=sys.stderr)
+            unread += 1
+            continue
         new_text, count = rewrite(text, path.lower().endswith(".css"), compiled)
         if new_text == text:
             continue
@@ -159,7 +178,7 @@ def main(argv):
     verb = "would change" if args.dry_run else "changed"
     print(f"{total} class{'es' if total != 1 else ''} {verb} in {changed} file{'s' if changed != 1 else ''} "
           f"(renames of {releases}).")
-    return 0
+    return 1 if unread else 0
 
 
 if __name__ == "__main__":

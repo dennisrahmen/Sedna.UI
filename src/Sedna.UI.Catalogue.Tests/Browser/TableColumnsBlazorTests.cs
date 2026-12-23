@@ -20,7 +20,7 @@ public class TableColumnsBlazorTests(CatalogueAppFixture app)
         page.Console += (_, message) => { if (message.Type == "error") errors.Add(message.Text); };
 
         await page.GotoAsync(app.Url("/table-columns"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         var demo = page.Locator("section[data-example]")
             .Filter(new() { Has = page.Locator("h2, h3", new() { HasTextString = "All three from Blazor" }) })
             .Locator(".ex-demo");

@@ -45,8 +45,16 @@ public class WaitTests
     private static readonly Regex PageTimer = new(@"\bsetInterval\(|\bsetTimeout\((?!.*,\s*0\s*\))", RegexOptions.Compiled);
     private static readonly Regex ShortLimit = new(@"\bTimeout\s*=\s*([0-9_]+)\b", RegexOptions.Compiled);
 
-    /// <summary>The patience the suite gives an <c>Expect</c> (<c>Expectations.cs</c>); a wait is never given less.</summary>
-    private const int Patience = 15_000;
+    /// <summary>
+    /// Playwright's own limit on a wait, which the suite leaves as it is: no wait is written with less. An
+    /// <c>Expect</c> has a default of its own (<c>Expectations.cs</c>), which none is written with either.
+    /// </summary>
+    private const int Patience = 30_000;
+
+    /// <summary>A line that gives a wait less than <see cref="Patience"/>.</summary>
+    private static bool CutsShort(string line) =>
+        ShortLimit.Match(line) is { Success: true } m
+        && int.Parse(m.Groups[1].Value.Replace("_", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture) < Patience;
 
     [Fact]
     public void No_test_waits_on_the_runner_s_clock() =>
@@ -60,8 +68,14 @@ public class WaitTests
 
     [Fact]
     public void No_wait_is_given_less_than_the_suite_s_patience() =>
-        AssertNone(line => ShortLimit.Match(line) is { Success: true } m && int.Parse(m.Groups[1].Value.Replace("_", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture) < Patience,
-            $"Leave the limit at its default; a cap under {Patience} ms only adds a way to fail under load:");
+        AssertNone(CutsShort, $"Leave the limit at its default; a cap under {Patience} ms only adds a way to fail under load:");
+
+    [Theory]
+    [InlineData("await page.WaitForSelectorAsync(\"[data-interactive='true']\", new() { Timeout = 15_000 });", true)]
+    [InlineData("    null, new() { Timeout = 29999 });", true)]
+    [InlineData("await page.WaitForSelectorAsync(\"#a\", new() { Timeout = 30_000 });", false)]
+    [InlineData("await page.WaitForSelectorAsync(\"#a\");", false)]
+    public void The_guard_knows_a_wait_that_is_cut_short(string line, bool offends) => Assert.Equal(offends, CutsShort(line));
 
     /// <summary>
     /// A clock read that is compared or added to — a deadline, a frame loop that counts the page's milliseconds. A read that is

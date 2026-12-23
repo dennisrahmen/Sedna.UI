@@ -150,6 +150,41 @@ jobs:
           bash build/run-watched.sh --idle 420 --limit $(( (LIMIT_MINUTES - 6) * 60 )) \
             --out TestResults/stall -- "${CMD[@]}"
 
+      # What the alignment scan measured past its tolerance and under what a reader notices. It
+      # fails nothing, and the console logger prints no output of a test that passed, so it is
+      # read out of the results here. The name leaves out the scan's self-tests, one of which
+      # makes such offsets on purpose.
+      - name: List the offsets under 2px
+        if: ${{ !cancelled() && matrix.kind == 'scan' }}
+        env:
+          SLICE: ${{ matrix.label }}, ${{ matrix.engine }}
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+
+          ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+          test, mark = "Every_row_and_every_box_paints_on_its_centre_line", "Under 2px, not failing"
+          scanned, found = 0, []
+          for path in sorted(glob.glob("TestResults/*.trx")):
+              for r in ET.parse(path).getroot().iterfind(".//t:UnitTestResult", ns):
+                  text = r.findtext("t:Output/t:StdOut", "", ns)
+                  # Every page the scan walked writes a line, so a page without output was not scanned.
+                  if test not in (r.get("testName") or "") or not text:
+                      continue
+                  scanned += 1
+                  if mark in text:
+                      found.append(text[text.index(mark):].strip())
+
+          if not scanned:
+              print("::warning::No results found: no test of the alignment scan is in TestResults, so nothing is known about offsets under 2px.")
+          elif not found:
+              print(f"None under 2px on the {scanned} pages scanned.")
+          else:
+              print("\n".join(found))
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                  out.write(f"### Under 2px, not failing — {os.environ['SLICE']}\n\n```\n" + "\n".join(found)[:200000] + "\n```\n\n")
+          PY
+
       # The failed tests and their messages, on the run's summary page, so a red slice is
       # read without opening its log.
       - name: Summarise the failures

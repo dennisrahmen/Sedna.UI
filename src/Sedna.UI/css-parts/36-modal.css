@@ -79,6 +79,8 @@
    leaves a panel in a background tab at `scale(0.97) translateY(-10px)` for good. */
 dialog.modal {
     padding: 0;
+    /* A narrow window keeps a gap at the sides, as the height cap keeps one above and below. */
+    max-width: min(var(--modal-width), calc(100% - 2 * var(--space-7) - var(--safe-inline-start) - var(--safe-inline-end)));
     color: var(--fg);
     --dialog-backdrop: var(--backdrop);
     /* Closed is where the panel rests before and after, and `[open]` is the one place it is
@@ -153,19 +155,21 @@ dialog.modal[data-sedna-closing] {
      </dialog>
 
    `data-movable` lets the reader drag any `dialog.modal` by its header, and 26-move.js writes where
-   to in `--move-x` and `--move-y`. `translate` and not `transform`, which is the opening's. */
+   to in `--move-x` and `--move-y`. The insets carry it and not a `translate`: a translated dialog is
+   the containing block of what is fixed inside it, and a combo box's sheet on a phone would open at
+   the dialog's edge instead of the screen's. Physical sides, because a pointer's distance is. */
 dialog.modal--floating {
     --modal-max-height: calc(100dvh - var(--topbar-height) - 2 * var(--space-8) - var(--safe-block-start) - var(--safe-block-end));
     position: fixed;
-    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
-    inset-inline: 0;
+    top: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start) + var(--shift-y));
+    bottom: auto;
     margin: 0 auto;
-    max-width: min(var(--modal-width), calc(100% - 2 * var(--space-7)));
     z-index: 490;
 }
 /* Closing, it fades where it stands. */
 dialog.modal--floating[data-sedna-closing] {
-    inset-block: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start)) auto;
+    top: calc(var(--topbar-height) + var(--space-8) + var(--safe-block-start) + var(--shift-y));
+    bottom: auto;
     margin: 0 auto;
     z-index: 490;
 }
@@ -173,14 +177,21 @@ dialog.modal:is([data-movable], .modal--floating) {
     --move-x: 0px;
     --move-y: 0px;
     --float-index: 0;
-    translate:
-        calc(var(--move-x) + var(--float-index) * var(--space-9))
-        calc(var(--move-y) + var(--float-index) * var(--space-9));
+    --shift-x: calc(var(--move-x) + var(--float-index) * var(--space-9));
+    --shift-y: calc(var(--move-y) + var(--float-index) * var(--space-9));
+    /* rtl-ok: a pointer's distance, the same way in both directions. */
+    left: var(--shift-x);
+    /* rtl-ok: the other end of the same distance. */
+    right: calc(-1 * var(--shift-x));
+}
+/* A modal one is centred by auto margins between two insets, so both move by the same length. */
+dialog.modal[data-movable]:not(.modal--floating):is(:modal, [data-sedna-closing]) {
+    top: var(--shift-y);
+    bottom: calc(-1 * var(--shift-y));
 }
 /* The whole header is the handle: a finger on it moves the window and scrolls nothing. */
 dialog.modal[data-movable] .modal-header { cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; }
 dialog.modal[data-movable] .modal-header > :is(h1, h2, h3, h4, h5, h6) { flex: 1; min-width: 0; }
-dialog.modal[data-movable] .modal-header:has(> [data-move-handle]) { gap: var(--space-4); }
 [data-move-handle] { cursor: move; touch-action: none; }
 
 /* A scroll that runs out inside a modal, or that starts on its backdrop, does not carry on to the
@@ -216,6 +227,7 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-4);
     flex-shrink: 0;
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
@@ -224,8 +236,11 @@ dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
     border-start-end-radius: var(--radius-inner);
 }
 .modal-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
+/* A long title wraps beside the close button, and a word wider than the panel breaks. */
+:is(.modal-header, .drawer-header) > :is(h1, h2, h3, h4, h5, h6) { min-width: 0; overflow-wrap: anywhere; }
 .modal-close {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 1.75rem; height: 1.75rem;
@@ -400,5 +415,4 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
 .modal-header :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
-    text-box: trim-both cap alphabetic;
 }

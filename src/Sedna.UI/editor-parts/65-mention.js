@@ -111,7 +111,9 @@ function placeMention(e, index) {
     x = Math.max(0, Math.min(x, frame.width - own.width));
     let y = box.top - frame.top + b.bottom + 4;
     if (frame.top + y + own.height > window.innerHeight - 8) y = box.top - frame.top + b.top - own.height - 4;
-    menu.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    // Reckoned as drawn, and written in its own pixels: they differ under a CSS zoom.
+    const z = window.sednaUi._.zoomOf(menu);
+    menu.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 
 // Opens, filters or closes the list for where the caret is now; only typing opens it.

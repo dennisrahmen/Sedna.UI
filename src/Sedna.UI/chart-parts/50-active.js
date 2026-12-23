@@ -29,6 +29,8 @@ function fields(c, p) {
     }
     const share = p.share ?? (total ? v / total : null);
     return {
+        // The app's markup names the fields, so a name that is none is empty.
+        __proto__: null,
         series: s ? s.name : '',
         category: cat ? cat.label : '',
         value: cell ? cell.text || (v === null ? '' : c.format.value(v)) : '',

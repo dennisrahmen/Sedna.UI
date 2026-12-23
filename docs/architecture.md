@@ -55,8 +55,7 @@ every interop call that does not.
 The frame is CSS classes: `.layout > .content > .page`, `aside.sidebar` with `.brand`, `nav.nav >
 .nav-scroll` and `.nav-tools`, `header.topbar` with its `.topbar-spacer`, `.user-widget`. The markup is
 on the catalogue's *Shell and nav* page, and the catalogue application writes exactly that markup by hand
-— so a regression in the frame shows up on the documentation site first, and `FrameMarkupTests` fails
-if the app names a class the stylesheet does not define or one the page does not show.
+— so a regression in the frame shows up on the documentation site first.
 
 `.page` is the only scroll container; do not wrap it in another. `.collapsed` on `.sidebar` gives the
 56px rail and changes nothing else, because the rail is pure CSS. The one exception is opt-in and
@@ -92,7 +91,7 @@ What the package ships that markup cannot express:
 | `ISednaEditors`, `SednaEditorState` | Typed access to the rich-text editors on a page by their element's id, for what a binding to the textarea cannot do: the document's state, replacing it, typing at the caret, inserting an image or a video, filling the mention list, focus, and switching editing off |
 | `SednaContract` | Every class and token the stylesheet declares, with the release that first shipped it — for an app's own tests. Read from the class history embedded at build time. |
 | `AddSednaUi()` | Registers the above, scoped to the circuit |
-| `EventHandlers`, `SednaDropEventArgs`, `SednaDragEventArgs`, `SednaGraphEventArgs`, `SednaGraphNodeEventArgs`, `SednaGraphContextEventArgs`, `SednaGraphConnectEventArgs`, `SednaGraphEdgeEventArgs`, `SednaEditorEventArgs`, `SednaEditorMediaEventArgs`, `SednaEditorMentionEventArgs`, `SednaMention`, `SednaMarkdownFileEventArgs`, `SednaFollowEventArgs`, `SednaResizeEventArgs`, `SednaTreeEventArgs`, `SednaTreeSelectEventArgs`, `SednaListboxEventArgs`, `SednaTransferEventArgs`, `SednaCountdownEventArgs`, `SednaSelectionEventArgs`, `SednaChartEventArgs`, `SednaPopoverEventArgs` | Makes `@onsedna-drop`, `@onsedna-dragstart`, `@onsedna-dragend`, the `@onsedna-graph-*` and the `@onsedna-editor-*` events, `@onsedna-md-file`, `@onsedna-chart-select`, `@onsedna-follow`, `@onsedna-resize`, the `@onsedna-tree-*` events, `@onsedna-listbox-select`, `@onsedna-transfer`, `@onsedna-countdown-end`, `@onsedna-selection` and `@onsedna-popover-fill` bindable with their data, in every hosting model — a Blazor Web App, a standalone Server app and a standalone WebAssembly app. The Razor compiler finds an event only through a class named exactly `EventHandlers`, in a namespace the component imports |
+| `EventHandlers`, `SednaDropEventArgs`, `SednaDragEventArgs`, `SednaGraphEventArgs`, `SednaGraphNodeEventArgs`, `SednaGraphContextEventArgs`, `SednaGraphConnectEventArgs`, `SednaGraphEdgeEventArgs`, `SednaEditorEventArgs`, `SednaEditorMediaEventArgs`, `SednaEditorMentionEventArgs`, `SednaEditorFileEventArgs`, `SednaMention`, `SednaMarkdownFileEventArgs`, `SednaFollowEventArgs`, `SednaResizeEventArgs`, `SednaTreeEventArgs`, `SednaTreeSelectEventArgs`, `SednaListboxEventArgs`, `SednaTransferEventArgs`, `SednaCountdownEventArgs`, `SednaSelectionEventArgs`, `SednaChartEventArgs`, `SednaPopoverEventArgs`, `SednaQrDownloadEventArgs`, `SednaQrErrorEventArgs` | Makes `@onsedna-drop`, `@onsedna-dragstart`, `@onsedna-dragend`, the `@onsedna-graph-*` and the `@onsedna-editor-*` events, `@onsedna-md-file`, `@onsedna-chart-select`, `@onsedna-follow`, `@onsedna-resize`, the `@onsedna-tree-*` events, `@onsedna-listbox-select`, `@onsedna-transfer`, `@onsedna-countdown-end`, `@onsedna-selection`, `@onsedna-popover-fill`, `@onsedna-qr-download` and `@onsedna-qr-error` bindable with their data, in every hosting model — a Blazor Web App, a standalone Server app and a standalone WebAssembly app. The Razor compiler finds an event only through a class named exactly `EventHandlers`, in a namespace the component imports |
 
 `ActiveLink` drops the query string and the fragment, treats a trailing slash as insignificant, and
 requires a prefix match to end on a path segment, so `/queue` does not light up on `/queue-archive`. The
@@ -102,10 +101,10 @@ markup that survives navigation subscribes itself — **in the component that re
 the layout around it. Blazor only hands new parameters to a child whose parameters differ, so a
 subscription one level too high re-renders the layout and leaves the links reading the previous address.
 
-The drag-and-drop events need a browser half as well: `wwwroot/Sedna.UI.lib.module.js` is a Blazor
-JavaScript initializer, found and loaded by Blazor from its name, which registers the three event names
-so their `detail` becomes the event arguments. No app references it. It calls nothing in .NET; the events
-are ordinary bubbling DOM events a page without Blazor listens to directly.
+The events need a browser half as well: `wwwroot/Sedna.UI.lib.module.js` is a Blazor JavaScript
+initializer, found and loaded by Blazor from its name, which registers every `sedna-*` event so its
+`detail` becomes the event arguments. No app references it. It calls nothing in .NET; the events are
+ordinary bubbling DOM events a page without Blazor listens to directly.
 
 `ISednaUi` is `IJSRuntime` calls, so none of it can run during prerendering. Two members of the
 JavaScript surface hand over a function, which does not cross the boundary, so their C# members hand
@@ -286,32 +285,33 @@ and everything behind it is inert, so the script does nothing and does not cance
 - An app redefines tokens in its own stylesheet, loaded after the library. Normally the `--brand*` family,
   `--accent` and `--sidebar-active`.
 - Some tokens are derived from others rather than restated. `--brand-tint`, `--brand-ring`,
-  `--brand-ring-soft`, `--brand-ring-check` and `--brand-glow` are `color-mix()` of `--brand`, so
-  redefining `--brand` carries all five. An app may still pin any of them to change the alpha.
+  `--brand-ring-soft`, `--brand-ring-check` and `--brand-glow` are `color-mix()` of `--brand-solid`, which
+  follows `--brand`, so redefining `--brand` carries all five. An app may still pin any of them to change the alpha.
   A derived token serialises through `getComputedStyle` as `color(srgb …)` rather than `rgba(…)`; the
   painted result is unchanged, but a tool that compares computed-style *strings* will report a difference
   where there is none.
 - The status, severity, badge and inline-code tints are `color-mix()` of a ramp step at an alpha —
-  `--info-bg` is `--orbit-400` at 12% — never an `rgba()` literal, so a theme that replaces a ramp
-  carries its tints with it. A theme with no blue moves `orbit` and `cyan`, and `--info-*`,
-  `--sev-4-*`, `--badge-cyan-*` and `--code-bg` follow.
+  `--info-bg` is `--sky-400` at 12% — never an `rgba()` literal, so a theme that moves a ramp carries its
+  tints with it. A theme with no blue sets `--info` and `--accent`: `--info-*` and `--sev-4-*` follow
+  `--info` through the `sky` ramp. `--badge-cyan-*` reads the `cyan` ramp and `--code-bg` the `indigo` one,
+  so those two stay.
 - Where one component needs to differ from the shared role it paints with, it has a role of its own
   that points at the shared one until an app redefines it:
 
   | Token | Default | Used by |
   |---|---|---|
-  | `--field-border` | `--border` | the edge of `.form-input`, `.form-select`, `.form-value-display`, `.input-group`, `.form-combo-box`, `.form-color`, `.editor`, `.search-input`, `.nav-filter-input` |
+  | `--field-border` | `--slate-500` | the edge of `.form-input`, `.form-select`, `.form-value-display`, `.input-group`, `.form-combo-box`, `.form-color`, `.editor`, `.search-input`, `.nav-filter-input` |
   | `--field-border-focus` | `--brand-soft` | the same boxes focused or open, and the prompt composer |
   | `--placeholder` | `--muted` | `::placeholder` and an empty editor's prompt — a text role, held to 4.5:1 |
-  | `--selected` | `--brand` | the mark on the one chosen: a selected row's or list row's bar, a chosen card or file tile, the transcript's current line, a pressed reaction, a pressed workflow step, the spotlight ring, the graph's selected record |
+  | `--selected` | `--brand-soft` | the mark on the one chosen: a selected row's or list row's bar, a chosen card or file tile, the transcript's current line, a pressed reaction, a pressed workflow step, the spotlight ring, the graph's selected record |
   | `--tab-indicator` | `--selected` | the line under `.tab[aria-selected]`, the current `.topbar-nav-link` and the current bottom-bar item |
   | `--topbar-bg`, `--topbar-fg`, `--topbar-muted`, `--topbar-hover` | `--bg-elevated`, `--fg`, `--muted`, `--bg-hover` | `.topbar` and what is drawn straight on it — its icon buttons, area links, version tag and the user widget's trigger and sign-out; not the panels that open from it |
   | `--topbar-border` | `--border` | the header's dividers: its lower edge, and the line before a section, an icon button or the user widget |
   | `--topbar-panel-gap` | `--space-2` | the gap between the header and a panel opened from it — the user menu, the app switcher — and, at the trailing end, between that panel and the window's edge |
-  | `--brand-edge` | `--brand-soft` (dark), `--brand` (light) | `.btn--brand.btn--solid`'s border, so its boundary clears 3:1 on a dark card |
+  | `--brand-edge` | `--brand-soft` (dark), `--brand-solid` (light) | `.btn--brand.btn--solid`'s border, so its boundary clears 3:1 on a dark card |
   | `--focus-ring` | `--brand-soft` | the 2px ring every control draws on `:focus-visible` |
   | `--control-border` | `--field-border` | the edge of a checkbox, a radio and a switch's track — held to 3:1 |
-  | `--control-on` | `--brand` | a checked checkbox and radio, an on switch, a slider's filled track and thumb |
+  | `--control-on` | `--brand-soft` | a checked checkbox and radio, an on switch, a slider's filled track and thumb |
   | `--rating-on`, `--rating-off` | `--field-border-warn`, `--control-border` | a `.rating`'s lit stars and the outline of the rest — both held to 3:1 |
   | `--topbar-height` | `2.75rem` (44px) | `.topbar`, its `.topbar-btn` squares, and the sidebar's `.brand` and `.nav-area-title`, which line up with it |
   | `--modal-head-bg`, `--modal-foot-bg`, `--card-head-bg` | `transparent` | `.modal-header`, `.modal-footer` and `.card-head` as bars of their own |
@@ -340,8 +340,8 @@ Every token also ships as JSON, for a design tool that needs the values without 
 
 `blocks` is an **ordered** array of `{ media, selector, tokens }` — merge them in order, applying a block
 when its media condition matches and its selector matches the document root. It is not a map keyed by
-theme: `:root` appears three times across the ten blocks (base, forced-colors, density), so a map would
-silently lose two of them, and the media condition is part of the contract.
+theme: `:root` is the selector of more than one block (base and forced colours), so a map would silently
+lose one, and the media condition is part of the contract.
 
 Generated by `build/export-tokens.sh` from the same parts as the stylesheet;
 `The_token_export_matches_the_stylesheet` fails on drift, and `verify-package.sh` asserts the path ships.
@@ -494,8 +494,9 @@ the right one. The subtree sets `color` and `color-scheme` and paints no backgro
 override of a token that differs by variant names the subtree in its selector, as
 [getting started](getting-started.md#your-own-css) shows.
 
-The colour-blind palette (`data-cvd="1"`) remaps only the `go` family to blue, so go and danger read as
-blue against red. Amber and the brand colour are unchanged.
+The colour-blind palette (`data-cvd="1"`) remaps the `go` family to blue, so go and danger read as blue
+against red. Danger is darkened to stand clear of the brand, and the first two severity steps move with it:
+step 1 darkens and step 2 turns violet. Amber and the brand colour are unchanged.
 
 `data-density="compact"` and `data-density="touch"` are token remaps of spacing and control heights,
 on `<html>` for the page or on any element for the part inside it, as `data-variant` is; `data-density="comfortable"`
@@ -565,7 +566,7 @@ builder.Services.AddSednaUi(o =>
 ```
 
 `SednaBrandStyle` reads the registered themes from DI and renders one `<style>`: `:root { … }`
-for `Default`'s main colours, then `[data-theme="<name>"] { … }` for every other registered theme —
+for `Default`'s main colours, then `:root[data-theme="<name>"] { … }` for every other registered theme —
 the main colours only, never a ramp step or the semantic tier, which already ship in the stylesheet and are
 worked out from them. It renders as part of the server-rendered document rather than being
 injected by JavaScript, so no page flashes the wrong colours before the theme applies.
@@ -649,7 +650,7 @@ the tie is broken by tree order, so every such control in a column to the right 
 over the top of it as the table scrolled. It read as the pinned cell being transparent. `0` stays on
 the scale for a component that wants a floor of its own.
 
-Two things the flat list does not say:
+What the flat list does not say:
 
 - **`.topbar` (60) and `.user-widget` (200) create stacking contexts.** A panel nested inside either is
   ordered *within* that context, so its z-index is local and cannot lift it above a modal backdrop. A
@@ -711,7 +712,7 @@ Two things the flat list does not say:
 | — | `22-tree.js` adds no member. It is the keyboard and the state behind a `.tree` (`role="tree"`): one tab stop with a roving `tabindex` it writes itself; ↓ ↑ over the visible items, → ← opening, entering, closing and leaving a branch — mirrored in RTL —, Home, End, `*` and typeahead (`ui._.typeahead`, shared); Space and a click pick an item with `aria-selected` (toggling it under `aria-multiselectable="true"`, where Shift+↓ ↑ and Ctrl+A also pick) or tick one with `aria-checked`, propagating the tick down to the children and up to the parents as `true`, `false` or `mixed`; Enter follows the row's link, else picks, else opens or closes. Each change is a bubbling event on the item naming it by `data-value` (else `data-label`, else its label): `sedna-tree-select` and `sedna-tree-check` with `item`, `selected` and `items`, `sedna-tree-expand` and `sedna-tree-collapse` with `item` and `lazy`. A branch with `data-tree-lazy` is marked `aria-busy="true"` when it opens until the app renders its children or drops the attribute. An item with `data-drag-item` and no handle gives Space and Enter to `drag`, and the keys are the drag's while one is under way. In a combo field's panel `combo` drives the tree instead |
 | `combo` | The keyboard, open state and filtering behind a `data-combo` field: `open(el)`, `close(el)`. The page owns the selection — the script clicks the active option on Enter, clicks the last chip's `.chip-dismiss` on a second Backspace, clicks the `.form-combo-more` after the list once the list is scrolled to its end, stops the arrow keys on a `.form-combo-group-action` and, for one with `data-combo-toggle-group`, clicks each row of its group that has to change, and for `data-combo="free"` sends one `change` per committed entry, replacing the platform's own `change` on blur so an entry is never sent twice. It writes only attributes an app never renders (`aria-expanded`, `aria-activedescendant`, `hidden` on a filtered row, `data-active`, `data-armed`, `data-all-selected` on a group heading) and paints matches through the CSS Custom Highlight API, so a Blazor render never reverts it. `data-combo-managed` makes it keep the selection itself, for a page with no app behind it. A `.tree` (`role="tree"`) in the panel in place of the list makes a tree select: ↓ ↑ walk its visible items, → ← open and close a branch while nothing is typed, Enter clicks the item's row so the tree picks or ticks it, and a query hides every branch without a match and opens those with one; a managed field shows the picked item's label, or one chip per pick with a fully ticked branch as one chip |
 | — | `22-toolbar.js` adds no member. Every `role="toolbar"` outside a rich-text editor is one tab stop with a roving `tabindex` it writes itself, on the control last used: ← → (↑ ↓ with `aria-orientation="vertical"`, mirrored right to left) move to the next and previous control and wrap, Home and End go to the ends, Alt, Ctrl and Meta with a key are left alone, a field keeps its own arrows, and a disabled control, one not shown and one inside a menu, popover or dialog the toolbar holds are not stops. `22-selection.js` takes its arrows from here |
-| `tabs` | Delegated tabs with the arrow/Home/End keyboard contract. `select(tabOrPanelId)`. `data-tabs="managed"` hands the selection to the app: the keys move focus and click the tab, and the script writes no `aria-selected`, `tabindex` or `hidden` The arrows follow the tablist's `aria-orientation` and leave Alt, Ctrl and Meta alone; a disabled or `aria-disabled` tab is passed over and cannot be selected; the selected tab is scrolled into view; and the panels a tab hides are `hidden="until-found"`, so find-in-page searches them and a match selects its tab (`beforematch`; a click in a managed list) — `SednaTabs.Panel` renders it, and an engine without the value hides them as `hidden` does |
+| `tabs` | Delegated tabs with the arrow/Home/End keyboard contract. `select(tabOrPanelId)`. `data-tabs="managed"` hands the selection to the app: the keys move focus and click the tab, and the script writes no `aria-selected`, `tabindex` or `hidden`. The arrows follow the tablist's `aria-orientation` and leave Alt, Ctrl and Meta alone; a disabled or `aria-disabled` tab is passed over and cannot be selected; the selected tab is scrolled into view; and the panels a tab hides are `hidden="until-found"`, so find-in-page searches them and a match selects its tab (`beforematch`; a click in a managed list) — `SednaTabs.Panel` renders it, and an engine without the value hides them as `hidden` does |
 | `grid` | A `table[role="grid"]` is one tab stop: the cell that holds it has `tabindex="0"`, every other cell `-1`, and the controls inside cells `-1` too. ← → ↑ ↓ move between cells (mirrored right to left), Home/End to the row's ends, Ctrl/⌘+Home/End to the grid's, Page Up/Down by the rows its scroller shows, never under a pinned column or a sticky header; Enter or F2 on a cell moves into its control and Escape back. With `aria-multiselectable="true"`, Shift with a move or a click selects a rectangle as `aria-selected` on each cell, cleared by a plain move or Escape. A cell holding a `.cell-editor` edits in place on Enter, F2 or a double-click: the script writes `data-editing` on the cell and focuses the editor; Enter commits, Tab commits and edits the next cell, Escape restores the value it began with and fires `input`, and committing is the editor's own `change` on blur. A `<tr data-editing>` the app renders is a row in edit mode: its controls stay in the tab order, focus moves to its first editor, and Enter and Escape in an editor click its `[data-row-save]` and `[data-row-cancel]`. After any render the cell at the same row and column takes the tab stop, and the focus if it fell to the page. A sticky `<tfoot>` (`.table--sticky-foot`) is kept clear like a sticky header. A `table[role="treegrid"]` is the same grid over body rows carrying `aria-level` and, on a branch, `aria-expanded`: on the row's tree cell — the one holding `.tree-toggle`, else the first — → opens a closed branch and ← closes an open one or goes to the parent row's tree cell (mirrored right to left), Enter on a tree cell with nothing to edit or press and a click on the toggle open and close; the script owns `hidden` on the body rows, showing a row while every branch above it is open, and dispatches `sedna-tree-expand` / `sedna-tree-collapse` on the row with `item` (`data-value`, else the tree cell's text) and `lazy`, marking a `data-tree-lazy` row `aria-busy="true"` until the app renders rows under it or drops the attribute. `range(grid)` → `{ top, left, bottom, right }` (rows as `table.rows` counts them, columns counting spans) or null; `expanded(grid)` → the open branches' values in document order; `refresh(grid?)`. A header cell that is a `data-drag-item` is picked up with Space while Enter still moves into its controls, and every key is the drag's while one is under way; a `.col-resize` grip keeps the arrows along its axis and Home. Sort, filter and page are the app's own state; the script holds none of them |
 | `nav` | The nav filter, the area rail, the bottom bar and region keys. `filter(input, query?)` narrows the `.nav` behind a `data-nav-filter` input to the links whose label or `data-keywords` contain every word typed, and returns how many match; Enter follows the first, Escape clears, and following a link clears. It writes `data-filtering` and `data-nav-miss` and the CSS does the rest, so a closed `.nav-group` shows its matches without its `open` changing. `showArea(itemOrPanelId)` shows the panel a `data-nav-area` rail item controls and hides the rest. A `.bottombar` with `data-hide-on-scroll` gets `data-away` while the scroller it shares a container with moves down, loses it on the way up, and loses it when focus enters the bar. F6 and Shift+F6 move focus between the frame's regions, and `moveRegion(step)` does the same from code, answering the region or null — see [Moving between regions](#moving-between-regions). The filter tests containment rather than calling the palette's ranker, because a filter shows every hit at equal weight and has no bottom for a weak one to sink to |
 | `listbox` | The keyboard and the choice behind a `.listbox` (`role="listbox"` of `role="option"` rows), delegated from `document`: `values(listbox)` → the `data-value`s (else the text) of the rows chosen, in document order. One tab stop with `aria-activedescendant` and `data-active` on the row the keyboard is on; arrows, Home, End, typeahead, Space, Shift and Ctrl/⌘ + A. The script writes `aria-selected` and sends a bubbling `change` and `sedna-listbox-select` `{ listbox, values }` after each change. A listbox posts nothing |
@@ -733,11 +734,11 @@ Two things the flat list does not say:
 | `fullscreen` | A button with `data-fullscreen` puts the element its `aria-controls` names — else the whole page — into full screen, and takes it out again; its `aria-pressed` follows, however the reader leaves. Full screen needs the reader's press, so it cannot start from a timer or on load. Make the element a surface: it is shown alone on a black backdrop. `toggle(element?)` resolves whether the element is in full screen afterwards; `isOn(element?)` |
 | `codeBlock` | `toggle(block, expanded?)` — expands or collapses a `.code-block--clamped`. Delegated from `[data-code-expand]` |
 | `clamp` | Show more for a clamped block. A `[data-clamp-toggle]` button opens and closes the `.text-clamp-2` / `.text-clamp-3` block its `aria-controls` names — else the element just before it — by flipping its own `aria-expanded` and writing `data-clamp-open` on the block, which lifts the clamp. The labels are the app's, `.text-clamp-more` and `.text-clamp-less`, shown by `aria-expanded`. While the block is closed and its text fits, the button carries `data-clamp-fits` and is hidden; that is measured on load, when content arrives and when the block changes size. `toggle(button, open?)` returns whether it is open afterwards; `refresh(root?)` measures again and returns how many toggles there are |
-| `carousel` | The behaviour behind a `.carousel` with `data-carousel`. `data-carousel-prev` / `data-carousel-next` move one slide, `data-carousel-to="n"` goes to slide n counted from 1 — smoothly, at once under reduced motion. The slide in view (the track's element child whose inline start is nearest the track's) and its dot carry `aria-current="true"`, and the previous or next button with nowhere to go `aria-disabled="true"`, staying focusable. On the focused `.carousel-track` ← → move a slide, mirrored right to left, and Home / End go to the ends. Once the track comes to rest on another slide, the app's `[data-carousel-live]` region gets its `data-carousel-say` sentence with `{position}`, `{count}` and `{label}` filled in, else the slide's `aria-label`; nothing is said on load. It never moves on a timer. `go(el, index)`, `next(el)`, `prev(el)` return the index gone to, `current(el)` the one in view, counted from 0, or -1 A press before the track arrives goes on from the slide it is heading for; with several slides to a view the last is the one in view at the end |
+| `carousel` | The behaviour behind a `.carousel` with `data-carousel`. `data-carousel-prev` / `data-carousel-next` move one slide, `data-carousel-to="n"` goes to slide n counted from 1 — smoothly, at once under reduced motion. The slide in view (the track's element child whose inline start is nearest the track's) and its dot carry `aria-current="true"`, and the previous or next button with nowhere to go `aria-disabled="true"`, staying focusable. On the focused `.carousel-track` ← → move a slide, mirrored right to left, and Home / End go to the ends. Once the track comes to rest on another slide, the app's `[data-carousel-live]` region gets its `data-carousel-say` sentence with `{position}`, `{count}` and `{label}` filled in, else the slide's `aria-label`; nothing is said on load. It never moves on a timer. `go(el, index)`, `next(el)`, `prev(el)` return the index gone to, `current(el)` the one in view, counted from 0, or -1. A press before the track arrives goes on from the slide it is heading for; with several slides to a view the last is the one in view at the end |
 | — | `29-fragment.js` adds no member. A click on a link written as a bare fragment (`href="#main"`) whose target is on the page is cancelled, and the target is scrolled to and focused — under `<base href="/">` the link would otherwise open the start page, and Blazor's own same-page jump never moves focus. `#top`, where no element has that id, scrolls the scroller the link is in — `.page`, a `.sedna-scroll` or the document — back to its start and focuses it. A modified click, a click another handler already cancelled, and a fragment naming no element are left alone. The address does not change |
 | — | `29-spy.js` adds no member. A nav carrying `data-spy` lists the page's sections as bare fragment links, and the link to the section the reader is in carries `aria-current="location"`: the one whose heading most recently came into the top two fifths of what scrolls it — the frame's `.page`, a `.sedna-scroll` or the document — as an `IntersectionObserver` reports, the first link before any heading has arrived and the last once the scroller is at its end. A click on one of the links makes it current until the reader scrolls again. Where the nav scrolls on its own — a `.page-toc` held beside the page, or its rail opened — the current link is kept in view inside it, never by moving the page. Lists and headings a render adds or replaces are picked up as they land |
 | — | `Sedna.UI.lib.module.js`, the Blazor initializer, wires `data-status-action` — `resume`, `retry`, `reload` or `dismiss` — in the reconnect and error bars with one delegated click handler: `resume` and `retry` call `resumeCircuit()` and `reconnect()` on the object the framework handed the initializer and reload when they fail, `dismiss` hides the `#blazor-error-ui` it is in. It works while the circuit is down and under a Content Security Policy without `'unsafe-inline'` |
-| — | `29-sticky.js` adds no member. It measures the sticky parts and writes each size, as a `-measured` property that the stylesheet's own height token is made of (`--table-head-height` is `--table-head-measured`), so a height an app sets itself is not replaced, on the element whose contents the part covers: a `.toolbar--sticky`'s height as `--toolbar-sticky-measured` on its parent (which `--toolbar-sticky-measured`, `--toolbar-sticky-reach`, and so a `.table--sticky` head in that parent, read), a form actions row's as `--form-actions-measured`, a `.table--sticky` head, filter row, group row and foot as `--table-head-measured`, `--table-filter-measured`, `--table-group-measured` and `--table-foot-measured` on the table, the foot of the lowest `.sticky-group-head` as `--group-head-measured`, and `.cal-agenda-head` and `.chat-day` heights. Each part states how far it reaches as `--sticky-reach-start` / `--sticky-reach-end`, which every focusable element and every `[id]` inside takes as `scroll-margin-block`, so focus and a link to a heading stop short of the part. It measures again when a part changes size, when content lands, and when a render puts a host's `style` back, and takes a value off a host whose part has gone. Without it the stylesheet assumes one line of each |
+| — | `29-sticky.js` adds no member. It measures the sticky parts and writes each size, as a `-measured` property that the stylesheet's own height token is made of (`--table-head-height` is `--table-head-measured`), so a height an app sets itself is not replaced, on the element whose contents the part covers: a `.toolbar--sticky`'s height as `--toolbar-sticky-measured` on its parent (which `--toolbar-sticky-height`, `--toolbar-sticky-reach`, and so a `.table--sticky` head in that parent, read), a form actions row's as `--form-actions-measured`, a `.table--sticky` head, filter row, group row and foot as `--table-head-measured`, `--table-filter-measured`, `--table-group-measured` and `--table-foot-measured` on the table, the foot of the lowest `.sticky-group-head` as `--group-head-measured`, and `.cal-agenda-head` and `.chat-day` heights. Each part states how far it reaches as `--sticky-reach-start` / `--sticky-reach-end`, which every focusable element and every `[id]` inside takes as `scroll-margin-block`, so focus and a link to a heading stop short of the part. It measures again when a part changes size, when content lands, and when a render puts a host's `style` back, and takes a value off a host whose part has gone. Without it the stylesheet assumes one line of each |
 | — | `29-time.js` adds no member. It keeps every `<time datetime>` with `data-relative` (time since) or `data-countdown` (time left) current from one timer, which sleeps until the soonest element changes — the next whole unit, or the next unit taking over — and not at all while the page is hidden. The words are the app's: a format per unit — `data-seconds`, `data-minutes`, `data-hours`, `data-days`, `data-weeks`, `data-months`, `data-years` — with `{n}` where the number goes, and optionally one per plural category of the nearest `lang`, `data-minutes-one` and `-two`, `-few`, `-many`, `-zero`. The script picks the unit, formats the number with `Intl.NumberFormat` and writes the result into the element's own text node; a unit with no format is counted in the next smaller one that has one, and an element with no formats is left alone. Counts are whole units rounded down; a countdown never shows zero before it is zero, and at zero dispatches a bubbling `sedna-countdown-end` with `detail.until` once per element and `datetime`. Elements a render adds, and a `datetime`, format or `lang` it changes, are picked up as they land |
 | `spotlight` | Tour geometry and the input model, not the sequence. `at(hole, target, { pad, include, scroll })` positions `.spotlight-hole` over an element, a list of them or a selector — correctly inside a CSS-zoomed frame — and returns the rectangle; `scroll: 'nearest'` or `'center'` brings the target into view first, once per step under `follow` — `null` when nothing visible is left; `tipAt(tip, rect, { placement, gap, margin, boundary })` places the bubble on any of the four sides, flips it when the side does not fit, clamps it into the viewport — or into `boundary` — and reports the side used; `follow(hole, target, opts)` keeps both attached across scroll, resize, re-render and a dialog opening or closing, `focus: true` moves the keyboard focus into the bubble and back at `stop()`; returning `{ update, stop, side }`; `lock(opts)` / `unlock()` make the rest of the page inert and gate hover hints. A step whose target is inside an open modal `<dialog>` raises the hole and the bubble into the top layer after it and moves the bubble inside, and puts both back when the step leaves or the dialog closes. The steps, the copy and the order stay the app's |
 | `graph` | The graph's front door. It finds every `[data-graph]`, starts each as it comes within a screen of the viewport — importing `Sedna.UI.graph.js` and the engine, relative to itself, the first time — delegates the `data-graph-*` controls from `document`, and takes a graph down when its element leaves the document. `get(elOrId)` resolves the graph's handle, `init(root)` starts every graph in `root` at once, `invoke(id, method, args)` is the bridge `ISednaGraphs` calls, and `release()` — called by `Sedna.UI.lib.module.js` once Blazor has started — ends the wait on a prerendered page, where graphs are held so they are drawn once, in the markup the interactive render leaves. The handle, the controls and the events are in [graph.md](graph.md) |
@@ -861,7 +862,7 @@ The same three steps, as font sizes — `--sm` at `--text-10`, the bare class at
 
 `StateSpriteTests` guards it: well-formed XML, no `--` in a comment (which breaks the whole file, not one
 drawing), no literal colour, one shared `viewBox`, and the id list in `42-state-art.css` matching the
-symbols. `ShippedPathTests` and `build/verify-package.sh` pin the path.
+symbols.
 
 ## Mochi
 
@@ -1028,11 +1029,14 @@ compare as `0.0.0` and produce a confident warning built from nonsense.
 
 ### Rate limiting
 
-On `/mcp` alone, never globally: a global limiter would also count Blazor's SignalR upgrades and every
-static asset, so one person browsing the site would trip a limit sized for MCP calls.
+On `/mcp` alone: counting Blazor's SignalR upgrades and every static asset too would let one person
+browsing the site trip a limit sized for MCP calls.
 
-A **concurrency limiter** is the actual control — not partitioned, so there is nothing to spoof your way
-around. The per-caller **token bucket** is fairness only: behind a proxy whose address range we do not
+A **concurrency limiter** is the actual control — one partition for every caller, so there is nothing to
+spoof your way around. It is ASP.NET Core's global limiter, which hands a limit only to an endpoint
+carrying the MCP policy and none to any other. Not a second policy on the endpoint: an endpoint
+carries one, and a second `RequireRateLimiting` replaces the first. One caller holds at most a share of
+the places, so calls it keeps open leave room for the others. The per-caller **token bucket** is fairness only: behind a proxy whose address range we do not
 control, per-IP limiting is not a security measure. A bucket rather than a fixed window because agent
 traffic is bursty, and a fixed window punishes exactly that. Kestrel's request-body limit closes the
 "POST a gigabyte at it" hole, and the stateless transport means a flood of `initialize` calls cannot
@@ -1065,12 +1069,12 @@ directory. Across the four compressible assets that is about **48KB a cold visit
 carry**, and a re-compression the edge repeated on every miss. It also sets a freshness lifetime,
 where `UseStaticFiles` sent only an ETag.
 
-The two large assets get `Cache-Control: no-cache`, which is correct rather than a shortfall: their
-URLs are not fingerprinted — the host page is the block `docs/getting-started.md` says to paste, and
-a fingerprinted URL would make the documented page differ from the pasteable one — so a deploy
-changes the bytes behind an unchanged URL. `no-cache` still stores the response and still answers a
-revalidation with a bodyless 304; a long `max-age` here would serve last week's stylesheet.
-`StaticAssetDeliveryTests` pins the decision at the source, because the compressed variants exist
+An asset has two addresses. The host page links the fingerprinted one, through `@Assets["…"]`, which is
+cached for a year because a deploy changes the address. The plain address, the one
+`docs/getting-started.md` says to paste, serves the same bytes with
+`Cache-Control: public, max-age=60, must-revalidate`: a deploy changes what is behind it, so the lifetime
+is a minute and the ETag answers the rest with a bodyless 304 (`Http/SiteHeaders.cs`).
+`StaticAssetDeliveryTests` pins `MapStaticAssets` at the source, because the compressed variants exist
 only after a publish and an in-process test would assert nothing.
 
 **No `PublishReadyToRun`.** The obvious answer to a ~1.4s cold start, and measured at no gain:

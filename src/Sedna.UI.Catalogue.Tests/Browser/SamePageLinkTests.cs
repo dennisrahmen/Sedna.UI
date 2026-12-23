@@ -82,7 +82,7 @@ public class SamePageLinkTests(CatalogueAppFixture app)
             var count = await Bounded.Within(page.Locator(".ex-demo a[href='#']").CountAsync(), Bounded.Stop, $"{route}: counting the placeholder links");
             if (count == 0) return;
 
-            await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+            await page.WaitForSelectorAsync("[data-interactive='true']");
             await Bounded.Within(Js.Run(page,
                 "() => document.querySelectorAll('.ex-demo a[href=\"#\"]').forEach(a => a.click())"), Bounded.Stop, $"{route}: clicking the placeholder links");
             // A navigation would have begun by now: the page's own time, not the test's.

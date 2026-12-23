@@ -106,7 +106,7 @@ JSON
 
 out="$tmp/out"
 mkdir -p "$out"
-python "$(dirname "${BASH_SOURCE[0]}")/vendor-npm.py" "$tmp/manifest.json" "$out" "build/vendor-quill.sh"
+python3 -I "$(dirname "${BASH_SOURCE[0]}")/vendor-npm.py" "$tmp/manifest.json" "$out" "build/vendor-quill.sh"
 
 if [[ "$MODE" == "check" ]]; then
     if diff -r "$out" "$DEST" >/dev/null; then

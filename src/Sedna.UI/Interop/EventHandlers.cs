@@ -7,10 +7,12 @@ namespace Sedna.UI;
 /// drag and drop — <c>@onsedna-drop</c>, <c>@onsedna-dragstart</c>, <c>@onsedna-dragend</c> — and
 /// the graph — <c>@onsedna-graph-select</c>, <c>-open</c>, <c>-hover</c>, <c>-context</c>,
 /// <c>-connect</c>, <c>-edge</c>, <c>-expand</c>, <c>-collapse</c>, <c>-change</c> and <c>-ready</c> — and the
-/// rich-text editor — <c>@onsedna-editor-change</c>, <c>@onsedna-editor-ready</c> and
-/// <c>@onsedna-editor-media</c> — a chart's point chosen, <c>@onsedna-chart-select</c> — a pane or a diagram following what is newest,
+/// rich-text editor — <c>@onsedna-editor-change</c>, <c>-ready</c>, <c>-media</c>,
+/// <c>-mention</c> and <c>-file</c> — a chart's point chosen, <c>@onsedna-chart-select</c> — a pane or a diagram following what is newest,
 /// <c>@onsedna-follow</c> — a tree, <c>@onsedna-tree-expand</c>, <c>-collapse</c>,
-/// <c>-select</c> and <c>-check</c> — a <c>&lt;time data-countdown&gt;</c> reaching zero,
+/// <c>-select</c> and <c>-check</c> — a handle that finished resizing, <c>@onsedna-resize</c> — an
+/// option chosen in a listbox, <c>@onsedna-listbox-select</c> — items moved between two lists,
+/// <c>@onsedna-transfer</c> — a <c>&lt;time data-countdown&gt;</c> reaching zero,
 /// <c>@onsedna-countdown-end</c> — an action pressed in a selection toolbar,
 /// <c>@onsedna-selection</c> — and a shared popover asking to be filled for its trigger,
 /// <c>@onsedna-popover-fill</c> — and a file pasted or dropped on a Markdown editor,

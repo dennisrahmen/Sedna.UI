@@ -124,6 +124,7 @@
        it — and not when `toggle` arrives, a task later, by which time a render may have removed the
        invoker and left nothing to find. */
     var openedFrom = new WeakMap();
+    var watching = new WeakMap();   // an open panel -> stops watching for its trigger leaving
     function invokerOf(panel, source) {
         return source || (ui.popover ? ui.popover.triggerOf(panel)
             : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
@@ -136,16 +137,18 @@
     }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
-        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        if (!panel || !panel.matches || !panel.matches('.popover')) return;
+        if (watching.has(panel)) { watching.get(panel)(); watching.delete(panel); }
+        if (e.newState !== 'open') return;
         var trigger = openedFrom.get(panel) || invokerOf(panel, null);
         openedFrom.delete(panel);
         if (!trigger) return;
-        ui._.layer.whenGone(trigger, function () {
+        watching.set(panel, ui._.layer.whenGone(trigger, function () {
             // A panel shared by many triggers may have moved on to another since.
             var now = ui.popover ? ui.popover.triggerOf(panel) : null;
             if (now && now !== trigger) return;
             if (panel.matches(':popover-open')) panel.hidePopover();
-        });
+        }));
     }, true);
 
 })(window.sednaUi);

@@ -270,6 +270,7 @@ async function arrangeWith(cy, name, options, frame) {
                 // Each link's route through the ranks, kept for the stylesheet to draw.
                 useDagreEdgeControlPoints: true,
             }));
+            if (cy.destroyed()) return;
             visible.edges().updateStyle();
             return;
         case 'fcose':
@@ -411,6 +412,8 @@ function untangle(visible) {
 /* cose settles into something round whatever the frame is, and frames are wide.
    Labels run horizontally, so the width that would go unused is the room they need. */
 function stretch(visible, aspect) {
+    // Every caller has waited for a layout, and the graph may have gone meanwhile.
+    if (visible.cy().destroyed()) return;
     const box = visible.nodes().boundingBox({ includeLabels: false });
     const factor = Math.min(Math.max(aspect / (box.w / Math.max(box.h, 1)), 1), 1.8);
     if (factor > 1.05 && box.w > 0) {

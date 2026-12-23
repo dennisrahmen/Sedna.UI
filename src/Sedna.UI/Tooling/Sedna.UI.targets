@@ -35,7 +35,7 @@
           Condition="'$(SednaUiClassCheck)' == 'true' and '$(DesignTimeBuild)' != 'true'">
     <ItemGroup Condition="'@(SednaUiClassCheckFile)' == ''">
       <SednaUiClassCheckFile Include="$(MSBuildProjectDirectory)/**/*.razor;$(MSBuildProjectDirectory)/**/*.cshtml;$(MSBuildProjectDirectory)/**/*.html;$(MSBuildProjectDirectory)/**/*.htm;$(MSBuildProjectDirectory)/**/*.css"
-                             Exclude="$(MSBuildProjectDirectory)/bin/**;$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/**/node_modules/**;$(MSBuildProjectDirectory)/wwwroot/lib/**" />
+                             Exclude="$(MSBuildProjectDirectory)/**/bin/**;$(MSBuildProjectDirectory)/**/obj/**;$(MSBuildProjectDirectory)/**/node_modules/**;$(MSBuildProjectDirectory)/wwwroot/lib/**" />
     </ItemGroup>
     <ItemGroup>
       <_SednaUiRenameMap Include="$(SednaUiRenameMapDirectory)*.json" />

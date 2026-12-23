@@ -1311,6 +1311,7 @@ async function arrangeWith(cy, name, options, frame) {
                 // Each link's route through the ranks, kept for the stylesheet to draw.
                 useDagreEdgeControlPoints: true,
             }));
+            if (cy.destroyed()) return;
             visible.edges().updateStyle();
             return;
         case 'fcose':
@@ -1452,6 +1453,8 @@ function untangle(visible) {
 /* cose settles into something round whatever the frame is, and frames are wide.
    Labels run horizontally, so the width that would go unused is the room they need. */
 function stretch(visible, aspect) {
+    // Every caller has waited for a layout, and the graph may have gone meanwhile.
+    if (visible.cy().destroyed()) return;
     const box = visible.nodes().boundingBox({ includeLabels: false });
     const factor = Math.min(Math.max(aspect / (box.w / Math.max(box.h, 1)), 1), 1.8);
     if (factor > 1.05 && box.w > 0) {
@@ -2634,8 +2637,9 @@ function minimap(g, canvas) {
     const toModel = e => {
         const r = canvas.getBoundingClientRect();
         const dpr = canvas.width / Math.max(canvas.clientWidth, 1);
-        const px = (e.clientX - r.left - canvas.clientLeft) * dpr;
-        const py = (e.clientY - r.top - canvas.clientTop) * dpr;
+        const z = cssZoomOf(canvas);
+        const px = ((e.clientX - r.left) / z - canvas.clientLeft) * dpr;
+        const py = ((e.clientY - r.top) / z - canvas.clientTop) * dpr;
         return { x: (px - ox) / scale, y: (py - oy) / scale };
     };
     const centreOn = e => {
@@ -2663,6 +2667,8 @@ function minimap(g, canvas) {
         settle(g);
     };
     const onWheel = e => {
+        // A sideways wheel is no zoom.
+        if (!e.deltaY) return;
         e.preventDefault();
         g.touched = true;
         const m = toModel(e);
@@ -2747,9 +2753,11 @@ function tips(g) {
         const bb = ele.isNode()
             ? ele.renderedBoundingBox({ includeLabels: false, includeOverlays: false })
             : ele.renderedBoundingBox({ includeLabels: false });
+        // The engine reckons in the canvas's own pixels, which a CSS zoom draws larger.
+        const z = cssZoomOf(g.host);
         return {
-            left: host.left + bb.x1, top: host.top + bb.y1, right: host.left + bb.x2, bottom: host.top + bb.y2,
-            width: bb.w, height: bb.h,
+            left: host.left + bb.x1 * z, top: host.top + bb.y1 * z, right: host.left + bb.x2 * z, bottom: host.top + bb.y2 * z,
+            width: bb.w * z, height: bb.h * z,
         };
     }
 
@@ -2764,7 +2772,8 @@ function tips(g) {
         if (y + t.height > stageBox.height - 8) y = r.top - stageBox.top - t.height - 6;
         x = Math.max(8, Math.min(x, stageBox.width - t.width - 8));
         y = Math.max(8, Math.min(y, stageBox.height - t.height - 8));
-        tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+        const z = cssZoomOf(tip);
+        tip.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
     }
 
     const whereOf = r => [r.left, r.top, r.right, r.bottom, stage.clientWidth, stage.clientHeight].map(Math.round).join(' ');
@@ -3121,9 +3130,11 @@ function menus(g) {
         menu.hidden = false;
         const stage = g.el.getBoundingClientRect();
         const m = menu.getBoundingClientRect();
+        // `at` is in the graph's own pixels, the boxes in the viewport's: a CSS zoom sets them apart.
+        const z = cssZoomOf(g.el), w = m.width / z, h = m.height / z;
         let x = at.x, y = at.y;
-        if (x + m.width > stage.width - 6) x = Math.max(6, at.x - m.width);
-        if (y + m.height > stage.height - 6) y = Math.max(6, at.y - m.height);
+        if (x + w > stage.width / z - 6) x = Math.max(6, at.x - w);
+        if (y + h > stage.height / z - 6) y = Math.max(6, at.y - h);
         menu.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
         if (keyboard) items()[0]?.focus();
     }
@@ -3685,6 +3696,7 @@ async function reset(g) {
     restyle(g);
     if (!!g.hullsOn !== !!g.options.hulls) await hulls(g, g.options.hulls);
     if (!!g.drawing !== !!g.options.connect) await connect(g, g.options.connect);
+    if (g.disposed) return;
     if (g.ec) {
         const cy = g.cy;
         g.quietFolds = true;
@@ -3698,6 +3710,7 @@ async function reset(g) {
     }
     g.touched = false;
     await refilter(g, true);
+    if (g.disposed) return;
     search(g, '', false);
     changed(g);
     showZoom(g, true);
@@ -4175,6 +4188,8 @@ async function connect(g, on) {
         return;
     }
     await plugin('edgehandles');
+    // Turned off again, or taken down, while it loaded.
+    if (g.disposed || !g.drawing) return;
     if (!g.eh) {
         g.eh = g.cy.edgehandles({
             canConnect: (source, target) => !source.same(target) && !source.isParent() && !target.isParent()
@@ -4197,15 +4212,17 @@ async function connect(g, on) {
             g.emit('sedna-graph-connect', detail);
         });
     }
-    if (g.drawing) {
-        g.eh.enableDrawMode();
-        g.el.setAttribute('data-graph-drawing', '');
-    }
+    g.eh.enableDrawMode();
+    g.el.setAttribute('data-graph-drawing', '');
 }
 
+// The folding plugin of a graph, made once; null when the graph went while it loaded.
 async function collapsible(g) {
     if (g.ec) return g.ec;
     await plugin('expandCollapse');
+    if (g.disposed) return null;
+    // Another call that waited for the same load has made it.
+    if (g.ec) return g.ec;
     const p = palette(g.colours);
     g.ec = g.cy.expandCollapse({
         layoutBy: null,
@@ -4261,6 +4278,7 @@ async function collapsible(g) {
 
 async function collapseGroups(g, mode, ele) {
     const ec = await collapsible(g);
+    if (!ec) return;
     if (ele) {
         if (mode === 'expand' && ec.isExpandable(ele)) ec.expand(ele);
         else if (mode === 'collapse' && ec.isCollapsible(ele)) ec.collapse(ele);
@@ -4304,6 +4322,8 @@ async function hulls(g, on) {
     }
     await plugin('layers');
     await plugin('bubblesets');
+    // Turned off again, or taken down, while they loaded.
+    if (g.disposed || !g.hullsOn) return;
     if (!g.bb) g.bb = g.cy.bubbleSets({ interactive: false, throttle: 60 });
     drawHulls(g);
 }
@@ -4643,6 +4663,8 @@ function colouring(g) {
 }
 
 function changed(g) {
+    // Taken down while what changed it was still under way: there is no one to tell.
+    if (g.disposed) return null;
     const s = stats(g);
     const empty = g.model.nodes.length === 0;
     // Still waiting for the records a call will bring: the wait stays up, not "empty".
@@ -4691,6 +4713,7 @@ function open(g, ele, keyboard) {
    the records travel from where they were — except in a crowd, where a hundred moving
    dots read as noise and cost frames the reader wanted for something else. */
 async function arrange(g, animate) {
+    if (g.disposed) return;
     const cy = g.cy;
     const run = (g.arranging = (g.arranging || 0) + 1);
     const moving = cy.nodes().not('.hidden').filter(n => !n.isParent());
@@ -4717,7 +4740,7 @@ async function arrange(g, animate) {
     g.laying = (g.laying || 0) + 1;
     try {
         await arrangeWith(cy, g.options.layout, g.options, g.el);
-        await atScale(g, run);
+        if (!g.disposed) await atScale(g, run);
     } finally {
         g.laying--;
         if (quiet.nonempty() && !cy.destroyed()) cy.batch(() => quiet.filter(n => n.inside()).addClass('unlabelled'));
@@ -4883,6 +4906,8 @@ function positionsNear(g, ids) {
 async function setData(g, data, opts = {}) {
     await g.started;
     if (g.disposed) return;
+    // Records that arrived: whatever could not be read before is answered.
+    g.failed = false;
     const cy = g.cy;
     const first = g.awaiting;
     if (first) {
@@ -4969,6 +4994,7 @@ async function setData(g, data, opts = {}) {
                 report(e);
                 await arrange(g, true);
             }
+            if (g.disposed) return;
             settle(g);
             g.minimap?.now();
         }
@@ -4976,8 +5002,10 @@ async function setData(g, data, opts = {}) {
         settle(g);
         g.minimap?.now();
     }
+    if (g.disposed) return;
     const arriving = addedNodes.filter(n => n.isParent() && flag(n.data('fields')?.collapsed));
     if (arriving.nonempty() && !g.ec) await collapsible(g).catch(report);
+    if (g.disposed) return;
     if (g.ec) {
         const again = cy.collection(folded.map(id => cy.getElementById(id)).filter(n => n.nonempty())).union(arriving);
         if (again.nonempty()) g.ec.collapse(again, { animate: false, fisheye: false });
@@ -5257,18 +5285,33 @@ function wire(g) {
         }, 60);
     });
 
-    // The markup is the data: a render that changes the list changes the drawing.
-    const lists = readList(el);
-    if (lists.length && !g.given.data && !g.options.src) {
+    // The markup is the data: a render that changes the list changes the drawing, and so does
+    // one that puts another list in its place or brings the first. A list taken away leaves the
+    // drawing as it is — the records may come by call from then on.
+    if (!g.given.data && !g.options.src) {
         let queued = 0;
-        const reread = new MutationObserver(() => {
+        let lists = [];
+        const later = () => {
             clearTimeout(queued);
             queued = setTimeout(() => {
-                if (!g.disposed) setData(g, readMarkup(el) || { nodes: [], edges: [] }).catch(report);
+                const data = g.disposed ? null : readMarkup(el);
+                if (data) setData(g, data).catch(report);
             }, 40);
-        });
-        lists.forEach(list => reread.observe(list, { childList: true, subtree: true, attributes: true, characterData: true }));
-        g.observers.push(reread);
+        };
+        const reread = new MutationObserver(later);
+        const follow = () => {
+            const now = readList(el);
+            if (now.length === lists.length && now.every((list, i) => list === lists[i])) return false;
+            lists = now;
+            reread.disconnect();
+            lists.forEach(list => reread.observe(list, { childList: true, subtree: true, attributes: true, characterData: true }));
+            return lists.length > 0;
+        };
+        follow();
+        const found = new MutationObserver(() => { if (follow()) later(); });
+        // A list named by id is anywhere in the page.
+        found.observe(el.getAttribute('data-graph-data') ? document.documentElement : el, { childList: true, subtree: true });
+        g.observers.push(reread, found);
         g.listeners.push(() => clearTimeout(queued));
     }
 }
@@ -5364,6 +5407,7 @@ async function plugins(g) {
     const jobs = [];
     if (g.options.collapse || g.model.nodes.some(n => n.fields.collapsed !== undefined)) {
         jobs.push(collapsible(g).then(ec => {
+            if (!ec) return;
             const folded = g.cy.nodes(':parent').filter(n => flag(n.data('fields')?.collapsed));
             g.quietFolds = true;
             try {
@@ -5373,9 +5417,10 @@ async function plugins(g) {
             }
         }));
     }
-    if (g.options.hulls) jobs.push(hulls(g, true).then(() => pressed('hulls', true)));
-    if (g.options.connect) jobs.push(connect(g, true).then(() => pressed('connect', true)));
+    if (g.options.hulls) jobs.push(hulls(g, true).then(() => pressed('hulls', !!g.hullsOn)));
+    if (g.options.connect) jobs.push(connect(g, true).then(() => pressed('connect', !!g.drawing)));
     const results = await Promise.allSettled(jobs);
+    if (g.disposed) return;
     results.filter(r => r.status === 'rejected').forEach(r => report(r.reason));
     if (jobs.length) changed(g);
 }

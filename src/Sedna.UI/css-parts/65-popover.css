@@ -46,12 +46,14 @@
        near the top corner otherwise had no fallback that fitted and covered its own
        invoker. The flip takes the margin with it, so the gap stays on the side facing
        the invoker. */
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
     margin-block-start: var(--space-3);
     z-index: 550;
 
     width: max-content;
     max-width: min(20rem, calc(100vw - 32px));
+    /* Never taller than the window; past that it scrolls, as the platform's popover does. */
+    max-height: calc(100dvh - 32px);
     padding: var(--space-6) var(--space-7);
     --surface-here: var(--bg-elevated);
     --muted-here: var(--muted);
@@ -106,7 +108,8 @@
         margin-block: 0;
         margin-inline: var(--space-3) 0;
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline;
+            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 @container style(--panel-placement: inline-start) {
@@ -117,7 +120,8 @@
         margin-block: 0;
         margin-inline: 0 var(--space-3);
         position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block,
-            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline;
+            --sedna-popover-below, --sedna-popover-below flip-inline, --sedna-popover-above, --sedna-popover-above flip-inline,
+            --sedna-panel-window, --sedna-panel-window flip-inline;
     }
 }
 

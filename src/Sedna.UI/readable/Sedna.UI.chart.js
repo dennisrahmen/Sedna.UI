@@ -795,6 +795,8 @@ function fields(c, p) {
     }
     const share = p.share ?? (total ? v / total : null);
     return {
+        // The app's markup names the fields, so a name that is none is empty.
+        __proto__: null,
         series: s ? s.name : '',
         category: cat ? cat.label : '',
         value: cell ? cell.text || (v === null ? '' : c.format.value(v)) : '',
@@ -926,17 +928,18 @@ function drawActive(c) {
    with that series' point; the one the reader is on carries `data-chart-current`.
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Fills the slots in `root`, itself included; `outside` leaves the cloned rows alone. */
+/* Fills the slots in `root`, itself included; `outside` leaves the cloned rows alone. The
+   template's own slots are never filled: one Blazor rendered has them in the page's tree. */
 function fillSlots(root, f, outside) {
     const all = (sel) => (root.matches(sel) ? [root] : []).concat(Array.from(root.querySelectorAll(sel)));
     for (const slot of all('[data-chart-field]')) {
-        if (outside && slot.closest('[data-chart-row]')) continue;
+        if (slot.closest('template') || (outside && slot.closest('[data-chart-row]'))) continue;
         const value = f[slot.getAttribute('data-chart-field')] ?? '';
         slot.textContent = value;
         slot.hidden = value === '';
     }
     for (const dep of all('[data-chart-if]')) {
-        if (outside && dep.closest('[data-chart-row]')) continue;
+        if (dep.closest('template') || (outside && dep.closest('[data-chart-row]'))) continue;
         dep.hidden = !(f[dep.getAttribute('data-chart-if')] ?? '');
     }
 }
@@ -952,9 +955,9 @@ function showTip(c, p) {
         const said = c.data.series.length > 1 && !c.pie ? `${f.series}: ${f.value}` : f.value;
         const words = [f.category, said].filter(Boolean).join(' — ');
         const host = c.svg.getBoundingClientRect();
-        const r = p.box
-            ? { left: host.left + p.box.x, top: host.top + p.box.y, width: p.box.w, height: p.box.h }
-            : { left: host.left + p.x - 6, top: host.top + p.y - 6, width: 12, height: 12 };
+        const b = p.box || { x: p.x - 6, y: p.y - 6, w: 12, h: 12 };
+        const z = window.sednaUi._.zoomOf(c.el);
+        const r = { left: host.left + b.x * z, top: host.top + b.y * z, width: b.w * z, height: b.h * z };
         r.right = r.left + r.width;
         r.bottom = r.top + r.height;
         if (words) window.sednaUi.tips.at(r, words, 'top');
@@ -965,18 +968,20 @@ function showTip(c, p) {
     const row = tip.querySelector('template[data-chart-tip-row]');
     if (row && !c.pie) {
         let after = row;
+        // In .content when the parser filled the template, in the element itself when Blazor
+        // did: its renderer appends into the element.
+        const source = row.content && row.content.firstElementChild ? row.content : row;
         for (const { s, i } of shownSeries(c)) {
             const point = c.points.find(q => q.s === i && q.i === p.i);
             if (!point) continue;
-            const frag = row.content.cloneNode(true);
-            const made = Array.from(frag.children);
+            const made = Array.from(source.children, el => el.cloneNode(true));
             for (const el of made) {
                 el.setAttribute('data-chart-row', '');
                 el.setAttribute('data-chart-tone', point.tone || s.tone);
                 el.toggleAttribute('data-chart-current', i === p.s);
                 fillSlots(el, fields(c, point), false);
             }
-            row.parentNode.insertBefore(frag, after.nextSibling);
+            after.after(...made);
             if (made.length) after = made[made.length - 1];
         }
         // The rows say each series; the rest of the tip says the category.
@@ -995,7 +1000,9 @@ function placeTip(c, tip, p) {
     tip.style.transform = 'translate(0px, 0px)';
     const t = tip.getBoundingClientRect();
     const ox = host.left - stage.left, oy = host.top - stage.top;
-    const px = ox + p.x, py = oy + p.y;
+    // The point is in the drawing's pixels, the boxes in the viewport's: a CSS zoom sets them apart.
+    const z = window.sednaUi._.zoomOf(c.el);
+    const px = ox + p.x * z, py = oy + p.y * z;
     const gap = 12;
     // Beside the point, on the side the reading runs to; the other side when that has no room.
     let x = c.rtl ? px - gap - t.width : px + gap;
@@ -1004,7 +1011,7 @@ function placeTip(c, tip, p) {
     if (y < 4) y = py + gap;
     x = Math.max(4, Math.min(x, stage.width - t.width - 4));
     y = Math.max(4, Math.min(y, Math.max(4, stage.height - t.height - 4)));
-    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    tip.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
 }
 
 function hideTip(c) {
@@ -1220,8 +1227,9 @@ function render(c) {
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
     c.el.setAttribute('data-chart-state', hasValues(c.data) ? 'ready' : 'empty');
 
-    const box = c.plot.getBoundingClientRect();
-    c.size = { w: Math.round(box.width), h: Math.round(box.height) };
+    // In the chart's own pixels, so a CSS zoom — a wall screen's — enlarges the words with the marks.
+    const box = c.plot.getBoundingClientRect(), z = window.sednaUi._.zoomOf(c.plot);
+    c.size = { w: Math.round(box.width / z), h: Math.round(box.height / z) };
     const svg = c.svg;
     if (c.drawn) svg.removeAttribute('data-chart-enter');
     svg.replaceChildren();
@@ -1272,7 +1280,8 @@ function activate(c, p, keyed) { setActive(c, p, keyed, false); }
 
 function pointerAt(c, e) {
     const r = c.svg.getBoundingClientRect();
-    return pick(c, e.clientX - r.left, e.clientY - r.top);
+    const z = window.sednaUi._.zoomOf(c.el);
+    return pick(c, (e.clientX - r.left) / z, (e.clientY - r.top) / z);
 }
 
 const sizes = new ResizeObserver(entries => {
@@ -1394,6 +1403,8 @@ function attach(el) {
 function sweep() {
     for (const c of charts) {
         if (c.el.isConnected) continue;
+        // The library's own hint is not in the chart, and stays on the page without this.
+        if (c.active) hideTip(c);
         charts.delete(c);
         sizes.unobserve(c.plot);
         c.watch.disconnect();

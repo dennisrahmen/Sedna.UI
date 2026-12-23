@@ -40,8 +40,9 @@ function render(c) {
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
     c.el.setAttribute('data-chart-state', hasValues(c.data) ? 'ready' : 'empty');
 
-    const box = c.plot.getBoundingClientRect();
-    c.size = { w: Math.round(box.width), h: Math.round(box.height) };
+    // In the chart's own pixels, so a CSS zoom — a wall screen's — enlarges the words with the marks.
+    const box = c.plot.getBoundingClientRect(), z = window.sednaUi._.zoomOf(c.plot);
+    c.size = { w: Math.round(box.width / z), h: Math.round(box.height / z) };
     const svg = c.svg;
     if (c.drawn) svg.removeAttribute('data-chart-enter');
     svg.replaceChildren();
@@ -92,7 +93,8 @@ function activate(c, p, keyed) { setActive(c, p, keyed, false); }
 
 function pointerAt(c, e) {
     const r = c.svg.getBoundingClientRect();
-    return pick(c, e.clientX - r.left, e.clientY - r.top);
+    const z = window.sednaUi._.zoomOf(c.el);
+    return pick(c, (e.clientX - r.left) / z, (e.clientY - r.top) / z);
 }
 
 const sizes = new ResizeObserver(entries => {
@@ -214,6 +216,8 @@ function attach(el) {
 function sweep() {
     for (const c of charts) {
         if (c.el.isConnected) continue;
+        // The library's own hint is not in the chart, and stays on the page without this.
+        if (c.active) hideTip(c);
         charts.delete(c);
         sizes.unobserve(c.plot);
         c.watch.disconnect();

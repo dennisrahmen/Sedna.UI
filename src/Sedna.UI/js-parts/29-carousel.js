@@ -94,7 +94,7 @@
             })
             : label;
         if (!text) return;
-        live.textContent = live.textContent === text ? text + ' ' : text;
+        live.textContent = live.textContent === text ? text + '\u00a0' : text;
     }
 
     /* Marks the current slide, its dot and the two ends; says the position when asked
@@ -132,7 +132,8 @@
         var back = rtl(track);
         var by = offset(track, slides[index], back);
         var max = track.scrollWidth - track.clientWidth;
-        var left = track.scrollLeft + (back ? -by : by);
+        // Measured on screen and scrolled in the track's own pixels, which a CSS zoom draws larger.
+        var left = track.scrollLeft + (back ? -by : by) / ui._.zoomOf(track);
         // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
         var smooth = !ui._.reducedMotion();
@@ -242,6 +243,9 @@
                     if (c) mark(c, false);
                     else markAll(added[j]);
                 }
+                // A slide taken away changes which is in view and where the ends are.
+                var from = records[i].removedNodes.length && rootOf(records[i].target);
+                if (from) mark(from, false);
             }
         }).observe(document.documentElement, { childList: true, subtree: true });
     }

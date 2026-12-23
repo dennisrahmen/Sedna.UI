@@ -42,9 +42,6 @@
 /* A line across the thread: the day, or "new messages". */
 .chat-day,
 .chat-unread {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
     margin-block: var(--space-4);
     font-size: var(--text-2);
     font-weight: 600;
@@ -55,7 +52,6 @@
 .chat-day::before, .chat-day::after,
 .chat-unread::before, .chat-unread::after {
     content: '';
-    flex: 1;
     height: 1px;
     background: var(--divider);
 }
@@ -537,7 +533,7 @@ html {
 }
 .chat-launcher {
     position: fixed;
-    inset-block-end: calc(var(--space-8) + var(--safe-block-end));
+    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 60;
     display: inline-flex;
@@ -579,13 +575,13 @@ html {
     inset: auto;
     margin: 0;
     position: fixed;
-    inset-block-end: calc(var(--chat-flyover-offset) + var(--safe-block-end));
+    inset-block-end: calc(var(--chat-flyover-offset) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 550;
     display: none;
     flex-direction: column;
     width: min(23.75rem, calc(100vw - 2 * var(--space-8)));
-    height: min(35rem, calc(100dvh - var(--chat-flyover-offset) - 2 * var(--space-8) - var(--safe-block-end)));
+    height: min(35rem, calc(100dvh - var(--chat-flyover-offset) - 2 * var(--space-8) - anchor-size(--sedna-bottombar block, var(--safe-block-end))));
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
@@ -661,7 +657,6 @@ html {
 .chat-day::before, .chat-day::after,
 .chat-unread::before, .chat-unread::after {
     display: inline-block;
-    flex: none;
     box-sizing: border-box;
     inline-size: 50%;
     vertical-align: calc(0.5cap - 0.5px);

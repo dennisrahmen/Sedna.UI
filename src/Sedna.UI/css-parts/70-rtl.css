@@ -72,6 +72,7 @@
    two selectors are (0,3,1) apiece and source order decides again — this file is
    later than 63-drawer.css, which is the whole reason its rules land. */
 @starting-style {
+    [dir="rtl"] dialog.drawer.drawer--start[open] { transform: translateX(100%); }
     [dir="rtl"] dialog.sheet[open] { transform: translateY(100%); }
 }
 

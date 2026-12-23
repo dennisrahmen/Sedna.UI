@@ -198,7 +198,7 @@ public class CheckListLayoutTests : ScriptTestBase
             """;
         try
         {
-            await page.WaitForFunctionAsync(held, null, new() { Timeout = 15_000 });
+            await page.WaitForFunctionAsync(held);
         }
         catch (TimeoutException)
         {

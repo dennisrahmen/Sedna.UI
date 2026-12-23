@@ -26,6 +26,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the analysis of the one before it. A run on main is
+# the baseline, and is finished.
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyse:
     runs-on: ubuntu-latest

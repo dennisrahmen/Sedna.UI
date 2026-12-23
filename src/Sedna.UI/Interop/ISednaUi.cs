@@ -254,7 +254,7 @@ public interface ISednaUi
     /// </remarks>
     Task<IJSStreamReference?> OpenMarkdownFileAsync(ElementReference textarea, string fileId, CancellationToken cancellationToken = default);
 
-    /// <summary>Reads the stored theme, variant, colour-blind, density, direction and language settings.</summary>
+    /// <summary>Reads the stored theme, variant, colour-blind, contrast, density, direction and language settings.</summary>
     /// <returns>The settings currently applied.</returns>
     Task<SednaUiSettings> LoadSettingsAsync();
 
@@ -262,16 +262,17 @@ public interface ISednaUi
     /// Stores one setting and applies it immediately.
     /// </summary>
     /// <param name="key">
-    /// One of <c>theme</c>, <c>variant</c>, <c>cvd</c>, <c>density</c>, <c>lang</c>, or a name
-    /// listed in the boot script's <c>data-app-attrs</c>.
+    /// One of <c>theme</c>, <c>variant</c>, <c>cvd</c>, <c>contrast</c>, <c>density</c>,
+    /// <c>dir</c>, <c>lang</c>, or a name listed in the boot script's <c>data-app-attrs</c>.
     /// </param>
     /// <param name="value">
     /// <c>theme</c> takes a theme name (nothing stored falls back to
     /// <see cref="SednaUiOptions.Default"/>);
     /// <c>variant</c> takes <c>dark</c>, <c>light</c>, or <c>system</c> to follow
     /// <c>prefers-color-scheme</c> live; <c>cvd</c> takes <c>1</c> or anything else
-    /// for off; <c>density</c> takes <c>compact</c>, <c>touch</c> or anything else for the
-    /// default; <c>lang</c> takes a two-letter code.
+    /// for off; <c>contrast</c> takes <c>more</c>, <c>off</c>, or <c>system</c> to follow the
+    /// reader's device; <c>density</c> takes <c>compact</c>, <c>touch</c> or anything else for the
+    /// default; <c>dir</c> takes <c>ltr</c> or <c>rtl</c>; <c>lang</c> takes a two-letter code.
     /// A name the boot script's <c>data-app-attrs</c> lists is the app's own preference: it is
     /// stored under the same prefix and mirrored to <c>&lt;html data-app-&lt;name&gt;&gt;</c>.
     /// </param>

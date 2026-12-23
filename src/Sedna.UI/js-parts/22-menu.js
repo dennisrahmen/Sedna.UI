@@ -79,7 +79,10 @@
         panel.removeAttribute('data-sub-waiting');
     }
 
+    var watching = new WeakMap();   // an open menu -> stops watching for its toggle leaving
+
     function setOpen(toggle, panel, open) {
+        if (watching.has(panel)) { watching.get(panel)(); watching.delete(panel); }
         if (!open) lower(panel);
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
@@ -88,7 +91,7 @@
         // A render that removes the toggle of an open menu leaves the panel pointing at
         // nothing; it closes, as a hint does when its trigger goes.
         if (open && ui._.layer) {
-            ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } });
+            watching.set(panel, ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } }));
         }
     }
 
@@ -426,10 +429,7 @@
     // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the
     // engine's resolved value — in seconds or milliseconds, whatever was written, a calc() included.
     function delayOf(anchor) {
-        var value = getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay').trim();
-        var n = parseFloat(value);
-        if (isNaN(n)) return 0;
-        return /ms$/.test(value) ? n : /s$/.test(value) ? n * 1000 : n;
+        return ui._.msOf(getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay'), 0);
     }
 
     function settle(anchor) {
@@ -568,8 +568,10 @@
             point.className = 'menu-point';
             document.body.appendChild(point);
         }
-        point.style.left = Math.round(x) + 'px';
-        point.style.top = Math.round(y) + 'px';
+        // In the point's own pixels: its parent's zoom, as it has no box to measure one by.
+        var z = ui._.zoomOf(point.parentElement);
+        point.style.left = Math.round(x / z) + 'px';
+        point.style.top = Math.round(y / z) + 'px';
         return point;
     }
 

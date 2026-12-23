@@ -524,4 +524,52 @@ public class SpotlightTests : ScriptTestBase
         await Js.Run(page, "() => sednaUi.spotlight.unlock()");
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.tips.gate === window.mine"));
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(", root: document.getElementById('part')")]
+    public async Task A_page_left_without_stop_takes_its_lock_with_it_and_a_render_brings_it_back(string root)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled($"""<div id="view"><div id="part">{Stage}</div></div><button id="out" type="button">Orders</button>""");
+        await Js.Run(page, "() => { window.hits = 0; document.getElementById('out').onclick = () => hits++;"
+            + " window.kept = document.getElementById('part');"
+            + " window.handle = sednaUi.spotlight.follow('#hole', '#one', { lock: true, tip: '#tip'" + root + " }); }");
+        await page.WaitForFunctionAsync("() => getComputedStyle(document.getElementById('hole')).display !== 'none'");
+        const string Click = "() => { document.getElementById('out').click(); return hits; }";
+        Assert.Equal(0, await page.EvaluateAsync<int>(Click));
+
+        await Js.Run(page, "() => kept.remove()");
+        await page.WaitForFunctionAsync("() => { document.getElementById('out').click(); return hits > 0; }");
+
+        // The handle is still the app's: what it follows is back, and so is the lock, until stop().
+        if (root.Length > 0) { Assert.Empty(errors); return; }
+        await Js.Run(page, "() => { document.getElementById('view').append(kept); }");
+        await page.WaitForFunctionAsync("() => { const n = hits; document.getElementById('out').click(); return hits === n; }");
+        await Js.Run(page, "() => handle.stop()");
+        Assert.True(await page.EvaluateAsync<bool>("() => { const n = hits; document.getElementById('out').click(); return hits === n + 1; }"));
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task A_step_left_behind_does_not_undo_the_lock_the_next_page_has_taken()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled($"""<div id="part">{Stage}</div><div id="next"></div><button id="out" type="button">Orders</button>""");
+        await Js.Run(page, """
+            () => {
+                window.hits = 0;
+                document.getElementById('out').onclick = () => hits++;
+                sednaUi.spotlight.follow(document.getElementById('hole'), '#one', { lock: true, tip: document.getElementById('tip') });
+                document.getElementById('part').remove();
+                document.getElementById('next').innerHTML = '<div id="hole2" class="spotlight-hole"></div><p id="two2">Next</p>';
+                window.handle = sednaUi.spotlight.follow('#hole2', '#two2', { lock: true });
+            }
+            """);
+        await Js.Frames(page, 3);
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => { document.getElementById('out').click(); return hits; }"));
+        await Js.Run(page, "() => handle.stop()");
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => { document.getElementById('out').click(); return hits; }"));
+        Assert.Empty(errors);
+    }
 }

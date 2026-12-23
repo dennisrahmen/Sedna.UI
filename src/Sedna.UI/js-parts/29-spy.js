@@ -90,7 +90,8 @@
         var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();
         var edge = Math.min(b.height / 4, 48);
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
-        var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
+        // Measured on screen and scrolled in the list's own pixels, which a CSS zoom draws larger.
+        var top = box.scrollTop + ((l.top - b.top) - (b.height - l.height) / 2) / ui._.zoomOf(box);
         var smooth = !always && !ui._.reducedMotion();
         box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
     }

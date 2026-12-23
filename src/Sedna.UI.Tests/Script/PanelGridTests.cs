@@ -713,4 +713,27 @@ public class PanelGridTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('orders', 'dashboard')"));
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task Under_a_CSS_zoom_a_panel_moves_and_grows_by_the_cells_the_pointer_crosses()
+    {
+        if (NoBrowser) return;
+        const double Zoom = 1.5;
+        var (page, errors) = await OpenStyled($"""<div style="zoom: 1.5">{Grid(Panel("orders", 0, 0, 4, 4))}</div>""");
+        const string Laid = "() => ['x', 'y', 'w', 'h'].map(a => document.getElementById('orders').style.getPropertyValue('--panel-' + a).trim()).join()";
+
+        foreach (var (handle, expected) in new[] { ("#h-orders", "0,0,4,6"), ("#grip-orders", "2,0,4,6") })
+        {
+            var box = (await page.Locator(handle).BoundingBoxAsync())!;
+            var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 2);
+            await page.Mouse.MoveAsync(x, y);
+            await page.Mouse.DownAsync();
+            var (dx, dy) = handle == "#h-orders" ? (0.0, 2 * Pitch * Zoom) : (2 * ColumnPitch * Zoom, 0.0);
+            await page.Mouse.MoveAsync(x + (float)dx, y + (float)dy, new() { Steps = 8 });
+            await Js.Frames(page, 3);
+            await page.Mouse.UpAsync();
+            await page.WaitForFunctionAsync("([read, want]) => (0, eval)(read)() === want", new[] { Laid, expected });
+        }
+        Assert.Empty(errors);
+    }
 }

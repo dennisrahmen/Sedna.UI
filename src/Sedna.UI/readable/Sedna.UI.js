@@ -401,7 +401,15 @@ window.sednaUi = window.sednaUi || {};
         return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
     }
 
-    ui._ = { zoomOf: zoomOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* A CSS time as an engine or an app writes it, `0.4s` or `400ms`, in milliseconds. A bare
+       number is milliseconds; anything else is `fallback`. */
+    function msOf(value, fallback) {
+        var s = String(value).trim(), n = parseFloat(s);
+        if (!isFinite(n)) return fallback;
+        return /[^m]s$/.test(s) ? n * 1000 : n;
+    }
+
+    ui._ = { zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -984,8 +992,10 @@ window.sednaUi = window.sednaUi || {};
             // Keep the whole bubble inside the viewport.
             x = Math.max(m, Math.min(x, vw - b.width - m));
             y = Math.max(m, Math.min(y, vh - b.height - m));
-            box.style.left = Math.round(x) + 'px';
-            box.style.top = Math.round(y) + 'px';
+            // The bubble's own pixels, which are not the viewport's inside a zoomed dialog.
+            var z = ui._.zoomOf(box);
+            box.style.left = Math.round(x / z) + 'px';
+            box.style.top = Math.round(y / z) + 'px';
         }
 
         function show(el) {
@@ -1532,7 +1542,7 @@ window.sednaUi = window.sednaUi || {};
     }
 
     // What the slider is worth in words: the readout's text, unit included.
-    function say(input, slot, out) {
+    function say(input, out) {
         var text = (out.textContent || '').replace(/\s+/g, ' ').trim();
         if (text && input.getAttribute('aria-valuetext') !== text) input.setAttribute('aria-valuetext', text);
     }
@@ -1567,7 +1577,7 @@ window.sednaUi = window.sednaUi || {};
             out.style.setProperty('--range-at', String(ratio(input)));
             var slot = out.hasAttribute('data-range-value') ? out : out.querySelector('[data-range-value]');
             if (slot && slot.textContent !== input.value) slot.textContent = input.value;
-            if (slot) say(input, slot, out);
+            if (slot) say(input, out);
         }
     }
 
@@ -1582,7 +1592,7 @@ window.sednaUi = window.sednaUi || {};
             var input = document.getElementById((out.getAttribute('for') || '').split(/\s+/)[0]);
             if (!input || input.tagName !== 'INPUT' || input.type !== 'range') continue;
             if (slot.textContent !== input.value) slot.textContent = input.value;
-            say(input, slot, out);
+            say(input, out);
         }
     }
 
@@ -1599,7 +1609,8 @@ window.sednaUi = window.sednaUi || {};
         if (!(t instanceof HTMLInputElement) || t.type !== 'range') return;
         var box = t.parentElement;
         if (box && box.matches(BOX)) sync(box, t);
-        else syncReadouts();
+        // A range in a box may have a readout outside it as well.
+        syncReadouts();
     }
 
     function init() {
@@ -1703,14 +1714,19 @@ window.sednaUi = window.sednaUi || {};
         if (button) button.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
+    // The button of a field, found as the button finds its field: by id, else beside it.
+    function buttonOf(field) {
+        var named = field.id ? document.querySelector('[data-reveal][aria-controls~="' + CSS.escape(field.id) + '"]') : null;
+        if (named || !field.parentElement) return named;
+        var beside = field.parentElement.querySelectorAll('[data-reveal]');
+        for (var i = 0; i < beside.length; i++) if (fieldOf(beside[i]) === field) return beside[i];
+        return null;
+    }
+
     // Every revealed field back to a password field, and its button to not pressed.
     function mask(scope) {
         var fields = scope.querySelectorAll('input[data-sedna-revealed]');
-        for (var i = 0; i < fields.length; i++) {
-            var id = fields[i].id;
-            var button = id ? document.querySelector('[data-reveal][aria-controls~="' + CSS.escape(id) + '"]') : null;
-            show(fields[i], button, false);
-        }
+        for (var i = 0; i < fields.length; i++) show(fields[i], buttonOf(fields[i]), false);
     }
 
     // Capturing, so the field is a password field again before anything the app does on submit.
@@ -1881,7 +1897,7 @@ window.sednaUi = window.sednaUi || {};
             if (name === 'items') return rows.map(textOf).join(', ');
             return nameOf(name === 'from' ? from : to);
         });
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
 
     /* Only for a page with no framework behind it: the script moves the rows itself. */
@@ -2001,7 +2017,8 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < hosts.length; i++) {
             var to = hosts[i].querySelector('[data-transfer-to]');
             var name = to ? (isBox(to) ? to.getAttribute('data-transfer-name') : to.name) : '';
-            if (!name) continue;
+            // A disabled select posts nothing, here as anywhere.
+            if (!name || to.matches(':disabled')) continue;
             e.formData.delete(name);
             rowsOf(to).forEach(function (row) {
                 var off = isBox(to) ? row.getAttribute('aria-disabled') === 'true' : row.disabled;
@@ -2139,6 +2156,7 @@ window.sednaUi = window.sednaUi || {};
        it — and not when `toggle` arrives, a task later, by which time a render may have removed the
        invoker and left nothing to find. */
     var openedFrom = new WeakMap();
+    var watching = new WeakMap();   // an open panel -> stops watching for its trigger leaving
     function invokerOf(panel, source) {
         return source || (ui.popover ? ui.popover.triggerOf(panel)
             : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
@@ -2151,16 +2169,18 @@ window.sednaUi = window.sednaUi || {};
     }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
-        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        if (!panel || !panel.matches || !panel.matches('.popover')) return;
+        if (watching.has(panel)) { watching.get(panel)(); watching.delete(panel); }
+        if (e.newState !== 'open') return;
         var trigger = openedFrom.get(panel) || invokerOf(panel, null);
         openedFrom.delete(panel);
         if (!trigger) return;
-        ui._.layer.whenGone(trigger, function () {
+        watching.set(panel, ui._.layer.whenGone(trigger, function () {
             // A panel shared by many triggers may have moved on to another since.
             var now = ui.popover ? ui.popover.triggerOf(panel) : null;
             if (now && now !== trigger) return;
             if (panel.matches(':popover-open')) panel.hidePopover();
-        });
+        }));
     }, true);
 
 })(window.sednaUi);
@@ -2398,7 +2418,9 @@ window.sednaUi = window.sednaUi || {};
         var x = scroller(cell, 'x');
         if (x && getComputedStyle(cell).position !== 'sticky') {
             var box = x.getBoundingClientRect();
-            var left = box.left + x.clientLeft, right = left + x.clientWidth, middle = (left + right) / 2;
+            // Measured on screen and scrolled in the scroller's own pixels, which a CSS zoom draws larger.
+            var zx = ui._.zoomOf(x);
+            var left = box.left + x.clientLeft * zx, right = left + x.clientWidth * zx, middle = (left + right) / 2;
             var cells = cell.parentElement.cells;
             for (var i = 0; i < cells.length; i++) {
                 if (cells[i] === cell || getComputedStyle(cells[i]).position !== 'sticky') continue;
@@ -2407,19 +2429,19 @@ window.sednaUi = window.sednaUi || {};
                 else right = Math.min(right, pin.left);
             }
             var r = cell.getBoundingClientRect();
-            if (r.left < left) x.scrollLeft -= left - r.left;
-            else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left);
+            if (r.left < left) x.scrollLeft -= (left - r.left) / zx;
+            else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left) / zx;
         }
         var y = scroller(cell, 'y');
         if (y) {
-            var yb = y.getBoundingClientRect();
-            var top = yb.top + y.clientTop, bottom = top + y.clientHeight;
+            var yb = y.getBoundingClientRect(), zy = ui._.zoomOf(y);
+            var top = yb.top + y.clientTop * zy, bottom = top + y.clientHeight * zy;
             var table = cell.closest('table'), head = table.tHead, foot = table.tFoot;
             if (head && !head.contains(cell) && getComputedStyle(head).position === 'sticky') top = Math.max(top, head.getBoundingClientRect().bottom);
             if (foot && !foot.contains(cell) && getComputedStyle(foot).position === 'sticky') bottom = Math.min(bottom, foot.getBoundingClientRect().top);
             var c = cell.getBoundingClientRect();
-            if (c.top < top) y.scrollTop -= top - c.top;
-            else if (c.bottom > bottom) y.scrollTop += Math.min(c.bottom - bottom, c.top - top);
+            if (c.top < top) y.scrollTop -= (top - c.top) / zy;
+            else if (c.bottom > bottom) y.scrollTop += Math.min(c.bottom - bottom, c.top - top) / zy;
         }
     }
 
@@ -2467,7 +2489,7 @@ window.sednaUi = window.sednaUi || {};
         if (editRow && editRow !== s.rowEdit) {
             s.rowEdit = editRow;
             if (holder === grid && (lostFocus() || editRow.contains(document.activeElement))) {
-                var first = editRow.querySelector('.cell-editor');
+                var first = editRow.querySelector('.cell-editor:not(:disabled)');
                 if (first && first !== document.activeElement) first.focus();
             }
         } else if (!editRow) {
@@ -2518,6 +2540,14 @@ window.sednaUi = window.sednaUi || {};
         s.picked = picked;
     }
 
+    /* Where a range starts: the cell it was started from, while its row is still shown — one a
+       filter has hidden, or a render removed, is no corner of anything — else `cell`. */
+    function anchorFrom(grid, cell) {
+        var s = stateOf(grid);
+        if (!s.anchor || rowsOf(grid).indexOf(s.anchor.parentElement) < 0) s.anchor = cell;
+        return s.anchor;
+    }
+
     function clearPick(grid) {
         var s = stateOf(grid);
         s.anchor = null;
@@ -2528,7 +2558,7 @@ window.sednaUi = window.sednaUi || {};
 
     function pageRows(grid, cell) {
         var y = scroller(cell, 'y');
-        var height = y ? y.clientHeight : window.innerHeight;
+        var height = y ? y.clientHeight * ui._.zoomOf(y) : window.innerHeight;
         var row = cell.parentElement.getBoundingClientRect().height || 1;
         var head = grid.tHead && y && getComputedStyle(grid.tHead).position === 'sticky' ? grid.tHead.getBoundingClientRect().height : 0;
         var foot = grid.tFoot && y && getComputedStyle(grid.tFoot).position === 'sticky' ? grid.tFoot.getBoundingClientRect().height : 0;
@@ -2574,11 +2604,10 @@ window.sednaUi = window.sednaUi || {};
         // which may scroll with it.
         if (to.cell === cell && /^(Arrow|Page)/.test(e.key)) return false;
         e.preventDefault();
-        var s = stateOf(grid);
         if (e.shiftKey && multi(grid)) {
-            if (!s.anchor || !s.anchor.isConnected) s.anchor = cell;
+            var anchor = anchorFrom(grid, cell);
             go(grid, to.cell, to.keepWant);
-            pick(grid, s.anchor, to.cell);
+            pick(grid, anchor, to.cell);
         } else {
             clearPick(grid);
             go(grid, to.cell, to.keepWant);
@@ -2590,7 +2619,8 @@ window.sednaUi = window.sednaUi || {};
 
     function begin(grid, cell, caretAtEnd) {
         var editor = editorOf(cell);
-        if (!editor) return false;
+        // A disabled editor takes no focus, so there would be nothing to end the edit with.
+        if (!editor || editor.matches(':disabled')) return false;
         activate(grid, cell);
         editing.set(cell, { value: 'value' in editor ? editor.value : null, ending: false });
         cell.setAttribute('data-editing', '');
@@ -2870,9 +2900,11 @@ window.sednaUi = window.sednaUi || {};
         var s = stateOf(grid);
         if (e.shiftKey && multi(grid) && s.cell && s.cell !== cell) {
             e.preventDefault();
-            if (!s.anchor || !s.anchor.isConnected) s.anchor = s.cell;
+            var anchor = anchorFrom(grid, s.cell);
+            // The cell the keyboard was on can be hidden as well; the pressed one is not.
+            if (rowsOf(grid).indexOf(anchor.parentElement) < 0) anchor = s.anchor = cell;
             go(grid, cell);
-            pick(grid, s.anchor, cell);
+            pick(grid, anchor, cell);
             return;
         }
         var control = e.target.closest(CONTROLS);
@@ -2974,20 +3006,26 @@ window.sednaUi = window.sednaUi || {};
         return rows;
     }
 
+    // Marks the rows under a toggle's head, and returns the ones it hid.
     function apply(toggle) {
         var head = toggle.closest('.sticky-group-head');
-        if (!head) return;
+        if (!head) return [];
         var folded = toggle.getAttribute('aria-expanded') === 'false';
         var rows = rowsOf(head);
         for (var i = 0; i < rows.length; i++) {
             if (folded) rows[i].setAttribute('data-group-hidden', '');
             else rows[i].removeAttribute('data-group-hidden');
         }
+        return folded ? rows : [];
     }
 
-    function applyAll(root) {
-        var toggles = (root || document).querySelectorAll('[data-group-toggle]');
-        for (var i = 0; i < toggles.length; i++) apply(toggles[i]);
+    // Every group, and every row marked under a head that has gone since or folds no longer:
+    // with nothing left to unfold it, it would stay hidden.
+    function applyAll() {
+        var toggles = document.querySelectorAll('[data-group-toggle]'), folded = new Set();
+        for (var i = 0; i < toggles.length; i++) apply(toggles[i]).forEach(function (row) { folded.add(row); });
+        var marked = document.querySelectorAll('[data-group-hidden]');
+        for (var j = 0; j < marked.length; j++) if (!folded.has(marked[j])) marked[j].removeAttribute('data-group-hidden');
     }
 
     ui.groups = {
@@ -2999,7 +3037,7 @@ window.sednaUi = window.sednaUi || {};
         },
         /* Marks every group's rows from its toggle's aria-expanded, for a page that
            changed them some way this part did not see. */
-        refresh: function () { applyAll(document); }
+        refresh: function () { applyAll(); }
     };
 
     document.addEventListener('click', function (e) {
@@ -3010,16 +3048,17 @@ window.sednaUi = window.sednaUi || {};
     });
 
     /* A managed toggle's aria-expanded changes by a render, and a new row can arrive in a
-       folded group; both are a mutation. Only a page with a toggle on it does any work. */
+       folded group; both are a mutation. Only a page with a toggle or a hidden row on it does
+       any work. */
     var scheduled = false;
     function later() {
         if (scheduled) return;
         scheduled = true;
-        requestAnimationFrame(function () { scheduled = false; applyAll(document); });
+        requestAnimationFrame(function () { scheduled = false; applyAll(); });
     }
     function watch() {
         new MutationObserver(function (records) {
-            if (!document.querySelector('[data-group-toggle]')) return;
+            if (!document.querySelector('[data-group-toggle], [data-group-hidden]')) return;
             for (var i = 0; i < records.length; i++) {
                 var r = records[i];
                 if (r.type === 'childList' || (r.attributeName === 'aria-expanded' && r.target.hasAttribute('data-group-toggle'))) {
@@ -3028,7 +3067,7 @@ window.sednaUi = window.sednaUi || {};
                 }
             }
         }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
-        applyAll(document);
+        applyAll();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();
@@ -3176,23 +3215,6 @@ window.sednaUi = window.sednaUi || {};
         return all[0] || null;
     }
 
-    function typeahead(box, key) {
-        var now = Date.now();
-        var st = typed.get(box) || { text: '', at: 0 };
-        st.text = (now - st.at > 700 ? '' : st.text) + key.toLowerCase();
-        st.at = now;
-        typed.set(box, st);
-        var all = reachable(box);
-        var from = all.indexOf(activeOf(box));
-        var same = st.text.length > 1 && st.text.split('').every(function (c) { return c === st.text[0]; });
-        var needle = same ? st.text[0] : st.text;
-        for (var n = 1; n <= all.length; n++) {
-            var o = all[(from + n + all.length) % all.length];
-            if (o && labelOf(o).indexOf(needle) === 0) return o;
-        }
-        return null;
-    }
-
     document.addEventListener('focusin', function (e) {
         var box = e.target && e.target.matches && e.target.matches('.listbox[role="listbox"]') ? e.target : null;
         if (!box || disabled(box) || activeOf(box)) return;
@@ -3247,7 +3269,8 @@ window.sednaUi = window.sednaUi || {};
         }
         else if ((e.ctrlKey || e.metaKey) && (key === 'a' || key === 'A') && multi(box)) choose(box, reachable(box));
         else if (key.length === 1 && !e.ctrlKey && !e.metaKey) {
-            var hit = typeahead(box, key);
+            if (!typed.has(box)) typed.set(box, {});
+            var hit = ui._.typeahead(typed.get(box), key, reachable(box), activeOf(box), labelOf);
             if (hit) moveTo(box, hit, false);
             else handled = false;
         }
@@ -3348,7 +3371,10 @@ window.sednaUi = window.sednaUi || {};
         panel.removeAttribute('data-sub-waiting');
     }
 
+    var watching = new WeakMap();   // an open menu -> stops watching for its toggle leaving
+
     function setOpen(toggle, panel, open) {
+        if (watching.has(panel)) { watching.get(panel)(); watching.delete(panel); }
         if (!open) lower(panel);
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
@@ -3357,7 +3383,7 @@ window.sednaUi = window.sednaUi || {};
         // A render that removes the toggle of an open menu leaves the panel pointing at
         // nothing; it closes, as a hint does when its trigger goes.
         if (open && ui._.layer) {
-            ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } });
+            watching.set(panel, ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } }));
         }
     }
 
@@ -3695,10 +3721,7 @@ window.sednaUi = window.sednaUi || {};
     // A time in ms. The token is registered as a <time> (58-menu.css), so what is read is the
     // engine's resolved value — in seconds or milliseconds, whatever was written, a calc() included.
     function delayOf(anchor) {
-        var value = getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay').trim();
-        var n = parseFloat(value);
-        if (isNaN(n)) return 0;
-        return /ms$/.test(value) ? n : /s$/.test(value) ? n * 1000 : n;
+        return ui._.msOf(getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay'), 0);
     }
 
     function settle(anchor) {
@@ -3837,8 +3860,10 @@ window.sednaUi = window.sednaUi || {};
             point.className = 'menu-point';
             document.body.appendChild(point);
         }
-        point.style.left = Math.round(x) + 'px';
-        point.style.top = Math.round(y) + 'px';
+        // In the point's own pixels: its parent's zoom, as it has no box to measure one by.
+        var z = ui._.zoomOf(point.parentElement);
+        point.style.left = Math.round(x / z) + 'px';
+        point.style.top = Math.round(y / z) + 'px';
         return point;
     }
 
@@ -4248,8 +4273,7 @@ window.sednaUi = window.sednaUi || {};
     function hoverOnly(trigger) { return trigger.getAttribute('data-popover-hover') === 'only'; }
 
     function delayOf(trigger) {
-        var d = parseFloat(getComputedStyle(trigger).getPropertyValue('--hover-delay'));
-        return isNaN(d) ? 400 : d;
+        return ui._.msOf(getComputedStyle(trigger).getPropertyValue('--hover-delay'), 400);
     }
 
     function enter(trigger) {
@@ -4454,8 +4478,9 @@ window.sednaUi = window.sednaUi || {};
     function dockOf(frame, scroller) {
         var edge = 0, pad = 0;
         if (scroller) {
-            edge = scroller.getBoundingClientRect().top + scroller.clientTop;
-            pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+            var z = ui._.zoomOf(scroller);
+            edge = scroller.getBoundingClientRect().top + scroller.clientTop * z;
+            pad = (parseFloat(getComputedStyle(scroller).paddingTop) || 0) * z;
         }
         var dock = edge + pad;
         for (var at = frame; at && at !== scroller && at !== document.documentElement; at = at.parentElement) {
@@ -4463,7 +4488,7 @@ window.sednaUi = window.sednaUi || {};
                 var style = getComputedStyle(s);
                 if (style.position !== 'sticky' || style.top === 'auto') continue;
                 var band = s.classList.contains('toolbar--sticky') ? parseFloat(style.getPropertyValue('--toolbar-sticky-pad')) || 0 : 0;
-                dock = Math.max(dock, edge + pad + parseFloat(style.top) + s.getBoundingClientRect().height + band);
+                dock = Math.max(dock, edge + pad + (parseFloat(style.top) + band) * ui._.zoomOf(s) + s.getBoundingClientRect().height);
             }
         }
         return dock;
@@ -4479,7 +4504,8 @@ window.sednaUi = window.sednaUi || {};
 
     function pageFirst(e) {
         var frame = e.currentTarget;
-        if (e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        // One the browser no longer lets go of — a fling under way — scrolls whatever this does.
+        if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         if (!frame.hasAttribute('data-scroll-page-first') || !frame.hasAttribute('data-scroll-fit')) return;
         if (scrollsInside(e.target, frame)) return;
 
@@ -4492,11 +4518,12 @@ window.sednaUi = window.sednaUi || {};
         if (room <= 1) return;
 
         // Lines and pages are what a wheel may count in instead of pixels.
-        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight : 1);
+        var z = ui._.zoomOf(page);
+        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight * z : 1);
         // Towards the dock it stops there; away from it, it is the page's to the end.
         if ((off > 0) === (by > 0) && Math.abs(by) > Math.abs(off)) by = off;
         e.preventDefault();
-        page.scrollBy({ top: by, behavior: 'instant' });
+        page.scrollBy({ top: by / z, behavior: 'instant' });
     }
 
     var wheeled = new WeakSet();
@@ -4707,7 +4734,8 @@ window.sednaUi = window.sednaUi || {};
         // shrunk against whatever is left of the viewport where it last stood.
         bar.style.left = '0px';
         bar.style.top = '0px';
-        var w = bar.offsetWidth, h = bar.offsetHeight;
+        // Placed in the viewport's pixels, and written in the bar's own, which a CSS zoom draws larger.
+        var z = ui._.zoomOf(bar), w = bar.offsetWidth * z, h = bar.offsetHeight * z;
         var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
 
         var side = 'top';
@@ -4718,8 +4746,8 @@ window.sednaUi = window.sednaUi || {};
         var left = rect.left + rect.width / 2 - w / 2;
         left = Math.max(MARGIN, Math.min(left, vw - MARGIN - w));
 
-        bar.style.left = Math.round(left) + 'px';
-        bar.style.top = Math.round(top) + 'px';
+        bar.style.left = Math.round(left / z) + 'px';
+        bar.style.top = Math.round(top / z) + 'px';
         bar.setAttribute('data-side', side);
     }
 
@@ -6319,7 +6347,7 @@ window.sednaUi = window.sednaUi || {};
         var sentence = live && live.getAttribute('data-combo-' + kind);
         if (!sentence) return null;
         var said = sentence.replace(/\{(label|labels|query)\}/g, function (all, name) { return values && values[name] !== undefined ? values[name] : ''; });
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
         return said;
     }
 
@@ -6327,11 +6355,10 @@ window.sednaUi = window.sednaUi || {};
     var empty = new WeakMap();
 
     function addChip(host, value, label) {
-        var template = host.querySelector('template[data-combo-chip]');
+        var chip = ui._.fill(host.querySelector('template[data-combo-chip]'));
         var input = inputOf(host);
-        if (!template || !input || findChip(host, value)) return;
+        if (!chip || !input || findChip(host, value)) return;
 
-        var chip = template.content.firstElementChild.cloneNode(true);
         chip.setAttribute('data-value', value);
         [chip].concat(Array.from(chip.querySelectorAll('*'))).forEach(function (el) {
             Array.from(el.attributes).forEach(function (a) {
@@ -7818,9 +7845,10 @@ window.sednaUi = window.sednaUi || {};
        distances are measured on screen. */
     function bringIn(strip, tab) {
         if (!strip || strip.scrollWidth <= strip.clientWidth) return;
-        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect();
-        if (t.left < s.left) strip.scrollLeft -= s.left - t.left;
-        else if (t.right > s.right) strip.scrollLeft += t.right - s.right;
+        // Measured on screen and scrolled in the strip's own pixels, which a CSS zoom draws larger.
+        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect(), z = ui._.zoomOf(strip);
+        if (t.left < s.left) strip.scrollLeft -= (s.left - t.left) / z;
+        else if (t.right > s.right) strip.scrollLeft += (t.right - s.right) / z;
     }
 
     function reveal(tab) { bringIn(tab.closest('[data-tabs]') || tab.parentElement, tab); }
@@ -8053,7 +8081,7 @@ window.sednaUi = window.sednaUi || {};
     var list = null;
     var shown = [];      // the currently visible commands, in ranked order
     var at = 0;          // index into shown
-    var wired = [];      // dialogs whose listeners are attached
+    var wired = new WeakSet();   // dialogs whose listeners are attached
     var warned = false;
     // The pages opened since the root, innermost last: { id, label, query, at } —
     // the page's id, the label of the command that opened it, and the query and
@@ -8279,8 +8307,8 @@ window.sednaUi = window.sednaUi || {};
         input.setAttribute('aria-controls', list.id);
         input.setAttribute('autocomplete', 'off');
 
-        if (wired.indexOf(dialog) >= 0) return true;
-        wired.push(dialog);
+        if (wired.has(dialog)) return true;
+        wired.add(dialog);
 
         // Closured on the element, not the module's `dialog`, which a later adopt()
         // may have pointed at a replacement.
@@ -8572,10 +8600,11 @@ window.sednaUi = window.sednaUi || {};
         if (!box || !panel || panel.hidden) return;
         // Anchored by CSS inside the box: nothing to measure.
         if (panel.classList.contains('search-panel--anchored')) return;
-        var r = box.getBoundingClientRect();
-        panel.style.top = (r.bottom + 6) + 'px';
-        panel.style.left = r.left + 'px';
-        panel.style.width = r.width + 'px';
+        // Measured as drawn, and written in the panel's own pixels: they differ under a CSS zoom.
+        var r = box.getBoundingClientRect(), z = ui._.zoomOf(panel);
+        panel.style.top = (r.bottom / z + 6) + 'px';
+        panel.style.left = r.left / z + 'px';
+        panel.style.width = r.width / z + 'px';
     }
 
     function row(item, i) {
@@ -9209,7 +9238,7 @@ window.sednaUi = window.sednaUi || {};
         });
         // The same sentence twice is not a change, so a screen reader would stay silent
         // on the second "position 1 of 1". A trailing no-break space makes it one.
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
 
     /* ── Marking ─────────────────────────────────────────────────────────────── */
@@ -9295,7 +9324,9 @@ window.sednaUi = window.sednaUi || {};
             name: itemName(item), id: id,
             hadStyle: item.hasAttribute('style'),
             grabX: x - rect.left, grabY: y - rect.top, x: x, y: y, x0: x, y0: y, tx: 0, ty: 0,
-            left0: rect.left, top0: rect.top, width: rect.width, ref: null,
+            left0: rect.left, top0: rect.top, width: rect.width, ref: null, unwatch: null,
+            // Between the item's own pixels, which its style is written in, and the viewport's.
+            zoom: ui._.zoomOf(item),
             zone: null, index: fromIndex, over: null, edge: null, zones: [], frame: 0, cells: null
         };
         if (isCells(from)) {
@@ -9339,6 +9370,12 @@ window.sednaUi = window.sednaUi || {};
         if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
         window.getSelection().removeAllRanges();
+
+        // An item a render removes ends its drag. A pointer's is found by its next frame; a
+        // keyboard's has none, and not every engine sends `focusout` for a removed element.
+        if (mode === 'keyboard' && ui._.layer) {
+            drag.unwatch = ui._.layer.whenGone(item, function () { if (drag && drag.item === item) finish(false); });
+        }
 
         if (mode === 'keyboard') {
             if (drag.home) target(drag.home, 0);
@@ -9393,10 +9430,11 @@ window.sednaUi = window.sednaUi || {};
             slot(next, 'column', '--drag-slot-column', String(column));
         }
 
-        item.style.setProperty('--drag-left', rect.left + 'px');
-        item.style.setProperty('--drag-top', rect.top + 'px');
-        item.style.setProperty('--drag-width', rect.width + 'px');
-        item.style.setProperty('--drag-height', rect.height + 'px');
+        var z = drag.zoom;
+        item.style.setProperty('--drag-left', rect.left / z + 'px');
+        item.style.setProperty('--drag-top', rect.top / z + 'px');
+        item.style.setProperty('--drag-width', rect.width / z + 'px');
+        item.style.setProperty('--drag-height', rect.height / z + 'px');
         item.setAttribute('popover', 'manual');
         try {
             item.showPopover();
@@ -9414,12 +9452,12 @@ window.sednaUi = window.sednaUi || {};
             var after = next.getBoundingClientRect();
             var moved = inline ? Math.abs(nextBefore.left - after.left) : nextBefore.top - after.top;
             var own = parseFloat(getComputedStyle(next)[inline ? 'marginInlineStart' : 'marginBlockStart']) || 0;
-            if (moved > 0) slot(next, 'start', '--drag-slot-size', (moved + own) + 'px');
+            if (moved > 0) slot(next, 'start', '--drag-slot-size', (moved / z + own) + 'px');
         } else if (prev) {
             var zoneAfter = zone.getBoundingClientRect();
             var shrunk = inline ? zoneBefore.width - zoneAfter.width : zoneBefore.height - zoneAfter.height;
             var end = parseFloat(getComputedStyle(prev)[inline ? 'marginInlineEnd' : 'marginBlockEnd']) || 0;
-            if (shrunk > 0) slot(prev, 'end', '--drag-slot-size', (shrunk + end) + 'px');
+            if (shrunk > 0) slot(prev, 'end', '--drag-slot-size', (shrunk / z + end) + 'px');
         }
         follow(next || prev);
     }
@@ -9442,8 +9480,9 @@ window.sednaUi = window.sednaUi || {};
         var r = ref.el.getBoundingClientRect();
         var x = r.left - ref.left, y = r.top - ref.top;
         if (ref.own) {
-            x -= ref.el.scrollLeft - ref.sl;
-            y -= ref.el.scrollTop - ref.st;
+            var z = ui._.zoomOf(ref.el);
+            x -= (ref.el.scrollLeft - ref.sl) * z;
+            y -= (ref.el.scrollTop - ref.st) * z;
         }
         return { x: x, y: y };
     }
@@ -9469,6 +9508,7 @@ window.sednaUi = window.sednaUi || {};
         if (!drag) return false;
         var d = drag;
         cancelAnimationFrame(d.frame);
+        if (d.unwatch) d.unwatch();
 
         var zone = d.zone;
         var landed = commit && zone && zone.getAttribute('data-drop-state') === 'valid' && d.item.isConnected;
@@ -9681,29 +9721,29 @@ window.sednaUi = window.sednaUi || {};
        A frame loop rather than work in pointermove, because a scrolling container moves
        the slot under a pointer that is standing still. */
     function update() {
-        var d = drag;
+        var d = drag, z = d.zoom;
         if (d.lifted && d.copy) {
             // The original stays over its place, and the copy travels from there.
             var by = shift();
-            d.item.style.setProperty('--drag-left', (d.left0 + by.x) + 'px');
-            d.item.style.setProperty('--drag-top', (d.top0 + by.y) + 'px');
-            d.tx = Math.round(d.x - d.x0 - by.x);
-            d.ty = Math.round(d.y - d.y0 - by.y);
+            d.item.style.setProperty('--drag-left', (d.left0 + by.x) / z + 'px');
+            d.item.style.setProperty('--drag-top', (d.top0 + by.y) / z + 'px');
+            d.tx = Math.round((d.x - d.x0 - by.x) / z);
+            d.ty = Math.round((d.y - d.y0 - by.y) / z);
         } else if (d.lifted) {
             // Pinned to the viewport, so the distance the pointer has travelled is the offset.
-            d.tx = Math.round(d.x - d.x0);
-            d.ty = Math.round(d.y - d.y0);
+            d.tx = Math.round((d.x - d.x0) / z);
+            d.ty = Math.round((d.y - d.y0) / z);
         } else if (d.copy) {
             // Not raised, and not moved: the copy travels from the item's own box.
             var box = d.item.getBoundingClientRect();
-            d.tx = Math.round(d.x - d.grabX - box.left);
-            d.ty = Math.round(d.y - d.grabY - box.top);
+            d.tx = Math.round((d.x - d.grabX - box.left) / z);
+            d.ty = Math.round((d.y - d.grabY - box.top) / z);
         } else {
             // Still in the flow: from the untransformed box, which moves when anything
             // around it scrolls.
             var r = d.item.getBoundingClientRect();
-            d.tx = Math.round(d.x - d.grabX - (r.left - d.tx));
-            d.ty = Math.round(d.y - d.grabY - (r.top - d.ty));
+            d.tx = Math.round((d.x - d.grabX - (r.left - d.tx * z)) / z);
+            d.ty = Math.round((d.y - d.grabY - (r.top - d.ty * z)) / z);
         }
         d.item.style.setProperty('--drag-x', d.tx + 'px');
         d.item.style.setProperty('--drag-y', d.ty + 'px');
@@ -10116,6 +10156,10 @@ window.sednaUi = window.sednaUi || {};
    InputFile — sees a dropped file exactly as it sees a chosen one, and there is
    nothing extra to bind. Nothing here calls into .NET.
 
+   A disabled input takes nothing, as when a file is dropped on it directly, and its zone does
+   not light up; nor does a zone for a drag with no files in it. `accept` is not checked, which
+   is the browser's own rule for a drop: the app gets the file and says why it refuses it.
+
    Delegated from document, so a zone rendered by a later render works unwired.
 
    ── The whole page as the target ──
@@ -10153,6 +10197,9 @@ window.sednaUi = window.sednaUi || {};
         return false;
     }
 
+    // Whether a drag could end in this input. A zone with none is the app's to handle.
+    function takes(input) { return !input || !input.matches(':disabled'); }
+
     var pageDepth = 0;
 
     function setPage(on) {
@@ -10163,7 +10210,7 @@ window.sednaUi = window.sednaUi || {};
 
     // Files into an input, and the `change` the app already listens for.
     function deliver(input, list) {
-        if (!input || !list || !list.length) return;
+        if (!input || !takes(input) || !list || !list.length) return;
         // Assigning a FileList is only possible through DataTransfer, so the list is rebuilt.
         var transfer = new DataTransfer();
         var many = input.multiple ? list.length : Math.min(1, list.length);
@@ -10179,6 +10226,15 @@ window.sednaUi = window.sednaUi || {};
         var id = page.getAttribute('data-dropzone-input');
         var named = id ? document.getElementById(id) : null;
         return named && named.matches('input[type="file"]') ? named : page.querySelector('input[type="file"]');
+    }
+
+    function zoneInput(zone) { return zone.querySelector('input[type="file"]'); }
+
+    // Cancelled whether the files are wanted or not: otherwise the browser opens the file,
+    // replacing the page. `none` is the refusal the reader sees, and no drop follows it.
+    function over(e, input) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = takes(input) ? 'copy' : 'none';
     }
 
     function setOver(zone, on) {
@@ -10198,34 +10254,31 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('dragenter', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
+        if (!takes(zoneInput(zone))) return;
         zone[DEPTH] = (zone[DEPTH] || 0) + 1;
         zone.classList.add(OVER);
     });
 
     document.addEventListener('dragover', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
-        // Without this the drop is refused and the browser opens the file, replacing
-        // the page.
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        if (zone && carriesFiles(e)) over(e, zoneInput(zone));
     });
 
     document.addEventListener('dragleave', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         zone[DEPTH] = (zone[DEPTH] || 1) - 1;
         if (zone[DEPTH] <= 0) setOver(zone, false);
     });
 
     document.addEventListener('drop', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
         setOver(zone, false);
-        deliver(zone.querySelector('input[type="file"]'), e.dataTransfer && e.dataTransfer.files);
+        deliver(zoneInput(zone), e.dataTransfer.files);
     });
 
     /* ── The page ─────────────────────────────────────────────────────────────
@@ -10233,18 +10286,20 @@ window.sednaUi = window.sednaUi || {};
        leaving its parent, so the count stays above zero while the pointer is anywhere
        in the window and reaches zero when it leaves or the drag is called off. */
     document.addEventListener('dragenter', function (e) {
-        if (!pageZone() || !carriesFiles(e)) return;
+        var page = pageZone();
+        if (!page || !carriesFiles(e)) return;
         e.preventDefault();
+        if (!takes(pageInput(page))) return;
         pageDepth++;
         setPage(true);
     });
 
     document.addEventListener('dragover', function (e) {
-        if (!pageZone() || !carriesFiles(e) || zoneOf(e.target)) return;
-        // Without this the drop is refused and the browser opens the file.
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-        setPage(true);
+        var page = pageZone();
+        if (!page || !carriesFiles(e) || zoneOf(e.target)) return;
+        var input = pageInput(page);
+        over(e, input);
+        if (takes(input)) setPage(true);
     });
 
     document.addEventListener('dragleave', function (e) {
@@ -10287,8 +10342,8 @@ window.sednaUi = window.sednaUi || {};
    dialog a step, Shift four steps, and Home puts it back; dragging it works too. Escape during a
    drag puts the dialog back where the drag began and closes nothing.
 
-   Two properties on the dialog say where it is, `--move-x` and `--move-y`, in pixels from where the
-   stylesheet puts it, and nothing else is written. It keeps them when it closes, so it opens where
+   Two properties on the dialog say where it is, `--move-x` and `--move-y`, in the dialog's own pixels
+   from where the stylesheet puts it, and nothing else is written. It keeps them when it closes, so it opens where
    the reader left it. The header never leaves the window: its full height stays inside, and enough
    of its width to take hold of, checked again when the dialog opens and when the window resizes.
 
@@ -10320,11 +10375,12 @@ window.sednaUi = window.sednaUi || {};
     function place(d, x, y) {
         var was = at(d), head = (d.querySelector('.modal-header') || d).getBoundingClientRect();
         if (d.open && head.width) {
-            var root = document.documentElement, keep = Math.min(KEEP, head.width);
-            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, x - was.x));
-            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, y - was.y));
-            x = was.x + dx;
-            y = was.y + dy;
+            // The header is measured as it is drawn, which under a CSS zoom is not the dialog's own pixels.
+            var root = document.documentElement, keep = Math.min(KEEP, head.width), z = ui._.zoomOf(d);
+            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, (x - was.x) * z));
+            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, (y - was.y) * z));
+            x = was.x + dx / z;
+            y = was.y + dy / z;
         }
         x = Math.round(x);
         y = Math.round(y);
@@ -10359,7 +10415,8 @@ window.sednaUi = window.sednaUi || {};
     var drag = null;
 
     document.addEventListener('pointerdown', function (e) {
-        if (drag || e.button !== 0 || e.defaultPrevented || !(e.target instanceof Element)) return;
+        // Control and a click is a Mac's secondary click.
+        if (drag || e.button !== 0 || e.ctrlKey || e.defaultPrevented || !(e.target instanceof Element)) return;
         var head = e.target.closest('.modal-header');
         var d = head ? dialogOf(head.closest('dialog')) : null;
         if (!d || !d.open) return;
@@ -10368,13 +10425,14 @@ window.sednaUi = window.sednaUi || {};
             if (control && head.contains(control)) return;
         }
         var from = at(d);
-        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from };
+        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from, zoom: ui._.zoomOf(d) };
         try { head.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has gone already */ }
     });
 
     document.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        place(drag.d, drag.from.x + e.clientX - drag.x, drag.from.y + e.clientY - drag.y);
+        if (!drag.d.isConnected) { drag = null; return; }
+        place(drag.d, drag.from.x + (e.clientX - drag.x) / drag.zoom, drag.from.y + (e.clientY - drag.y) / drag.zoom);
     });
 
     function end(e) { if (drag && e.pointerId === drag.id) drag = null; }
@@ -10432,7 +10490,12 @@ window.sednaUi = window.sednaUi || {};
     }
 
     function opened(d) {
-        if (d.tagName !== 'DIALOG' || !d.open) return;
+        if (d.tagName !== 'DIALOG') return;
+        if (!d.open) {
+            // Closed under the pointer, by a timer or a render: opened again, it is not still held.
+            if (drag && drag.d === d) drag = null;
+            return;
+        }
         if (d.matches('.modal--floating')) index(d);
         settle(d);
     }
@@ -10440,6 +10503,13 @@ window.sednaUi = window.sednaUi || {};
     new MutationObserver(function (records) {
         for (var i = 0; i < records.length; i++) opened(records[i].target);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
+
+    // One the server rendered open never had its attribute change.
+    function openedAlready() {
+        document.querySelectorAll('dialog.modal[data-movable][open], dialog.modal--floating[open]').forEach(opened);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openedAlready);
+    else openedAlready();
 
     window.addEventListener('resize', function () {
         document.querySelectorAll('dialog.modal[data-movable][open]').forEach(settle);
@@ -10649,27 +10719,31 @@ window.sednaUi = window.sednaUi || {};
        where the first cell starts — from the inline-end edge in a right-to-left grid. */
     function geometry(grid) {
         var cs = getComputedStyle(grid), r = grid.getBoundingClientRect();
+        // In the viewport's pixels, as the pointer and the boxes are: a computed length is the
+        // grid's own, which a CSS zoom draws larger.
+        var z = ui._.zoomOf(grid);
+        var drawn = function (value) { return px(value) * z; };
         var cols = Math.max(1, whole(parseFloat(cs.getPropertyValue('--panel-cols')), 24));
-        var gapY = px(cs.rowGap);
-        var left = r.left + px(cs.borderLeftWidth) + px(cs.paddingLeft);
-        var right = r.right - px(cs.borderRightWidth) - px(cs.paddingRight);
-        var top = r.top + px(cs.borderTopWidth) + px(cs.paddingTop);
+        var gapY = drawn(cs.rowGap);
+        var left = r.left + drawn(cs.borderLeftWidth) + drawn(cs.paddingLeft);
+        var right = r.right - drawn(cs.borderRightWidth) - drawn(cs.paddingRight);
+        var top = r.top + drawn(cs.borderTopWidth) + drawn(cs.paddingTop);
         /* A band above the panels takes the first row, and the cells start below it. */
         var band = bandOf(grid);
         if (band) top = band.getBoundingClientRect().bottom + gapY;
         /* The column gap is capped at a share of the width, so its computed value can be a
            percentage the browser leaves unresolved. The drawn tracks are always in pixels:
            the gap is what is left of the width between them. */
-        var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(isFinite);
+        var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(isFinite).map(function (n) { return n * z; });
         var col, gapX;
         if (cols > 1 && tracks.length === cols) {
             col = tracks[0];
             gapX = Math.max(0, (right - left - tracks.reduce(function (a, b) { return a + b; }, 0)) / (cols - 1));
         } else {
-            gapX = px(cs.columnGap);
+            gapX = drawn(cs.columnGap);
             col = (right - left - gapX * (cols - 1)) / cols;
         }
-        var row = px(cs.gridAutoRows) || 48;
+        var row = drawn(cs.gridAutoRows) || 48 * z;
         return {
             cols: cols, col: col, row: row, gapX: gapX, gapY: gapY,
             pitchX: col + gapX, pitchY: row + gapY,
@@ -10997,9 +11071,11 @@ window.sednaUi = window.sednaUi || {};
         });
     }
 
+    /* In the target's own pixels, as the property is written: under a CSS zoom the box is
+       drawn larger than that. */
     function size(p) {
         var r = p.measured.getBoundingClientRect();
-        return p.block ? r.height : r.width;
+        return (p.block ? r.height : r.width) / ui._.zoomOf(p.target);
     }
 
     /* +1 when the handle moving down or right on screen grows the measured box: the box
@@ -11111,11 +11187,12 @@ window.sednaUi = window.sednaUi || {};
         list.forEach(function (a) {
             a.start = a.value = size(a.p);
             a.dir = sign(handle, a.p);
+            a.zoom = ui._.zoomOf(a.p.target);
         });
         return {
             move: function (ev) {
                 list.forEach(function (a) {
-                    var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) * a.dir);
+                    var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) / a.zoom * a.dir);
                     if (single) {
                         folding = threshold !== null && wanted < threshold;
                         if (folding) handle.setAttribute('data-resize-folding', '');
@@ -11161,16 +11238,18 @@ window.sednaUi = window.sednaUi || {};
     }
 
     /* Ends a panel's resize: one sedna-resize for each size that changed, carrying the
-       arrangement the app stores. */
+       arrangement the app stores. False when none did. */
     function panelDone(s, target, was, keep) {
-        var arranged = ui._.panels.end(s, keep);
-        if (!arranged) return;
+        var arranged = ui._.panels.end(s, keep), sent = false;
+        if (!arranged) return false;
         var id = target.getAttribute('data-drag-item');
         var now = ui._.panels.find(arranged, id);
         ['w', 'h'].forEach(function (dim) {
             if (now[dim] === was[dim]) return;
+            sent = true;
             done({ target: target, property: '--panel-' + dim, key: id }, now[dim], false, arranged);
         });
+        return sent;
     }
 
     function panelSession(handle, list, grid, x0, y0) {
@@ -11206,8 +11285,7 @@ window.sednaUi = window.sednaUi || {};
         var want = { w: was.w, h: was.h };
         want[dim] += cells;
         panelPreview(s, p.target, want, panelLimits(handle, p.target, s.cols, was), dim);
-        panelDone(s, p.target, was, true);
-        return true;
+        return panelDone(s, p.target, was, true);
     }
 
     /* ── Input ────────────────────────────────────────────────────────────── */
@@ -11228,19 +11306,24 @@ window.sednaUi = window.sednaUi || {};
             ? panelSession(handle, list, grid, e.clientX, e.clientY)
             : sizeSession(handle, list, e.clientX, e.clientY);
 
-        // Only the pointer that pressed moves or ends the resize.
-        function move(ev) { if (ev.pointerId === e.pointerId) session.move(ev); }
+        // Only the pointer that pressed moves or ends the resize. Heard on the document: a
+        // handle a render replaces takes the capture and its own listeners with it, and the
+        // resize ends there, saying the size it reached.
+        function move(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            if (handle.isConnected) session.move(ev); else up(ev);
+        }
         function up(ev) {
             if (ev.pointerId !== e.pointerId) return;
-            handle.removeEventListener('pointermove', move);
-            handle.removeEventListener('pointerup', up);
-            handle.removeEventListener('pointercancel', up);
+            document.removeEventListener('pointermove', move, true);
+            document.removeEventListener('pointerup', up, true);
+            document.removeEventListener('pointercancel', up, true);
             handle.removeAttribute('data-resizing');
             session.end(ev.type === 'pointerup');
         }
-        handle.addEventListener('pointermove', move);
-        handle.addEventListener('pointerup', up);
-        handle.addEventListener('pointercancel', up);
+        document.addEventListener('pointermove', move, true);
+        document.addEventListener('pointerup', up, true);
+        document.addEventListener('pointercancel', up, true);
     });
 
     document.addEventListener('dblclick', function (e) {
@@ -11257,7 +11340,8 @@ window.sednaUi = window.sednaUi || {};
     }
 
     /* The handle grown by `n` steps — negative to shrink — and the same events as a drag
-       that ended there. A panel grows by `n` cells. False when the handle cannot move. */
+       that ended there. A panel grows by `n` cells. False when nothing moved: the handle
+       cannot, or the size is at its bound already, which sends no event. */
     function grow(handle, n) {
         if (!(handle instanceof Element) || !handle.hasAttribute('data-resize')) return false;
         var p = parts(handle);
@@ -11266,24 +11350,30 @@ window.sednaUi = window.sednaUi || {};
         if (grid) return !ui._.panels.resting(grid) && panelGrow(handle, p, grid, Math.round(n));
         var a = { handle: handle, p: p, aria: true };
         var current = size(p), wanted = current + stepOf(handle) * n;
+        var before = p.target.style.getPropertyValue(p.property), now = handle.getAttribute('aria-valuenow');
         // Already as small as it goes, and asked for less: put it away.
         if (foldAt(handle) !== null && wanted < current && current <= bounds(handle).min + 0.5) {
-            fold(handle, p, p.target.style.getPropertyValue(p.property), handle.getAttribute('aria-valuenow'));
+            fold(handle, p, before, now);
             return true;
         }
-        done(p, apply(a, wanted));
+        var value = apply(a, wanted);
+        if (Math.abs(value - current) < 0.5) { restore(handle, p, before, now); return false; }
+        done(p, value);
         return true;
     }
 
     /* One key on a handle: Home resets it, an arrow along its axis moves it `steps` steps.
-       False for any other key. */
+       False for any other key, and for a handle at rest; a key at the bound is still the handle's. */
     function press(handle, key, steps) {
         var p = parts(handle);
         if (!p) return false;
         if (!panelGrid(p.target) && key === 'Home') { reset(handle); return true; }
         var by = arrow(handle, key);
         if (!by) return false;
-        return grow(handle, by * sign(handle, p) * steps);
+        var grid = panelGrid(p.target);
+        if (grid && (ui._.panels.resting(grid) || properties(handle).length !== 1)) return false;
+        grow(handle, by * sign(handle, p) * steps);
+        return true;
     }
 
     /* The grip that belongs to `el` itself — a header cell's own — not one further in. */
@@ -12231,7 +12321,7 @@ window.sednaUi = window.sednaUi || {};
             })
             : label;
         if (!text) return;
-        live.textContent = live.textContent === text ? text + ' ' : text;
+        live.textContent = live.textContent === text ? text + '\u00a0' : text;
     }
 
     /* Marks the current slide, its dot and the two ends; says the position when asked
@@ -12269,7 +12359,8 @@ window.sednaUi = window.sednaUi || {};
         var back = rtl(track);
         var by = offset(track, slides[index], back);
         var max = track.scrollWidth - track.clientWidth;
-        var left = track.scrollLeft + (back ? -by : by);
+        // Measured on screen and scrolled in the track's own pixels, which a CSS zoom draws larger.
+        var left = track.scrollLeft + (back ? -by : by) / ui._.zoomOf(track);
         // The track stops at its ends, so a slide it cannot bring to the start is as near as it gets.
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
         var smooth = !ui._.reducedMotion();
@@ -12379,6 +12470,9 @@ window.sednaUi = window.sednaUi || {};
                     if (c) mark(c, false);
                     else markAll(added[j]);
                 }
+                // A slide taken away changes which is in view and where the ends are.
+                var from = records[i].removedNodes.length && rootOf(records[i].target);
+                if (from) mark(from, false);
             }
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
@@ -12765,7 +12859,7 @@ window.sednaUi = window.sednaUi || {};
         // it further up lifts it off that edge and shows the page through the gap; a sheet
         // resting lower may be dragged up as far as that.
         drag.dy = Math.max(-drag.rest, e.clientY - drag.y0);
-        drag.sheet.style.transform = 'translateY(' + (drag.rest + drag.dy) + 'px)';
+        drag.sheet.style.transform = 'translateY(' + (drag.rest + drag.dy) / ui._.zoomOf(drag.sheet) + 'px)';
     });
 
     function finish(e) {
@@ -12914,7 +13008,8 @@ window.sednaUi = window.sednaUi || {};
         var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();
         var edge = Math.min(b.height / 4, 48);
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
-        var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
+        // Measured on screen and scrolled in the list's own pixels, which a CSS zoom draws larger.
+        var top = box.scrollTop + ((l.top - b.top) - (b.height - l.height) / 2) / ui._.zoomOf(box);
         var smooth = !always && !ui._.reducedMotion();
         box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
     }
@@ -13141,8 +13236,10 @@ window.sednaUi = window.sednaUi || {};
         return Math.ceil(Math.round(height * 1e4) / 100) / 100 + 'px';
     }
 
+    // In the element's own pixels, which the property is written in: under a CSS zoom — a
+    // kiosk frame — the box is drawn larger than that.
     function height(el) {
-        return el.getBoundingClientRect().height;
+        return el.getBoundingClientRect().height / ui._.zoomOf(el);
     }
 
     function note(want, host, prop, value) {
@@ -13278,10 +13375,11 @@ window.sednaUi = window.sednaUi || {};
             var bar = bars[i], scroller = ui._.scrollerOf(bar), edge = 0, pad = 0;
             if (scroller) {
                 var box = scroller.getBoundingClientRect();
-                edge = box.top + scroller.clientTop;
-                pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+                var z = ui._.zoomOf(scroller);
+                edge = box.top + scroller.clientTop * z;
+                pad = (parseFloat(getComputedStyle(scroller).paddingTop) || 0) * z;
             }
-            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0);
+            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0) * ui._.zoomOf(bar);
             bar.toggleAttribute('data-stuck', Math.abs(bar.getBoundingClientRect().top - at) <= 0.5);
         }
     }
@@ -13318,8 +13416,8 @@ window.sednaUi = window.sednaUi || {};
     // where they are.
     function clear(el) {
         if (!el.isConnected || !el.matches(':focus-visible')) return;
-        var style = getComputedStyle(el);
-        var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
+        var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
+        var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
         if (!top && !bottom) return;
         var scrollers = scrollersOf(el);
         // A pass moves the element in each scroller that has a part over it, nearest first. What is over it is
@@ -13328,10 +13426,11 @@ window.sednaUi = window.sednaUi || {};
         for (var pass = 0; pass < scrollers.length; pass++) {
             var moved = false;
             for (var i = 0; i < scrollers.length; i++) {
-                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge, z = 1;
                 if (scroller) {
                     var box = scroller.getBoundingClientRect();
-                    edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+                    z = ui._.zoomOf(scroller);
+                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z };
                 } else {
                     edge = { top: 0, bottom: document.documentElement.clientHeight };
                 }
@@ -13346,7 +13445,7 @@ window.sednaUi = window.sednaUi || {};
                 }
                 if (!by) continue;
                 moved = true;
-                if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+                if (scroller) scroller.scrollBy({ top: by / z, behavior: 'instant' });
                 else window.scrollBy({ top: by, behavior: 'instant' });
             }
             if (!moved) break;
@@ -13759,11 +13858,13 @@ window.sednaUi = window.sednaUi || {};
 
     /* One editor. Private: init() is the entry point. */
     md._initOne = function (root) {
-        if (!root || root.dataset.mdReady === '1') return;
+        if (!root) return;
+        // Wired already: what a render may have replaced is taken again, and a value set from
+        // code since reaches the preview and the counts.
+        if (root._mdTake) { root._mdTake(); return; }
+        if (!root.querySelector('[data-md-input]')) return;
         root.dataset.mdReady = '1';
-        var ta = root.querySelector('[data-md-input]');
-        var preview = root.querySelector('[data-md-preview]');
-        if (!ta) return;
+        var ta = null, preview = null;
 
         var timer = 0;
         var rendered = null;
@@ -13805,15 +13906,15 @@ window.sednaUi = window.sednaUi || {};
         // per editor or two editors on a page fight over one selection. Assigned
         // here rather than in the markup, because only this code knows how many
         // roots exist.
-        var views = root.querySelectorAll('input[data-md-tab]');
-        if (views.length) {
-            var group = 'sedna-md-view-' + (++md._seq);
+        var group = 'sedna-md-view-' + (++md._seq);
+        var takeViews = function () {
             var current = root.getAttribute('data-md-view') || 'write';
-            views.forEach(function (r) {
+            root.querySelectorAll('input[data-md-tab]').forEach(function (r) {
+                if (r.name === group) return;
                 r.name = group;
                 r.checked = r.getAttribute('data-md-tab') === current;
             });
-        }
+        };
 
         // Switches the view. The height is carried between panes (both are
         // resize:vertical), reading the visible one before the flip. The preview then fills
@@ -13852,24 +13953,37 @@ window.sednaUi = window.sednaUi || {};
         });
 
         // Side by side, the preview follows the textarea: the same share of the way down.
-        ta.addEventListener('scroll', function () {
+        var follow = function () {
             if (!preview || root.getAttribute('data-md-view') !== 'split') return;
             var from = ta.scrollHeight - ta.clientHeight, to = preview.scrollHeight - preview.clientHeight;
             if (from > 0 && to > 0) preview.scrollTop = ta.scrollTop / from * to;
-        });
+        };
 
         // A view written by the app, not chosen with the radios, reaches the preview the same way.
         new MutationObserver(function () { renderPreview(); })
             .observe(root, { attributes: true, attributeFilter: ['data-md-view'] });
 
-        ta.addEventListener('input', update);
-        update();
-        md._wire(root, ta);
+        // The textarea and the preview as they are now: a render can replace either.
+        root._mdTake = function () {
+            var input = root.querySelector('[data-md-input]'), shown = root.querySelector('[data-md-preview]');
+            if (shown !== preview) { preview = shown; rendered = null; }
+            if (input && input !== ta) {
+                ta = input;
+                ta.addEventListener('scroll', follow);
+                ta.addEventListener('input', update);
+                md._wire(root, ta);
+            }
+            takeViews();
+            update();
+        };
+        root._mdTake();
     };
 
     // Full-screen: the editor fills the window, and the page behind it is inert, so
     // neither the keyboard nor a screen reader reaches what the editor covers. The root
-    // keeps its place in the document; `data-md-fullscreen` is what the stylesheet draws.
+    // keeps its place in the document; `data-md-fullscreen` is what the stylesheet draws. An
+    // editor a render removes while it is full-screen leaves full-screen, or the page it
+    // covered would stay inert.
     md._fullscreen = function (root, button, on) {
         var is = root.hasAttribute('data-md-fullscreen');
         if (on === undefined) on = !is;
@@ -13877,7 +13991,9 @@ window.sednaUi = window.sednaUi || {};
         var ta = root.querySelector('[data-md-input]');
         var preview = root.querySelector('[data-md-preview]');
         var held = root._mdInert || [];
+        if (root._mdUnwatch) { root._mdUnwatch(); root._mdUnwatch = null; }
         if (on) {
+            if (ui._.layer) root._mdUnwatch = ui._.layer.whenGone(root, function () { md._fullscreen(root, null, false); });
             // The panes keep the heights they were resized to; full-screen sets its own.
             root._mdHeights = [ta && ta.style.height, preview && preview.style.height];
             if (ta) ta.style.height = '';
@@ -15230,7 +15346,8 @@ window.sednaUi = window.sednaUi || {};
             }
         });
 
-        root.addEventListener('keydown', function (e) {
+        // Once per editor: a textarea a render replaced is wired again, its root is not.
+        if (!root._mdEscape) root.addEventListener('keydown', root._mdEscape = function (e) {
             if (e.key === 'Escape' && !e.defaultPrevented && !ui._.composing(e) && root.hasAttribute('data-md-fullscreen')) {
                 e.preventDefault();
                 md._fullscreen(root, null, false);
@@ -15924,9 +16041,27 @@ window.sednaUi = window.sednaUi || {};
             var lockOpts = opts.lock === true ? {} : (opts.lock || null);
             var root = one(opts.root) || document.body;
             var raf = 0, stopped = false, observer = null, scrolled = false, back = null;
+            var loose = false, seen = false, held = null;   // the lock this step took, and whether it let go
+
+            /* stop() ends a step, and is the app's to call. A page left without it takes the
+               hole and the bubble with it, and must not leave the next one locked with nothing
+               on it to unlock it: once both have been there and neither is, the lock is let go,
+               and taken again if a render brings one back. A lock the next page has taken since
+               is that page's, and stays. */
+            function hold() {
+                if (!lockOpts || stopped) return;
+                var box = one(hole), tip = one(opts.tip);
+                var gone = !(box && box.isConnected) && !(tip && tip.isConnected);
+                if (!gone) seen = true;
+                if (!seen || gone === loose) return;
+                loose = gone;
+                if (!gone) { ui.spotlight.lock(lockOpts); held = lock; }
+                else if (lock === held) ui.spotlight.unlock();
+            }
 
             function place() {
                 if (stopped) return null;
+                hold();
                 // Resolved every time rather than captured: when these were given as
                 // selectors, a re-render has replaced the nodes they named.
                 var box = one(hole);
@@ -15936,7 +16071,7 @@ window.sednaUi = window.sednaUi || {};
                 scrolled = true;
                 if (!rect) {
                     if (box) box.style.display = 'none';
-                    if (lockOpts) mark(null);
+                    if (lockOpts && !loose) mark(null);
                     handle.side = null;
                     return null;
                 }
@@ -15975,7 +16110,8 @@ window.sednaUi = window.sednaUi || {};
                     document.removeEventListener('animationend', onDialog, true);
                     document.removeEventListener('transitionend', onDialog, true);
                     if (observer) { observer.disconnect(); observer = null; }
-                    if (lockOpts) ui.spotlight.unlock();
+                    if (rootGone) rootGone();
+                    if (lockOpts && !loose) ui.spotlight.unlock();
                     var box = one(hole);
                     // Back to the page first: a step that ends while its dialog is
                     // still open must not leave the bubble inside it.
@@ -15992,7 +16128,7 @@ window.sednaUi = window.sednaUi || {};
                 }
             };
 
-            if (lockOpts) ui.spotlight.lock(lockOpts);
+            if (lockOpts) { ui.spotlight.lock(lockOpts); held = lock; }
             window.addEventListener('scroll', schedule, true);
             window.addEventListener('resize', schedule);
             document.addEventListener('toggle', onDialog, true);
@@ -16001,6 +16137,8 @@ window.sednaUi = window.sednaUi || {};
             document.addEventListener('transitionend', onDialog, true);
             observer = new MutationObserver(schedule);
             observer.observe(root, { childList: true, subtree: true });
+            // A `root` that leaves takes what is observed with it, and says nothing.
+            var rootGone = root === document.body || !ui._.layer ? null : ui._.layer.whenGone(root, schedule);
             place();
             var bubble = opts.focus ? one(opts.tip) : null;
             if (bubble) {
@@ -16122,9 +16260,7 @@ window.sednaUi = window.sednaUi || {};
     document.querySelectorAll('dialog[open]').forEach(seen);
 
     function seconds(value) {
-        var n = parseFloat(value);
-        if (!isFinite(n)) return 0;
-        return /ms\s*$/.test(value) ? n / 1000 : n;
+        return ui._.msOf(value, 0) / 1000;
     }
 
     // The transform transition's own duration and easing, from the comma lists.
@@ -17365,14 +17501,15 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var ICONS = {
+    // No prototype: a kind is data, and `constructor` is no kind.
+    var ICONS = Object.assign(Object.create(null), {
         go: 'ri-check-line',
         warn: 'ri-alert-line',
         danger: 'ri-error-warning-line',
         info: 'ri-information-line',
         brand: 'ri-megaphone-line',
         secret: 'ri-lock-line'
-    };
+    });
 
     var host = null;     // our stack, while it exists
     var unwatch = null;  // stops watching for the stack being taken out with a dialog

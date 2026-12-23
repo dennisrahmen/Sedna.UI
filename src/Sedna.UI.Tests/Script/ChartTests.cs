@@ -442,4 +442,43 @@ public class ChartTests : ScriptTestBase
         Assert.All(words, w => Assert.Matches(@"^(Jan|Feb|Mar|Apr|[\d,.\-−\s]+)$", w));
         Assert.Equal("true", await page.GetAttributeAsync("#c .chart-svg", "aria-hidden"));
     }
+
+    /// <summary>The row a renderer builds: it appends into the template element, and `content` stays empty.</summary>
+    private const string RenderedRow = """
+        () => {
+            const t = document.createElement('template'), row = document.createElement('span'), value = document.createElement('b');
+            t.setAttribute('data-chart-tip-row', '');
+            value.setAttribute('data-chart-field', 'value');
+            row.append(value);
+            t.append(row);
+            document.getElementById('tip').append(t);
+        }
+        """;
+
+    [Fact]
+    public async Task The_tip_repeats_a_row_whose_template_a_renderer_filled()
+    {
+        if (NoBrowser) return;
+        var page = await OpenChart(Chart("column", inside: """<div class="chart-tip" data-chart-tip id="tip" hidden><span data-chart-field="category"></span></div>"""));
+        await Drawn(page);
+        await Js.Run(page, RenderedRow);
+        await page.Locator("#c .chart-bar").First.HoverAsync();
+        await page.WaitForFunctionAsync("() => !document.getElementById('tip').hidden");
+        Assert.Equal(2, await Count(page, "#tip [data-chart-row]"));
+        Assert.Equal(["1240", "1100"], await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#tip [data-chart-row]')].map(r => r.textContent.replace(/\\D/g, ''))"));
+        // The template stays the app's: nothing was written into it.
+        Assert.Equal("", await page.EvaluateAsync<string>("() => document.querySelector('#tip template b').textContent"));
+    }
+
+    [Fact]
+    public async Task The_hint_of_a_chart_that_is_removed_goes_with_it()
+    {
+        if (NoBrowser) return;
+        var page = await OpenChart("<div id=\"slot\">" + Chart("column") + "</div>");
+        await Drawn(page);
+        await page.Locator("#c .chart-bar").First.HoverAsync();
+        await page.WaitForFunctionAsync("() => !!document.querySelector('.sedna-tip--visible')");
+        await Js.Run(page, "() => { document.getElementById('slot').innerHTML = ''; }");
+        await page.WaitForFunctionAsync("() => !document.querySelector('.sedna-tip--visible')");
+    }
 }

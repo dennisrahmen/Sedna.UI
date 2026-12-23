@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Sedna.UI;
 
@@ -125,8 +126,8 @@ public static class SednaQrPayload
     }
 
     /// <summary>
-    /// A number to call: <c>tel:+4930123456</c>. Spaces, dashes, dots and brackets are dropped;
-    /// write the country code with its <c>+</c>.
+    /// A number to call: <c>tel:+4930123456</c>. Spaces, dashes, dots and brackets are dropped,
+    /// and so is the <c>(0)</c> after a country code; write the country code with its <c>+</c>.
     /// </summary>
     /// <exception cref="ArgumentException">The number holds anything but digits and the usual separators.</exception>
     public static string Phone(string number) => "tel:" + Digits(number, nameof(number));
@@ -290,13 +291,18 @@ public static class SednaQrPayload
         .Replace("\r\n", "\\n", StringComparison.Ordinal)
         .Replace("\n", "\\n", StringComparison.Ordinal);
 
+    private static readonly Regex TrunkZero = new(@"^(\+[0-9]{1,3}[ .\-]*)\( ?0 ?\)", RegexOptions.CultureInvariant);
+
     private static string Digits(string number, string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(number, name);
+        // "+49 (0)30": the bracketed zero is what a caller inside the country dials, never after a country code.
+        number = TrunkZero.Replace(number.Trim(), "$1");
         var sb = new StringBuilder(number.Length);
-        foreach (var c in number.Trim())
+        foreach (var c in number)
         {
-            if (char.IsAsciiDigit(c) || (c == '+' && sb.Length == 0) || c == '*' || c == '#') sb.Append(c);
+            if (char.IsAsciiDigit(c) || (c == '+' && sb.Length == 0) || c == '*') sb.Append(c);
+            else if (c == '#') sb.Append("%23"); // a bare # would start the address's fragment
             else if (c is ' ' or '-' or '.' or '(' or ')') continue;
             else throw new ArgumentException("A phone number is digits, with a leading + for the country.", name);
         }

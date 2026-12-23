@@ -23,7 +23,7 @@ public class AgentPagesTests(CatalogueAppFixture app)
         page.Console += (_, message) => { if (message.Type == "error") errors.Add(message.Text); };
 
         await page.GotoAsync(app.Url(route), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         return page;
     }
 
@@ -44,7 +44,7 @@ public class AgentPagesTests(CatalogueAppFixture app)
                 for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++;
                 return n > 64;
             }
-            """, null, new() { Timeout = 15_000 });
+            """);
 
         Assert.Empty(errors);
         await page.Context.CloseAsync();

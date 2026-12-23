@@ -44,7 +44,7 @@ likes, each exact in every state it supports.
 
 **The paint** — tables, forms, cards, badges, buttons, alerts — is what a page puts inside it.
 
-**The surfaces** — a toast, a hover hint, a graph, a rich-text editor — are what the library draws, because there is
+**The surfaces** — a toast, a graph, a chart, a rich-text editor and a few more — are what the library draws, because there is
 nothing for the app to write. Everything around one is paint.
 
 **The frame and the paint are semantic CSS classes.** Pages write plain, open HTML and apply them, so there is no

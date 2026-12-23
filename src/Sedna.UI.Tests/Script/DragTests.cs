@@ -1243,4 +1243,21 @@ public class DragTests : ScriptTestBase
         AssertDrop((await Log(page)).Single(l => l.Name == "sedna-drop"), "q1", "palette", "button-1", index: 0, fromIndex: 0, keyboard: false, effect: "copy");
         await AssertNothingLeftBehind(page);
     }
+
+    [Fact]
+    public async Task An_item_removed_while_the_keyboard_holds_it_ends_the_drag()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Queue + """<input id="note" value="ab" aria-label="Note" />""");
+        await page.FocusAsync("[data-drag-item=a]");
+        await page.Keyboard.PressAsync("Space");
+        Assert.True(await page.EvaluateAsync<bool>("() => !!sednaUi.drag.active()"));
+
+        await Js.Run(page, "() => document.querySelector('[data-drag-item=a]').remove()");
+        await page.WaitForFunctionAsync("() => !sednaUi.drag.active()");
+        await page.FocusAsync("#note");
+        await page.Keyboard.PressAsync("Space");
+        Assert.Contains(" ", await page.InputValueAsync("#note"), StringComparison.Ordinal);
+        Assert.Empty(errors);
+    }
 }

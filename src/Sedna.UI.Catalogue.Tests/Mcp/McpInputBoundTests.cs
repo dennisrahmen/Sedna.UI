@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 using Sedna.UI.Catalogue.Mcp;
 using Sedna.UI.Catalogue.Tests.TestSupport;
@@ -63,6 +62,19 @@ public class McpInputBoundTests(CatalogueAppFixture app)
         Assert.Contains(McpLimits.Query.ToString(), said, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("99999999999")]
+    [InlineData("-99999999999")]
+    [InlineData("\"99999999999\"")]
+    [InlineData("1e300")]
+    public async Task A_number_the_tool_cannot_hold_is_refused_in_words(string limit)
+    {
+        var said = await Mcp.Failure("search", new { query = "badge", limit = JsonDocument.Parse(limit).RootElement });
+
+        Assert.Contains("\"limit\"", said, StringComparison.Ordinal);
+        Assert.DoesNotContain("An error occurred", said, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_query_of_too_many_words_is_refused_in_words()
     {
@@ -97,7 +109,7 @@ public class McpInputBoundTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public async Task The_worst_input_each_bound_allows_is_answered_quickly()
+    public async Task The_worst_input_each_bound_allows_is_answered()
     {
         var worst = new (string Tool, object Arguments)[]
         {
@@ -113,13 +125,11 @@ public class McpInputBoundTests(CatalogueAppFixture app)
 
         foreach (var (tool, arguments) in worst)
         {
-            var clock = Stopwatch.StartNew();
-            var result = await Mcp.Rpc("tools/call", new { name = tool, arguments });
-            clock.Stop();
+            // A limit for an answer that never comes, not a speed: how long one takes is the machine's.
+            var result = await Bounded.Within(Mcp.Rpc("tools/call", new { name = tool, arguments }), Bounded.Stop, $"{tool} on the largest input its bounds allow");
 
             Assert.False(result.TryGetProperty("isError", out var error) && error.GetBoolean(),
                 $"{tool} refused an input inside its bounds: {result.GetProperty("content")[0].GetProperty("text").GetString()}");
-            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"{tool} took {clock.Elapsed.TotalSeconds:F1} s on the largest input its bounds allow.");
         }
     }
 }

@@ -293,6 +293,7 @@ public class EditorExportTests : ScriptTestBase
             }
             """);
 
-        Assert.All(rows, row => Assert.Matches("^(?:row-[A-Za-z0-9]{1,16}|[0-9]{1,6})$", row));
+        // The one cell, still there: a cell the editor dropped would leave nothing to match.
+        Assert.Matches("^(?:row-[A-Za-z0-9]{1,16}|[0-9]{1,6})$", Assert.Single(rows));
     }
 }

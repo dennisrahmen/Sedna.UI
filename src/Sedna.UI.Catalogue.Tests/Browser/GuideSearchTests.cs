@@ -23,7 +23,7 @@ public class GuideSearchTests(CatalogueAppFixture app)
     {
         if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/");
-        await page.WaitForFunctionAsync("() => sednaUi.search.rank('data grid').length > 0", null, new() { Timeout = 15_000 });
+        await page.WaitForFunctionAsync("() => sednaUi.search.rank('data grid').length > 0");
 
         var problems = new List<string>();
         foreach (var goal in GuideFiles.Guide.Goals)

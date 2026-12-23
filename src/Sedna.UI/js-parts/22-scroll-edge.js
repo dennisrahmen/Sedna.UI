@@ -55,8 +55,9 @@
     function dockOf(frame, scroller) {
         var edge = 0, pad = 0;
         if (scroller) {
-            edge = scroller.getBoundingClientRect().top + scroller.clientTop;
-            pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+            var z = ui._.zoomOf(scroller);
+            edge = scroller.getBoundingClientRect().top + scroller.clientTop * z;
+            pad = (parseFloat(getComputedStyle(scroller).paddingTop) || 0) * z;
         }
         var dock = edge + pad;
         for (var at = frame; at && at !== scroller && at !== document.documentElement; at = at.parentElement) {
@@ -64,7 +65,7 @@
                 var style = getComputedStyle(s);
                 if (style.position !== 'sticky' || style.top === 'auto') continue;
                 var band = s.classList.contains('toolbar--sticky') ? parseFloat(style.getPropertyValue('--toolbar-sticky-pad')) || 0 : 0;
-                dock = Math.max(dock, edge + pad + parseFloat(style.top) + s.getBoundingClientRect().height + band);
+                dock = Math.max(dock, edge + pad + (parseFloat(style.top) + band) * ui._.zoomOf(s) + s.getBoundingClientRect().height);
             }
         }
         return dock;
@@ -80,7 +81,8 @@
 
     function pageFirst(e) {
         var frame = e.currentTarget;
-        if (e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        // One the browser no longer lets go of — a fling under way — scrolls whatever this does.
+        if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         if (!frame.hasAttribute('data-scroll-page-first') || !frame.hasAttribute('data-scroll-fit')) return;
         if (scrollsInside(e.target, frame)) return;
 
@@ -93,11 +95,12 @@
         if (room <= 1) return;
 
         // Lines and pages are what a wheel may count in instead of pixels.
-        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight : 1);
+        var z = ui._.zoomOf(page);
+        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight * z : 1);
         // Towards the dock it stops there; away from it, it is the page's to the end.
         if ((off > 0) === (by > 0) && Math.abs(by) > Math.abs(off)) by = off;
         e.preventDefault();
-        page.scrollBy({ top: by, behavior: 'instant' });
+        page.scrollBy({ top: by / z, behavior: 'instant' });
     }
 
     var wheeled = new WeakSet();

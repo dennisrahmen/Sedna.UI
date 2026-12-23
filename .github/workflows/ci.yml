@@ -23,7 +23,8 @@ concurrency:
 jobs:
   # Whether the change touches anything but prose. Prose is a Markdown file outside
   # docs/design-guide/ (the design guide's entries are stamped against the pages they
-  # describe), the licence and the issue templates.
+  # describe) and other than docs/getting-started.md (its host page is run in a browser,
+  # by HostPageTests), the licence and the issue templates.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -46,7 +47,7 @@ jobs:
             code=false
             while IFS= read -r f; do
               case "$f" in
-                docs/design-guide/*) code=true ;;
+                docs/design-guide/* | docs/getting-started.md) code=true ;;
                 *.md | LICENSE | .github/ISSUE_TEMPLATE/*) ;;
                 *) code=true ;;
               esac
@@ -168,7 +169,10 @@ jobs:
       - name: Coverage gate
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: python3 build/coverage-gate.py --base "origin/$BASE_REF" --markdown "$GITHUB_STEP_SUMMARY" coverage
+        run: |
+          # A run started by hand has no base, so no changed lines to hold: the floor alone is checked.
+          if [[ -n "$BASE_REF" ]]; then SCOPE=(--base "origin/$BASE_REF"); else SCOPE=(--skip-changed); fi
+          python3 build/coverage-gate.py "${SCOPE[@]}" --markdown "$GITHUB_STEP_SUMMARY" coverage
 
   # The one name the ruleset requires. It runs whatever happened before it and
   # succeeds only when the quick pass succeeded and the suite and the coverage gate each

@@ -94,4 +94,20 @@ public class ScrollPageFirstTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('page').scrollTop > 0");
         Assert.Equal(0, await page.EvaluateAsync<double>("() => document.getElementById('frame').scrollTop"));
     }
+
+    [Fact]
+    public async Task A_wheel_the_browser_no_longer_lets_go_of_is_left_to_it()
+    {
+        if (NoBrowser) return;
+        var page = await OpenFrame("data-scroll-page-first");
+        const string Wheel = """
+            cancelable => {
+                document.getElementById('frame').dispatchEvent(new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable }));
+                return document.getElementById('page').scrollTop;
+            }
+            """;
+        Assert.Equal(0, await page.EvaluateAsync<double>(Wheel, false));
+        await page.EvaluateAsync(Wheel, true);
+        await page.WaitForFunctionAsync("() => document.getElementById('page').scrollTop > 0");
+    }
 }

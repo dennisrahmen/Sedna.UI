@@ -288,6 +288,11 @@
 .sedna-scroll--sm { --scroll-max: 12rem; }
 .sedna-scroll--md { --scroll-max: 20rem; }
 .sedna-scroll--lg { --scroll-max: 32rem; }
+/* On paper nothing scrolls, so what a scroller holds is let out (72-print.css). */
+@media print {
+    .sedna-scroll,
+    .sedna-scroll-fit[data-scroll-fit] { max-height: none; overflow: visible; }
+}
 /* A scroller the keyboard can reach rings inside itself: it is clipped by the card or the frame it
    sits in, and its own overflow cuts a ring drawn outside it. */
 :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
@@ -310,7 +315,7 @@
 
 /* Marks a block as busy without removing it. Pair it with aria-busy="true", which is
    what is announced; this only stops the reader interacting with stale content. */
-.sedna-busy { opacity: 0.55; pointer-events: none; cursor: progress; }
+.sedna-busy { opacity: 0.55; pointer-events: none; }
 
 /* For something unavailable that is NOT a <button>, <input> or <a> — those have the
    `disabled` attribute, which is announced and removes them from the tab order, and
@@ -318,7 +323,6 @@
 .sedna-disabled {
     color: var(--muted);
     pointer-events: none;
-    cursor: not-allowed;
 }
 
 /* A copy button's outcome, which the script reports as `data-copied="ok"` or

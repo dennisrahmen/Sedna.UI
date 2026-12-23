@@ -1003,6 +1003,9 @@
         ":disabled",
         ":focus-visible",
         ":hover"
+      ],
+      "combinedWith": [
+        "cal-day--in-range"
       ]
     },
     "cal-day--holiday": {
@@ -1012,7 +1015,13 @@
       ]
     },
     "cal-day--in-range": {
-      "family": "cal-day"
+      "family": "cal-day",
+      "pseudoClasses": [
+        ":hover"
+      ],
+      "combinedWith": [
+        "cal-day"
+      ]
     },
     "cal-day--marked": {
       "family": "cal-day"

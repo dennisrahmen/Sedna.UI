@@ -2,7 +2,7 @@ namespace Sedna.UI;
 
 /// <summary>
 /// The applied appearance settings, as state a component can bind to — which theme, which
-/// variant, density, the colour-vision palette, language and direction — and an event
+/// variant, density, the colour-vision palette, contrast, language and direction — and an event
 /// that fires when any of them changes.
 /// </summary>
 /// <remarks>

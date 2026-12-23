@@ -20,7 +20,7 @@ public class GuideAreaTests(CatalogueAppFixture app)
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/design-guide"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
 
         var areas = page.Locator("nav[aria-label='Goal areas'] a.chip");
         await areas.Filter(new() { HasTextString = "Forms" }).ScrollIntoViewIfNeededAsync();
@@ -51,7 +51,7 @@ public class GuideAreaTests(CatalogueAppFixture app)
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1440, Height = 1100 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/design-guide"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
 
         var areas = page.Locator("nav[aria-label='Goal areas'] a.chip");
         var names = await areas.EvaluateAllAsync<string[]>("els => els.map(e => e.textContent.split(' \u00b7 ')[0].trim())");

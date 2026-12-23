@@ -147,8 +147,10 @@
             // Keep the whole bubble inside the viewport.
             x = Math.max(m, Math.min(x, vw - b.width - m));
             y = Math.max(m, Math.min(y, vh - b.height - m));
-            box.style.left = Math.round(x) + 'px';
-            box.style.top = Math.round(y) + 'px';
+            // The bubble's own pixels, which are not the viewport's inside a zoomed dialog.
+            var z = ui._.zoomOf(box);
+            box.style.left = Math.round(x / z) + 'px';
+            box.style.top = Math.round(y / z) + 'px';
         }
 
         function show(el) {

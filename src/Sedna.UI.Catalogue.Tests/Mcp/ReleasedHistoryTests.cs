@@ -117,4 +117,30 @@ public class ReleasedHistoryTests
 
         Assert.Equal("0.13.0", envelope.LatestRelease);
     }
+
+    [Fact]
+    public async Task A_copy_whose_body_never_ends_is_given_up_on()
+    {
+        using var http = new HttpClient(new StalledBody());
+
+        var fetch = ReleasedHistoryFetcher.FetchAsync(http, "http://localhost/history.json", TimeSpan.FromMilliseconds(200), CancellationToken.None);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fetch.WaitAsync(TimeSpan.FromSeconds(20)));
+    }
+
+    /// <summary>Answers its headers at once and its body never.</summary>
+    private sealed class StalledBody : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage { Content = new StreamContent(new Stalled()) });
+
+        private sealed class Stalled : MemoryStream
+        {
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                await new TaskCompletionSource().Task.WaitAsync(cancellationToken);
+                return 0;
+            }
+        }
+    }
 }

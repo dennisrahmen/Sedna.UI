@@ -119,4 +119,19 @@ public class HoverCardLongPressTests : ScriptTestBase
         Assert.False(await IsOpen(page, "order-card"), "A finger that moved opened the card.");
         await Touch(page, "link", "pointercancel");
     }
+
+    [Theory]
+    [InlineData("0.9s")]
+    [InlineData("900ms")]
+    [InlineData("900")]
+    public async Task A_delay_may_be_written_in_seconds(string delay)
+    {
+        if (NoBrowser) return;
+        var page = await Open(Body, head: StylesheetTag + $"<style>#link {{ --hover-delay: {delay} }}</style>", clockPausedAt: new DateTime(2030, 1, 1));
+        await page.HoverAsync("#link");
+        await page.Clock.RunForAsync(800);
+        Assert.False(await IsOpen(page, "order-card"));
+        await page.Clock.RunForAsync(200);
+        Assert.True(await IsOpen(page, "order-card"));
+    }
 }

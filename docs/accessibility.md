@@ -9,7 +9,8 @@ something, it is listed below and repeated in the class's own comment.
 ## What the library guarantees
 
 - **Nothing requires JavaScript.** Every class applies with scripting blocked or broken, including the
-  whole frame. The collapsed rail's tooltips are CSS; the user menu's state is C#. The one surface that
+  whole frame. The collapsed rail keeps each link's name for a screen reader; its hints need the script.
+  The user menu's state is C#. The one surface that
   cannot exist without a script — a graph's canvas — is replaced by the graph's own list of records and
   links when scripting is off.
 - **No colour-only signals.** Every state that matters carries a second channel — a leading rule, a
@@ -43,9 +44,10 @@ something, it is listed below and repeated in the class's own comment.
     colour token under forced colours, in both variants, the colour-blind palette and high contrast, and
     fails on one that still ends at a colour of the library's. Data colours — a series, the colour
     picker's spectrum, an agent's hues — are the named exception.
-  - **The colours of your own `brand.css` go inside the two `@media (forced-colors: none) and …` blocks**,
-    and so do the roles a theme sets: a colour of yours outside them is unlayered and replaces the reader's
-    palette, or the library's measured high-contrast roles. Only colours go in them: a radius or a font stays
+  - **The main colours of your own `brand.css` are plain at `:root`** (`--brand`, `--accent`, …): forced
+    colours never read them, and the high-contrast roles are worked out from them. **A colour role you set by
+    hand goes inside the two `@media (forced-colors: none) and …` blocks**: outside them it is unlayered and
+    replaces the reader's palette, or the library's measured high-contrast role. A radius or a font stays
     outside, so a Windows contrast theme does not change it.
   - **`ForcedColorsScanTests` measures every example** in a dark and a light forced palette, from
     screenshots: text that was legible and no longer is, and a mark that vanishes. `FocusRingScanTests`
@@ -201,10 +203,6 @@ reach for `<dialog>` before reaching for `.modal-backdrop`.
 
 ## Known gaps
 
-- **A disabled checkbox and radio are not dimmed.** Adding it would change how every released app looks
-  with no app edit, which the release rules make Major. Queued for the next major.
-- **No automated audit yet.** `axe-core` via Playwright is planned; today the browser tests assert
-  computed styles and console cleanliness, not WCAG rules.
 - **Token contrast is verified in parts, not wholesale.** Measured on every build: the near-floor
   pairs `docs/BRANDING.md` §7.1 names, the muted role on every elevation level, and every rule that
   paints in a brand colour — the last against each surface it can sit on, in both variants, for the

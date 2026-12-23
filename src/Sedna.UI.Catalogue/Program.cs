@@ -43,8 +43,6 @@ builder.Services.AddSednaUi(o =>
     o.Default = "sedna";
 });
 
-// Scoped: one circuit is one browser, and the toggles are per-browser state.
-
 // Built once from the embedded examples, the embedded pages and the stylesheet the
 // app serves — so the MCP server and the site cannot describe different bytes.
 builder.Services.AddSingleton<CatalogueIndex>();
@@ -85,24 +83,42 @@ builder.Services
     .WithRequestFilters(filters => filters.AddCallToolFilter(ArgumentGuard.Wrap))
     .WithResources<CatalogueResources>();
 
+// The one rate-limiting policy, carried by the MCP endpoint alone.
+const string McpCallerPolicy = "mcp-caller";
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    // The real ceiling, and the actual security control: not partitioned, so there
-    // is nothing to spoof your way around.
-    options.AddConcurrencyLimiter("mcp-concurrency", concurrency =>
-    {
-        concurrency.PermitLimit = 64;
-        concurrency.QueueLimit = 32;
-    });
+    // The ceiling over every caller together: one partition, whoever calls. It is the global
+    // limiter because an endpoint carries one policy only — a second RequireRateLimiting
+    // replaces the first — while the global limiter and the endpoint's policy both apply. An
+    // endpoint without the MCP policy gets no limiter, so pages, assets and Blazor's own
+    // requests are never counted.
+    // One caller holds a share of the places, so calls it keeps open leave room for the others.
+    // Its own limit comes first in the chain: what waits there holds no place.
+    static bool IsMcp(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == McpCallerPolicy;
+    RateLimitPartition<string> Running(string partition, string setting, int permits) =>
+        RateLimitPartition.GetConcurrencyLimiter(partition, _ => new ConcurrencyLimiterOptions
+        {
+            // Configurable only so a test can fill it.
+            PermitLimit = builder.Configuration.GetValue(setting, permits),
+            QueueLimit = builder.Configuration.GetValue("Mcp:QueuedCalls", 32),
+        });
+    options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+        PartitionedRateLimiter.Create<HttpContext, string>(context => IsMcp(context)
+            ? Running(CallerKey(context), "Mcp:CallerConcurrentCalls", 16)
+            : RateLimitPartition.GetNoLimiter("other")),
+        PartitionedRateLimiter.Create<HttpContext, string>(context => IsMcp(context)
+            ? Running("mcp", "Mcp:ConcurrentCalls", 64)
+            : RateLimitPartition.GetNoLimiter("other")));
 
     // Fairness between callers. Behind a proxy whose address range we do not
     // control this is spoofable, so it is a fairness measure and never the control.
     // A token bucket rather than a fixed window because legitimate agent traffic is
     // bursty — six get_example calls, then nothing for a minute — and a fixed
     // window punishes exactly that.
-    options.AddPolicy("mcp-caller", context =>
+    options.AddPolicy(McpCallerPolicy, context =>
         RateLimitPartition.GetTokenBucketLimiter(CallerKey(context),
             _ => new TokenBucketRateLimiterOptions
             {
@@ -139,6 +155,18 @@ builder.Services.AddCors(options =>
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 256 * 1024);
 
 var app = builder.Build();
+
+// HEAD answers as GET does, with the server leaving the body out. The pages and the text addresses
+// are mapped for GET alone, and a link checker's HEAD would read as a page that does not exist.
+// Before routing, which picks the endpoint by method.
+app.Use((context, next) =>
+{
+    if (HttpMethods.IsHead(context.Request.Method)
+        && !context.Request.Path.StartsWithSegments("/mcp", StringComparison.OrdinalIgnoreCase))
+        context.Request.Method = HttpMethods.Get;
+    return next(context);
+});
+app.UseRouting();
 
 // The bare domain answers with a permanent redirect to the main address, keeping path and query
 // and the method (308), so a client that posts to the bare domain's /mcp still posts. The main
@@ -237,12 +265,10 @@ app.MapGet("/health", (IWebHostEnvironment environment) =>
 // DisableAntiforgery is belt and braces: UseAntiforgery only validates endpoints
 // carrying antiforgery metadata, so /mcp should be unaffected — but if POSTs here
 // ever start returning bare 400s, this is the cause.
-// Both limiters, chained by applying both. Deliberately NOT options.GlobalLimiter:
-// that would also count Blazor's SignalR upgrades and every static asset, so one
-// person browsing the site would trip a limit sized for MCP calls.
+// The policy is the per-caller limit, and it is also what puts the endpoint under the
+// concurrency limit above.
 app.MapMcp("/mcp")
-    .RequireRateLimiting("mcp-concurrency")
-    .RequireRateLimiting("mcp-caller")
+    .RequireRateLimiting(McpCallerPolicy)
     .RequireCors("mcp")
     .DisableAntiforgery();
 
@@ -271,7 +297,7 @@ app.MapGet(ServerCard.Path, (HttpContext context, VersionEnvelope versions) =>
     var etag = ServerCard.ETag(json);
     context.Response.Headers.ETag = etag;
     context.Response.Headers.CacheControl = "public, max-age=3600";
-    return context.Request.Headers.IfNoneMatch.Contains(etag)
+    return ServerCard.Matches(context.Request.Headers.IfNoneMatch, etag)
         ? Results.StatusCode(StatusCodes.Status304NotModified)
         : Results.Text(json, ServerCard.MediaType, System.Text.Encoding.UTF8);
 }).RequireCors("server-card");

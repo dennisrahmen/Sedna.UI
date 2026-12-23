@@ -323,7 +323,15 @@ window.sednaUi = window.sednaUi || {};
         return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
     }
 
-    ui._ = { zoomOf: zoomOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* A CSS time as an engine or an app writes it, `0.4s` or `400ms`, in milliseconds. A bare
+       number is milliseconds; anything else is `fallback`. */
+    function msOf(value, fallback) {
+        var s = String(value).trim(), n = parseFloat(s);
+        if (!isFinite(n)) return fallback;
+        return /[^m]s$/.test(s) ? n * 1000 : n;
+    }
+
+    ui._ = { zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

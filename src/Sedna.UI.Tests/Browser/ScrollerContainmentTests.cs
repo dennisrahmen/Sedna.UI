@@ -36,6 +36,62 @@ public partial class ScrollerContainmentTests : ScriptTestBase
         Assert.True(missing.Count == 0, "Scrollers with no position, to add in 16-frame-page-scroll.css: " + string.Join(", ", missing));
     }
 
+    [GeneratedRegex(@"(?<![\w-])overflow(-y|-block)?\s*:[^;]*\b(auto|scroll)\b")] private static partial Regex ScrollsDown();
+    [GeneratedRegex(@"^(\.[\w-]+)( > \.[\w-]+)?(\[[\w-]+\])?$")] private static partial Regex Plain();
+
+    [Fact]
+    public async Task Every_scroller_that_is_a_column_keeps_its_childrens_height()
+    {
+        if (NoBrowser) return;
+        var scrollers = Rules().Matches(Comments().Replace(Assets.Css, ""))
+            .Where(r => ScrollsDown().IsMatch(r.Groups[2].Value)).SelectMany(r => Split(r.Groups[1].Value))
+            .Where(s => Plain().IsMatch(s)).Except(HoldNothing).Distinct().ToArray();
+        Assert.Contains(".modal-body", scrollers);
+        Assert.Contains(".sedna-scroll", scrollers);
+        var (page, _) = await OpenStyled("<div id=\"host\"></div>");
+        var shrinks = await page.EvaluateAsync<string[]>("""
+            selectors => selectors.filter(selector => {
+              const host = document.getElementById('host');
+              host.replaceChildren();
+              let at = host;
+              for (const part of selector.split(' > ')) {
+                const box = document.createElement('div');
+                box.className = part.replace(/\[.*/, '').slice(1);
+                const attribute = part.match(/\[([\w-]+)\]/);
+                if (attribute) box.setAttribute(attribute[1], '');
+                at.append(box);
+                at = box;
+              }
+              at.classList.add('sedna-col');
+              const card = document.createElement('div');
+              card.className = 'card';
+              at.append(card);
+              return getComputedStyle(card).flexShrink !== '0';
+            })
+            """, scrollers);
+        Assert.True(shrinks.Length == 0, "Scrollers whose children shrink in a column, to add in 16-frame-page-scroll.css: " + string.Join(", ", shrinks));
+    }
+
+    [Theory]
+    [InlineData("modal-body")]
+    [InlineData("drawer-body sedna-col")]
+    [InlineData("sedna-scroll sedna-col")]
+    public async Task A_card_in_a_low_scrolling_column_keeps_its_height_and_the_column_scrolls(string column)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""
+            <div style="display: flex; flex-direction: column; block-size: 200px">
+              <div class="{column}" id="column" tabindex="0" role="group" aria-label="Settings">
+                <div class="card" id="card"><div class="card-head"><h3>Retention</h3><button class="btn" type="button">Edit</button></div><div class="card-body"><div style="block-size: 240px"></div></div></div>
+                <pre class="code-block" id="code"><code>one</code></pre>
+              </div>
+            </div>
+            """);
+        var r = await page.EvaluateAsync<double[]>("() => { const q = id => document.getElementById(id), c = q('card'), s = q('column'); return [c.getBoundingClientRect().height, c.scrollHeight, s.scrollHeight, s.clientHeight]; }");
+        Assert.True(r[0] >= r[1], $"the card is {r[0]}px high and holds {r[1]}px.");
+        Assert.True(r[2] > r[3], "the column does not scroll.");
+    }
+
     private static IEnumerable<string> Split(string selector)
     {
         var text = string.Join(' ', selector.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));

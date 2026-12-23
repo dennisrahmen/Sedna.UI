@@ -164,7 +164,8 @@ function wireToolbar(e) {
             e.quill.focus();
             return;
         }
-        if (i < 0) return;
+        // A chord with Alt, Ctrl or Meta is the browser's.
+        if (i < 0 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
         const rtl = getComputedStyle(e.toolbar).direction === 'rtl';
         const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ev.key];
         let next = null;

@@ -49,6 +49,8 @@
 :root[data-variant="light"][data-cvd="1"] {
     --go-mark:   var(--navy-800);
     --go-bg:     color-mix(in srgb, var(--navy-400) 8%, transparent);
+    --go-bg-hover:  color-mix(in srgb, var(--navy-400) 11%, transparent);
+    --go-bg-active: color-mix(in srgb, var(--navy-400) 14%, transparent);
     --go-border: var(--navy-300);
     --go-fg:     var(--navy-800);
     --danger-fg: var(--crimson-800);

@@ -78,6 +78,16 @@
     .layout--responsive .sidebar .nav-status-dot { width: 9px; height: 9px; }
     .layout--responsive .sidebar .nav-tools-sep { margin: var(--space-3) var(--space-7); }
     .layout--responsive .sidebar .nav-filter { display: none; }
+    .layout--responsive .sidebar .nav-group > summary { justify-content: center; padding: var(--space-4) 0; gap: 0; }
+    .layout--responsive .sidebar .nav-group > summary::after { display: none; }
+    .layout--responsive .sidebar .nav-group > summary > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .layout--responsive .sidebar .nav-group .nav-link { padding-inline-start: 0; }
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
     .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
 

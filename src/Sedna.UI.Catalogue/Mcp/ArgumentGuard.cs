@@ -76,10 +76,17 @@ internal static class ArgumentGuard
                     throw new McpException($"{tool} needs \"{name}\": {Describe(properties[name])}. It takes: {takes}.");
 
         foreach (var (name, value) in arguments.ToList())
-            arguments[name] = Fit(tool, name, properties[name], value);
+            arguments[name] = Whole(tool, name, properties[name], Fit(tool, name, properties[name], value));
 
         return arguments;
     }
+
+    // A tool's whole numbers are Int32, which the published schema does not say.
+    private static JsonElement Whole(string tool, string name, JsonElement property, JsonElement value) =>
+        value.ValueKind != JsonValueKind.Number || !Types(property).Contains("integer") || value.TryGetInt32(out _)
+            ? value
+            : throw new McpException(
+                $"{tool}: \"{name}\" is a whole number from {int.MinValue} to {int.MaxValue}, and was given {value.GetRawText()}.");
 
     private static JsonElement Fit(string tool, string name, JsonElement property, JsonElement value)
     {

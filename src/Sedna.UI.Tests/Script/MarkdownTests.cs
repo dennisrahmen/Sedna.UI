@@ -157,4 +157,50 @@ public class MarkdownTests : ScriptTestBase
 
     private static Task<string> Href(IPage page) =>
         page.EvaluateAsync<string>("() => document.querySelector('#out a').getAttribute('href')");
+
+    private const string FullscreenEditor = """
+        <nav id="nav"><a href="#">Orders</a></nav>
+        <main id="m"><div class="md-editor" data-md-view="split" id="ed">
+          <button type="button" data-md-cmd="fullscreen" id="full">Full screen</button>
+          <textarea class="form-textarea" data-md-input id="ta">one</textarea>
+          <div class="prose" data-md-preview id="pv"></div></div></main>
+        """;
+
+    [Fact]
+    public async Task A_full_screen_editor_removed_by_a_render_gives_the_page_back()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(FullscreenEditor);
+        await Js.Run(page, "() => sednaUi.md.init()");
+        await page.ClickAsync("#full");
+        Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('nav').inert"));
+
+        await Js.Run(page, "() => { document.getElementById('m').innerHTML = '<h1>Next</h1>'; }");
+        await page.WaitForFunctionAsync("() => !document.getElementById('nav').inert");
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task A_replaced_textarea_is_wired_and_a_value_set_from_code_reaches_the_preview()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(FullscreenEditor);
+        await Js.Run(page, "() => sednaUi.md.init()");
+        await Js.Run(page, "() => { document.getElementById('ta').value = 'two'; sednaUi.md.init(); }");
+        await Assertions.Expect(page.Locator("#pv")).ToHaveTextAsync("two");
+
+        // A render that puts another textarea and another preview in the same editor.
+        await Js.Run(page, """
+            () => {
+                const ta = document.getElementById('ta'), pv = document.getElementById('pv');
+                const other = ta.cloneNode(); other.value = 'three'; ta.replaceWith(other);
+                pv.replaceWith(pv.cloneNode());
+                sednaUi.md.init();
+            }
+            """);
+        await Assertions.Expect(page.Locator("#pv")).ToHaveTextAsync("three");
+        await page.FillAsync("#ta", "four");
+        await Assertions.Expect(page.Locator("#pv")).ToHaveTextAsync("four");
+        Assert.Empty(errors);
+    }
 }

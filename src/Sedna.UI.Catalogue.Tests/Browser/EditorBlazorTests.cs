@@ -25,9 +25,9 @@ public class EditorBlazorTests(CatalogueAppFixture app)
         page.Console += (_, message) => { if (message.Type == "error") errors.Add(message.Text); };
 
         await page.GotoAsync(app.Url("/editor"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         await page.Locator("#reply").ScrollIntoViewIfNeededAsync();
-        await page.WaitForSelectorAsync("#reply[data-editor-state='ready']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("#reply[data-editor-state='ready']");
         return page;
     }
 
@@ -91,7 +91,7 @@ public class EditorBlazorTests(CatalogueAppFixture app)
         foreach (var id in new[] { "note", "article", "comment", "signed-off", "reply" })
         {
             await page.Locator("#" + id).ScrollIntoViewIfNeededAsync();
-            await page.WaitForSelectorAsync($"#{id}[data-editor-state='ready']", new() { Timeout = 15_000 });
+            await page.WaitForSelectorAsync($"#{id}[data-editor-state='ready']");
             Assert.Equal(1, await page.Locator($"#{id} .ql-editor").CountAsync());
         }
 

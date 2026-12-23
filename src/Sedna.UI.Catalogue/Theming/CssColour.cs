@@ -53,6 +53,15 @@ internal readonly record struct Rgba(double R, double G, double B, double A = 1)
 /// </remarks>
 internal static class CssColour
 {
+    /// <summary>
+    /// The characters one value may read while its <c>var()</c>s are substituted. The library's
+    /// largest formula reads under a tenth of it.
+    /// </summary>
+    internal const int ExpansionBudget = 32 * 1024;
+
+    /// <summary>How deep functions, and the arithmetic inside them, may nest.</summary>
+    internal const int MaxDepth = 64;
+
     /// <summary>Every token that resolves to a colour, by name.</summary>
     public static Dictionary<string, Rgba> ResolveAll(IReadOnlyDictionary<string, string> raw)
     {
@@ -68,8 +77,9 @@ internal static class CssColour
     {
         try
         {
-            var text = Expand(value, tokens, 0);
-            return text is null ? null : Parse(text) is { } lin ? lin.ToRgba() : null;
+            var budget = ExpansionBudget;
+            var text = Expand(value, tokens, 0, ref budget);
+            return text is null ? null : Parse(text, 0) is { } lin ? lin.ToRgba() : null;
         }
         catch (FormatException)
         {
@@ -81,9 +91,11 @@ internal static class CssColour
 
     // A custom property is a token stream, substituted where it is used: a helper token holds the
     // text of a formula, and only the colour it lands in gives r, g and b a meaning.
-    private static string? Expand(string text, IReadOnlyDictionary<string, string> tokens, int depth)
+    private static string? Expand(string text, IReadOnlyDictionary<string, string> tokens, int depth, ref int budget)
     {
-        if (depth > 24) return null;
+        // Charged per call as well as per character, so an empty substitution is not free.
+        budget -= text.Length + 16;
+        if (depth > 24 || budget < 0) return null;
         var result = new StringBuilder(text.Length);
         var i = 0;
         while (i < text.Length)
@@ -101,7 +113,7 @@ internal static class CssColour
 
             string? substituted = tokens.TryGetValue(name, out var value) ? value : fallback;
             if (substituted is null) return null;
-            var expanded = Expand(substituted.Trim(), tokens, depth + 1);
+            var expanded = Expand(substituted.Trim(), tokens, depth + 1, ref budget);
             if (expanded is null) return null;
             result.Append(expanded);
             i = close + 1;
@@ -183,8 +195,9 @@ internal static class CssColour
         public Rgba ToRgba() => new(Srgb.Encode(R), Srgb.Encode(G), Srgb.Encode(B), Math.Clamp(A, 0, 1));
     }
 
-    private static Lin? Parse(string value)
+    private static Lin? Parse(string value, int depth)
     {
+        if (depth > MaxDepth) return null;
         var text = value.Trim();
         if (text.Length == 0) return null;
         if (text[0] == '#') return Rgba.FromHex(text) is { } hex ? Lin.FromEncoded(hex) : null;
@@ -204,9 +217,9 @@ internal static class CssColour
         return function switch
         {
             "rgb" or "rgba" => Rgb(inner),
-            "color-mix" => Mix(Commas(inner)),
-            "color" => Color(Words(inner)),
-            "oklch" => OklchFunction(Words(inner)),
+            "color-mix" => Mix(Commas(inner), depth + 1),
+            "color" => Color(Words(inner), depth + 1),
+            "oklch" => OklchFunction(Words(inner), depth + 1),
             _ => null,
         };
     }
@@ -234,7 +247,7 @@ internal static class CssColour
     // The CSS Color 5 rules for in srgb: a missing percentage is what the other leaves, the two are
     // normalised, and what falls short of 100% comes off the alpha. Interpolated in the encoded
     // channels, premultiplied by alpha.
-    private static Lin? Mix(List<string> parts)
+    private static Lin? Mix(List<string> parts, int depth)
     {
         if (parts.Count != 3 || parts[0].Trim() != "in srgb") return null;
         var (first, pa) = Component(parts[1]);
@@ -266,11 +279,11 @@ internal static class CssColour
             var words = part.Trim();
             var at = words.LastIndexOf(' ');
             if (at > 0 && words.EndsWith('%') && IsPercent(words[(at + 1)..], out var trailing))
-                return (Parse(words[..at]), trailing);
+                return (Parse(words[..at], depth), trailing);
             at = words.IndexOf(' ', StringComparison.Ordinal);
             if (at > 0 && IsPercent(words[..at], out var leading))
-                return (Parse(words[(at + 1)..]), leading);
-            return (Parse(words), null);
+                return (Parse(words[(at + 1)..], depth), leading);
+            return (Parse(words, depth), null);
         }
 
         static bool IsPercent(string text, out double share)
@@ -285,7 +298,7 @@ internal static class CssColour
 
     // color(srgb-linear r g b [/ a]) and color(from <origin> srgb-linear r g b [/ a]); srgb the same
     // in encoded channels.
-    private static Lin? Color(List<string> words)
+    private static Lin? Color(List<string> words, int depth)
     {
         var relative = words.Count > 0 && words[0] == "from";
         var at = relative ? 2 : 0;
@@ -298,7 +311,7 @@ internal static class CssColour
         Lin? origin = null;
         if (relative)
         {
-            origin = Parse(words[1]);
+            origin = Parse(words[1], depth);
             if (origin is null) return null;
         }
 
@@ -323,7 +336,7 @@ internal static class CssColour
     }
 
     // oklch(l c h [/ a]) and oklch(from <origin> l c h [/ a]).
-    private static Lin? OklchFunction(List<string> words)
+    private static Lin? OklchFunction(List<string> words, int depth)
     {
         var relative = words.Count > 0 && words[0] == "from";
         var at = relative ? 2 : 0;
@@ -333,7 +346,7 @@ internal static class CssColour
         double alphaIn = 1;
         if (relative)
         {
-            var origin = Parse(words[1]);
+            var origin = Parse(words[1], depth);
             if (origin is not { } o) return null;
             var (l0, c0, h0) = Srgb.OklchOf(o.R, o.G, o.B);
             channels["l"] = l0;
@@ -361,6 +374,7 @@ internal static class CssColour
     private sealed class Calc(string text, IReadOnlyDictionary<string, double> names)
     {
         private int _at;
+        private int _depth;
 
         public double Value()
         {
@@ -399,7 +413,16 @@ internal static class CssColour
             }
         }
 
+        // Every nesting — a bracket, a function's argument, a sign — passes through here.
         private double Factor()
+        {
+            if (++_depth > MaxDepth) throw new FormatException("Nested too deeply.");
+            var value = Nested();
+            _depth--;
+            return value;
+        }
+
+        private double Nested()
         {
             Skip();
             if (_at >= text.Length) throw new FormatException("Unexpected end.");

@@ -137,6 +137,7 @@ fieldset.form-field > legend {
 .form-check-list--cards > .form-check:has(> input:disabled) {
     background: var(--disabled-bg);
     border-color: var(--disabled-border);
+    box-shadow: none;
 }
 .form-check-list--cards.form-check-list--sm > .form-check { padding: var(--space-3) var(--space-4); }
 

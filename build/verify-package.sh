@@ -196,7 +196,8 @@ fi
 # ProjectReference would become a NuGet dependency in every consuming app — and the
 # catalogue app deliberately takes a third-party package the library may not.
 unzip -q -o "$PACKAGE" '*.nuspec' -d "$tmp"
-deps=$(grep -ohE '<dependency id="[^"]+"' "$tmp"/*.nuspec 2>/dev/null \
+# No dependency at all is a finding to report below, not a grep that ends the script.
+deps=$({ grep -ohE '<dependency id="[^"]+"' "$tmp"/*.nuspec || true; } \
        | sed 's/.*id="//; s/"//' | sort -u | tr '\n' ' ' | sed 's/ $//')
 if [[ "$deps" == "Microsoft.AspNetCore.Components.Web" ]]; then
     echo "  ok      exactly one package dependency ($deps)"
@@ -209,7 +210,7 @@ fi
 # If one ever appears its bundle must be packed too, or those styles vanish.
 if grep -q '^staticwebassets/Sedna\.UI\.bundle\.scp\.css$' <<<"$CONTENTS"; then
     echo "  ok      scoped-CSS bundle packed"
-elif grep -Erq '\.razor\.css$' <<<"$(find src/Sedna.UI -name '*.razor.css' 2>/dev/null || true)"; then
+elif [[ -n "$(find "$ROOT/src/Sedna.UI" -name '*.razor.css')" ]]; then
     echo "::error::Scoped CSS files exist in the project but no .bundle.scp.css was packed."
     failed=1
 else

@@ -153,7 +153,12 @@ window.sednaUi = window.sednaUi || {};
         var drawn = el.getBoundingClientRect().width;
         return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
     }
-    ui._ = { zoomOf: zoomOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    function msOf(value, fallback) {
+        var s = String(value).trim(), n = parseFloat(s);
+        if (!isFinite(n)) return fallback;
+        return /[^m]s$/.test(s) ? n * 1000 : n;
+    }
+    ui._ = { zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -478,8 +483,9 @@ window.sednaUi = window.sednaUi || {};
             else                       { x = r.left + r.width / 2 - b.width / 2; y = r.top - b.height - gap; }
             x = Math.max(m, Math.min(x, vw - b.width - m));
             y = Math.max(m, Math.min(y, vh - b.height - m));
-            box.style.left = Math.round(x) + 'px';
-            box.style.top = Math.round(y) + 'px';
+            var z = ui._.zoomOf(box);
+            box.style.left = Math.round(x / z) + 'px';
+            box.style.top = Math.round(y / z) + 'px';
         }
         function show(el) {
             if (current === el) return;   // already showing / queued for this one
@@ -800,7 +806,7 @@ window.sednaUi = window.sednaUi || {};
         if (!(max > min) || isNaN(v)) return 0;
         return Math.min(1, Math.max(0, (v - min) / (max - min)));
     }
-    function say(input, slot, out) {
+    function say(input, out) {
         var text = (out.textContent || '').replace(/\s+/g, ' ').trim();
         if (text && input.getAttribute('aria-valuetext') !== text) input.setAttribute('aria-valuetext', text);
     }
@@ -830,7 +836,7 @@ window.sednaUi = window.sednaUi || {};
             out.style.setProperty('--range-at', String(ratio(input)));
             var slot = out.hasAttribute('data-range-value') ? out : out.querySelector('[data-range-value]');
             if (slot && slot.textContent !== input.value) slot.textContent = input.value;
-            if (slot) say(input, slot, out);
+            if (slot) say(input, out);
         }
     }
     function syncReadouts() {
@@ -843,7 +849,7 @@ window.sednaUi = window.sednaUi || {};
             var input = document.getElementById((out.getAttribute('for') || '').split(/\s+/)[0]);
             if (!input || input.tagName !== 'INPUT' || input.type !== 'range') continue;
             if (slot.textContent !== input.value) slot.textContent = input.value;
-            say(input, slot, out);
+            say(input, out);
         }
     }
     function syncAll() {
@@ -857,7 +863,7 @@ window.sednaUi = window.sednaUi || {};
         if (!(t instanceof HTMLInputElement) || t.type !== 'range') return;
         var box = t.parentElement;
         if (box && box.matches(BOX)) sync(box, t);
-        else syncReadouts();
+        syncReadouts();
     }
     function init() {
         syncAll();
@@ -909,13 +915,16 @@ window.sednaUi = window.sednaUi || {};
         }
         if (button) button.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    function buttonOf(field) {
+        var named = field.id ? document.querySelector('[data-reveal][aria-controls~="' + CSS.escape(field.id) + '"]') : null;
+        if (named || !field.parentElement) return named;
+        var beside = field.parentElement.querySelectorAll('[data-reveal]');
+        for (var i = 0; i < beside.length; i++) if (fieldOf(beside[i]) === field) return beside[i];
+        return null;
+    }
     function mask(scope) {
         var fields = scope.querySelectorAll('input[data-sedna-revealed]');
-        for (var i = 0; i < fields.length; i++) {
-            var id = fields[i].id;
-            var button = id ? document.querySelector('[data-reveal][aria-controls~="' + CSS.escape(id) + '"]') : null;
-            show(fields[i], button, false);
-        }
+        for (var i = 0; i < fields.length; i++) show(fields[i], buttonOf(fields[i]), false);
     }
     document.addEventListener('submit', function (e) {
         if (e.target instanceof HTMLFormElement) mask(e.target);
@@ -1003,7 +1012,7 @@ window.sednaUi = window.sednaUi || {};
             if (name === 'items') return rows.map(textOf).join(', ');
             return nameOf(name === 'from' ? from : to);
         });
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
     function carry(from, to, rows) {
         var inOrder = sorted(to);
@@ -1092,7 +1101,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < hosts.length; i++) {
             var to = hosts[i].querySelector('[data-transfer-to]');
             var name = to ? (isBox(to) ? to.getAttribute('data-transfer-name') : to.name) : '';
-            if (!name) continue;
+            if (!name || to.matches(':disabled')) continue;
             e.formData.delete(name);
             rowsOf(to).forEach(function (row) {
                 var off = isBox(to) ? row.getAttribute('aria-disabled') === 'true' : row.disabled;
@@ -1163,6 +1172,7 @@ window.sednaUi = window.sednaUi || {};
         closeCombos(scroller);
     }, true);
     var openedFrom = new WeakMap();
+    var watching = new WeakMap();   // an open panel -> stops watching for its trigger leaving
     function invokerOf(panel, source) {
         return source || (ui.popover ? ui.popover.triggerOf(panel)
             : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
@@ -1175,15 +1185,17 @@ window.sednaUi = window.sednaUi || {};
     }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
-        if (!panel || e.newState !== 'open' || !panel.matches || !panel.matches('.popover')) return;
+        if (!panel || !panel.matches || !panel.matches('.popover')) return;
+        if (watching.has(panel)) { watching.get(panel)(); watching.delete(panel); }
+        if (e.newState !== 'open') return;
         var trigger = openedFrom.get(panel) || invokerOf(panel, null);
         openedFrom.delete(panel);
         if (!trigger) return;
-        ui._.layer.whenGone(trigger, function () {
+        watching.set(panel, ui._.layer.whenGone(trigger, function () {
             var now = ui.popover ? ui.popover.triggerOf(panel) : null;
             if (now && now !== trigger) return;
             if (panel.matches(':popover-open')) panel.hidePopover();
-        });
+        }));
     }, true);
 })(window.sednaUi);
 (function (ui) {
@@ -1305,7 +1317,8 @@ window.sednaUi = window.sednaUi || {};
         var x = scroller(cell, 'x');
         if (x && getComputedStyle(cell).position !== 'sticky') {
             var box = x.getBoundingClientRect();
-            var left = box.left + x.clientLeft, right = left + x.clientWidth, middle = (left + right) / 2;
+            var zx = ui._.zoomOf(x);
+            var left = box.left + x.clientLeft * zx, right = left + x.clientWidth * zx, middle = (left + right) / 2;
             var cells = cell.parentElement.cells;
             for (var i = 0; i < cells.length; i++) {
                 if (cells[i] === cell || getComputedStyle(cells[i]).position !== 'sticky') continue;
@@ -1314,19 +1327,19 @@ window.sednaUi = window.sednaUi || {};
                 else right = Math.min(right, pin.left);
             }
             var r = cell.getBoundingClientRect();
-            if (r.left < left) x.scrollLeft -= left - r.left;
-            else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left);
+            if (r.left < left) x.scrollLeft -= (left - r.left) / zx;
+            else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left) / zx;
         }
         var y = scroller(cell, 'y');
         if (y) {
-            var yb = y.getBoundingClientRect();
-            var top = yb.top + y.clientTop, bottom = top + y.clientHeight;
+            var yb = y.getBoundingClientRect(), zy = ui._.zoomOf(y);
+            var top = yb.top + y.clientTop * zy, bottom = top + y.clientHeight * zy;
             var table = cell.closest('table'), head = table.tHead, foot = table.tFoot;
             if (head && !head.contains(cell) && getComputedStyle(head).position === 'sticky') top = Math.max(top, head.getBoundingClientRect().bottom);
             if (foot && !foot.contains(cell) && getComputedStyle(foot).position === 'sticky') bottom = Math.min(bottom, foot.getBoundingClientRect().top);
             var c = cell.getBoundingClientRect();
-            if (c.top < top) y.scrollTop -= top - c.top;
-            else if (c.bottom > bottom) y.scrollTop += Math.min(c.bottom - bottom, c.top - top);
+            if (c.top < top) y.scrollTop -= (top - c.top) / zy;
+            else if (c.bottom > bottom) y.scrollTop += Math.min(c.bottom - bottom, c.top - top) / zy;
         }
     }
     function refresh(grid) {
@@ -1364,7 +1377,7 @@ window.sednaUi = window.sednaUi || {};
         if (editRow && editRow !== s.rowEdit) {
             s.rowEdit = editRow;
             if (holder === grid && (lostFocus() || editRow.contains(document.activeElement))) {
-                var first = editRow.querySelector('.cell-editor');
+                var first = editRow.querySelector('.cell-editor:not(:disabled)');
                 if (first && first !== document.activeElement) first.focus();
             }
         } else if (!editRow) {
@@ -1406,6 +1419,11 @@ window.sednaUi = window.sednaUi || {};
         }
         s.picked = picked;
     }
+    function anchorFrom(grid, cell) {
+        var s = stateOf(grid);
+        if (!s.anchor || rowsOf(grid).indexOf(s.anchor.parentElement) < 0) s.anchor = cell;
+        return s.anchor;
+    }
     function clearPick(grid) {
         var s = stateOf(grid);
         s.anchor = null;
@@ -1413,7 +1431,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function pageRows(grid, cell) {
         var y = scroller(cell, 'y');
-        var height = y ? y.clientHeight : window.innerHeight;
+        var height = y ? y.clientHeight * ui._.zoomOf(y) : window.innerHeight;
         var row = cell.parentElement.getBoundingClientRect().height || 1;
         var head = grid.tHead && y && getComputedStyle(grid.tHead).position === 'sticky' ? grid.tHead.getBoundingClientRect().height : 0;
         var foot = grid.tFoot && y && getComputedStyle(grid.tFoot).position === 'sticky' ? grid.tFoot.getBoundingClientRect().height : 0;
@@ -1451,11 +1469,10 @@ window.sednaUi = window.sednaUi || {};
         if (!to || !to.cell) return false;
         if (to.cell === cell && /^(Arrow|Page)/.test(e.key)) return false;
         e.preventDefault();
-        var s = stateOf(grid);
         if (e.shiftKey && multi(grid)) {
-            if (!s.anchor || !s.anchor.isConnected) s.anchor = cell;
+            var anchor = anchorFrom(grid, cell);
             go(grid, to.cell, to.keepWant);
-            pick(grid, s.anchor, to.cell);
+            pick(grid, anchor, to.cell);
         } else {
             clearPick(grid);
             go(grid, to.cell, to.keepWant);
@@ -1464,7 +1481,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function begin(grid, cell, caretAtEnd) {
         var editor = editorOf(cell);
-        if (!editor) return false;
+        if (!editor || editor.matches(':disabled')) return false;
         activate(grid, cell);
         editing.set(cell, { value: 'value' in editor ? editor.value : null, ending: false });
         cell.setAttribute('data-editing', '');
@@ -1694,9 +1711,10 @@ window.sednaUi = window.sednaUi || {};
         var s = stateOf(grid);
         if (e.shiftKey && multi(grid) && s.cell && s.cell !== cell) {
             e.preventDefault();
-            if (!s.anchor || !s.anchor.isConnected) s.anchor = s.cell;
+            var anchor = anchorFrom(grid, s.cell);
+            if (rowsOf(grid).indexOf(anchor.parentElement) < 0) anchor = s.anchor = cell;
             go(grid, cell);
-            pick(grid, s.anchor, cell);
+            pick(grid, anchor, cell);
             return;
         }
         var control = e.target.closest(CONTROLS);
@@ -1762,17 +1780,20 @@ window.sednaUi = window.sednaUi || {};
     }
     function apply(toggle) {
         var head = toggle.closest('.sticky-group-head');
-        if (!head) return;
+        if (!head) return [];
         var folded = toggle.getAttribute('aria-expanded') === 'false';
         var rows = rowsOf(head);
         for (var i = 0; i < rows.length; i++) {
             if (folded) rows[i].setAttribute('data-group-hidden', '');
             else rows[i].removeAttribute('data-group-hidden');
         }
+        return folded ? rows : [];
     }
-    function applyAll(root) {
-        var toggles = (root || document).querySelectorAll('[data-group-toggle]');
-        for (var i = 0; i < toggles.length; i++) apply(toggles[i]);
+    function applyAll() {
+        var toggles = document.querySelectorAll('[data-group-toggle]'), folded = new Set();
+        for (var i = 0; i < toggles.length; i++) apply(toggles[i]).forEach(function (row) { folded.add(row); });
+        var marked = document.querySelectorAll('[data-group-hidden]');
+        for (var j = 0; j < marked.length; j++) if (!folded.has(marked[j])) marked[j].removeAttribute('data-group-hidden');
     }
     ui.groups = {
         toggle: function (toggle) {
@@ -1780,7 +1801,7 @@ window.sednaUi = window.sednaUi || {};
             toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
             apply(toggle);
         },
-        refresh: function () { applyAll(document); }
+        refresh: function () { applyAll(); }
     };
     document.addEventListener('click', function (e) {
         var toggle = e.target instanceof Element ? e.target.closest('[data-group-toggle]') : null;
@@ -1792,11 +1813,11 @@ window.sednaUi = window.sednaUi || {};
     function later() {
         if (scheduled) return;
         scheduled = true;
-        requestAnimationFrame(function () { scheduled = false; applyAll(document); });
+        requestAnimationFrame(function () { scheduled = false; applyAll(); });
     }
     function watch() {
         new MutationObserver(function (records) {
-            if (!document.querySelector('[data-group-toggle]')) return;
+            if (!document.querySelector('[data-group-toggle], [data-group-hidden]')) return;
             for (var i = 0; i < records.length; i++) {
                 var r = records[i];
                 if (r.type === 'childList' || (r.attributeName === 'aria-expanded' && r.target.hasAttribute('data-group-toggle'))) {
@@ -1805,7 +1826,7 @@ window.sednaUi = window.sednaUi || {};
                 }
             }
         }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
-        applyAll(document);
+        applyAll();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();
@@ -1892,22 +1913,6 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < all.length; i++) if (isOn(all[i])) return all[i];
         return all[0] || null;
     }
-    function typeahead(box, key) {
-        var now = Date.now();
-        var st = typed.get(box) || { text: '', at: 0 };
-        st.text = (now - st.at > 700 ? '' : st.text) + key.toLowerCase();
-        st.at = now;
-        typed.set(box, st);
-        var all = reachable(box);
-        var from = all.indexOf(activeOf(box));
-        var same = st.text.length > 1 && st.text.split('').every(function (c) { return c === st.text[0]; });
-        var needle = same ? st.text[0] : st.text;
-        for (var n = 1; n <= all.length; n++) {
-            var o = all[(from + n + all.length) % all.length];
-            if (o && labelOf(o).indexOf(needle) === 0) return o;
-        }
-        return null;
-    }
     document.addEventListener('focusin', function (e) {
         var box = e.target && e.target.matches && e.target.matches('.listbox[role="listbox"]') ? e.target : null;
         if (!box || disabled(box) || activeOf(box)) return;
@@ -1954,7 +1959,8 @@ window.sednaUi = window.sednaUi || {};
         }
         else if ((e.ctrlKey || e.metaKey) && (key === 'a' || key === 'A') && multi(box)) choose(box, reachable(box));
         else if (key.length === 1 && !e.ctrlKey && !e.metaKey) {
-            var hit = typeahead(box, key);
+            if (!typed.has(box)) typed.set(box, {});
+            var hit = ui._.typeahead(typed.get(box), key, reachable(box), activeOf(box), labelOf);
             if (hit) moveTo(box, hit, false);
             else handled = false;
         }
@@ -2006,14 +2012,16 @@ window.sednaUi = window.sednaUi || {};
         }
         panel.removeAttribute('data-sub-waiting');
     }
+    var watching = new WeakMap();   // an open menu -> stops watching for its toggle leaving
     function setOpen(toggle, panel, open) {
+        if (watching.has(panel)) { watching.get(panel)(); watching.delete(panel); }
         if (!open) lower(panel);
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
         if (open && !toggle.closest('.fab-dial')) raise(panel, true);
         if (open) startFilter(panel);
         if (open && ui._.layer) {
-            ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } });
+            watching.set(panel, ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } }));
         }
     }
     function closeAll(except) {
@@ -2249,10 +2257,7 @@ window.sednaUi = window.sednaUi || {};
     });
     var held = null;   // { anchor, menu, hull, rect, near, timer, x, y } while a submenu is held for the pointer
     function delayOf(anchor) {
-        var value = getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay').trim();
-        var n = parseFloat(value);
-        if (isNaN(n)) return 0;
-        return /ms$/.test(value) ? n : /s$/.test(value) ? n * 1000 : n;
+        return ui._.msOf(getComputedStyle(anchor).getPropertyValue('--menu-sub-close-delay'), 0);
     }
     function settle(anchor) {
         if (held && held.anchor === anchor) { clearTimeout(held.timer); held = null; }
@@ -2357,8 +2362,9 @@ window.sednaUi = window.sednaUi || {};
             point.className = 'menu-point';
             document.body.appendChild(point);
         }
-        point.style.left = Math.round(x) + 'px';
-        point.style.top = Math.round(y) + 'px';
+        var z = ui._.zoomOf(point.parentElement);
+        point.style.left = Math.round(x / z) + 'px';
+        point.style.top = Math.round(y / z) + 'px';
         return point;
     }
     function byId(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
@@ -2622,8 +2628,7 @@ window.sednaUi = window.sednaUi || {};
     var hoverTimer = 0, leaveTimer = 0, hovered = null;
     function hoverOnly(trigger) { return trigger.getAttribute('data-popover-hover') === 'only'; }
     function delayOf(trigger) {
-        var d = parseFloat(getComputedStyle(trigger).getPropertyValue('--hover-delay'));
-        return isNaN(d) ? 400 : d;
+        return ui._.msOf(getComputedStyle(trigger).getPropertyValue('--hover-delay'), 400);
     }
     function enter(trigger) {
         var panel = target(trigger);
@@ -2747,8 +2752,9 @@ window.sednaUi = window.sednaUi || {};
     function dockOf(frame, scroller) {
         var edge = 0, pad = 0;
         if (scroller) {
-            edge = scroller.getBoundingClientRect().top + scroller.clientTop;
-            pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+            var z = ui._.zoomOf(scroller);
+            edge = scroller.getBoundingClientRect().top + scroller.clientTop * z;
+            pad = (parseFloat(getComputedStyle(scroller).paddingTop) || 0) * z;
         }
         var dock = edge + pad;
         for (var at = frame; at && at !== scroller && at !== document.documentElement; at = at.parentElement) {
@@ -2756,7 +2762,7 @@ window.sednaUi = window.sednaUi || {};
                 var style = getComputedStyle(s);
                 if (style.position !== 'sticky' || style.top === 'auto') continue;
                 var band = s.classList.contains('toolbar--sticky') ? parseFloat(style.getPropertyValue('--toolbar-sticky-pad')) || 0 : 0;
-                dock = Math.max(dock, edge + pad + parseFloat(style.top) + s.getBoundingClientRect().height + band);
+                dock = Math.max(dock, edge + pad + (parseFloat(style.top) + band) * ui._.zoomOf(s) + s.getBoundingClientRect().height);
             }
         }
         return dock;
@@ -2770,7 +2776,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function pageFirst(e) {
         var frame = e.currentTarget;
-        if (e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         if (!frame.hasAttribute('data-scroll-page-first') || !frame.hasAttribute('data-scroll-fit')) return;
         if (scrollsInside(e.target, frame)) return;
         var scroller = ui._.scrollerOf(frame), page = scroller || document.scrollingElement;
@@ -2778,10 +2784,11 @@ window.sednaUi = window.sednaUi || {};
         if (Math.abs(off) <= 1 || (off < 0 && e.deltaY > 0)) return;
         var room = e.deltaY > 0 ? page.scrollHeight - page.clientHeight - page.scrollTop : page.scrollTop;
         if (room <= 1) return;
-        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight : 1);
+        var z = ui._.zoomOf(page);
+        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight * z : 1);
         if ((off > 0) === (by > 0) && Math.abs(by) > Math.abs(off)) by = off;
         e.preventDefault();
-        page.scrollBy({ top: by, behavior: 'instant' });
+        page.scrollBy({ top: by / z, behavior: 'instant' });
     }
     var wheeled = new WeakSet();
     function mark(el) {
@@ -2898,7 +2905,7 @@ window.sednaUi = window.sednaUi || {};
     function place(bar, rect) {
         bar.style.left = '0px';
         bar.style.top = '0px';
-        var w = bar.offsetWidth, h = bar.offsetHeight;
+        var z = ui._.zoomOf(bar), w = bar.offsetWidth * z, h = bar.offsetHeight * z;
         var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         var side = 'top';
         var top = rect.top - GAP - h;
@@ -2906,8 +2913,8 @@ window.sednaUi = window.sednaUi || {};
         top = Math.max(MARGIN, Math.min(top, vh - MARGIN - h));
         var left = rect.left + rect.width / 2 - w / 2;
         left = Math.max(MARGIN, Math.min(left, vw - MARGIN - w));
-        bar.style.left = Math.round(left) + 'px';
-        bar.style.top = Math.round(top) + 'px';
+        bar.style.left = Math.round(left / z) + 'px';
+        bar.style.top = Math.round(top / z) + 'px';
         bar.setAttribute('data-side', side);
     }
     function show(found) {
@@ -4015,16 +4022,15 @@ window.sednaUi = window.sednaUi || {};
         var sentence = live && live.getAttribute('data-combo-' + kind);
         if (!sentence) return null;
         var said = sentence.replace(/\{(label|labels|query)\}/g, function (all, name) { return values && values[name] !== undefined ? values[name] : ''; });
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
         return said;
     }
     var refused = new WeakMap();
     var empty = new WeakMap();
     function addChip(host, value, label) {
-        var template = host.querySelector('template[data-combo-chip]');
+        var chip = ui._.fill(host.querySelector('template[data-combo-chip]'));
         var input = inputOf(host);
-        if (!template || !input || findChip(host, value)) return;
-        var chip = template.content.firstElementChild.cloneNode(true);
+        if (!chip || !input || findChip(host, value)) return;
         chip.setAttribute('data-value', value);
         [chip].concat(Array.from(chip.querySelectorAll('*'))).forEach(function (el) {
             Array.from(el.attributes).forEach(function (a) {
@@ -5006,9 +5012,9 @@ window.sednaUi = window.sednaUi || {};
     }
     function bringIn(strip, tab) {
         if (!strip || strip.scrollWidth <= strip.clientWidth) return;
-        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect();
-        if (t.left < s.left) strip.scrollLeft -= s.left - t.left;
-        else if (t.right > s.right) strip.scrollLeft += t.right - s.right;
+        var s = strip.getBoundingClientRect(), t = tab.getBoundingClientRect(), z = ui._.zoomOf(strip);
+        if (t.left < s.left) strip.scrollLeft -= (s.left - t.left) / z;
+        else if (t.right > s.right) strip.scrollLeft += (t.right - s.right) / z;
     }
     function reveal(tab) { bringIn(tab.closest('[data-tabs]') || tab.parentElement, tab); }
     function select(list, tab) {
@@ -5128,7 +5134,7 @@ window.sednaUi = window.sednaUi || {};
     var list = null;
     var shown = [];      // the currently visible commands, in ranked order
     var at = 0;          // index into shown
-    var wired = [];      // dialogs whose listeners are attached
+    var wired = new WeakSet();   // dialogs whose listeners are attached
     var warned = false;
     var stack = [];
     function here() { return stack.length ? stack[stack.length - 1].id : null; }
@@ -5272,8 +5278,8 @@ window.sednaUi = window.sednaUi || {};
         input.setAttribute('aria-expanded', 'true');
         input.setAttribute('aria-controls', list.id);
         input.setAttribute('autocomplete', 'off');
-        if (wired.indexOf(dialog) >= 0) return true;
-        wired.push(dialog);
+        if (wired.has(dialog)) return true;
+        wired.add(dialog);
         var own = dialog;
         input.addEventListener('input', function () { render(input.value); });
         input.addEventListener('keydown', function (e) {
@@ -5413,10 +5419,10 @@ window.sednaUi = window.sednaUi || {};
     function place() {
         if (!box || !panel || panel.hidden) return;
         if (panel.classList.contains('search-panel--anchored')) return;
-        var r = box.getBoundingClientRect();
-        panel.style.top = (r.bottom + 6) + 'px';
-        panel.style.left = r.left + 'px';
-        panel.style.width = r.width + 'px';
+        var r = box.getBoundingClientRect(), z = ui._.zoomOf(panel);
+        panel.style.top = (r.bottom / z + 6) + 'px';
+        panel.style.left = r.left / z + 'px';
+        panel.style.width = r.width / z + 'px';
     }
     function row(item, i) {
         var node = fill(template('item'), {
@@ -5745,7 +5751,7 @@ window.sednaUi = window.sednaUi || {};
             if (name === 'row') return cell ? String(cell.y + 1) : '';
             return String(count);
         });
-        live.textContent = live.textContent === said ? said + ' ' : said;
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
     function clearEdge() {
         if (drag.edge) drag.edge.removeAttribute('data-drop-edge');
@@ -5812,7 +5818,8 @@ window.sednaUi = window.sednaUi || {};
             name: itemName(item), id: id,
             hadStyle: item.hasAttribute('style'),
             grabX: x - rect.left, grabY: y - rect.top, x: x, y: y, x0: x, y0: y, tx: 0, ty: 0,
-            left0: rect.left, top0: rect.top, width: rect.width, ref: null,
+            left0: rect.left, top0: rect.top, width: rect.width, ref: null, unwatch: null,
+            zoom: ui._.zoomOf(item),
             zone: null, index: fromIndex, over: null, edge: null, zones: [], frame: 0, cells: null
         };
         if (isCells(from)) {
@@ -5846,6 +5853,9 @@ window.sednaUi = window.sednaUi || {};
         if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
         window.getSelection().removeAllRanges();
+        if (mode === 'keyboard' && ui._.layer) {
+            drag.unwatch = ui._.layer.whenGone(item, function () { if (drag && drag.item === item) finish(false); });
+        }
         if (mode === 'keyboard') {
             if (drag.home) target(drag.home, 0);
             else target(from, start);
@@ -5875,10 +5885,11 @@ window.sednaUi = window.sednaUi || {};
             for (var i = at; i >= 0 && Math.abs(items[i].getBoundingClientRect().top - nextBefore.top) < 2; i--) column++;
             slot(next, 'column', '--drag-slot-column', String(column));
         }
-        item.style.setProperty('--drag-left', rect.left + 'px');
-        item.style.setProperty('--drag-top', rect.top + 'px');
-        item.style.setProperty('--drag-width', rect.width + 'px');
-        item.style.setProperty('--drag-height', rect.height + 'px');
+        var z = drag.zoom;
+        item.style.setProperty('--drag-left', rect.left / z + 'px');
+        item.style.setProperty('--drag-top', rect.top / z + 'px');
+        item.style.setProperty('--drag-width', rect.width / z + 'px');
+        item.style.setProperty('--drag-height', rect.height / z + 'px');
         item.setAttribute('popover', 'manual');
         try {
             item.showPopover();
@@ -5894,12 +5905,12 @@ window.sednaUi = window.sednaUi || {};
             var after = next.getBoundingClientRect();
             var moved = inline ? Math.abs(nextBefore.left - after.left) : nextBefore.top - after.top;
             var own = parseFloat(getComputedStyle(next)[inline ? 'marginInlineStart' : 'marginBlockStart']) || 0;
-            if (moved > 0) slot(next, 'start', '--drag-slot-size', (moved + own) + 'px');
+            if (moved > 0) slot(next, 'start', '--drag-slot-size', (moved / z + own) + 'px');
         } else if (prev) {
             var zoneAfter = zone.getBoundingClientRect();
             var shrunk = inline ? zoneBefore.width - zoneAfter.width : zoneBefore.height - zoneAfter.height;
             var end = parseFloat(getComputedStyle(prev)[inline ? 'marginInlineEnd' : 'marginBlockEnd']) || 0;
-            if (shrunk > 0) slot(prev, 'end', '--drag-slot-size', (shrunk + end) + 'px');
+            if (shrunk > 0) slot(prev, 'end', '--drag-slot-size', (shrunk / z + end) + 'px');
         }
         follow(next || prev);
     }
@@ -5916,8 +5927,9 @@ window.sednaUi = window.sednaUi || {};
         var r = ref.el.getBoundingClientRect();
         var x = r.left - ref.left, y = r.top - ref.top;
         if (ref.own) {
-            x -= ref.el.scrollLeft - ref.sl;
-            y -= ref.el.scrollTop - ref.st;
+            var z = ui._.zoomOf(ref.el);
+            x -= (ref.el.scrollLeft - ref.sl) * z;
+            y -= (ref.el.scrollTop - ref.st) * z;
         }
         return { x: x, y: y };
     }
@@ -5938,6 +5950,7 @@ window.sednaUi = window.sednaUi || {};
         if (!drag) return false;
         var d = drag;
         cancelAnimationFrame(d.frame);
+        if (d.unwatch) d.unwatch();
         var zone = d.zone;
         var landed = commit && zone && zone.getAttribute('data-drop-state') === 'valid' && d.item.isConnected;
         var moved = landed && (zone !== d.from || !d.together || d.index !== d.start) && zone !== d.home;
@@ -6099,24 +6112,24 @@ window.sednaUi = window.sednaUi || {};
         if (dy || dx) window.scrollBy({ left: dx, top: dy, behavior: 'instant' });
     }
     function update() {
-        var d = drag;
+        var d = drag, z = d.zoom;
         if (d.lifted && d.copy) {
             var by = shift();
-            d.item.style.setProperty('--drag-left', (d.left0 + by.x) + 'px');
-            d.item.style.setProperty('--drag-top', (d.top0 + by.y) + 'px');
-            d.tx = Math.round(d.x - d.x0 - by.x);
-            d.ty = Math.round(d.y - d.y0 - by.y);
+            d.item.style.setProperty('--drag-left', (d.left0 + by.x) / z + 'px');
+            d.item.style.setProperty('--drag-top', (d.top0 + by.y) / z + 'px');
+            d.tx = Math.round((d.x - d.x0 - by.x) / z);
+            d.ty = Math.round((d.y - d.y0 - by.y) / z);
         } else if (d.lifted) {
-            d.tx = Math.round(d.x - d.x0);
-            d.ty = Math.round(d.y - d.y0);
+            d.tx = Math.round((d.x - d.x0) / z);
+            d.ty = Math.round((d.y - d.y0) / z);
         } else if (d.copy) {
             var box = d.item.getBoundingClientRect();
-            d.tx = Math.round(d.x - d.grabX - box.left);
-            d.ty = Math.round(d.y - d.grabY - box.top);
+            d.tx = Math.round((d.x - d.grabX - box.left) / z);
+            d.ty = Math.round((d.y - d.grabY - box.top) / z);
         } else {
             var r = d.item.getBoundingClientRect();
-            d.tx = Math.round(d.x - d.grabX - (r.left - d.tx));
-            d.ty = Math.round(d.y - d.grabY - (r.top - d.ty));
+            d.tx = Math.round((d.x - d.grabX - (r.left - d.tx * z)) / z);
+            d.ty = Math.round((d.y - d.grabY - (r.top - d.ty * z)) / z);
         }
         d.item.style.setProperty('--drag-x', d.tx + 'px');
         d.item.style.setProperty('--drag-y', d.ty + 'px');
@@ -6429,6 +6442,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < types.length; i++) if (types[i] === 'Files') return true;
         return false;
     }
+    function takes(input) { return !input || !input.matches(':disabled'); }
     var pageDepth = 0;
     function setPage(on) {
         var page = pageZone();
@@ -6436,7 +6450,7 @@ window.sednaUi = window.sednaUi || {};
         if (page) page.classList.toggle(OVER, on);
     }
     function deliver(input, list) {
-        if (!input || !list || !list.length) return;
+        if (!input || !takes(input) || !list || !list.length) return;
         var transfer = new DataTransfer();
         var many = input.multiple ? list.length : Math.min(1, list.length);
         for (var i = 0; i < many; i++) transfer.items.add(list[i]);
@@ -6447,6 +6461,11 @@ window.sednaUi = window.sednaUi || {};
         var id = page.getAttribute('data-dropzone-input');
         var named = id ? document.getElementById(id) : null;
         return named && named.matches('input[type="file"]') ? named : page.querySelector('input[type="file"]');
+    }
+    function zoneInput(zone) { return zone.querySelector('input[type="file"]'); }
+    function over(e, input) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = takes(input) ? 'copy' : 'none';
     }
     function setOver(zone, on) {
         zone.classList.toggle(OVER, on);
@@ -6461,41 +6480,43 @@ window.sednaUi = window.sednaUi || {};
     };
     document.addEventListener('dragenter', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
+        if (!takes(zoneInput(zone))) return;
         zone[DEPTH] = (zone[DEPTH] || 0) + 1;
         zone.classList.add(OVER);
     });
     document.addEventListener('dragover', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        if (zone && carriesFiles(e)) over(e, zoneInput(zone));
     });
     document.addEventListener('dragleave', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         zone[DEPTH] = (zone[DEPTH] || 1) - 1;
         if (zone[DEPTH] <= 0) setOver(zone, false);
     });
     document.addEventListener('drop', function (e) {
         var zone = zoneOf(e.target);
-        if (!zone) return;
+        if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
         setOver(zone, false);
-        deliver(zone.querySelector('input[type="file"]'), e.dataTransfer && e.dataTransfer.files);
+        deliver(zoneInput(zone), e.dataTransfer.files);
     });
     document.addEventListener('dragenter', function (e) {
-        if (!pageZone() || !carriesFiles(e)) return;
+        var page = pageZone();
+        if (!page || !carriesFiles(e)) return;
         e.preventDefault();
+        if (!takes(pageInput(page))) return;
         pageDepth++;
         setPage(true);
     });
     document.addEventListener('dragover', function (e) {
-        if (!pageZone() || !carriesFiles(e) || zoneOf(e.target)) return;
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-        setPage(true);
+        var page = pageZone();
+        if (!page || !carriesFiles(e) || zoneOf(e.target)) return;
+        var input = pageInput(page);
+        over(e, input);
+        if (takes(input)) setPage(true);
     });
     document.addEventListener('dragleave', function (e) {
         if (!pageZone() || !carriesFiles(e)) return;
@@ -6533,11 +6554,11 @@ window.sednaUi = window.sednaUi || {};
     function place(d, x, y) {
         var was = at(d), head = (d.querySelector('.modal-header') || d).getBoundingClientRect();
         if (d.open && head.width) {
-            var root = document.documentElement, keep = Math.min(KEEP, head.width);
-            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, x - was.x));
-            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, y - was.y));
-            x = was.x + dx;
-            y = was.y + dy;
+            var root = document.documentElement, keep = Math.min(KEEP, head.width), z = ui._.zoomOf(d);
+            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, (x - was.x) * z));
+            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, (y - was.y) * z));
+            x = was.x + dx / z;
+            y = was.y + dy / z;
         }
         x = Math.round(x);
         y = Math.round(y);
@@ -6566,7 +6587,7 @@ window.sednaUi = window.sednaUi || {};
     };
     var drag = null;
     document.addEventListener('pointerdown', function (e) {
-        if (drag || e.button !== 0 || e.defaultPrevented || !(e.target instanceof Element)) return;
+        if (drag || e.button !== 0 || e.ctrlKey || e.defaultPrevented || !(e.target instanceof Element)) return;
         var head = e.target.closest('.modal-header');
         var d = head ? dialogOf(head.closest('dialog')) : null;
         if (!d || !d.open) return;
@@ -6575,12 +6596,13 @@ window.sednaUi = window.sednaUi || {};
             if (control && head.contains(control)) return;
         }
         var from = at(d);
-        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from };
+        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from, zoom: ui._.zoomOf(d) };
         try { head.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has gone already */ }
     });
     document.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        place(drag.d, drag.from.x + e.clientX - drag.x, drag.from.y + e.clientY - drag.y);
+        if (!drag.d.isConnected) { drag = null; return; }
+        place(drag.d, drag.from.x + (e.clientX - drag.x) / drag.zoom, drag.from.y + (e.clientY - drag.y) / drag.zoom);
     });
     function end(e) { if (drag && e.pointerId === drag.id) drag = null; }
     document.addEventListener('pointerup', end);
@@ -6626,13 +6648,22 @@ window.sednaUi = window.sednaUi || {};
         place(d, now.x, now.y);
     }
     function opened(d) {
-        if (d.tagName !== 'DIALOG' || !d.open) return;
+        if (d.tagName !== 'DIALOG') return;
+        if (!d.open) {
+            if (drag && drag.d === d) drag = null;
+            return;
+        }
         if (d.matches('.modal--floating')) index(d);
         settle(d);
     }
     new MutationObserver(function (records) {
         for (var i = 0; i < records.length; i++) opened(records[i].target);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
+    function openedAlready() {
+        document.querySelectorAll('dialog.modal[data-movable][open], dialog.modal--floating[open]').forEach(opened);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openedAlready);
+    else openedAlready();
     window.addEventListener('resize', function () {
         document.querySelectorAll('dialog.modal[data-movable][open]').forEach(settle);
     });
@@ -6749,23 +6780,25 @@ window.sednaUi = window.sednaUi || {};
     }
     function geometry(grid) {
         var cs = getComputedStyle(grid), r = grid.getBoundingClientRect();
+        var z = ui._.zoomOf(grid);
+        var drawn = function (value) { return px(value) * z; };
         var cols = Math.max(1, whole(parseFloat(cs.getPropertyValue('--panel-cols')), 24));
-        var gapY = px(cs.rowGap);
-        var left = r.left + px(cs.borderLeftWidth) + px(cs.paddingLeft);
-        var right = r.right - px(cs.borderRightWidth) - px(cs.paddingRight);
-        var top = r.top + px(cs.borderTopWidth) + px(cs.paddingTop);
+        var gapY = drawn(cs.rowGap);
+        var left = r.left + drawn(cs.borderLeftWidth) + drawn(cs.paddingLeft);
+        var right = r.right - drawn(cs.borderRightWidth) - drawn(cs.paddingRight);
+        var top = r.top + drawn(cs.borderTopWidth) + drawn(cs.paddingTop);
         var band = bandOf(grid);
         if (band) top = band.getBoundingClientRect().bottom + gapY;
-        var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(isFinite);
+        var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(isFinite).map(function (n) { return n * z; });
         var col, gapX;
         if (cols > 1 && tracks.length === cols) {
             col = tracks[0];
             gapX = Math.max(0, (right - left - tracks.reduce(function (a, b) { return a + b; }, 0)) / (cols - 1));
         } else {
-            gapX = px(cs.columnGap);
+            gapX = drawn(cs.columnGap);
             col = (right - left - gapX * (cols - 1)) / cols;
         }
-        var row = px(cs.gridAutoRows) || 48;
+        var row = drawn(cs.gridAutoRows) || 48 * z;
         return {
             cols: cols, col: col, row: row, gapX: gapX, gapY: gapY,
             pitchX: col + gapX, pitchY: row + gapY,
@@ -6967,7 +7000,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function size(p) {
         var r = p.measured.getBoundingClientRect();
-        return p.block ? r.height : r.width;
+        return (p.block ? r.height : r.width) / ui._.zoomOf(p.target);
     }
     function sign(handle, p) {
         var m = p.measured.getBoundingClientRect(), h = handle.getBoundingClientRect();
@@ -7046,11 +7079,12 @@ window.sednaUi = window.sednaUi || {};
         list.forEach(function (a) {
             a.start = a.value = size(a.p);
             a.dir = sign(handle, a.p);
+            a.zoom = ui._.zoomOf(a.p.target);
         });
         return {
             move: function (ev) {
                 list.forEach(function (a) {
-                    var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) * a.dir);
+                    var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) / a.zoom * a.dir);
                     if (single) {
                         folding = threshold !== null && wanted < threshold;
                         if (folding) handle.setAttribute('data-resize-folding', '');
@@ -7085,14 +7119,16 @@ window.sednaUi = window.sednaUi || {};
         return P.resizeTo(s, target, P.sized(s, target, want.w, want.h, limits, lead));
     }
     function panelDone(s, target, was, keep) {
-        var arranged = ui._.panels.end(s, keep);
-        if (!arranged) return;
+        var arranged = ui._.panels.end(s, keep), sent = false;
+        if (!arranged) return false;
         var id = target.getAttribute('data-drag-item');
         var now = ui._.panels.find(arranged, id);
         ['w', 'h'].forEach(function (dim) {
             if (now[dim] === was[dim]) return;
+            sent = true;
             done({ target: target, property: '--panel-' + dim, key: id }, now[dim], false, arranged);
         });
+        return sent;
     }
     function panelSession(handle, list, grid, x0, y0) {
         var P = ui._.panels, target = list[0].p.target, s = P.begin(grid);
@@ -7125,8 +7161,7 @@ window.sednaUi = window.sednaUi || {};
         var want = { w: was.w, h: was.h };
         want[dim] += cells;
         panelPreview(s, p.target, want, panelLimits(handle, p.target, s.cols, was), dim);
-        panelDone(s, p.target, was, true);
-        return true;
+        return panelDone(s, p.target, was, true);
     }
     document.addEventListener('pointerdown', function (e) {
         if (e.button !== 0 || !e.isPrimary) return;
@@ -7142,18 +7177,21 @@ window.sednaUi = window.sednaUi || {};
         var session = grid
             ? panelSession(handle, list, grid, e.clientX, e.clientY)
             : sizeSession(handle, list, e.clientX, e.clientY);
-        function move(ev) { if (ev.pointerId === e.pointerId) session.move(ev); }
+        function move(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            if (handle.isConnected) session.move(ev); else up(ev);
+        }
         function up(ev) {
             if (ev.pointerId !== e.pointerId) return;
-            handle.removeEventListener('pointermove', move);
-            handle.removeEventListener('pointerup', up);
-            handle.removeEventListener('pointercancel', up);
+            document.removeEventListener('pointermove', move, true);
+            document.removeEventListener('pointerup', up, true);
+            document.removeEventListener('pointercancel', up, true);
             handle.removeAttribute('data-resizing');
             session.end(ev.type === 'pointerup');
         }
-        handle.addEventListener('pointermove', move);
-        handle.addEventListener('pointerup', up);
-        handle.addEventListener('pointercancel', up);
+        document.addEventListener('pointermove', move, true);
+        document.addEventListener('pointerup', up, true);
+        document.addEventListener('pointercancel', up, true);
     });
     document.addEventListener('dblclick', function (e) {
         var handle = e.target instanceof Element ? e.target.closest('[data-resize]') : null;
@@ -7172,11 +7210,14 @@ window.sednaUi = window.sednaUi || {};
         if (grid) return !ui._.panels.resting(grid) && panelGrow(handle, p, grid, Math.round(n));
         var a = { handle: handle, p: p, aria: true };
         var current = size(p), wanted = current + stepOf(handle) * n;
+        var before = p.target.style.getPropertyValue(p.property), now = handle.getAttribute('aria-valuenow');
         if (foldAt(handle) !== null && wanted < current && current <= bounds(handle).min + 0.5) {
-            fold(handle, p, p.target.style.getPropertyValue(p.property), handle.getAttribute('aria-valuenow'));
+            fold(handle, p, before, now);
             return true;
         }
-        done(p, apply(a, wanted));
+        var value = apply(a, wanted);
+        if (Math.abs(value - current) < 0.5) { restore(handle, p, before, now); return false; }
+        done(p, value);
         return true;
     }
     function press(handle, key, steps) {
@@ -7185,7 +7226,10 @@ window.sednaUi = window.sednaUi || {};
         if (!panelGrid(p.target) && key === 'Home') { reset(handle); return true; }
         var by = arrow(handle, key);
         if (!by) return false;
-        return grow(handle, by * sign(handle, p) * steps);
+        var grid = panelGrid(p.target);
+        if (grid && (ui._.panels.resting(grid) || properties(handle).length !== 1)) return false;
+        grow(handle, by * sign(handle, p) * steps);
+        return true;
     }
     function ownGrip(el) {
         for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
@@ -7769,7 +7813,7 @@ window.sednaUi = window.sednaUi || {};
             })
             : label;
         if (!text) return;
-        live.textContent = live.textContent === text ? text + ' ' : text;
+        live.textContent = live.textContent === text ? text + '\u00a0' : text;
     }
     function mark(c, speak) {
         var track = trackOf(c);
@@ -7797,7 +7841,7 @@ window.sednaUi = window.sednaUi || {};
         var back = rtl(track);
         var by = offset(track, slides[index], back);
         var max = track.scrollWidth - track.clientWidth;
-        var left = track.scrollLeft + (back ? -by : by);
+        var left = track.scrollLeft + (back ? -by : by) / ui._.zoomOf(track);
         left = back ? Math.max(-max, Math.min(0, left)) : Math.max(0, Math.min(max, left));
         var smooth = !ui._.reducedMotion();
         heading.delete(c);
@@ -7885,6 +7929,8 @@ window.sednaUi = window.sednaUi || {};
                     if (c) mark(c, false);
                     else markAll(added[j]);
                 }
+                var from = records[i].removedNodes.length && rootOf(records[i].target);
+                if (from) mark(from, false);
             }
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
@@ -8087,7 +8133,7 @@ window.sednaUi = window.sednaUi || {};
         }
         drag.moved = Math.max(drag.moved, moved);
         drag.dy = Math.max(-drag.rest, e.clientY - drag.y0);
-        drag.sheet.style.transform = 'translateY(' + (drag.rest + drag.dy) + 'px)';
+        drag.sheet.style.transform = 'translateY(' + (drag.rest + drag.dy) / ui._.zoomOf(drag.sheet) + 'px)';
     });
     function finish(e) {
         if (!drag || e.pointerId !== drag.id) return;
@@ -8176,7 +8222,7 @@ window.sednaUi = window.sednaUi || {};
         var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();
         var edge = Math.min(b.height / 4, 48);
         if (!always && l.top >= b.top + edge && l.bottom <= b.bottom - edge) return;
-        var top = box.scrollTop + (l.top - b.top) - (b.height - l.height) / 2;
+        var top = box.scrollTop + ((l.top - b.top) - (b.height - l.height) / 2) / ui._.zoomOf(box);
         var smooth = !always && !ui._.reducedMotion();
         box.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
     }
@@ -8317,7 +8363,7 @@ window.sednaUi = window.sednaUi || {};
         return Math.ceil(Math.round(height * 1e4) / 100) / 100 + 'px';
     }
     function height(el) {
-        return el.getBoundingClientRect().height;
+        return el.getBoundingClientRect().height / ui._.zoomOf(el);
     }
     function note(want, host, prop, value) {
         var props = want.get(host);
@@ -8433,10 +8479,11 @@ window.sednaUi = window.sednaUi || {};
             var bar = bars[i], scroller = ui._.scrollerOf(bar), edge = 0, pad = 0;
             if (scroller) {
                 var box = scroller.getBoundingClientRect();
-                edge = box.top + scroller.clientTop;
-                pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+                var z = ui._.zoomOf(scroller);
+                edge = box.top + scroller.clientTop * z;
+                pad = (parseFloat(getComputedStyle(scroller).paddingTop) || 0) * z;
             }
-            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0);
+            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0) * ui._.zoomOf(bar);
             bar.toggleAttribute('data-stuck', Math.abs(bar.getBoundingClientRect().top - at) <= 0.5);
         }
     }
@@ -8463,17 +8510,18 @@ window.sednaUi = window.sednaUi || {};
     }
     function clear(el) {
         if (!el.isConnected || !el.matches(':focus-visible')) return;
-        var style = getComputedStyle(el);
-        var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
+        var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
+        var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
         if (!top && !bottom) return;
         var scrollers = scrollersOf(el);
         for (var pass = 0; pass < scrollers.length; pass++) {
             var moved = false;
             for (var i = 0; i < scrollers.length; i++) {
-                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge, z = 1;
                 if (scroller) {
                     var box = scroller.getBoundingClientRect();
-                    edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+                    z = ui._.zoomOf(scroller);
+                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z };
                 } else {
                     edge = { top: 0, bottom: document.documentElement.clientHeight };
                 }
@@ -8487,7 +8535,7 @@ window.sednaUi = window.sednaUi || {};
                 }
                 if (!by) continue;
                 moved = true;
-                if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+                if (scroller) scroller.scrollBy({ top: by / z, behavior: 'instant' });
                 else window.scrollBy({ top: by, behavior: 'instant' });
             }
             if (!moved) break;
@@ -8722,11 +8770,11 @@ window.sednaUi = window.sednaUi || {};
         for (var j = head; j < next.length - tail; j++) host.insertBefore(next[j], after);
     };
     md._initOne = function (root) {
-        if (!root || root.dataset.mdReady === '1') return;
+        if (!root) return;
+        if (root._mdTake) { root._mdTake(); return; }
+        if (!root.querySelector('[data-md-input]')) return;
         root.dataset.mdReady = '1';
-        var ta = root.querySelector('[data-md-input]');
-        var preview = root.querySelector('[data-md-preview]');
-        if (!ta) return;
+        var ta = null, preview = null;
         var timer = 0;
         var rendered = null;
         var showing = function () { return (root.getAttribute('data-md-view') || 'write') !== 'write'; };
@@ -8752,15 +8800,15 @@ window.sednaUi = window.sednaUi || {};
                 }
             }
         };
-        var views = root.querySelectorAll('input[data-md-tab]');
-        if (views.length) {
-            var group = 'sedna-md-view-' + (++md._seq);
+        var group = 'sedna-md-view-' + (++md._seq);
+        var takeViews = function () {
             var current = root.getAttribute('data-md-view') || 'write';
-            views.forEach(function (r) {
+            root.querySelectorAll('input[data-md-tab]').forEach(function (r) {
+                if (r.name === group) return;
                 r.name = group;
                 r.checked = r.getAttribute('data-md-tab') === current;
             });
-        }
+        };
         var setView = function (view) {
             var was = root.getAttribute('data-md-view') || 'write';
             if (view === was) return;
@@ -8789,16 +8837,26 @@ window.sednaUi = window.sednaUi || {};
             if (!radio || !root.contains(radio) || !radio.checked) return;
             setView(radio.getAttribute('data-md-tab'));
         });
-        ta.addEventListener('scroll', function () {
+        var follow = function () {
             if (!preview || root.getAttribute('data-md-view') !== 'split') return;
             var from = ta.scrollHeight - ta.clientHeight, to = preview.scrollHeight - preview.clientHeight;
             if (from > 0 && to > 0) preview.scrollTop = ta.scrollTop / from * to;
-        });
+        };
         new MutationObserver(function () { renderPreview(); })
             .observe(root, { attributes: true, attributeFilter: ['data-md-view'] });
-        ta.addEventListener('input', update);
-        update();
-        md._wire(root, ta);
+        root._mdTake = function () {
+            var input = root.querySelector('[data-md-input]'), shown = root.querySelector('[data-md-preview]');
+            if (shown !== preview) { preview = shown; rendered = null; }
+            if (input && input !== ta) {
+                ta = input;
+                ta.addEventListener('scroll', follow);
+                ta.addEventListener('input', update);
+                md._wire(root, ta);
+            }
+            takeViews();
+            update();
+        };
+        root._mdTake();
     };
     md._fullscreen = function (root, button, on) {
         var is = root.hasAttribute('data-md-fullscreen');
@@ -8807,7 +8865,9 @@ window.sednaUi = window.sednaUi || {};
         var ta = root.querySelector('[data-md-input]');
         var preview = root.querySelector('[data-md-preview]');
         var held = root._mdInert || [];
+        if (root._mdUnwatch) { root._mdUnwatch(); root._mdUnwatch = null; }
         if (on) {
+            if (ui._.layer) root._mdUnwatch = ui._.layer.whenGone(root, function () { md._fullscreen(root, null, false); });
             root._mdHeights = [ta && ta.style.height, preview && preview.style.height];
             if (ta) ta.style.height = '';
             if (preview) preview.style.height = '';
@@ -9854,7 +9914,7 @@ window.sednaUi = window.sednaUi || {};
                 if (did) e.preventDefault();
             }
         });
-        root.addEventListener('keydown', function (e) {
+        if (!root._mdEscape) root.addEventListener('keydown', root._mdEscape = function (e) {
             if (e.key === 'Escape' && !e.defaultPrevented && !ui._.composing(e) && root.hasAttribute('data-md-fullscreen')) {
                 e.preventDefault();
                 md._fullscreen(root, null, false);
@@ -10214,14 +10274,26 @@ window.sednaUi = window.sednaUi || {};
             var lockOpts = opts.lock === true ? {} : (opts.lock || null);
             var root = one(opts.root) || document.body;
             var raf = 0, stopped = false, observer = null, scrolled = false, back = null;
+            var loose = false, seen = false, held = null;   // the lock this step took, and whether it let go
+            function hold() {
+                if (!lockOpts || stopped) return;
+                var box = one(hole), tip = one(opts.tip);
+                var gone = !(box && box.isConnected) && !(tip && tip.isConnected);
+                if (!gone) seen = true;
+                if (!seen || gone === loose) return;
+                loose = gone;
+                if (!gone) { ui.spotlight.lock(lockOpts); held = lock; }
+                else if (lock === held) ui.spotlight.unlock();
+            }
             function place() {
                 if (stopped) return null;
+                hold();
                 var box = one(hole);
                 var rect = ui.spotlight.at(box, target, scrolled ? Object.assign({}, opts, { scroll: null }) : opts);
                 scrolled = true;
                 if (!rect) {
                     if (box) box.style.display = 'none';
-                    if (lockOpts) mark(null);
+                    if (lockOpts && !loose) mark(null);
                     handle.side = null;
                     return null;
                 }
@@ -10251,7 +10323,8 @@ window.sednaUi = window.sednaUi || {};
                     document.removeEventListener('animationend', onDialog, true);
                     document.removeEventListener('transitionend', onDialog, true);
                     if (observer) { observer.disconnect(); observer = null; }
-                    if (lockOpts) ui.spotlight.unlock();
+                    if (rootGone) rootGone();
+                    if (lockOpts && !loose) ui.spotlight.unlock();
                     var box = one(hole);
                     lowerOne(box);
                     lowerOne(one(opts.tip));
@@ -10264,7 +10337,7 @@ window.sednaUi = window.sednaUi || {};
                     back = null;
                 }
             };
-            if (lockOpts) ui.spotlight.lock(lockOpts);
+            if (lockOpts) { ui.spotlight.lock(lockOpts); held = lock; }
             window.addEventListener('scroll', schedule, true);
             window.addEventListener('resize', schedule);
             document.addEventListener('toggle', onDialog, true);
@@ -10273,6 +10346,7 @@ window.sednaUi = window.sednaUi || {};
             document.addEventListener('transitionend', onDialog, true);
             observer = new MutationObserver(schedule);
             observer.observe(root, { childList: true, subtree: true });
+            var rootGone = root === document.body || !ui._.layer ? null : ui._.layer.whenGone(root, schedule);
             place();
             var bubble = opts.focus ? one(opts.tip) : null;
             if (bubble) {
@@ -10335,9 +10409,7 @@ window.sednaUi = window.sednaUi || {};
         .observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
     document.querySelectorAll('dialog[open]').forEach(seen);
     function seconds(value) {
-        var n = parseFloat(value);
-        if (!isFinite(n)) return 0;
-        return /ms\s*$/.test(value) ? n / 1000 : n;
+        return ui._.msOf(value, 0) / 1000;
     }
     function timing(style) {
         var props = style.transitionProperty.split(',').map(function (p) { return p.trim(); });
@@ -10973,14 +11045,14 @@ window.sednaUi = window.sednaUi || {};
     };
 })(window.sednaUi);
 (function (ui) {
-    var ICONS = {
+    var ICONS = Object.assign(Object.create(null), {
         go: 'ri-check-line',
         warn: 'ri-alert-line',
         danger: 'ri-error-warning-line',
         info: 'ri-information-line',
         brand: 'ri-megaphone-line',
         secret: 'ri-lock-line'
-    };
+    });
     var host = null;     // our stack, while it exists
     var unwatch = null;  // stops watching for the stack being taken out with a dialog
     var layer = ui._.layer;

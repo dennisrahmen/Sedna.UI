@@ -111,4 +111,57 @@ public class MoveDialogTests : ScriptTestBase
         await Settled(page);
         Assert.Equal(a[0], (await Box(page, "b"))[0], 1.0);
     }
+
+    private const string Head = "id => { const r = document.getElementById(id + '-head').getBoundingClientRect(); return [r.left, r.top]; }";
+
+    [Fact]
+    public async Task A_window_closed_under_the_pointer_is_not_still_held_when_it_opens_again()
+    {
+        if (NoBrowser) return;
+        var page = await OpenWindows("a");
+        var at = await page.EvaluateAsync<double[]>(Head, "a");
+        await page.Mouse.MoveAsync((float)at[0] + 80, (float)at[1] + 12);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync((float)at[0] + 110, (float)at[1] + 22);
+        await Js.Run(page, "() => document.getElementById('a').close()");
+        await Js.Frames(page);
+        await Js.Run(page, "() => { sednaUi.modal.show('a'); }");
+        await Settled(page);
+        await Js.Frames(page);
+        var opened = await page.EvaluateAsync<double[]>(Head, "a");
+        await page.Mouse.MoveAsync((float)at[0] + 200, (float)at[1] + 60);
+        Assert.Equal(opened, await page.EvaluateAsync<double[]>(Head, "a"));
+        await page.Mouse.UpAsync();
+    }
+
+    [Fact]
+    public async Task A_secondary_click_with_Control_does_not_take_hold_of_a_window()
+    {
+        if (NoBrowser) return;
+        var page = await OpenWindows("a");
+        Assert.False(await page.EvaluateAsync<bool>("""
+            () => {
+                const head = document.getElementById('a-head'), r = head.getBoundingClientRect();
+                const e = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, buttons: 1, ctrlKey: true,
+                    pointerId: 1, clientX: r.left + 80, clientY: r.top + 10 });
+                head.dispatchEvent(e);
+                const before = head.getBoundingClientRect().left;
+                document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, buttons: 1, pointerId: 1, clientX: r.left + 160, clientY: r.top + 10 }));
+                return head.getBoundingClientRect().left !== before;
+            }
+            """));
+    }
+
+    [Fact]
+    public async Task Windows_rendered_open_are_stepped_and_kept_in_reach()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled((Window("a") + Window("b")).Replace("<dialog", "<dialog open", StringComparison.Ordinal)
+            .Replace("id=\"b\"", "id=\"b\" style=\"--move-x: -5000px; --move-y: 0px\"", StringComparison.Ordinal));
+        await Settled(page);
+        Assert.True((await Box(page, "b"))[2] > 0, "The window is out of the reader's reach.");
+        Assert.NotEqual(await page.EvaluateAsync<string>("() => document.getElementById('a').style.getPropertyValue('--float-index')"),
+            await page.EvaluateAsync<string>("() => document.getElementById('b').style.getPropertyValue('--float-index')"));
+        Assert.Empty(errors);
+    }
 }

@@ -41,6 +41,11 @@ public class SednaQrPayloadTests
     {
         Assert.Equal("tel:+4930123456", SednaQrPayload.Phone("+49 (30) 123-456"));
         Assert.Equal("tel:+4930123456", SednaQrPayload.Phone("+49.30.123456"));
+        // The (0) is dialled inside the country only; without a country code it is part of the number.
+        Assert.Equal("tel:+4930123456", SednaQrPayload.Phone("+49 (0)30 123456"));
+        Assert.Equal("sms:+4930123456", SednaQrPayload.Sms("+49(0)30 123456"));
+        Assert.Equal("tel:030123456", SednaQrPayload.Phone("(0)30 123456"));
+        Assert.Equal("tel:*100%23", SednaQrPayload.Phone("*100#"));
         Assert.Throws<ArgumentException>(() => SednaQrPayload.Phone("call me"));
         Assert.Throws<ArgumentException>(() => SednaQrPayload.Phone(" "));
     }

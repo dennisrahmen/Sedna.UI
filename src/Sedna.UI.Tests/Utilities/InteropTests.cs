@@ -365,6 +365,90 @@ public class InteropTests : BunitContext
     private static object? Read(object bag, string property) =>
         bag.GetType().GetProperty(property)?.GetValue(bag);
 
+    [Fact]
+    public async Task Starting_the_settings_twice_at_once_loads_them_once_and_both_wait()
+    {
+        var load = JSInterop.Setup<SednaUiSettings>("sednaUi.settings.load");
+        JSInterop.Setup<int>("sednaUi.watchSettings", _ => true).SetResult(1);
+        JSInterop.SetupVoid("sednaUi.unwatchSettings", _ => true).SetVoidResult();
+        var options = new SednaUiOptions();
+        await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+
+        var first = settings.StartAsync();
+        var second = settings.StartAsync();
+        Assert.False(second.IsCompleted, "The second caller returned before the settings were loaded.");
+
+        load.SetResult(new SednaUiSettings { Theme = "forest" });
+        await Task.WhenAll(first, second);
+        await settings.StartAsync();
+
+        Assert.True(settings.IsLive);
+        Assert.Equal("forest", settings.Current.Theme);
+        Only("sednaUi.settings.load");
+        Only("sednaUi.watchSettings");
+    }
+
+    [Fact]
+    public async Task A_start_that_failed_releases_its_reference_and_can_be_tried_again()
+    {
+        var js = new FailingOnceJs();
+        var options = new SednaUiOptions();
+        await using var settings = new SednaSettings(new SednaUi(js, options), js, options);
+
+        await Assert.ThrowsAsync<JSException>(settings.StartAsync);
+        await settings.StartAsync();
+
+        Assert.Equal(2, js.References.Count);
+        Assert.Throws<ObjectDisposedException>(() => js.References[0].Value);
+        Assert.NotNull(js.References[1].Value);
+    }
+
+    [Fact]
+    public async Task A_step_whose_stop_fails_is_released_all_the_same()
+    {
+        var failed = new StepReference(new JSException("stop"));
+        await Assert.ThrowsAsync<JSException>(async () => await new SednaSpotlight(failed).DisposeAsync());
+        Assert.True(failed.Disposed);
+
+        var cancelled = new StepReference(new TaskCanceledException());
+        await new SednaSpotlight(cancelled).DisposeAsync();
+        Assert.True(cancelled.Disposed);
+    }
+
+    /// <summary>Loads the settings, and refuses the first watcher.</summary>
+    private sealed class FailingOnceJs : IJSRuntime
+    {
+        public List<DotNetObjectReference<SednaSettings>> References { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => InvokeAsync<TValue>(identifier, default, args);
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
+        {
+            if (identifier == "sednaUi.settings.load") return new((TValue)(object)new SednaUiSettings());
+            if (identifier != "sednaUi.watchSettings") return new(default(TValue)!);
+            References.Add((DotNetObjectReference<SednaSettings>)args![0]!);
+            return References.Count == 1
+                ? ValueTask.FromException<TValue>(new JSException("watch"))
+                : new((TValue)(object)1);
+        }
+    }
+
+    private sealed class StepReference(Exception stop) : IJSObjectReference
+    {
+        public bool Disposed { get; private set; }
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => ValueTask.FromException<TValue>(stop);
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) =>
+            ValueTask.FromException<TValue>(stop);
+
+        public ValueTask DisposeAsync()
+        {
+            Disposed = true;
+            return default;
+        }
+    }
+
     [Theory]
     [InlineData("comfortable")]
     [InlineData("compact")]

@@ -59,6 +59,9 @@ internal sealed record ThemeResult(
 /// </remarks>
 internal static class BrandCssBuilder
 {
+    /// <summary>The longest value a token takes: over twice the library's own longest formula.</summary>
+    public const int MaxValueLength = 1000;
+
     private static readonly Regex Hex = new("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled);
     private static readonly Regex Whitespace = new(@"\s+", RegexOptions.Compiled);
 
@@ -162,6 +165,8 @@ internal static class BrandCssBuilder
     public static string? Refuse(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return "Empty. Reset the token instead to keep the library's value.";
+        if (value.Length > MaxValueLength)
+            return $"A value is at most {MaxValueLength} characters. This one is {value.Length}.";
         if (value.IndexOfAny([';', '{', '}', '<', '>']) >= 0)
             return "A value cannot contain ; { } < or >: it would end the declaration it is written in.";
         if (value.Contains("!important", StringComparison.OrdinalIgnoreCase))

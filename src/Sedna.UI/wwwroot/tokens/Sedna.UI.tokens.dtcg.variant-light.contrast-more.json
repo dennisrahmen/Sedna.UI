@@ -431,6 +431,14 @@
       "$type": "color",
       "$value": "{crimson.crimson-200}"
     },
+    "danger-bg-active": {
+      "$type": "color",
+      "$value": "{crimson.crimson-300}"
+    },
+    "danger-bg-hover": {
+      "$type": "color",
+      "$value": "{crimson.crimson-300}"
+    },
     "danger-border": {
       "$type": "color",
       "$value": "{crimson.crimson-800}"
@@ -494,39 +502,11 @@
     },
     "go-bg-active": {
       "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.1333,
-          0.7725,
-          0.3686
-        ],
-        "alpha": 0.14,
-        "hex": "#22c55e"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--green-500) 14%, transparent)"
-        }
-      }
+      "$value": "{green.green-300}"
     },
     "go-bg-hover": {
       "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.1333,
-          0.7725,
-          0.3686
-        ],
-        "alpha": 0.11,
-        "hex": "#22c55e"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--green-500) 11%, transparent)"
-        }
-      }
+      "$value": "{green.green-300}"
     },
     "go-border": {
       "$type": "color",
@@ -935,6 +915,14 @@
     "warn-bg": {
       "$type": "color",
       "$value": "{amber.amber-200}"
+    },
+    "warn-bg-active": {
+      "$type": "color",
+      "$value": "{amber.amber-300}"
+    },
+    "warn-bg-hover": {
+      "$type": "color",
+      "$value": "{amber.amber-300}"
     },
     "warn-border": {
       "$type": "color",

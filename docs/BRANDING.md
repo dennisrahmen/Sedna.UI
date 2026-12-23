@@ -450,10 +450,12 @@ The palette shifted; the transparency did not.
 | Skeleton base / sheen | 6% / 11% | 6% / 11% |
 | Progress track | 8% | 8% |
 | Brand tint | 14% | 10% |
-| Brand tint, strong | 24% | 20% |
+| Brand tint, strong | 24% | 16% |
 | Focus ring — filled / neutral / checkbox | 50% / 40% / 35% | 50% / 40% / 35% |
 | Input focus glow | 18% | 18% |
-| Status tint — base / hover / active | 12% / 20% / 28% | 8–10% / 14% / 20% |
+| Status tint, info and go — base / hover / active | 12% / 12% / 20%, the last two of the solid over the base | 8–10% / 11% / 14% |
+| Status tint, warn — base / hover / active | 12% / 20% / 24% | 10% / 11% / 14% |
+| Status tint, danger — base / hover / active | 15% / 25% / 35% | 8% / 11% / 14% |
 | Modal backdrop | 65% | 35% |
 | In-card overlay | 66% | 66% |
 | Spotlight dim | 62% | 42% |
@@ -519,8 +521,8 @@ family apart so "retrying" and "gave up" are not the same colour:
 
 | State | Background | Border | Text |
 |---|---|---|---|
-| attempting | amber 900 | amber 600 | amber 200 |
-| failed | crimson 900 | crimson 700 | crimson 400 |
+| attempting | amber 900, 72% over slate 950 | amber 600 | amber 200 |
+| failed | crimson 900, 72% over slate 950 | crimson 700 | crimson 400 |
 
 The failed state deliberately lands on the danger family's own steps, a step darker than `--danger-solid` and the same as `--danger-fg`: a dead
 circuit *is* danger-shaped, and borrowing the family rather than inventing one keeps a theme from

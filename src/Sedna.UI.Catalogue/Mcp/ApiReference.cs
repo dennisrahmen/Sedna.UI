@@ -145,7 +145,8 @@ internal sealed class ApiReference
 
     // ── Signatures ──────────────────────────────────────────────────────────
 
-    private static readonly NullabilityInfoContext Nullability = new();
+    // A context of its own each time: it caches in plain dictionaries, and calls run side by side.
+    private static NullabilityInfoContext Nullability => new();
 
     private static string Signature(MemberInfo member) => member switch
     {

@@ -44,9 +44,11 @@ function tips(g) {
         const bb = ele.isNode()
             ? ele.renderedBoundingBox({ includeLabels: false, includeOverlays: false })
             : ele.renderedBoundingBox({ includeLabels: false });
+        // The engine reckons in the canvas's own pixels, which a CSS zoom draws larger.
+        const z = cssZoomOf(g.host);
         return {
-            left: host.left + bb.x1, top: host.top + bb.y1, right: host.left + bb.x2, bottom: host.top + bb.y2,
-            width: bb.w, height: bb.h,
+            left: host.left + bb.x1 * z, top: host.top + bb.y1 * z, right: host.left + bb.x2 * z, bottom: host.top + bb.y2 * z,
+            width: bb.w * z, height: bb.h * z,
         };
     }
 
@@ -61,7 +63,8 @@ function tips(g) {
         if (y + t.height > stageBox.height - 8) y = r.top - stageBox.top - t.height - 6;
         x = Math.max(8, Math.min(x, stageBox.width - t.width - 8));
         y = Math.max(8, Math.min(y, stageBox.height - t.height - 8));
-        tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+        const z = cssZoomOf(tip);
+        tip.style.transform = `translate(${Math.round(x / z)}px, ${Math.round(y / z)}px)`;
     }
 
     const whereOf = r => [r.left, r.top, r.right, r.bottom, stage.clientWidth, stage.clientHeight].map(Math.round).join(' ');

@@ -54,7 +54,7 @@
     }
 
     // What the slider is worth in words: the readout's text, unit included.
-    function say(input, slot, out) {
+    function say(input, out) {
         var text = (out.textContent || '').replace(/\s+/g, ' ').trim();
         if (text && input.getAttribute('aria-valuetext') !== text) input.setAttribute('aria-valuetext', text);
     }
@@ -89,7 +89,7 @@
             out.style.setProperty('--range-at', String(ratio(input)));
             var slot = out.hasAttribute('data-range-value') ? out : out.querySelector('[data-range-value]');
             if (slot && slot.textContent !== input.value) slot.textContent = input.value;
-            if (slot) say(input, slot, out);
+            if (slot) say(input, out);
         }
     }
 
@@ -104,7 +104,7 @@
             var input = document.getElementById((out.getAttribute('for') || '').split(/\s+/)[0]);
             if (!input || input.tagName !== 'INPUT' || input.type !== 'range') continue;
             if (slot.textContent !== input.value) slot.textContent = input.value;
-            say(input, slot, out);
+            say(input, out);
         }
     }
 
@@ -121,7 +121,8 @@
         if (!(t instanceof HTMLInputElement) || t.type !== 'range') return;
         var box = t.parentElement;
         if (box && box.matches(BOX)) sync(box, t);
-        else syncReadouts();
+        // A range in a box may have a readout outside it as well.
+        syncReadouts();
     }
 
     function init() {

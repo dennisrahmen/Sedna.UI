@@ -294,7 +294,7 @@
 .stepper > * + * { margin-inline-start: -1px; }
 /* The focused control has to paint above its neighbour, or half its ring is
    covered. 1 is local stacking, not a rung on the documented scale. */
-.stepper .form-input:focus,
+.stepper .form-input:is(:focus, [aria-invalid="true"], [data-state="warn"]),
 .stepper .btn:focus-visible { position: relative; z-index: 1; }
 
 /* ── Date and time ──────────────────────────────────────────────────────────

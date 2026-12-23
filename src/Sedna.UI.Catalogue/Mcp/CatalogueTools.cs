@@ -53,7 +53,13 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
     private const int MaxSearchResults = 25;
     private const int MaxExamples = 5;
     private const int MaxClasses = 10;
-    private const int MaxMarkupBytes = 8 * 1024;
+
+    /// <summary>The markup one <c>get_example</c> answer carries whole, in characters: more than
+    /// the longest example, so one asked for alone is never cut.</summary>
+    internal const int MarkupBudget = 64 * 1024;
+
+    /// <summary>What an example that does not fit is cut to.</summary>
+    private const int CutMarkup = 8 * 1024;
 
     /// <summary>The mean tier at which a goal is a match on its words rather than on scattered
     /// letters — a word start in its sentence or a phrase — and is ranked above the pages.</summary>
@@ -242,6 +248,7 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         var found = ids.Select(index.Example).OfType<IndexedExample>().ToList();
         var missing = ids.Where(id => index.Example(id) is null).ToList();
 
+        var left = MarkupBudget;
         return new
         {
             meta = versions.For(installedVersion, found.SelectMany(Reported)),
@@ -253,7 +260,7 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
                 title = e.Title,
                 blurb = e.Blurb,
                 language = e.Language,
-                markup = Cap(e.Markup, out var truncated),
+                markup = Fit(e.Markup, ref left, out var truncated),
                 truncated,
                 classes = e.Classes,
                 csharp = e.Members,
@@ -809,20 +816,22 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             .Distinct(StringComparer.Ordinal);
 
     /// <summary>
-    /// Caps a markup value so one large example cannot become the whole response.
+    /// An example's markup, whole while the answer has room for it. Copied markup has to be
+    /// complete, so an example is cut only when the ones before it in the same call used the
+    /// room up, and the cut says to ask for it alone.
     /// </summary>
-    /// <remarks>
-    /// Nothing is close to the cap today. It exists so a future 300-line example
-    /// cannot silently blow a context window.
-    /// </remarks>
-    private static string Cap(string markup, out bool truncated)
+    private static string Fit(string markup, ref int left, out bool truncated)
     {
-        truncated = markup.Length > MaxMarkupBytes;
-        if (!truncated) return markup;
+        truncated = markup.Length > left;
+        if (!truncated)
+        {
+            left -= markup.Length;
+            return markup;
+        }
 
         // Cut at a tag boundary, so the result is still parseable.
-        var cut = markup.LastIndexOf('<', MaxMarkupBytes);
-        return markup[..(cut > 0 ? cut : MaxMarkupBytes)]
-               + "\n<!-- truncated; see the page for the rest -->";
+        var cut = markup.LastIndexOf('<', Math.Min(CutMarkup, markup.Length - 1));
+        return markup[..(cut > 0 ? cut : Math.Min(CutMarkup, markup.Length))]
+               + "\n<!-- truncated; call get_example with this id alone for the whole of it -->";
     }
 }

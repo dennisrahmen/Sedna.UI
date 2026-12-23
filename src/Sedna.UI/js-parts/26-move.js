@@ -12,8 +12,8 @@
    dialog a step, Shift four steps, and Home puts it back; dragging it works too. Escape during a
    drag puts the dialog back where the drag began and closes nothing.
 
-   Two properties on the dialog say where it is, `--move-x` and `--move-y`, in pixels from where the
-   stylesheet puts it, and nothing else is written. It keeps them when it closes, so it opens where
+   Two properties on the dialog say where it is, `--move-x` and `--move-y`, in the dialog's own pixels
+   from where the stylesheet puts it, and nothing else is written. It keeps them when it closes, so it opens where
    the reader left it. The header never leaves the window: its full height stays inside, and enough
    of its width to take hold of, checked again when the dialog opens and when the window resizes.
 
@@ -45,11 +45,12 @@
     function place(d, x, y) {
         var was = at(d), head = (d.querySelector('.modal-header') || d).getBoundingClientRect();
         if (d.open && head.width) {
-            var root = document.documentElement, keep = Math.min(KEEP, head.width);
-            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, x - was.x));
-            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, y - was.y));
-            x = was.x + dx;
-            y = was.y + dy;
+            // The header is measured as it is drawn, which under a CSS zoom is not the dialog's own pixels.
+            var root = document.documentElement, keep = Math.min(KEEP, head.width), z = ui._.zoomOf(d);
+            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, (x - was.x) * z));
+            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, (y - was.y) * z));
+            x = was.x + dx / z;
+            y = was.y + dy / z;
         }
         x = Math.round(x);
         y = Math.round(y);
@@ -84,7 +85,8 @@
     var drag = null;
 
     document.addEventListener('pointerdown', function (e) {
-        if (drag || e.button !== 0 || e.defaultPrevented || !(e.target instanceof Element)) return;
+        // Control and a click is a Mac's secondary click.
+        if (drag || e.button !== 0 || e.ctrlKey || e.defaultPrevented || !(e.target instanceof Element)) return;
         var head = e.target.closest('.modal-header');
         var d = head ? dialogOf(head.closest('dialog')) : null;
         if (!d || !d.open) return;
@@ -93,13 +95,14 @@
             if (control && head.contains(control)) return;
         }
         var from = at(d);
-        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from };
+        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from, zoom: ui._.zoomOf(d) };
         try { head.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has gone already */ }
     });
 
     document.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        place(drag.d, drag.from.x + e.clientX - drag.x, drag.from.y + e.clientY - drag.y);
+        if (!drag.d.isConnected) { drag = null; return; }
+        place(drag.d, drag.from.x + (e.clientX - drag.x) / drag.zoom, drag.from.y + (e.clientY - drag.y) / drag.zoom);
     });
 
     function end(e) { if (drag && e.pointerId === drag.id) drag = null; }
@@ -157,7 +160,12 @@
     }
 
     function opened(d) {
-        if (d.tagName !== 'DIALOG' || !d.open) return;
+        if (d.tagName !== 'DIALOG') return;
+        if (!d.open) {
+            // Closed under the pointer, by a timer or a render: opened again, it is not still held.
+            if (drag && drag.d === d) drag = null;
+            return;
+        }
         if (d.matches('.modal--floating')) index(d);
         settle(d);
     }
@@ -165,6 +173,13 @@
     new MutationObserver(function (records) {
         for (var i = 0; i < records.length; i++) opened(records[i].target);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
+
+    // One the server rendered open never had its attribute change.
+    function openedAlready() {
+        document.querySelectorAll('dialog.modal[data-movable][open], dialog.modal--floating[open]').forEach(opened);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openedAlready);
+    else openedAlready();
 
     window.addEventListener('resize', function () {
         document.querySelectorAll('dialog.modal[data-movable][open]').forEach(settle);

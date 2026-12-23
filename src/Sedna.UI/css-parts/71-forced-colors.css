@@ -36,7 +36,6 @@
            and a muted line in it reads as disabled; the disabled ink and the placeholder
            keep it, so each is still told from a typed value. */
         --muted:           CanvasText;
-        --disabled-fg:     GrayText;
         --placeholder:     GrayText;
         --field-border:    CanvasText;
         --control-border:  CanvasText;

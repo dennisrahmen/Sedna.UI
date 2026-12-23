@@ -15,9 +15,9 @@
 # merge it dates, so a committed copy was out of date the moment a release was cut
 # and took a pull request of its own to catch up. It is generated instead: CI and
 # release.yml run this before the build, a developer runs it after cloning and after
-# fetching a new tag, and the catalogue image, built without .git, takes the latest
-# release's copy, which release.yml attaches to every GitHub release. The running
-# site re-reads that copy every hour (ReleasedHistory, in the catalogue), so a tag
+# fetching a new tag, and the catalogue image generates it from tags it fetches
+# itself. release.yml attaches the release's copy to every GitHub release, and the running
+# site re-reads that copy every few minutes (ReleasedHistory, in the catalogue), so a tag
 # made after the last deploy is dated without a redeploy. See docs/releasing.md.
 #
 # Written to src/Sedna.UI/Contract/, outside wwwroot: the library embeds it in its
@@ -47,6 +47,11 @@
 # JavaScript and C# snippet in the catalogue as brand new, and warned an agent
 # off a capability its pinned version already had.
 set -euo pipefail
+
+if (( BASH_VERSINFO[0] < 4 )); then
+    echo "::error::$(basename "$0") needs bash 4 or later, and this is $BASH_VERSION. macOS ships 3.2: brew install bash, and put it first in PATH." >&2
+    exit 1
+fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 inventory="$root/build/css-inventory.sh"

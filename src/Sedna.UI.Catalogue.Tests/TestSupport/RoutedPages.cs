@@ -27,20 +27,9 @@ internal static class RoutedPages
             .OrderBy(t => t, StringComparer.Ordinal)
             .ToList();
 
-    public static TheoryData<string> AsTheoryData()
-    {
-        var data = new TheoryData<string>();
-        foreach (var route in All) data.Add(route);
-
-        // A reflection query that silently matches nothing makes every assertion
-        // over it pass vacuously — the same hazard the static catalogue's glob had.
-        Assert.NotEmpty(data);
-        return data;
-    }
-
     /// <summary>
     /// The routes this run's scans walk: all of them, or the share <c>SEDNA_UI_SHARD</c> names.
-    /// Only the classes tagged <see cref="ScanKind"/> read this; every other test keeps <see cref="All"/>.
+    /// Only the tests tagged <see cref="ScanKind"/> read this; every other test keeps <see cref="All"/>.
     /// </summary>
     public static IReadOnlyList<string> Scanned => Shard.Current.Select(All);
 

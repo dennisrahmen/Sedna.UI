@@ -71,8 +71,10 @@
         return Math.ceil(Math.round(height * 1e4) / 100) / 100 + 'px';
     }
 
+    // In the element's own pixels, which the property is written in: under a CSS zoom — a
+    // kiosk frame — the box is drawn larger than that.
     function height(el) {
-        return el.getBoundingClientRect().height;
+        return el.getBoundingClientRect().height / ui._.zoomOf(el);
     }
 
     function note(want, host, prop, value) {
@@ -208,10 +210,11 @@
             var bar = bars[i], scroller = ui._.scrollerOf(bar), edge = 0, pad = 0;
             if (scroller) {
                 var box = scroller.getBoundingClientRect();
-                edge = box.top + scroller.clientTop;
-                pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+                var z = ui._.zoomOf(scroller);
+                edge = box.top + scroller.clientTop * z;
+                pad = (parseFloat(getComputedStyle(scroller).paddingTop) || 0) * z;
             }
-            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0);
+            var at = edge + pad + (parseFloat(getComputedStyle(bar).top) || 0) * ui._.zoomOf(bar);
             bar.toggleAttribute('data-stuck', Math.abs(bar.getBoundingClientRect().top - at) <= 0.5);
         }
     }
@@ -248,8 +251,8 @@
     // where they are.
     function clear(el) {
         if (!el.isConnected || !el.matches(':focus-visible')) return;
-        var style = getComputedStyle(el);
-        var top = parseFloat(style.scrollMarginTop) || 0, bottom = parseFloat(style.scrollMarginBottom) || 0;
+        var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
+        var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
         if (!top && !bottom) return;
         var scrollers = scrollersOf(el);
         // A pass moves the element in each scroller that has a part over it, nearest first. What is over it is
@@ -258,10 +261,11 @@
         for (var pass = 0; pass < scrollers.length; pass++) {
             var moved = false;
             for (var i = 0; i < scrollers.length; i++) {
-                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge;
+                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge, z = 1;
                 if (scroller) {
                     var box = scroller.getBoundingClientRect();
-                    edge = { top: box.top + scroller.clientTop, bottom: box.top + scroller.clientTop + scroller.clientHeight };
+                    z = ui._.zoomOf(scroller);
+                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z };
                 } else {
                     edge = { top: 0, bottom: document.documentElement.clientHeight };
                 }
@@ -276,7 +280,7 @@
                 }
                 if (!by) continue;
                 moved = true;
-                if (scroller) scroller.scrollBy({ top: by, behavior: 'instant' });
+                if (scroller) scroller.scrollBy({ top: by / z, behavior: 'instant' });
                 else window.scrollBy({ top: by, behavior: 'instant' });
             }
             if (!moved) break;

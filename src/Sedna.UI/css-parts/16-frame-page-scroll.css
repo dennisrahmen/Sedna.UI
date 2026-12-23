@@ -77,7 +77,18 @@
     .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-frame:fullscreen,
     .code-block pre, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
     .drag-board, .media-transcript > ol, .palette-list, .cal-week-body, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
-    .inbox-list, .artifact-body, .output, .workflow) { position: relative; }
+    .inbox-list, .artifact-body, .output, .workflow, .menu) { position: relative; }
+
+/* A scroller that is a column keeps its children's height and scrolls. As flex items they would
+   shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
+   height it stops at, so in a low window it was squeezed to a sliver with its buttons cut off. A
+   child that scrolls down on its own still gives way: nothing in it is out of reach. At no
+   specificity, so `flex: 1` on a child stands. `ScrollerContainmentTests` reads the stylesheet for
+   scrollers missing here. */
+:where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
+    .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
+    .menu, .chart-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week-body, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
    A box that sticks to an edge of what scrolls covers whatever scrolls under it, and

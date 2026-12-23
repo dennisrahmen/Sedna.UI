@@ -210,7 +210,7 @@
         // it further up lifts it off that edge and shows the page through the gap; a sheet
         // resting lower may be dragged up as far as that.
         drag.dy = Math.max(-drag.rest, e.clientY - drag.y0);
-        drag.sheet.style.transform = 'translateY(' + (drag.rest + drag.dy) + 'px)';
+        drag.sheet.style.transform = 'translateY(' + (drag.rest + drag.dy) / ui._.zoomOf(drag.sheet) + 'px)';
     });
 
     function finish(e) {

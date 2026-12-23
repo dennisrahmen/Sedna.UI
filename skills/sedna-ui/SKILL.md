@@ -60,13 +60,13 @@ beside an icon, a dot, a count, a checkbox or a badge as an element: a `<span>` 
 only utility classes.
 
 ```html
-<button class="btn"><i class="ri-check-line"></i> <span>Approve</span></button>
+<button class="btn" type="button"><i class="ri-check-line"></i> <span>Approve</span></button>
 <label class="form-check"><input type="checkbox" /> <span>Notify me</span></label>
 ```
 
 The library centres what is drawn, not the boxes: an icon on the middle of its glyph, a word on the
 middle of its capitals. A word that is the row's own text node is set where its font puts it, up to a
-pixel off, because no rule can reach it. Text on its own — `<button class="btn">Save</button>` — needs
+pixel off, because no rule can reach it. Text on its own — `<button class="btn" type="button">Save</button>` — needs
 nothing: the library centres it.
 
 A label of the app's own is centred on its capitals when it is a direct child of a `.sedna-row` or
@@ -391,11 +391,11 @@ only **redefine tokens the library already declares** — normally the main colo
 `--base` — from which every shade, text colour, edge, tint and ring follows. A role (`--brand-hover`, `--go-fg`) is set
 only when the one worked out is not wanted.
 
-Every colour token it redefines sits inside the two `@media (forced-colors: none) and …` blocks of the
-library's getting-started page — not in the system's high contrast, and not in the app's `data-contrast="more"`;
-a radius, a width or a font sits outside them. A reader whose system forces its own colours, or asks for
-more contrast, gets the library's tokens, and an unlayered colour of this app's outside the wrappers would
-replace them.
+The main colours are written plain at `:root`, and so is a radius, a width or a font. Only a role set by hand
+sits inside the two `@media (forced-colors: none) and …` blocks of the library's getting-started page — not in
+the system's high contrast, and not in the app's `data-contrast="more"`. A reader whose system forces its own
+colours, or asks for more contrast, gets the library's roles, and an unlayered role of this app's outside the
+blocks would replace them.
 
 **Never declare a new `--` name that the library does not define.** A future library version may
 introduce that exact name with a different meaning, and this app would silently break on upgrade.

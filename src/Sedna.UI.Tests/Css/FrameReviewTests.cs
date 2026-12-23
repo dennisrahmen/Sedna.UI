@@ -91,13 +91,13 @@ public class FrameReviewTests : ScriptTestBase
         var colours = await page.EvaluateAsync<string[]>(
             """
             () => {
-              const c = (id, prop) => getComputedStyle(document.getElementById(id))[prop];
+              const c = (id, prop) => sednaColour.rgba(getComputedStyle(document.getElementById(id))[prop]).join(' ');
               return [c('bar', 'borderBottomColor'), c('start', 'borderInlineEndColor'), c('section', 'borderInlineStartColor'),
                       c('btn', 'borderInlineStartColor'), c('widget', 'borderInlineStartColor')];
             }
             """);
 
-        Assert.All(colours, c => Assert.Equal("rgb(255, 0, 0)", c));
+        Assert.All(colours, c => Assert.Equal("255 0 0 1", c));
         Assert.Empty(errors);
     }
 

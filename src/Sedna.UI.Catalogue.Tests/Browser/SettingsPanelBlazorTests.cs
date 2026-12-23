@@ -17,7 +17,7 @@ public class SettingsPanelBlazorTests(CatalogueAppFixture app)
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/script"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         var attribute = "() => document.documentElement.getAttribute('data-contrast')";
 
         await page.Locator("label:has(input[name='ex-contrast'])", new() { HasText = "High" }).ClickAsync();

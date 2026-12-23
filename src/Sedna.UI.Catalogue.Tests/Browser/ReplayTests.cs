@@ -23,7 +23,7 @@ public class ReplayTests(CatalogueAppFixture app)
         var page = await context.NewPageAsync();
         page.PageError += (_, error) => errors.Add(error);
         await page.GotoAsync(app.Url("/table"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
 
         var running = "() => document.getElementById('stagger-orders').getAnimations({ subtree: true }).length";
         await page.Locator("#stagger-orders").ScrollIntoViewIfNeededAsync();

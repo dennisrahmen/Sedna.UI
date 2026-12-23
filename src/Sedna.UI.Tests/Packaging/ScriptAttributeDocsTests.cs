@@ -54,6 +54,60 @@ public class ScriptAttributeDocsTests
 }
 
 /// <summary>
+/// The C# documentation names what the script takes: every settings key, and every event the
+/// library registers.
+/// </summary>
+public class InteropDocsTests
+{
+    private static string Interop(string file) => File.ReadAllText(Path.Combine(Assets.ProjectDir, "Interop", file));
+
+    [Fact]
+    public void Every_settings_key_the_script_loads_is_documented_on_SaveSettingAsync()
+    {
+        var script = File.ReadAllText(Path.Combine(Assets.ProjectDir, "js-parts", "10-settings.js"));
+        var load = script[script.IndexOf("load: function", StringComparison.Ordinal)..script.IndexOf("save: function", StringComparison.Ordinal)];
+        var keys = Regex.Matches(load, @"^\s+(?<k>[a-z]+):\s", RegexOptions.Multiline).Select(m => m.Groups["k"].Value)
+            .Where(k => k != "load").ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("theme", keys);
+
+        var source = Interop("ISednaUi.cs");
+        var end = source.IndexOf("Task SaveSettingAsync(", StringComparison.Ordinal);
+        var doc = source[source.LastIndexOf("/// <summary>", end, StringComparison.Ordinal)..end];
+        var key = Regex.Match(doc, @"<param name=""key"">(.*?)</param>", RegexOptions.Singleline).Value;
+        var value = Regex.Match(doc, @"<param name=""value"">(.*?)</param>", RegexOptions.Singleline).Value;
+
+        Assert.All(keys, k => Assert.Contains($"<c>{k}</c>", key, StringComparison.Ordinal));
+        Assert.All(keys, k => Assert.Contains($"<c>{k}</c> takes", Regex.Replace(value, @"\s*///\s*", " "), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_registered_event_is_named_in_the_EventHandlers_summary()
+    {
+        var source = Interop("EventHandlers.cs");
+        var registered = Regex.Matches(source, @"\[EventHandler\(""(?<e>[a-z-]+)""").Select(m => m.Groups["e"].Value).ToList();
+        Assert.NotEmpty(registered);
+
+        // "-open" after "@onsedna-graph-select" is short for "@onsedna-graph-open".
+        var named = new HashSet<string>(StringComparer.Ordinal);
+        var family = "";
+        foreach (Match m in Regex.Matches(source[..source.IndexOf("</summary>", StringComparison.Ordinal)], @"<c>(?:@(?<full>onsedna-[a-z-]+)|(?<short>-[a-z-]+))</c>"))
+        {
+            if (m.Groups["full"].Success)
+            {
+                named.Add(m.Groups["full"].Value);
+                family = m.Groups["full"].Value[..m.Groups["full"].Value.LastIndexOf('-')];
+            }
+            else
+            {
+                named.Add(family + m.Groups["short"].Value);
+            }
+        }
+
+        Assert.Equal(registered.Order(StringComparer.Ordinal), named.Order(StringComparer.Ordinal));
+    }
+}
+
+/// <summary>
 /// Every member the script puts on <c>sednaUi</c> has a row in the JavaScript table of
 /// <c>docs/architecture.md</c>, which is where an app finds what it may call.
 /// </summary>

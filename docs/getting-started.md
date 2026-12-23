@@ -157,6 +157,21 @@ and the default prefix is fine.
 
 A stored choice always wins over this default; it only ever governs a first-time visitor.
 
+`sedna.dir` and `sedna.lang` are the two that are only applied **once stored**. Both are attributes the
+host page declares about itself, so with nothing stored `<html dir>` and `<html lang>` are left exactly
+as written — the library never infers a document's direction or language from the browser's.
+
+Override the prefix only when **two apps share one origin** — for example `example.com/app-a` and
+`example.com/app-b` behind one reverse proxy, which is a single origin and therefore one `localStorage`.
+It also matters for `langCookie`, since cookies are not origin-scoped the way `localStorage` is.
+
+If you override it, set the same value in both places or the theme is not found on reload:
+
+```html
+<script src="_content/Sedna.UI/js/Sedna.UI.boot.js" data-prefix="app-a."></script>
+<script>sednaUi.configure({ storagePrefix: 'app-a.' });</script>
+```
+
 ### The default theme
 
 An app that registers a theme of its own as `Default` sets the same name on the boot script, and
@@ -170,7 +185,7 @@ renders it from the options rather than retyping it:
 ```
 
 `SednaUiBrand.ToCss` emits `Default`'s palette at bare `:root` and every other registered theme at
-`[data-theme="<name>"]`, so the name the browser stamps decides which palette a first visit gets.
+`:root[data-theme="<name>"]`, so the name the browser stamps decides which palette a first visit gets.
 Left at `sedna` while the app's default is its own theme, a visitor with nothing stored is stamped
 `data-theme="sedna"` — which selects the built-in palette if Sedna is also registered, and otherwise
 names a theme no block answers to.
@@ -234,21 +249,6 @@ if (zone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var tz)
 Call it from `OnAfterRenderAsync(firstRender: true)` — it is interop, so it cannot run while
 prerendering. The cookie is what the first server render reads; this is what the first session reads,
 and it is an IANA id rather than an offset, which is only true until that zone's next transition.
-
-`sedna.dir` and `sedna.lang` are the two that are only applied **once stored**. Both are attributes the
-host page declares about itself, so with nothing stored `<html dir>` and `<html lang>` are left exactly
-as written — the library never infers a document's direction or language from the browser's.
-
-Override it only when **two apps share one origin** — for example `example.com/app-a` and
-`example.com/app-b` behind one reverse proxy, which is a single origin and therefore one `localStorage`.
-It also matters for `langCookie`, since cookies are not origin-scoped the way `localStorage` is.
-
-If you override it, set the same value in both places or the theme is not found on reload:
-
-```html
-<script src="_content/Sedna.UI/js/Sedna.UI.boot.js" data-prefix="app-a."></script>
-<script>sednaUi.configure({ storagePrefix: 'app-a.' });</script>
-```
 
 ## Text size
 
@@ -323,16 +323,6 @@ palette and never read them, and in high contrast the library's roles are worked
 readable. A radius, a width or a font goes outside any wrapper. The theme builder writes exactly this. Set the main
 colours on `:root` (or `<html>`), not on a descendant: the ramps are worked out at `:root`.
 
-The main colours themselves are the same in both variants and need only `:root`.
-
-The main colours go inside `@media (forced-colors: none)`: when a reader's system forces its own colours,
-the library maps every colour token to the reader's palette. They apply in high contrast too, because the
-high-contrast roles are worked out from them and stay readable. A role you set by hand takes the two
-blocks `@media (forced-colors: none) and (not (prefers-contrast: more))` and
-`@media (forced-colors: none) and (prefers-contrast: more)` (the second with `[data-contrast="off"]`), since
-the library has measured the high-contrast roles. A radius, a width or a font goes outside them. The theme
-builder writes exactly this.
-
 Redefine only tokens the library already declares. **Never declare a new `--` name the library does not
 define** — a future version may introduce that name with a different meaning and your app breaks on
 upgrade.
@@ -380,7 +370,7 @@ builder.Services.AddSednaUi(o =>
 ```
 
 `SednaBrandStyle` reads the registered themes from DI and writes the main colours into `<head>` —
-`:root { … }` for `Default`, `[data-theme="<name>"] { … }` for every other registered theme.
+`:root { … }` for `Default`, `:root[data-theme="<name>"] { … }` for every other registered theme.
 `SednaTheme.Sedna` is the built-in; a new theme is a name and its colours, and both variants follow from
 them:
 
@@ -411,8 +401,8 @@ install. Add the stylesheet:
 Then use the classes on an `<i>`:
 
 ```html
-<button class="btn btn--go btn--solid"><i class="ri-check-line"></i> <span>Approve</span></button>
-<button class="btn" aria-label="Refresh"><i class="ri-refresh-line"></i></button>
+<button class="btn btn--go btn--solid" type="button"><i class="ri-check-line"></i> <span>Approve</span></button>
+<button class="btn" type="button" aria-label="Refresh"><i class="ri-refresh-line"></i></button>
 ```
 
 Browse the full set at <https://remixicon.com>. Every catalogue example uses these class names.
@@ -480,7 +470,7 @@ builder.Services.AddSednaUi();
 
 That registers `ISednaUi`, a typed wrapper over the browser API — `ToastAsync`, `ShowModalAsync`,
 `CopyTextAsync`, `SaveSettingAsync`, the command palette, and the rest of `sednaUi` — plus
-`ISednaSettings` and `ISednaOverlays`.
+`ISednaSettings`, `ISednaOverlays`, `ISednaGraphs` and `ISednaEditors`.
 
 To present a modal, drawer or sheet that is its own component, place the host once in the layout,
 inside the interactive render tree:
@@ -569,10 +559,14 @@ The catalogue has an MCP server. Add one URL:
 | Tool | What it answers |
 |---|---|
 | `search` | "What is there for a sortable table with status badges?" Returns references, never markup. |
+| `get_guide` | Which part answers what the app's user has to do, and how to compose a page with it. |
 | `get_example` | The exact markup for an example, byte-for-byte what the site renders. |
 | `describe_class` | What a class does: its rules from the shipped stylesheet, its layer, its variants, and the attributes and pseudo-classes that put it in a state. |
 | `get_page` | Everything on one page, or the list of pages. |
 | `get_tokens` | The design tokens, for writing `brand.css`. |
+| `check_markup` | Which classes in markup you wrote the stylesheet does not declare, or a release renamed. |
+| `describe_api` | A C# or `sednaUi` member: its signatures, its documentation and the examples that use it. |
+| `get_changes` | What changed between two releases, for an upgrade. |
 | `get_integration_guide` | This document, the branding recipe, the JavaScript surface, the rules, the graph's or the editor's reference, or — when upgrading — every class each release renamed. |
 
 Pass `installedVersion` and the response names anything your version does not have.

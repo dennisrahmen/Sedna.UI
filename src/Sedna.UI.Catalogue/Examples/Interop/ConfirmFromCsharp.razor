@@ -8,8 +8,8 @@
 </div>
 
 @* The confirmation is ordinary markup: its words, its buttons and their order are the
-   app's. Each button's value becomes the dialog's returnValue, and the safe choice comes
-   first in source order, which is the one showModal() focuses. *@
+   app's. Each button's value becomes the dialog's returnValue, and autofocus puts the
+   focus on the safe choice. *@
 <dialog id="discard-reservation" class="modal modal--sm" aria-labelledby="discard-reservation-title">
     <form method="dialog">
         <div class="modal-header">

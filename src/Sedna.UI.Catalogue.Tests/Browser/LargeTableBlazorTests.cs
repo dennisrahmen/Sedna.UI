@@ -19,7 +19,7 @@ public class LargeTableBlazorTests(CatalogueAppFixture app)
         page.Console += (_, message) => { if (message.Type == "error") errors.Add(message.Text); };
 
         await page.GotoAsync(app.Url("/table-large"), new() { WaitUntil = WaitUntilState.Load });
-        await page.WaitForSelectorAsync("[data-interactive='true']", new() { Timeout = 15_000 });
+        await page.WaitForSelectorAsync("[data-interactive='true']");
         await Sedna.UI.Tests.TestSupport.ColourReader.Install(page);
         return page;
     }

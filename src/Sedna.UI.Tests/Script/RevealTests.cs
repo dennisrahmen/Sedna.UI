@@ -135,4 +135,22 @@ public class RevealTests : ScriptTestBase
         Assert.Null(await page.GetAttributeAsync("#pw", "data-sedna-revealed"));
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task A_submit_masks_a_field_without_an_id_and_its_button_says_so()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled("""
+            <form onsubmit="return false"><div class="input-group">
+              <input class="form-input" type="password" value="a" aria-label="Password">
+              <button class="input-reveal" id="near" type="button" data-reveal aria-pressed="false" aria-label="Show password"></button>
+            </div><button id="send">Sign in</button></form>
+            """);
+        await page.ClickAsync("#near");
+        Assert.Equal("true", await page.GetAttributeAsync("#near", "aria-pressed"));
+        await page.ClickAsync("#send");
+        Assert.Equal("password", await page.GetAttributeAsync("input", "type"));
+        Assert.Equal("false", await page.GetAttributeAsync("#near", "aria-pressed"));
+        Assert.Empty(errors);
+    }
 }
