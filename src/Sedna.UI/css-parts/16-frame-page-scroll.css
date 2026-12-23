@@ -66,6 +66,19 @@
     .layout--flow:has(> .content > .bottombar) > .content > .page { --page-sticky-bottom: var(--bottombar-reach); }
 }
 
+/* Every other scroller holds what is positioned inside it, for the reason `.page` does: a
+   `.visually-hidden` column head or button label is absolutely positioned, and a scroller that is
+   not its containing block neither clips it nor scrolls it, so a table wider than its frame made
+   the whole page scroll sideways into nothing. At no specificity, so a scroller that is placed —
+   a sticky contents list, a panel — keeps its own position. A new scroller is added here
+   (`ScrollerContainmentTests` reads the stylesheet for them). */
+:where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
+    .nav-scroll, .nav-areas-list, .topbar-nav, .modal-body, .deck-body, .drawer-body, .editor-body, .md-preview, .markdown-body pre, .markdown-body table,
+    .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-frame:fullscreen,
+    .code-block pre, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
+    .drag-board, .media-transcript > ol, .palette-list, .cal-week-body, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
+    .inbox-list, .artifact-body, .output, .workflow) { position: relative; }
+
 /* ── How far sticky parts reach ─────────────────────────────────────────────
    A box that sticks to an edge of what scrolls covers whatever scrolls under it, and
    the browser does not know: Tab to a field that is already on screen but under the bar

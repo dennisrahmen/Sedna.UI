@@ -6,7 +6,7 @@
    The presenter for markup the app wrote: a `.modal`, a `.drawer` or a `.sheet`,
    each a <dialog>.
 
-   NOT MODAL — data-modeless. A drawer or a sheet that carries `data-modeless` is
+   NOT MODAL — data-modeless. A drawer, a sheet or a `.modal--floating` that carries `data-modeless` is
    opened with show() instead: no backdrop, nothing behind it made inert and no focus
    trap, so the page stays usable while it is open — a filter panel the reader keeps
    beside the list it filters. Everything else is the same: show() resolves with its

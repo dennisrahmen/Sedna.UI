@@ -15,6 +15,8 @@
      </div>
 
    `.voice-caption-interim` is the words the recogniser may still change.
+   `.voice-caption--wide` takes the width it is given instead of a short column: the subtitle
+   line of a wall screen, where a sentence belongs on one line.
    `.voice-bars` is the agent's voice; `.voice-bars--mine` the reader's. A recorded clip
    is `.audio-wave`, not this — bars here follow a live level, not a stored one.
    `.btn-mic[data-state]` — listening, muted — on any `.btn`; listening rings out with
@@ -37,6 +39,7 @@
     line-height: 1.45;
     text-wrap: balance;
 }
+.voice-caption--wide { inline-size: 100%; max-inline-size: none; }
 .voice-caption-interim { color: var(--muted); }
 .voice-controls { display: flex; align-items: center; gap: var(--space-6); }
 .voice-controls > .btn { inline-size: var(--control-height-lg); min-height: var(--control-height-lg); padding: 0; border-radius: 50%; justify-content: center; }

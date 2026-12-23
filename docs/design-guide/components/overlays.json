@@ -1,7 +1,7 @@
 [
   {
     "page": "/modal",
-    "useFor": "A question the reader has to answer before anything else happens: a confirmation, a short prompt, an edit that must be saved or cancelled, a first-run welcome. A click on the backdrop closes it like Escape; a form with something typed into it says closedby=\"closerequest\" so a stray click does not lose the work. A button on the page opens it with command=\"show-modal\" and commandfor, and the safe or main button in it carries autofocus. It fades as it opens and as it closes.",
+    "useFor": "A question the reader has to answer before anything else happens: a confirmation, a short prompt, an edit that must be saved or cancelled, a first-run welcome. A click on the backdrop closes it like Escape; a form with something typed into it says closedby=\"closerequest\" so a stray click does not lose the work. A button on the page opens it with command=\"show-modal\" and commandfor, and the safe or main button in it carries autofocus. It fades as it opens and as it closes. A question that may wait while the reader works is a .modal--floating with data-modeless, which blocks nothing, and data-movable lets the reader put it aside.",
     "combineWith": [
       { "page": "/button#in-a-footer-row", "how": "The answer in .modal-footer: Cancel first in the source, the confirming button last and the only filled one." },
       { "page": "/form#fields", "how": "A prompt's fields in .modal-body, the whole panel in one form so Enter submits it." },
@@ -16,8 +16,8 @@
       { "text": "Telling the reader something that needs no answer", "instead": "/toast" },
       { "text": "Looking at one picture large", "instead": "/media#looking-at-one-large" }
     ],
-    "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large" ],
-    "stamp": "d7c73aa9cd790aa6"
+    "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "keep-working-while-a-question-waits", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large" ],
+    "stamp": "ca62f5531a545445"
   },
   {
     "page": "/drawer",
@@ -36,8 +36,8 @@
       { "text": "A panel always beside the content on a wide screen", "instead": "/grid#main-column-and-aside" },
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
-    "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant" ],
-    "stamp": "9adc77844f0e499d"
+    "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant", "keep-working-while-a-question-waits" ],
+    "stamp": "36fbede3bf46d4bc"
   },
   {
     "page": "/palette",

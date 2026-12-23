@@ -201,7 +201,9 @@ how a label written beside a value leaves with it. `[data-graph-icon]` takes the
 record's tone.
 
 - **Tooltip** — `[data-graph-tip]` inside the graph; `[data-graph-tip="edge"]` for links. Without one,
-  the library's hover-hint bubble says the record's name and `meta`.
+  the library's hover-hint bubble says the record's name and `meta`. Either follows its record while it
+  shows — the view moved, a layout, a record that took another size — and goes when the record leaves
+  the frame.
 - **Menu** — `[data-graph-menu]` on a `.menu` inside the graph, opened by a right click, a long press or
   the context-menu key. Its `data-graph-action` items act on that record, and an item that does not
   apply hides itself — `open` without a `data-href`, `expand` on a record that is no folded group;

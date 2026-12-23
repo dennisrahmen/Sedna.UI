@@ -112,6 +112,25 @@
             480/490, so a modal opened from inside one still covers it.
         </p>
     </CatSnippet>
+
+    <CatExample TExample="Examples.Interop.ModalFloating" Title="Floating window" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; open both, drag one by its header, and go on using the page.</strong>
+            <code>.modal--floating</code> with <code>data-modeless</code> is a small window that never blocks
+            the page: no backdrop, no focus trap, nothing behind it inert. It opens under the topbar, above the
+            page and under a real modal, and a second one opens a step down and across. It is awaited like any
+            other dialog, and <kbd>Escape</kbd> with the focus inside it closes it. Use it for a question the
+            reader may leave open while they work; one that must be answered first is a plain modal.
+        </p>
+        <p>
+            <code>data-movable</code> lets the reader drag any <code>dialog.modal</code> by its header, never
+            out of the window. Dragging is not the only way: write a <code>data-move-handle</code> button in the
+            header, which the arrow keys move &mdash; <kbd>Shift</kbd> for four steps, <kbd>Home</kbd> to put it
+            back &mdash; and a button that calls <code>ISednaUi.MoveDialogAsync(id, x, y)</code> for a reader who
+            points but cannot drag. Opening moves the focus into the window; put <code>autofocus</code> on the
+            control that should have it.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <div class="callout callout--info">
@@ -140,6 +159,14 @@
             and 240px here so the demo fits the page. <strong>One thing is still markup:</strong> a body
             that scrolls and holds nothing focusable needs <code>tabindex="0"</code> with a
             <code>role</code> and a name, as this one has, so a keyboard reader can scroll it.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Modal.WithTabs" Title="Tabs in a dialog" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; open it.</strong> The <a href="/tabs">tab strip</a> goes between the header
+            and the body, and the panels straight into the body. A panel that is not selected takes no room
+            there, the body's gap included, so every tab's content starts at the same height.
         </p>
     </CatExample>
 

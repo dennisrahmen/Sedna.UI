@@ -2722,6 +2722,9 @@ function minimap(g, canvas) {
    records with different fields. `[data-graph-icon]` takes the record's icon class.
    `data-graph-tip="edge"` is the one for links. The script only fills and places it; the
    words, the order and the look are the app's.
+
+   Either follows its record while it shows — the view moved, a layout, a record that took
+   another size — and goes when the record leaves the frame.
    ─────────────────────────────────────────────────────────────────────────── */
 
 function tips(g) {
@@ -2729,6 +2732,8 @@ function tips(g) {
     const forNodes = stage.querySelector('[data-graph-tip]:not([data-graph-tip="edge"])');
     const forEdges = stage.querySelector('[data-graph-tip="edge"]');
     let showing = null, timer = 0;
+    // What is on screen for `showing`: the app's tooltip or the bubble's words, and where the element was when it was placed.
+    let up = null;
 
     function fill(tip, ele) {
         const data = ele.data();
@@ -2748,9 +2753,8 @@ function tips(g) {
         };
     }
 
-    function place(tip, ele) {
+    function place(tip, r) {
         const stageBox = stage.getBoundingClientRect();
-        const r = rectOf(ele);
         tip.hidden = false;
         tip.style.transform = 'translate(0px, 0px)';
         const t = tip.getBoundingClientRect();
@@ -2763,23 +2767,58 @@ function tips(g) {
         tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
 
+    const whereOf = r => [r.left, r.top, r.right, r.bottom, stage.clientWidth, stage.clientHeight].map(Math.round).join(' ');
+
+    function put(r) {
+        up.at = whereOf(r);
+        if (up.tip) place(up.tip, r);
+        // Above the record: its name is written beneath it, and a bubble below would cover it.
+        else window.sednaUi.tips.at(r, up.words, 'top');
+    }
+
+    // The page has one bubble: Escape, a scroll or another hint takes it, and it is not taken back.
+    const holdsBubble = () => {
+        const bubble = document.getElementById('sedna-tip');
+        return !!bubble && bubble.classList.contains('sedna-tip--visible') && bubble.textContent === up.words;
+    };
+
+    // After every frame the engine draws, which is when an element's new size and place are worked out.
+    function follow() {
+        if (!up || g.disposed) return;
+        if (!up.tip && !holdsBubble()) {
+            up = null;
+            return;
+        }
+        if (showing.removed()) return hide();
+        const r = rectOf(showing);
+        if (whereOf(r) === up.at) return;
+        const host = g.host.getBoundingClientRect();
+        if (r.right < host.left || r.left > host.right || r.bottom < host.top || r.top > host.bottom) return hide();
+        put(r);
+    }
+    g.cy.on('render', follow);
+
     function show(ele, now) {
         if (!ele || ele.empty() || ele.removed()) return hide();
         clearTimeout(timer);
+        // What is up for another element stays where it is until this one's replaces it.
+        if (showing !== ele) up = null;
         showing = ele;
         const go = () => {
             if (showing !== ele || !ele.inside() || ele.hasClass('hidden')) return;
             const tip = ele.isNode() ? forNodes : forEdges;
             if (tip) {
                 fill(tip, ele);
-                place(tip, ele);
+                up = { tip };
+                put(rectOf(ele));
                 (ele.isNode() ? forEdges : forNodes)?.setAttribute('hidden', '');
                 return;
             }
             const d = ele.data();
             const words = ele.isNode() ? [d.label, d.meta].filter(Boolean).join(' — ') : d.label;
-            // Above the record: its name is written beneath it, and a bubble below would cover it.
-            if (words) window.sednaUi.tips.at(rectOf(ele), words, 'top');
+            if (!words) return;
+            up = { words };
+            put(rectOf(ele));
         };
         if (now) go();
         else timer = setTimeout(go, 120);
@@ -2788,7 +2827,7 @@ function tips(g) {
     function hide() {
         clearTimeout(timer);
         if (!showing) return;
-        showing = null;
+        showing = up = null;
         forNodes?.setAttribute('hidden', '');
         forEdges?.setAttribute('hidden', '');
         window.sednaUi.tips.hide();

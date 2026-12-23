@@ -263,4 +263,39 @@ public class HeroTests : ScriptTestBase
             default: Assert.True(bottom < top, $"Default: {top:0}px above the words, {bottom:0}px below."); break;
         }
     }
+
+    [Theory]
+    [InlineData("img")]
+    [InlineData("canvas")]
+    [InlineData("video")]
+    public async Task A_fullscreen_head_fills_the_window_with_any_picture_and_does_not_scroll(string picture)
+    {
+        if (NoBrowser) return;
+        var markup = picture == "img"
+            ? """<img class="page-head-image" id="pic" alt="" src="https://example.com/p.png">"""
+            : $"""<{picture} class="page-head-image" id="pic"></{picture}>""";
+        var (page, _) = await OpenStyled($"""
+            <header class="page-head page-head--hero page-head--hero-fullscreen page-head--hero-center page-head--hero-middle" data-variant="dark" id="hero">
+              {markup}
+              <div class="page-head-text" id="text"><span class="page-head-icon" id="icon"><i class="ri-truck-line"></i></span><h1>Orders console</h1><p>Every order.</p></div>
+              <div class="page-head-actions" id="actions"><a class="btn btn--lg" href="#">Sign in</a></div>
+              <footer class="page-head-foot" id="foot">© Northwind Retail</footer>
+            </header>
+            """);
+        await page.SetViewportSizeAsync(1280, 900);
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+              const b = i => document.getElementById(i).getBoundingClientRect(), h = b('hero'), p = b('pic'), d = document.scrollingElement;
+              return [h.width, h.height, p.width, p.height, d.scrollHeight - d.clientHeight, h.bottom - b('foot').bottom, b('icon').width - b('icon').height, (b('text').top + b('actions').bottom) / 2];
+            }
+            """);
+        Assert.Equal(1280, r[0], 0.5);
+        Assert.Equal(900, r[1], 0.5);
+        Assert.Equal(1280, r[2], 0.5);
+        Assert.Equal(900, r[3], 0.5);
+        Assert.Equal(0, r[4]);
+        Assert.InRange(r[5], 0, 48);
+        Assert.Equal(0, r[6], 0.5);
+        Assert.InRange(r[7], 400, 500);
+    }
 }

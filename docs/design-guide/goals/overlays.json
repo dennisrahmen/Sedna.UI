@@ -25,6 +25,17 @@
     "avoid": "A div with a backdrop of the app's own for something that can be a dialog: the focus trap, Escape and the inert page behind are then the app's to write."
   },
   {
+    "id": "keep-working-while-a-question-waits",
+    "goal": "Let the user go on working while a question or a note stays open beside the work",
+    "phrases": [ "modeless dialog", "non-modal dialog", "floating window", "draggable dialog", "movable window" ],
+    "answer": [
+      { "page": "/modal#floating-window", "role": "primary" },
+      { "page": "/drawer#modeless-drawer", "role": "part" }
+    ],
+    "how": "A dialog.modal.modal--floating with data-modeless, awaited like any other dialog: no backdrop, nothing behind it inert, under the topbar and below a real modal. data-movable lets the reader drag it by its header, a data-move-handle button moves it with the arrow keys, and MoveDialogAsync is for a button that moves it with one press.",
+    "avoid": "A question that must be answered before the work goes on: the reader can leave a floating window open and never come back to it."
+  },
+  {
     "id": "edit-in-a-dialog",
     "goal": "Let the user edit a record in a dialog and come back to the page with the result",
     "phrases": [ "edit dialog", "form in a modal", "modal form", "popup form", "dialog component with a result" ],

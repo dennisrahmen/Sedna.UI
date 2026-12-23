@@ -45,6 +45,8 @@
     overflow: hidden;
 }
 .bare-brand  { display: flex; align-items: center; gap: var(--space-5); padding: 0 var(--space-7); font-size: var(--text-6); }
+/* As `.brand`: a wordmark that links home is told from text by its place, not by a line under it. */
+.bare-brand:hover { text-decoration: none; }
 .bare-brand .brand-logo { width: 28px; height: 28px; border-radius: var(--radius-surface); flex-shrink: 0; }
 
 /* The word beside this component's icon is a <span> of its own and the component is a flex row, so the word is a flex item and a

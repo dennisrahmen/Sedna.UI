@@ -1,0 +1,21 @@
+<button class="btn" type="button" command="show-modal" commandfor="order-tabs">Edit ORD-4209</button>
+
+<dialog class="modal modal--lg" id="order-tabs" aria-labelledby="order-tabs-title">
+    <form method="dialog">
+        <div class="modal-header">
+            <h3 id="order-tabs-title">ORD-4209</h3>
+            <button class="modal-close" aria-label="Close"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="tabs" role="tablist" data-tabs aria-label="ORD-4209">
+            <button class="tab" role="tab" aria-selected="true" id="ot-delivery" aria-controls="ot-delivery-panel" type="button">Delivery</button>
+            <button class="tab" role="tab" aria-selected="false" id="ot-billing" aria-controls="ot-billing-panel" type="button" tabindex="-1">Billing</button>
+            <button class="tab" role="tab" aria-selected="false" id="ot-notes" aria-controls="ot-notes-panel" type="button" tabindex="-1">Notes</button>
+        </div>
+        <div class="modal-body">
+            <div class="tab-panel" role="tabpanel" id="ot-delivery-panel" aria-labelledby="ot-delivery" tabindex="0"><p>Leaves the depot on Tuesday, dock 4.</p></div>
+            <div class="tab-panel" role="tabpanel" id="ot-billing-panel" aria-labelledby="ot-billing" tabindex="0" hidden="until-found"><p>Invoiced to Northwind Retail when it ships.</p></div>
+            <div class="tab-panel" role="tabpanel" id="ot-notes-panel" aria-labelledby="ot-notes" tabindex="0" hidden="until-found"><p>Ring the bell at the side entrance.</p></div>
+        </div>
+        <div class="modal-footer"><button autofocus class="btn btn--brand btn--solid" value="save">Save</button></div>
+    </form>
+</dialog>

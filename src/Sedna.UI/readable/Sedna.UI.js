@@ -41,6 +41,7 @@
      25-search.js
      26-drag.js
      26-dropzone.js
+     26-move.js
      26-panels.js
      26-resize.js
      27-output.js
@@ -4421,6 +4422,17 @@ window.sednaUi = window.sednaUi || {};
    writes `data-scroll-fit` on it then, and takes it off when the content fits again
    (80-utilities.css). The width is measured while the frame does not scroll, where the
    content overflows its box instead.
+
+   THE PAGE FIRST — data-scroll-page-first. A `.sedna-scroll-fit` that scrolls takes the wheel
+   wherever it stands, so a reader over it scrolls a box halfway down the page while the toolbar
+   and the head above it are still on their way to the top. With this attribute the wheel goes
+   to what scrolls the page until the frame is docked — its top at the scroller's edge, under
+   the parts that stick there — and to the frame from then on. Scrolled past, the way back is
+   the same: the page until the frame is docked, then the frame. Where the page has no room left
+   to scroll the frame takes the wheel, so nothing is ever out of reach. Only a vertical wheel is
+   touched, never a pinch, a sideways one, or one over a scroller inside the frame; touch and the
+   keyboard are the browser's. The listener that can hold the browser's own scroll is put on a frame that
+   asks for it and on nothing else.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -4436,7 +4448,64 @@ window.sednaUi = window.sednaUi || {};
         }
     });
 
+    // The foot of the lowest part that sticks above the frame, in the viewport: every ancestor's
+    // sticky child before it, where its `top` holds it. With none, the scroller's own padding is
+    // the gap the frame keeps, as `--scroll-fit-max` leaves room for.
+    function dockOf(frame, scroller) {
+        var edge = 0, pad = 0;
+        if (scroller) {
+            edge = scroller.getBoundingClientRect().top + scroller.clientTop;
+            pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+        }
+        var dock = edge + pad;
+        for (var at = frame; at && at !== scroller && at !== document.documentElement; at = at.parentElement) {
+            for (var s = at.previousElementSibling; s; s = s.previousElementSibling) {
+                var style = getComputedStyle(s);
+                if (style.position !== 'sticky' || style.top === 'auto') continue;
+                var band = s.classList.contains('toolbar--sticky') ? parseFloat(style.getPropertyValue('--toolbar-sticky-pad')) || 0 : 0;
+                dock = Math.max(dock, edge + pad + parseFloat(style.top) + s.getBoundingClientRect().height + band);
+            }
+        }
+        return dock;
+    }
+
+    function scrollsInside(target, frame) {
+        for (var p = target; p && p !== frame; p = p.parentElement) {
+            var o = getComputedStyle(p).overflowY;
+            if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return true;
+        }
+        return false;
+    }
+
+    function pageFirst(e) {
+        var frame = e.currentTarget;
+        if (e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (!frame.hasAttribute('data-scroll-page-first') || !frame.hasAttribute('data-scroll-fit')) return;
+        if (scrollsInside(e.target, frame)) return;
+
+        var scroller = ui._.scrollerOf(frame), page = scroller || document.scrollingElement;
+        var off = frame.getBoundingClientRect().top - dockOf(frame, scroller);
+        // Docked, or past it and still going: the frame's, as it is without this.
+        if (Math.abs(off) <= 1 || (off < 0 && e.deltaY > 0)) return;
+
+        var room = e.deltaY > 0 ? page.scrollHeight - page.clientHeight - page.scrollTop : page.scrollTop;
+        if (room <= 1) return;
+
+        // Lines and pages are what a wheel may count in instead of pixels.
+        var by = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight : 1);
+        // Towards the dock it stops there; away from it, it is the page's to the end.
+        if ((off > 0) === (by > 0) && Math.abs(by) > Math.abs(off)) by = off;
+        e.preventDefault();
+        page.scrollBy({ top: by, behavior: 'instant' });
+    }
+
+    var wheeled = new WeakSet();
+
     function mark(el) {
+        if (el.hasAttribute('data-scroll-page-first') && !wheeled.has(el)) {
+            wheeled.add(el);
+            el.addEventListener('wheel', pageFirst, { passive: false });
+        }
         var max = el.scrollWidth - el.clientWidth;
         if (el.classList.contains('sedna-scroll-fit')) el.toggleAttribute('data-scroll-fit', max > 1);
         // RTL scrolls into negative values in every current engine; the distance
@@ -10199,6 +10268,181 @@ window.sednaUi = window.sednaUi || {};
         if (e.key !== 'Escape' || ui._.composing(e)) return;
         var page = pageZone();
         if (page && page.classList.contains(OVER)) setPage(false);
+    });
+
+})(window.sednaUi);
+
+/* ── 26-move.js ──────────────────────────────────────────────── */
+/* ── Moving a dialog by its header ───────────────────────────────────────────
+   A window the reader puts out of the way: `data-movable` on a `dialog.modal`, floating or not.
+
+     <dialog class="modal modal--sm modal--floating" data-modeless data-movable id="late">
+       <div class="modal-header">
+         <button type="button" data-move-handle aria-label="Move this window" class="…">…</button>
+         …
+       </div>
+
+   A press on `.modal-header`, except on a control in it, drags the dialog. `data-move-handle` is a
+   button the app writes in the header for the reader who has no pointer: the arrow keys move the
+   dialog a step, Shift four steps, and Home puts it back; dragging it works too. Escape during a
+   drag puts the dialog back where the drag began and closes nothing.
+
+   Two properties on the dialog say where it is, `--move-x` and `--move-y`, in pixels from where the
+   stylesheet puts it, and nothing else is written. It keeps them when it closes, so it opens where
+   the reader left it. The header never leaves the window: its full height stays inside, and enough
+   of its width to take hold of, checked again when the dialog opens and when the window resizes.
+
+   NOT ONLY BY DRAGGING. `sednaUi.move.by(dialog, x, y)` moves one by pixels within the same bounds
+   and `sednaUi.move.reset(dialog)` puts it back, for a button the app writes. `dialog` is the
+   element or its id; both say whether it moved.
+
+   SEVERAL AT ONCE. Each open `.modal--floating` carries `--float-index`, the lowest number no other
+   open one has, and the stylesheet offsets it by that many steps.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    var STEP = 16, KEEP = 48;
+    var CONTROL = 'a[href], button, input, select, textarea, summary, label, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+
+    function dialogOf(ref) {
+        var d = typeof ref === 'string' ? document.getElementById(ref) : ref;
+        return d instanceof Element && d.matches('dialog.modal[data-movable]') ? d : null;
+    }
+
+    function at(d) {
+        return {
+            x: parseFloat(d.style.getPropertyValue('--move-x')) || 0,
+            y: parseFloat(d.style.getPropertyValue('--move-y')) || 0
+        };
+    }
+
+    // Moves `d` to `x`, `y`, or as near as keeps its header in the window. False when it stays put.
+    function place(d, x, y) {
+        var was = at(d), head = (d.querySelector('.modal-header') || d).getBoundingClientRect();
+        if (d.open && head.width) {
+            var root = document.documentElement, keep = Math.min(KEEP, head.width);
+            var dx = Math.max(keep - head.right, Math.min(root.clientWidth - keep - head.left, x - was.x));
+            var dy = Math.max(-head.top, Math.min(root.clientHeight - head.bottom, y - was.y));
+            x = was.x + dx;
+            y = was.y + dy;
+        }
+        x = Math.round(x);
+        y = Math.round(y);
+        if (x === was.x && y === was.y) return false;
+        d.style.setProperty('--move-x', x + 'px');
+        d.style.setProperty('--move-y', y + 'px');
+        return true;
+    }
+
+    function reset(d) {
+        var was = at(d);
+        d.style.removeProperty('--move-x');
+        d.style.removeProperty('--move-y');
+        return was.x !== 0 || was.y !== 0;
+    }
+
+    ui.move = {
+        by: function (ref, x, y) {
+            var d = dialogOf(ref);
+            if (!d) return false;
+            var was = at(d);
+            return place(d, was.x + (Number(x) || 0), was.y + (Number(y) || 0));
+        },
+        reset: function (ref) {
+            var d = dialogOf(ref);
+            return d ? reset(d) : false;
+        }
+    };
+
+    /* ── The pointer ──────────────────────────────────────────────────────── */
+
+    var drag = null;
+
+    document.addEventListener('pointerdown', function (e) {
+        if (drag || e.button !== 0 || e.defaultPrevented || !(e.target instanceof Element)) return;
+        var head = e.target.closest('.modal-header');
+        var d = head ? dialogOf(head.closest('dialog')) : null;
+        if (!d || !d.open) return;
+        if (!e.target.closest('[data-move-handle]')) {
+            var control = e.target.closest(CONTROL);
+            if (control && head.contains(control)) return;
+        }
+        var from = at(d);
+        drag = { d: d, id: e.pointerId, x: e.clientX, y: e.clientY, from: from };
+        try { head.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has gone already */ }
+    });
+
+    document.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        place(drag.d, drag.from.x + e.clientX - drag.x, drag.from.y + e.clientY - drag.y);
+    });
+
+    function end(e) { if (drag && e.pointerId === drag.id) drag = null; }
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+
+    /* ── The keyboard ─────────────────────────────────────────────────────── */
+
+    // Capture, so a drag's Escape is taken before the dialog's own.
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !drag || ui._.composing(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var was = drag;
+        drag = null;
+        place(was.d, was.from.x, was.from.y);
+    }, true);
+
+    var KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+    document.addEventListener('keydown', function (e) {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !(e.target instanceof Element) || ui._.composing(e)) return;
+        if (!e.target.closest('[data-move-handle]')) return;
+        var d = dialogOf(e.target.closest('dialog'));
+        if (!d) return;
+        if (e.key === 'Home') {
+            e.preventDefault();
+            reset(d);
+            return;
+        }
+        var way = KEYS[e.key];
+        if (!way) return;
+        e.preventDefault();
+        var step = e.shiftKey ? 4 * STEP : STEP, was = at(d);
+        place(d, was.x + way[0] * step, was.y + way[1] * step);
+    });
+
+    /* ── Opening, and the window changing size ────────────────────────────── */
+
+    function index(d) {
+        var taken = Object.create(null), others = document.querySelectorAll('dialog.modal--floating[open]');
+        for (var i = 0; i < others.length; i++) {
+            if (others[i] !== d) taken[others[i].style.getPropertyValue('--float-index') || '0'] = true;
+        }
+        var n = 0;
+        while (taken[n]) n++;
+        if (n) d.style.setProperty('--float-index', String(n));
+        else d.style.removeProperty('--float-index');
+    }
+
+    function settle(d) {
+        if (!dialogOf(d)) return;
+        var now = at(d);
+        place(d, now.x, now.y);
+    }
+
+    function opened(d) {
+        if (d.tagName !== 'DIALOG' || !d.open) return;
+        if (d.matches('.modal--floating')) index(d);
+        settle(d);
+    }
+
+    new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) opened(records[i].target);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['open'], subtree: true });
+
+    window.addEventListener('resize', function () {
+        document.querySelectorAll('dialog.modal[data-movable][open]').forEach(settle);
     });
 
 })(window.sednaUi);
@@ -15968,7 +16212,7 @@ window.sednaUi = window.sednaUi || {};
    The presenter for markup the app wrote: a `.modal`, a `.drawer` or a `.sheet`,
    each a <dialog>.
 
-   NOT MODAL — data-modeless. A drawer or a sheet that carries `data-modeless` is
+   NOT MODAL — data-modeless. A drawer, a sheet or a `.modal--floating` that carries `data-modeless` is
    opened with show() instead: no backdrop, nothing behind it made inert and no focus
    trap, so the page stays usable while it is open — a filter panel the reader keeps
    beside the list it filters. Everything else is the same: show() resolves with its

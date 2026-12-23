@@ -622,7 +622,10 @@
       "family": "bar-previous"
     },
     "bare-brand": {
-      "family": "bare-brand"
+      "family": "bare-brand",
+      "pseudoClasses": [
+        ":hover"
+      ]
     },
     "bare-layout": {
       "family": "bare-layout"
@@ -4319,6 +4322,7 @@
     "modal": {
       "family": "modal",
       "variants": [
+        "modal--floating",
         "modal--full",
         "modal--lg",
         "modal--sm",
@@ -4326,9 +4330,16 @@
       ],
       "attributes": [
         ":not([open])",
+        "[data-movable]",
         "[data-sedna-closing=\"modal\"]",
         "[data-sedna-closing]",
         "[open]"
+      ]
+    },
+    "modal--floating": {
+      "family": "modal",
+      "attributes": [
+        "[data-sedna-closing]"
       ]
     },
     "modal--full": {
@@ -4751,6 +4762,7 @@
         "page-head--collapse",
         "page-head--hero",
         "page-head--hero-center",
+        "page-head--hero-fullscreen",
         "page-head--hero-middle",
         "page-head--hero-top"
       ]
@@ -4765,11 +4777,18 @@
       ],
       "combinedWith": [
         "page-head--hero-center",
+        "page-head--hero-fullscreen",
         "page-head--hero-middle",
         "page-head--hero-top"
       ]
     },
     "page-head--hero-center": {
+      "family": "page-head",
+      "combinedWith": [
+        "page-head--hero"
+      ]
+    },
+    "page-head--hero-fullscreen": {
       "family": "page-head",
       "combinedWith": [
         "page-head--hero"
@@ -4795,6 +4814,12 @@
     },
     "page-head-actions--fold": {
       "family": "page-head-actions"
+    },
+    "page-head-foot": {
+      "family": "page-head-foot"
+    },
+    "page-head-icon": {
+      "family": "page-head-icon"
     },
     "page-head-image": {
       "family": "page-head-image"
@@ -7343,10 +7368,16 @@
       "family": "topbar-section",
       "variants": [
         "topbar-section--wrap"
+      ],
+      "combinedWith": [
+        "topbar-section--wrap"
       ]
     },
     "topbar-section--wrap": {
-      "family": "topbar-section"
+      "family": "topbar-section",
+      "combinedWith": [
+        "topbar-section"
+      ]
     },
     "topbar-spacer": {
       "family": "topbar-spacer"
@@ -7549,6 +7580,12 @@
       "family": "voice-bars"
     },
     "voice-caption": {
+      "family": "voice-caption",
+      "variants": [
+        "voice-caption--wide"
+      ]
+    },
+    "voice-caption--wide": {
       "family": "voice-caption"
     },
     "voice-caption-interim": {

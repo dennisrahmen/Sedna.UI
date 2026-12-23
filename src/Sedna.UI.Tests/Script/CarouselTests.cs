@@ -367,9 +367,10 @@ public class CarouselTests : ScriptTestBase
         await Js.Run(page, "() => sednaUi.carousel.go('c', 2)");
         await WaitForCurrent(page, 3);
         await page.FocusAsync("#area");
-        await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
+        await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => { cancelled.push(e.defaultPrevented); e.preventDefault(); }); }");
 
-        // Each key is pressed from a scroll position set just before, since the browser moves the textarea on the key.
+        // Each key is pressed from a scroll position set just before. Once it is recorded the key is cancelled here, so that no
+        // scroll the browser starts for it lands after the next position is set.
         async Task<bool> Press(string key, string scrollTop)
         {
             await Js.Run(page, "at => { const a = document.getElementById('area'); a.scrollTop = { top: 0, middle: (a.scrollHeight - a.clientHeight) / 2, bottom: a.scrollHeight }[at]; }", scrollTop);

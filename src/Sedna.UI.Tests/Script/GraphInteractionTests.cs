@@ -601,6 +601,70 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
+    // Where the tooltip or the bubble is from its record's box on screen: the tooltip off its lower right corner, the bubble above its middle.
+    private const string TipGap = """
+        selector => {
+            const tip = document.querySelector(selector).getBoundingClientRect();
+            const host = document.querySelector('#g .graph-canvas').getBoundingClientRect();
+            const r = cyOf('g').getElementById('api').renderedBoundingBox({ includeLabels: false, includeOverlays: false });
+            return selector === '#tip' ? [tip.left - host.left - r.x2, tip.top - host.top - r.y2]
+                : [tip.left + tip.width / 2 - host.left - (r.x1 + r.x2) / 2, tip.bottom - host.top - r.y1];
+        }
+        """;
+
+    [Theory]
+    [InlineData("#tip", "size")]
+    [InlineData("#tip", "pan")]
+    [InlineData("#sedna-tip", "size")]
+    [InlineData("#sedna-tip", "pan")]
+    public async Task What_says_the_record_follows_it_while_it_shows(string tip, string change)
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(tip == "#tip" ? Framed() : Graph());
+        await Ready(page);
+        await Hover(page, "api");
+        await Assertions.Expect(page.Locator(tip)).ToBeVisibleAsync();
+        await Js.Frames(page, 6);
+        var before = await page.EvaluateAsync<double[]>(TipGap, tip);
+
+        // Moved a little, so nothing is held back by the frame's edge.
+        await Js.Run(page, change == "size" ? "() => cyOf('g').getElementById('api').data('size', 60)" : "() => cyOf('g').panBy({ x: 24, y: 18 })");
+        await Js.Frames(page, 6);
+        var after = await page.EvaluateAsync<double[]>(TipGap, tip);
+        Assert.InRange(after[0], before[0] - 1.5, before[0] + 1.5);
+        Assert.InRange(after[1], before[1] - 1.5, before[1] + 1.5);
+
+        // Out of the frame there is nothing to point at.
+        await Js.Run(page, "() => cyOf('g').panBy({ x: 5000, y: 0 })");
+        await page.WaitForFunctionAsync("s => { const t = document.querySelector(s); return t.hidden || (s !== '#tip' && !t.classList.contains('sedna-tip--visible')); }", tip);
+        AssertQuiet();
+    }
+
+    [Fact]
+    public async Task A_hint_that_was_dismissed_is_not_brought_back_by_the_next_frame()
+    {
+        if (NoBrowser) return;
+        var page = await OpenGraph(Graph());
+        await Ready(page);
+        await Hover(page, "api");
+        var shown = page.Locator("#sedna-tip.sedna-tip--visible");
+        await Assertions.Expect(shown).ToHaveCountAsync(1);
+        await page.Keyboard.PressAsync("Escape");
+        await Js.Run(page, "() => cyOf('g').panBy({ x: 24, y: 18 })");
+        await Js.Frames(page, 6);
+        await Assertions.Expect(shown).ToHaveCountAsync(0);
+
+        // Another hint has the bubble: the record's leaves it where it is, with its words.
+        await page.Mouse.MoveAsync(1, 1);
+        await Hover(page, "api");
+        await Assertions.Expect(shown).ToHaveCountAsync(1);
+        await Js.Run(page, "() => sednaUi.tips.at({ left: 200, top: 200, right: 220, bottom: 220, width: 20, height: 20 }, 'Another hint', 'top')");
+        await Js.Run(page, "() => cyOf('g').panBy({ x: 5000, y: 0 })");
+        await Js.Frames(page, 6);
+        await Assertions.Expect(shown).ToHaveTextAsync("Another hint");
+        AssertQuiet();
+    }
+
     [Fact]
     public async Task Pointing_at_a_link_shows_the_link_tooltip_with_its_label()
     {

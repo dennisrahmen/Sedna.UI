@@ -43,9 +43,11 @@ public class SheetTests : ScriptTestBase
     /// </summary>
     private static async Task Drag(IPage page, double share, int slowMs = 0)
     {
+        // A flick is one task from press to release: sent as two calls, a busy machine puts time between them and it is a slow drag.
+        if (slowMs == 0) { await Js.Run(page, DragSteps, new object[] { share, "flick" }); return; }
         await Js.Run(page, DragSteps, new object[] { share, "down" });
         // The page's own clock runs the time between the press and the release, so the drag is slow by it, not by the runner's.
-        if (slowMs > 0) await page.Clock.RunForAsync(slowMs);
+        await page.Clock.RunForAsync(slowMs);
         await Js.Run(page, DragSteps, new object[] { share, "up" });
     }
 
@@ -59,7 +61,8 @@ public class SheetTests : ScriptTestBase
             const fire = (type, at) => grip.dispatchEvent(new PointerEvent(type, {
                 bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0, isPrimary: true,
                 clientX: x, clientY: at }));
-            if (phase === 'down') { fire('pointerdown', y); return; }
+            if (phase !== 'up') fire('pointerdown', y);
+            if (phase === 'down') return;
             for (let i = 1; i <= 6; i++) fire('pointermove', y + dy * i / 6);
             fire('pointerup', y + dy);
         }

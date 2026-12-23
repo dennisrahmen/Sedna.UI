@@ -257,7 +257,11 @@
 
    `--scroll-fit-max` is what a viewport leaves under the topbar and the page's padding, and
    no less than a screenful of rows. Without the script the frame never scrolls. A pinned
-   column reads the frame's edges as it does a `.sedna-scroll-x`'s. */
+   column reads the frame's edges as it does a `.sedna-scroll-x`'s.
+
+   `data-scroll-page-first` on the frame gives a mouse wheel over it to the page until the frame
+   stands at the top of what scrolls it, under the parts that stick there, and to the frame from
+   then on (22-scroll-edge.js). */
 .sedna-scroll-fit { --scroll-fit-max: max(20rem, calc(100dvh - var(--topbar-height) - 2 * var(--page-pad))); }
 .sedna-scroll-fit[data-scroll-fit] {
     overflow: auto;

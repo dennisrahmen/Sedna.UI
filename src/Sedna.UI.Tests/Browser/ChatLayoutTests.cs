@@ -242,4 +242,25 @@ public class ChatLayoutTests : ScriptTestBase
             "A long note should be cut short, not wrap the row.");
         Assert.Empty(errors);
     }
+
+    /// <summary>The rule on either side of a day's words is no part of the line's width, so words that only just fit stay on one line, in the middle.</summary>
+    [Theory]
+    [InlineData("chat-day")]
+    [InlineData("chat-unread")]
+    public async Task A_day_heading_that_only_just_fits_stays_on_one_line_in_the_middle(string heading)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""<div class="chat"><div class="{heading}" id="day"><span id="words">Yesterday evening</span></div></div>""");
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+              const d = document.getElementById('day'), w = document.getElementById('words'), high = d.getBoundingClientRect().height;
+              d.style.alignSelf = 'start';
+              d.style.inlineSize = w.getBoundingClientRect().width + 4 + 'px';
+              const D = d.getBoundingClientRect(), W = w.getBoundingClientRect();
+              return [high, D.height, (W.left + W.right) / 2 - (D.left + D.right) / 2];
+            }
+            """);
+        Assert.Equal(r[0], r[1], 0.5);
+        Assert.Equal(0, r[2], 0.5);
+    }
 }

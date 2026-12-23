@@ -39,6 +39,45 @@ public class WrapAndSelectTests : ScriptTestBase
         Assert.Equal(1, r[4]);
     }
 
+    [Theory]
+    [InlineData(1200)]
+    [InlineData(575)]
+    public async Task What_stands_beside_a_wrapping_section_keeps_its_width_and_the_text_keeps_its_size(int width)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""
+            <div style="inline-size: {width}px"><header class="topbar">
+              <div class="topbar-section topbar-section--wrap"><span id="a">Technical overview, the server has been running since the seventh of December at 08:15:42</span></div>
+              <div class="topbar-section" data-beside><span>Alex Fischer</span></div>
+              <button class="btn btn--ghost" type="button" data-beside>Members</button>
+            </header></div>
+            <header class="topbar" style="inline-size: 3000px"><div class="topbar-section" data-free><span id="plain">Alex Fischer</span></div><button class="btn btn--ghost" type="button" data-free>Members</button></header>
+            """);
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+              const w = s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect().width), size = i => parseFloat(getComputedStyle(document.getElementById(i)).fontSize);
+              return [...w('[data-beside]'), ...w('[data-free]'), size('a'), size('plain')];
+            }
+            """);
+        // Exact: a tenth of a pixel less ends the text in an ellipsis.
+        Assert.Equal(r[2], r[0], 0.01);
+        Assert.Equal(r[3], r[1], 0.01);
+        Assert.Equal(r[5], r[4]);
+    }
+
+    [Fact]
+    public async Task A_wide_voice_caption_keeps_a_sentence_on_one_line()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <div class="voice-session" style="inline-size: 1200px"><p class="voice-caption" id="narrow"><span>The late truck is at dock 4 now, and the vacuum starts after it</span></p>
+            <p class="voice-caption voice-caption--wide" id="wide"><span>The late truck is at dock 4 now, and the vacuum starts after it</span></p></div>
+            """);
+        var lines = await page.EvaluateAsync<int[]>("() => ['narrow', 'wide'].map(i => document.querySelector('#' + i + ' span').getClientRects().length)");
+        Assert.True(lines[0] > 1);
+        Assert.Equal(1, lines[1]);
+    }
+
     [Fact]
     public async Task A_wrapping_bottombar_accessory_takes_two_lines()
     {

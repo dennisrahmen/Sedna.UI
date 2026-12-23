@@ -104,6 +104,33 @@ public class GraphEdgeToolTests : GraphTestBase
     }
 
     [Fact]
+    public async Task No_frame_after_a_layout_is_drawn_with_a_copy_off_its_link()
+    {
+        if (NoBrowser) return;
+        // On the page clock, so every frame and timer after the layout has run whatever the load of the runner.
+        var page = await OpenGraph(Graph(inside: Services + Tool + """
+            <div class="graph-tools"><button type="button" data-graph-action="arrange" id="arrange" aria-label="Arrange"></button></div>
+            """), onClock: true);
+        await Ready(page);
+        // Zoomed in past full size, where a record is held at its size on screen. The layout measures records at their
+        // own size, and they take the held one again after the last of them has been moved.
+        await Js.Run(page, "() => readerZoom('g', cyOf('g').zoom() * 2.6)");
+        await page.Clock.RunForAsync(1000);
+
+        // Read as each frame ends, not once the copies have come right: a copy that is off for a few frames is seen to jump.
+        await Js.Run(page, $"() => {{ window.frames = []; cyOf('g').on('render', () => frames.push(Math.max(...JSON.parse(({Offsets})()).map(p => p[1])))); }}");
+        await Js.Run(page, "() => { window.moved = false; cyOf('g').one('position', 'node', () => { moved = true; }); }");
+        await page.Locator("#arrange").ClickAsync();
+        await page.WaitForFunctionAsync("() => moved && cyOf('g').getElementById('api').data('zoom') > 1");
+        await page.Clock.RunForAsync(1000);
+
+        var frames = await page.EvaluateAsync<double[]>("() => frames");
+        Assert.Contains(frames, off => off >= 0);
+        Assert.All(frames, off => Assert.True(off <= Within, $"A copy was {off}px off its link"));
+        AssertQuiet();
+    }
+
+    [Fact]
     public async Task A_copy_follows_its_link_when_a_record_changes_size()
     {
         if (NoBrowser) return;
