@@ -20,6 +20,27 @@ public class CssZoomTests : ScriptTestBase
         if (release) await page.Mouse.UpAsync();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_zoom_read_is_exact_with_and_without_the_engine_s_own(bool native)
+    {
+        if (NoBrowser) return;
+        // An engine without currentCSSZoom rounds a box's laid-out width, so nothing may be reckoned from it.
+        var (page, errors) = await OpenStyled("""
+            <div id="plain" style="width: 12.4px; height: 10px"></div>
+            <div style="zoom: 1.5"><div id="inside" style="width: 12.4px; height: 10px"></div>
+              <div style="zoom: 2"><div id="nested" style="width: 7.3px; height: 10px"></div><span id="empty"></span></div>
+              <dialog class="modal" id="open" style="zoom: 80%" aria-label="Late start"></dialog></div>
+            """);
+        if (!native) await Js.Run(page, "() => { delete Element.prototype.currentCSSZoom; }");
+        await Js.Run(page, "() => { document.getElementById('open').showModal(); }");
+        var read = await page.EvaluateAsync<double[]>(
+            "() => ['plain', 'inside', 'nested', 'empty', 'open'].map(id => window.sednaUi._.zoomOf(document.getElementById(id)))");
+        Assert.Equal([1, 1.5, 3, 3, 1.2], read.Select(z => Math.Round(z, 6)));
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task A_moved_dialog_stays_under_the_pointer()
     {

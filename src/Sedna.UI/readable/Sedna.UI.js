@@ -392,13 +392,15 @@ window.sednaUi = window.sednaUi || {};
 
     /* The CSS zoom in force on an element: between the element's own pixels and the viewport's.
        `currentCSSZoom` where the engine has it. Playwright's Linux WebKit, the engine CI runs,
-       has none, and still draws the zoom, so it is measured instead: the drawn width over the
-       laid-out one. */
+       has none, and still draws the zoom, so there it is the product of every `zoom` set on the
+       way up. Not the drawn width over the laid-out one: `offsetWidth` is rounded, so a box of
+       12.4px would read as zoomed. */
     function zoomOf(el) {
         var z = el.currentCSSZoom;
         if (typeof z === 'number' && z > 0) return z;
-        var drawn = el.getBoundingClientRect().width;
-        return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
+        z = 1;
+        for (var at = el; at; at = at.parentElement) z *= parseFloat(getComputedStyle(at).zoom) || 1;
+        return z;
     }
 
     /* A CSS time as an engine or an app writes it, `0.4s` or `400ms`, in milliseconds. A bare

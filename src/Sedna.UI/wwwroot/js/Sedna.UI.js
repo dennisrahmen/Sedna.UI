@@ -150,8 +150,9 @@ window.sednaUi = window.sednaUi || {};
     function zoomOf(el) {
         var z = el.currentCSSZoom;
         if (typeof z === 'number' && z > 0) return z;
-        var drawn = el.getBoundingClientRect().width;
-        return el.offsetWidth > 0 && drawn > 0 ? drawn / el.offsetWidth : 1;
+        z = 1;
+        for (var at = el; at; at = at.parentElement) z *= parseFloat(getComputedStyle(at).zoom) || 1;
+        return z;
     }
     function msOf(value, fallback) {
         var s = String(value).trim(), n = parseFloat(s);
