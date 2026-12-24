@@ -55,6 +55,8 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     [InlineData("""<button class="btn btn--icon" type="button"><i class="ri-close-line"></i></button>""", "missing-name")]
     [InlineData("""<div class="card"><input class="form-input" type="text" /></div>""", "missing-name")]
     [InlineData("""<div class="tabs" role="tablist"><button class="tab" role="tab" type="button">All</button></div>""", "missing-name")]
+    [InlineData("""<dialog class="modal" id="ask"><h2>Delete?</h2></dialog>""", "missing-name")]
+    [InlineData("""<dialog class="modal" aria-label="Delete"><form method="dialog" @onsubmit="Save"><button class="btn">OK</button></form></dialog>""", "dialog-form")]
     [InlineData("""<div class="card" style="padding: var(--no-such-token)">x</div>""", "unknown-token")]
     [InlineData("""<style>.card { padding: 0 }</style><div class="card">x</div>""", "library-rule")]
     [InlineData("""<div class="card>x</div>""", "unclosed-attribute")]
@@ -83,6 +85,9 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     [InlineData("""<nav class="pagination" aria-label="Pages"><span class="page-link" role="link" aria-disabled="true">Next</span></nav>""")]
     // A label around the field names it.
     [InlineData("""<label class="form-label">Name <input class="form-input" type="text" /></label>""")]
+    // A dialog that is named, one whose attributes the app adds, and a form that closes one.
+    [InlineData("""<dialog class="modal" aria-labelledby="t"><h2 id="t">Delete?</h2><form method="dialog"><button class="btn">OK</button></form></dialog>""")]
+    [InlineData("""<dialog class="modal" @attributes="Rest"><form @onsubmit="Save"><button class="btn">OK</button></form></dialog>""")]
     // Neither a comment nor a string in the code is markup.
     [InlineData("""<!-- <i class="old-thing"></i> -->@* <i class="old-thing"></i> *@<div class="card">x</div>""")]
     [InlineData("""<div class="card">x</div>@code { private string _html = "<b class=\"old-thing\">"; private List<Row> _rows = []; }""")]
@@ -191,7 +196,7 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     [Theory]
     [InlineData("""<dl class="kv"><dt>a</dt><dd>b</dd></dl>""", ".kv")]
     [InlineData("""<div class="cal-week-body"></div>""", ".cal-week-body")]
-    [InlineData("""<button class="btn" type="button" data-copy-target="a">Copy</button>""", "data-copy-target")]
+    [InlineData("""<button class="btn" type="button" data-copy-target=".code">Copy</button>""", "data-copy-target")]
     public async Task A_name_that_works_differently_now_is_listed_for_an_app_of_before(string markup, string name)
     {
         var before = await Mcp.Tool("check_markup", new { markup, installedVersion = "0.40.1" });

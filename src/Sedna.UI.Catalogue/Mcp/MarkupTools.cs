@@ -419,10 +419,19 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
                 _ => "role=\"textbox\" on an element that is no field. Write <input> or <textarea>.",
             });
 
+        // Blazor keeps a form it handles the submit of from being sent, and method="dialog" closes by being sent.
+        if (tag is "form" && "dialog".Equals(element["method"], StringComparison.OrdinalIgnoreCase)
+            && element.Attributes.Keys.Any(k => k.StartsWith("@onsubmit", StringComparison.OrdinalIgnoreCase)))
+            findings.Problem("dialog-form", element.Line, element.Describe(),
+                "@onsubmit keeps this form from closing its dialog. Leave it out and read the value ShowModalAsync returns, "
+                + "or leave out method=\"dialog\", handle the submit and close the dialog with CloseModalAsync.");
+
         if (rules.RoleNeedsName(element, labelled) is { } named)
             findings.Problem("missing-name", element.Line, element.Describe(), $"role=\"{named}\" needs a name: aria-label, or aria-labelledby with the id of its heading.");
         // The script writes what stands in a template.
         else if (element.InTemplate) return;
+        else if (tag is "dialog" && !element.Open && !MarkupRules.IsNamed(element, labelled))
+            findings.Problem("missing-name", element.Line, element.Describe(), "A dialog needs a name: aria-labelledby with the id of its heading, or aria-label.");
         else if (tag is "button" or "a" && !element.HasContent && !element.Open && !MarkupRules.IsNamed(element, labelled)
                  && (tag == "button" || element.Attributes.ContainsKey("href")))
             findings.Problem("missing-name", element.Line, element.Describe(), "It has no text, so it needs an aria-label that says what it does.");

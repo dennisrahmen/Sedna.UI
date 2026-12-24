@@ -55,6 +55,8 @@
     text-decoration: none;
 }
 .brand:hover { text-decoration: none; }
+/* It fills the head of the sidebar, which clips. */
+.brand:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* The tile takes a colour, a mark drawn in CSS, or an <img> — and an app's real logo
    is the third one, which nothing fitted: an image keeps its intrinsic size and its
    square corners, so every consuming app wrote the same four declarations for itself.

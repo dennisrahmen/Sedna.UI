@@ -78,6 +78,7 @@ class Name:
         self.kind, self.old, self.release, self.on = kind, old, release, frozenset(on)
         self.new, self.attributes, self.advice = [], [], []
         self.removed = self.changed = False
+        self.extends = None        # for an extension method: the type it was called on
         # The component a modifier belonged to, where what replaced it does not name the component.
         self.base = None
 
@@ -105,6 +106,23 @@ class Name:
         return ". ".join([text] + [a.rstrip(".") for a in self.advice]) + "."
 
 
+def describe_many(names):
+    """What became of the names a name completed at run time can be."""
+    prefix = names[0].new[0][:-len(names[0].old)] if names[0].kind == "id" and names[0].new else ""
+    if prefix and all(n.new == [prefix + n.old] for n in names):
+        return (f"The id of every state illustration begins with '{prefix}' now. Write that in the page, as in "
+                f"href=\"#{prefix}@Name\", and the rest of the id in the code: a place written so is not listed again.")
+    if len(names) == 1:
+        return names[0].describe() + " Check by hand what it can become."
+    shown = []
+    for n in names[:6]:
+        now = [f"'{' '.join(n.new)}'"] if n.new else []
+        now += [f"the attribute '{' '.join(n.attributes)}'"] if n.attributes else []
+        shown.append(f"'{n.old}' is " + ("now " + " and ".join(now) if now else "gone"))
+    more = f", and {len(names) - 6} more" if len(names) > 6 else ""
+    return "Old names begin so: " + ", ".join(shown) + more + ". Check by hand what it can become."
+
+
 class Names:
     """Every old name in the range, by kind, and the classes the library has or had."""
 
@@ -126,6 +144,7 @@ class Names:
             if not inside(release):
                 continue
             name = Name(c["kind"], c["old"], release, c.get("on", ()))
+            name.extends = c.get("extends")
             self._follow(name, i, c, later, inside, order)
             if name.on:
                 self.beside.setdefault((c["kind"], c["old"]), []).append(name)
@@ -223,14 +242,17 @@ class Names:
         return next((n for n in self.paired.get(word, ()) if n.on & others), None)
 
     def starting(self, prefix):
-        """The old classes a class completed at run time can be, and whether most of them are old."""
+        """The old classes a class completed at run time can be, and whether most of them are old.
+
+        A scale such as --sev-1 to --sev-5 counts as one name.
+        """
         if len(prefix) < 2 or not prefix.endswith("-"):
             return [], False
         def of(names):
             return [n for n in names if n.startswith(prefix) and len(n) > len(prefix)
                     and (prefix.endswith("--") or n[len(prefix)] != "-")]
         old = sorted(of(n.old for n in self.by_kind["class"].values() if not n.changed))
-        return old, len(old) > len(of(self.current))
+        return old, len(old) > len({SCALE.sub("", n) for n in of(self.current)})
 
 
 def camel(attribute):
@@ -242,6 +264,11 @@ def takes(old, value):
     """Whether an attribute's value is the old one: any for None, and one that begins with # for "#*"."""
     return old is None or old == value \
         or (old.endswith("*") and value is not None and len(value) >= len(old) and value.startswith(old[:-1]))
+
+
+def is_id(value):
+    """Whether an attribute's value is an id, and no selector."""
+    return IDENT.fullmatch(value) is not None
 
 
 def valued(change, new):
@@ -262,6 +289,14 @@ USE, MAYBE, BUILT, TEXT = "use", "maybe", "built", "text"
 
 HOLE = "\x01"     # stands in a string or an attribute for what an expression puts there
 IDENT = re.compile(r"[\w-]+")
+SCALE = re.compile(r"-?\d+$")
+QUOTED = re.compile(r"""["']([\w-]+)["']""")
+SELECTOR_OF_ID = re.compile(r"""(?<!=)["']#[\w-]""")
+# "NavigationManager Nav" of a field, a property, a parameter or an @inject line: the type and the name.
+DECLARED = re.compile(r"(?<![\w.])([A-Z][\w.]*)(?:<[^<>\n]*>)?\??[ \t]+([A-Za-z_]\w*)\s*[;=,){]")
+INJECTED = re.compile(r"@inject[ \t]+([\w.]+)(?:<[^<>\n]*>)?[ \t]+(\w+)")
+OWN_TYPE = re.compile(r"\b(?:class|record|struct|interface|enum)[ \t]+([A-Za-z_]\w*)")
+RECEIVER = re.compile(r"([A-Za-z_]\w*)[!?]*\s*\.$")
 WORD = re.compile(r"\S+")
 PLAIN = re.compile(r"-?[A-Za-z_][\w-]*$")
 TAG = re.compile(r"[A-Za-z][\w:.-]*")
@@ -307,11 +342,13 @@ SWITCH = re.compile(r"\bswitch$")
 
 
 class Finding:
-    __slots__ = ("start", "end", "kind", "old", "state", "name", "form", "extra")
+    __slots__ = ("start", "end", "kind", "old", "state", "name", "form", "extra", "among", "clash", "declares")
 
     def __init__(self, start, end, kind, old, state, name, form, extra):
         self.start, self.end, self.kind, self.old, self.state = start, end, kind, old, state
         self.name, self.form, self.extra = name, form, extra
+        self.among = ()                          # the old names one completed at run time can be
+        self.clash, self.declares = None, False  # for a token: whether it is declared here, and the name another line has too
 
 
 class Literal:
@@ -345,6 +382,8 @@ class Scanner:
         self.text, self.names, self.found, self.shift = text, names, {}, 0
         self.group, self.lone, self.loose, self.open = None, set(), [], []
         self.art, self.drawn, self.computed, self._symbols = False, 0, None, None
+        self.tokens = {}               # the tokens each block of a stylesheet declares: block -> [(name, start)]
+        self._quoted = self._types = None
         if not names.wanted(text):
             return
         lower = path.lower()
@@ -359,12 +398,14 @@ class Scanner:
     def results(self):
         return [self.found[k] for k in sorted(self.found)]
 
-    def add(self, start, end, kind, state, name, form="", extra=None, old=None):
+    def add(self, start, end, kind, state, name, form="", extra=None, old=None, among=()):
         """The first answer for a place stands: the outer reading knows more than the inner one."""
-        self.put(start + self.shift, end + self.shift, kind, state, name, form, extra, old)
+        self.put(start + self.shift, end + self.shift, kind, state, name, form, extra, old, among)
 
-    def put(self, start, end, kind, state, name, form="", extra=None, old=None):
-        self.found.setdefault((start, kind), Finding(start, end, kind, old or name.old, state, name, form, extra))
+    def put(self, start, end, kind, state, name, form="", extra=None, old=None, among=()):
+        if (start, kind) not in self.found:
+            self.found[start, kind] = Finding(start, end, kind, old or name.old, state, name, form, extra)
+            self.found[start, kind].among = among
 
     def inside(self, offset, scan, content, *arguments):
         """Runs a scan over a stretch of the text whose holes are blanked, at its own place."""
@@ -392,7 +433,8 @@ class Scanner:
                 self.built(at, word)
             elif HOLE in word:
                 if word.strip(HOLE):
-                    self.built(at, word[:word.index(HOLE)])
+                    hole = at + word.index(HOLE)
+                    self.built(at, t[at:hole], (hole + self.shift, at + word.rindex(HOLE) + 1 + self.shift))
                 else:
                     group.holes.append((at + self.shift, at + len(word) + self.shift))
             elif name:
@@ -424,6 +466,17 @@ class Scanner:
 
     def finish(self):
         """What only the whole file can answer."""
+        for tokens in self.tokens.values():
+            becomes = {}
+            for word, start in tokens:
+                name = self.names.by_kind["token"].get(word)
+                becomes.setdefault(name.new[0] if name and name.renamed else word, []).append((word, start))
+            for new, lines in becomes.items():
+                for word, start in lines:
+                    finding = self.found.get((start, "token"))
+                    if finding:
+                        finding.declares = True
+                        finding.clash = new if len({w for w, _ in lines}) > 1 else None
         if self.loose:
             present = set(IDENT.findall(self.text))
             for start, word in self.loose:
@@ -436,10 +489,25 @@ class Scanner:
             likely = word in self.lone or (called_last is not None and word in called_last.group(1).lower())
             self.put(start, start + len(shown), "class", BUILT, name, "", likely, shown)
 
-    def built(self, at, prefix):
-        old, most = self.names.starting(prefix)
-        if old:
-            self.add(at, at + len(prefix), "class", BUILT, self.names.by_kind["class"][old[0]], "", most, prefix)
+    @property
+    def quoted(self):
+        """Every string of the file that is one word."""
+        if self._quoted is None:
+            self._quoted = set(QUOTED.findall(self.text))
+        return self._quoted
+
+    def built(self, at, prefix, expression=None):
+        """A class completed at run time: by the strings of its expression, by those of the file, or by what there is."""
+        old, likely = self.names.starting(prefix)
+        if not old:
+            return
+        written = QUOTED.findall(self.text, *expression) if expression else []
+        among = [o for o in old if o[len(prefix):] in written]
+        if not among and written and all(prefix + w in self.names.current for w in written):
+            return             # every class the expression names is one of today
+        among = among or [o for o in old if o[len(prefix):] in self.quoted]
+        names = [self.names.by_kind["class"][o] for o in among or old]
+        self.add(at, at + len(prefix), "class", BUILT, names[0], "", likely or bool(among), prefix, names)
 
     def plain_text(self, t, a, b):
         """Old names in prose, an id or an address: named in the report, never changed."""
@@ -457,6 +525,7 @@ class Scanner:
     def styles(self, t, a, b, nested, quoted=False):
         i, rule, filled, places = a, a, 0, None
         above = [frozenset()]          # the classes of the element each open rule is about
+        blocks = [a + self.shift]      # where each open block begins
         while i < b:
             c = t[i]
             if t.startswith("/*", i):
@@ -472,6 +541,7 @@ class Scanner:
                     filled -= 1
                 else:
                     if c == "{":
+                        blocks.append(i + self.shift)
                         if t[rule:i].lstrip().startswith("@"):
                             above.append(above[-1])
                         else:
@@ -479,6 +549,7 @@ class Scanner:
                             above.append(places[1])
                     elif c == "}" and len(above) > 1:
                         above.pop()
+                        blocks.pop()
                     rule, places = i + 1, None
                 i += 1
             elif c == "[":
@@ -504,6 +575,8 @@ class Scanner:
                 if name:
                     self.add(m.start(), m.end(), "token", USE, name, "plain")
                 i = m.end()
+                if m.group(0).startswith("--") and t.startswith(":", past_space(t, i, b), b):
+                    self.tokens.setdefault(blocks[-1], []).append((m.group(0), m.start() + self.shift))
                 if m.group(0).lower() == "url" and t.startswith("(", i):
                     i = past(t, ")", i, b)
 
@@ -601,9 +674,20 @@ class Scanner:
                 self.built(at, word)
             return
         for old_value, name in self.names.attributes.get(attribute, ()):
-            if (not name.on or name.on & compound.classes) and takes(old_value, value):
+            if (not name.on or name.on & compound.classes) and takes(old_value, value) and self.differs(attribute, name, value):
                 span = (m.start(group) + self.shift, m.end(group) + self.shift) if group else None
                 self.add(m.start(1), m.end(1), "attribute", USE, name, "attribute", (span, False))
+
+    def differs(self, attribute, name, value):
+        """Whether a value may be one the attribute reads differently now.
+
+        One whose map has "#*" took a selector and takes an id: an id, and no value, are right as they are.
+        """
+        if not name.changed or not any(v == "#*" for v, _ in self.names.attributes[attribute]):
+            return True
+        if not value or is_id(value):
+            return False
+        return HOLE not in value or value.strip(HOLE) != "" or SELECTOR_OF_ID.search(self.text) is not None
 
     # ── Markup ──
 
@@ -682,6 +766,10 @@ class Scanner:
             if t[i] in "([" and i > start:
                 call = t[start:i] if t[i] == "(" else ""
                 i = self.code(t, i + 1, b, True, True, ")" if t[i] == "(" else "]", in_class, call, in_use)
+            elif CODE_IDENT.match(t, i, b):
+                m = CODE_IDENT.match(t, i, b)
+                self.identifier(t, m, True)
+                i = m.end()
             elif is_word(t[i]) or (t[i] == "." and i + 1 < b and is_word(t[i + 1])):
                 i += 1
             else:
@@ -740,9 +828,9 @@ class Scanner:
         if not quote and not (razor and t.startswith("@", i)):
             m = UNQUOTED.match(t, i, b)
             return (m.group(0), m.end()) if m else ("", i)
-        if quote == "'" and razor and name.startswith("@"):
+        if quote and razor and name.startswith("@") and (quote == "'" or not t.startswith("@", i)):
             # An event or a directive whose value is C# as it stands.
-            end = t.find("'", i, b)
+            end = t.find(quote, i, b)
             end = b if end < 0 else end
             self.code(t, i, end, True, True)
             return HOLE * (end - i), end
@@ -773,7 +861,7 @@ class Scanner:
             for old_value, change in self.names.attributes.get(name, ()):
                 if change.on and not change.on & on:
                     continue
-                if not takes(old_value, value[2] if value else None):
+                if not takes(old_value, value[2] if value else None) or not self.differs(name, change, value[2] if value else None):
                     continue
                 span = (value[0] + self.shift, value[1] + self.shift) if value else None
                 self.add(at, at + len(name), "attribute", USE, change, "attribute", (span, True))
@@ -815,7 +903,8 @@ class Scanner:
                 and not any(quote + o + quote in self.text for o in ids for quote in "\"'"):
             return
         shown = t[first:end].splitlines()[0][:60]
-        self.add(first, first + len(shown), "id", BUILT, ids[old[0]], "", True, shown)
+        among = [ids[o] for o in old if o[len(prefix or ""):] in self.quoted] or [ids[o] for o in old]
+        self.add(first, first + len(shown), "id", BUILT, among[0], "", True, shown, among)
 
     def symbol(self, at, symbol):
         """An id written out, inside a state illustration whose symbol the library writes."""
@@ -986,6 +1075,10 @@ class Scanner:
             for holder, name in self.names.members.get(word, ()):
                 if holder is None:
                     self.add(m.start(), m.end(), "csharp", USE, name)
+                elif name.extends:
+                    state = self.called_on(t, m, holder, name.extends)
+                    if state:
+                        self.add(m.start(), m.end(), "csharp", state, name)
                 elif t[max(0, m.start() - 80):m.start()].rstrip().endswith("."):
                     # Another type can have a member of that name: the file has to name the library's.
                     named = re.search(r"\b" + re.escape(holder) + r"\b", self.text)
@@ -1001,6 +1094,34 @@ class Scanner:
                 for old_value, name in self.names.attributes.get(attribute, ()):
                     if old_value is None and not name.on:
                         self.add(field.start(1), field.end(1), "attribute", USE, name, "dataset")
+
+
+    def called_on(self, t, m, holder, extends):
+        """What a member with the name of a removed extension method is, by what it is called on, or None for the app's own.
+
+        The type itself, and what the file declares with the extended type, are certain. What it declares with
+        another type is the app's. A receiver from another file (an @inject in _Imports.razor) counts when it is
+        named after the type, as Nav is after NavigationManager; any other is only listed.
+        """
+        before = t[max(0, m.start() - 80):m.start()].rstrip()
+        if not before.endswith("."):
+            return None
+        receiver = RECEIVER.search(before)
+        receiver = receiver.group(1) if receiver else ""
+        if receiver in (holder, extends):
+            return USE
+        if self._types is None:
+            self._types = {}
+            for pattern in (DECLARED, INJECTED):
+                for kind, name in pattern.findall(self.text):
+                    self._types.setdefault(name, set()).add(kind.rpartition(".")[2])
+            for name in OWN_TYPE.findall(self.text):
+                self._types.setdefault(name, set()).add(name)
+        if receiver in self._types:
+            return USE if extends in self._types[receiver] else None
+        if not t.startswith("(", past_space(t, m.end(), len(t))):
+            return None        # a property, or a method that is only named
+        return USE if receiver.lstrip("_").lower()[:3] == extends.lower()[:3] else TEXT
 
 
 def context(mask, start, end, previous, offset, in_class, call):
@@ -1246,7 +1367,7 @@ def rewrite(text, findings):
     edits, left, done = [], [], 0
     lists = {}
     for f in findings:
-        if f.state != USE or not f.name.renamed:
+        if f.state != USE or not f.name.renamed or f.clash:
             left.append(f)
         elif f.kind == "class" and f.form in ("list", "tokens", "token", "attribute"):
             lists.setdefault(id(f.extra), []).append(f)
@@ -1435,13 +1556,15 @@ def load_maps(directory):
 def message(f):
     """One line of the report for a place that is left to a person."""
     if f.state == BUILT:
-        return f"'{f.old}' is completed at run time. {f.name.describe()} Check by hand what it can become."
+        return f"'{f.old}' is completed at run time. {describe_many(f.among or [f.name])}"
     if f.state == MAYBE:
         return f"'{f.old}' may be a class. {f.name.describe()}"
     if f.state == TEXT:
         if f.kind == "csharp":
             return f"'{f.old}' may be meant. {f.name.describe()}"
         return f"'{f.old}' not changed, looks like an id, an address or text"
+    if f.clash:
+        return f"{f.name.describe()} This block declares '{f.clash}' more than once then, and the last one wins: keep one."
     return f.name.describe()
 
 
@@ -1484,7 +1607,7 @@ def main(argv):
         print(f"No release between {args.start} and {end} renamed or removed a name. Nothing to do.")
         return 0
 
-    total, changed, unread, left = 0, 0, 0, []
+    total, changed, unread, left, known = 0, 0, 0, [], []
     for path in files_under(args.paths, args.exclude):
         try:
             with open(path, encoding="utf-8", newline="") as f:
@@ -1503,12 +1626,16 @@ def main(argv):
             for f in findings:
                 line = bisect.bisect_right(starts, f.start)
                 print(json.dumps({"file": path, "line": line, "column": f.start - starts[line - 1] + 1,
-                                  "kind": f.kind, "name": f.old, "state": f.state, "says": f.name.describe()}, ensure_ascii=False))
+                                  "kind": f.kind, "name": f.old, "state": f.state, "likely": f.state == BUILT and bool(f.extra), "says": message(f) if f.state in (BUILT, MAYBE) else f.name.describe()}, ensure_ascii=False))
             continue
         new_text, remaining, count = rewrite(text, findings)
         for f in remaining:
             line = bisect.bisect_right(starts, f.start)
             left.append((f.state, f"{path}:{line}:{f.start - starts[line - 1] + 1}: {message(f)}"))
+        for f in findings:
+            if f.declares and not f.clash and f.name.renamed and f.name.advice:
+                line = bisect.bisect_right(starts, f.start)
+                known.append(f"{path}:{line}:{f.start - starts[line - 1] + 1}: {f.name.describe()}")
         if new_text == text:
             continue
         total += count
@@ -1530,6 +1657,9 @@ def main(argv):
     if notes:
         print("\nLeft as they are:")
         print("\n".join(notes))
+    if known:
+        print(f"\n{'To change' if args.dry_run else 'Changed'}, with something to know:")
+        print("\n".join(known))
     verb = "would change" if args.dry_run else "changed"
     print(f"{plural(total, 'name')} {verb} in {plural(changed, 'file')} (releases {', '.join(releases)}); "
           f"{plural(len(hand), 'place')} to do by hand.")

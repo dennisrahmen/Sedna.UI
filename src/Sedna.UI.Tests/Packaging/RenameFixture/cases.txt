@@ -261,3 +261,169 @@ data-copy-live
 1 data-copy-live
 1 data-copy-target
 1 data-copy-live
+
+==== The class of a link, built by the method that went
+file: page.razor
+--- before
+@inject NavigationManager Nav
+<a class="@Nav.CssClass("queue")" aria-current="@Nav.AriaCurrent("queue")" href="queue">A</a>
+<a class="@ActiveLink.CssClass(Nav, "queue")" href="queue">A</a>
+<a class="@(Nav.CssClass("queue", "nav-link nav-link-tool"))" href="queue">A</a>
+--- by hand
+CssClass
+CssClass
+CssClass
+--- check
+2 ActiveLink.CssClass
+2 ActiveLink.CssClass
+2 ActiveLink.CssClass
+
+==== The same method on what another file declares
+file: page.razor
+--- before
+<a class="@Nav.CssClass("queue")" href="queue">A</a>
+<a class="@_navigation.CssClass("queue")" href="queue">A</a>
+<a class="@Theme.CssClass("queue")" href="queue">A</a>
+<a class="@Theme.CssClass" href="queue">A</a>
+--- by hand
+CssClass
+CssClass
+--- check
+2 ActiveLink.CssClass
+2 ActiveLink.CssClass
+
+==== A method of the app with the same name
+file: page.razor
+--- before
+@inject NavTheme Nav
+@inject NavigationManager Navigation
+<a class="@Nav.CssClass("queue")" href="queue">A</a>
+<a class="@CssClass("queue")" href="queue">A</a>
+<OrderRow CssClass="myapp-row" />
+@code {
+    private NavTheme _nav = new();
+    private string CssClass(string name) => _nav.CssClass(name) + Look.CssClass(name);
+    private static class Look { public static string CssClass(string name) => name; }
+}
+
+==== The method that went, in C#
+file: Links.cs
+--- before
+public class Links(NavigationManager manager, Look look)
+{
+    [Inject] public NavigationManager Address { get; set; } = null!;
+    public string A => manager.CssClass("a");
+    public string B => this.Address.CssClass("b", match: NavLinkMatch.All);
+    public string C => ActiveLink.CssClass(manager, "c");
+    public string D => look.CssClass("d");
+}
+--- by hand
+CssClass
+CssClass
+CssClass
+--- check
+2 ActiveLink.CssClass
+2 ActiveLink.CssClass
+2 ActiveLink.CssClass
+
+==== A member that went, in an event
+file: page.razor
+--- before
+@inject ISednaUi Ui
+<button class="btn" type="button" @onclick="() => Ui.RevealAsync(_id)">A</button>
+--- by hand
+RevealAsync
+--- check
+1 ISednaUi.RevealAsync
+
+==== A tone completed by the strings of its expression, by a field, and by names of today
+file: page.razor
+--- before
+<div class="progress-bar progress-bar--@(_paused ? "muted" : "go")"></div>
+<div class="progress-bar progress-bar--@_tone"></div>
+<div class="@($"progress-bar progress-bar--{_tone}")"></div>
+<div class="progress-bar progress-bar--@(_late ? "sev-5" : "sev-1")"></div>
+<i class="badge badge--@(_late ? "warn" : "go")"></i>
+<i class="badge badge--@_tone"></i>
+--- by hand
+progress-bar--@(_paused
+progress-bar--@_tone
+progress-bar--{_tone}
+badge--@_tone
+--- check
+3 progress-bar--
+3 progress-bar--
+3 progress-bar--
+
+==== A tone the file writes as a string of its own
+file: page.razor
+--- before
+<i class="badge badge--@Look"></i>
+@code { private string Look => _late ? "warn" : "ghost"; }
+--- by hand
+badge--@Look
+--- check
+3 badge--
+
+==== Three tokens that become one, in one block
+file: app.css
+--- before
+:root { --shadow-dropdown: 0 0 1px red; --shadow-tile: 0 0 2px red; }
+.myapp-a { --shadow-float: none; --shadow-flyout: none; }
+[data-theme="light"] { --shadow-tile: 0 0 3px red; }
+.myapp-b { box-shadow: var(--shadow-tile), var(--shadow-flyout); }
+--- after
+:root { --shadow-dropdown: 0 0 1px red; --shadow-tile: 0 0 2px red; }
+.myapp-a { --shadow-float: none; --shadow-flyout: none; }
+[data-theme="light"] { --shadow-float: 0 0 3px red; }
+.myapp-b { box-shadow: var(--shadow-float), var(--shadow-float); }
+--- by hand
+--shadow-dropdown
+--shadow-tile
+--shadow-flyout
+--- check
+1 --shadow-dropdown
+1 --shadow-tile
+1 --shadow-flyout
+1 --shadow-tile
+1 --shadow-tile
+1 --shadow-flyout
+
+==== A drawing whose page writes the prefix
+file: page.razor
+--- before
+<svg class="state-art"><use href="#sedna-state-@_art" /></svg>
+<svg class="state-art"><use href="@($"#sedna-state-{_art}")" /></svg>
+@code { private string _art = "nothing-yet"; }
+
+==== An id written as it is today
+file: page.razor
+--- before
+<button data-copy-target="code">Copy</button>
+<button data-copy-target>Copy</button>
+<button data-copy-live="@_id" data-copy-target="">Copy</button>
+<a href="#code">A</a>
+
+==== What may be a selector, and what is one
+file: page.razor
+--- before
+<button data-copy-target="@_target">Copy</button>
+<button data-copy-target=".myapp-code pre">Copy</button>
+@code { private string _target = "#code"; }
+--- by hand
+data-copy-target
+data-copy-target
+
+==== A tone another file decides, where only a scale is left
+file: page.razor
+--- before
+<div class="progress-bar progress-bar--@Tone"></div>
+--- by hand
+progress-bar--@Tone
+--- check
+3 progress-bar--
+
+==== An id another file decides
+file: page.razor
+--- before
+<button data-copy-target="@_id">Copy</button>

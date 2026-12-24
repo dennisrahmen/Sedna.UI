@@ -94,6 +94,29 @@ public class RenameFixtureTests
     }
 
     [Fact]
+    public void They_find_the_same_places_in_every_case()
+    {
+        using var app = new TemporaryCopy();
+        foreach (var (one, i) in RenameCase.All.Select((c, i) => (c, i))) app.Write($"{i}/{one.File}", one.Before);
+        var maps = Path.Combine(Assets.RepoRoot, "docs", "renames");
+        var history = Path.Combine(Assets.ProjectDir, "Contract", "class-history.json");
+        var names = new RenamedNames(Directory.GetFiles(maps, "*.json").Select(ReadMap), ReadHistory(history));
+
+        Assert.Equal(ScriptFindings(app.Root, "--maps", maps, "--history", history, "--from", "0.0.1", "--to", "99.0.0"), CheckFindings(app.Root, names));
+    }
+
+    [Fact]
+    public void A_drawing_chosen_at_run_time_is_told_how_to_be_written_and_a_member_is_not_said_to_be_converted()
+    {
+        var maps = Directory.GetFiles(Path.Combine(Assets.RepoRoot, "docs", "renames"), "*.json").Select(ReadMap);
+        var names = new RenamedNames(maps, ReadHistory(Path.Combine(Assets.ProjectDir, "Contract", "class-history.json")));
+        string Said(string markup) => ClassCheckTask.Judge(Assert.Single(NameScanner.Scan(markup, "page.razor", names)))!.Value.Message;
+
+        Assert.Contains("href=\"#sedna-state-@Name\"", Said("<svg class=\"state-art\"><use href=\"#@_art\" /></svg>"), StringComparison.Ordinal);
+        Assert.DoesNotContain("rename-classes.py", Said("@inject ISednaUi Ui\n<p>@Ui.RevealAsync(_id)</p>"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_class_check_says_what_became_of_a_name_and_names_no_id_address_or_sentence()
     {
         var names = new RenamedNames(Directory.GetFiles(Maps).Select(ReadMap), ReadHistory(History));
@@ -123,7 +146,7 @@ public class RenameFixtureTests
 
         Assert.Equal(one.After, Files(app.Root)[one.File]);
         var lines = one.Before.Split('\n');
-        var byHand = output.Split("Left as they are:")[0].Split('\n').Where(l => l.StartsWith("./", StringComparison.Ordinal))
+        var byHand = output.Split("\nLeft as they are:")[0].Split("\nChanged, with something to know:")[0].Split('\n').Where(l => l.StartsWith("./", StringComparison.Ordinal))
             .Select(l => l.Split(':')).Select(p => lines[int.Parse(p[1], CultureInfo.InvariantCulture) - 1][(int.Parse(p[2], CultureInfo.InvariantCulture) - 1)..]).ToList();
         Assert.True(one.ByHand.Count == byHand.Count, output);
         Assert.All(one.ByHand.Zip(byHand), p => Assert.StartsWith(p.First, p.Second, StringComparison.Ordinal));
@@ -235,7 +258,7 @@ public class RenameFixtureTests
             var text = File.ReadAllText(file);
             foreach (var f in NameScanner.Scan(text, file, names))
                 found.Add($"{path}:{text.AsSpan(0, f.Start).Count('\n') + 1}:{f.Start - (f.Start == 0 ? -1 : text.LastIndexOf('\n', f.Start - 1))} "
-                    + $"{f.Kind} {f.Written} {f.State.ToString().ToLowerInvariant()} {f.Name.Describe()}");
+                    + $"{f.Kind} {f.Written} {f.State.ToString().ToLowerInvariant()} {f.State == NameState.Built && f.Most} {(f.State is NameState.Built or NameState.Maybe ? f.Says : f.Name.Describe())}");
         }
         return [.. found.Order(StringComparer.Ordinal)];
     }
@@ -246,7 +269,7 @@ public class RenameFixtureTests
         {
             using var doc = JsonDocument.Parse(line);
             string Of(string name) => doc.RootElement.GetProperty(name).ToString();
-            return $"{Of("file")[2..]}:{Of("line")}:{Of("column")} {Of("kind")} {Of("name")} {Of("state")} {Of("says")}";
+            return $"{Of("file")[2..]}:{Of("line")}:{Of("column")} {Of("kind")} {Of("name")} {Of("state")} {Of("likely")} {Of("says")}";
         }).Order(StringComparer.Ordinal),
     ];
 

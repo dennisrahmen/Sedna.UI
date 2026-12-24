@@ -1,8 +1,8 @@
 
 To do by hand:
-./Pages/Orders.razor:19:20: 'badge-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'badge-late' to 'badge--late'. Check by hand what it can become.
-./Pages/Orders.razor:20:20: 'badge-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'badge-late' to 'badge--late'. Check by hand what it can become.
-./Pages/Orders.razor:21:20: 'btn-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'. Check by hand what it can become.
+./Pages/Orders.razor:19:20: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./Pages/Orders.razor:20:20: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./Pages/Orders.razor:21:20: 'btn-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'btn-warn' to 'btn--warn'. Check by hand what it can become.
 ./Pages/Orders.razor:23:13: Sedna.UI 9.1.0 removed the class 'old-panel'. Use .card.
 ./Pages/Orders.razor:24:17: Sedna.UI 9.1.0 removed the class 'card-grid'. Use .sedna-grid on the element around the cards.
 ./Pages/Orders.razor:24:40: Sedna.UI 9.1.0 removed the class 'tree-leaf'. The release notes say what to use instead.
@@ -16,20 +16,20 @@ To do by hand:
 ./Pages/Orders.razor:83:18: Sedna.UI 9.2.0 renamed the C# member 'ISednaUi.RevealAsync' to 'ISednaUi.ScrollToAsync'.
 ./Services/OrderTones.cs:7:65: 'btn-warn' may be a class. Sedna.UI 9.1.0 renamed the class 'btn-warn' to 'btn--warn'.
 ./Services/OrderTones.cs:7:78: 'btn-go' may be a class. Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
-./Services/OrderTones.cs:8:58: 'badge-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'badge-late' to 'badge--late'. Check by hand what it can become.
-./Services/OrderTones.cs:9:50: 'badge-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'badge-late' to 'badge--late'. Check by hand what it can become.
+./Services/OrderTones.cs:8:58: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./Services/OrderTones.cs:9:50: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
 ./Services/OrderTones.cs:15:45: 'badge-warn' may be a class. Sedna.UI 9.1.0 renamed the class 'badge-warn' to 'badge--warn'.
 ./Services/OrderTones.cs:25:69: Sedna.UI 9.2.0 removed the C# member 'ISednaSettings.SetCompactAsync'. Call SetDensityAsync("compact").
 ./wwwroot/css/app.css:3:37: Sedna.UI removed the token '--gone-gap'. The release notes say what to use instead.
 ./wwwroot/css/app.css:6:10: 'btn-go' may be a class. Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
-./wwwroot/css/app.css:7:10: 'btn-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'. Check by hand what it can become.
+./wwwroot/css/app.css:7:10: 'btn-' is completed at run time. Old names begin so: 'btn-go' is now 'btn--go btn--solid', 'btn-sm' is now 'btn--sm', 'btn-warn' is now 'btn--warn'. Check by hand what it can become.
 ./wwwroot/css/app.css:11:48: Sedna.UI 9.2.0 removed the token '--scrollbar-hover'. Set --scrollbar instead.
 ./wwwroot/css/app.css:13:2: Sedna.UI 9.1.0 removed the class 'card-grid'. Use .sedna-grid on the element around the cards.
-./wwwroot/css/site.scss:4:4: 'badge-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'badge-late' to 'badge--late'. Check by hand what it can become.
+./wwwroot/css/site.scss:4:4: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
 ./wwwroot/css/site.scss:6:24: Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
 ./wwwroot/js/app.js:9:26: Sedna.UI 9.2.0 replaced the class 'tab--active' with the attribute 'aria-selected=true'.
 ./wwwroot/js/app.js:11:26: Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
-./wwwroot/js/app.js:16:77: 'badge-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'badge-late' to 'badge--late'. Check by hand what it can become.
+./wwwroot/js/app.js:16:77: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
 
 Left as they are:
 ./Pages/Orders.razor:1:15: 'btn-go' not changed, looks like an id, an address or text

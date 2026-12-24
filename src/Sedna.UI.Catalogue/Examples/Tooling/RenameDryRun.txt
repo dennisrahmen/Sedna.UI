@@ -16,7 +16,7 @@ $ python3 -I ~/.nuget/packages/sedna.ui/0.28.0/tooling/rename-classes.py --from 
 +.orders-summary .badge--sm { margin-inline-start: var(--space-2); }
 
 To do by hand:
-./Components/Pages/Orders.razor:7:24: 'badge-' is completed at run time. Sedna.UI 0.28.0 renamed the class 'badge-cyan' to 'badge--cyan'. Check by hand what it can become.
+./Components/Pages/Orders.razor:7:24: 'badge-' is completed at run time. Old names begin so: 'badge-cyan' is now 'badge--cyan', 'badge-danger' is now 'badge--danger', 'badge-go' is now 'badge--go', 'badge-info' is now 'badge--info', 'badge-lg' is now 'badge--lg', 'badge-orange' is now 'badge--orange', and 9 more. Check by hand what it can become.
 2 names would change in 2 files (releases 0.28.0); 1 place to do by hand.
 
 $ python3 -I ~/.nuget/packages/sedna.ui/0.28.0/tooling/rename-classes.py --from 0.27.0 .
