@@ -24,7 +24,7 @@ public class SurfaceTests : ScriptTestBase
                 'configure', 'settings', 'tips', 'toast', 'modal', 'menu', 'tabs',
                 'palette', 'search', 'md', 'spotlight', 'copyText', 'openTab', 'reveal',
                 'viewportWidth', 'timeZone', 'getItem', 'setItem', 'requestNotify', 'notify', 'ping',
-                'watchSettings', 'unwatchSettings'
+                'watchSettings', 'unwatchSettings', 'surfaces', 'graph', 'chart', 'editor', 'qr'
             ].filter(k => window.sednaUi[k] === undefined)
             """);
 
@@ -45,6 +45,7 @@ public class SurfaceTests : ScriptTestBase
                     palette: ['register', 'open', 'close', 'rank'],
                     search: ['register', 'rank', 'close'],
                     md: ['init', 'apply', 'render'],
+                    surfaces: ['release'],
                     spotlight: ['at', 'tipAt', 'follow', 'lock', 'unlock'],
                 };
                 for (const k in need)

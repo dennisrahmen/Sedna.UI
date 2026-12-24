@@ -239,7 +239,7 @@ public class SurfaceRegistryTests
         // one is shown; only that module imports the engine.
         var mainJs = File.ReadAllText(Assets.JsPath);
         Assert.Matches(@"new URL\(\s*spec\.module,\s*here", mainJs);
-        Assert.Contains("import(url)", mainJs, StringComparison.Ordinal);
+        Assert.Matches(@"\bimport\((?!['""])", mainJs);
         var hostPage = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "getting-started.md"));
         var problems = new List<string>();
         foreach (var s in Surfaces.All.Where(s => s.Engine is not null))

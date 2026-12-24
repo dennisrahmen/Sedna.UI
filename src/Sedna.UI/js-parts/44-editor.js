@@ -26,9 +26,6 @@
     });
 
     ui.editor = {
-        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
-        release: editors.release,
-
         /* Starts every editor in `root` (the document by default) at once. A promise of
            how many. */
         init: editors.init,
