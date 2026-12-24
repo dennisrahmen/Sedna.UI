@@ -221,7 +221,7 @@
 .agent-approval-change > s,
 .agent-approval-change > i { color: var(--muted); }
 .agent-approval-change > strong { color: var(--fg); }
-.agent-approval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); inline-size: 100%; }
+.agent-approval-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-4); inline-size: 100%; }
 .agent-approval-result { display: none; align-items: center; gap: var(--space-3); inline-size: 100%; font-size: var(--text-4); font-weight: 600; }
 .agent-approval[data-state] .agent-approval-actions { display: none; }
 .agent-approval[data-state] .agent-approval-result { display: flex; }

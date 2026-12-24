@@ -64,6 +64,8 @@
     line-height: 1;
     white-space: nowrap;
 }
+/* As long as its words in a message's column, which stretches what stands in it. */
+.chat-body > .agent-status { align-self: flex-start; }
 .agent-status > .orb { --orb-size: var(--status-orb); }
 /* Trimmed to its capitals, with its line in its padding: see 06-base-elements.css. */
 .agent-status-label { min-inline-size: 0; overflow-x: clip; text-overflow: ellipsis; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-1) + var(--cap-gap)); }
@@ -171,7 +173,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .context-usage-rows > div { display: contents; }
 .context-usage-rows dt { color: var(--fg-soft); }
 .context-usage-rows dd { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
-.context-usage-rows :is(dt, dd) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.context-usage-rows dt,
+.context-usage-rows dd { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .context-usage-foot { padding-block-start: var(--space-5); border-block-start: 1px solid var(--border); color: var(--fg); }
 .context-usage-foot > strong { font-variant-numeric: tabular-nums; }
 
