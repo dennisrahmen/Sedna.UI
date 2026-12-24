@@ -15,7 +15,7 @@
   {
     "id": "sort-a-list",
     "goal": "Let the user sort a list by one of its columns",
-    "phrases": [ "sort a table", "sortable columns", "order by column", "click a header to sort" ],
+    "phrases": [ "sort a table", "sortable columns", "order by column", "click a header to sort", "sort" ],
     "answer": [
       { "page": "/table#sortable-numeric-and-selected", "role": "primary" },
       { "page": "/table-columns#moving-a-column", "role": "part" }

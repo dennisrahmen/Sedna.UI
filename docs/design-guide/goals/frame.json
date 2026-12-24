@@ -257,7 +257,7 @@
   {
     "id": "use-the-app-on-a-narrow-screen",
     "goal": "Let the user keep the navigation on a narrow screen",
-    "phrases": [ "responsive layout", "responsive sidebar", "mobile layout", "sidebar on small screens" ],
+    "phrases": [ "responsive layout", "responsive sidebar", "mobile layout", "sidebar on small screens", "mobile" ],
     "answer": [
       { "page": "/frame#narrow-screens", "role": "primary" },
       { "page": "/frame#document-scrolling-on-phones", "role": "part" },
