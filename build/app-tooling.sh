@@ -14,6 +14,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "--check" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CSS="$ROOT/src/Sedna.UI/wwwroot/css/Sedna.UI.css"
 DOC="$ROOT/docs/CLAUDE.consuming-app.md"
@@ -25,7 +29,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 bash "$ROOT/build/css-inventory.sh" "$CSS" classes > "$TMP/classes.txt"
 bash "$ROOT/build/css-inventory.sh" "$CSS" tokens > "$TMP/tokens.txt"
-python3 -I "$ROOT/build/app-tooling.py" stylelint "$TMP/classes.txt" "$TMP/tokens.txt" > "$TMP/stylelint.json"
+python3 -I "$ROOT/build/app-tooling.py" stylelint "$TMP/classes.txt" "$TMP/tokens.txt" "$CSS" "$ROOT/docs/renames" > "$TMP/stylelint.json"
 python3 -I "$ROOT/build/app-tooling.py" skill "$DOC" > "$TMP/SKILL.md"
 
 if [[ "${1:-}" == "--check" ]]; then

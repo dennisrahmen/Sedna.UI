@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// The DTCG export works the stylesheet's relative-colour formulas out in Python, so a design tool gets a

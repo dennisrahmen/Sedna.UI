@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A chip that is a button or a link has a disabled state, as a button does: it loses its tone
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ChipStateTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_disabled_chip_loses_its_tone_and_does_not_lift_under_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="display:flex;gap:16px;padding:24px">
               <button class="chip chip--go" id="on" type="button"><i class="ri-check-line"></i><span class="chip-label">Open</span></button>

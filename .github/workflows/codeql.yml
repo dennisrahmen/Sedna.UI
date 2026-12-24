@@ -3,7 +3,7 @@ name: CodeQL
 # Static analysis of the C#, the JavaScript and the workflows.
 #
 # Two things are being scanned, with different risk profiles. The library is a
-# package four apps depend on: its JS touches the DOM, localStorage and the
+# package apps depend on: its JS touches the DOM, localStorage and the
 # clipboard, and the Markdown renderer escapes untrusted input, which is exactly
 # what a taint analysis is good at and a reviewer is not.
 #
@@ -52,44 +52,44 @@ jobs:
           # loaded as classic scripts, so there is no bundle to see through.
           - language: javascript-typescript
             build-mode: none
-          # The repository now has a deploy path. These queries find workflow
-          # injection and unpinned actions, which is worth having from the moment
-          # a push to main can reach production.
+          # The workflows. A push to main can reach production, and these queries find
+          # workflow injection and unpinned actions.
           - language: actions
             build-mode: none
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Tags, for the class history below; the same reason as in ci.yml.
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up .NET
         if: matrix.language == 'csharp'
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           # security-and-quality over the default security-extended: this is a
-          # library, and an API-shape problem here is a problem in four apps.
+          # library, and an API-shape problem here is a problem in every app that uses it.
           queries: security-extended,security-and-quality
           # Holds the query exclusions, so each one is reviewable in a pull
           # request rather than dismissed invisibly in the web UI.
           config-file: ./.github/codeql/codeql-config.yml
 
-      # Manual rather than autobuild: the solution is a .slnx, and being explicit
-      # means a build change here fails visibly instead of silently analysing nothing.
       # Not committed: the library and the catalogue embed it, so the build needs it
       # generated first, as ci.yml and release.yml do.
       - name: Generate the class history
         if: matrix.language == 'csharp'
         run: bash build/class-history.sh
 
+      # Manual rather than autobuild: the solution is a .slnx, and being explicit
+      # means a build change here fails visibly instead of silently analysing nothing.
       - name: Build
         if: matrix.language == 'csharp'
         run: dotnet build Sedna.UI.slnx -c Release
@@ -102,7 +102,7 @@ jobs:
       # obj/ is the one place that holds for every generator; paths-ignore cannot, since
       # for a built language it does not decide what the build compiles.
       - name: Analyse
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
           output: sarif-results
@@ -128,7 +128,7 @@ jobs:
           PY
 
       - name: Upload
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: sarif-results
           category: /language:${{ matrix.language }}
@@ -136,7 +136,7 @@ jobs:
       # The same results as a workflow artifact, so they can be read through the Actions
       # API by anyone who can read the run, where the code scanning API needs more.
       - name: Keep the results
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: codeql-${{ matrix.language }}
           path: sarif-results

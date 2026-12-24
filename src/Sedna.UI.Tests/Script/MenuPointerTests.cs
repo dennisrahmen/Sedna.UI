@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A menu at the pointer, its submenu, the arrow keys in a menu, and a hover card.
@@ -22,10 +22,9 @@ public class MenuPointerTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_right_click_opens_the_menu_at_the_pointer_with_the_focus_on_its_first_item()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Menu);
         await page.Mouse.ClickAsync(160, 115, new() { Button = MouseButton.Right });
         await Assertions.Expect(page.Locator("#m")).ToBeVisibleAsync();
@@ -42,10 +41,9 @@ public class MenuPointerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_app_opens_a_menu_at_a_point_by_id_and_hears_whether_it_opened()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Menu);
         var opened = await page.EvaluateAsync<bool[]>("""
             () => [sednaUi.menu.openAt('m', 160, 115, 'row'), sednaUi.menu.openAt('no-such-menu', 0, 0)]
@@ -62,12 +60,11 @@ public class MenuPointerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("'row'")]
     [InlineData("null")]
     public async Task A_menu_at_a_point_closes_when_the_page_scrolls_from_under_it(string about)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div id="scroller" style="height:300px; overflow:auto">
               <div style="height:1200px; padding-top:100px">
@@ -104,10 +101,9 @@ public class MenuPointerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrow_keys_move_through_the_menu_and_into_and_out_of_a_submenu()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Menu);
         await page.FocusAsync("#row");
         await page.Keyboard.PressAsync("Shift+F10");
@@ -126,10 +122,9 @@ public class MenuPointerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hover_card_opens_after_a_rest_and_stays_while_the_pointer_is_on_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <p style="padding:80px"><span id="t" data-popover="card" data-popover-hover tabindex="0">14 Nov</span></p>
             <div class="popover" id="card" popover><p>Delivery window 09:00–11:00</p></div>
@@ -149,10 +144,9 @@ public class MenuPointerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_second_click_on_the_trigger_closes_a_pinned_hover_card()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <p style="padding:80px"><button class="btn" id="t" type="button" data-popover="card" data-popover-hover>Open items</button></p>
             <div class="popover" id="card" popover><p>Three items due in the next 14 days</p></div>
@@ -173,10 +167,9 @@ public class MenuPointerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hover_only_card_opens_on_hover_and_focus_and_leaves_the_click_to_the_trigger()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <p style="padding:80px"><button class="btn" id="t" type="button" data-popover="card" data-popover-hover="only"
                 onclick="window.clicked = (window.clicked || 0) + 1">Hosting costs</button></p>

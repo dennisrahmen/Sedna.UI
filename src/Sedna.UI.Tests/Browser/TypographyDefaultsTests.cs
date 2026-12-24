@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The text and control defaults every page gets: titles that balance their lines, running text that
@@ -22,10 +22,9 @@ public class TypographyDefaultsTests : ScriptTestBase
         </div></div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Titles_balance_and_running_text_avoids_a_lonely_last_word()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         var values = await page.EvaluateAsync<Dictionary<string, string>>("""
@@ -38,10 +37,9 @@ public class TypographyDefaultsTests : ScriptTestBase
             Assert.Contains("pretty", values[id], StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_page_keeps_room_for_its_scrollbar_and_native_controls_take_the_on_colour()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         Assert.Equal("stable", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('page')).scrollbarGutter"));
@@ -59,10 +57,9 @@ public class TypographyDefaultsTests : ScriptTestBase
         Assert.Equal(accent[1], accent[0]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_workflow_pans_both_ways_at_once_where_the_engine_has_the_property()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<ol class=\"workflow\" id=\"w\"><li>One</li></ol>");
 
         // Chromium is the only engine that has scroll-axis-lock; elsewhere the line is ignored and nothing breaks.

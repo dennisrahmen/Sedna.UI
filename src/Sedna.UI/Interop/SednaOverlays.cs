@@ -32,8 +32,11 @@ internal sealed class SednaOverlays : ISednaOverlays
         _js = jsRuntime ?? throw new ArgumentNullException(nameof(jsRuntime));
     }
 
-    /// <summary>The host rendering the list, or null before one has rendered.</summary>
-    internal object? Host { get; private set; }
+    // Every host there is, in the order they came. The first renders the list; the others wait.
+    private readonly List<object> _hosts = [];
+
+    /// <summary>Whether <paramref name="host"/> is the one that renders the list.</summary>
+    internal bool IsActive(object host) => _hosts.Count > 0 && ReferenceEquals(_hosts[0], host);
 
     /// <summary>Raised when an overlay is added or removed, so the host re-renders.</summary>
     internal event Func<Task>? Changed;
@@ -41,17 +44,15 @@ internal sealed class SednaOverlays : ISednaOverlays
     /// <summary>The overlays to render, oldest first — which is the stacking order too.</summary>
     internal IReadOnlyList<Entry> Open => _open;
 
-    internal bool Attach(object host)
-    {
-        if (Host is not null) return ReferenceEquals(Host, host);
-        Host = host;
-        return true;
-    }
+    internal void Attach(object host) => _hosts.Add(host);
 
+    /// <summary>Takes a host away. Where it was the active one, the next takes over: a layout that swaps
+    /// two hosts starts the new one before it disposes the old.</summary>
     internal void Detach(object host)
     {
-        if (!ReferenceEquals(Host, host)) return;
-        Host = null;
+        var active = IsActive(host);
+        _hosts.Remove(host);
+        if (!active) return;
 
         // The layout is going away, and every overlay with it. A caller still awaiting
         // gets "cancelled" rather than a call that never completes.
@@ -99,11 +100,12 @@ internal sealed class SednaOverlays : ISednaOverlays
         Dictionary<string, object?>? parameters,
         CancellationToken cancellationToken)
     {
-        if (Host is null)
+        if (_hosts.Count == 0)
         {
             throw new InvalidOperationException(
                 $"No SednaOverlayHost is rendered, so {component.Name} would never be shown. " +
-                "Place <SednaOverlayHost /> once in the layout, inside the interactive render tree.");
+                "Place <SednaOverlayHost /> once in the layout. When it is there already, the layout is not interactive: " +
+                "give <Routes /> in App.razor a render mode, for example @rendermode=\"InteractiveServer\".");
         }
 
         var id = $"sedna-overlay-{++_next}";

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The nav filter and the area rail: both write attributes and leave the rest to CSS, so
@@ -45,10 +45,9 @@ public class NavTests : ScriptTestBase
                 .map(id => [id, document.getElementById(id).checkVisibility()]))
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Filtering_shows_matches_by_label_or_keyword_even_inside_a_closed_group()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(FilterFixture);
 
         await page.Locator("#filter").FillAsync("shelf");
@@ -64,10 +63,9 @@ public class NavTests : ScriptTestBase
         Assert.Null(await page.Locator("#stock").GetAttributeAsync("open"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_is_containment_so_a_scattered_subsequence_does_not_match()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(FilterFixture);
 
         // t…a…b is a subsequence of "Status board" and a ranked search would keep it.
@@ -78,10 +76,9 @@ public class NavTests : ScriptTestBase
         Assert.True(seen.GetProperty("empty").GetBoolean(), "the empty note shows when nothing is left");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_clears_and_restores_the_nav_and_Enter_follows_the_first_match()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(FilterFixture);
 
         await page.Locator("#filter").FillAsync("ret");
@@ -102,10 +99,9 @@ public class NavTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('filter').value === ''");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Filter_can_be_driven_programmatically_and_reports_the_match_count()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(FilterFixture);
 
         // "Locations" and "Status board"; neither Queue nor Returns has an "o" in its label or keywords.
@@ -131,10 +127,9 @@ public class NavTests : ScriptTestBase
         </aside>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task An_area_button_shows_its_panel_and_hides_the_others()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(AreasFixture);
 
         await page.Locator("#a2").ClickAsync();
@@ -154,10 +149,9 @@ public class NavTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('p1').checkVisibility()"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_collapsed_area_rail_is_the_rail_alone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(AreasFixture);
 
         // The sidebar animates its width; measuring mid-transition reads a width it is passing through.
@@ -183,7 +177,7 @@ public class NavTests : ScriptTestBase
             <main class="page" id="page"><div style="height:2000px">long</div></main>
             <nav class="bottombar" id="bar" aria-label="Main" data-hide-on-scroll>
                 <div class="bottombar-items">
-                    <a class="bottombar-item active" href="#o" id="current" aria-current="page">
+                    <a class="bottombar-item" href="#o" id="current" aria-current="page">
                         <span class="bottombar-icon"><i class="ri-inbox-line"></i><span class="bottombar-count" id="c1">99+</span></span>
                         <span class="bottombar-label" id="l1">Orders</span>
                     </a>
@@ -204,10 +198,9 @@ public class NavTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wide_count_never_covers_a_label_or_a_neighbouring_icon()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(BottombarFixture);
 
         var state = await page.EvaluateAsync<JsonElement>("""
@@ -231,10 +224,9 @@ public class NavTests : ScriptTestBase
         Assert.True(state.GetProperty("otherName").GetBoolean(), "a hidden label still names its item");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_bottom_bar_steps_away_on_the_way_down_and_returns_on_the_way_up()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(BottombarFixture);
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
 
@@ -255,10 +247,9 @@ public class NavTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('bar').hasAttribute('data-away')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Near_the_end_of_a_short_page_the_bar_leaving_does_not_bring_it_straight_back()
     {
-        if (NoBrowser) return;
         // Barely taller than its scroller: the bar leaving grows the scroller, the browser
         // clamps scrollTop upwards, and that must not read as the reader scrolling up.
         var (page, _) = await OpenStyled(BottombarFixture.Replace("height:2000px", "height:520px", StringComparison.Ordinal));
@@ -273,10 +264,9 @@ public class NavTests : ScriptTestBase
 
     private const string BarAway = "() => document.getElementById('bar').hasAttribute('data-away')";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_reversal_within_one_wheel_gesture_brings_the_bar_back_at_once()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(BottombarFixture);
         var box = await page.Locator("#page").BoundingBoxAsync();
         await page.Mouse.MoveAsync(box!.X + 100, box.Y + 200);
@@ -289,10 +279,9 @@ public class NavTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !" + BarAway.Substring(6));
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.RawTouch)]
     public async Task A_reversal_within_one_touch_brings_the_bar_back_before_the_finger_lifts()
     {
-        if (NoBrowser || !BrowserEngine.HasRawTouch) return;
         var (page, _) = await OpenStyled(BottombarFixture);
         var cdp = await page.Context.NewCDPSessionAsync(page);
         await cdp.SendAsync("Emulation.setTouchEmulationEnabled", new Dictionary<string, object> { ["enabled"] = true, ["maxTouchPoints"] = 1 });
@@ -337,10 +326,9 @@ public class NavTests : ScriptTestBase
         () => { const a = document.activeElement; return a ? (a.id || a.tagName) : ''; }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task F6_visits_the_regions_in_document_order_and_wraps()
     {
-        if (NoBrowser) return;
         var page = await Open(RegionFixture);
         await Js.Run(page, "() => document.getElementById('sheet').show()");
 
@@ -357,10 +345,9 @@ public class NavTests : ScriptTestBase
         Assert.Equal(["top-first", "side-first", "main", "bar-second", "sheet-first", "top-first"], seen);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Shift_F6_goes_back_and_a_region_without_a_control_loses_its_borrowed_tabindex()
     {
-        if (NoBrowser) return;
         var page = await Open(RegionFixture);
 
         await page.Locator("#bar-second").FocusAsync();
@@ -378,10 +365,9 @@ public class NavTests : ScriptTestBase
         Assert.Equal("bar-second", await page.EvaluateAsync<string>(Focused));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Inside_a_modal_dialog_F6_is_left_to_the_browser()
     {
-        if (NoBrowser) return;
         var page = await Open(RegionFixture);
         await Js.Run(page, "() => document.getElementById('modal').showModal()");
         await page.Locator("#modal-first").FocusAsync();

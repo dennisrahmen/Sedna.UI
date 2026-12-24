@@ -50,7 +50,8 @@
 
     ui.groups = {
         /* Folds or unfolds the group a toggle heads, as a click would. */
-        toggle: function (toggle) {
+        toggle: function (target) {
+            var toggle = ui._.el(target);
             if (!toggle) return;
             toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
             apply(toggle);

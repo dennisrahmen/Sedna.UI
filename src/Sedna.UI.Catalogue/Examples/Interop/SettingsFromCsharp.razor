@@ -2,7 +2,7 @@
 @implements IDisposable
 
 <div class="sedna-col sedna-gap-12">
-    <div class="segmented">
+    <div class="segmented" role="radiogroup" aria-label="Theme">
         <label class="segmented-option">
             <input type="radio" name="ex-variant" checked="@(Settings.Current.Variant == "dark")"
                    @onchange="@(() => Settings.SetVariantAsync("dark"))" />

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The tree's script: one tab stop, the arrow keys mirrored in RTL, typeahead, selection, tri-state
@@ -50,10 +50,9 @@ public class TreeTests : ScriptTestBase
     private static Task<string?> Attr(IPage page, string value, string name) =>
         page.EvaluateAsync<string?>($"() => document.querySelector('[data-value=\"{value}\"]').getAttribute('{name}')");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_tree_is_one_tab_stop_that_follows_the_keyboard()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Teams());
 
         // The script gave the first item the stop and every other item -1.
@@ -77,10 +76,9 @@ public class TreeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrow_keys_walk_the_visible_items_and_open_and_close_branches()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Teams());
         await Js.Run(page, Logger);
         await page.Locator("[data-value=fulfilment]").FocusAsync();
@@ -129,10 +127,9 @@ public class TreeTests : ScriptTestBase
         Assert.Equal("network", log[0].GetProperty("detail").GetProperty("item").GetString());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Closing_the_branch_the_keyboard_is_in_hands_it_the_keyboard()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Teams());
         await page.Locator("[data-value=escalation]").FocusAsync();
 
@@ -145,10 +142,9 @@ public class TreeTests : ScriptTestBase
         Assert.Equal("-1", await Attr(page, "escalation", "tabindex"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_and_left_are_mirrored_in_a_right_to_left_page()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"<div dir=\"rtl\">{Teams()}</div>");
         await page.Locator("[data-value=network]").FocusAsync();
 
@@ -167,10 +163,9 @@ public class TreeTests : ScriptTestBase
         Assert.Equal("false", await Attr(page, "network", "aria-expanded"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typeahead_finds_by_first_letters_cycles_on_a_repeat_and_starts_again_after_a_pause()
     {
-        if (NoBrowser) return;
         var at = new DateTime(2026, 3, 2, 9, 0, 0, DateTimeKind.Utc);
         var (page, _) = await OpenStyled(
             Teams().Replace("Applications", "Escrow", StringComparison.Ordinal), clockPausedAt: at);
@@ -205,10 +200,9 @@ public class TreeTests : ScriptTestBase
         Assert.Equal("applications", await Focused(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Space_picks_one_item_and_says_so()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Teams());
         await Js.Run(page, Logger);
         await page.Locator("[data-value=frontline]").FocusAsync();
@@ -237,10 +231,9 @@ public class TreeTests : ScriptTestBase
         Assert.Equal("on-call", await Focused(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_multiselectable_tree_toggles_extends_and_picks_everything_but_a_disabled_item()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Teams("aria-multiselectable=\"true\"")
             .Replace("data-value=\"escalation\" aria-selected=\"false\"", "data-value=\"escalation\" aria-selected=\"false\" aria-disabled=\"true\"", StringComparison.Ordinal));
         await page.Locator("[data-value=fulfilment]").FocusAsync();
@@ -290,10 +283,9 @@ public class TreeTests : ScriptTestBase
     private static Task<string[]> Ticks(IPage page) =>
         page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('[role=treeitem]')].map(i => i.dataset.value + '=' + i.getAttribute('aria-checked'))");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tick_goes_down_to_the_children_and_up_to_the_parents_as_ticked_unticked_or_mixed()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Routing);
         await Js.Run(page, Logger);
 
@@ -323,10 +315,9 @@ public class TreeTests : ScriptTestBase
         Assert.Equal(["south"], last.GetProperty("items").EnumerateArray().Select(v => v.GetString()!).ToArray());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_lazy_branch_is_busy_and_asks_for_its_children_until_the_app_renders_them()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <ul class="tree" role="tree" aria-label="Archive" id="tree">
                 {Item("2024", "2024", "aria-expanded=\"false\" data-tree-lazy")}
@@ -368,10 +359,9 @@ public class TreeTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.querySelector('[data-value=\"2023\"]').hasAttribute('aria-busy')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_follows_the_link_in_a_row()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ul class="tree" role="tree" aria-label="Handbook">
               <li role="treeitem" data-value="a"><a class="tree-row" href="#one" tabindex="-1" id="link-a"><span class="tree-label">One</span></a></li>
@@ -388,10 +378,9 @@ public class TreeTests : ScriptTestBase
         Assert.Equal("b", await Focused(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_that_drags_from_itself_gives_space_and_the_arrows_to_the_drag()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ul class="tree" role="tree" aria-label="Plan" data-drag-zone="plan">
               <li role="treeitem" data-value="a" aria-selected="false" data-drag-item="a"><span class="tree-row"><span class="tree-label">A</span></span></li>

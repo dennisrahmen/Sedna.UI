@@ -109,7 +109,7 @@ public interface ISednaUi
     /// <para>
     /// This is what makes a dialog a dialog: the top layer, a focus trap,
     /// Escape-to-close and inert content behind it, all four from the browser. A
-    /// <c>.modal-backdrop</c> div behind an <c>@if</c> has none of them.
+    /// panel behind an <c>@if</c> has none of them.
     /// </para>
     /// <para>
     /// The markup, the classes, the wording and the styling are the app's; this only
@@ -275,9 +275,11 @@ public interface ISednaUi
     /// default; <c>dir</c> takes <c>ltr</c> or <c>rtl</c>; <c>lang</c> takes a two-letter code.
     /// A name the boot script's <c>data-app-attrs</c> lists is the app's own preference: it is
     /// stored under the same prefix and mirrored to <c>&lt;html data-app-&lt;name&gt;&gt;</c>.
+    /// <see langword="null"/> forgets the reader's choice: the stored value is removed and the
+    /// setting is the app's default again.
     /// </param>
     /// <returns>A task that completes once the setting is stored and applied.</returns>
-    Task SaveSettingAsync(string key, string value);
+    Task SaveSettingAsync(string key, string? value);
 
     /// <summary>Pushes the configured options to the browser.</summary>
     /// <returns>A task that completes once the options are applied.</returns>
@@ -433,7 +435,8 @@ public interface ISednaUi
     /// <c>.page</c> is the only scroll container in the frame, so the window's own
     /// scroll position never moves and nothing the router does resets it. Without this,
     /// navigating leaves the new page at the offset the previous one was scrolled to.
-    /// Call it from a <c>LocationChanged</c> handler.
+    /// Call it from a <c>LocationChanged</c> handler. After Back or Forward it puts the page where
+    /// the reader left it instead, as the browser does for a page that scrolls in the window.
     /// </remarks>
     Task ScrollPageTopAsync();
 
@@ -452,7 +455,7 @@ public interface ISednaUi
     /// <c>&lt;mark aria-current="true"&gt;</c>. To take the reader along, link to a fragment instead.
     /// Call it once the element is rendered.
     /// </remarks>
-    Task<bool> RevealAsync(ElementReference element, bool scrollPage = false);
+    Task<bool> ScrollToAsync(ElementReference element, bool scrollPage = false);
 
     /// <summary>Scrolls the element with an id to the upper third of what scrolls round it, and leaves focus where it is.</summary>
     /// <param name="elementId">The element's id.</param>
@@ -461,8 +464,8 @@ public interface ISednaUi
     /// nearest scroller moves, and nothing does where that is the page itself.
     /// </param>
     /// <returns><see langword="false"/> when no element has that id, or it is not drawn.</returns>
-    /// <remarks>As <see cref="RevealAsync(ElementReference, bool)"/>.</remarks>
-    Task<bool> RevealAsync(string elementId, bool scrollPage = false);
+    /// <remarks>As <see cref="ScrollToAsync(ElementReference, bool)"/>.</remarks>
+    Task<bool> ScrollToAsync(string elementId, bool scrollPage = false);
 
     /// <summary>Selects a tab by its own id or by the id of the panel it controls.</summary>
     /// <param name="tabOrPanelId">The tab's id, or its <c>aria-controls</c> target.</param>
@@ -522,9 +525,9 @@ public interface ISednaUi
 
     /// <summary>Writes a <c>localStorage</c> value.</summary>
     /// <param name="key">The raw key. The library's storage prefix is <b>not</b> applied.</param>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The value, or <see langword="null"/> to remove the key.</param>
     /// <returns>A task that completes once the write is attempted.</returns>
-    Task SetItemAsync(string key, string value);
+    Task SetItemAsync(string key, string? value);
 
     /// <summary>Asks the browser for permission to show desktop notifications.</summary>
     /// <param name="cancellationToken">

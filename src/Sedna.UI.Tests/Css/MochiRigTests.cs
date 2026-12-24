@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Mochi's rig, read from <c>68-mochi.css</c> and the sprite: the vocabulary an app

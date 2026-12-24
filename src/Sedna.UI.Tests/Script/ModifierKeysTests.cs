@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// An arrow, Home or End with Alt, Ctrl or Meta is the browser's and the system's — Back and
@@ -47,11 +47,10 @@ public class ModifierKeysTests : ScriptTestBase
         { "toolbar", Toolbar }, { "menu", Menu }, { "listbox", Listbox }, { "drag handle (picked up)", Drag }, { "tree", Tree },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Families))]
     public async Task A_chord_with_Alt_Ctrl_or_Meta_moves_nothing_and_is_not_cancelled(string family, string markup)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(markup);
         var target = family.StartsWith("toolbar", StringComparison.Ordinal) ? "#a" : "#focus-me";
         await page.FocusAsync(target);
@@ -80,10 +79,9 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal(before, await page.EvaluateAsync<string>(state));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toolbar_is_one_tab_stop_and_the_arrows_move_between_its_controls()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <button id="before" type="button">Before</button>
             <div role="toolbar" aria-label="Actions">
@@ -123,10 +121,9 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal("d", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toolbar_mirrors_right_to_left_and_turns_with_its_orientation()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div dir="rtl"><div role="toolbar" aria-label="Actions"><button type="button" id="a">A</button><button type="button" id="b">B</button></div></div>
             <div role="toolbar" aria-orientation="vertical" aria-label="Side"><button type="button" id="v1">1</button><button type="button" id="v2">2</button></div>
@@ -142,10 +139,9 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal("v2", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_field_in_a_toolbar_keeps_its_arrows_and_a_control_added_later_joins_the_row()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div role="toolbar" aria-label="Find" id="bar"><button type="button" id="a">A</button><input id="f" aria-label="Find" value="abc"></div>
             """);
@@ -175,7 +171,7 @@ public class ModifierKeysTests : ScriptTestBase
             .map(b => b.id)
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("disabled")]
     [InlineData("hidden")]
     [InlineData("aria-hidden")]
@@ -184,7 +180,6 @@ public class ModifierKeysTests : ScriptTestBase
     [InlineData("removed")]
     public async Task When_the_control_holding_the_tab_stop_goes_away_another_takes_it(string how)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Undo);
         Assert.Equal(["undo"], await page.EvaluateAsync<string[]>(Stops));
 
@@ -210,10 +205,9 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal("redo", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_control_enabled_later_does_not_make_a_second_stop()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Undo.Replace("id=\"undo\"", "id=\"undo\" disabled", StringComparison.Ordinal));
         Assert.Equal(["redo"], await page.EvaluateAsync<string[]>(Stops));
 
@@ -229,10 +223,9 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal(["save"], await page.EvaluateAsync<string[]>(Stops));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toolbar_whose_controls_are_all_hidden_for_now_still_has_one_stop()
     {
-        if (NoBrowser) return;
         // Message actions that show on hover are visibility: hidden until then.
         var (page, _) = await OpenStyled("""
             <div role="toolbar" aria-label="Message actions" id="bar" style="visibility:hidden">
@@ -242,10 +235,9 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal(["a"], await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#bar button')].filter(b => b.tabIndex === 0).map(b => b.id)"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_editors_toolbar_is_left_to_the_editor()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div data-editor><div role="toolbar" aria-label="Formatting"><button type="button" id="a">A</button><button type="button" id="b">B</button></div></div>
             """);

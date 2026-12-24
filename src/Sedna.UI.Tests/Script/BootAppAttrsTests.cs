@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-app-attrs</c> mirrors the app's own stored preferences onto <c>&lt;html&gt;</c>
@@ -19,10 +19,9 @@ public class BootAppAttrsTests : ScriptTestBase
     private static Task<string?> Attr(Microsoft.Playwright.IPage page, string name)
         => page.EvaluateAsync<string?>($"() => document.documentElement.getAttribute('{name}')");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stored_value_is_on_html_before_the_body_is_parsed()
     {
-        if (NoBrowser) return;
         var page = await Open(Probe, head: Tag, withMainScript: false,
             storage: new Dictionary<string, string> { ["sedna.mochi"] = "off" });
 
@@ -30,30 +29,27 @@ public class BootAppAttrsTests : ScriptTestBase
         Assert.Equal("off", await Attr(page, "data-app-mochi"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_stored_writes_no_attribute()
     {
-        if (NoBrowser) return;
         var page = await Open(Probe, head: Tag, withMainScript: false);
 
         Assert.Null(await page.EvaluateAsync<string?>("() => window.seen"));
         Assert.Null(await Attr(page, "data-app-mochi"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task No_attribute_on_the_tag_mirrors_nothing()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: BootTag, withMainScript: false,
             storage: new Dictionary<string, string> { ["sedna.mochi"] = "off" });
 
         Assert.Null(await Attr(page, "data-app-mochi"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_listed_name_is_mirrored_and_an_unsafe_one_is_ignored()
     {
-        if (NoBrowser) return;
         // A name goes into a storage key and an attribute name, so anything outside the
         // token pattern is skipped — and skipping it must not stop the names after it.
         const string tag =
@@ -75,10 +71,9 @@ public class BootAppAttrsTests : ScriptTestBase
         Assert.Equal(new[] { "data-app-mochi", "data-app-compact-rows" }, names);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_is_only_ever_an_attribute_value()
     {
-        if (NoBrowser) return;
         const string hostile = "\"><img src=x onerror=\"window.ran=1\">";
         var page = await Open("<p>x</p>", head: Tag, withMainScript: false,
             storage: new Dictionary<string, string> { ["sedna.mochi"] = hostile });
@@ -88,10 +83,9 @@ public class BootAppAttrsTests : ScriptTestBase
         Assert.Null(await page.EvaluateAsync<int?>("() => window.ran ?? null"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_custom_prefix_is_honoured()
     {
-        if (NoBrowser) return;
         const string tag =
             """<script src="/js/Sedna.UI.boot.js" data-prefix="app-a." data-app-attrs="mochi"></script>""";
         var page = await Open("<p>x</p>", head: tag, withMainScript: false,
@@ -104,10 +98,9 @@ public class BootAppAttrsTests : ScriptTestBase
         Assert.Equal("off", await Attr(page, "data-app-mochi"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Blocked_storage_does_not_break_the_boot()
     {
-        if (NoBrowser) return;
         // The tz cookie runs after the app attributes, so it arriving proves the boot
         // script got past them instead of throwing out of the whole IIFE.
         const string tag =
@@ -128,10 +121,9 @@ public class BootAppAttrsTests : ScriptTestBase
         Assert.StartsWith("tz=", await page.EvaluateAsync<string>("() => document.cookie"), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Saving_through_the_settings_api_keeps_the_attribute_in_step()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: Tag);
         Assert.Null(await Attr(page, "data-app-mochi"));
 
@@ -147,10 +139,9 @@ public class BootAppAttrsTests : ScriptTestBase
         Assert.Null(await Attr(page, "data-app-mochi"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_main_script_leaves_unlisted_keys_alone()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: BootTag);
 
         await Js.Run(page, "() => sednaUi.settings.save('mochi', 'off')");

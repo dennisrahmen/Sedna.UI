@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A half-ticked checkbox, measured: filled like a ticked one in every theme, contrast setting and
@@ -25,20 +25,20 @@ public class CheckboxMixedLookTests : ScriptTestBase
         </div>
         """;
 
-    public static TheoryData<string, string, bool> Settings() => new()
-    {
-        { "dark", "", false },
-        { "light", "", false },
-        { "dark", "more", false },
-        { "light", "more", false },
-        { "light", "", true },
-    };
+    [BrowserTheory]
+    [InlineData("dark", "")]
+    [InlineData("light", "")]
+    [InlineData("dark", "more")]
+    [InlineData("light", "more")]
+    public Task A_half_ticked_box_is_filled_like_a_ticked_one_with_a_dash_for_its_tick(string variant, string contrast) =>
+        HalfTickedIsFilled(variant, contrast, forced: false);
 
-    [Theory]
-    [MemberData(nameof(Settings))]
-    public async Task A_half_ticked_box_is_filled_like_a_ticked_one_with_a_dash_for_its_tick(string variant, string contrast, bool forced)
+    [BrowserFact(Needs = Capability.ForcedColors)]
+    public Task A_half_ticked_box_is_filled_like_a_ticked_one_in_forced_colours() =>
+        HalfTickedIsFilled("light", "", forced: true);
+
+    private async Task HalfTickedIsFilled(string variant, string contrast, bool forced)
     {
-        if (NoBrowser || (forced && !BrowserEngine.EmulatesForcedColors)) return;
         var (page, errors) = await OpenStyled(Fixture,
             "<style>*, *::before, *::after { transition: none !important; }</style>");
         if (forced) await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });

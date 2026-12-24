@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A checkbox in a table cell stands on the middle line of its row, beside the words of the cells
@@ -24,11 +24,10 @@ public class TableCheckAlignTests : ScriptTestBase
         { "in a denser table", "table table--dense", """<td class="col-fit"><label class="form-check"><input type="checkbox" id="c" aria-label="Gift wrap"></label></td>""" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_checkbox_stands_on_the_line_the_words_beside_it_are_set_on(string name, string classes, string cell)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div style="padding:24px; width:480px">
               <table class="{classes}">

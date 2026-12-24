@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The command palette and the header search over rows the app renders: the app answers each
@@ -92,10 +92,9 @@ public class RenderedRowsTests : ScriptTestBase
     private static Task<string> Said(IPage page) => page.EvaluateAsync<string>("() => document.querySelector('[role=status]').textContent.trim()");
     private static Task<bool> IsOpen(IPage page) => page.EvaluateAsync<bool>("() => document.querySelector('dialog').open");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_shortcut_opens_it_with_nothing_registered_and_the_keys_walk_the_apps_rows()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Palette);
         await Js.Run(page, App);
         await page.Keyboard.PressAsync(Keys.Primary("k"));
@@ -120,10 +119,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_late_answer_keeps_the_row_the_reader_moved_to()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         await page.Keyboard.PressAsync("ArrowDown");
 
@@ -151,10 +149,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Equal("f f focus", await State(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_starts_again_from_the_first_row_at_the_top()
     {
-        if (NoBrowser) return;
         var page = await Palettes(string.Join(' ', Enumerable.Range(1, 60).Select(n => "r" + n)));
         await page.Keyboard.PressAsync("End");
         Assert.True(await page.EvaluateAsync<double>("() => document.querySelector('.palette-list').scrollTop") > 0);
@@ -166,10 +163,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<double>("() => document.querySelector('.palette-list').scrollTop"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_clicks_the_row_and_the_palette_closes_and_empties_after_the_click()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         await page.Keyboard.TypeAsync("q");
         await page.Keyboard.PressAsync("ArrowDown");
@@ -187,10 +183,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Equal("a a focus", await State(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_can_keep_the_palette_open_and_a_pointer_leaves_the_focus_in_the_input()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         await Js.Run(page, "() => document.getElementById('b').setAttribute('data-palette-keep', '')");
 
@@ -205,10 +200,9 @@ public class RenderedRowsTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.querySelector('dialog').open");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task While_an_answer_is_awaited_enter_picks_only_a_row_the_reader_moved_to()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         await page.Keyboard.TypeAsync("q");
         await Js.Run(page, "() => app.busy(true)");
@@ -225,10 +219,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.StartsWith("click:b", await Log(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task What_was_found_is_said_once_in_the_apps_words()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         Assert.Equal("", await Said(page));
 
@@ -256,10 +249,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Equal("", await Said(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_and_the_backdrop_close_it_and_the_apps_query_empties()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         await page.Keyboard.TypeAsync("q");
         await Log(page);
@@ -272,10 +264,9 @@ public class RenderedRowsTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.querySelector('dialog').open");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_press_that_ends_a_composed_word_picks_nothing()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         await Js.Run(page, "() => document.querySelector('input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))");
         await Js.Frames(page, 5);
@@ -283,10 +274,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.True(await IsOpen(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Registered_commands_leave_the_apps_rows_alone()
     {
-        if (NoBrowser) return;
         var page = await Palettes();
         await Js.Run(page, "() => sednaUi.palette.register([{ label: 'Alpha', run: () => {} }])");
         await page.Keyboard.TypeAsync("q");
@@ -294,10 +284,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Equal("a a focus", await State(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_palette_in_the_page_that_is_not_the_shortcuts_works_the_same()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="palette" data-palette-source="server">
                 <input class="palette-input" type="text" aria-label="Find">
@@ -315,10 +304,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Equal("b b focus", await State(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_header_searchs_panel_opens_once_there_is_something_in_it()
     {
-        if (NoBrowser) return;
         var page = await Searches();
         await Js.Run(page, "() => sednaUi.search.register([{ title: 'quite another index' }])");
         var panel = page.Locator(".search-panel");
@@ -352,10 +340,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.True(await panel.IsHiddenAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_late_answer_does_not_open_a_panel_the_reader_closed()
     {
-        if (NoBrowser) return;
         var page = await Searches();
         await page.Keyboard.TypeAsync("q");
         await Answer(page, "a b");
@@ -386,10 +373,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.True(await page.Locator(".search-panel").IsVisibleAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_pointer_moving_over_a_result_moves_the_selection()
     {
-        if (NoBrowser) return;
         var page = await Searches();
         await page.Keyboard.TypeAsync("q");
         await Answer(page, "a b c");
@@ -405,12 +391,11 @@ public class RenderedRowsTests : ScriptTestBase
     private static async Task<bool> Painted(IPage page, string row) =>
         await ColourReader.Alpha(page, await page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).backgroundColor", row)) > 0;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("palette")]
     [InlineData("search")]
     public async Task What_the_script_finds_itself_is_said_too(string surface)
     {
-        if (NoBrowser) return;
         var body = surface == "palette"
             ? $"""
               <dialog class="palette" data-palette aria-label="Commands">
@@ -441,10 +426,9 @@ public class RenderedRowsTests : ScriptTestBase
         Assert.Equal("Nothing for alpzz", await Said(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_badge_keeps_its_place_beside_a_long_second_line_on_a_phone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="palette" style="width: 18rem">
                 <div class="palette-list">

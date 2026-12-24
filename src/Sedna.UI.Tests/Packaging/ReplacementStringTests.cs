@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// Text from the page or the reader is never a replacement <em>string</em>: <c>$&amp;</c>, <c>$1</c> and <c>$'</c> in it would expand.

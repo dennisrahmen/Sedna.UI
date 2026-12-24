@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A state drawn from how far a scroller has scrolled — the folded page head, the back-to-top
@@ -14,10 +14,9 @@ public class ScrollStateReleaseTests : ScriptTestBase
 
     private const string Shrink = "() => { document.querySelectorAll('#box .row').forEach((r, i) => { if (i > 1) r.remove(); }); }";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_folded_page_head_unfolds_when_the_page_no_longer_scrolls()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="sedna-scroll" id="box" style="height:400px">
               <div class="page-head page-head--collapse" id="head"><div class="page-head-text"><h1>Orders</h1><p id="lede">Everything placed this week.</p></div></div>
@@ -37,10 +36,9 @@ public class ScrollStateReleaseTests : ScriptTestBase
         Assert.Equal("0px", await page.EvaluateAsync<string>( "() => getComputedStyle(document.getElementById('head')).paddingBlockStart"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Back_to_top_goes_away_when_the_page_no_longer_scrolls()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="sedna-scroll" id="box" style="height:400px">
               {Rows(60)}
@@ -58,10 +56,9 @@ public class ScrollStateReleaseTests : ScriptTestBase
         Assert.Equal("hidden", await page.EvaluateAsync<string>( "() => getComputedStyle(document.getElementById('top-btn')).visibility"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_contents_fade_ends_when_the_nav_no_longer_scrolls()
     {
-        if (NoBrowser) return;
         var items = string.Concat(Enumerable.Range(0, 40).Select(i => $"<li><a class=\"page-toc-link\" href=\"#s{i}\">Section {i}</a></li>"));
         var (page, _) = await OpenStyled($"""
             <div class="sedna-scroll" id="box" style="height:400px">

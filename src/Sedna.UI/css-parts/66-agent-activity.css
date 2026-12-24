@@ -64,6 +64,8 @@
     line-height: 1;
     white-space: nowrap;
 }
+/* As long as its words in a message's column, which stretches what stands in it. */
+.chat-body > .agent-status { align-self: flex-start; }
 .agent-status > .orb { --orb-size: var(--status-orb); }
 /* Trimmed to its capitals, with its line in its padding: see 06-base-elements.css. */
 .agent-status-label { min-inline-size: 0; overflow-x: clip; text-overflow: ellipsis; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-1) + var(--cap-gap)); }
@@ -108,7 +110,6 @@ button.badge-ai {
     transition: border-color var(--motion-fast), background var(--motion-fast);
 }
 button.badge-ai:hover { background: var(--info-bg-hover); border-color: var(--info-fg); }
-button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .badge-ai--icon {
     --badge-ai-pad: var(--space-1);
     justify-content: center;
@@ -137,7 +138,6 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
    colour, and the element's own text colour is one. Pair it with role="meter". */
 .context-ring {
     --value: 0;
-    --ring: var(--agent-to);
     --ring-size: 20px;
     --ring-width: 3px;
     display: inline-block;
@@ -145,11 +145,9 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
     inline-size: var(--ring-size);
     block-size: var(--ring-size);
     border-radius: 50%;
-    background: conic-gradient(var(--ring) calc(var(--value) * 1%), var(--surface-strong) 0);
+    background: conic-gradient(var(--series-color, var(--agent-to)) calc(var(--value) * 1%), var(--surface-strong) 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-width) - 0.5px), currentColor calc(100% - var(--ring-width)));
 }
-.context-ring--warn   { --ring: var(--warn-fg); }
-.context-ring--danger { --ring: var(--danger-fg); }
 .context-ring--sm { --ring-size: 14px; --ring-width: 2px; }
 .context-ring--lg { --ring-size: 56px; --ring-width: 5px; }
 
@@ -174,7 +172,8 @@ button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus
 .context-usage-rows > div { display: contents; }
 .context-usage-rows dt { color: var(--fg-soft); }
 .context-usage-rows dd { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
-.context-usage-rows :is(dt, dd) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.context-usage-rows dt,
+.context-usage-rows dd { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .context-usage-foot { padding-block-start: var(--space-5); border-block-start: 1px solid var(--border); color: var(--fg); }
 .context-usage-foot > strong { font-variant-numeric: tabular-nums; }
 

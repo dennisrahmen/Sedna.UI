@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the files an app's own tooling reads: the Stylelint config and the agent skill.
 
-    python3 -I build/app-tooling.py stylelint <classes.txt> <tokens.txt>  > sedna-ui.stylelintrc.json
+    python3 -I build/app-tooling.py stylelint <classes.txt> <tokens.txt> <stylesheet> <renames/>  > sedna-ui.stylelintrc.json
     python3 -I build/app-tooling.py skill <CLAUDE.consuming-app.md>        > SKILL.md
 
 Called by build/app-tooling.sh, which owns the paths and --check.
@@ -9,7 +9,9 @@ Called by build/app-tooling.sh, which owns the paths and --check.
 stylelint  The class list and the token list are build/css-inventory.sh's output for the
            shipped stylesheet, one name per line. Every class becomes one entry of
            selector-disallowed-list, so a rule in the app that names a class the library owns
-           is reported; colour literals are reported everywhere except as the value of a token
+           is reported, except a state word such as "active", which the stylesheet writes beside
+           a class of a component alone and an app may use on its own elements. Every class and
+           token the maps in docs/renames/ name as old is reported as such; colour literals are reported everywhere except as the value of a token
            in brand.css, and brand.css may declare only tokens the library declares.
 
 skill      The agent skill is the consuming-app CLAUDE.md block itself: the front matter, one
@@ -17,6 +19,8 @@ skill      The agent skill is the consuming-app CLAUDE.md block itself: the fron
            after its first horizontal rule, unchanged.
 """
 import json
+import os
+import re
 import sys
 
 COLOUR_FUNCTIONS = ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color"]
@@ -25,10 +29,14 @@ OWNED = ("Selector \"%s\" names a class Sedna.UI owns. Set the component's token
          "or put a class with this app's own prefix on the element.")
 COLOUR = ("\"%s\" is a colour literal. Use a Sedna.UI token (var(--…)); a colour value belongs only in "
           "brand.css, as the value of a token the library declares.")
-BRAND_COLOUR = ("\"%s: %s\" is a colour outside a token. In brand.css a colour is the value of a token "
-                "Sedna.UI declares, and every other declaration reads one.")
+BRAND_COLOUR = ("\"%s: %s\" is a colour outside a token, or a token Sedna.UI has no more. In brand.css a colour is the "
+                "value of a token Sedna.UI declares, and every other declaration reads one.")
 BRAND_TOKEN = ("\"%s\" is no token Sedna.UI declares, and brand.css may only redefine one. Put a value of this app's own "
                "in another stylesheet, under this app's prefix (--<app>-…).")
+OLD_CLASS = ("Sedna.UI renamed or removed the class of \"%s\". The class check in the app's build says what to write now, "
+             "and tooling/rename-classes.py in the package writes it.")
+OLD_TOKEN = ("\"%s\" names a token Sedna.UI renamed or removed. The class check in the app's build says what to write now, "
+             "and tooling/rename-classes.py in the package writes it.")
 
 
 def names(path):
@@ -36,9 +44,45 @@ def names(path):
         return [line.strip() for line in f if line.strip()]
 
 
-def stylelint(classes_path, tokens_path):
-    classes = names(classes_path)
+def first_classes(css):
+    """The classes that open a compound selector somewhere. A plain word that never does is a state word."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    first = set()
+    for m in re.finditer(r"\.(-?[A-Za-z_][\w-]*)", css):
+        at, leads = m.start(), True
+        while leads:
+            before = re.search(r"(?:[\w.:*-]|\[[^\]\n]*\])*$", css[max(0, at - 300):at]).group(0)
+            if "." in before:
+                leads = False
+            # Inside :not(…) or :is(…) the class belongs to the compound the pseudo-class stands on.
+            opened = re.search(r":(?:not|is|where|has)\([^(){}]*$", css[max(0, at - 300):at])
+            if not leads or not opened:
+                break
+            at = max(0, at - 300) + opened.start()
+        if leads:
+            first.add(m.group(1))
+    return first
+
+
+def old_names(directory):
+    """The classes and the tokens that are old wherever they stand."""
+    old = {"class": set(), "token": set()}
+    for name in sorted(os.listdir(directory)):
+        if re.match(r"\d+\.\d+\.\d+\.json$", name):
+            with open(os.path.join(directory, name), encoding="utf-8") as f:
+                for change in json.load(f)["changes"]:
+                    if change["kind"] in old and "on" not in change and "changed" not in change:
+                        old[change["kind"]].add(change["old"])
+    return sorted(old["class"]), sorted(old["token"])
+
+
+def stylelint(classes_path, tokens_path, css_path, renames_path):
+    with open(css_path, encoding="utf-8") as f:
+        first = first_classes(f.read())
+    classes = [c for c in names(classes_path) if c in first or "-" in c]
     tokens = [t[2:] for t in names(tokens_path)]
+    old_classes, old_tokens = old_names(renames_path)
+    reads_old_token = {"/./": ["/var\\(\\s*(?:" + "|".join(old_tokens) + ")(?![\\w-])/"]}
     config = {
         "$comment": "GENERATED by build/app-tooling.sh from the Sedna.UI stylesheet of the same version - do not edit. "
                     "Extend it from the app's own Stylelint config; see https://www.sedna-ui.com/tooling",
@@ -47,6 +91,12 @@ def stylelint(classes_path, tokens_path):
                 ["/\\." + c + "(?![\\w-])/" for c in classes],
                 {"splitList": True, "message": OWNED},
             ],
+            "selector-class-pattern": [
+                "^(?!(?:" + "|".join(old_classes) + ")$)",
+                {"resolveNestedSelectors": True, "message": OLD_CLASS},
+            ],
+            "property-disallowed-list": [old_tokens, {"message": OLD_TOKEN}],
+            "declaration-property-value-disallowed-list": [reads_old_token, {"message": OLD_TOKEN.replace('"%s"', '"%s: %s"', 1)}],
             "color-no-hex": [True, {"message": COLOUR}],
             "color-named": ["never", {"message": COLOUR.replace('"%s" is', "A named colour is", 1)}],
             "function-disallowed-list": [COLOUR_FUNCTIONS, {"message": COLOUR}],
@@ -59,7 +109,7 @@ def stylelint(classes_path, tokens_path):
                     "color-named": None,
                     "function-disallowed-list": None,
                     "declaration-property-value-disallowed-list": [
-                        {"/^(?!--)/": ["/#[0-9a-fA-F]{3,8}\\b/",
+                        {**reads_old_token, "/^(?!--)/": ["/#[0-9a-fA-F]{3,8}\\b/",
                                        "/\\b(?:" + "|".join(COLOUR_FUNCTIONS) + ")\\(/i"]},
                         {"message": BRAND_COLOUR},
                     ],
@@ -76,7 +126,7 @@ def stylelint(classes_path, tokens_path):
 
 FRONT = """---
 name: sedna-ui
-description: How to build and change UI in an app that uses the Sedna.UI NuGet package - copy markup from the catalogue's MCP server, write CSS classes on plain HTML instead of components, change a component through its tokens, open dialogs through the presenters, and upgrade by the release notes. Use when writing or reviewing .razor, .html or .css in an app that references Sedna.UI.
+description: How to build and change UI in an app that uses the Sedna.UI NuGet package - copy markup from the catalogue's MCP server, write CSS classes on plain HTML instead of components, change a component through its tokens, open dialogs through the presenters, and upgrade with the rename script and the list of changes. Use when writing or reviewing .razor, .html or .css in an app that references Sedna.UI.
 ---
 
 <!-- GENERATED by build/app-tooling.sh from docs/CLAUDE.consuming-app.md - do not edit. -->
@@ -97,8 +147,8 @@ def skill(doc_path):
 
 
 def main(argv):
-    if len(argv) == 3 and argv[0] == "stylelint":
-        sys.stdout.write(stylelint(argv[1], argv[2]))
+    if len(argv) == 5 and argv[0] == "stylelint":
+        sys.stdout.write(stylelint(*argv[1:]))
     elif len(argv) == 2 and argv[0] == "skill":
         sys.stdout.write(skill(argv[1]))
     else:

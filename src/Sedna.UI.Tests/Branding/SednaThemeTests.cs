@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// <see cref="SednaTheme.Sedna"/> is Sedna's main colours, and the stylesheet works its ramps out of

@@ -34,6 +34,12 @@
             <option>EU-West</option>
             <option>Nordics</option>
         </select>
+        <select class="form-select toolbar-input table-stack-only" aria-label="Sort by">
+            <option selected>Newest first</option>
+            <option>Oldest first</option>
+            <option>Most lines</option>
+            <option>Fewest lines</option>
+        </select>
     </div>
     <div class="toolbar-actions">
         <span class="toolbar-count">84 of 1,204</span>
@@ -41,19 +47,19 @@
 </div>
 
 <div class="chip-set">
-    <span class="chip chip--active">
+    <span class="chip chip--brand">
         <span class="chip-label">State: Pending</span>
-        <button class="chip-dismiss" type="button" aria-label="Stop filtering by state"><i class="ri-close-line"></i></button>
+        <button class="chip-dismiss" type="button" aria-label="Remove the state filter"><i class="ri-close-line"></i></button>
     </span>
-    <span class="chip chip--active">
+    <span class="chip chip--brand">
         <span class="chip-label">Placed: this week</span>
-        <button class="chip-dismiss" type="button" aria-label="Stop filtering by date"><i class="ri-close-line"></i></button>
+        <button class="chip-dismiss" type="button" aria-label="Remove the date filter"><i class="ri-close-line"></i></button>
     </span>
-    <button class="btn btn--sm btn--ghost" type="button"><i class="ri-filter-off-line"></i> <span>Clear all</span></button>
+    <button class="btn btn--ghost btn--sm" type="button"><i class="ri-filter-off-line"></i> <span>Clear all</span></button>
 </div>
 
 <div class="card">
-    <table class="table table--stack">
+    <table class="table table--stack" aria-label="Orders">
         <thead>
             <tr>
                 <th scope="col" aria-sort="descending"><button class="th-sort" type="button">Order</button></th>
@@ -104,7 +110,7 @@
 </div>
 
 <nav class="pagination" aria-label="Order pages">
-    <span class="page-link" aria-disabled="true"><i class="ri-arrow-left-s-line"></i> <span>Previous</span></span>
+    <span class="page-link" role="link" aria-disabled="true"><i class="ri-arrow-left-s-line"></i> <span>Previous</span></span>
     <a class="page-link" href="#" aria-current="page" aria-label="Page 1">1</a>
     <a class="page-link" href="#" aria-label="Page 2">2</a>
     <a class="page-link" href="#" aria-label="Page 3">3</a>

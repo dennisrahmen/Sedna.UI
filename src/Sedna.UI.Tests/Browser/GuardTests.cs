@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.guard</c> covers the element it is a child of, with no positioning from the app.
@@ -16,10 +16,9 @@ public class GuardTests : ScriptTestBase
 {
     private const string Guard = """<div class="guard" data-guard><div class="guard-card"><p>Claim this order to answer it.</p></div></div>""";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_guard_covers_its_card_and_leaves_a_positioned_holder_as_it_is()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div style="padding: 40px">
               <div class="card" id="card" style="max-width: 420px">

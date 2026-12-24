@@ -12,8 +12,10 @@
    `display:none` class also achieves but an `opacity:0` one does not.
 
    Delegated from document, so a menu rendered by a later Blazor render works with
-   nothing re-bound. The frame's own user menu does NOT use this: it holds its state
-   in C#, because the frame has to work with scripting blocked.
+   nothing re-bound. A `.user-widget` takes the place of the `.menu-anchor` for the
+   header's user menu: its `.user-trigger` carries `data-menu-toggle`. An app that holds
+   the state of its menu itself, to have it open with scripting blocked, leaves the
+   attribute off, and nothing here touches that menu.
 
    An open panel is raised into the top layer, so a panel it sits in — a popover, a drawer,
    a card that scrolls — cannot clip it or move it, whatever that panel's overflow,
@@ -21,8 +23,11 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
+    // What holds a toggle and its panel.
+    var HOLDER = '.menu-anchor, .user-widget';
+
     function panelOf(toggle) {
-        var anchor = toggle.closest('.menu-anchor');
+        var anchor = toggle.closest(HOLDER);
         return anchor ? anchor.querySelector('.menu') : null;
     }
 
@@ -38,7 +43,8 @@
        close it here, and the platform's light dismiss never runs.
 
        A panel that is drawn in the flow — the sheet on a phone — is left where it is: the
-       top layer would take it out of the flow it is drawn in. */
+       top layer would take it out of the flow it is drawn in. So is the user widget's: it is
+       placed against the widget and not against an anchor, and nothing in a header clips it. */
     function raise(panel, open) {
         if (!panel) return;
         try {
@@ -86,12 +92,15 @@
         if (!open) lower(panel);
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        if (open && !toggle.closest('.fab-dial')) raise(panel, true);
+        if (open && !toggle.closest('.fab-dial') && !panel.matches('.user-widget > .menu')) raise(panel, true);
         if (open) startFilter(panel);
         // A render that removes the toggle of an open menu leaves the panel pointing at
         // nothing; it closes, as a hint does when its trigger goes.
         if (open && ui._.layer) {
-            watching.set(panel, ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } }));
+            var toggleStays = ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } });
+            // And one that removes or replaces the open panel leaves a toggle that says it is open.
+            var panelStays = ui._.layer.whenGone(panel, function () { toggle.setAttribute('aria-expanded', 'false'); });
+            watching.set(panel, function () { toggleStays(); panelStays(); });
         }
     }
 
@@ -138,7 +147,7 @@
         var item = e.target.closest('.menu-item');
         if (item && item.hasAttribute('data-menu-sub')) return;
         if (item) {
-            var home = item.closest('.menu-anchor');
+            var home = item.closest(HOLDER);
             var back = home ? home.querySelector('[data-menu-toggle]') : null;
             closeAll(null);
             // The panel the focus was in is hidden; it goes back to the control that opened it,
@@ -170,8 +179,7 @@
         opener.focus();
     });
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -187,8 +195,8 @@
        Each item is a Tab stop of its own, and the Tab or Shift+Tab that takes the focus out
        of an open menu closes it, as the WAI-ARIA menu pattern does: a dropdown, a menu at the
        pointer and a `.menu[popover]` a popovertarget button opened. The focus goes on where
-       the key sent it — nothing is held back and nothing moved. A menu held by the app — the
-       user widget's — is the app's to close. */
+       the key sent it — nothing is held back and nothing moved. A menu held by the app, with
+       no `data-menu-toggle`, is the app's to close. */
     function outermost(el) {
         var menu = el.closest('.menu');
         for (var up = menu && menu.parentElement ? menu.parentElement.closest('.menu') : null; up;
@@ -201,7 +209,7 @@
             if (menu.matches(':popover-open')) menu.hidePopover();
             return;
         }
-        var anchor = menu.closest('.menu-anchor');
+        var anchor = menu.closest(HOLDER);
         var toggle = anchor ? anchor.querySelector('[data-menu-toggle]') : null;
         if (toggle && panelOf(toggle) === menu && toggle.getAttribute('aria-expanded') === 'true') setOpen(toggle, menu, false);
     }
@@ -218,7 +226,7 @@
 
     /* ── Moving through a menu with the keyboard ───────────────────────────
        Up and Down move between the items of the open menu that has the focus, Home and
-       End go to its ends; Right on a `[data-menu-sub]` item opens its submenu and enters
+       End, and the page keys, go to its ends; Right on a `[data-menu-sub]` item opens its submenu and enters
        it, Left in a submenu goes back to the item that opened it. Items that are
        disabled are passed over. */
     function items(menu) {
@@ -275,16 +283,20 @@
        `.menu[popover]` — open it if it is closed and enter it at its first or last item.
        Enter and Space stay as they are: they open it with the focus where it is. */
     document.addEventListener('keydown', function (e) {
-        if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
-        var btn = e.target instanceof Element ? e.target.closest('[data-menu-toggle], [popovertarget]') : null;
-        if (!btn || btn !== e.target) return;
+        var first = e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'PageUp';
+        if ((!first && ['ArrowUp', 'End', 'PageDown'].indexOf(e.key) < 0) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
+        // Safari gives a button that is clicked no focus: with nothing focused, the keys are the open menu's.
+        var btn = e.target === document.body ? document.querySelector('[data-menu-toggle][aria-expanded="true"]') : e.target;
+        if (!(btn instanceof Element) || !btn.matches('[data-menu-toggle], [popovertarget]')) return;
         var panel = btn.hasAttribute('data-menu-toggle') ? panelOf(btn) : document.getElementById(btn.getAttribute('popovertarget'));
         if (!panel || !panel.classList.contains('menu')) return;
         var shown = btn.hasAttribute('data-menu-toggle') ? btn.getAttribute('aria-expanded') === 'true' : panel.matches(':popover-open');
+        // The other keys scroll the page while the menu is closed, and would close an open one by it.
+        if (!shown && e.key.indexOf('Arrow') !== 0) return;
         e.preventDefault();
         if (!shown) btn.click();
         var list = items(panel);
-        var to = e.key === 'ArrowDown' ? list[0] : list[list.length - 1];
+        var to = first ? list[0] : list[list.length - 1];
         if (!filterOf(panel) && to) to.focus();
     });
 
@@ -298,8 +310,8 @@
         if (e.key === 'ArrowDown') next = list[(at + 1) % list.length];
         else if (e.key === 'ArrowUp' && at === 0 && filter) next = filter;
         else if (e.key === 'ArrowUp') next = list[(at - 1 + list.length) % list.length];
-        else if (e.key === 'Home') next = list[0];
-        else if (e.key === 'End') next = list[list.length - 1];
+        else if (e.key === 'Home' || e.key === 'PageUp') next = list[0];
+        else if (e.key === 'End' || e.key === 'PageDown') next = list[list.length - 1];
         else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight') && item.hasAttribute('data-menu-sub')) {
             var sub = subOf(item);
             if (sub) { setSub(item, true); next = items(sub)[0]; }
@@ -575,24 +587,16 @@
         return point;
     }
 
-    function byId(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
-
     function openAt(panel, x, y, on) {
-        panel = byId(panel);
-        on = byId(on) || null;
+        panel = ui._.el(panel);
+        on = ui._.el(on);
         if (!panel) return false;
         // Safari on macOS raises contextmenu on the press, and a long press on a touch screen
         // raises it with the finger still down; the release that follows would light-dismiss a
         // panel opened then. So while a pointer is down the menu opens on its release or
         // cancel — whoever asked for it, the contextmenu handler below or the app.
         if (down.size) {
-            var wake = function () {
-                document.removeEventListener('pointerup', wake, true);
-                document.removeEventListener('pointercancel', wake, true);
-                setTimeout(function () { show(panel, x, y, on); }, 0);
-            };
-            document.addEventListener('pointerup', wake, true);
-            document.addEventListener('pointercancel', wake, true);
+            waiting.push(function () { show(panel, x, y, on); });
             return true;
         }
         show(panel, x, y, on);
@@ -622,8 +626,20 @@
 
     var down = new Set();   // the pointers that are down
     document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
-    document.addEventListener('pointerup', function (e) { down.delete(e.pointerId); }, true);
-    document.addEventListener('pointercancel', function (e) { down.delete(e.pointerId); }, true);
+    var waiting = [];       // menus that open on the release
+    function wake() {
+        var list = waiting;
+        waiting = [];
+        if (list.length) setTimeout(function () { list.forEach(function (open) { open(); }); }, 0);
+    }
+    function lifted(e) { down.delete(e.pointerId); wake(); }
+    document.addEventListener('pointerup', lifted, true);
+    document.addEventListener('pointercancel', lifted, true);
+    // A button let go outside the window, or over another app, has no release here. The window
+    // that loses the focus or is hidden has no pointer down in it any more.
+    function away() { down.clear(); wake(); }
+    window.addEventListener('blur', away);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) away(); });
 
     /* A secondary press selects the word under it before the contextmenu event, on macOS,
        so the text flashed selected and then the menu opened over it. The press is cancelled

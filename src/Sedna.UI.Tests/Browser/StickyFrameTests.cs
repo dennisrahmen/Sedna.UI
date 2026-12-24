@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The two list-page needs of a sticky toolbar and head: a frame that is a scroller only when its
@@ -9,25 +9,24 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class StickyFrameTests : ScriptTestBase
 {
-    private static string Rows(int count) => string.Concat(Enumerable.Range(0, count).Select(i =>
-        $"""<tr><td>ORD-{i}</td>{string.Concat(Enumerable.Range(0, 6).Select(_ => "<td>Waiting on stock</td>"))}</tr>"""));
+    private static string Rows(int count, int columns = 6) => string.Concat(Enumerable.Range(0, count).Select(i =>
+        $"""<tr><td>ORD-{i}</td>{string.Concat(Enumerable.Range(0, columns).Select(_ => "<td>Waiting on stock</td>"))}</tr>"""));
 
     private static string Frame(string content, int width) => $"""
         <div class="layout" style="height:500px; width:{width}px"><div class="content">
           <main class="page" id="scroller">{content}</main></div></div>
         """;
 
-    private static string Table(string wrapper, string min) => $"""
+    private static string Table(string wrapper, string min, int columns = 6) => $"""
         <div class="{wrapper}" id="frame" tabindex="0" role="group" aria-label="Orders">
           <table class="table table--sticky" id="table" style="min-inline-size: {min}">
-            <thead id="thead"><tr><th>Order</th>{string.Concat(Enumerable.Range(0, 6).Select(i => $"<th>Col {i}</th>"))}</tr></thead>
-            <tbody>{Rows(40)}</tbody></table></div>
+            <thead id="thead"><tr><th>Order</th>{string.Concat(Enumerable.Range(0, columns).Select(i => $"<th>Col {i}</th>"))}</tr></thead>
+            <tbody>{Rows(40, columns)}</tbody></table></div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_fit_frame_is_a_scroller_only_while_its_table_is_wider_than_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame(Table("sedna-scroll-fit", "20rem"), 900));
         await Js.Frames(page, 3);
         var fits = await page.EvaluateAsync<string[]>("() => { const f = document.getElementById('frame'); return [getComputedStyle(f).overflowX, String(f.hasAttribute('data-scroll-fit'))]; }");
@@ -48,10 +47,9 @@ public class StickyFrameTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.getElementById('frame').hasAttribute('data-scroll-fit')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_compact_toolbar_keeps_what_is_marked_while_stuck_and_the_rows_stay_where_they_are()
     {
-        if (NoBrowser) return;
         var bar = """
             <div class="toolbar toolbar--sticky toolbar--compact" id="bar">
               <div class="toolbar-filters">
@@ -62,8 +60,9 @@ public class StickyFrameTests : ScriptTestBase
               <div class="toolbar-actions"><button class="btn" type="button" id="action">Export</button></div>
             </div>
             """;
-        var (page, _) = await OpenStyled(Frame(bar + Table("card", "20rem"), 375));
-        // The state is for a screen narrower than 40rem.
+        var (page, _) = await OpenStyled(Frame(bar + Table("card", "16rem", 1), 375));
+        // The state is for a screen narrower than 40rem. The table fits beside a scrollbar that takes
+        // room: in a frame it overflows, the head would pin to the frame.
         await page.SetViewportSizeAsync(375, 700);
         await Js.Frames(page, 3);
         const string Read = """

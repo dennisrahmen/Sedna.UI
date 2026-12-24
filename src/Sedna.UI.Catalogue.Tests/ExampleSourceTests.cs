@@ -103,25 +103,40 @@ public class ExampleSourceTests
     }
 
     /// <summary>
-    /// One remote host, and only for a photograph.
+    /// A live example's markup is fetched for real, so an outside address in one would send the
+    /// reader's address to that host, and teach that the package does the same.
     /// </summary>
-    /// <remarks>
-    /// A live example's markup is fetched for real, so a URL in one is a genuine runtime
-    /// dependency — and the package's guarantee is that it has none, which an example must
-    /// not teach otherwise. The single exception is
-    /// <see cref="CatalogueAssets.PhotoHost"/>, because a page about images cannot show how
-    /// an <c>&lt;img&gt;</c> is handled without one, and no amount of CSS-drawn placeholder
-    /// teaches <c>object-fit</c>. It is the catalogue's dependency, never the library's.
-    /// </remarks>
     [Fact]
-    public void No_example_loads_from_a_remote_host_other_than_the_photo_host()
-    {
-        var offenders = AllExamples().Where(path => RemoteSubresource.IsMatch(
-            Read(path).Replace("https://" + CatalogueAssets.PhotoHost, "«photo»", StringComparison.OrdinalIgnoreCase)));
+    public void No_example_loads_from_another_host() =>
+        AssertNone(AllExamples().Where(path => RemoteSubresource.IsMatch(Read(path))).Select(p => "  " + p),
+            "An example loads a subresource from another host. A photograph is a file under "
+            + "wwwroot/photos/; everything else is in the package. Offending files:");
 
-        AssertNone(offenders.Select(p => "  " + p),
-            "An example loads a subresource from a remote host. Everything the package needs "
-            + $"ships inside it, and the one host an example may reach is {CatalogueAssets.PhotoHost}. Offending files:");
+    /// <summary>Every photograph an example shows exists, is credited in that example and is listed in credits.txt; none is stored for nothing.</summary>
+    [Fact]
+    public void Every_photograph_is_stored_credited_and_used()
+    {
+        var credits = Regex.Matches(File.ReadAllText(Path.Combine(CatalogueAssets.PhotosDir, "credits.txt")),
+                @"^(?<name>[a-z]+)\s{2,}(?<by>\S(?:.*?\S)?)\s{2,}https://unsplash\.com/photos/\S+\r?$", RegexOptions.Multiline)
+            .ToDictionary(m => m.Groups["name"].Value, m => m.Groups["by"].Value, StringComparer.Ordinal);
+        var stored = Directory.EnumerateFiles(CatalogueAssets.PhotosDir, "*.webp").Select(f => Path.GetFileName(f)!).ToHashSet(StringComparer.Ordinal);
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        var problems = new List<string>();
+
+        foreach (var path in AllExamples())
+        {
+            var source = Read(path);
+            foreach (var file in Regex.Matches(source, @"\bphotos/([a-z0-9-]+\.webp)").Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal))
+            {
+                used.Add(file);
+                if (!stored.Contains(file)) problems.Add($"  {path}: {file} is not in wwwroot/photos/");
+                if (!credits.TryGetValue(file.Split('-')[0], out var by)) problems.Add($"  {path}: {file} is not in credits.txt");
+                else if (!source.Contains(by, StringComparison.Ordinal)) problems.Add($"  {path}: {file} is by {by}, whom the example does not credit");
+            }
+        }
+
+        problems.AddRange(stored.Except(used).Select(f => $"  {f} is stored and no example shows it"));
+        AssertNone(problems, "A photograph is missing, uncredited or unused:");
     }
 
     [Fact]
@@ -230,14 +245,14 @@ public class ExampleSourceTests
     {
         // A relative src resolves against the app that pasted the markup, so
         // `logo.png` is a 404 everywhere except this site. Anything an example needs
-        // to look right is drawn in CSS, comes from the bundled icon font, or — for a
-        // photograph, which is neither — from CatalogueAssets.PhotoHost, an absolute
-        // URL that resolves the same wherever the markup is pasted.
+        // to look right is drawn in CSS or comes from the bundled icon font. A photograph,
+        // which is neither, is photos/<name>, which /media says stands for the reader's own.
         // The src attribute itself, not one whose name ends in it: `data-graph-src` names the
         // app's own endpoint, which the reader writes, and is no asset of this site's. In a C#
         // example a value that is a Razor expression — `src="@_picture"` — is whatever the
         // component computes, a data: URL from ExportAsync, and names no file either. A PDF a
         // frame shows (/pdf) is the app's own document, which the reader names, like the endpoint.
+        // The host page names the framework's script through @Assets, as every Blazor app does.
         var problems = new List<string>();
         foreach (var path in AllExamples())
         {
@@ -246,8 +261,9 @@ public class ExampleSourceTests
                 .Select(m => m.Groups[1].Value)
                 .Where(v => !v.StartsWith("_content/Sedna.UI/", StringComparison.OrdinalIgnoreCase)
                             && !v.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
-                            && !v.StartsWith("https://" + CatalogueAssets.PhotoHost, StringComparison.OrdinalIgnoreCase)
+                            && !v.StartsWith("photos/", StringComparison.Ordinal)
                             && !(IsInterop(path) && v.StartsWith('@'))
+                            && !(path == "Index/HostPage.html" && v.StartsWith("@Assets[", StringComparison.Ordinal))
                             && !Regex.IsMatch(v, @"\.pdf(?:#.*)?$", RegexOptions.IgnoreCase))
                 .ToList();
 
@@ -256,8 +272,8 @@ public class ExampleSourceTests
 
         AssertNone(problems,
             "An example loads a file a reader who pasted the markup does not have. Draw the "
-            + "placeholder in CSS, use a Remix Icon, or — for a real photograph — an absolute URL "
-            + $"on {CatalogueAssets.PhotoHost}. Found in:");
+            + "placeholder in CSS, use a Remix Icon, or — for a real photograph — photos/. "
+            + "Found in:");
     }
 
     [Fact]
@@ -273,8 +289,8 @@ public class ExampleSourceTests
         // `#top` with no element of that id is the top of the page, to a browser and to
         // 29-fragment.js alike, so it resolves wherever the markup is pasted.
         var shipped = new HashSet<string>(StringComparer.Ordinal) { "top" };
-        foreach (var sprite in new[] { SednaStateArt.Sprite, SednaMochi.Sprite })
-            foreach (Match m in Regex.Matches(sprite, "<symbol id=\"([a-z-]+)\""))
+        foreach (var file in Directory.GetFiles(Path.Combine(Assets.RepoRoot, "src", "Sedna.UI", "StateArt"), "*.svg"))
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), "<symbol id=\"([a-z-]+)\""))
                 shipped.Add(m.Groups[1].Value);
 
         var problems = new List<string>();
@@ -289,7 +305,8 @@ public class ExampleSourceTests
             // in every app, because SednaStateArt and SednaMochi put those ids on the page.
             ids.UnionWith(shipped);
 
-            var dangling = Regex.Matches(source, """href\s*=\s*"#([^"]+)""")
+            // `#@field` takes its id from C#, which the source cannot answer; a browser test follows it.
+            var dangling = Regex.Matches(source, """href\s*=\s*"#([^"@]+)""")
                 .Select(m => m.Groups[1].Value)
                 .Where(id => !ids.Contains(id))
                 .Distinct(StringComparer.Ordinal)

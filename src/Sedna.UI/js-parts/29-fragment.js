@@ -13,7 +13,10 @@
 
    Cancelling the click stops both: Blazor ignores a click something has already
    cancelled. The address does not change, so a link meant to be copied carries the
-   page's path and stays the router's.
+   page's path and stays the router's. The one exception is a link in a list of the page's
+   sections, `[data-spy]`: the section it goes to is written into the address, in place of the
+   entry the reader is on, so the address can be copied and a reload comes back to it, and Back
+   still leaves the page.
 
    A target that cannot take focus gets tabindex="-1" until it loses it — the only
    way script has to move the point the next Tab starts from.
@@ -27,16 +30,6 @@
    alone, so a tab or a menu item that is also a fragment link keeps its own
    behaviour. No member: the markup is the whole API. */
 (function (ui) {
-    // The element that scrolls `el`: its nearest ancestor whose overflow scrolls on
-    // the block axis, or null for the document. 29-spy.js observes against the same.
-    function scrollerOf(el) {
-        for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-            var o = getComputedStyle(p).overflowY;
-            if (o === 'auto' || o === 'scroll') return p;
-        }
-        return null;
-    }
-    ui._.scrollerOf = scrollerOf;
 
     // An element, `{ top: scroller }` for the top of a page, or null to leave the
     // click to the browser.
@@ -51,7 +44,7 @@
         }
         var target = document.getElementById(id);
         if (target || id.toLowerCase() !== 'top') return target;
-        return { top: scrollerOf(link) };
+        return { top: ui._.scrollerOf(link) };
     }
 
     function focusOn(target) {
@@ -92,5 +85,9 @@
 
         e.preventDefault();
         moveTo(target);
+        // The entry's state is the router's and stays as it is.
+        if (link.closest('[data-spy]')) {
+            history.replaceState(history.state, '', location.pathname + location.search + link.getAttribute('href'));
+        }
     });
 })(window.sednaUi);

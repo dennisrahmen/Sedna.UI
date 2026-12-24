@@ -12,7 +12,7 @@
         <span class="callout-title">Nothing goes in the host page</span>
         <code>Sedna.UI.js</code> finds every <code>[data-qr]</code> and imports the encoder the first time one
         comes within a screen of the viewport, so a page without a code never downloads it. Every
-        attribute, level, token and event is in <code>docs/qr.md</code>.
+        attribute, level, token and event is in <CatLink Href="@CatalogueLinks.Docs("qr.md")">docs/qr.md</CatLink>.
     </div>
 </div>
 
@@ -23,7 +23,7 @@
         standard strings for you.
     </p>
 
-    <CatExample TExample="Examples.Qr.Pairing" Title="Code with its caption" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Qr.Pairing" Title="Code with its caption" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             <code>data-qr</code> on a <code>.qr</code> holds the text to encode; change it and the code is drawn
             again. The smallest symbol that holds the text is used.
@@ -80,7 +80,7 @@
 </CatGroup>
 
 <CatGroup Title="How it looks">
-    <CatExample TExample="Examples.Qr.Sizes" Title="Sizes" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Qr.Sizes" Title="QR code sizes" Demo="ex-demo--block ex-demo--pad">
         <p>
             <code>.qr--sm</code> (6rem), the bare <code>.qr</code> (10rem) and <code>.qr--lg</code> (15rem);
             <code>--qr-size</code> sets any other. The size is the whole square, the quiet zone the standard needs
@@ -121,7 +121,7 @@
 </CatGroup>
 
 <CatGroup Title="Colour">
-    <CatExample TExample="Examples.Qr.Tones" Title="Tones" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Qr.Tones" Title="QR code tones" Demo="ex-demo--block ex-demo--pad">
         <p>
             A tone class re-points the ink at the deep step of its ramp, which holds against the white paper in
             every theme. The semantic tones' own colours lighten in a dark theme, and a code does not: cameras read

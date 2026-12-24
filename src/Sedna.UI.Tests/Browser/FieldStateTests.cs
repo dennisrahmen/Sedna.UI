@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every family that draws a field's edge draws every field state (46-form-layout.css, "Field
@@ -56,12 +56,11 @@ public class FieldStateTests : ScriptTestBase
     /// </summary>
     private static readonly string[] Exempt = ["nav-filter-input", "search-input", "form-value-display", "form-signature-pad"];
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task Every_field_family_draws_every_state_at_rest_and_in_focus(string variant)
     {
-        if (NoBrowser) return;
         var body = string.Concat(Fixtures.Select((f, i) =>
             $"""<div data-fixture="{f.Family} #{i}" style="margin:8px 0; max-width:360px">{f.Markup}</div>"""));
         var (page, errors) = await OpenStyled(body,
@@ -97,8 +96,8 @@ public class FieldStateTests : ScriptTestBase
                         if (!focus.matches(':focus')) { out.push(`${name}: could not be focused`); continue; }
                         const style = getComputedStyle(edge);
                         if (style.borderTopColor !== expected) out.push(`${name}, ${state}, focused: the edge is ${style.borderTopColor}, not ${expected}`);
-                        if (!fx.querySelector('[data-no-ring]') && !style.boxShadow.includes(want.ring))
-                            out.push(`${name}, ${state}, focused: no focus ring (${style.boxShadow})`);
+                        if (!fx.querySelector('[data-no-ring]') && (style.outlineStyle !== 'solid' || style.outlineColor !== want.ring))
+                            out.push(`${name}, ${state}, focused: no focus ring (${style.outline})`);
                     }
                     control.removeAttribute('aria-invalid');
                     control.removeAttribute('data-state');

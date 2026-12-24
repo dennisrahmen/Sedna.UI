@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// A component paints with a role, never with a palette step or a main colour: a role is what a theme, a

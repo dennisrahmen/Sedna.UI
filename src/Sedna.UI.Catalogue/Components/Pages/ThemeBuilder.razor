@@ -6,11 +6,11 @@
 @inject ISednaSettings Settings
 @inject IJSRuntime Js
 
-<CatHead Title="Theme builder">
+<CatHead Title="Theme builder" Tier="@CatHead.Site">
     Every token an app may redefine, in dark and light, with this page taking each change on as you
     make it. Set the main colours, change anything else one token at a time, and copy the
-    <code>brand.css</code> at the bottom: it holds only what you changed. The registered themes this
-    site switches between are on the same page.
+    <code>brand.css</code> from the bar at the bottom: it holds only what you changed. The registered
+    themes this site switches between are at the end of the page.
 </CatHead>
 
 @* The generated brand.css, applied to this page as it is. Rendered by Blazor from state, so
@@ -20,107 +20,6 @@
 {
     <style nonce="@Nonce">@result.Css</style>
 }
-
-<CatGroup Title="Registered themes">
-<h3 id="switch">Switch it live <CatAnchor Id="switch" /></h3>
-
-<p class="cat-lede">
-    Four themes are registered on this site, applied by flipping <code>data-theme</code> and
-    <code>data-variant</code> on <code>&lt;html&gt;</code> for the rest of this site.
-    <strong>Forest</strong> moves the base and the brand; <strong>Cobalt</strong> moves the brand;
-    <strong>Graphite</strong> the base only. A brand hue landing within ~15° of a
-    semantic family has to move that family — which is why Forest also moves <code>--go</code> and
-    Cobalt moves <code>--accent</code> and <code>--info</code>. Cobalt moves <code>--indigo</code> as well, because its blue
-    brand is the first series colour and indigo the sixth.
-</p>
-
-<div style="display:flex; gap:24px; flex-wrap:wrap; margin:20px 0 34px">
-    <fieldset class="form-section" style="margin:0">
-        <legend>Theme</legend>
-        <div class="segmented">
-            <label class="segmented-option">
-                <input type="radio" name="branding-theme" checked="@IsSedna" @onchange="SelectSedna" /> Sedna
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-theme" checked="@IsForest" @onchange="SelectForest" /> Forest
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-theme" checked="@IsCobalt" @onchange="SelectCobalt" /> Cobalt
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-theme" checked="@IsGraphite" @onchange="SelectGraphite" /> Graphite
-            </label>
-        </div>
-    </fieldset>
-    <fieldset class="form-section" style="margin:0">
-        <legend>Variant</legend>
-        <div class="segmented">
-            <label class="segmented-option">
-                <input type="radio" name="branding-variant" checked="@IsDark" @onchange="SelectDark" />
-                <i class="ri-moon-line"></i> <span>Dark</span>
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-variant" checked="@IsLight" @onchange="SelectLight" />
-                <i class="ri-sun-line"></i> <span>Light</span>
-            </label>
-        </div>
-    </fieldset>
-    @* The other three appearance settings the header carries, on the page that is about
-       appearance. They are the same ISednaSettings the header writes, so flipping one here
-       moves the header's own toggle and the reverse, and neither has to know about the other. *@
-    <fieldset class="form-section" style="margin:0">
-        <legend>Palette</legend>
-        <div class="segmented">
-            <label class="segmented-option">
-                <input type="radio" name="branding-palette" checked="@(!IsColourBlind)" @onchange="SelectFullColour" />
-                <i class="ri-palette-line"></i> <span>Full colour</span>
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-palette" checked="@IsColourBlind" @onchange="SelectColourBlind" />
-                <i class="ri-contrast-2-line"></i> <span>Colour-blind</span>
-            </label>
-        </div>
-    </fieldset>
-    <fieldset class="form-section" style="margin:0">
-        <legend>Density</legend>
-        <div class="segmented">
-            <label class="segmented-option">
-                <input type="radio" name="branding-density" checked="@(Settings.Current.Density == "comfortable")" @onchange="SelectComfortable" />
-                <i class="ri-menu-line"></i> <span>Comfortable</span>
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-density" checked="@IsCompact" @onchange="SelectCompact" />
-                <i class="ri-list-check-2"></i> <span>Compact</span>
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-density" checked="@(Settings.Current.Density == "touch")" @onchange="SelectTouch" />
-                <i class="ri-hand"></i> <span>Touch</span>
-            </label>
-        </div>
-    </fieldset>
-    <fieldset class="form-section" style="margin:0">
-        <legend>Direction</legend>
-        <div class="segmented">
-            <label class="segmented-option">
-                <input type="radio" name="branding-direction" checked="@(!IsRtl)" @onchange="SelectLtr" />
-                <i class="ri-text-direction-r"></i> <span>Left to right</span>
-            </label>
-            <label class="segmented-option">
-                <input type="radio" name="branding-direction" checked="@IsRtl" @onchange="SelectRtl" />
-                <i class="ri-text-direction-l"></i> <span>Right to left</span>
-            </label>
-        </div>
-    </fieldset>
-</div>
-
-<CatExample TExample="Examples.Branding.Showcase" Title="Recolours instantly" Demo="ex-demo--block">
-    <p>
-        The same six things every page on this site is built from. Watch the card under Forest and
-        Graphite: its fill, its border and the page behind it all come from the theme's own base ramp.
-    </p>
-</CatExample>
-
-</CatGroup>
 
 <CatGroup Title="Build a theme">
 <h3 id="quick-start">Main colours <CatAnchor Id="quick-start" /></h3>
@@ -199,7 +98,7 @@
     </div>
     <fieldset class="form-field">
         <legend class="form-label">Preview in</legend>
-        <div class="segmented">
+        <div class="segmented segmented--fill-narrow">
             <label class="segmented-option">
                 <input type="radio" name="theme-variant" checked="@IsDark" @onchange="SelectDark" />
                 <i class="ri-moon-line"></i> <span>Dark</span>
@@ -319,16 +218,14 @@
             </div>
         </div>
 
-        <div class="card">
-            <table class="table">
-                <thead><tr><th>Order</th><th>Status</th><th class="col-num">Total</th></tr></thead>
-                <tbody>
-                    <tr><td>ORD-4209</td><td><span class="badge badge--go">Shipped</span></td><td class="col-num">412.00</td></tr>
-                    <tr class="tr--warn"><td>ORD-4204</td><td><span class="badge badge--warn">Waiting</span></td><td class="col-num">88.50</td></tr>
-                    <tr><td>ORD-4198</td><td><span class="badge badge--info">Scheduled</span></td><td class="col-num">1,020.00</td></tr>
-                </tbody>
-            </table>
-        </div>
+        <CatTable>
+            <thead><tr><th>Order</th><th>Status</th><th class="col-num">Total</th></tr></thead>
+            <tbody>
+                <tr><td data-label="Order">ORD-4209</td><td data-label="Status"><span class="badge badge--go">Shipped</span></td><td class="col-num" data-label="Total">412.00</td></tr>
+                <tr class="tr--warn"><td data-label="Order">ORD-4204</td><td data-label="Status"><span class="badge badge--warn">Waiting</span></td><td class="col-num" data-label="Total">88.50</td></tr>
+                <tr><td data-label="Order">ORD-4198</td><td data-label="Status"><span class="badge badge--info">Scheduled</span></td><td class="col-num" data-label="Total">1,020.00</td></tr>
+            </tbody>
+        </CatTable>
 
         <div class="card">
             <div class="card-body sedna-col sedna-gap-20">
@@ -478,18 +375,125 @@
     instead, pass them to <code>SednaColours</code> in a <code>SednaTheme</code>.
 </p>
 
-<div class="sedna-row sedna-gap-20 sedna-wrap sedna-mb-24" id="theme-summary">
-    <span class="badge @(result.Changed > 0 ? "badge--brand" : null)" id="theme-changed">
-        @(result.Changed == 1 ? "1 token changed" : $"{result.Changed} tokens changed")
-    </span>
-    <button class="btn btn--sm" type="button" @onclick="ResetAll" disabled="@(result.Changed == 0)" id="theme-reset-all">
-        <i class="ri-arrow-go-back-line"></i> <span>Reset everything</span>
-    </button>
-</div>
-
 <div id="theme-css">
     <CatCode Source="@result.Css" Label="Generated brand.css" Lang="css" />
 </div>
+
+@* In reach from the first colour to the finished file. *@
+<div class="form-actions form-actions--sticky" id="theme-summary">
+    <p class="form-actions-status" role="status">
+        <span class="badge @(result.Changed > 0 ? "badge--brand" : null)" id="theme-changed">
+            @(result.Changed == 1 ? "1 token changed" : $"{result.Changed} tokens changed")
+        </span>
+    </p>
+    <button class="btn" type="button" @onclick="ResetAll" disabled="@(result.Changed == 0)" id="theme-reset-all">
+        <i class="ri-arrow-go-back-line"></i> <span>Reset</span>
+    </button>
+    <button class="btn btn--brand btn--solid" type="button" data-copy="@result.Css" id="theme-copy">
+        <i class="ri-file-copy-line"></i> <span>Copy brand.css</span>
+    </button>
+</div>
+
+</CatGroup>
+
+<CatGroup Title="Registered themes">
+<h3 id="switch">Switch it live <CatAnchor Id="switch" /></h3>
+
+<p class="cat-lede">
+    Four themes are registered on this site, applied by flipping <code>data-theme</code> and
+    <code>data-variant</code> on <code>&lt;html&gt;</code> for the rest of this site.
+    <strong>Forest</strong> moves the base and the brand; <strong>Cobalt</strong> moves the brand;
+    <strong>Graphite</strong> the base only. A brand hue landing within ~15° of a
+    semantic family has to move that family — which is why Forest also moves <code>--go</code> and
+    Cobalt moves <code>--accent</code> and <code>--info</code>. Cobalt moves <code>--indigo</code> as well, because its blue
+    brand is the first series colour and indigo the sixth.
+</p>
+
+<div style="display:flex; gap:24px; flex-wrap:wrap; margin:20px 0 34px">
+    <fieldset class="form-section" style="margin:0">
+        <legend>Theme</legend>
+        <div class="segmented segmented--fill-narrow">
+            <label class="segmented-option">
+                <input type="radio" name="branding-theme" checked="@IsSedna" @onchange="SelectSedna" /> Sedna
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-theme" checked="@IsForest" @onchange="SelectForest" /> Forest
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-theme" checked="@IsCobalt" @onchange="SelectCobalt" /> Cobalt
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-theme" checked="@IsGraphite" @onchange="SelectGraphite" /> Graphite
+            </label>
+        </div>
+    </fieldset>
+    <fieldset class="form-section" style="margin:0">
+        <legend>Variant</legend>
+        <div class="segmented segmented--fill-narrow">
+            <label class="segmented-option">
+                <input type="radio" name="branding-variant" checked="@IsDark" @onchange="SelectDark" />
+                <i class="ri-moon-line"></i> <span>Dark</span>
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-variant" checked="@IsLight" @onchange="SelectLight" />
+                <i class="ri-sun-line"></i> <span>Light</span>
+            </label>
+        </div>
+    </fieldset>
+    @* The other three appearance settings the header carries, on the page that is about
+       appearance. They are the same ISednaSettings the header writes, so flipping one here
+       moves the header's own toggle and the reverse, and neither has to know about the other. *@
+    <fieldset class="form-section" style="margin:0">
+        <legend>Palette</legend>
+        <div class="segmented segmented--fill-narrow">
+            <label class="segmented-option">
+                <input type="radio" name="branding-palette" checked="@(!IsColourBlind)" @onchange="SelectFullColour" />
+                <i class="ri-palette-line"></i> <span>Full colour</span>
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-palette" checked="@IsColourBlind" @onchange="SelectColourBlind" />
+                <i class="ri-contrast-2-line"></i> <span>Colour-blind</span>
+            </label>
+        </div>
+    </fieldset>
+    <fieldset class="form-section" style="margin:0">
+        <legend>Density</legend>
+        <div class="segmented segmented--fill-narrow">
+            <label class="segmented-option">
+                <input type="radio" name="branding-density" checked="@(Settings.Current.Density == "comfortable")" @onchange="SelectComfortable" />
+                <i class="ri-menu-line"></i> <span>Comfortable</span>
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-density" checked="@IsCompact" @onchange="SelectCompact" />
+                <i class="ri-list-check-2"></i> <span>Compact</span>
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-density" checked="@(Settings.Current.Density == "touch")" @onchange="SelectTouch" />
+                <i class="ri-hand"></i> <span>Touch</span>
+            </label>
+        </div>
+    </fieldset>
+    <fieldset class="form-section" style="margin:0">
+        <legend>Direction</legend>
+        <div class="segmented segmented--fill-narrow">
+            <label class="segmented-option">
+                <input type="radio" name="branding-direction" checked="@(!IsRtl)" @onchange="SelectLtr" />
+                <i class="ri-text-direction-r"></i> <span>Left to right</span>
+            </label>
+            <label class="segmented-option">
+                <input type="radio" name="branding-direction" checked="@IsRtl" @onchange="SelectRtl" />
+                <i class="ri-text-direction-l"></i> <span>Right to left</span>
+            </label>
+        </div>
+    </fieldset>
+</div>
+
+<CatExample TExample="Examples.Branding.Showcase" Title="Recolours instantly" Demo="ex-demo--block">
+    <p>
+        The same six things every page on this site is built from. Watch the card under Forest and
+        Graphite: its fill, its border and the page behind it all come from the theme's own base ramp.
+    </p>
+</CatExample>
 
 </CatGroup>
 

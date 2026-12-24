@@ -511,7 +511,32 @@ function clear(q, text) {
         console.warn('Sedna.UI qr: the text is longer than a QR code holds at level ' + levelOf(el) + '.');
     }
     q.symbol = null;
+    snap(q);
 }
+function snap(q) {
+    const { el, svg, symbol } = q;
+    const logo = logoOf(el);
+    for (const x of [svg, logo]) if (x) for (const name of ['--qr-side', '--qr-gap', '--qr-logo-side']) x.style.removeProperty(name);
+    if (!symbol) return;
+    const zoom = window.sednaUi._.zoomOf(el);
+    const ratio = (window.devicePixelRatio || 1) * zoom;
+    const whole = el.getBoundingClientRect().width / zoom * ratio;
+    const quiet = Math.max(0, parseFloat(getComputedStyle(el).getPropertyValue('--qr-quiet')) || 0);
+    const room = whole / (symbol.size + 2 * quiet);
+    const module = Math.floor(room + 0.01);
+    if (module < 1 || module < room * 0.8) return;
+    const side = module * symbol.size;
+    svg.style.setProperty('--qr-side', side / ratio + 'px');
+    svg.style.setProperty('--qr-gap', Math.round((whole - side) / 2) / ratio + 'px');
+    if (logo && symbol.hole) logo.style.setProperty('--qr-logo-side', module * (symbol.hole.size - 2) / ratio + 'px');
+}
+const sizes = new ResizeObserver(entries => {
+    for (const e of entries) if (e.target.__sednaQr) snap(e.target.__sednaQr);
+});
+function watchSize(el) {
+    try { sizes.observe(el, { box: 'device-pixel-content-box' }); } catch (x) { sizes.observe(el); }
+}
+window.addEventListener('resize', () => { for (const q of codes) snap(q); });
 function render(q) {
     const el = q.el, text = el.getAttribute('data-qr') || '';
     const logo = logoOf(el);
@@ -541,6 +566,7 @@ function render(q) {
     el.setAttribute('data-qr-mode', modes.length === 1 ? modes[0] : 'mixed');
     el.setAttribute('data-qr-state', 'ready');
     q.symbol = s;
+    snap(q);
     judge(q);
 }
 const attributes = new MutationObserver(records => {
@@ -579,6 +605,7 @@ function attach(el) {
     el.__sednaQr = q;
     codes.add(q);
     render(q);
+    watchSize(el);
     attributes.observe(el, {
         attributes: true,
         attributeFilter: ['data-qr', 'data-qr-level', 'data-qr-shape', 'data-qr-eye', 'data-qr-invert', 'class', 'style'],
@@ -590,7 +617,9 @@ function sweep() {
     for (const q of codes) {
         if (q.el.isConnected) continue;
         codes.delete(q);
+        sizes.unobserve(q.el);
         q.svg.remove();
+        for (const a of ['state', 'version', 'modules', 'mode', 'contrast']) q.el.removeAttribute('data-qr-' + a);
         delete q.el.__sednaQr;
     }
 }
@@ -658,10 +687,7 @@ function judge(q) {
 function rejudge() {
     for (const q of codes) if (q.symbol && q.el.isConnected) judge(q);
 }
-new MutationObserver(rejudge).observe(document.documentElement, { attributes: true });
-for (const query of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
-    matchMedia(query).addEventListener('change', rejudge);
-}
+window.sednaUi._.onTheme(rejudge);
 const DEFAULT_SIZE = 1024;
 function hex(c) {
     return '#' + c.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');

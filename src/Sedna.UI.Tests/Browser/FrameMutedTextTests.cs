@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Quiet text follows what it sits on: a frame region with a surface of its own — the topbar, the
@@ -70,7 +70,7 @@ public class FrameMutedTextTests : ScriptTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark", "", "")]
     [InlineData("light", "", "")]
     [InlineData("dark", "more", "")]
@@ -79,7 +79,6 @@ public class FrameMutedTextTests : ScriptTestBase
     [InlineData("light", "", "1")]
     public async Task Quiet_text_reads_at_AA_on_every_frame_region(string variant, string contrast, string cvd)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame);
         await page.EvaluateAsync<string>("""
             ([v, c, d]) => {
@@ -100,10 +99,9 @@ public class FrameMutedTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_coloured_region_paints_quiet_text_in_its_own_muted_and_a_panel_on_it_in_the_pages()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame, """
             <style>
               :root {

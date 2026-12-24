@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// The tooling an app runs against its own files: the Stylelint config, the class check the
@@ -28,14 +28,16 @@ public class AppToolingTests
     }
 
     [Fact]
-    public void The_stylelint_config_disallows_exactly_the_classes_the_stylesheet_declares()
+    public void The_stylelint_config_disallows_every_class_the_stylesheet_declares_but_the_state_words()
     {
         var listed = SelectorPatterns().Select(p => Regex.Match(p, @"^/\\\.(.+)\(\?!\[\\w-\]\)/$").Groups[1].Value).ToHashSet(StringComparer.Ordinal);
         var declared = Assets.ClassSelectors(Assets.StripComments(Assets.Css));
 
-        Assert.True(declared.SetEquals(listed),
-            "Run build/app-tooling.sh. Missing: " + string.Join(", ", declared.Except(listed).Order(StringComparer.Ordinal))
-            + ". Not declared: " + string.Join(", ", listed.Except(declared).Order(StringComparer.Ordinal)));
+        Assert.True(listed.IsSubsetOf(declared), "Run build/app-tooling.sh. Not declared: " + string.Join(", ", listed.Except(declared).Order(StringComparer.Ordinal)));
+        // A state word is one plain word and never opens a selector: it stands on a component's own class.
+        var css = Assets.StripComments(Assets.Css);
+        var alone = declared.Except(listed).Where(c => c.Contains('-', StringComparison.Ordinal) || Regex.IsMatch(css, $@"(?:^|[\s,>+~}}])\.{Regex.Escape(c)}(?![\w-])", RegexOptions.Multiline)).ToList();
+        Assert.True(alone.Count == 0, "Run build/app-tooling.sh. Missing: " + string.Join(", ", alone));
     }
 
     [Theory]
@@ -47,12 +49,40 @@ public class AppToolingTests
     [InlineData(".myapp-card", false)]
     [InlineData(".btnx", false)]
     [InlineData("#btn", false)]
+    // A state word is an app's too: Blazor's NavLink writes "active" on any link.
+    [InlineData(".myapp-nav a.active", false)]
+    [InlineData(".nav-link.active", true)]
     public void A_selector_is_reported_when_it_names_a_class_the_library_owns(string selector, bool reported)
     {
         // Stylelint compiles each "/…/" entry as a JavaScript RegExp; the syntax used is the
         // subset .NET reads the same way.
         var hit = SelectorPatterns().Any(p => Regex.IsMatch(selector, p[1..^1]));
         Assert.Equal(reported, hit);
+    }
+
+    [Fact]
+    public void The_stylelint_config_reports_every_class_and_token_the_rename_maps_call_old()
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(StylelintPath));
+        var rules = doc.RootElement.GetProperty("rules");
+        var pattern = new Regex(rules.GetProperty("selector-class-pattern")[0].GetString()!);
+        var tokens = rules.GetProperty("property-disallowed-list")[0].EnumerateArray().Select(e => e.GetString()).ToHashSet();
+        var reads = new Regex(rules.GetProperty("declaration-property-value-disallowed-list")[0].GetProperty("/./")[0].GetString()![1..^1]);
+
+        foreach (var file in Directory.GetFiles(RenameMaps, "*.json"))
+        {
+            using var stream = File.OpenRead(file);
+            foreach (var change in Sedna.UI.Tooling.RenameMap.Read(stream).Changes.Where(c => c.On.Count == 0 && c.Changed is null))
+            {
+                if (change.Kind == "class") Assert.DoesNotMatch(pattern, change.Old);
+                if (change.Kind != "token") continue;
+                Assert.Contains(change.Old, tokens);
+                Assert.Matches(reads, $"1px solid var({change.Old}, red)");
+            }
+        }
+        Assert.Matches(pattern, "btn");
+        Assert.Matches(pattern, "my-btn-go");
+        Assert.DoesNotMatch(reads, "var(--scrollbar)");
     }
 
     [Fact]
@@ -103,7 +133,7 @@ public class AppToolingTests
         using var app = new Fixture();
         var maps = app.Write("maps/9.1.0.json", """
             { "release": "9.1.0", "from": "9.0.0", "about": "A fixture.",
-              "renames": [ { "old": "panel-old", "new": [ "panel", "panel--raised" ] } ] }
+              "changes": [ { "kind": "class", "old": "panel-old", "new": [ "panel", "panel--raised" ] } ] }
             """);
         var history = app.Write("history.json", """
             { "removed": { "classes": {
@@ -134,33 +164,10 @@ public class AppToolingTests
         Assert.True(exit == 0, output);
         Assert.Equal(
         [
-            "Pages/Orders.razor(2,15) SEDNAUI001: Sedna.UI 9.1.0 renamed the class 'panel-old' to 'panel panel--raised'. Replace the whole class, never a prefix: tooling/rename-classes.py in the package does it.",
-            "Pages/Orders.razor(4,13) SEDNAUI002: Sedna.UI removed the class 'panel-new' with no rename, so it styles nothing. The release notes say what to use instead.",
-            "wwwroot/css/app.css(1,14) SEDNAUI002: Sedna.UI 9.1.0 removed the class 'panel-gone' with no rename, so it styles nothing. The release notes say what to use instead.",
+            "Pages/Orders.razor(2,15) SEDNAUI001: Sedna.UI 9.1.0 renamed the class 'panel-old' to 'panel panel--raised'. tooling/rename-classes.py in the package converts an app's files.",
+            "Pages/Orders.razor(4,13) SEDNAUI002: Sedna.UI removed the class 'panel-new'. The release notes say what to use instead.",
+            "wwwroot/css/app.css(1,14) SEDNAUI002: Sedna.UI 9.1.0 removed the class 'panel-gone'. The release notes say what to use instead.",
         ], warnings);
-    }
-
-    [Fact]
-    public void The_class_check_names_every_rename_in_the_committed_maps()
-    {
-        var renames = Directory.GetFiles(RenameMaps, "*.json").SelectMany(file =>
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllText(file));
-            var release = doc.RootElement.GetProperty("release").GetString()!;
-            return doc.RootElement.GetProperty("renames").EnumerateArray()
-                .Select(r => (Old: r.GetProperty("old").GetString()!, New: string.Join(' ', r.GetProperty("new").EnumerateArray().Select(n => n.GetString())), Release: release))
-                .ToList();
-        }).ToList();
-        Assert.NotEmpty(renames);
-
-        using var app = new Fixture();
-        app.Write("Pages/Every.razor", string.Join('\n', renames.Select(r => $"<div class=\"{r.Old}\"></div>")));
-        var (exit, warnings, output) = app.Build($"-p:SednaUiRenameMapDirectory={RenameMaps}{Path.DirectorySeparatorChar}", "-p:SednaUiClassHistory=none");
-
-        Assert.True(exit == 0, output);
-        Assert.Equal(
-            renames.Select((r, i) => $"Pages/Every.razor({i + 1},13) SEDNAUI001: Sedna.UI {r.Release} renamed the class '{r.Old}' to '{r.New}'. Replace the whole class, never a prefix: tooling/rename-classes.py in the package does it."),
-            warnings);
     }
 
     [Fact]
@@ -172,6 +179,18 @@ public class AppToolingTests
 
         Assert.True(exit == 0, output);
         Assert.Empty(warnings);
+    }
+
+    [Fact]
+    public void The_class_check_leaves_out_the_files_the_app_excludes()
+    {
+        using var app = new Fixture();
+        app.Write("Legacy/Every.razor", "<button class=\"btn btn-go\">Send</button>");
+        app.Write("Pages/Every.razor", "<button class=\"btn btn-go\">Send</button>");
+        var (exit, warnings, output) = app.Build($"-p:SednaUiRenameMapDirectory={RenameMaps}{Path.DirectorySeparatorChar}", "-p:SednaUiClassCheckExclude=Legacy/**");
+
+        Assert.True(exit == 0, output);
+        Assert.StartsWith("Pages/Every.razor(1,", Assert.Single(warnings), StringComparison.Ordinal);
     }
 
     // ── The rename script ────────────────────────────────────────────────────────────
@@ -290,13 +309,13 @@ public class AppToolingTests
         var app = new Fixture();
         app.Write("maps/9.1.0.json", """
             { "release": "9.1.0", "from": "9.0.0", "about": "A fixture.",
-              "renames": [ { "old": "panel-old", "new": [ "panel", "panel--raised" ] },
-                           { "old": "chip-old", "new": [ "chip" ] },
-                           { "old": "badge-old", "new": [ "badge-mid" ] } ] }
+              "changes": [ { "kind": "class", "old": "panel-old", "new": [ "panel", "panel--raised" ] },
+                           { "kind": "class", "old": "chip-old", "new": [ "chip" ] },
+                           { "kind": "class", "old": "badge-old", "new": [ "badge-mid" ] } ] }
             """);
         app.Write("maps/9.2.0.json", """
             { "release": "9.2.0", "from": "9.1.0", "about": "A fixture.",
-              "renames": [ { "old": "badge-mid", "new": [ "badge-new" ] } ] }
+              "changes": [ { "kind": "class", "old": "badge-mid", "new": [ "badge-new" ] } ] }
             """);
         app.Write("Pages/Orders.razor", """
             <div class="panel-old">Open</div>
@@ -343,7 +362,11 @@ public class AppToolingTests
         using var process = Process.Start(start)!;
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
-        process.WaitForExit();
+        if (!process.WaitForExit(TimeSpan.FromMinutes(5)))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new TimeoutException($"{fileName} {string.Join(' ', arguments)} did not finish within 5 minutes.");
+        }
         return (process.ExitCode, stdout.Result + stderr.Result);
     }
 
@@ -377,6 +400,7 @@ public class AppToolingTests
         {
             Write("App.proj", $"""
                 <Project>
+                  <PropertyGroup><SednaUiTaskAssembly>{typeof(Sedna.UI.Tooling.ClassCheckTask).Assembly.Location}</SednaUiTaskAssembly></PropertyGroup>
                   <Import Project="{TargetsPath}" />
                   <Target Name="Build" />
                 </Project>

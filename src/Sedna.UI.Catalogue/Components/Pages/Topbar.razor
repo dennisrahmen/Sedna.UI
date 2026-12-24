@@ -28,10 +28,8 @@
             scrolls, for a page without the frame's own scroll container.
         </p>
         <p>
-            A bar painted in a colour of the app's own sets <code>forced-color-adjust: none</code> on the
-            element that carries the tokens, as the example does. Forced colours takes the fill for the
-            reader's Canvas and leaves the words in the ink chosen for the fill; opted out, the bar paints
-            its tokens, which the library maps to the reader's own colours.
+            A bar painted in a colour of the app's own needs nothing for forced colours: the browser sets
+            its words in the reader's own text colour, on the reader's own Canvas.
         </p>
     </CatExample>
 
@@ -47,7 +45,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Topbar.WrappingText" Title="Text that wraps" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Topbar.WrappingText" Title="Text that wraps" Demo="ex-demo--block ex-demo--flush" Width="card">
         <p>
             A word in a <code>.topbar-section</code> keeps one line and ends in an ellipsis. For a sentence
             &mdash; a status, a notice &mdash; add <code>.topbar-section--wrap</code>: it takes a second line
@@ -76,7 +74,7 @@
 </CatGroup>
 
 <CatGroup Title="Menus">
-    <CatExample TExample="Examples.Topbar.AppSwitcher" Title="App switcher" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Topbar.AppSwitcher" Title="App switcher" Demo="ex-demo--block ex-demo--flush" Room="20">
         <p>
             <strong>Live &mdash; press the grid.</strong> A <code>.topbar-btn</code> with
             <code>popovertarget</code> opens a <a href="/popover">popover</a> holding
@@ -91,22 +89,28 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Topbar.AppSwitcherIcons" Title="Switcher without names" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Topbar.AppSwitcherIcons" Title="Switcher without names" Demo="ex-demo--block ex-demo--flush" Room="12">
         <p>
             <code>.app-switcher--icons</code> draws the marks alone. The name stays in each link, where it is
             the accessible name; give the link a <code>data-tip</code> so a pointer reads it too.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Topbar.UserMenu" Title="User menu" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Topbar.UserMenu" Title="User menu" Demo="ex-demo--block ex-demo--flush" Room="20">
         <p>
             The panel is the library's one dropdown style, <code>.menu</code> — see
-            <a href="/menu">Menus</a> for its items, labels and separators. Only the anchoring belongs
-            to the frame, and <code>.user-widget</code> is <code>position: relative</code> so nothing
-            is measured; opening it, the outside click and <kbd>Escape</kbd> are your app's state,
-            <code>.menu-scrim</code> goes <em>immediately before</em> the panel because coming first in
-            the markup is what puts the panel above it (the demo omits it), and do not declare
-            <code>role="menu"</code> — the items are ordinary links and buttons that tab.
+            <a href="/menu">Menus</a> for its items, labels and separators. <strong>Open it — the demo
+            is live.</strong> <code>data-menu-toggle</code> on the <code>.user-trigger</code> opens the
+            panel, closes it on a click outside, on an item and on <kbd>Escape</kbd>, and gives the
+            focus back. The <code>.user-widget</code> is the anchor itself: do not put a
+            <code>.menu-anchor</code> inside it or on it, and do not declare <code>role="menu"</code> —
+            the items are ordinary links and buttons that tab.
+        </p>
+        <p>
+            A phone has no room for the name and the address and shows the avatar alone, so the trigger
+            says whose account it is in its <code>aria-label</code>. An app that holds the open state in
+            C# leaves <code>data-menu-toggle</code> off, renders <code>hidden</code> itself, and puts a
+            <code>.menu-scrim</code> immediately before the panel for the click outside.
         </p>
         <p>
             A choice the menu switches, such as the warehouse the reader works in, marks the one in use

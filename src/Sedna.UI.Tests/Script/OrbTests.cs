@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The orb from markup to drawing, asserted against <c>docs/orb.md</c>: it loads only when
@@ -44,20 +44,36 @@ public class OrbTests : ScriptTestBase
     private static Task<string> Frame(IPage page, string selector) =>
         page.EvaluateAsync<string>($"() => document.querySelector('{selector} > canvas').toDataURL()");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_without_an_orb_never_downloads_the_module()
     {
-        if (NoBrowser) return;
         var page = await OpenOrb("<main><p>No orb here.</p></main>");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         Assert.DoesNotContain(Requests, r => r.Url.Contains("Sedna.UI.orb.js", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
+    public async Task A_small_orb_and_one_at_rest_are_drawn_as_finely_as_the_screen_shows()
+    {
+        const string body = """
+            <span class="orb" id="small" data-orb="thinking" data-orb-eager style="--orb-size: 32px" aria-label="Thinking"></span>
+            <span class="orb" id="large" data-orb="thinking" data-orb-eager style="--orb-size: 96px" aria-label="Thinking"></span>
+            """;
+        const string widths = "() => ['small', 'large'].map(id => document.querySelector('#' + id + ' > canvas').width)";
+        foreach (var (reduced, expected) in new[] { (false, new[] { 96, 192 }), (true, new[] { 96, 288 }) })
+        {
+            var page = await Open(body, head: StylesheetTag, deviceScaleFactor: 3,
+                reducedMotion: reduced ? ReducedMotion.Reduce : ReducedMotion.NoPreference);
+            await Drawn(page, "#small");
+            await Drawn(page, "#large");
+            Assert.Equal(expected, await page.EvaluateAsync<int[]>(widths));
+        }
+    }
+
+    [BrowserFact]
     public async Task Every_state_and_activity_draws_at_every_size()
     {
-        if (NoBrowser) return;
         // The three drawings by size — lines below 28px, dots, finer dots from 72px —
         // each have to show something for every mode, or an orb in a table row is blank.
         var body = string.Concat(Modes.SelectMany(mode => new[] { 16, 32, 96 }.Select(size =>
@@ -78,10 +94,9 @@ public class OrbTests : ScriptTestBase
         Assert.True(blank.Count == 0, "Drew nothing: " + string.Join(", ", blank));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_orb_is_an_image_named_by_the_app()
     {
-        if (NoBrowser) return;
         var page = await OpenOrb("""<span class="orb" id="o" data-orb="thinking" data-orb-eager aria-label="Thinking about the sync"></span>""");
         await Drawn(page, "#o");
 
@@ -92,10 +107,9 @@ public class OrbTests : ScriptTestBase
         Assert.Equal("", (await page.InnerTextAsync("#o")).Trim());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Changing_the_state_draws_the_new_one()
     {
-        if (NoBrowser) return;
         // Reduced motion, so no clock runs and only the change itself can repaint.
         var page = await OpenOrb("""<span class="orb orb--lg" id="o" data-orb="thinking" data-orb-eager aria-label="Thinking"></span>""", reduced: true);
         await Drawn(page, "#o");
@@ -105,10 +119,9 @@ public class OrbTests : ScriptTestBase
         await page.WaitForFunctionAsync("before => document.querySelector('#o > canvas').toDataURL() !== before", before);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_change_of_colour_repaints_the_orb()
     {
-        if (NoBrowser) return;
         var page = await OpenOrb("""<span class="orb orb--lg" id="o" data-orb="working" data-orb-eager aria-label="Working"></span>""", reduced: true);
         await Drawn(page, "#o");
 
@@ -123,10 +136,9 @@ public class OrbTests : ScriptTestBase
         await page.WaitForFunctionAsync("before => document.querySelector('#o > canvas').toDataURL() !== before", before);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_the_orb_holds_one_still_frame()
     {
-        if (NoBrowser) return;
         var page = await OpenOrb("""<span class="orb orb--lg" id="o" data-orb="searching" data-orb-eager aria-label="Searching"></span>""", reduced: true);
         await Drawn(page, "#o");
         Assert.True(await Painted(page, "#o") > 64, "The still frame is blank.");
@@ -136,10 +148,9 @@ public class OrbTests : ScriptTestBase
         Assert.Equal(first, await Frame(page, "#o"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_orb_marked_still_holds_one_frame_though_motion_is_allowed()
     {
-        if (NoBrowser) return;
         var page = await OpenOrb("""<span class="orb orb--lg" id="o" data-orb="searching" data-orb-still data-orb-eager aria-label="Searching"></span>""");
         await Drawn(page, "#o");
         Assert.True(await Painted(page, "#o") > 64, "The still frame is blank.");
@@ -153,10 +164,9 @@ public class OrbTests : ScriptTestBase
         await page.WaitForFunctionAsync("first => document.querySelector('#o > canvas').toDataURL() !== first", first);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_motion_allowed_the_orb_moves()
     {
-        if (NoBrowser) return;
         var page = await OpenOrb("""<span class="orb orb--lg" id="o" data-orb="searching" data-orb-eager aria-label="Searching"></span>""");
         await Drawn(page, "#o");
 
@@ -164,10 +174,9 @@ public class OrbTests : ScriptTestBase
         await page.WaitForFunctionAsync("first => document.querySelector('#o > canvas').toDataURL() !== first", first);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_small_orb_draws_half_as_often_as_a_large_one()
     {
-        if (NoBrowser) return;
         // Below 72px a dot moves well under a pixel a frame, so those orbs draw at most
         // thirty times a second; the finest drawing at most sixty — on any display. Counted
         // by the canvas being cleared, which is the first thing every frame of an orb does —
@@ -202,10 +211,9 @@ public class OrbTests : ScriptTestBase
         Assert.True(counts[0] * 1.6 <= counts[1], $"The small orb drew {counts[0]} times and the large {counts[1]}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_orb_whose_element_has_gone_is_let_go()
     {
-        if (NoBrowser) return;
         var page = await OpenOrb("""<div id="host"><span class="orb" id="o" data-orb="working" data-orb-eager aria-label="Working"></span></div>""");
         await Drawn(page, "#o");
 

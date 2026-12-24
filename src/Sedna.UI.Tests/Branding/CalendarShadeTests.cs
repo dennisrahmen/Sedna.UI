@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// A day nobody works is shaded so that it can be seen: the weekend and holiday shade stands apart

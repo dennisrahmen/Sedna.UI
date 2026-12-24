@@ -74,6 +74,10 @@
     text-transform: none;
     white-space: normal;
 }
+/* On a phone the panel takes the whole width there is and would stand on the screen's edge. */
+@media (max-width: 35rem) {
+    .popover { margin-inline: var(--space-4); }
+}
 /* ── Where it opens ─────────────────────────────────────────────────────────
    `--panel-placement`, the token every anchored panel reads (58-menu.css has the
    whole of it): `block-start` above the invoker, `inline-end` or `inline-start` beside

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.modal</c> presents an app's own <c>&lt;dialog&gt;</c> and resolves with its
@@ -52,10 +52,9 @@ public class ModalTests : ScriptTestBase
     private static async Task<string> Settled(IPage page) =>
         await (await page.WaitForFunctionAsync("() => window.__settled")).JsonValueAsync<string>();
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_resolves_with_the_value_of_the_dialog_method_button_pressed()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         await Js.Run(page, ShowAsk);
@@ -64,10 +63,9 @@ public class ModalTests : ScriptTestBase
         Assert.Equal("settled:delete", await Settled(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_resolves_null_for_a_button_with_no_value_and_for_escape()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         await Js.Run(page, ShowAsk);
@@ -82,10 +80,9 @@ public class ModalTests : ScriptTestBase
         Assert.Equal("settled:null", await Settled(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_settles_without_the_close_event_ever_being_dispatched()
     {
-        if (NoBrowser) return;
         // THE defect this guards. A non-compositing tab applies close() and never dispatches
         // the queued `close` event, so a promise hanging off the event never settles. Every
         // `close` event is swallowed here before any listener sees it; the promise must
@@ -101,10 +98,9 @@ public class ModalTests : ScriptTestBase
         Assert.Equal("settled:delete", await Settled(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_settles_null_when_the_open_dialog_is_removed_from_the_document()
     {
-        if (NoBrowser) return;
         // A page navigated away from under an open dialog must not leave its caller
         // awaiting forever.
         var page = await Open(Fixture);
@@ -115,10 +111,9 @@ public class ModalTests : ScriptTestBase
         Assert.Equal("settled:null", await Settled(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_second_show_on_an_open_dialog_joins_the_first_wait()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var both = await page.EvaluateAsync<string>("""
@@ -133,10 +128,9 @@ public class ModalTests : ScriptTestBase
         Assert.Equal("true:delete:delete", both);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Idle_waits_for_a_closing_drawer_to_finish_sliding_out()
     {
-        if (NoBrowser) return;
         // The fixture carries no stylesheet, so the drawer's closing slide is restated
         // here in the shape 63-drawer.css gives it.
         var page = await Open("""
@@ -173,10 +167,9 @@ public class ModalTests : ScriptTestBase
         Assert.Equal("true:true:true", result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_puts_the_dialog_in_the_top_layer()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         await Js.Run(page, "() => { sednaUi.modal.show('panel'); }");
@@ -189,10 +182,9 @@ public class ModalTests : ScriptTestBase
             "() => document.getElementById('panel').matches(':modal')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_on_an_open_dialog_is_a_no_op_rather_than_a_throw()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var result = await page.EvaluateAsync<string>("""
@@ -208,10 +200,9 @@ public class ModalTests : ScriptTestBase
         Assert.Equal("open", result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Close_reports_the_return_value_the_caller_passed()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var returnValue = await page.EvaluateAsync<string>("""
@@ -226,12 +217,11 @@ public class ModalTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('panel').open"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("missing")]
     [InlineData("not-a-dialog")]
     public async Task Neither_call_throws_on_an_id_that_is_not_an_open_dialog(string id)
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var outcome = await page.EvaluateAsync<string>($$"""
@@ -262,10 +252,9 @@ public class ModalTests : ScriptTestBase
 
     private const string ShowFilters = "() => { window.__settled = undefined; sednaUi.modal.show('filters').then(v => { window.__settled = 'settled:' + v; }); }";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_modeless_drawer_opens_without_a_modal_and_leaves_the_page_usable()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(ModelessFixture);
 
         await Js.Run(page, ShowFilters);
@@ -284,10 +273,9 @@ public class ModalTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_inside_a_modeless_drawer_closes_it_and_a_guarded_one_asks_first()
     {
-        if (NoBrowser) return;
         var page = await Open(ModelessFixture);
 
         await Js.Run(page, ShowFilters);

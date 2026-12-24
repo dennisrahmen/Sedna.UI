@@ -1,6 +1,6 @@
 <div class="graph-frame" data-graph-frame>
     <div class="toolbar">
-        <div class="segmented segmented--sm" role="group" aria-label="Colour by">
+        <div class="segmented segmented--sm" role="radiogroup" aria-label="Colour by">
             <label class="segmented-option"><input type="radio" name="lineage-colour" value="tone" data-graph-option="colour" checked /> <span>Layer</span></label>
             <label class="segmented-option"><input type="radio" name="lineage-colour" value="freshness" data-graph-option="colour" /> <span>Freshness</span></label>
         </div>
@@ -32,15 +32,18 @@
             <li data-node="campaign-report" data-kind="report" data-tone="5" data-tone-freshness="go" data-icon="ri-pie-chart-2-line" data-meta="Up to date">Campaign performance</li>
 
             <li data-edge data-source="orders-db" data-target="orders-clean">The orders database is loaded into orders_clean.</li>
+            <!-- cut: 3 more links like these -->
             <li data-edge data-source="payments-export" data-target="payments-clean">The payments export is loaded into payments_clean.</li>
             <li data-edge data-source="web-events" data-target="sessions-clean">Web analytics events are loaded into sessions_clean.</li>
             <li data-edge data-source="returns-feed" data-target="returns-clean" data-tone="danger">The returns feed is loaded into returns_clean, and today's load failed.</li>
+            <!-- /cut -->
             <li data-edge data-source="orders-clean" data-target="order-facts">orders_clean feeds order facts.</li>
             <li data-edge data-source="payments-clean" data-target="order-facts">payments_clean feeds order facts.</li>
             <li data-edge data-source="returns-clean" data-target="order-facts" data-tone="danger">returns_clean feeds order facts.</li>
             <li data-edge data-source="orders-clean" data-target="customers">orders_clean feeds the customer dimension.</li>
             <li data-edge data-source="sessions-clean" data-target="sessions">sessions_clean feeds sessions by campaign.</li>
             <li data-edge data-source="order-facts" data-target="sales-mart">Order facts feed the sales mart.</li>
+            <!-- cut: 7 more links like these -->
             <li data-edge data-source="customers" data-target="sales-mart">The customer dimension feeds the sales mart.</li>
             <li data-edge data-source="customers" data-target="marketing-mart">The customer dimension feeds the marketing mart.</li>
             <li data-edge data-source="sessions" data-target="marketing-mart">Sessions by campaign feed the marketing mart.</li>
@@ -48,12 +51,13 @@
             <li data-edge data-source="sales-mart" data-target="returns-report">The sales mart feeds the returns report.</li>
             <li data-edge data-source="returns-clean" data-target="returns-report" data-tone="danger">returns_clean feeds the returns report directly.</li>
             <li data-edge data-source="marketing-mart" data-target="campaign-report">The marketing mart feeds the campaign performance report.</li>
+            <!-- /cut -->
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools" role="toolbar" aria-label="View">
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
         </div>
         <div class="graph-wait skeleton skeleton-block"></div>
         <p class="visually-hidden" data-graph-live aria-live="polite"

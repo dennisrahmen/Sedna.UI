@@ -5,8 +5,8 @@
     "phrases": [ "ai orb", "animated orb", "siri orb", "agent state animation", "ai visualizer" ],
     "answer": [
       { "page": "/orb#hero-while-a-page-waits", "role": "primary" },
-      { "page": "/orb#states", "role": "part" },
-      { "page": "/orb#activities", "role": "part" }
+      { "page": "/orb#orb-states", "role": "part" },
+      { "page": "/orb#orb-activities", "role": "part" }
     ],
     "how": "One span with data-orb naming what the agent is doing, and an aria-label in the reader's words; changing the attribute changes the drawing. waiting, error and done take warn, danger and go, so the states the reader acts on are not read as work still running.",
     "avoid": "Naming the orb after its attribute, \"waiting\", rather than what the reader would want to hear, \"Waiting for your approval\"."
@@ -18,7 +18,7 @@
     "answer": [
       { "page": "/agent-status#status-pill", "role": "primary" },
       { "page": "/agent-status#sizes-and-a-stop-button", "role": "part" },
-      { "page": "/orb#states", "role": "part" }
+      { "page": "/orb#orb-states", "role": "part" }
     ],
     "how": "An .agent-status pill holding an orb and a label that says what the agent is doing, with the time once the wait is worth counting and a stop button last for long work. .text-shimmer on the label while it works; --warn when it waits on the reader.",
     "avoid": "A label that says only \"Working…\", which does not tell the reader whether to wait."
@@ -63,7 +63,7 @@
     "goal": "Let the user see how sure the agent is of its answer",
     "phrases": [ "confidence score", "confidence indicator", "certainty level", "ai confidence" ],
     "answer": [
-      { "page": "/agent-status#confidence", "role": "primary" },
+      { "page": "/agent-status#confidence-of-an-answer", "role": "primary" },
       { "page": "/agent-status#generated-content", "role": "part" }
     ],
     "how": ".confidence with data-level 1, 2 or 3 fills that many bars in warn, info or go beside words that say the level; a low score says what to do about it.",
@@ -78,7 +78,7 @@
       { "page": "/agent-chat#context-usage", "role": "part" },
       { "page": "/popover#hover-and-long-press", "role": "part" }
     ],
-    "how": "A .context-ring filled to --value, a role=\"meter\" with the value in aria-valuenow, --warn and --danger as it fills. In a ghost button it opens a hover card that breaks the window down by kind of token, with what each cost.",
+    "how": "A .context-ring filled to --value, a role=\"meter\" with the value in aria-valuenow, .series-warn and .series-danger as it fills. In a ghost button it opens a hover card that breaks the window down by kind of token, with what each cost.",
     "avoid": "A ring with no number anywhere, which tells the reader that it is filling but not how near the limit it is."
   },
   {
@@ -87,7 +87,7 @@
     "phrases": [ "bot avatar", "ai avatar", "assistant avatar", "agent identity", "agent roster" ],
     "answer": [
       { "page": "/agent-avatar#roster-of-agents", "role": "primary" },
-      { "page": "/agent-avatar#tones", "role": "part" },
+      { "page": "/agent-avatar#agent-avatar-tones", "role": "part" },
       { "page": "/agent-avatar#beside-people", "role": "part" }
     ],
     "how": "An .agent-avatar wherever a person's avatar would go, in a tone the agent keeps for good, with its name written beside it. Its state moves the sphere but never changes its colour.",
@@ -99,8 +99,8 @@
     "phrases": [ "mascot", "animated mascot", "cute bot", "bot with a face", "character animation" ],
     "answer": [
       { "page": "/mochi#one-mochi", "role": "primary" },
-      { "page": "/mochi#actions", "role": "part" },
-      { "page": "/mochi#moods", "role": "part" },
+      { "page": "/mochi#what-a-mochi-does", "role": "part" },
+      { "page": "/mochi#moods-of-a-mochi", "role": "part" },
       { "page": "/mochi#holding-still", "role": "part" }
     ],
     "how": "<SednaMochi /> once in the host page, then a .mochi span per appearance whose data-action and data-mood are set as the work moves on; the joints ease from pose to pose. .mochi--still keeps it calm for a reader who wants it so.",
@@ -117,7 +117,7 @@
       { "page": "/mochi#on-a-divider", "role": "part" }
     ],
     "how": "The Mochi and the element share a .mochi-host and data-perch says which edge it sits on, peeks over or hangs from; point stands it beside an anchor named with anchor-name, with no script.",
-    "avoid": "Forgetting the room a perch needs: it draws outside the element, and the host does not grow for it."
+    "avoid": "Forgetting the room a perch needs: it draws outside the element, and .mochi-host--room on the host keeps that room clear."
   },
   {
     "id": "show-the-agents-reasoning",
@@ -199,7 +199,7 @@
       { "page": "/popover", "role": "part" },
       { "page": "/agent-chat#citations-beside-their-source", "role": "part" }
     ],
-    "how": "A numbered .citation button inline in the answer opens its source in a popover with no script, or, where the source stands beside the answer, marks the passage there and scrolls to it with RevealAsync, and .citation-sources lists the same sources under the answer as source cards whose numbers match.",
+    "how": "A numbered .citation button inline in the answer opens its source in a popover with no script, or, where the source stands beside the answer, marks the passage there and scrolls to it with ScrollToAsync, and .citation-sources lists the same sources under the answer as source cards whose numbers match.",
     "avoid": "A citation named only by its digit, which a screen reader reads as a number."
   },
   {
@@ -275,7 +275,7 @@
     "phrases": [ "ai sidebar", "assistant side panel", "docked chat", "copilot sidebar", "push drawer" ],
     "answer": [
       { "page": "/assistant-panels#assistant-beside-the-page", "role": "primary" },
-      { "page": "/drawer#drawer-scrim", "role": "part" },
+      { "page": "/drawer#modeless-drawer", "role": "part" },
       { "page": "/chat#full-page-chat", "role": "part" }
     ],
     "how": ".drawer--dock on a modeless drawer that is a direct child of .layout: from 56.25rem it is a column of the frame and the content narrows instead of being covered. A .chat-pane after its header holds the thread and the composer.",
@@ -300,7 +300,7 @@
     "answer": [
       { "page": "/voice#voice-session", "role": "primary" },
       { "page": "/voice#mic-button", "role": "part" },
-      { "page": "/voice#transcript", "role": "part" },
+      { "page": "/voice#transcript-of-a-call", "role": "part" },
       { "page": "/agent-avatar#where-the-agent-is-the-page", "role": "part" }
     ],
     "how": "A .voice-session with one thing on its stage, who is speaking, a live caption, the bars and the controls; the app writes --level once on the session and everything that shows the voice moves with it. The mic button's name says what pressing it does next.",

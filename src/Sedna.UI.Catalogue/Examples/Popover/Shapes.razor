@@ -18,7 +18,7 @@
     <button class="btn" type="button" popovertarget="pop-table">Stock by warehouse</button>
     <div class="popover popover--flush" id="pop-table" popover>
         <strong class="popover-title">On hand</strong>
-        <table class="table">
+        <table class="table" aria-label="Stock by warehouse">
             <thead><tr><th scope="col">Warehouse</th><th scope="col" class="col-num">Free</th><th scope="col" class="col-num">Held</th></tr></thead>
             <tbody>
                 <tr><td>Rotterdam</td><td class="col-num">128</td><td class="col-num">12</td></tr>
@@ -34,7 +34,7 @@
         <p>Lines 3 and 5 have no free stock in any warehouse. The order ships when either arrives.</p>
         <div class="sedna-row sedna-justify-end sedna-mt-12">
             <button class="btn btn--sm" type="button" popovertarget="pop-action" popovertargetaction="hide">Close</button>
-            <button class="btn btn--sm btn--brand btn--solid" type="button">Split the order</button>
+            <button class="btn btn--brand btn--solid btn--sm" type="button">Split the order</button>
         </div>
     </div>
 </div>

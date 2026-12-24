@@ -159,7 +159,7 @@ public partial class DesignGuideTests
         // A phrase is a name of its goal: search ranks a query that IS a phrase as that goal, so
         // two goals cannot share one.
         foreach (var shared in guide.Goals
-                     .SelectMany(g => g.Phrases.Prepend(g.Id).Select(p => (Name: CatalogueRanker.Normalise(p), g.Id)))
+                     .SelectMany(g => g.Phrases.Prepend(g.Id).Select(p => (Name: string.Join(' ', SearchText.Words(p)), g.Id)))
                      .GroupBy(x => x.Name).Where(x => x.Select(y => y.Id).Distinct().Count() > 1))
             problems.Add($"\"{shared.Key}\" names more than one goal: {string.Join(", ", shared.Select(x => x.Id).Distinct())}.");
 

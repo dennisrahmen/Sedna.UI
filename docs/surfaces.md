@@ -75,6 +75,40 @@ Every surface meets all of these. Each is checked by a test wherever a test can 
    version in `THIRD-PARTY-NOTICES.md`, checked by a test. **One engine per job:** a surface is never
    added beside another that does the same job.
 
+## When a surface does not arrive
+
+A module can be lost on the way: a train, a proxy, a deployment that replaced the file. The loader asks
+again twice, over about two seconds. Then the element carries `data-<name>-state="error"` and
+
+- the app's own message is shown, where the surface has one: `.chart-empty--failed`, `.graph-empty--failed`;
+- otherwise the element also carries `data-surface-fallback`, and the stylesheet shows what the page
+  shows without the script: a chart's table, a graph's list, an editor's textarea.
+
+The module and the engine it imports are tried again when the browser is back online, when the tab is
+shown again, and when the reader scrolls away and back. An app can offer a button that calls
+`sednaUi.<name>.get(id)`, which tries at once.
+
+## Leaving and coming back
+
+A surface whose element leaves the document is taken down. One that is put back — a panel moved, a cached
+page restored — starts afresh, from its markup.
+
+## Theme and paper
+
+What is painted on a canvas is painted again whenever the variant, theme, colour vision, contrast, density,
+the root's `class` or `style`, or the browser's own colour settings change. A surface's script asks for it
+with `ui._.onTheme(fn)`, the one list of what can change a colour.
+
+A page prints on white. While it prints, each surface that has started — with the
+`[data-<name>-frame]` or `.<name>-frame` around it — carries `data-variant="light"`, unless it is light already or the app
+set a variant on it; afterwards the screen has its own back. The surface itself carries `data-surface-paper`
+meanwhile, for a rule that has to hold before `@media print` does: a canvas is painted that early.
+
+## Prerendered pages
+
+`Sedna.UI.lib.module.js` calls `sednaUi.surfaces.release()` once Blazor has started, and the surfaces held
+back on a prerendered page start. An app calls it itself only when it does not load the initializer.
+
 ## Adding a surface
 
 A new surface is the owner's decision, not a pull request's. Once agreed:

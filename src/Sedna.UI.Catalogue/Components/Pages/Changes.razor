@@ -1,0 +1,211 @@
+@page "/changes"
+@using Sedna.UI.Catalogue.Mcp
+@inject ReleaseChanges Changed
+@inject NavigationManager Nav
+
+@* What a release added, renamed and removed, from ReleaseChanges. The address holds the two
+   versions, so a range can be linked and a reload keeps it. *@
+
+<CatHead Title="What changed" Tier="@CatHead.Guide">
+    What a newer version adds, renames and removes. Choose the version the app has now and the one
+    it goes to.
+</CatHead>
+
+<div class="sedna-row sedna-gap-20 sedna-wrap sedna-mb-24" id="changes-range">
+    <div class="form-field">
+        <label class="form-label" for="changes-from">From</label>
+        <select class="form-select" id="changes-from" @onchange="e => Go(e.Value?.ToString(), Target)">
+            @foreach (var version in Versions)
+            {
+                <option value="@version" selected="@(version == Start)">@version</option>
+            }
+        </select>
+    </div>
+    <div class="form-field">
+        <label class="form-label" for="changes-to">To</label>
+        <select class="form-select" id="changes-to" @onchange="e => Go(Start, e.Value?.ToString())">
+            <option value="@ReleaseChanges.Main" selected="@(Target == ReleaseChanges.Main)">main, not released yet</option>
+            @foreach (var version in Versions)
+            {
+                <option value="@version" selected="@(version == Target)">@(version == Changed.Latest ? $"{version} (latest)" : version)</option>
+            }
+        </select>
+    </div>
+</div>
+
+<h2 id="upgrade">Upgrading <CatAnchor Id="upgrade" /></h2>
+
+@if (Range.Count == 0)
+{
+    <div class="callout callout--info">
+        <i class="ri-information-line"></i>
+        <div class="callout-body">
+            <span class="callout-title">Nothing between these two versions</span>
+            Choose an older version under From, or a newer one under To.
+        </div>
+    </div>
+}
+else
+{
+    <p class="cat-lede">
+        @Summary The release notes say what a list of names cannot, such as a rule whose values moved:
+        read &ldquo;Check when you upgrade&rdquo; in each of them.
+    </p>
+    @if (Command is { } command)
+    {
+        <p class="cat-lede">
+            After the package is updated, the rename script it carries writes the new names into the
+            app&rsquo;s files. This prints the change and writes nothing; without <code>--dry-run</code> it
+            writes. <a href="/tooling">Upgrade tools</a> says more.
+        </p>
+        <CatCode Source="@command" Label="Rename command" />
+    }
+    <p class="cat-lede">
+        An app that drew its shared parts itself before it had the library starts with
+        <CatLink Href="@CatalogueLinks.Docs("migrating-to-sedna-ui.md")">Migrating to Sedna.UI</CatLink>.
+    </p>
+}
+
+<h2 id="releases">Release by release <CatAnchor Id="releases" /></h2>
+
+<div class="accordion" id="changes-releases">
+    @foreach (var release in Range)
+    {
+        <details @key="@(release.Version ?? ReleaseChanges.Main)" open="@(release == Range[0])">
+            <summary>
+                <i class="ri-price-tag-3-line"></i> <span>@(release.Version ?? "Not released yet")</span>
+                <span class="text-muted text-sm">@Counts(release)</span>
+            </summary>
+            <div class="accordion-body">
+                @if (release.Version is { } version)
+                {
+                    <p><CatLink Href="@($"{CatalogueLinks.Releases}/tag/v{version}")">Release notes of @version</CatLink></p>
+                }
+                @if (release.IsEmpty)
+                {
+                    <p>No class, token or C# member was added, renamed or removed.</p>
+                }
+                @if (release.Renamed.Count > 0)
+                {
+                    <CatTable>
+                        <thead><tr><th>Renamed</th><th>Write instead</th></tr></thead>
+                        <tbody>
+                            @foreach (var name in release.Renamed)
+                            {
+                                <tr>
+                                    <td data-label="Renamed"><code>@Written(name.Kind, name.Old)</code></td>
+                                    <td data-label="Write instead">
+                                        @foreach (var now in name.New)
+                                        {
+                                            <code>@Written(name.Kind, now)</code>@(" ")
+                                        }
+                                        @name.Note
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </CatTable>
+                }
+                @if (release.Removed.Count > 0)
+                {
+                    <CatTable>
+                        <thead><tr><th>Removed</th><th>Write instead</th></tr></thead>
+                        <tbody>
+                            @foreach (var name in release.Removed)
+                            {
+                                <tr>
+                                    <td data-label="Removed"><code>@Written(name.Kind, name.Old)</code></td>
+                                    <td data-label="Write instead">@(name.Note ?? "See the release notes.")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </CatTable>
+                }
+                @foreach (var group in release.Added.GroupBy(n => n.Kind))
+                {
+                    <p><strong>@AddedTitle(group.Key)</strong></p>
+                    <p class="cat-names">
+                        @foreach (var name in group)
+                        {
+                            <code>@Written(name.Kind, name.Name)</code>@(" ")
+                        }
+                    </p>
+                }
+            </div>
+        </details>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "from")] private string? From { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] private string? To { get; set; }
+
+    // The rename script is in the package from this release on.
+    private const string ScriptSince = "0.32.0";
+
+    private IReadOnlyList<string> Versions = [];
+    private string Start = "";
+    private string Target = "";
+    private IReadOnlyList<ReleaseChange> Range = [];
+
+    protected override void OnParametersSet()
+    {
+        var releases = Changed.Releases;
+        // With no range in the address: what the latest release changed.
+        Target = To == ReleaseChanges.Main || IsVersion(To) ? To! : Changed.Latest;
+        Start = IsVersion(From)
+            ? From!
+            : releases.FirstOrDefault(v => VersionEnvelope.Compare(v, Target == ReleaseChanges.Main ? Changed.Latest : Target) < 0) ?? releases[^1];
+        // The history has the releases that changed a name; an app may be on one between two of them.
+        Versions = releases.Append(Start).Append(Target)
+            .Where(v => v != ReleaseChanges.Main)
+            .Distinct(StringComparer.Ordinal)
+            .OrderDescending(Comparer<string>.Create(VersionEnvelope.Compare))
+            .ToList();
+        Range = Changed.Between(Start, Target);
+    }
+
+    private static bool IsVersion(string? value) =>
+        System.Version.TryParse(value, out var version) && version.Build >= 0 && version.Revision < 0;
+
+    private void Go(string? from, string? to) =>
+        Nav.NavigateTo($"/changes?from={Uri.EscapeDataString(from ?? "")}&to={Uri.EscapeDataString(to ?? "")}", replace: true);
+
+    private string? Command =>
+        Target != ReleaseChanges.Main && VersionEnvelope.Compare(Target, ScriptSince) >= 0 && Range.Any(r => r.Renamed.Count > 0)
+            ? $"python3 -I ~/.nuget/packages/sedna.ui/{Target}/tooling/rename-classes.py --from {Start} --to {Target} --dry-run ."
+            : null;
+
+    private string Summary
+    {
+        get
+        {
+            var renamed = Range.Sum(r => r.Renamed.Count);
+            var removed = Range.Sum(r => r.Removed.Count);
+            var where = Target == ReleaseChanges.Main ? "main" : Target;
+            return renamed + removed == 0
+                ? $"From {Start} to {where} no class, token or C# member is renamed or removed."
+                : $"From {Start} to {where}: {Names(renamed)} renamed, {Names(removed)} removed.";
+        }
+    }
+
+    private static string Names(int count) => count == 1 ? "1 name" : $"{count} names";
+
+    private static string Counts(ReleaseChange release)
+    {
+        var parts = new List<string>(3);
+        if (release.Renamed.Count > 0) parts.Add($"{release.Renamed.Count} renamed");
+        if (release.Removed.Count > 0) parts.Add($"{release.Removed.Count} removed");
+        if (release.Added.Count > 0) parts.Add($"{release.Added.Count} added");
+        return parts.Count == 0 ? "no names changed" : string.Join(" · ", parts);
+    }
+
+    private static string Written(string kind, string name) => kind == ReleaseChanges.Classes ? "." + name : name;
+
+    private static string AddedTitle(string kind) => kind switch
+    {
+        ReleaseChanges.Classes => "Classes added",
+        ReleaseChanges.Tokens => "Tokens added",
+        _ => "C# types and members added",
+    };
+}

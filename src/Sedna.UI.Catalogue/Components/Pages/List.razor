@@ -7,7 +7,7 @@
 </CatHead>
 
 <CatGroup Title="Rows">
-    <CatExample TExample="Examples.List.List" Title="Rows that open or act" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.List" Title="Rows that open or act" Demo="ex-demo--block" Width="card">
         <p>
             <strong>A row that navigates is an <code>&lt;a class="list-row"&gt;</code> filling the
             <code>&lt;li&gt;</code> and a row that acts is a <code>&lt;button class="list-row"&gt;</code></strong>
@@ -20,7 +20,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.List.Lines" Title="Line count" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.Lines" Title="Line count" Demo="ex-demo--block" Width="card">
         <p>
             <code>.list-title</code> and <code>.list-sub</code> show one line with an ellipsis until
             <code>--list-lines</code> says otherwise: a number clamps after that many lines, and
@@ -32,7 +32,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.List.Cards" Title="Rows as cards" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.Cards" Title="Rows as cards" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>.list--cards</code> presents the same rows as separate cards &mdash; a gap instead of
             dividers, each row a card surface &mdash; for a work list the reader picks from, where rows
@@ -44,7 +44,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.List.RowActions" Title="Row with actions after it" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.RowActions" Title="Row with actions after it" Demo="ex-demo--block" Width="card">
         <p>
             A row that is a link or a button holds no second control, so its menu or its buttons are
             siblings after it, and the <code>&lt;li&gt;</code> takes <code>.list-item</code>. The row takes
@@ -55,12 +55,24 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.List.DenseTools" Title="Dense row tools" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.DenseTools" Title="Dense row tools" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>data-density="compact"</code> on the list alone, not the page: its rows tighten and
             its <code>.btn--icon.btn--sm</code> tools are 24px, the WCAG 2.5.8 floor, so a long list of
             rows with four tools each shows more of itself. On a touch screen each tool's hit area still
             grows. The attribute works on any element, as <code>data-variant</code> does.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.List.Long" Title="Hundreds of rows" Demo="ex-demo--block" Width="card">
+        <p>
+            <code>.list--long</code> lets the browser leave out the work for the rows that are off screen, so
+            a list of several hundred opens and resizes at once. Find in page, a link to a row and the
+            keyboard reach every row as before. <code>--list-row-size</code> is the height a row is taken to
+            have until it has been drawn &mdash; 3.5rem, a row of two lines; set it near the real height, so
+            the scrollbar stays steady. A row then cuts what it draws outside itself, so a menu in one opens
+            as a <a href="/popover">popover</a>. A table of thousands of rows is
+            <a href="/table-large">a different matter</a>.
         </p>
     </CatExample>
 
@@ -75,7 +87,7 @@
 </CatGroup>
 
 <CatGroup Title="List states">
-    <CatExample TExample="Examples.Interop.ListStagger" Title="Rows that arrive" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.ListStagger" Title="Rows that arrive" Demo="ex-demo--block" Width="card">
         <p>
             <code>.list--stagger</code> lets the first rows fade in one after another as the list appears,
             <code>--stagger-step</code> apart, as <a href="/table"><code>.table--stagger</code></a> does for a
@@ -96,7 +108,7 @@
 </CatGroup>
 
 <CatGroup Title="Grouped lists">
-    <CatExample TExample="Examples.List.StickyGroups" Title="Stacking group headers" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.StickyGroups" Title="Stacking group headers" Demo="ex-demo--block" Width="card">
         <p>
             A grouped list in a scroll container where each header pins <strong>below</strong> the one
             above it instead of replacing it, so the reader keeps the whole path to where they are —
@@ -108,7 +120,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.List.StickyGroupsRule" Title="Group headers as a caption" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.StickyGroupsRule" Title="Group headers as a caption" Demo="ex-demo--block" Width="card">
         <p>
             <code>--rule</code> trades the full-width bottom border for a hairline running from the
             label to the end of the row, so the header reads as a caption over the rows rather than a
@@ -118,7 +130,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.List.StickyGroupsFold" Title="Groups that fold" Demo="ex-demo--block">
+    <CatExample TExample="Examples.List.StickyGroupsFold" Title="Groups that fold" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; fold Overdue.</strong> A <code>.sticky-group-toggle</code> with
             <code>data-group-toggle</code> is the head's label as a button: a click flips its
@@ -130,7 +142,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.GroupFoldFromCsharp" Title="Folds the app keeps" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.GroupFoldFromCsharp" Title="Folds the app keeps" Demo="ex-demo--block" Width="card">
         <p>
             With <code>data-group-toggle="managed"</code> the script never flips the button: your
             <code>@@onclick</code> changes the state you keep, Blazor renders <code>aria-expanded</code> from

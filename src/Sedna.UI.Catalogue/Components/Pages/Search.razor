@@ -1,4 +1,5 @@
 @page "/search"
+@inject IJSRuntime Js
 
 <CatHead Title="Header search" Tier="@CatHead.Tier1">
     The search box in the <a href="/topbar">topbar</a> and the result panel under it: the script ranks
@@ -21,6 +22,13 @@
     </p>
 </CatExample>
 
+<CatExample TExample="Examples.Search.Sizes" Title="Three search box sizes" Demo="ex-demo--block" Width="narrow">
+    <p>
+        <code>.search-input--sm</code> and <code>.search-input--lg</code>, as tall as a field and a button of
+        the same step: the small one for a filter in a card's head, the large one for a page whose point is the search.
+    </p>
+</CatExample>
+
 <CatSnippet Name="Search/SearchResults.html" Title="Result panel">
     <p>
         <strong>The panel is yours to write</strong>, once, outside <code>.topbar</code>, with a
@@ -28,7 +36,7 @@
         input names it. The script clones the templates, fills their <code>data-*</code> slots with
         text and places the panel under the box, so the empty and the cut-off lines are in your
         language. One <code>.search-item</code> per result — a <code>.search-item-title</code> and a
-        <code>.search-item-meta</code> line, with <code>.search-item--sel</code> where the keyboard
+        <code>.search-item-meta</code> line, with <code>aria-selected="true"</code> where the keyboard
         is and <code>.search-status</code> for the busy and empty line. Put
         <code>.sedna-scroll</code> on the panel, use an <code>&lt;a&gt;</code> rather than a button
         so middle-click and &ldquo;open in a new tab&rdquo; work, and keep
@@ -57,7 +65,7 @@
     </p>
 </CatSnippet>
 
-<CatExample TExample="Examples.Interop.SearchRankFromCsharp" Title="Ranking from C#" Demo="ex-demo--block">
+<CatExample TExample="Examples.Interop.SearchRankFromCsharp" Title="Ranking pages from C#" Demo="ex-demo--block" Width="card">
     <p>
         <strong>Live &mdash; this ranks this site's own index.</strong> <code>RankSearchAsync</code> ranks what
         <code>RegisterSearchAsync</code> registered against a query, in the browser, and answers every match best
@@ -66,3 +74,11 @@
         navigation with <code>CloseSearchAsync</code> from the layout, as <a href="/script#once-per-circuit-and-navigation">Script and C#</a> shows.
     </p>
 </CatExample>
+
+@code {
+    /// <summary>The site loads its search index when the reader first searches; the ranking example needs it at once.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await Js.InvokeVoidAsync("sednaUiCatalogue.indexFor", "ex-missing");
+    }
+}

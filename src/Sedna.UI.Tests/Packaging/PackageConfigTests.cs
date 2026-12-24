@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// The csproj properties that decide what lands in the .nupkg, and the dependency ban.
@@ -35,7 +35,7 @@ public class PackageConfigTests
     }
 
     [Fact]
-    public void The_package_takes_no_third_party_dependency()
+    public void The_package_depends_on_the_web_components_and_nothing_else()
     {
         // "Loading anything from a remote URL at runtime" is permanently out of
         // scope, and a third-party package is the same exposure moved to build time:
@@ -48,16 +48,10 @@ public class PackageConfigTests
         // WebAssembly app consuming this library.
         var project = XDocument.Load(Path.Combine(Assets.ProjectDir, "Sedna.UI.csproj"));
 
-        var thirdParty = project
-            .Descendants("PackageReference")
-            .Select(e => e.Attribute("Include")?.Value ?? string.Empty)
-            .Where(id => !id.StartsWith("Microsoft.", StringComparison.Ordinal)
-                      && !id.StartsWith("System.", StringComparison.Ordinal))
-            .ToList();
-
-        Assert.True(thirdParty.Count == 0,
-            "The shipped package must not depend on a third-party package. Found: "
-            + string.Join(", ", thirdParty));
+        Assert.Equal(["Microsoft.AspNetCore.Components.Web"],
+            project.Descendants("PackageReference").Select(e => e.Attribute("Include")?.Value));
+        Assert.Empty(project.Descendants("ProjectReference"));
+        Assert.Empty(project.Descendants("FrameworkReference"));
     }
 
     /// <summary>
@@ -95,10 +89,8 @@ public class PackageConfigTests
     [Fact]
     public void Only_one_project_in_this_repository_is_packable()
     {
-        // The mechanised form of "one package ships from this repo". There are three
-        // projects now — the library, the catalogue app and two test suites — and
-        // the app taking a dependency the library may not is only safe while it
-        // stays unpackable.
+        // The mechanised form of "one package ships from this repo": the catalogue app may
+        // take a dependency the library may not only while it stays unpackable.
         var packable = Directory
             .EnumerateFiles(Path.Combine(Assets.RepoRoot, "src"), "*.csproj",
                 SearchOption.AllDirectories)

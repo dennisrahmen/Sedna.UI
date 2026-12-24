@@ -44,8 +44,6 @@ internal static class CataloguePages
     public const string Foundations = "Foundations";
     /// <summary>The section of Start that holds the tokens and the tools that write a brand.css.</summary>
     public const string Theming = "Theming";
-    /// <summary>The section of Start that holds Sedna.UI's own brand.</summary>
-    public const string Brand = "Brand";
     /// <summary>The section of Start that holds the reference pages: the script, C#, the MCP server.</summary>
     public const string Reference = "Reference";
     /// <summary>The section of Data that holds the table's pages: the class, the keyboard grid, large tables and the reader's columns.</summary>
@@ -87,6 +85,9 @@ internal static class CataloguePages
     /// </summary>
     public const string NotFoundRoute = "/not-found";
 
+    /// <summary>The page a request answers with when the server fails to build it. Not in <see cref="All"/> either.</summary>
+    public const string ErrorRoute = "/error";
+
     public static IReadOnlyList<CataloguePage> All { get; } =
     [
         new("/", Start, "Overview", "ri-home-4-line",
@@ -121,11 +122,11 @@ internal static class CataloguePages
         new("/branding", Start, "Branding", "ri-drop-line",
             "Sedna.UI's own mark, its detail tiers, the palette read live, and the decisions behind it.",
             "logo mark tile wordmark lockup clear space misuse svg outfit",
-            Section: Brand),
+            Section: Theming),
 
         new("/frame", Frame, "Shell", "ri-layout-3-line",
             "The three page shells, the rhythm inside them, and the skip link.",
-            "layout shell bare auth sign-in full-bleed workspace panes side by side split view document source columns page-gap rhythm spacing margin stack owl skip-link landmark narrow responsive drawer f6 region"),
+            "layout shell bare auth sign-in full-bleed workspace panes side by side split view document source columns page-gap rhythm spacing margin stack owl skip-link landmark narrow responsive drawer f6 region collapse sidebar button icon rail toggle hamburger remember"),
         new("/nav", Frame, "Sidebar and nav", "ri-side-bar-line",
             "Links, the current one, collapsible groups, and the icon rail.",
             "sidebar nav nav-link nav-group active link collapsed rail flyout icon badge count external open details group ActiveLink"),
@@ -149,7 +150,7 @@ internal static class CataloguePages
             "The notice under the topbar: an outage, a phase, a success after a redirect, and cookie consent.",
             "page-banner notice announcement notification maintenance outage incident phase beta alpha preview success redirect dismiss cookie cookies consent gdpr accept reject privacy",
             Section: Notices),
-        new("/hover-hints", Frame, "Hover hints", "ri-cursor-line",
+        new("/hover-hints", Frame, "Hover hints", "ri-question-line",
             "One line of what-it-does on any control, and which side it opens.",
             "tip tooltip hover hint data-tip data-tip-pos sedna-tip gate title bubble delegated explain consequence",
             Section: Notices),
@@ -157,7 +158,7 @@ internal static class CataloguePages
             "Access denied, not found, the error, the expired session, the maintenance window.",
             "403 404 500 503 401 access denied forbidden unauthorized permission role not found missing error crash session expired signed out timeout maintenance outage unavailable downtime status code reference trace correlation",
             Section: Pages),
-        new("/page-recipes", Frame, "Page recipes", "ri-layout-masonry-line",
+        new("/page-recipes", Frame, "Page recipes", "ri-pages-line",
             "Whole pages in the app's frame: an overview, a list, a record, its forms, search, settings, an account and sign-in.",
             "recipe template composition whole page dashboard overview list index loading skeleton empty first run onboarding detail record view create edit new form wizard step multi-step master detail inbox split messages search results settings preferences account profile sessions sign-in login page-head toolbar table pager aside feedback useful helpful survey report problem sticky searchable keep in view",
             Section: Pages),
@@ -185,7 +186,7 @@ internal static class CataloguePages
             "list list-row list-main list-title list-sub list-meta lockup line count clamp wrap list--cards cards sticky group header flush density list-empty empty nothing",
             Section: Lists),
         new("/collections", Structure, "Collections", "ri-list-ordered",
-            "Steps and accordions.",
+            "The steps of a task in order, with the current one marked, and accordions: sections that open one at a time or together.",
             "steps wizard accordion details summary expand exclusive",
             Section: Lists),
         new("/tree", Structure, "Trees", "ri-node-tree",
@@ -198,7 +199,7 @@ internal static class CataloguePages
             Section: Lists),
         new("/tabs", Structure, "Tabs", "ri-folder-2-line",
             "Swap a region of content in place, and a strip of links that only looks like one.",
-            "tab tablist panel tab-count tab--active data-tabs managed SednaTabs strip links"),
+            "tab tablist panel tab-count data-tabs managed SednaTabs strip links"),
 
         new("/button", Actions, "Buttons", "ri-cursor-line",
             "Six variants chosen by meaning, three sizes, plus icon-only, ghost and the FAB.",
@@ -251,7 +252,7 @@ internal static class CataloguePages
             "The themed drop-down, options with content, and the list box.",
             "select form-select select-sm select-lg option optgroup legend selectedcontent picker caret multiple size listbox multiselect base-select transfer picklist dual list move",
             Section: Choices),
-        new("/form-combo", Forms, "Combo fields", "ri-price-tag-3-line",
+        new("/form-combo", Forms, "Combo fields", "ri-menu-search-line",
             "A searchable select, chips for several picks, a server-backed list and free entry.",
             "combo combobox form-combo autocomplete typeahead searchable select multiselect chips tags token input email recipients free entry server lazy load more paging debounce",
             Section: Choices),
@@ -259,7 +260,7 @@ internal static class CataloguePages
             "Checkboxes, radios and the switch — and which of the three to reach for.",
             "checkbox radio switch toggle form-check fieldset exclusive setting immediate saved disabled policy dependent hint choice",
             Section: Choices),
-        new("/form-check-list", Forms, "Checkbox groups", "ri-list-check-3",
+        new("/form-check-list", Forms, "Checkbox groups", "ri-checkbox-multiple-line",
             "A field whose answer is a set picked from a list: select all, a count, an every option and long lists.",
             "checkbox group checkboxes set multiple fieldset legend form-check-list select all indeterminate mixed half ticked count selected every all exclusive none or divider sub-group scroll long list cards compact inline skeleton loading empty choice-meta choice-dependent--off data-check-all data-check-count data-check-exclusive required invalid",
             Section: Choices),
@@ -279,7 +280,7 @@ internal static class CataloguePages
             "Ranges, steppers and date inputs — the controls whose internals are per-engine.",
             "range slider stepper number spinner appearance disabled dual two-thumb span ticks datalist vertical bubble output",
             Section: MoreInputs),
-        new("/form-color", Forms, "Colour", "ri-palette-line",
+        new("/form-color", Forms, "Colour", "ri-sip-line",
             "The platform's colour picker, a preset palette of swatches, and a spectrum picker for any colour.",
             "color colour picker form-color swatch swatch-grid palette aria-pressed label category spectrum hue saturation brightness alpha opacity hex rgb form-color-picker form-color-area form-color-preview form-range--hue form-range--alpha",
             Section: MoreInputs),
@@ -290,9 +291,9 @@ internal static class CataloguePages
 
         new("/table", Data, "Tables", "ri-table-line",
             "One class on the table, plus sticky headers, sorting, pinned columns and a stacked layout.",
-            "sticky sortable aria-sort zebra selected expandable tfoot totals numeric stacked col-num pinned frozen pin-start pin-end column width min-width shrink fit prose control actions group grouped rowgroup tr-group SednaSort AriaSort Toggle tr-filter filter row per column filtered col-filtered th-filter th-filter--active form-trigger input-clear multi-select checkboxes selected range date boolean yes no any reset all admin grid tr-empty tr-busy empty nothing found no results refreshing colspan",
+            "sticky sortable aria-sort zebra selected expandable tfoot totals numeric stacked col-num pinned frozen pin-start pin-end column width min-width shrink fit prose control actions group grouped rowgroup tr-group SednaSort AriaSort Toggle tr-filter filter row per column filtered col-filtered th-filter form-trigger input-clear multi-select checkboxes selected range date boolean yes no any reset all admin grid tr-empty tr-busy empty nothing found no results refreshing colspan",
             Section: Tables),
-        new("/table-editing", Data, "Editing tables", "ri-edit-box-line",
+        new("/table-editing", Data, "Editing tables", "ri-edit-2-line",
             "A table as a keyboard grid, its cells and rows edited in place.",
             "grid role=grid keyboard arrow keys roving tabindex tab stop range selection multiselect aria-selected aria-multiselectable inline edit cell editor cell-editor data-editing row edit mode save cancel data-row-save data-row-cancel dirty changed data-dirty invalid aria-invalid spreadsheet F2 escape bind",
             Section: Tables),
@@ -308,7 +309,7 @@ internal static class CataloguePages
             "A filter side panel or drawer with facet counts, applied chips, saved views and a query builder.",
             "filter filters filtering facet facets faceted search side panel sidebar drawer apply reset clear applied chips count saved views view switcher save as default modified query builder rule rules condition conditions and or group nested rule-group rule-group-head rule-group-body rule-group-row rule-group-actions advanced search",
             Section: Tables),
-        new("/stat", Data, "Stats", "ri-numbers-line",
+        new("/stat", Data, "Stat tiles", "ri-numbers-line",
             "One number that matters, which way it moved, and what it is measured against.",
             "kpi number metric delta tile target unavailable dashboard stat--sm small value timestamp date stat--warn stat--danger tone threshold limit budget quota over warning danger rolling count up counter animated stat-value--roll roll-to"),
         new("/bars", Data, "Bars and meters", "ri-bar-chart-horizontal-line",
@@ -317,7 +318,7 @@ internal static class CataloguePages
         new("/sparkline", Data, "Sparklines", "ri-line-chart-line",
             "The last few dozen readings as one line, under a figure or in a table cell.",
             "sparkline trend line chart svg polyline area reference stat table cell series"),
-        new("/tracker", Data, "Trackers and heatmaps", "ri-layout-row-line",
+        new("/tracker", Data, "Trackers and heatmaps", "ri-grid-line",
             "A row of status blocks, one per day or run, and a calendar of cells shaded by how much happened.",
             "tracker tracker-block uptime status history availability incident builds runs blocks heatmap heatmap-cell heatmap-legend contribution calendar activity intensity heat level step days weeks hours grid"),
         new("/calendar", Data, "Calendar", "ri-calendar-2-line",
@@ -345,7 +346,7 @@ internal static class CataloguePages
             "Springs, islands per group, rings around a record, hierarchies, grids and circles, and switching between them.",
             "layout force islands rings concentric tree dagre hierarchy fcose compound grid circle preset direction spacing curve taxi bezier org chart flow",
             Section: Graph),
-        new("/graph-exploring", Data, "Exploring a graph", "ri-compass-3-line",
+        new("/graph-exploring", Data, "Exploring a graph", "ri-zoom-in-line",
             "Filters that are also the legend, search, a record's neighbourhood, the side panel, tooltips and the menu.",
             "filter chip legend search focus depth neighbourhood selection detail panel tooltip context menu colour by labels hide stats zoom slider range percent data-graph-filter data-graph-show data-graph-search data-graph-option data-graph-stats",
             Section: Graph),
@@ -357,7 +358,7 @@ internal static class CataloguePages
             "Whole graphs for real jobs: an org chart, a service map, a network, a knowledge graph, a workflow, a large map.",
             "gallery recipe example org chart service map dependency network topology rack knowledge graph workflow state machine lineage mind map blast radius large performance automation flow run state data-state running waiting done failed skipped next pipeline graph-line--flow editor placeholder add step edge button remove link data-placeholder data-graph-edge-tool graph-edge-tool sedna-graph-edge",
             Section: Graph),
-        new("/graph-blazor", Data, "Graph in Blazor", "ri-code-box-line",
+        new("/graph-blazor", Data, "Graph in Blazor", "ri-braces-line",
             "Records from C#, the reader's clicks as events, live updates, drawn links and filters from a component.",
             "blazor csharp c# ISednaGraphs SetDataAsync FilterAsync onsedna-graph-select onsedna-graph-connect SednaGraphData SednaGraphNode SednaGraphEdge SednaGraphState deferred live update circuit run state step workflow",
             Section: Graph),
@@ -432,7 +433,7 @@ internal static class CataloguePages
         new("/qr", Content, "QR codes", "ri-qr-code-line",
             "A link, Wi-Fi network, contact, place or event as a QR code, in your colours, with a logo, saved as SVG or PNG.",
             "qr qr code barcode 2d scan camera link url pairing wifi ticket qr--sm qr--lg qr-figure qr-caption data-qr error correction level data-qr-shape data-qr-eye data-qr-invert data-qr-download data-qr-size data-qr-name data-qr-for data-qr-mode qr-logo --qr-ink --qr-paper --qr-quiet --qr-logo-size qr--brand qr--go qr--warn qr--danger qr--info qr--secret qr--cyan qr--orange qr--teal qr--navy qr--orbit qr--coral rounded dots eyes quiet zone logo download png svg contrast tone colour vcard mecard geo event email phone sms SednaQrPayload"),
-        new("/editor", Content, "Rich-text editor", "ri-edit-box-line",
+        new("/editor", Content, "Rich-text editor", "ri-draft-line",
             "Formatted text a reader writes, posted as HTML from a textarea.",
             "editor data-editor editor-toolbar editor-sep editor-body editor-link editor-media editor-notice data-editor-file-notice paste drop notice rich text wysiwyg quill html textarea bind toolbar aria-pressed link bold list heading image video picture upload",
             Section: Writing),
@@ -460,7 +461,7 @@ internal static class CataloguePages
             Section: AtWork),
         new("/agent-chat", Agents, "Asking an agent", "ri-chat-ai-line",
             "An agent's turn in a chat: reasoning, steps, a streamed answer, citations, feedback and the prompt.",
-            "agent chat assistant answer stream streaming caret citation source footnote RevealAsync reveal scroll to passage feedback thumbs regenerate versions prompt composer model toggle copilot ai",
+            "agent chat assistant answer stream streaming caret citation source footnote ScrollToAsync reveal scroll to passage feedback thumbs regenerate versions prompt composer model toggle copilot ai",
             Section: Talking),
         new("/assistant-panels", Agents, "Assistant panels", "ri-layout-right-2-line",
             "An assistant docked beside the page, and what it generated kept open beside the conversation.",
@@ -502,7 +503,7 @@ internal static class CataloguePages
             Section: States),
         new("/logs", Feedback, "Logs", "ri-file-list-2-line",
             "An application log in columns, a live tail, expanding rows, and developer output: terminal, traces, test runs, env vars.",
-            "log logs logging viewer tail follow jump latest paused level debug info warn error severity stack trace exception details expand highlight token id syntax source timestamp filter wrap nowrap dense row actions copy output-columns data-follow-paused sedna-follow data-output-follow terminal shell prompt command console frames file line test results suite passed failed skipped duration environment variables env secret masked reveal api key"),
+            "log logs logging viewer tail follow jump latest paused level debug info warn error severity stack trace exception details expand highlight token id syntax source timestamp filter wrap nowrap dense row actions copy output-columns data-follow-paused sedna-follow data-follow-resume terminal shell prompt command console frames file line test results suite passed failed skipped duration environment variables env secret masked reveal api key"),
 
         new("/modal", Overlays, "Modal", "ri-window-2-line",
             "A question that has to be answered before anything else happens.",
@@ -537,7 +538,7 @@ internal static class CataloguePages
             "sedna-safe-top sedna-safe-bottom sedna-safe-inline env safe-area-inset viewport-fit cover notch home indicator iphone island phone landscape"),
 
         // Not "/mcp": that route is the MCP endpoint itself, mapped in Program.cs.
-        new("/mcp-server", Start, "MCP server", "ri-robot-2-line",
+        new("/mcp-server", Start, "MCP server", "ri-plug-line",
             "The read-only endpoint an agent points at, its tools and its resources.",
             "mcp agent ai claude tool resource read-only streamable http rate limit since",
             Section: Reference),
@@ -545,7 +546,11 @@ internal static class CataloguePages
             "The JavaScript behind toasts, the clipboard and menus, and ISednaUi, the same members called from a component.",
             "sednaUi toast modal copy clipboard menu tabs dropzone follow javascript boot theme default time zone cookie tz select refresh selectedcontent ISednaUi interop C# csharp AddSednaUi ToastAsync ShowModalAsync ISednaOverlays FollowSpotlightAsync ISednaSettings LoadSettingsAsync GetTimeZoneAsync prerender OnAfterRenderAsync from c#",
             Section: Reference),
-        new("/tooling", Start, "Upgrading and tooling", "ri-tools-line",
+        new("/changes", Start, "What changed", "ri-history-line",
+            "What a release added, renamed and removed, from the version an app has to the one it goes to.",
+            "changelog, release notes, breaking changes, what's new, upgrade, migrate, version, renamed class, removed class, deprecated, history",
+            Section: Reference),
+        new("/tooling", Start, "Upgrade tools", "ri-tools-line",
             "The build warning on a renamed class, the rename script, the Stylelint config and the agent skill.",
             "stylelint lint linter msbuild targets build warning SEDNAUI001 SEDNAUI002 rename codemod upgrade migrate removed class skill SKILL.md claude agent nowarn",
             Section: Reference),

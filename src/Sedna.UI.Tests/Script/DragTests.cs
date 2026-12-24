@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Drag and drop over the app's own items: the events carry the move, and the script moves
@@ -168,10 +168,9 @@ public class DragTests : ScriptTestBase
 
     // ── Mouse ──────────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drop_ends_cleanly_when_the_lifted_item_has_lost_its_popover_mid_drag()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Queue);
 
         await MouseDrag(page, await Point(page, "[data-drag-item=a]"),
@@ -186,10 +185,9 @@ public class DragTests : ScriptTestBase
     }
 
 
-    [Fact]
+    [BrowserFact]
     public async Task A_mouse_drag_reports_the_move_and_moves_no_node()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Queue);
         var tops = await RowTops(page);
 
@@ -223,10 +221,9 @@ public class DragTests : ScriptTestBase
         Assert.Equal("", await page.EvaluateAsync<string>("() => getSelection().toString()"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_stays_a_click_and_controls_and_disabled_items_do_not_lift()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Queue);
         await Js.Run(page, "() => { window.clicks = 0; document.getElementById('open-b').addEventListener('click', () => clicks++); }");
 
@@ -241,10 +238,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_app_can_refuse_a_drag_from_its_start_event()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Queue);
         await Js.Run(page, "() => document.addEventListener('sedna-dragstart', e => e.preventDefault())");
 
@@ -256,10 +252,9 @@ public class DragTests : ScriptTestBase
         Assert.Equal(["sedna-dragstart"], (await Log(page)).Select(l => l.Name));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_card_crosses_to_a_zone_in_its_group_and_a_refusing_zone_is_marked()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Board);
 
         // A bug over a lane that takes only tasks.
@@ -285,10 +280,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_nested_zone_that_refuses_the_item_hands_the_drop_to_the_zone_around_it()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Nested);
 
         // Release, by its handle, over the top of Build's own task list.
@@ -312,10 +306,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grid_counts_positions_in_reading_order_and_draws_the_line_on_the_pointers_row()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Grid);
         const string others = "[data-drag-item]:not([data-drag-item=g0])";
         var cells = await RowTops(page, others);
@@ -336,10 +329,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drag_held_near_the_edge_of_a_scroller_scrolls_it()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Scroller());
 
         var bottom = await Point(page, "#scroller", fy: 0.97f);
@@ -385,11 +377,9 @@ public class DragTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.RawTouch)]
     public async Task A_finger_held_still_lifts_the_item_and_carries_it()
     {
-        // Raw touch input needs CDP (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.HasRawTouch) return;
         var page = await OpenDrag(Queue, hasTouch: true);
         var cdp = await page.Context.NewCDPSessionAsync(page);
 
@@ -407,11 +397,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.RawTouch)]
     public async Task A_finger_that_moves_before_the_hold_is_scrolling_and_lifts_nothing()
     {
-        // Raw touch input needs CDP (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.HasRawTouch) return;
         // The hold is a timer of the page's clock, paused: the test runs the time the hold would have taken.
         var page = await OpenDrag(Queue, hasTouch: true, clockPausedAt: new DateTime(2030, 1, 1));
         var cdp = await page.Context.NewCDPSessionAsync(page);
@@ -426,11 +414,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.RawTouch)]
     public async Task A_finger_on_a_handle_lifts_at_once()
     {
-        // Raw touch input needs CDP (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.HasRawTouch) return;
         var page = await OpenDrag(Nested, hasTouch: true);
         var cdp = await page.Context.NewCDPSessionAsync(page);
 
@@ -447,10 +433,9 @@ public class DragTests : ScriptTestBase
 
     // ── Keyboard ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Space_picks_up_the_arrows_move_and_Enter_drops_in_the_apps_words()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Queue);
         var live = page.Locator("[data-drag-live]");
 
@@ -473,10 +458,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_puts_the_item_back_and_sends_no_drop()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Queue);
 
         await page.Locator("[data-drag-item=b]").FocusAsync();
@@ -491,10 +475,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrows_across_a_list_move_to_the_next_zone_that_takes_the_item()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Board);
 
         await page.Locator("[data-drag-item=t1]").FocusAsync();
@@ -510,10 +493,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Focus_follows_the_item_once_the_app_has_moved_it()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Nested);
         // What a Blazor render does: the item is taken out and put back in its new place,
         // which drops focus to <body>.
@@ -536,10 +518,9 @@ public class DragTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#grip-s2")).ToBeFocusedAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_is_never_offered_a_zone_inside_itself()
     {
-        if (NoBrowser) return;
         // A tree: every folder's children are a zone in the same group as the folders.
         var page = await OpenDrag("""
             <ul class="drag-list" style="width: 360px" data-drag-zone="root" data-drag-group="tree">
@@ -578,10 +559,9 @@ public class DragTests : ScriptTestBase
     private static string[] Items(Logged logged) =>
         logged.Detail.GetProperty("items").EnumerateArray().Select(e => e.GetString()!).ToArray();
 
-    [Fact]
+    [BrowserFact]
     public async Task A_selected_item_carries_the_rest_of_the_selection_and_counts_them()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Picked);
 
         await MouseDrag(page, await Point(page, "[data-drag-item=p3]"),
@@ -607,10 +587,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_outside_the_selection_travels_alone()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Picked);
 
         await MouseDrag(page, await Point(page, "[data-drag-item=p2]"),
@@ -622,10 +601,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_selection_is_read_from_a_checkbox_and_goes_only_where_every_item_may()
     {
-        if (NoBrowser) return;
         // A tile has a checkbox, not aria-selected, which a list item may not carry.
         var page = await OpenDrag("""
             <div style="display: flex; gap: 24px">
@@ -657,10 +635,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_selection_moves_from_the_keyboard_and_is_announced_by_its_size()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Picked);
         var live = page.Locator("[data-drag-live]");
 
@@ -677,10 +654,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_selection_set_down_where_it_already_is_sends_no_drop_unless_it_was_scattered()
     {
-        if (NoBrowser) return;
         // One and Three are apart: dropping them at One's place gathers them, which is a move.
         var page = await OpenDrag(Picked);
         await page.Locator("[data-drag-item=p1]").FocusAsync();
@@ -736,12 +712,11 @@ public class DragTests : ScriptTestBase
         <script>window.sorts = []; document.addEventListener('click', e => { const b = e.target.closest('.th-sort'); if (b) sorts.push(b.id); });</script>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_column_is_carried_along_its_row_and_its_index_counts_only_the_columns_that_move(string dir)
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Columns(dir));
         var from = await Point(page, "#h-total", fx: 0.5f);
         var start = await page.EvaluateAsync<double>("() => document.getElementById('h-total').getBoundingClientRect().top");
@@ -764,10 +739,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Carried_off_its_row_a_column_fades_and_letting_go_puts_it_back()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Columns());
         await MouseDrag(page, await Point(page, "#h-total"), await Point(page, "#c-customer"), release: false);
 
@@ -781,10 +755,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sort_button_that_is_a_pointer_handle_drags_the_column_and_a_click_still_sorts()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Columns());
 
         await page.ClickAsync("#sort-state");
@@ -804,10 +777,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task From_the_keyboard_Space_on_the_heading_picks_it_up_and_Enter_on_its_sort_button_sorts()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Columns());
 
         await page.FocusAsync("#sort-customer");
@@ -829,12 +801,11 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task In_a_keyboard_grid_Space_carries_the_heading_and_the_arrows_are_the_drags(string dir)
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Columns(dir, role: "role=\"grid\"", tab: ""));
         await Js.Run(page, "() => document.getElementById('h-state').focus()");
 
@@ -926,10 +897,9 @@ public class DragTests : ScriptTestBase
         Assert.Equal(keyboard, drop.Detail.GetProperty("keyboard").GetBoolean());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pill_dropped_on_another_days_pill_lands_on_that_day_and_names_the_day_it_left()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(CalMonth());
 
         // Stand-up, from day 1 onto the middle of Stocktake, which covers days 3 to 5.
@@ -955,10 +925,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_span_held_by_a_later_day_names_that_day_and_a_drop_back_on_it_sends_nothing()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(CalMonth());
 
         // Stocktake held by its last day, day 5, and put down on day 9 in the next week.
@@ -975,12 +944,11 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task From_the_keyboard_a_pill_starts_on_its_day_and_the_arrows_move_it_by_days_and_weeks(string dir)
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(CalMonth(dir));
         var live = page.Locator("[data-drag-live]");
 
@@ -1011,10 +979,9 @@ public class DragTests : ScriptTestBase
         Assert.Equal(["sedna-dragstart", "sedna-dragend"], (await Log(page)).Select(l => l.Name));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_block_moves_to_another_time_and_day_and_a_closed_slot_refuses_it()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(CalWeek());
 
         // Held a quarter of the way down — the 1:00 to 1:30 slot — and put down at 2:30 on Tuesday.
@@ -1031,10 +998,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task From_the_keyboard_a_block_moves_by_slots_down_and_days_across_and_never_into_closed_hours()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(CalWeek());
         var live = page.Locator("[data-drag-live]");
 
@@ -1059,10 +1025,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drop_that_is_not_on_a_slot_says_fromSlot_null()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Queue);
         await MouseDrag(page, await Point(page, "[data-drag-item=a]"), await Point(page, "[data-drag-item=c]", fy: 0.8f));
         var drop = (await Log(page)).Single(l => l.Name == "sedna-drop");
@@ -1083,10 +1048,9 @@ public class DragTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Page_Up_and_Page_Down_from_a_zone_that_takes_nothing_back_reach_the_nearest_zone_each_way()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(AroundASource);
 
         await page.Locator("[data-drag-item=r2]").FocusAsync();
@@ -1130,10 +1094,9 @@ public class DragTests : ScriptTestBase
         await page.EvaluateAsync<int[]>(
             $"() => {{ const r = document.querySelector('{selector}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }}");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_copy_leaves_the_original_in_place_carries_its_name_and_reports_the_effect()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Palette);
         var original = await Box(page, "[data-drag-item=q1]");
         var others = await RowTops(page, "[data-drag-item]:not([data-drag-item=q1])");
@@ -1178,10 +1141,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_copy_from_the_keyboard_is_announced_in_the_target_zones_own_words()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Palette);
         var live = page.Locator("[data-drag-live]");
 
@@ -1203,10 +1165,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_that_says_move_in_a_copying_zone_moves()
     {
-        if (NoBrowser) return;
         var page = await OpenDrag(Palette);
 
         await page.Locator("[data-drag-item=q3]").FocusAsync();
@@ -1220,11 +1181,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.RawTouch)]
     public async Task A_finger_carries_a_copy_and_leaves_the_original()
     {
-        // Raw touch input needs CDP (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.HasRawTouch) return;
         var page = await OpenDrag(Palette, hasTouch: true);
         var cdp = await page.Context.NewCDPSessionAsync(page);
         var original = await Box(page, "[data-drag-item=q1]");
@@ -1242,10 +1201,9 @@ public class DragTests : ScriptTestBase
         await AssertNothingLeftBehind(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_removed_while_the_keyboard_holds_it_ends_the_drag()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Queue + """<input id="note" value="ab" aria-label="Note" />""");
         await page.FocusAsync("[data-drag-item=a]");
         await page.Keyboard.PressAsync("Space");

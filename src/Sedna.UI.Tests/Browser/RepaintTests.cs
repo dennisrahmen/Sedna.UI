@@ -1,17 +1,15 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Interactive states really repaint. Transitions are frozen first: getComputedStyle read at t=0 returns the value being transitioned away from, which once looked like a broken selector.
 /// </summary>
 public class RepaintTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task Interactive_states_repaint_when_the_state_changes()
     {
-        if (OptedOut) return;
-
         // A state that only paints correctly on first render is the worst failure
         // shape there is — the control looks operable and is not — so it is worth a
         // real browser.

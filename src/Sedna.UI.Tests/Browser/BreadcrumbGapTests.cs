@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The separator keeps the same distance from the item after it whether that item holds
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class BreadcrumbGapTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_bare_text_item_keeps_the_gap_after_the_separator()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <nav aria-label="Breadcrumb"><ol class="breadcrumb">
               <li class="breadcrumb-item"><a href="#">Orders</a></li>

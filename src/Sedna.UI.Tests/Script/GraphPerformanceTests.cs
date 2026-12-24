@@ -2,7 +2,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Xunit.Abstractions;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A large graph drawn within a bound: the size an app reaches for the graph to read by
@@ -54,10 +54,9 @@ public class GraphPerformanceTests : GraphTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Fifteen_hundred_records_and_three_thousand_links_are_laid_out_as_islands_in_time()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: "", attrs: "data-graph-eager data-graph-deferred data-graph-layout=\"islands\""));
         await Ready(page);
 
@@ -99,8 +98,9 @@ public class GraphPerformanceTests : GraphTestBase
         Assert.Equal(1520, (await Shown(page)).Length);
         // Measured alongside the above: 83–284 ms, most runs 115–155 ms, a tenth of the drawing
         // from scratch. Asserted against that drawing, taken on the same machine a moment
-        // earlier, so a slow runner moves both.
-        Assert.True(more < ms, $"Adding twenty records to 1 500 took {more:0} ms, no less than drawing them all, {ms:0} ms.");
+        // earlier, so a slow runner moves both, and against half of it: a drawing that is made
+        // again from scratch takes as long as the first.
+        Assert.True(more < ms / 2, $"Adding twenty records to 1 500 took {more:0} ms, more than half of drawing them all, {ms:0} ms.");
         AssertQuiet();
     }
 }

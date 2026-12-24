@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// Every <c>data-*</c> attribute the scripts read from the app's markup is documented — in a
@@ -29,8 +29,7 @@ public class ScriptAttributeDocsTests
     [Fact]
     public void Every_attribute_the_scripts_read_from_the_app_is_documented()
     {
-        var code = string.Concat(new[] { "Sedna.UI.js", "Sedna.UI.graph.js", "Sedna.UI.editor.js", "Sedna.UI.chart.js", "Sedna.UI.signature.js", "Sedna.UI.qr.js" }
-            .Select(f => File.ReadAllText(Path.Combine(Assets.WwwrootDir, "js", f))));
+        var code = string.Concat(Bundles.Scripts.Select(b => File.ReadAllText(b.Served)));
 
         // A name followed by a hyphen is a prefix the script builds names from, 'data-app-' + name.
         var used = Regex.Matches(code, @"data-[a-z]+(?:-[a-z]+)*(?![a-z-])").Select(m => m.Value).ToHashSet(StringComparer.Ordinal);

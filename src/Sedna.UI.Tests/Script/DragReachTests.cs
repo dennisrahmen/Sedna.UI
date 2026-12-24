@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What a drag leaves for a person who cannot or does not drag, and for a finger: the script
@@ -31,10 +31,9 @@ public class DragReachTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_script_move_sends_the_events_a_drop_does_and_moves_no_node()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Queue);
         await Js.Run(page, Record);
 
@@ -54,10 +53,9 @@ public class DragReachTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('b', 'queue', 2)"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_held_handle_says_so_and_a_pointer_drop_is_announced()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Queue);
 
         await page.FocusAsync("#ha");
@@ -76,10 +74,9 @@ public class DragReachTests : ScriptTestBase
         Assert.Equal("Dropped A Alpha at 3 of 3 in Queue.", (await page.EvaluateAsync<string>("() => document.querySelector('[data-drag-live]').textContent")).Trim());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_cancelled_keyboard_drag_leaves_the_focus_in_view()
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(1, 30).Select(i =>
             $"<li class=\"drag-item\" data-drag-item=\"r{i}\"><button class=\"drag-handle\" type=\"button\" data-drag-handle id=\"h{i}\" aria-label=\"Move {i}\">{i}</button> Row {i}</li>"));
         var (page, _) = await OpenStyled($"<div id=\"box\" style=\"height:240px;overflow:auto\"><ul class=\"drag-list\" data-drag-zone=\"z\" aria-label=\"Rows\">{rows}</ul></div>");
@@ -95,10 +92,9 @@ public class DragReachTests : ScriptTestBase
             """), "The focused handle is outside its scroller.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_held_item_near_the_edge_scrolls_a_container_that_scrolls_smoothly()
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(1, 40).Select(i =>
             $"<li class=\"drag-item\" data-drag-item=\"r{i}\">Row {i}</li>"));
         var (page, _) = await OpenStyled($"<div id=\"box\" style=\"height:240px;overflow:auto;scroll-behavior:smooth\"><ul class=\"drag-list\" data-drag-zone=\"z\" aria-label=\"Rows\">{rows}</ul></div>");
@@ -113,10 +109,9 @@ public class DragReachTests : ScriptTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_with_nothing_to_drag_has_no_blocking_touch_listener_and_a_zone_has_one()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>Nothing to drag</p><div id=\"later\"></div>", beforeLoad: p => p.AddInitScriptAsync("""
             window.__blocking = [];
             const add = EventTarget.prototype.addEventListener;
@@ -133,10 +128,9 @@ public class DragReachTests : ScriptTestBase
         Assert.DoesNotContain("document", await page.EvaluateAsync<string[]>("() => window.__blocking"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_refused_script_move_says_nothing_and_one_that_lands_is_said_as_a_drop_is()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Queue);
         var live = "() => document.querySelector('[data-drag-live]').textContent.trim()";
         Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('a', 'done', 0)"));   // 'done' takes nothing from queue
@@ -147,10 +141,9 @@ public class DragReachTests : ScriptTestBase
         Assert.Equal("Dropped A Alpha at 3 of 3 in Queue.", await page.EvaluateAsync<string>(live));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_id_given_with_a_zone_is_the_one_inside_that_zone_and_without_one_the_first_in_the_document()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ul data-drag-zone="one" id="one"><li data-drag-item="x" id="x1">One</li><li data-drag-item="y" id="y1">Why</li></ul>
             <ul data-drag-zone="two" id="two"><li data-drag-item="x" id="x2">Two</li><li data-drag-item="y" id="y2">Why</li></ul>
@@ -166,10 +159,9 @@ public class DragReachTests : ScriptTestBase
         Assert.Equal("one", await page.EvaluateAsync<string>("() => window.zones[3]"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_slot_takes_a_script_move_whole_and_says_so()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <p class="visually-hidden" aria-live="assertive" data-drag-live data-drag-drop="{item} moved to {zone}." data-drag-cancel="{item} stays."></p>
             <div class="sedna-row">

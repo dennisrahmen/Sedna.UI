@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Components;
 namespace Sedna.UI.Catalogue.Components.Layout;
 
 /// <summary>
-/// The four appearance toggles, driven by <see cref="ISednaSettings"/>.
+/// What the appearance controls show, read from <see cref="ISednaSettings"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every toggle reads <see cref="ISednaSettings.Current"/> rather than a field of its
+/// Every control reads <see cref="ISednaSettings.Current"/> rather than a field of its
 /// own, so there is one answer to "what is applied" on the page. A component that
 /// kept its own copy went stale the moment anything else changed a setting — the
 /// theme control on <c>/branding</c> did exactly that, and the two contradicted each
@@ -23,9 +23,6 @@ namespace Sedna.UI.Catalogue.Components.Layout;
 /// </remarks>
 public partial class CatalogueTopbar : ComponentBase, IDisposable
 {
-    [Parameter] public bool NavOpen { get; set; }
-    [Parameter] public EventCallback<bool> NavOpenChanged { get; set; }
-
     [Parameter] public bool Collapsed { get; set; }
     [Parameter] public EventCallback<bool> CollapsedChanged { get; set; }
 
@@ -59,17 +56,6 @@ public partial class CatalogueTopbar : ComponentBase, IDisposable
     // Raised from a JavaScript callback, so it has to be marshalled onto the
     // circuit's thread rather than calling StateHasChanged directly.
     private void Apply(SednaUiSettings applied) => InvokeAsync(StateHasChanged);
-
-    private Task ToggleTheme() => Settings.SetVariantAsync(Light ? "dark" : "light");
-
-    private Task ToggleColourBlind() => Settings.SetColourBlindAsync(!ColourBlind);
-
-    private Task ToggleDensity() => Settings.SetDensityAsync(Compact ? "comfortable" : "compact");
-
-    // The whole point of shipping 70-rtl.css is that a mirrored document is one
-    // attribute away, so the site that documents it has to be able to prove that on
-    // any page rather than describe it.
-    private Task ToggleDirection() => Settings.SetDirectionAsync(Rtl ? "ltr" : "rtl");
 
     public void Dispose() => Settings.Changed -= Apply;
 }

@@ -62,7 +62,8 @@
      31-markdown-render.js
      32-markdown-edit.js
      40-interop.js
-     40-reveal.js
+     40-scroll-to.js
+     41-panel.js
      41-spotlight.js
      42-modal-exit.js
      42-modal.js
@@ -147,9 +148,9 @@ window.sednaUi = window.sednaUi || {};
 
     /* The attributes of a cookie the script writes: the whole site, a year, sent on a
        navigation from another site only as a link, and over HTTPS only where the page is
-       served over it. */
-    function cookieTail() {
-        return ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+       served over it. `ended` takes the cookie away. */
+    function cookieTail(ended) {
+        return ';path=/;max-age=' + (ended ? 0 : 31536000) + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
     }
 
     /* How well `needle` matches `haystack`. Returns a score — higher is better —
@@ -166,9 +167,8 @@ window.sednaUi = window.sednaUi || {};
          3. a contiguous run inside the string
          4. any subsequence, penalised by how spread out it is
 
-       Lives here because the palette and the header search must rank the same
-       way. Two matchers would drift, and the second one would be discovered by
-       someone finding the same query ordered differently in two places. */
+       Here because the palette and the header search must rank the same way: both go
+       through rank() below. */
     function score(needle, haystack, penalty) {
         if (!needle) return 1;
         if (!haystack) return -1;
@@ -197,6 +197,59 @@ window.sednaUi = window.sednaUi || {};
         }
         var span = last - first + 1;
         return 400 - (span - n.length) - first - penalty;
+    }
+
+    /* The records that answer a query of one word or several, best first. `fieldsOf(record)` is
+       a list of [text, penalty, names], the record's name first; the penalties are coarse and far
+       apart, so a hit in the name beats the same hit in any other field.
+
+       Every word must be found in one of the fields, in any order: "ord ship" finds "Ship
+       orders". The words together, as one phrase, rank above the same words apart; words apart
+       are the mean of theirs, so a long query and a short one are comparable.
+
+       THE SUBSEQUENCE MATCHER ONLY RUNS ON THE NAME. A secondary field is long, and a
+       subsequence over a kilobyte of keywords matches nearly everything, at scores that mean
+       nothing, so there the word itself has to be in it. A `names` field is a comma-separated
+       list of other names, each scored on its own: the fifth counts as much as the first, and one
+       that is the whole query beats one that only begins with it. */
+    function rank(records, query, fieldsOf) {
+        var q = String(query || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        var words = q.split(' ');
+
+        function best(fields, term) {
+            var top = score(term, fields[0][0], fields[0][1] || 0);
+            for (var i = 1; i < fields.length; i++) {
+                var text = fields[i][0], penalty = fields[i][1] || 0;
+                if (!text || text.toLowerCase().indexOf(term) < 0) continue;
+                top = Math.max(top, score(term, text, penalty));
+                if (!fields[i][2] || text.indexOf(',') < 0) continue;
+                text.split(',').forEach(function (name) {
+                    name = name.trim();
+                    if (name.toLowerCase().indexOf(term) < 0) return;
+                    top = Math.max(top, score(term, name, penalty) + (name.length === term.length ? 10 : 0));
+                });
+            }
+            return top;
+        }
+
+        var out = [];
+        records.forEach(function (record, i) {
+            var fields = fieldsOf(record), s = best(fields, q);
+            if (words.length > 1) {
+                var sum = 0;
+                for (var w = 0; w < words.length && sum >= 0; w++) {
+                    var each = best(fields, words[w]);
+                    sum = each < 0 ? -1 : sum + each;
+                }
+                // 50 below the phrase, so scattered words never tie with the phrase itself.
+                if (sum >= 0) s = Math.max(s, sum / words.length - 50);
+            }
+            if (s >= 0) out.push({ record: record, s: s, i: i });
+        });
+        // Stable: equal scores keep registration order, so the list does not reshuffle
+        // between keystrokes that do not change the ranking.
+        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+        return out.map(function (r) { return r.record; });
     }
 
     // Shared internals for the other parts. The underscore means exactly one
@@ -390,6 +443,16 @@ window.sednaUi = window.sednaUi || {};
         };
     }
 
+    /* Calls `fn` when a checkbox, a radio or a switch changes state with no event, as a render
+       writing `checked` does. The stylesheet moves the registered property `--sedna-checked` on
+       the `.form-check` or `.switch` round the input (46-form-layout.css), and a transition of a
+       custom property announces itself like any other. */
+    function onChecked(fn) {
+        document.addEventListener('transitionrun', function (e) {
+            if (e.propertyName === '--sedna-checked') fn();
+        });
+    }
+
     /* Whether the reader asked for reduced motion, read when it is needed. */
     function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
@@ -415,20 +478,137 @@ window.sednaUi = window.sednaUi || {};
     }
 
     /* One of the app's sentences, held in an attribute of its live region, said with its values
-       filled in. The same sentence twice is not a change, so a screen reader would stay silent on
-       the second: a trailing no-break space makes it one. A sentence the app did not write is not
-       said: null. */
-    function say(live, name, values) {
-        var sentence = live && live.getAttribute(name);
+       filled in, from an object by name. The same sentence twice is not a change, so a screen
+       reader would stay silent on the second: a trailing no-break space makes it one. A sentence
+       the app did not write is not said: null. `from` is the element that holds the sentence
+       when it is not the region itself. */
+    function say(live, name, values, from) {
+        var sentence = live && (from || live).getAttribute(name);
         if (!sentence) return null;
         var said = sentence.replace(/\{(\w+)\}/g, function (all, key) {
-            return values && values[key] !== undefined ? values[key] : '';
+            var value = values ? values[key] : null;
+            return value === undefined || value === null ? '' : value;
         });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
+        sayText(live, said);
         return said;
     }
+    function sayText(live, text) {
+        live.textContent = live.textContent === text ? text + '\u00a0' : text;
+    }
 
-    ui._ = { say: say, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* The element a public member was called with: the element itself, or the one with an id.
+       Null for anything else, which every member answers with its own "nothing happened". */
+    function el(target) {
+        if (typeof target === 'string') return document.getElementById(target);
+        return target instanceof Element ? target : null;
+    }
+
+    /* The id of an element something else is going to point at, given one when the app wrote
+       none. An `aria-activedescendant` without an id names nothing, and the screen reader then
+       says nothing while the keys move. */
+    var named = 0;
+    function idOf(node, prefix) {
+        if (!node.id) node.id = prefix + ++named;
+        return node.id;
+    }
+
+    /* The first button that opens a popover by its id. */
+    function targeting(panel) {
+        return panel.id ? document.querySelector('[popovertarget="' + CSS.escape(panel.id) + '"]') : null;
+    }
+
+    /* Whether a menu's or a field's panel is a sheet on the bottom edge: the width the
+       stylesheet turns them at (49-form-combo.css, 58-menu.css). */
+    function sheetWidth() { return window.matchMedia('(max-width: 767px)').matches; }
+
+    /* Whether a box is a scroller along an axis, 'x' or 'y', whatever it holds now. `hidden`
+       counts when `script` is set: such a box scrolls for the script and not for the reader. */
+    function scroller(node, axis, script) {
+        var style = getComputedStyle(node), o = axis === 'x' ? style.overflowX : style.overflowY;
+        return o === 'auto' || o === 'scroll' || (script === true && o === 'hidden');
+    }
+
+    /* Whether a box has something to scroll along an axis. */
+    function scrolls(node, axis) {
+        return (axis === 'x' ? node.scrollWidth > node.clientWidth : node.scrollHeight > node.clientHeight)
+            && scroller(node, axis);
+    }
+
+    /* The element that scrolls `node`: its nearest ancestor that is a scroller on the block
+       axis, or null for the document. */
+    function scrollerOf(node) {
+        for (var p = node.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            if (scroller(p, 'y')) return p;
+        }
+        return null;
+    }
+
+    /* How fast a finger was going when it lifted, in pixels a millisecond: what it covered in
+       the last tenth of a second, not over the whole press, so a slow pull that ends in a flick
+       is a flick, and a quick one that stops before it lifts is not. `add(at, time)` for the
+       press and each move, `at(time)` when it lifts. */
+    var FLICK_WINDOW = 100;
+    function speed() {
+        var points = [];
+        return {
+            add: function (at, time) {
+                points.push({ at: at, time: time });
+                while (points.length > 2 && time - points[1].time >= FLICK_WINDOW) points.shift();
+            },
+            at: function (time) {
+                var i = points.length - 1, last = points[i], first = points[i - 1];
+                if (!first || time - last.time >= FLICK_WINDOW) return 0;
+                // Every point inside the window, and none from before it: a finger that rested there
+                // would make the flick after it look slow.
+                for (i -= 2; i >= 0 && time - points[i].time < FLICK_WINDOW; i--) first = points[i];
+                return (last.at - first.at) / Math.max(1, time - first.time);
+            }
+        };
+    }
+
+    /* The pane or the diagram a `data-follow-resume` button is about: the one `aria-controls`
+       names, else the pane of the panel it is in, else the nearest diagram that follows. */
+    function followed(button) {
+        var id = button.getAttribute('aria-controls');
+        if (id) return document.getElementById(id);
+        var panel = button.closest('.output-panel, .chat-pane, .chat-flyover');
+        if (panel) return panel.querySelector(panel.matches('.output-panel') ? '.output' : '.chat');
+        for (var at = button.parentElement; at; at = at.parentElement) {
+            var found = at.querySelector('.workflow[data-follow]');
+            if (found) return found;
+        }
+        return null;
+    }
+
+    /* Whether an event is on a dialog's backdrop. The backdrop belongs to the dialog: a press on
+       it is dispatched to the <dialog> itself, so one whose target is the dialog and whose point
+       lies outside its box is on the backdrop; one on its own padding is not. */
+    function onBackdrop(dialog, e) {
+        if (e.target !== dialog) return false;
+        var r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    }
+
+    /* Calls `act(dialog)` for a press and a release that both land on a dialog's backdrop.
+       `beside(e)` names the dialog whose backdrop the event is on, or null. A press and a release
+       on two elements click their common ancestor (the dialog, for a text selection dragged out
+       of it), so each is checked where it lands. */
+    function backdropPress(beside, act) {
+        var down = null;
+        document.addEventListener('pointerdown', function (e) {
+            down = e.button === 0 ? beside(e) : null;
+        }, true);
+        document.addEventListener('pointerup', function (e) {
+            if (down && beside(e) !== down) down = null;
+        }, true);
+        document.addEventListener('click', function (e) {
+            var was = down;
+            down = null;
+            if (was && e.button === 0 && !e.defaultPrevented && beside(e) === was) act(was);
+        });
+    }
+
+    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -460,6 +640,9 @@ window.sednaUi = window.sednaUi || {};
                                       trigger a render removed while its hint or its
                                       panel was showing. Returns a function that stops
                                       watching.
+     ui._.layer.onEscape(fn)          calls fn(event) for an Escape nothing inside a container
+                                      took. One that closes its container prevents the default,
+                                      and the ones registered after it are not asked.
 
    Only nodes the library created go through raise(): moving a node a framework
    rendered would fight its renderer. 41-spotlight.js keeps its own, richer handling
@@ -523,6 +706,16 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('toggle', track, true);
     document.addEventListener('close', track, true);
 
+    /* A container — a menu, a panel, a dialog — closes on the Escape nothing inside it took. The
+       parts inside listen on the document, so this listens on the window, which hears the key
+       after all of them. The containers are asked in the order they were registered, which is
+       the order the parts load in: what opens inside another comes first. */
+    var closers = [];
+    window.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
+        for (var i = 0; i < closers.length && !e.defaultPrevented; i++) closers[i](e);
+    });
+
     // One observer for every watched element, alive only while something is watched.
     var watched = [];
     var observer = null;
@@ -555,7 +748,8 @@ window.sednaUi = window.sednaUi || {};
         topModal: topModal,
         raise: raise,
         onChange: function (fn) { listeners.push(fn); },
-        whenGone: whenGone
+        whenGone: whenGone,
+        onEscape: function (fn) { closers.push(fn); }
     };
 })(window.sednaUi);
 
@@ -586,9 +780,13 @@ window.sednaUi = window.sednaUi || {};
 
    The app's own preferences ride along. The boot script's data-app-attrs names
    them, and for each one apply() writes the value stored under that name to
-   <html data-app-<name>> — or removes the attribute when nothing is stored — so a
-   save('mochi', 'off') moves the attribute the boot script stamped before first
-   paint. The list is read off the boot script's own tag, so it is written once.
+   <html data-app-<name>>, so a save('mochi', 'off') moves the attribute the boot
+   script stamped before first paint. The list is read off the boot script's own tag,
+   so it is written once.
+
+   What the host page says for itself — dir, data-contrast, data-density, data-cvd, an
+   app's own data-app-* — stands while nothing is stored, and comes back when a stored
+   choice is taken back, here or in another tab.
 
    A setting changed in another tab of the origin is applied here too, as it arrives.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -645,6 +843,12 @@ window.sednaUi = window.sednaUi || {};
         return (attr === 'more' || attr === 'off') ? attr : 'system';
     }
 
+    // The stored density, else the document's own.
+    function storedDensity(stored) {
+        var density = stored === null ? document.documentElement.getAttribute('data-density') : stored;
+        return density === 'compact' || density === 'touch' ? density : 'comfortable';
+    }
+
     // Who wants to know when the applied settings change. Plain functions, so this
     // part stays framework-agnostic; the Blazor bridge is in 40-interop.js.
     var listeners = [];
@@ -656,6 +860,35 @@ window.sednaUi = window.sednaUi || {};
         listeners.slice().forEach(function (fn) {
             try { fn(current); } catch (e) { /* a bad listener is not the theme's problem */ }
         });
+    }
+
+    // What the host page said in each attribute a stored choice stands over now, by attribute.
+    // The boot script leaves the ones it overwrote; an attribute that is not here is the page's.
+    var own = document.documentElement.sednaOwn || {};
+
+    // Writes a stored choice, null for one that is no attribute. Undefined is nothing stored: the
+    // page's own comes back if a choice stood over it, and is left alone otherwise.
+    function put(attr, value) {
+        var root = document.documentElement;
+        if (value === undefined) {
+            if (!(attr in own)) return;
+            value = own[attr];
+            delete own[attr];
+        } else if (!(attr in own)) {
+            own[attr] = root.getAttribute(attr);
+        }
+        if (value === null) root.removeAttribute(attr);
+        else root.setAttribute(attr, value);
+    }
+
+    // Nothing stored any more, so apply() brings the default back. The language stays what the page
+    // is marked as: the words on it are the ones the app rendered, and the next load brings the
+    // app's own.
+    function forget(k) {
+        try { localStorage.removeItem(key(k)); } catch (e) { /* ignore */ }
+        if (k === 'lang' && config.langCookie) {
+            document.cookie = key('lang') + '=' + core.cookieTail(true);
+        }
     }
 
     ui.settings = {
@@ -670,11 +903,11 @@ window.sednaUi = window.sednaUi || {};
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
-                cvd:     g('cvd') === '1',
+                cvd:     (g('cvd') === null ? document.documentElement.getAttribute('data-cvd') : g('cvd')) === '1',
                 // A stored choice, else what the document already says: the attribute is the
                 // app's own until the reader chooses, and "system" is no attribute at all.
                 contrast: storedContrast(g('contrast')),
-                density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
+                density: storedDensity(g('density')),
                 // The document's own direction when nothing is stored, for the same
                 // reason as lang above: the host page is the authority until the
                 // reader chooses otherwise.
@@ -682,7 +915,9 @@ window.sednaUi = window.sednaUi || {};
                              : (document.documentElement.dir || 'ltr'))
             };
         },
+        // null takes the choice back: nothing is stored and the default applies.
         save: function (k, value) {
+            if (value === null || value === undefined) { forget(k); this.apply(); return; }
             // The language is a tag or it is not saved: it goes into a cookie and onto <html lang>.
             if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }
@@ -705,27 +940,23 @@ window.sednaUi = window.sednaUi || {};
             root.setAttribute('data-variant',
                 mode === 'system' ? (systemPrefersLight() ? 'light' : 'dark') : mode);
 
-            if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
-            else root.removeAttribute('data-cvd');
-            // Only a stored choice writes the attribute, as dir does: with nothing stored the
-            // host page's own data-contrast stands. "system" is stored as itself and removes it.
+            var cvd = g('cvd');
+            put('data-cvd', cvd === null ? undefined : cvd === '1' ? '1' : null);
+            // "system" is stored as itself and is no attribute.
             var contrast = g('contrast');
-            if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
-            else if (contrast === 'system') root.removeAttribute('data-contrast');
+            put('data-contrast', contrast === 'more' || contrast === 'off' ? contrast : contrast === 'system' ? null : undefined);
             var density = g('density');
-            if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
-            else root.removeAttribute('data-density');
+            put('data-density', density === 'compact' || density === 'touch' ? density : density === 'comfortable' ? null : undefined);
             // Only a stored choice writes dir, and "ltr" is stored explicitly rather
             // than treated as absent — otherwise switching back would delete a dir
             // the host page set for itself. An app whose document is RTL by default
             // says so in its own markup and this leaves it alone.
             var dir = g('dir');
-            if (dir === 'rtl' || dir === 'ltr') root.dir = dir;
+            put('dir', dir === 'rtl' || dir === 'ltr' ? dir : undefined);
 
             appNames().forEach(function (name) {
                 var value = g(name);
-                if (value === null) root.removeAttribute('data-app-' + name);
-                else root.setAttribute('data-app-' + name, value);
+                put('data-app-' + name, value === null ? undefined : value);
             });
 
             // Last, so a listener that reads the document sees the attributes this
@@ -891,6 +1122,7 @@ window.sednaUi = window.sednaUi || {};
 
     ui.tips = (function () {
         var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
+        var owner = null;       // the element a hint placed with `at` belongs to
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
@@ -950,6 +1182,7 @@ window.sednaUi = window.sednaUi || {};
             var vis = (el.innerText || '').trim();
             if (vis && vis.indexOf(tip) !== -1 && !clipped(el)) return hide();
 
+            owner = null;
             put(tip, el.getBoundingClientRect(), side(el));
             link(el, tip);
             if (unwatch) unwatch();
@@ -998,9 +1231,16 @@ window.sednaUi = window.sednaUi || {};
             var pos = preferred || 'top';
             var gap = 8, m = 6, vw = window.innerWidth, vh = window.innerHeight;
 
-            // Vertical auto-flip when the preferred side has no room.
-            if (pos === 'top' && r.top < b.height + gap + m) pos = 'bottom';
-            else if (pos === 'bottom' && r.bottom + b.height + gap + m > vh) pos = 'top';
+            // The preferred side, else the one across from it, else below, else above: the first
+            // with room, so the bubble never covers what it is about. With room on none of them
+            // it is below or above, whichever has more.
+            var room = { top: r.top, bottom: vh - r.bottom, left: r.left, right: vw - r.right };
+            var across = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+            if (!across[pos]) pos = 'top';
+            var fits = function (side) {
+                return room[side] >= (side === 'left' || side === 'right' ? b.width : b.height) + gap + m;
+            };
+            pos = [pos, across[pos], 'bottom', 'top'].filter(fits)[0] || (room.bottom >= room.top ? 'bottom' : 'top');
 
             var x, y;
             if (pos === 'left')        { x = r.left - b.width - gap; y = r.top + r.height / 2 - b.height / 2; }
@@ -1026,6 +1266,7 @@ window.sednaUi = window.sednaUi || {};
 
         function hide() {
             current = null;
+            owner = null;
             clearTimeout(showTimer);
             clearTimeout(leaveTimer);
             if (unwatch) { unwatch(); unwatch = null; }
@@ -1079,9 +1320,15 @@ window.sednaUi = window.sednaUi || {};
             // the hint the press is about to dismiss.
             if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
         });
-        document.addEventListener('focusout', hide);
+        // A hint placed with `at` stays while the focus or the press is its owner's: a tap on a
+        // chart shows the hint first, and the browser sends its mousedown and moves the focus after.
+        function owned(node) { return !!owner && node instanceof Node && owner.contains(node); }
+        document.addEventListener('focusout', function (e) {
+            if (!owned(e.relatedTarget)) hide();
+        });
         document.addEventListener('mousedown', function (e) {
             if (tipEl && e.target instanceof Node && tipEl.contains(e.target)) return;   // selecting the hint's text
+            if (owned(e.target)) return;
             if (!held) hide();   // a click dismisses its own hint; a long press is showing it
         });
 
@@ -1143,12 +1390,15 @@ window.sednaUi = window.sednaUi || {};
                bottom, width, height }, as getBoundingClientRect returns); `pos` is
                top, bottom, left or right, and flips like data-tip-pos. Shows at once:
                the caller has already decided the pointer is resting. `hide()` takes it
-               down, and so does the next hint anywhere on the page. */
-            at: function (rect, text, pos) {
+               down, and so does the next hint anywhere on the page. `of` is the element the
+               hint belongs to: a press or the focus inside it leaves the hint standing. */
+            at: function (rect, text, pos, of) {
                 if (!text || !rect || api.enabled === false) return hide();
                 current = null;
+                owner = of || null;
                 unlink();
                 clearTimeout(showTimer);
+                clearTimeout(leaveTimer);
                 put(String(text), rect, pos);
             },
             // A boolean, where the gate is a function: what an app holds in C#.
@@ -1185,8 +1435,10 @@ window.sednaUi = window.sednaUi || {};
    A box this changes gets a bubbling `change`, so a form's own handler and a Blazor
    binding see it as they would a click. A disabled box, and one with
    `aria-readonly="true"`, is never changed. A value set without an event — a Blazor
-   render writing `checked` — is followed at the next change, `reset` or render that
-   adds markup, or by calling `sednaUi.checks.refresh()`.
+   render writing `checked` — is followed as well: the stylesheet moves `--sedna-checked` on
+   the `.form-check` or `.switch` with its input's state, and the transition that starts is
+   heard here (ui._.onChecked). For a checkbox outside both, or on a page without the
+   stylesheet, call `sednaUi.checks.refresh()`.
 
    An app that renders the "select all" state itself writes `aria-checked` on it
    instead — "mixed", "true" or "false" — and leaves `data-check-all` off: the two are
@@ -1202,7 +1454,6 @@ window.sednaUi = window.sednaUi || {};
     function scopeOf(el) { return el.closest('fieldset, form') || document; }
 
     function quote(name) { return '"' + String(name).replace(/["\\]/g, '\\$&') + '"'; }
-
 
     function named(scope, name) {
         return Array.from(scope.querySelectorAll('input[type="checkbox"][name=' + quote(name) + ']:not([data-check-all])'));
@@ -1304,6 +1555,7 @@ window.sednaUi = window.sednaUi || {};
 
     function init() {
         refresh(document);
+        ui._.onChecked(soon);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
         new MutationObserver(function (records) {
             var added = false;
@@ -1327,7 +1579,7 @@ window.sednaUi = window.sednaUi || {};
    Put data-copy on a button and the click is handled for you:
 
      data-copy="literal text"      copies that text
-     data-copy-target="#sel"       copies that element's textContent
+     data-copy-target="id"         copies the text of the element with that id
      data-copy-target              (empty) copies the nearest .code-block's <pre>
 
    Delegated from document, so a button rendered by a later Blazor render works with
@@ -1350,7 +1602,7 @@ window.sednaUi = window.sednaUi || {};
    English, and in a subtree a framework owns and can revert mid-flash.
 
    A screen reader hears the outcome from a live region the app writes, named by
-   `data-copy-live="#id"` on the button:
+   `data-copy-live="id"` on the button:
 
      <span id="copy-say" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>
 
@@ -1361,13 +1613,14 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
 
     var RESTORE_MS = 1400;
+    var timers = new WeakMap();   // a button -> the end of its flash
 
     function textFor(btn) {
         if (btn.hasAttribute('data-copy')) return btn.getAttribute('data-copy') || '';
 
-        var sel = btn.getAttribute('data-copy-target');
-        var node = sel
-            ? document.querySelector(sel)
+        var id = btn.getAttribute('data-copy-target');
+        var node = id
+            ? document.getElementById(id)
             // The <pre> of the code block this button belongs to.
             : (btn.closest('.code-block') || document).querySelector('pre');
 
@@ -1377,25 +1630,17 @@ window.sednaUi = window.sednaUi || {};
     function flash(btn, ok) {
         // One timer per button: a second click mid-flash restarts the window rather
         // than letting the first timer end the second flash early.
-        clearTimeout(+btn.dataset.copyTimer || 0);
+        clearTimeout(timers.get(btn));
         btn.setAttribute('data-copied', ok ? 'ok' : 'failed');
 
-        var live = liveOf(btn);
-        if (live) {
-            var word = live.getAttribute(ok ? 'data-copy-say-ok' : 'data-copy-say-failed') || '';
-            live.textContent = live.textContent === word ? word + '\u00a0' : word;
-        }
+        var live = ui._.el(btn.getAttribute('data-copy-live'));
+        ui._.say(live, ok ? 'data-copy-say-ok' : 'data-copy-say-failed');
 
-        btn.dataset.copyTimer = setTimeout(function () {
+        timers.set(btn, setTimeout(function () {
             btn.removeAttribute('data-copied');
-            delete btn.dataset.copyTimer;
+            timers.delete(btn);
             if (live) live.textContent = '';
-        }, RESTORE_MS);
-    }
-
-    function liveOf(btn) {
-        var sel = btn.getAttribute('data-copy-live');
-        return sel ? document.querySelector(sel) : null;
+        }, RESTORE_MS));
     }
 
     document.addEventListener('click', function (e) {
@@ -1429,10 +1674,9 @@ window.sednaUi = window.sednaUi || {};
    A section's body pairs with a `.form-check` or `.switch` in the section's legend:
    a checkable `.form-section--box`.
 
-   It follows the option on every `change` and `reset`, and after a render adds or
-   swaps markup. A value set by script without either — a Blazor binding writing
-   `checked` — is picked up at the next of those; the fade itself never waits, being
-   CSS. An `inert` the app set itself is never touched: only what this part added is
+   It follows the option on every `change` and `reset`, after a render adds or swaps
+   markup, and when a script or a Blazor binding writes `checked` without an event, which
+   the transition of `--sedna-checked` says (ui._.onChecked). An `inert` the app set itself is never touched: only what this part added is
    marked `data-sedna-inert` and taken away again.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
@@ -1495,6 +1739,7 @@ window.sednaUi = window.sednaUi || {};
     function init() {
         syncAll(document);
         document.addEventListener('change', soon, true);
+        ui._.onChecked(soon);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
         new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
@@ -1536,8 +1781,8 @@ window.sednaUi = window.sednaUi || {};
    read beside the slider's own value: put `aria-live="off"` on it.
 
    It follows every `input` and `reset`, and a render that adds or swaps markup. A
-   value set from code without either — a binding writing `value` — is picked up at
-   the next of those; dispatch an `input` event on the range after setting one.
+   value set from code without either — a binding writing `value` — has no event and no
+   state of its own to follow: call `sednaUi.range.refresh()` after setting one.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -1632,6 +1877,12 @@ window.sednaUi = window.sednaUi || {};
         syncReadouts();
     }
 
+    ui.range = {
+        /* Brings every box, bubble and readout in line with its range, for a page that set a
+           value this part did not see. */
+        refresh: function () { syncAll(); }
+    };
+
     function init() {
         syncAll();
         // Capturing on the document runs before a listener on the input or a delegated
@@ -1655,7 +1906,7 @@ window.sednaUi = window.sednaUi || {};
 
    On a check, a radio or a switch the change arrives as a click, Space included, and
    cancelling it puts the box back. Everywhere else it is a key: Tab, Escape and the
-   copy shortcuts still go through, and a key that would pick or step does not. */
+   copy shortcuts still go through, and a key that would pick, step or open does not. */
 (function () {
 
     function readonly(el) {
@@ -1671,7 +1922,9 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function (e) {
         var t = e.target;
         if (!readonly(t)) return;
-        if (e.key === 'Tab' || e.key === 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+        // Alt with an arrow opens a select's list, and steps some of the others.
+        var opens = e.altKey && /^Arrow/.test(e.key);
+        if (e.key === 'Tab' || e.key === 'Escape' || e.ctrlKey || e.metaKey || (e.altKey && !opens)) return;
         if (t instanceof HTMLInputElement && t.type === 'text') return;   // a combo's input carries `readonly` itself
         e.preventDefault();
     }, true);
@@ -1905,18 +2158,11 @@ window.sednaUi = window.sednaUi || {};
         return null;
     }
 
-    /* One sentence in the app's words. The same sentence twice is not a change, so a screen
-       reader would stay silent on the second one: a trailing no-break space makes it one. */
+    /* One sentence in the app's words. */
     function say(host, kind, from, to, rows) {
-        var live = liveFor(host);
-        var sentence = live && live.getAttribute('data-transfer-' + kind);
-        if (!sentence) return;
-        var said = sentence.replace(/\{(count|items|from|to)\}/g, function (all, name) {
-            if (name === 'count') return String(rows.length);
-            if (name === 'items') return rows.map(textOf).join(', ');
-            return nameOf(name === 'from' ? from : to);
+        ui._.say(liveFor(host), 'data-transfer-' + kind, {
+            count: rows.length, items: rows.map(textOf).join(', '), from: nameOf(from), to: nameOf(to)
         });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
 
     /* Only for a page with no framework behind it: the script moves the rows itself. */
@@ -1980,22 +2226,19 @@ window.sednaUi = window.sednaUi || {};
         return rows.length;
     }
 
+    function press(target, direction) {
+        var el = ui._.el(target), host = el && el.closest('[data-transfer]');
+        if (!host) return 0;
+        var list = lists(host)[direction === 'add' ? 'from' : 'to'];
+        return request(host, direction, list ? selectedIn(list) : []);
+    }
+
     ui.transfer = {
         /* Names the rows chosen in the first list for the second. `host` is the element with
-           data-transfer, or any element inside it. Returns how many rows were named, so a
+           data-transfer or any element inside it, or its id. Returns how many rows were named, so a
            caller can tell "nothing was chosen" from "it did not run". */
-        add: function (host) {
-            var el = host && host.closest ? host.closest('[data-transfer]') : null;
-            if (!el) return 0;
-            var pair = lists(el);
-            return request(el, 'add', pair.from ? selectedIn(pair.from) : []);
-        },
-        remove: function (host) {
-            var el = host && host.closest ? host.closest('[data-transfer]') : null;
-            if (!el) return 0;
-            var pair = lists(el);
-            return request(el, 'remove', pair.to ? selectedIn(pair.to) : []);
-        }
+        add: function (host) { return press(host, 'add'); },
+        remove: function (host) { return press(host, 'remove'); }
     };
 
     document.addEventListener('click', function (e) {
@@ -2093,6 +2336,7 @@ window.sednaUi = window.sednaUi || {};
         var toggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!toggle) return;
 
+        // A user widget's panel is absolute in the widget: it moves with its trigger.
         var anchor = toggle.closest('.menu-anchor');
         var panel = anchor ? anchor.querySelector('.menu') : null;
         if (panel && stale(scroller, panel, toggle)) ui.menu.closeAll();
@@ -2109,7 +2353,7 @@ window.sednaUi = window.sednaUi || {};
                anchor position-area places against. So the same test applies, with
                no need for an API that exposes the invoker. */
             var trigger = ui.popover ? ui.popover.triggerOf(panel)
-                : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+                : ui._.targeting(panel);
 
             if (stale(scroller, panel, trigger)) {
                 panel.hidePopover();
@@ -2129,9 +2373,7 @@ window.sednaUi = window.sednaUi || {};
             var origin = ui._.menuOrigin ? ui._.menuOrigin(panel) : undefined;
             var close = origin === null
                 ? !(panel === scroller || panel.contains(scroller))
-                : stale(scroller, panel, origin === undefined
-                    ? (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null)
-                    : origin);
+                : stale(scroller, panel, origin === undefined ? ui._.targeting(panel) : origin);
             if (close) {
                 panel.hidePopover();
             }
@@ -2145,9 +2387,11 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < open.length; i++) {
             var host = open[i].closest('[data-combo]');
             if (host.classList.contains('form-combo--inline')) continue;
+            // A sheet on the bottom edge hangs off nothing: the page may move behind it.
+            if (ui._.sheetWidth() && !host.hasAttribute('data-combo-anchored')) continue;
             var panel = host.querySelector('.form-combo-panel');
             var box = host.querySelector('.form-combo-box');
-            if (panel && stale(scroller, panel, box)) ui.combo.close(host);
+            if (panel && stale(scroller, panel, box) && !ui._.comboStands(host)) ui.combo.close(host);
         }
     }
 
@@ -2177,8 +2421,7 @@ window.sednaUi = window.sednaUi || {};
     var openedFrom = new WeakMap();
     var watching = new WeakMap();   // an open panel -> stops watching for its trigger leaving
     function invokerOf(panel, source) {
-        return source || (ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+        return source || (ui.popover ? ui.popover.triggerOf(panel) : ui._.targeting(panel));
     }
     document.addEventListener('beforetoggle', function (e) {
         var panel = e.target;
@@ -2423,8 +2666,7 @@ window.sednaUi = window.sednaUi || {};
 
     function scroller(el, axis) {
         for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-            var o = getComputedStyle(p)[axis === 'x' ? 'overflowX' : 'overflowY'];
-            if ((o === 'auto' || o === 'scroll') && (axis === 'x' ? p.scrollWidth > p.clientWidth : p.scrollHeight > p.clientHeight)) return p;
+            if (ui._.scrolls(p, axis)) return p;
         }
         return null;
     }
@@ -2477,7 +2719,10 @@ window.sednaUi = window.sednaUi || {};
         var s = stateOf(grid);
         if (isTree(grid)) { showBranches(grid); settleLoading(); }
         var rows = rowsOf(grid);
-        if (!rows.length) return;
+        if (!rows.length) {
+            if (!grid.getClientRects().length) unseen.observe(grid);
+            return;
+        }
         tame(grid);
 
         var lost = holder === grid && lostFocus();
@@ -2519,6 +2764,15 @@ window.sednaUi = window.sednaUi || {};
             s.rowEdit = null;
         }
     }
+
+    /* A grid in a closed panel, dialog, tab or section gets its tab stop when it is first shown. */
+    var unseen = new ResizeObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (!e.target.getClientRects().length) return;
+            unseen.unobserve(e.target);
+            refresh(e.target);
+        });
+    });
 
     /* The first tab stop: a cell the app marked `tabindex="0"`, else the first cell of
        the first body row, else of the first row. */
@@ -2725,7 +2979,7 @@ window.sednaUi = window.sednaUi || {};
     /* Every body row, shown or not, in order. */
     function bodyRows(grid) {
         var out = [];
-        for (var b = 0; b < grid.tBodies.length; b++) {
+        for (var b = 0; grid.tBodies && b < grid.tBodies.length; b++) {
             var rows = grid.tBodies[b].rows;
             for (var i = 0; i < rows.length; i++) if (rows[i].cells.length) out.push(rows[i]);
         }
@@ -2857,6 +3111,8 @@ window.sednaUi = window.sednaUi || {};
         // An open menu, popover or list inside the cell has the keys.
         var layer = e.target.closest('[popover], [role="menu"], [role="listbox"], dialog');
         if (layer && cell.contains(layer)) return;
+        // And so has the open list of a combo field or a search, whose focus stays in the field.
+        if (e.key !== 'Tab' && e.target.matches('input[aria-expanded="true"]')) return;
 
         for (var k = 0; k < core.keys.length; k++) {
             if (core.keys[k](e, grid, cell)) return;
@@ -2944,7 +3200,7 @@ window.sednaUi = window.sednaUi || {};
         /* The selected rectangle of a grid, as row numbers in `table.rows` and column
            numbers counting each cell's span — or null when nothing is selected. */
         range: function (grid) {
-            grid = typeof grid === 'string' ? document.getElementById(grid) : grid;
+            grid = ui._.el(grid);
             var s = grid && state.get(grid);
             if (!s || !s.picked.length) return null;
             var top = Infinity, left = Infinity, bottom = -1, right = -1;
@@ -2960,14 +3216,14 @@ window.sednaUi = window.sednaUi || {};
         /* The rows of a tree grid that are open, by `data-value` — else the text of their
            tree cell — in document order. */
         expanded: function (grid) {
-            grid = typeof grid === 'string' ? document.getElementById(grid) : grid;
+            grid = ui._.el(grid);
             if (!grid) return [];
             return bodyRows(grid).filter(function (r) { return expandable(r) && expanded(r); }).map(valueOf);
         },
         /* Puts the tab stop, and the focus when the grid has it, back on a cell after a
            change this part did not see. Runs by itself after every render. */
         refresh: function (grid) {
-            refresh(typeof grid === 'string' ? document.getElementById(grid) : grid || null);
+            refresh(ui._.el(grid));
         }
     };
 
@@ -3049,7 +3305,8 @@ window.sednaUi = window.sednaUi || {};
 
     ui.groups = {
         /* Folds or unfolds the group a toggle heads, as a click would. */
-        toggle: function (toggle) {
+        toggle: function (target) {
+            var toggle = ui._.el(target);
             if (!toggle) return;
             toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
             apply(toggle);
@@ -3138,7 +3395,6 @@ window.sednaUi = window.sednaUi || {};
 
     var typed = new WeakMap();
     var anchors = new WeakMap();
-    var counter = 0;
 
     /* Only a `.listbox`: a combo field's list is also `role="listbox"`, and the combo's script owns it. */
     function listboxOf(el) { return el && el.closest ? el.closest('.listbox[role="listbox"]') : null; }
@@ -3178,9 +3434,8 @@ window.sednaUi = window.sednaUi || {};
         var all = optionsOf(box);
         for (var i = 0; i < all.length; i++) if (all[i] !== o) all[i].removeAttribute('data-active');
         if (!o) { box.removeAttribute('aria-activedescendant'); return; }
-        if (!o.id) o.id = 'sedna-listbox-option-' + (++counter);
         o.setAttribute('data-active', '');
-        box.setAttribute('aria-activedescendant', o.id);
+        box.setAttribute('aria-activedescendant', ui._.idOf(o, 'sedna-listbox-option-'));
         if (o.scrollIntoView) o.scrollIntoView({ block: 'nearest' });
     }
 
@@ -3299,9 +3554,10 @@ window.sednaUi = window.sednaUi || {};
     });
 
     ui.listbox = {
-        /* The values chosen in a listbox, in document order — what `sedna-listbox-select` carries,
-           for a caller that was not listening. */
-        values: function (box) {
+        /* The values chosen in a listbox — an element or its id — in document order: what
+           `sedna-listbox-select` carries, for a caller that was not listening. */
+        values: function (target) {
+            var box = ui._.el(target);
             return box ? optionsOf(box).filter(isOn).map(valueOf) : [];
         }
     };
@@ -3323,8 +3579,10 @@ window.sednaUi = window.sednaUi || {};
    `display:none` class also achieves but an `opacity:0` one does not.
 
    Delegated from document, so a menu rendered by a later Blazor render works with
-   nothing re-bound. The frame's own user menu does NOT use this: it holds its state
-   in C#, because the frame has to work with scripting blocked.
+   nothing re-bound. A `.user-widget` takes the place of the `.menu-anchor` for the
+   header's user menu: its `.user-trigger` carries `data-menu-toggle`. An app that holds
+   the state of its menu itself, to have it open with scripting blocked, leaves the
+   attribute off, and nothing here touches that menu.
 
    An open panel is raised into the top layer, so a panel it sits in — a popover, a drawer,
    a card that scrolls — cannot clip it or move it, whatever that panel's overflow,
@@ -3332,8 +3590,11 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
+    // What holds a toggle and its panel.
+    var HOLDER = '.menu-anchor, .user-widget';
+
     function panelOf(toggle) {
-        var anchor = toggle.closest('.menu-anchor');
+        var anchor = toggle.closest(HOLDER);
         return anchor ? anchor.querySelector('.menu') : null;
     }
 
@@ -3349,7 +3610,8 @@ window.sednaUi = window.sednaUi || {};
        close it here, and the platform's light dismiss never runs.
 
        A panel that is drawn in the flow — the sheet on a phone — is left where it is: the
-       top layer would take it out of the flow it is drawn in. */
+       top layer would take it out of the flow it is drawn in. So is the user widget's: it is
+       placed against the widget and not against an anchor, and nothing in a header clips it. */
     function raise(panel, open) {
         if (!panel) return;
         try {
@@ -3397,12 +3659,15 @@ window.sednaUi = window.sednaUi || {};
         if (!open) lower(panel);
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        if (open && !toggle.closest('.fab-dial')) raise(panel, true);
+        if (open && !toggle.closest('.fab-dial') && !panel.matches('.user-widget > .menu')) raise(panel, true);
         if (open) startFilter(panel);
         // A render that removes the toggle of an open menu leaves the panel pointing at
         // nothing; it closes, as a hint does when its trigger goes.
         if (open && ui._.layer) {
-            watching.set(panel, ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } }));
+            var toggleStays = ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } });
+            // And one that removes or replaces the open panel leaves a toggle that says it is open.
+            var panelStays = ui._.layer.whenGone(panel, function () { toggle.setAttribute('aria-expanded', 'false'); });
+            watching.set(panel, function () { toggleStays(); panelStays(); });
         }
     }
 
@@ -3449,7 +3714,7 @@ window.sednaUi = window.sednaUi || {};
         var item = e.target.closest('.menu-item');
         if (item && item.hasAttribute('data-menu-sub')) return;
         if (item) {
-            var home = item.closest('.menu-anchor');
+            var home = item.closest(HOLDER);
             var back = home ? home.querySelector('[data-menu-toggle]') : null;
             closeAll(null);
             // The panel the focus was in is hidden; it goes back to the control that opened it,
@@ -3481,8 +3746,7 @@ window.sednaUi = window.sednaUi || {};
         opener.focus();
     });
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -3498,8 +3762,8 @@ window.sednaUi = window.sednaUi || {};
        Each item is a Tab stop of its own, and the Tab or Shift+Tab that takes the focus out
        of an open menu closes it, as the WAI-ARIA menu pattern does: a dropdown, a menu at the
        pointer and a `.menu[popover]` a popovertarget button opened. The focus goes on where
-       the key sent it — nothing is held back and nothing moved. A menu held by the app — the
-       user widget's — is the app's to close. */
+       the key sent it — nothing is held back and nothing moved. A menu held by the app, with
+       no `data-menu-toggle`, is the app's to close. */
     function outermost(el) {
         var menu = el.closest('.menu');
         for (var up = menu && menu.parentElement ? menu.parentElement.closest('.menu') : null; up;
@@ -3512,7 +3776,7 @@ window.sednaUi = window.sednaUi || {};
             if (menu.matches(':popover-open')) menu.hidePopover();
             return;
         }
-        var anchor = menu.closest('.menu-anchor');
+        var anchor = menu.closest(HOLDER);
         var toggle = anchor ? anchor.querySelector('[data-menu-toggle]') : null;
         if (toggle && panelOf(toggle) === menu && toggle.getAttribute('aria-expanded') === 'true') setOpen(toggle, menu, false);
     }
@@ -3529,7 +3793,7 @@ window.sednaUi = window.sednaUi || {};
 
     /* ── Moving through a menu with the keyboard ───────────────────────────
        Up and Down move between the items of the open menu that has the focus, Home and
-       End go to its ends; Right on a `[data-menu-sub]` item opens its submenu and enters
+       End, and the page keys, go to its ends; Right on a `[data-menu-sub]` item opens its submenu and enters
        it, Left in a submenu goes back to the item that opened it. Items that are
        disabled are passed over. */
     function items(menu) {
@@ -3586,16 +3850,20 @@ window.sednaUi = window.sednaUi || {};
        `.menu[popover]` — open it if it is closed and enter it at its first or last item.
        Enter and Space stay as they are: they open it with the focus where it is. */
     document.addEventListener('keydown', function (e) {
-        if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
-        var btn = e.target instanceof Element ? e.target.closest('[data-menu-toggle], [popovertarget]') : null;
-        if (!btn || btn !== e.target) return;
+        var first = e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'PageUp';
+        if ((!first && ['ArrowUp', 'End', 'PageDown'].indexOf(e.key) < 0) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
+        // Safari gives a button that is clicked no focus: with nothing focused, the keys are the open menu's.
+        var btn = e.target === document.body ? document.querySelector('[data-menu-toggle][aria-expanded="true"]') : e.target;
+        if (!(btn instanceof Element) || !btn.matches('[data-menu-toggle], [popovertarget]')) return;
         var panel = btn.hasAttribute('data-menu-toggle') ? panelOf(btn) : document.getElementById(btn.getAttribute('popovertarget'));
         if (!panel || !panel.classList.contains('menu')) return;
         var shown = btn.hasAttribute('data-menu-toggle') ? btn.getAttribute('aria-expanded') === 'true' : panel.matches(':popover-open');
+        // The other keys scroll the page while the menu is closed, and would close an open one by it.
+        if (!shown && e.key.indexOf('Arrow') !== 0) return;
         e.preventDefault();
         if (!shown) btn.click();
         var list = items(panel);
-        var to = e.key === 'ArrowDown' ? list[0] : list[list.length - 1];
+        var to = first ? list[0] : list[list.length - 1];
         if (!filterOf(panel) && to) to.focus();
     });
 
@@ -3609,8 +3877,8 @@ window.sednaUi = window.sednaUi || {};
         if (e.key === 'ArrowDown') next = list[(at + 1) % list.length];
         else if (e.key === 'ArrowUp' && at === 0 && filter) next = filter;
         else if (e.key === 'ArrowUp') next = list[(at - 1 + list.length) % list.length];
-        else if (e.key === 'Home') next = list[0];
-        else if (e.key === 'End') next = list[list.length - 1];
+        else if (e.key === 'Home' || e.key === 'PageUp') next = list[0];
+        else if (e.key === 'End' || e.key === 'PageDown') next = list[list.length - 1];
         else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight') && item.hasAttribute('data-menu-sub')) {
             var sub = subOf(item);
             if (sub) { setSub(item, true); next = items(sub)[0]; }
@@ -3886,24 +4154,16 @@ window.sednaUi = window.sednaUi || {};
         return point;
     }
 
-    function byId(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
-
     function openAt(panel, x, y, on) {
-        panel = byId(panel);
-        on = byId(on) || null;
+        panel = ui._.el(panel);
+        on = ui._.el(on);
         if (!panel) return false;
         // Safari on macOS raises contextmenu on the press, and a long press on a touch screen
         // raises it with the finger still down; the release that follows would light-dismiss a
         // panel opened then. So while a pointer is down the menu opens on its release or
         // cancel — whoever asked for it, the contextmenu handler below or the app.
         if (down.size) {
-            var wake = function () {
-                document.removeEventListener('pointerup', wake, true);
-                document.removeEventListener('pointercancel', wake, true);
-                setTimeout(function () { show(panel, x, y, on); }, 0);
-            };
-            document.addEventListener('pointerup', wake, true);
-            document.addEventListener('pointercancel', wake, true);
+            waiting.push(function () { show(panel, x, y, on); });
             return true;
         }
         show(panel, x, y, on);
@@ -3933,8 +4193,20 @@ window.sednaUi = window.sednaUi || {};
 
     var down = new Set();   // the pointers that are down
     document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
-    document.addEventListener('pointerup', function (e) { down.delete(e.pointerId); }, true);
-    document.addEventListener('pointercancel', function (e) { down.delete(e.pointerId); }, true);
+    var waiting = [];       // menus that open on the release
+    function wake() {
+        var list = waiting;
+        waiting = [];
+        if (list.length) setTimeout(function () { list.forEach(function (open) { open(); }); }, 0);
+    }
+    function lifted(e) { down.delete(e.pointerId); wake(); }
+    document.addEventListener('pointerup', lifted, true);
+    document.addEventListener('pointercancel', lifted, true);
+    // A button let go outside the window, or over another app, has no release here. The window
+    // that loses the focus or is hidden has no pointer down in it any more.
+    function away() { down.clear(); wake(); }
+    window.addEventListener('blur', away);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) away(); });
 
     /* A secondary press selects the word under it before the contextmenu event, on macOS,
        so the text flashed selected and then the menu opened over it. The press is cancelled
@@ -4119,19 +4391,20 @@ window.sednaUi = window.sednaUi || {};
         if (panel && panel.matches(':popover-open')) panel.hidePopover();
     }
 
+    // The panel and its trigger are elements or ids.
     ui.popover = {
-        show: show,
-        hide: hide,
-        toggle: function (panel, trigger) {
+        show: function (panel, trigger) { show(ui._.el(panel), ui._.el(trigger)); },
+        hide: function (panel) { hide(ui._.el(panel)); },
+        toggle: function (target, trigger) {
+            var panel = ui._.el(target);
             if (!panel) return;
-            if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
+            if (isOpen(panel)) hide(panel); else show(panel, ui._.el(trigger));
         },
         /* The element a popover was opened from: the one show() was given, or its
            popovertarget button. 22-anchored.js closes a panel whose trigger scrolled. */
-        triggerOf: function (panel) {
-            var t = triggers.get(panel);
-            if (t) return t;
-            return panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null;
+        triggerOf: function (target) {
+            var panel = ui._.el(target);
+            return panel ? triggers.get(panel) || ui._.targeting(panel) : null;
         }
     };
 
@@ -4224,6 +4497,22 @@ window.sednaUi = window.sednaUi || {};
         return at === trigger;
     }
 
+    /* A press on a trigger, by pointer or by key; `here` says the panel is open at it already. A
+       hover card pressed is pinned: shown, and no longer closed by the pointer or the focus
+       leaving, nor opened again by the hover that was under way. Pressed again once pinned, it
+       closes, as a popovertarget button toggles its panel. */
+    function act(trigger, panel, here) {
+        var card = trigger.hasAttribute('data-popover-hover');
+        if (card) { clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null; }
+        if (here && (!card || pinned.has(panel))) {
+            cancelFill();
+            pinned.delete(panel);
+            hide(panel);
+            return;
+        }
+        request(panel, trigger, card);
+    }
+
     document.addEventListener('click', function (e) {
         var trigger = e.target instanceof Element ? e.target.closest('[data-popover]') : null;
         if (!trigger) return;
@@ -4239,22 +4528,7 @@ window.sednaUi = window.sednaUi || {};
         }
         e.preventDefault();
         e.stopPropagation();
-        var here = openAt(panel, trigger);
-        // A hover card clicked is pinned: shown, and no longer closed by the pointer leaving.
-        // Clicked again once pinned, it closes, as a popovertarget button toggles its panel.
-        if (trigger.hasAttribute('data-popover-hover')) {
-            clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null;
-            if (pinned.has(panel) && here) {
-                cancelFill();
-                pinned.delete(panel);
-                hide(panel);
-                return;
-            }
-            request(panel, trigger, true);
-            return;
-        }
-        if (here) { cancelFill(); hide(panel); return; }
-        request(panel, trigger, false);
+        act(trigger, panel, openAt(panel, trigger));
     });
 
     document.addEventListener('keydown', function (e) {
@@ -4266,8 +4540,7 @@ window.sednaUi = window.sednaUi || {};
         var panel = target(trigger);
         if (!panel) return;
         e.preventDefault();
-        if (isOpen(panel) && triggers.get(panel) === trigger) { cancelFill(); hide(panel); }
-        else request(panel, trigger, false);
+        act(trigger, panel, isOpen(panel) && triggers.get(panel) === trigger);
     });
 
     /* ── A hover card ──────────────────────────────────────────────────────
@@ -4416,7 +4689,11 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('contextmenu', function (e) {
         if ((press && press.trigger.contains(e.target)) || (pressedOn && pressedOn.contains(e.target))) e.preventDefault();
     }, true);
-    document.addEventListener('keydown', function () { held = null; }, true);
+    // Escape also calls off a card that is only on its way: resting, or waiting to be filled.
+    document.addEventListener('keydown', function (e) {
+        held = null;
+        if (e.key === 'Escape' && !ui._.composing(e)) { clearTimeout(hoverTimer); cancelFill(); }
+    }, true);
 
     /* The trigger says whether its panel is open, however the panel was closed:
        light dismiss, Escape, or the app. */
@@ -4515,8 +4792,7 @@ window.sednaUi = window.sednaUi || {};
 
     function scrollsInside(target, frame) {
         for (var p = target; p && p !== frame; p = p.parentElement) {
-            var o = getComputedStyle(p).overflowY;
-            if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return true;
+            if (ui._.scrolls(p, 'y')) return true;
         }
         return false;
     }
@@ -5596,13 +5872,15 @@ window.sednaUi = window.sednaUi || {};
    hex value when the app gives none — no word here is the script's.
 
    It follows every `input`, `reset` and a render that adds a picker. A value a binding
-   writes from code without either is picked up at the next of those; dispatch an `input`
-   event on the field after setting one.
+   writes from code without an event is read before the reader's next move on the picker, so a
+   drag or a key starts from the colour the field holds, and is drawn after the next render
+   that adds or removes markup; dispatch an `input` event on the field to draw it at once.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
     var PICKER = '[data-color-picker]';
     var states = new WeakMap();
+    var seen = new WeakMap();   // a value field -> the text its picker last read from it or wrote in it
     var writing = false;
     var drag = null;
 
@@ -5687,16 +5965,25 @@ window.sednaUi = window.sednaUi || {};
 
     function stateOf(picker) {
         var st = states.get(picker);
-        if (st) return st;
-        st = { h: 0, s: 1, v: 1, a: 1 };
-        var fields = own(picker, '[data-color-value]');
-        for (var i = 0; i < fields.length; i++) {
-            var c = parse(fields[i].value);
-            if (c) { set(st, c); break; }
+        if (!st) {
+            st = { h: 0, s: 1, v: 1, a: 1 };
+            states.set(picker, st);
         }
-        states.set(picker, st);
+        // The first field whose text is news and parses has the colour, at the start and after
+        // code wrote one.
+        var fields = own(picker, '[data-color-value]').filter(news), taken = false;
+        for (var i = 0; i < fields.length; i++) {
+            seen.set(fields[i], fields[i].value);
+            var c = taken ? null : parse(fields[i].value);
+            if (!c) continue;
+            if (fields[i].type === 'color') c.a = st.a;
+            set(st, c);
+            taken = true;
+        }
         return st;
     }
+
+    function news(field) { return seen.get(field) !== field.value; }
 
     // Takes a parsed colour into the state, keeping the hue where the colour has none —
     // a grey or black — so dragging back out of a corner does not jump to red.
@@ -5758,6 +6045,7 @@ window.sednaUi = window.sednaUi || {};
             if (fields[i] === skip) continue;
             var text = format(fields[i], st);
             if (fields[i].value !== text) { fields[i].value = text; changed.push(fields[i]); }
+            seen.set(fields[i], fields[i].value);
         }
         return changed;
     }
@@ -5888,6 +6176,7 @@ window.sednaUi = window.sednaUi || {};
             // colour back if what was typed does not parse.
             var text = format(t, stateOf(picker));
             if (t.value !== text) t.value = text;
+            seen.set(t, t.value);
         } else if (!t.hasAttribute('data-color-hue') && !t.hasAttribute('data-color-alpha') && !t.hasAttribute('data-color-channel')) {
             return;
         }
@@ -5899,8 +6188,8 @@ window.sednaUi = window.sednaUi || {};
     function syncAll() {
         var pickers = document.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
-            var known = states.has(pickers[i]);
-            if (!known || !pickers[i].style.getPropertyValue('--picker-hue')) render(pickers[i]);
+            var known = states.has(pickers[i]) && pickers[i].style.getPropertyValue('--picker-hue');
+            if (!known || own(pickers[i], '[data-color-value]').some(news)) render(pickers[i]);
         }
     }
 
@@ -5908,6 +6197,7 @@ window.sednaUi = window.sednaUi || {};
         var pickers = form.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
             states.delete(pickers[i]);
+            own(pickers[i], '[data-color-value]').forEach(function (f) { seen.delete(f); });
             render(pickers[i]);
         }
     }
@@ -5925,6 +6215,14 @@ window.sednaUi = window.sednaUi || {};
         document.addEventListener('pointerup', onPointerUp);
         document.addEventListener('pointercancel', onPointerUp);
         document.addEventListener('keydown', onKeyDown);
+        // A slider or a channel steps from the value it holds itself, so one that is about to be
+        // moved is brought to a colour written from code first.
+        ['focusin', 'pointerdown', 'keydown'].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                var picker = e.target.closest && e.target.closest(PICKER);
+                if (picker && own(picker, '[data-color-value]').some(news)) render(picker, e.target.hasAttribute('data-color-value') ? e.target : null);
+            }, true);
+        });
         // A reset restores the fields after the event, so the colour is read again then.
         document.addEventListener('reset', function (e) {
             var form = e.target;
@@ -6282,8 +6580,7 @@ window.sednaUi = window.sednaUi || {};
             return;
         }
         if (!option.hasAttribute('data-active')) option.setAttribute('data-active', '');
-        if (option.id) input.setAttribute('aria-activedescendant', option.id);
-        else input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-activedescendant', ui._.idOf(option, 'sedna-combo-option-'));
         if (scroll && option.scrollIntoView) option.scrollIntoView({ block: 'nearest' });
     }
 
@@ -6308,9 +6605,19 @@ window.sednaUi = window.sednaUi || {};
         var rows = stops(host);
         if (!rows.length) return;
         var at = rows.indexOf(activeOf(host));
-        var to = at < 0 ? (step > 0 ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, at + step));
-        setActive(host, rows[to], true);
+        go(host, rows, at < 0 ? (step > 0 ? 0 : rows.length - 1) : at + step);
+    }
+
+    function go(host, rows, to) {
+        if (!rows.length) return;
+        setActive(host, rows[Math.max(0, Math.min(rows.length - 1, to))], true);
         requestMore(host);
+    }
+
+    /* How many rows the list shows at once, which is how far Page Up and Page Down go. */
+    function page(host) {
+        var list = listOf(host), row = activeOf(host) || reachable(host)[0];
+        return Math.max(1, Math.floor((list ? list.clientHeight : 0) / ((row && row.offsetHeight) || 1)) - 1);
     }
 
     // ── Open and closed ────────────────────────────────────────────────────
@@ -6323,7 +6630,31 @@ window.sednaUi = window.sednaUi || {};
         if (!isOpen(host)) input.setAttribute('aria-expanded', 'true');
         filter(host);
         settle(host);
+        stand(host);
         requestMore(host);
+    }
+
+    /* On a phone the panel is a sheet on the bottom edge, and a field low on the page would be
+       under it, with what is typed in it out of sight. The field goes to the top of what scrolls
+       round it, clear of what is stuck there; where nothing can scroll it that far, the panel
+       hangs off the field instead, as on a wider screen (`data-combo-anchored`). */
+    var stood = new WeakMap();
+    /* Whether a field is still where opening its list put it: the scroll that did so is not the reader's. */
+    ui._.comboStands = function (host) {
+        return stood.has(host) && Math.abs(boxOf(host).getBoundingClientRect().top - stood.get(host)) < 1;
+    };
+
+    function stand(host) {
+        var panel = host.querySelector('.form-combo-panel'), box = boxOf(host);
+        host.removeAttribute('data-combo-anchored');
+        stood.delete(host);
+        if (!box || inline(host) || !ui._.sheetWidth()) return;
+        if (!covered()) return;
+        box.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (covered()) host.setAttribute('data-combo-anchored', '');
+        stood.set(host, box.getBoundingClientRect().top);
+
+        function covered() { return box.getBoundingClientRect().bottom > panel.getBoundingClientRect().top; }
     }
 
     function close(host) {
@@ -6586,9 +6917,9 @@ window.sednaUi = window.sednaUi || {};
     // ── Public ─────────────────────────────────────────────────────────────
 
     ui.combo = {
-        /* Opens or closes the field `el` is, or is inside. */
-        open: function (el) { var host = hostOf(el); if (host) open(host); },
-        close: function (el) { var host = hostOf(el); if (host) close(host); }
+        /* Opens or closes the field that `target`, an element or its id, is or is inside. */
+        open: function (target) { var host = hostOf(ui._.el(target)); if (host) open(host); },
+        close: function (target) { var host = hostOf(ui._.el(target)); if (host) close(host); }
     };
 
     // ── Delegated handlers ─────────────────────────────────────────────────
@@ -6735,6 +7066,24 @@ window.sednaUi = window.sednaUi || {};
                 if (e.altKey && e.key === 'ArrowUp') { close(host); return; }
                 if (!openNow) { open(host); return; }
                 move(host, e.key === 'ArrowDown' ? 1 : -1);
+                return;
+
+            case 'Home':
+            case 'End':
+                // The caret's keys while there is text; with none, the list's. Either way not the
+                // page's: a scroll moves the field from under its panel, which closes it.
+                if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                if (input.value) { if (ui._.keyIdle(input, e.key)) e.preventDefault(); return; }
+                if (!host.querySelector('.form-combo-panel')) return;
+                e.preventDefault();
+                if (openNow) go(host, stops(host), e.key === 'Home' ? 0 : Infinity);
+                return;
+
+            case 'PageUp':
+            case 'PageDown':
+                if (!openNow || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                e.preventDefault();
+                move(host, e.key === 'PageUp' ? -page(host) : page(host));
                 return;
 
             case 'Enter':
@@ -7155,8 +7504,9 @@ window.sednaUi = window.sednaUi || {};
 
     var dismissed = new WeakMap();
 
-    function field(el) {
-        return el && el.nodeType === 1 && el.matches('textarea[data-suggestion]') ? el : null;
+    function field(target) {
+        var el = ui._.el(target);
+        return el && el.matches('textarea[data-suggestion]') ? el : null;
     }
 
     function mirrorOf(area) {
@@ -7369,7 +7719,7 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
 
     var TRIGGER = /(^|\s)@([^\s@]{0,40})$/;
-    var ids = 0;
+
     var open = null;    // { field, list, start, end } while a list is open
     var dismissed = new WeakMap();
 
@@ -7404,7 +7754,7 @@ window.sednaUi = window.sednaUi || {};
             all[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
         if (item) {
-            field.setAttribute('aria-activedescendant', item.id);
+            field.setAttribute('aria-activedescendant', ui._.idOf(item, 'sedna-mention-'));
             item.scrollIntoView({ block: 'nearest' });
         } else {
             field.removeAttribute('aria-activedescendant');
@@ -7455,12 +7805,9 @@ window.sednaUi = window.sednaUi || {};
 
         if (open && open.list !== list) close();
         list.setAttribute('role', 'listbox');
-        if (!list.id) list.id = 'sedna-mention-list-' + (++ids);
-        for (var k = 0; k < all.length; k++) {
-            all[k].setAttribute('role', 'option');
-            if (!all[k].id) all[k].id = 'sedna-mention-' + (++ids);
-        }
-        if (!field.hasAttribute('aria-controls')) field.setAttribute('aria-controls', list.id);
+        var listId = ui._.idOf(list, 'sedna-mention-list-');
+        for (var k = 0; k < all.length; k++) all[k].setAttribute('role', 'option');
+        if (!field.hasAttribute('aria-controls')) field.setAttribute('aria-controls', listId);
         list.hidden = false;
         open = { field: field, list: list, start: at.start, end: at.end };
 
@@ -7509,10 +7856,18 @@ window.sednaUi = window.sednaUi || {};
     // On the window, while capturing, so a handler of the app's on the field — Enter to
     // send — does not hear a key the list took.
     window.addEventListener('keydown', function (e) {
+        // A render that took the list away took the choice with it; the key is the field's again.
+        if (open && !open.list.isConnected) close();
         if (!open || e.target !== open.field || ui._.composing(e)) return;
         var plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
         if (e.key === 'ArrowDown' && plain) move(1);
         else if (e.key === 'ArrowUp' && plain) move(-1);
+        else if ((e.key === 'PageUp' || e.key === 'PageDown') && plain) {
+            var ends = shown(open.list);
+            if (ends.length) setActive(open.list, open.field, ends[e.key === 'PageUp' ? 0 : ends.length - 1]);
+        } else if (plain && ui._.keyIdle(open.field, e.key)) {
+            // Nothing for the caret to do, and the page would scroll by it and close the list.
+        }
         else if ((e.key === 'Enter' || e.key === 'Tab') && plain) {
             choose(shown(open.list).filter(function (it) { return it.hasAttribute('data-active'); })[0]);
         } else if (e.key === 'Escape') {
@@ -7644,10 +7999,12 @@ window.sednaUi = window.sednaUi || {};
         return hits;
     }
 
+    // Said with an `input`, as a reader's own clearing is, so a binding on the field sees it; the
+    // delegated handler below brings the links back.
     function clear(input) {
         if (!input.value) return;
         input.value = '';
-        apply(input);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function showArea(item) {
@@ -7664,17 +8021,18 @@ window.sednaUi = window.sednaUi || {};
     ui.nav = {
         // Filters the nav an input belongs to, optionally setting what it holds
         // first. Returns how many links match; a blank query restores the nav.
-        filter: function (input, query) {
+        filter: function (target, query) {
+            var input = ui._.el(target);
             if (!input) return 0;
             if (typeof query === 'string') input.value = query;
             return apply(input);
         },
         // Shows an area's panel, by rail item or by the panel's id.
         showArea: function (itemOrPanelId) {
-            var item = typeof itemOrPanelId === 'string'
-                ? document.querySelector('[data-nav-area][aria-controls="' + itemOrPanelId + '"]')
-                : itemOrPanelId;
-            if (item) showArea(item);
+            var named = typeof itemOrPanelId === 'string'
+                && document.querySelector('[data-nav-area][aria-controls="' + CSS.escape(itemOrPanelId) + '"]');
+            var item = named || ui._.el(itemOrPanelId);
+            if (item && item.matches('[data-nav-area]')) showArea(item);
         },
         // Moves the focus to the next region (1) or the previous (-1), as F6 and
         // Shift+F6 do. Answers the region, or null.
@@ -7728,6 +8086,12 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('input', function (e) {
         if (e.target.matches && e.target.matches('[data-nav-filter]')) apply(e.target);
     });
+
+    // Links a render adds under a filter that is on are held to it as well.
+    new MutationObserver(function (records) {
+        if (!records.some(function (r) { return r.addedNodes.length; })) return;
+        document.querySelectorAll('.nav[data-filtering] [data-nav-filter]').forEach(apply);
+    }).observe(document.documentElement, { childList: true, subtree: true });
 
     document.addEventListener('keydown', function (e) {
         var input = e.target.closest && e.target.closest('[data-nav-filter]');
@@ -7887,7 +8251,7 @@ window.sednaUi = window.sednaUi || {};
     var kinds = [];
     var states = new WeakMap();   // input → { row, id, moved, fresh, typed }
     var told = new WeakMap();     // live region → what it last said
-    var counter = 0;
+
 
     function find(input) {
         if (!(input instanceof Element)) return null;
@@ -7930,9 +8294,8 @@ window.sednaUi = window.sednaUi || {};
             s.input.removeAttribute('aria-activedescendant');
             return;
         }
-        if (!row.id) row.id = 'sedna-row-' + (++counter);
+        write(s.input, 'aria-activedescendant', ui._.idOf(row, 'sedna-row-'));
         state.id = row.id;
-        write(s.input, 'aria-activedescendant', row.id);
     }
 
     function settle(s) {
@@ -8037,7 +8400,11 @@ window.sednaUi = window.sednaUi || {};
             if (!e.repeat && (state.moved || !busy(s))) state.row.click();
             return;
         }
-        if (!rows.length) return;
+        if (!rows.length) {
+            // Nothing to move over, and nothing for the page to scroll by either.
+            if (ui._.keyIdle(e.target, e.key)) e.preventDefault();
+            return;
+        }
         e.preventDefault();
         if (e.key === 'ArrowDown') move(s, rows[(at + 1) % rows.length]);
         else if (e.key === 'ArrowUp') move(s, rows[(at - 1 + rows.length) % rows.length]);
@@ -8244,7 +8611,7 @@ window.sednaUi = window.sednaUi || {};
         var scope = root && root.querySelectorAll ? root : document;
         var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
         for (var i = 0; i < strips.length; i++) {
-            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link.active, .topbar-nav-link[aria-current="page"]');
+            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link[aria-current]:not([aria-current="false"])');
             if (now) bringIn(strips[i], now);
         }
     }
@@ -8338,7 +8705,7 @@ window.sednaUi = window.sednaUi || {};
    option's id, because those are a promise about the keyboard contract only this
    file keeps.
 
-   The scorer is ui._.score in 00-core.js, shared with the header search so the
+   The ranking is ui._.rank in 00-core.js, shared with the header search so the
    two cannot rank the same query differently. Matches in `keywords` score below
    the same match in the label, so a command is never outranked by one that
    merely mentions the word.
@@ -8405,8 +8772,6 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var score = ui._.score;
-
     var commands = [];
     var dialog = null;
     var lists = 0;       // ids given to lists after the first
@@ -8431,22 +8796,9 @@ window.sednaUi = window.sednaUi || {};
     function on(c, page) { return (c.page || null) === (page || null); }
 
     function rank(query, page) {
-        var out = [];
-        for (var i = 0; i < commands.length; i++) {
-            var c = commands[i];
-            if (!on(c, page)) continue;
-            var best = score(query, c.label, 0);
-            if (c.keywords) {
-                // 200 keeps a keyword hit strictly below the same hit in a label.
-                var k = score(query, c.keywords, 200);
-                if (k > best) best = k;
-            }
-            if (best >= 0) out.push({ c: c, s: best, i: i });
-        }
-        // Stable: equal scores keep registration order, so the list does not
-        // reshuffle between keystrokes that do not change the ranking.
-        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-        return out.map(function (r) { return r.c; });
+        var here = commands.filter(function (c) { return on(c, page); });
+        // 200 keeps a keyword hit strictly below the same hit in a label.
+        return ui._.rank(here, query, function (c) { return [[c.label, 0], [c.keywords, 200, true]]; });
     }
 
     var fill = ui._.fill;
@@ -8522,7 +8874,7 @@ window.sednaUi = window.sednaUi || {};
         }
 
         if (shown.length && keep > 0) highlight(Math.min(keep, items().length - 1));
-        else if (shown.length) input.setAttribute('aria-activedescendant', list.id + '-0');
+        else if (items().length) input.setAttribute('aria-activedescendant', ui._.idOf(items()[0], list.id + '-'));
         else input.removeAttribute('aria-activedescendant');
 
         var live = dialog.querySelector('[data-palette-live]');
@@ -8576,7 +8928,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < all.length; i++) {
             all[i].setAttribute('aria-selected', String(i === at));
         }
-        input.setAttribute('aria-activedescendant', all[at].id);
+        input.setAttribute('aria-activedescendant', ui._.idOf(all[at], list.id + '-'));
         // Keeps the highlight in view without moving focus, which stays in the input
         // so typing continues to work — that is the whole reason for
         // aria-activedescendant rather than moving focus down the list.
@@ -8680,11 +9032,7 @@ window.sednaUi = window.sednaUi || {};
             if (e.key === 'Escape' && stack.length && !ui._.composing(e)) { e.preventDefault(); back(); }
         });
 
-        // Clicking the backdrop closes it. The dialog fills only part of the top
-        // layer, so a click whose target IS the dialog element landed outside the
-        // panel's own children.
         own.addEventListener('click', function (e) {
-            if (e.target === own) { close(); return; }
             if (e.target.closest && e.target.closest('[data-palette-back]')) back();
         });
 
@@ -8760,10 +9108,11 @@ window.sednaUi = window.sednaUi || {};
         if (field) ui._.rows.reset(field);
     }, true);
 
-    // The backdrop, as on the script's own palette.
-    document.addEventListener('click', function (e) {
-        if (e.target instanceof Element && e.target.matches('dialog' + SERVED) && e.target.open) e.target.close();
-    });
+    // A press on the backdrop closes a palette, whoever fills it; one on its own padding does not.
+    ui._.backdropPress(function (e) {
+        var d = e.target instanceof Element ? e.target.closest('dialog.palette[open], dialog[data-palette][open]') : null;
+        return d && ui._.onBackdrop(d, e) ? d : null;
+    }, function (d) { d.close(); });
 
     document.addEventListener('keydown', function (e) {
         // metaKey for macOS, ctrlKey everywhere else. Checking both rather than
@@ -8856,8 +9205,6 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var score = ui._.score;
-
     // Eight rows is what fits the panel's 360px before it scrolls. A ninth result
     // nobody scrolls to is not a result; the count of what was cut is shown
     // instead, because a silently truncated list reads as "that is everything".
@@ -8881,81 +9228,12 @@ window.sednaUi = window.sednaUi || {};
         return (box && box.querySelector('[data-search-live]')) || document.querySelector('[data-search-live]');
     }
 
-    /* Every field, worst penalty last. A hit in the title always beats the same
-       hit in a secondary field, which is why the demotions are this coarse: they
-       are far apart, so no combination of a long field and a short one crosses
-       them.
-
-       THE SUBSEQUENCE MATCHER ONLY RUNS ON THE TITLE. A secondary field is long —
-       an example's keywords are every class it writes — and a subsequence over a
-       kilobyte of text matches nearly everything, at scores that mean nothing.
-       Requiring a real substring there is what stops an unrelated card example
-       outranking the page the reader asked for. */
-    function best(item, term) {
-        var s = score(term, item.title, 0);
-
-        var fields = [[item.code, 150], [item.keywords, 250], [item.meta, 350]];
-        for (var i = 0; i < fields.length; i++) {
-            var text = fields[i][0];
-            if (!text || text.toLowerCase().indexOf(term) < 0) continue;
-            var other = score(term, text, fields[i][1]);
-            if (other > s) s = other;
-        }
-
-        /* Comma-separated keywords are names, each scored on its own: the fifth name a
-           reader might type for an item counts as much as the first, rather than being
-           demoted by how far into the string it sits. Keywords with no comma — an
-           example's classes — are one field, as above. A name that is the whole query
-           beats one that only begins with it: "dropdown" before "dropdown menu". */
-        if (item.keywords && item.keywords.indexOf(',') >= 0) {
-            var names = item.keywords.split(',');
-            for (var k = 0; k < names.length; k++) {
-                var name = names[k].trim();
-                if (name.toLowerCase().indexOf(term) < 0) continue;
-                var named = score(term, name, 250) + (name.length === term.length ? 10 : 0);
-                if (named > s) s = named;
-            }
-        }
-        return s;
-    }
-
-    /* Multi-word queries are AND over the terms, scored as their mean — so a
-       two-word query and a five-word one are comparable, and an item matching
-       only half the words is not a result at all. The whole query is scored as
-       one string first: an item whose title contains the literal phrase must
-       beat one that merely holds both words somewhere. */
+    /* Every match, best first, by the ranking the palette uses (ui._.rank). */
     function rank(query) {
-        var q = (query || '').trim().toLowerCase();
-        if (!q) return [];
-
-        var terms = q.split(/\s+/);
-        var out = [];
-
-        for (var i = 0; i < items.length; i++) {
-            var s = best(items[i], q);
-
-            if (terms.length > 1) {
-                var sum = 0, all = true;
-                for (var t = 0; t < terms.length; t++) {
-                    var each = best(items[i], terms[t]);
-                    if (each < 0) { all = false; break; }
-                    sum += each;
-                }
-                // 50 below the phrase, so scattered words never tie with the
-                // phrase itself.
-                if (all) {
-                    var mean = sum / terms.length - 50;
-                    if (mean > s) s = mean;
-                }
-            }
-
-            if (s >= 0) out.push({ item: items[i], s: s, i: i });
-        }
-
-        // Stable: equal scores keep registration order, so the list does not
-        // reshuffle between keystrokes that do not change the ranking.
-        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-        return out.map(function (r) { return r.item; });
+        if (!String(query || '').trim()) return [];
+        return ui._.rank(items, query, function (i) {
+            return [[i.title, 0], [i.code, 150], [i.keywords, 250, true], [i.meta, 350]];
+        });
     }
 
     /* The panel belonging to a box: the one its data-search names, else the first in
@@ -9027,7 +9305,6 @@ window.sednaUi = window.sednaUi || {};
         node.setAttribute('aria-selected', String(i === 0));
         node.setAttribute('tabindex', '-1');
         node.id = list.id + '-item-' + i;
-        node.classList.toggle('search-item--sel', i === 0);
 
         node.addEventListener('click', function (e) { pick(i, e); });
         node.addEventListener('mouseenter', function () { highlight(i); });
@@ -9059,7 +9336,7 @@ window.sednaUi = window.sednaUi || {};
                 var more = fill(template('more'), { count: cut });
                 if (more) list.appendChild(more);
             }
-            input.setAttribute('aria-activedescendant', list.id + '-item-0');
+            if (rows().length) input.setAttribute('aria-activedescendant', ui._.idOf(rows()[0], list.id + '-item-'));
         }
 
         ui._.rows.tell(live(), total ? 'results' : 'empty', total, query);
@@ -9092,9 +9369,8 @@ window.sednaUi = window.sednaUi || {};
         at = (next + all.length) % all.length;
         for (var i = 0; i < all.length; i++) {
             all[i].setAttribute('aria-selected', String(i === at));
-            all[i].classList.toggle('search-item--sel', i === at);
         }
-        input.setAttribute('aria-activedescendant', all[at].id);
+        input.setAttribute('aria-activedescendant', ui._.idOf(all[at], list.id + '-item-'));
         // Keeps the highlight in view without moving focus, which stays in the
         // input so typing continues to work — the reason for aria-activedescendant
         // rather than walking focus down the list.
@@ -9209,10 +9485,10 @@ window.sednaUi = window.sednaUi || {};
             // preventDefault in BOTH branches, because a type="search" input has a
             // native Escape that empties it. Without this the first Escape would
             // close the panel and throw the query away in the same keystroke — the
-            // browser's default runs after this handler, not instead of it.
-            e.preventDefault();
-            if (panel && !panel.hidden) close();
-            else if (target.value) clear(target);
+            // browser's default runs after this handler, not instead of it. With nothing
+            // to undo the key is what the field sits in's: a panel or a dialog closes.
+            if (panel && !panel.hidden) { e.preventDefault(); close(); }
+            else if (target.value) { e.preventDefault(); clear(target); }
             return;
         }
 
@@ -9663,26 +9939,17 @@ window.sednaUi = window.sednaUi || {};
         if (!live) return;
         var back = kind === 'cancel' || !drag.zone;
         var zone = back ? (drag.home || drag.from) : drag.zone;
-        var sentence = zone.getAttribute('data-drag-' + kind) || live.getAttribute('data-drag-' + kind);
-        if (!sentence) return;
+        var from = zone.hasAttribute('data-drag-' + kind) ? zone : live;
 
         var count = others(zone).length + 1;
         var index = back ? drag.start : drag.index;
         // On a panel grid: the place in reading order, and the cell, counted from 1.
         var cell = drag.cells ? panelNow(back) : null;
         if (cell) index = cell.position;
-        var said = sentence.replace(/\{(item|items|zone|position|count|column|row)\}/g, function (all, name) {
-            if (name === 'item') return drag.name;
-            if (name === 'items') return String(drag.carried.length);
-            if (name === 'zone') return zoneName(zone);
-            if (name === 'position') return String(index + 1);
-            if (name === 'column') return cell ? String(cell.x + 1) : '';
-            if (name === 'row') return cell ? String(cell.y + 1) : '';
-            return String(count);
-        });
-        // The same sentence twice is not a change, so a screen reader would stay silent
-        // on the second "position 1 of 1". A trailing no-break space makes it one.
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
+        ui._.say(live, 'data-drag-' + kind, {
+            item: drag.name, items: drag.carried.length, zone: zoneName(zone), position: index + 1, count: count,
+            column: cell && cell.x + 1, row: cell && cell.y + 1
+        }, from);
     }
 
     /* ── Marking ─────────────────────────────────────────────────────────────── */
@@ -10117,17 +10384,11 @@ window.sednaUi = window.sednaUi || {};
         return 0;
     }
 
-    function scrollable(el, axis) {
-        var cs = getComputedStyle(el);
-        var overflow = axis === 'y' ? cs.overflowY : cs.overflowX;
-        if (!/(auto|scroll|overlay)/.test(overflow)) return false;
-        return axis === 'y' ? el.scrollHeight > el.clientHeight : el.scrollWidth > el.clientWidth;
-    }
 
     function tryScroll(el, x, y, frames) {
         var r = el.getBoundingClientRect();
-        var dy = x >= r.left && x <= r.right && scrollable(el, 'y') ? speed(y, r.top, r.bottom, frames) : 0;
-        var dx = y >= r.top && y <= r.bottom && scrollable(el, 'x') ? speed(x, r.left, r.right, frames) : 0;
+        var dy = x >= r.left && x <= r.right && ui._.scrolls(el, 'y') ? speed(y, r.top, r.bottom, frames) : 0;
+        var dx = y >= r.top && y <= r.bottom && ui._.scrolls(el, 'x') ? speed(x, r.left, r.right, frames) : 0;
         if (!dx && !dy) return false;
 
         // Measured rather than predicted: a container already at that end does not move,
@@ -10459,6 +10720,15 @@ window.sednaUi = window.sednaUi || {};
         return el === keyOwner(item) ? item : null;
     }
 
+    /* A key pressed on an item that stays where it is says so, in the live region's
+       `data-drag-locked`: `{item}` is the item. Without the sentence nothing happens, as
+       for the pointer. */
+    function sayLocked(e) {
+        var item = e.target instanceof Element ? e.target.closest('[data-drag-item]') : null;
+        if (!item || e.target !== keyOwner(item) || !disabled(item)) return;
+        if (ui._.say(liveFor(item), 'data-drag-locked', { item: itemName(item) })) e.preventDefault();
+    }
+
     var MOVES = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
 
     document.addEventListener('keydown', function (e) {
@@ -10487,7 +10757,7 @@ window.sednaUi = window.sednaUi || {};
         // cell's sort button — is not a pick-up.
         if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
         var item = keyTarget(e.target);
-        if (!item) return;
+        if (!item) { sayLocked(e); return; }
         // A handle is a button, and Space or Enter would click it as well.
         e.preventDefault();
         swallowKeyup = e.key === ' ';
@@ -10804,8 +11074,8 @@ window.sednaUi = window.sednaUi || {};
     var CONTROL = 'a[href], button, input, select, textarea, summary, label, [contenteditable]:not([contenteditable="false"]), [tabindex]';
 
     function dialogOf(ref) {
-        var d = typeof ref === 'string' ? document.getElementById(ref) : ref;
-        return d instanceof Element && d.matches('dialog.modal[data-movable]') ? d : null;
+        var d = ui._.el(ref);
+        return d && d.matches('dialog.modal[data-movable]') ? d : null;
     }
 
     function at(d) {
@@ -11442,6 +11712,10 @@ window.sednaUi = window.sednaUi || {};
    and keeps that handle's `aria-valuenow` current; with none, the corner's own. It sends
    one `sedna-resize` for each property it changed, and folds nothing.
 
+   Escape while a pointer drags puts the size back to what it was at the press and sends
+   nothing. After Home or a double-click, which take the app's size away, the handle's
+   `aria-valuenow` is the size the target is drawn at.
+
    NOT ONLY BY DRAGGING. `sednaUi.resize.step(handle, n)` grows the handle's target by `n`
    steps of `data-resize-step` — shrinks it for a negative `n` — within the bounds, and sends
    the `sedna-resize` a drag that ended there does, for a button the app writes where
@@ -11457,7 +11731,6 @@ window.sednaUi = window.sednaUi || {};
    Home resets nothing: a panel has no size of its own to go back to.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
-
 
     /* The properties a handle names: one for an edge, two for a corner. */
     function properties(handle) {
@@ -11584,15 +11857,22 @@ window.sednaUi = window.sednaUi || {};
         return isNaN(f) ? null : f;
     }
 
-    /* Puts the property and the handle's value back to what they were before, and says it
-       folded. `value` is what the property held, in pixels, or null when it held nothing. */
+    /* A focusable separator says its value always, so one with no size of its own says the
+       size it is drawn at. */
+    function sayDrawn(handle) {
+        var p = parts(handle);
+        if (p) handle.setAttribute('aria-valuenow', String(Math.round(size(p))));
+    }
+
+    /* Puts the property and the handle's value back to what they were before. */
     function restore(handle, p, before, now) {
         if (before) p.target.style.setProperty(p.property, before);
         else p.target.style.removeProperty(p.property);
-        if (now === null) handle.removeAttribute('aria-valuenow');
+        if (now === null) sayDrawn(handle);
         else handle.setAttribute('aria-valuenow', now);
     }
 
+    /* The same, said: `value` is what the property held, in pixels, or null when it held nothing. */
     function fold(handle, p, before, now) {
         restore(handle, p, before, now);
         var value = parseFloat(before);
@@ -11608,18 +11888,18 @@ window.sednaUi = window.sednaUi || {};
         properties(handle).forEach(function (property, i) {
             p.target.style.removeProperty(property);
             var edge = i === 0 && properties(handle).length === 1 ? handle : edgeOf(handle, p.target, property);
-            if (edge) edge.removeAttribute('aria-valuenow');
+            if (edge) sayDrawn(edge);
             done({ target: p.target, property: property, key: p.key }, null);
         });
     }
 
     ui.resize = {
-        reset: reset,
+        reset: function (target) { var handle = ui._.el(target); if (handle) reset(handle); },
         // Grows the handle's target by `n` steps of its data-resize-step — cells on a panel
         // grid — or shrinks it for a negative `n`, within its bounds, and sends the same
         // sedna-resize a drag that ended there does. A button an app writes calls this
         // where dragging is not the only way to resize. False when nothing could move.
-        step: function (handle, n) { return grow(handle, Number(n)); }
+        step: function (target, n) { return grow(ui._.el(target), Number(n)); }
     };
 
     /* ── A size in pixels ─────────────────────────────────────────────────── */
@@ -11632,8 +11912,19 @@ window.sednaUi = window.sednaUi || {};
             a.start = a.value = size(a.p);
             a.dir = sign(handle, a.p);
             a.zoom = ui._.zoomOf(a.p.target);
+            a.before = a.p.target.style.getPropertyValue(a.p.property);
+            a.now = a.handle.getAttribute('aria-valuenow');
         });
         return {
+            // Back to the size at the press, as if the handle had not been moved.
+            cancel: function () {
+                handle.removeAttribute('data-resize-folding');
+                list.forEach(function (a) {
+                    if (a.aria) { restore(a.handle, a.p, a.before, a.now); return; }
+                    if (a.before) a.p.target.style.setProperty(a.p.property, a.before);
+                    else a.p.target.style.removeProperty(a.p.property);
+                });
+            },
             move: function (ev) {
                 list.forEach(function (a) {
                     var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) / a.zoom * a.dir);
@@ -11715,6 +12006,7 @@ window.sednaUi = window.sednaUi || {};
                 });
                 panelPreview(s, target, want, limits, lead);
             },
+            cancel: function () { panelDone(s, target, was, false); },
             end: function (released) { panelDone(s, target, was, released); }
         };
     }
@@ -11757,14 +12049,28 @@ window.sednaUi = window.sednaUi || {};
             if (ev.pointerId !== e.pointerId) return;
             if (handle.isConnected) session.move(ev); else up(ev);
         }
-        function up(ev) {
-            if (ev.pointerId !== e.pointerId) return;
+        function off() {
             document.removeEventListener('pointermove', move, true);
             document.removeEventListener('pointerup', up, true);
             document.removeEventListener('pointercancel', up, true);
+            document.removeEventListener('keydown', escape, true);
             handle.removeAttribute('data-resizing');
+        }
+        function up(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            off();
             session.end(ev.type === 'pointerup');
         }
+        // Taken: the dialog or the panel the handle is in stays open.
+        function escape(ev) {
+            if (ev.key !== 'Escape' || ui._.composing(ev)) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            off();
+            try { handle.releasePointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+            session.cancel();
+        }
+        document.addEventListener('keydown', escape, true);
         document.addEventListener('pointermove', move, true);
         document.addEventListener('pointerup', up, true);
         document.addEventListener('pointercancel', up, true);
@@ -11899,7 +12205,7 @@ window.sednaUi = window.sednaUi || {};
    The pane is kept at its end when its own size changes too, as a composer under it grows
    with its text, and when a picture in it arrives: neither changes what is in it.
 
-   `data-output-follow` on a button scrolls its pane back down and follows again. The
+   `data-follow-resume` on a button scrolls its pane back down and follows again. The
    pane is the one `aria-controls` names, or the `.output` in the button's
    `.output-panel`, or the `.chat` in its `.chat-pane` or `.chat-flyover`. The button goes
    as it is pressed, so focus that was on it moves to the pane, where the pane takes any.
@@ -11985,28 +12291,24 @@ window.sednaUi = window.sednaUi || {};
     }
 
     ui.output = {
-        /* Scrolls a pane to its newest line and re-attaches following. For a "jump to
-           latest" button, and for an app that appends outside the DOM the observer
-           watches. */
-        follow: follow,
+        /* Scrolls a pane — an element or its id — to its newest line and re-attaches
+           following. For a "jump to latest" button, and for an app that appends outside the
+           DOM the observer watches. */
+        follow: function (pane) { follow(ui._.el(pane)); },
 
-        /* Whether the reader is on the newest line — for showing that button only when
-           it would do something. */
-        isFollowing: function (pane) { return !!pane && atBottom(pane); }
+        /* Whether a pane keeps up with its newest line: the app has `data-follow` on it and the
+           reader has not scrolled away. */
+        isFollowing: function (target) {
+            var pane = ui._.el(target);
+            return !!pane && !!pane[STATE] && pane.hasAttribute('data-follow') && pane[STATE].following;
+        }
     };
 
-    function paneFor(button) {
-        var id = button.getAttribute('aria-controls');
-        if (id) return document.getElementById(id);
-        var panel = button.closest('.output-panel, .chat-pane, .chat-flyover');
-        return panel ? panel.querySelector(panel.matches('.output-panel') ? '.output' : '.chat') : null;
-    }
-
     document.addEventListener('click', function (e) {
-        var button = e.target && e.target.closest ? e.target.closest('[data-output-follow]') : null;
+        var button = e.target && e.target.closest ? e.target.closest('[data-follow-resume]') : null;
         if (!button) return;
-        var pane = paneFor(button);
-        if (!pane) return;
+        var pane = ui._.followed(button);
+        if (!pane || !pane.matches(PANES)) return;
         e.preventDefault();
         var held = document.activeElement === button;
         follow(pane);
@@ -12075,7 +12377,7 @@ window.sednaUi = window.sednaUi || {};
    the diagram until the step at work is out of view releases it; scrolling it back
    into view takes it up again. While it is released the diagram carries
    data-follow-paused, and `sedna-follow` fires on each change with
-   `detail.following`. A `data-workflow-follow` button brings the step back and
+   `detail.following`. A `data-follow-resume` button brings the step back and
    follows again — the diagram is the one its `aria-controls` names, or the nearest
    following diagram around the button.
 
@@ -12260,32 +12562,22 @@ window.sednaUi = window.sednaUi || {};
 
     ui.workflow = {
         /* Brings the step at work into view and follows again — for a button, and for
-           an app that changes states the observer cannot see. */
-        follow: follow,
+           an app that changes states the observer cannot see. An element or its id. */
+        follow: function (canvas) { follow(ui._.el(canvas)); },
 
-        /* Whether the step at work is in view, or there is none. */
-        isFollowing: function (canvas) {
-            if (!canvas) return false;
-            var step = stepAtWork(canvas);
-            return !step || inView(canvas, step);
+        /* Whether a diagram keeps the step at work in view: the app has `data-follow` on it and
+           the reader has not scrolled away. */
+        isFollowing: function (target) {
+            var canvas = ui._.el(target);
+            return !!canvas && !!canvas[STATE] && canvas.hasAttribute('data-follow') && canvas[STATE].following;
         }
     };
 
-    function canvasFor(button) {
-        var id = button.getAttribute('aria-controls');
-        if (id) return document.getElementById(id);
-        for (var el = button.parentElement; el; el = el.parentElement) {
-            var found = el.querySelector('.workflow[data-follow]');
-            if (found) return found;
-        }
-        return null;
-    }
-
     document.addEventListener('click', function (e) {
-        var button = e.target && e.target.closest ? e.target.closest('[data-workflow-follow]') : null;
+        var button = e.target && e.target.closest ? e.target.closest('[data-follow-resume]') : null;
         if (!button) return;
-        var canvas = canvasFor(button);
-        if (!canvas) return;
+        var canvas = ui._.followed(button);
+        if (!canvas || !canvas.matches('.workflow')) return;
         e.preventDefault();
         follow(canvas);
     });
@@ -12558,7 +12850,8 @@ window.sednaUi = window.sednaUi || {};
     var pending = false;
 
     function refresh(root) {
-        var scope = root && root.querySelectorAll ? root : document;
+        var scope = root === undefined || root === null ? document : ui._.el(root);
+        if (!scope) return 0;
         var all = scope.querySelectorAll('[data-clamp-toggle]');
         for (var i = 0; i < all.length; i++) {
             measure(all[i]);
@@ -12580,8 +12873,8 @@ window.sednaUi = window.sednaUi || {};
     ui.clamp = {
         /* Opens or closes the block a toggle controls; `open` forces one way. Returns
            whether it is open afterwards. */
-        toggle: function (button, open) {
-            if (typeof button === 'string') button = document.getElementById(button);
+        toggle: function (target, open) {
+            var button = ui._.el(target);
             if (!button) return false;
             var next = open === undefined ? !isOpen(button) : !!open;
             button.setAttribute('aria-expanded', String(next));
@@ -12653,7 +12946,8 @@ window.sednaUi = window.sednaUi || {};
     ui.codeBlock = {
         /* Expands or collapses a block. Exposed so a "collapse all" control, or an app
            that renders its own lip, does not have to reproduce the class name. */
-        toggle: function (block, expanded) {
+        toggle: function (target, expanded) {
+            var block = ui._.el(target);
             if (!block) return;
             var open = expanded === undefined ? block.classList.contains(CLAMPED) : expanded;
             block.classList.toggle(CLAMPED, !open);
@@ -12717,8 +13011,8 @@ window.sednaUi = window.sednaUi || {};
     var heading = new WeakMap();
 
     function rootOf(el) {
-        if (typeof el === 'string') el = document.getElementById(el);
-        return el && el.closest ? el.closest('[data-carousel]') : null;
+        el = ui._.el(el);
+        return el ? el.closest('[data-carousel]') : null;
     }
 
     function trackOf(c) { return c.querySelector('.carousel-track'); }
@@ -12774,16 +13068,10 @@ window.sednaUi = window.sednaUi || {};
         if (!live || index < 0) return;
         var slide = slides[index];
         var label = slide.getAttribute('aria-label') || '';
-        var sentence = live.getAttribute('data-carousel-say');
-        var text = sentence
-            ? sentence.replace(/\{(position|count|label)\}/g, function (all, name) {
-                if (name === 'position') return String(index + 1);
-                if (name === 'count') return String(slides.length);
-                return label;
-            })
-            : label;
-        if (!text) return;
-        live.textContent = live.textContent === text ? text + '\u00a0' : text;
+        // Without a sentence it is the slide's own name, which another slide may share.
+        if (!ui._.say(live, 'data-carousel-say', { position: index + 1, count: slides.length, label: label }) && label) {
+            ui._.sayText(live, label);
+        }
     }
 
     /* Marks the current slide, its dot and the two ends; says the position when asked
@@ -12960,7 +13248,10 @@ window.sednaUi = window.sednaUi || {};
 
    Cancelling the click stops both: Blazor ignores a click something has already
    cancelled. The address does not change, so a link meant to be copied carries the
-   page's path and stays the router's.
+   page's path and stays the router's. The one exception is a link in a list of the page's
+   sections, `[data-spy]`: the section it goes to is written into the address, in place of the
+   entry the reader is on, so the address can be copied and a reload comes back to it, and Back
+   still leaves the page.
 
    A target that cannot take focus gets tabindex="-1" until it loses it — the only
    way script has to move the point the next Tab starts from.
@@ -12974,16 +13265,6 @@ window.sednaUi = window.sednaUi || {};
    alone, so a tab or a menu item that is also a fragment link keeps its own
    behaviour. No member: the markup is the whole API. */
 (function (ui) {
-    // The element that scrolls `el`: its nearest ancestor whose overflow scrolls on
-    // the block axis, or null for the document. 29-spy.js observes against the same.
-    function scrollerOf(el) {
-        for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-            var o = getComputedStyle(p).overflowY;
-            if (o === 'auto' || o === 'scroll') return p;
-        }
-        return null;
-    }
-    ui._.scrollerOf = scrollerOf;
 
     // An element, `{ top: scroller }` for the top of a page, or null to leave the
     // click to the browser.
@@ -12998,7 +13279,7 @@ window.sednaUi = window.sednaUi || {};
         }
         var target = document.getElementById(id);
         if (target || id.toLowerCase() !== 'top') return target;
-        return { top: scrollerOf(link) };
+        return { top: ui._.scrollerOf(link) };
     }
 
     function focusOn(target) {
@@ -13039,6 +13320,10 @@ window.sednaUi = window.sednaUi || {};
 
         e.preventDefault();
         moveTo(target);
+        // The entry's state is the router's and stays as it is.
+        if (link.closest('[data-spy]')) {
+            history.replaceState(history.state, '', location.pathname + location.search + link.getAttribute('href'));
+        }
     });
 })(window.sednaUi);
 
@@ -13074,8 +13359,14 @@ window.sednaUi = window.sednaUi || {};
         }
     }
 
+    // The page when nothing is named; null for an id the page does not have.
+    function named(target) {
+        return target === undefined || target === null ? document.documentElement : ui._.el(target);
+    }
+
     function toggle(element) {
-        var target = element || document.documentElement;
+        var target = named(element);
+        if (!target) return Promise.resolve(false);
         // Kept right from the promise as well as from the event, whichever comes first.
         if (document.fullscreenElement === target) {
             return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
@@ -13085,13 +13376,14 @@ window.sednaUi = window.sednaUi || {};
     }
 
     ui.fullscreen = {
-        /* Puts an element — the page when none is given — into full screen, or takes it
+        /* Puts an element or its id — the page when none is given — into full screen, or takes it
            out; resolves whether it is in full screen afterwards. Needs the reader's press. */
         toggle: toggle,
 
         /* Whether an element — the page when none is given — is in full screen now. */
         isOn: function (element) {
-            return document.fullscreenElement === (element || document.documentElement);
+            var target = named(element);
+            return !!target && document.fullscreenElement === target;
         }
     };
 
@@ -13286,7 +13578,7 @@ window.sednaUi = window.sednaUi || {};
             sheet: sheet,
             id: e.pointerId,
             y0: e.clientY,
-            t0: e.timeStamp,
+            speed: ui._.speed(),
             dy: 0,
             moved: 0,
             captured: false,
@@ -13295,6 +13587,7 @@ window.sednaUi = window.sednaUi || {};
             // Where it rests now, in px below its full height: zero for a sheet that does not snap.
             rest: snap ? (1 - shareOf(sheet)) * height : 0
         };
+        drag.speed.add(e.clientY, e.timeStamp);
         sheet.classList.add(DRAGGING);
 
         // Stops the drag selecting the header's text. Focus is untouched — a control
@@ -13304,6 +13597,7 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
+        drag.speed.add(e.clientY, e.timeStamp);
 
         // Capture on the sheet once the pointer moves, so the gesture survives it leaving
         // the grip — which it does at once, because the grip is at the top and the drag
@@ -13332,7 +13626,7 @@ window.sednaUi = window.sednaUi || {};
 
         try { d.sheet.releasePointerCapture(e.pointerId); } catch (err) { /* already gone */ }
 
-        var speed = d.dy / Math.max(1, e.timeStamp - d.t0);
+        var speed = d.speed.at(e.timeStamp);
         if (d.moved > 3) dragged = true;
 
         // A cancelled gesture is not a release: the sheet goes back to where it rested.
@@ -13390,8 +13684,10 @@ window.sednaUi = window.sednaUi || {};
 
    The section in view is the one whose heading has most recently come into the top
    part of what scrolls it — the frame's `.page`, a `.sedna-scroll`, or the document.
-   An IntersectionObserver says which headings are in that band and which have passed
-   above it, so nothing here measures a heading. At the top of the page, before any
+   An IntersectionObserver says which headings are in that band. With none in it, the section is
+   the last one whose heading stands above it, read from where the headings are: a jump past
+   several of them — the End key, a link, a dragged scrollbar — never brings them through the
+   band, and the observer says nothing of what it did not see cross. At the top of the page, before any
    heading has arrived, the first link is current; scrolled to the very end, the last
    one is, though its heading may never reach the band.
 
@@ -13411,7 +13707,7 @@ window.sednaUi = window.sednaUi || {};
    render on these links itself.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
-    // nav → { nav, links, targets, root, io, ro, state, pinned, pinnedAt, marked }
+    // nav → { nav, links, targets, root, io, ro, inside, pinned, pinnedAt, marked }
     var spies = new Map();
 
     function idOf(link) {
@@ -13433,9 +13729,6 @@ window.sednaUi = window.sednaUi || {};
         return { links: links, targets: targets };
     }
 
-    function scrollerOf(el) {
-        return ui._.scrollerOf(el);
-    }
 
     function scrollingElement(spy) {
         return spy.root || document.scrollingElement || document.documentElement;
@@ -13452,8 +13745,7 @@ window.sednaUi = window.sednaUi || {};
     function listScroller(spy, link) {
         for (var el = link.parentElement; el; el = el.parentElement) {
             if (el.scrollHeight > el.clientHeight + 1) {
-                var o = getComputedStyle(el).overflowY;
-                if (o === 'auto' || o === 'scroll' || o === 'hidden') return el;
+                if (ui._.scroller(el, 'y', true)) return el;
             }
             if (el === spy.nav) return null;
         }
@@ -13465,6 +13757,8 @@ window.sednaUi = window.sednaUi || {};
     function follow(spy, always) {
         var link = spy.links[spy.marked];
         if (!link) return;
+        // A reader tabbing through the list is where their focus is, not where the page is.
+        if (!always && spy.nav.contains(document.activeElement)) return;
         var box = listScroller(spy, link);
         if (!box) return;
         var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();
@@ -13492,13 +13786,12 @@ window.sednaUi = window.sednaUi || {};
     function current(spy) {
         if (spy.links.length === 0) return -1;
         if (atEnd(spy)) return spy.links.length - 1;
-        var above = -1;
-        for (var i = 0; i < spy.targets.length; i++) {
-            var s = spy.state.get(spy.targets[i]);
-            if (s === 'in') return i;
-            if (s === 'above') above = i;
+        var edge = spy.root ? spy.root.getBoundingClientRect().top : 0;
+        for (var i = 0; i < spy.targets.length; i++) if (spy.inside.has(spy.targets[i])) return i;
+        for (var j = spy.targets.length - 1; j > 0; j--) {
+            if (spy.targets[j].getBoundingClientRect().top < edge) return j;
         }
-        return above >= 0 ? above : 0;
+        return 0;
     }
 
     function update(spy) {
@@ -13520,8 +13813,8 @@ window.sednaUi = window.sednaUi || {};
             nav: nav,
             links: found.links,
             targets: found.targets,
-            root: found.targets.length ? scrollerOf(found.targets[0]) : null,
-            state: new Map(),
+            root: found.targets.length ? ui._.scrollerOf(found.targets[0]) : null,
+            inside: new Set(),
             pinned: -1,
             pinnedAt: null,
             marked: -1,
@@ -13529,12 +13822,11 @@ window.sednaUi = window.sednaUi || {};
             ro: null
         };
         // The band is the top two fifths of the scroller: a heading that has come that
-        // far is the one being read. Above it is passed; below it, not yet reached.
+        // far is the one being read.
         spy.io = new IntersectionObserver(function (entries) {
             for (var i = 0; i < entries.length; i++) {
-                var e = entries[i];
-                var top = e.rootBounds ? e.rootBounds.top : 0;
-                spy.state.set(e.target, e.isIntersecting ? 'in' : (e.boundingClientRect.top < top ? 'above' : 'below'));
+                if (entries[i].isIntersecting) spy.inside.add(entries[i].target);
+                else spy.inside.delete(entries[i].target);
             }
             update(spy);
         }, { root: spy.root, rootMargin: '0px 0px -60% 0px', threshold: 0 });
@@ -13650,6 +13942,8 @@ window.sednaUi = window.sednaUi || {};
      .table--sticky-foot tfoot              the table          --table-foot-measured
      .sticky-group-head                     its parent         --group-head-measured
      .cal-agenda-head                       its parent         --cal-agenda-head-measured
+     .cal-week-head                         its parent         --cal-week-head-measured
+     .table--pin-start, --pin-end's cell    the table          --table-pin-start-measured, --table-pin-end-measured
      .chat-day                              its parent         --chat-day-measured
 
    The head's height is the `<thead>` less its filter row, which is written apart; the
@@ -13662,6 +13956,10 @@ window.sednaUi = window.sednaUi || {};
    back is answered once and the observer below does not loop. When a part leaves, its
    value goes from its host with it. Without the script the stylesheet assumes one line of
    each. Nothing here is a public member: the properties are the whole contract.
+
+   It also writes `data-table-wide` on a card, or a card's body, whose table is wider than it, and
+   30-cards.css lets that one scroll: a table's head sticks to the page while the table fits, and
+   the columns stay in reach when it does not.
 
    It also writes `data-stuck` on a `.toolbar--sticky` while it stands at its edge, which
    35-toolbar.css reads for a compact toolbar: the toolbar's top is where its `top` puts
@@ -13684,7 +13982,9 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
 
     var SELECTOR = '.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .table--sticky, '
-        + '.sticky-group-head, .cal-agenda-head, .chat-day';
+        + '.sticky-group-head, .cal-agenda-head, .cal-week-head, .chat-day, .table--pin-start, .table--pin-end';
+    // The tables a card holds with nothing round them.
+    var IN_CARD = '.card > .table, .card > .tab-panel > .table, .card-body > .table';
 
     // host -> { property: value } as last written, so what has gone can be taken off.
     var written = new Map();
@@ -13702,6 +14002,10 @@ window.sednaUi = window.sednaUi || {};
     // kiosk frame — the box is drawn larger than that.
     function height(el) {
         return el.getBoundingClientRect().height / ui._.zoomOf(el);
+    }
+
+    function width(el) {
+        return el.getBoundingClientRect().width / ui._.zoomOf(el);
     }
 
     function note(want, host, prop, value) {
@@ -13735,11 +14039,15 @@ window.sednaUi = window.sednaUi || {};
             } else if (part.matches('.cal-agenda-head')) {
                 watched.push(part);
                 note(want, host, '--cal-agenda-head-measured', height(part));
+            } else if (part.matches('.cal-week-head')) {
+                watched.push(part);
+                note(want, host, '--cal-week-head-measured', height(part));
             } else if (part.matches('.chat-day')) {
                 watched.push(part);
                 note(want, host, '--chat-day-measured', height(part));
-            } else if (part.matches('.table--sticky')) {
-                collectTable(part, want, watched);
+            } else {
+                if (part.matches('.table--sticky')) collectTable(part, want, watched);
+                collectPins(part, want, watched);
             }
         }
     }
@@ -13765,6 +14073,32 @@ window.sednaUi = window.sednaUi || {};
         }
     }
 
+    // A pinned column is as wide as its cell in any row that has one, and a cell that spans is not pinned.
+    function collectPins(table, want, watched) {
+        ['start', 'end'].forEach(function (edge) {
+            if (!table.classList.contains('table--pin-' + edge)) return;
+            var cell = table.querySelector(':scope > * > tr > :' + (edge === 'start' ? 'first' : 'last') + '-child:not([colspan])');
+            if (!cell) return;
+            watched.push(cell);
+            note(want, table, '--table-pin-' + edge + '-measured', width(cell));
+        });
+    }
+
+    // A pixel of play, as a table's width is a fraction and a box's is not.
+    var wide = new Set();
+    function markWide(watched) {
+        var now = new Set(), tables = document.querySelectorAll(IN_CARD);
+        for (var i = 0; i < tables.length; i++) {
+            var box = tables[i].parentElement;
+            if (box.matches('.tab-panel')) box = box.parentElement;
+            watched.push(tables[i], box);
+            if (tables[i].offsetWidth > box.clientWidth + 1) now.add(box);
+        }
+        wide.forEach(function (box) { if (!now.has(box)) box.removeAttribute('data-table-wide'); });
+        now.forEach(function (box) { if (!box.hasAttribute('data-table-wide')) box.setAttribute('data-table-wide', ''); });
+        wide = now;
+    }
+
     // The parts whose size is observed and the hosts whose style is, so a pass observes only
     // what is new: observing a part again would report its size again, and every report is a pass.
     var observed = new Set(), styled = new Set();
@@ -13772,6 +14106,7 @@ window.sednaUi = window.sednaUi || {};
     function refresh() {
         var want = new Map(), watched = [];
         collect(document.querySelectorAll(SELECTOR), want, watched);
+        markWide(watched);
 
         // What has gone: a host that lost a part, or a part that lost its host.
         written.forEach(function (props, host) {
@@ -13858,8 +14193,11 @@ window.sednaUi = window.sednaUi || {};
     // The scrollers round an element, nearest first, ending with the document (null).
     function scrollersOf(el) {
         var list = [];
-        for (var s = ui._.scrollerOf(el); s; s = ui._.scrollerOf(s)) list.push(s);
-        list.push(null);
+        for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            var down = ui._.scroller(p, 'y'), across = ui._.scroller(p, 'x');
+            if (down || across) list.push({ el: p, down: down, across: across });
+        }
+        list.push({ el: null, down: true, across: true });
         return list;
     }
 
@@ -13880,7 +14218,9 @@ window.sednaUi = window.sednaUi || {};
         if (!el.isConnected || !el.matches(':focus-visible')) return;
         var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
         var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
-        if (!top && !bottom) return;
+        // Sideways a browser does not scroll at all for an element of which a small part shows.
+        var left = (parseFloat(style.scrollMarginLeft) || 0) * zoom, right = (parseFloat(style.scrollMarginRight) || 0) * zoom;
+        if (!top && !bottom && !left && !right) return;
         var scrollers = scrollersOf(el);
         // A pass moves the element in each scroller that has a part over it, nearest first. What is over it is
         // found by what is painted, and nothing is painted outside the viewport: a part of an inner scroller that
@@ -13888,27 +14228,37 @@ window.sednaUi = window.sednaUi || {};
         for (var pass = 0; pass < scrollers.length; pass++) {
             var moved = false;
             for (var i = 0; i < scrollers.length; i++) {
-                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge, z = 1;
+                var scroller = scrollers[i].el, rect = el.getBoundingClientRect(), edge, z = 1;
                 if (scroller) {
                     var box = scroller.getBoundingClientRect();
                     z = ui._.zoomOf(scroller);
-                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z };
+                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z,
+                             left: box.left + scroller.clientLeft * z, right: box.left + (scroller.clientLeft + scroller.clientWidth) * z };
                 } else {
-                    edge = { top: 0, bottom: document.documentElement.clientHeight };
+                    edge = { top: 0, bottom: document.documentElement.clientHeight, left: 0, right: document.documentElement.clientWidth };
                 }
-                if (rect.height > edge.bottom - edge.top - top - bottom) continue;
-                var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
-                var by = 0;
+                var by = 0, across = 0;
                 // A pixel of play: a sub-pixel overlap of a fractional layout is not worth a scroll.
-                if (rect.top < edge.top + top - 1) {
-                    if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
-                } else if (rect.bottom > edge.bottom - bottom + 1) {
-                    if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                if (scrollers[i].down && (top || bottom) && rect.height <= edge.bottom - edge.top - top - bottom) {
+                    var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+                    if (rect.top < edge.top + top - 1) {
+                        if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+                    } else if (rect.bottom > edge.bottom - bottom + 1) {
+                        if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                    }
                 }
-                if (!by) continue;
+                if (scrollers[i].across && (left || right) && rect.width <= edge.right - edge.left - left - right) {
+                    var y = Math.min(Math.max(rect.top, 0) + Math.min(rect.height / 2, 8), document.documentElement.clientHeight - 1);
+                    if (rect.left < edge.left + left - 1) {
+                        if (coveredAt(el, Math.min(Math.max(rect.left, edge.left) + 1, rect.right - 1), y)) across = rect.left - (edge.left + left);
+                    } else if (rect.right > edge.right - right + 1) {
+                        if (coveredAt(el, Math.max(Math.min(rect.right, edge.right) - 1, rect.left + 1), y)) across = rect.right - (edge.right - right);
+                    }
+                }
+                if (!by && !across) continue;
                 moved = true;
-                if (scroller) scroller.scrollBy({ top: by / z, behavior: 'instant' });
-                else window.scrollBy({ top: by, behavior: 'instant' });
+                if (scroller) scroller.scrollBy({ top: by / z, left: across / z, behavior: 'instant' });
+                else window.scrollBy({ top: by, left: across, behavior: 'instant' });
             }
             if (!moved) break;
         }
@@ -14238,7 +14588,8 @@ window.sednaUi = window.sednaUi || {};
        toolbar     buttons with data-md-cmd="…"; radios with data-md-tab="write|preview|split"
        textarea    [data-md-input]
        preview     [data-md-preview]
-       [data-md-count="words|characters|lines"]   a number, filled in as the text changes
+       [data-md-count="words|characters|lines"]   a number, filled in as the text changes;
+                                                   here or elsewhere in the same .form-field
        [data-md-file-notice]                       shown when a pasted or dropped file is not taken
 
    insert() puts the app's own text at the caret — from C#, ISednaUi.InsertMarkdownAsync().
@@ -14254,7 +14605,8 @@ window.sednaUi = window.sednaUi || {};
     md._seq = 0;
 
     md.init = function (root) {
-        root = root || document;
+        root = root === undefined || root === null || root === document ? document : ui._.el(root);
+        if (!root) return;
         // An editor initialises itself; anything else initialises the editors
         // inside it. Each one is wired against its OWN root, so two editors on a
         // page get separate radio groups and separate listeners — which they would
@@ -14350,7 +14702,8 @@ window.sednaUi = window.sednaUi || {};
             } else {
                 renderPreview();
             }
-            var numbers = root.querySelectorAll('[data-md-count]');
+            // The counts stand in the editor or in the hint line of the field it is in.
+            var numbers = (root.closest('.form-field') || root).querySelectorAll('[data-md-count]');
             if (numbers.length) {
                 var c = counts(ta.value);
                 for (var i = 0; i < numbers.length; i++) {
@@ -15693,7 +16046,8 @@ window.sednaUi = window.sednaUi || {};
 
     // Apply a toolbar command to the current selection. The edit reaches the textarea as
     // an `input` event, so the binding captures the new value. Returns whether `cmd` is one.
-    md.apply = function (ta, cmd) {
+    md.apply = function (target, cmd) {
+        var ta = ui._.el(target);
         if (!ta || typeof ta.selectionStart !== 'number' || ta.readOnly || ta.disabled) return false;
         var level = /^h([1-6])$/.exec(cmd);
         if (level) heading(ta, +level[1]);
@@ -15737,7 +16091,8 @@ window.sednaUi = window.sednaUi || {};
     // that true. The one thing that moves the caret is assigning a DIFFERENT value
     // while focus is away; assigning the same value, which is what a Blazor re-render
     // after the input event does, leaves it where it was.
-    md.insert = function (ta, text) {
+    md.insert = function (target, text) {
+        var ta = ui._.el(target);
         if (!ta || typeof ta.selectionStart !== 'number') return;
         text = text == null ? '' : String(text);
         edit(ta, ta.selectionStart, ta.selectionEnd, text);
@@ -15773,7 +16128,7 @@ window.sednaUi = window.sednaUi || {};
     // The File behind an id a `sedna-md-file` event named — for the app to upload; null once
     // the editor has let it go, which it does after the last few.
     md.file = function (ta, id) {
-        var files = held.get(ta);
+        var files = held.get(ui._.el(ta));
         return files && files.get(id) || null;
     };
 
@@ -15781,7 +16136,7 @@ window.sednaUi = window.sednaUi || {};
     function offer(root, ta, list) {
         list = Array.prototype.slice.call(list || []).filter(Boolean);
         if (!list.length) return false;
-        var files = held.get(ta);
+        var files = held.get(ui._.el(ta));
         if (!files) held.set(ta, files = new Map());
         var listed = list.map(function (file) {
             var id = 'file-' + (++fileSeq);
@@ -15927,12 +16282,71 @@ window.sednaUi = window.sednaUi || {};
 
        The window as well, always: under .layout--flow on a phone the document is the
        scroller, and for a page that is not inside the frame — a bare-layout sign-in
-       screen — it is the only one. */
-    ui.scrollPageTop = function () {
-        var page = document.querySelector('.page, .full-layout--panes');
+       screen — it is the only one.
+
+       Back and Forward are the exception. The browser keeps the window's position for each
+       entry of the history and knows nothing of a box inside the page, so the position of the
+       page column is kept here, and a reader who goes back stands where they left. The call
+       from LocationChanged leaves that alone. It ends when the reader acts, or when anything
+       scrolls the page up: the app to a record, a screen reader through the text. */
+    var RETURN_MS = 5000;    // how long a page that is still rendering is brought back to its place
+    var left = new Map();    // the key of a history entry -> where its page stood
+    var back = null;         // after Back or Forward, until settled: where the page and the window
+                             // stood, `at` where they were last put, the observer and its timer
+
+    function pageColumn() { return document.querySelector('.page, .full-layout--panes'); }
+
+    // Whether something scrolled a box up from where it was put. One whose content became shorter
+    // stands at its end instead.
+    function scrolledUp(box, from) { return box.scrollTop < from - 1 && box.scrollTop < box.scrollHeight - box.clientHeight - 1; }
+
+    // A page still being rendered is too short to stand where it stood, so this runs again with
+    // each change to it.
+    function restore() {
+        var page = pageColumn(), root = document.scrollingElement, at = back.at;
+        if (at && ((page && page === at.el && scrolledUp(page, at.page)) || scrolledUp(root, at.win))) { settled(); return; }
+        if (page && page.scrollTop < back.page) page.scrollTop = back.page;
+        if (root.scrollTop < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+        back.at = { el: page, page: page ? page.scrollTop : 0, win: root.scrollTop };
+    }
+    function settled() {
+        if (!back) return;
+        back.observer.disconnect();
+        clearTimeout(back.timer);
+        back = null;
+    }
+    function toTop() {
+        var page = pageColumn();
         if (page) page.scrollTop = 0;
         window.scrollTo(0, 0);
+    }
+
+    // Without the Navigation API a page starts at the top after Back, as after any other move.
+    if (window.navigation) navigation.addEventListener('currententrychange', function (e) {
+        // An entry rewritten in place has the same key, and is not somewhere else.
+        if (!e.navigationType || e.navigationType === 'replace') return;
+        settled();
+        var page = pageColumn(), now = navigation.currentEntry;
+        left.set(e.from.key, { page: page ? page.scrollTop : 0, win: window.scrollY });
+        var was = e.navigationType === 'traverse' && now ? left.get(now.key) : null;
+        if (!was) return;
+        back = { page: was.page, win: was.win, observer: new MutationObserver(restore), timer: setTimeout(settled, RETURN_MS) };
+        back.observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
+    });
+    // The reader who scrolls or presses goes on from where they are. A press a screen reader
+    // makes is a click alone.
+    ['wheel', 'pointerdown', 'keydown', 'click'].forEach(function (type) {
+        document.addEventListener(type, settled, { capture: true, passive: true });
+    });
+
+    ui.scrollPageTop = function () {
+        // The place left may be higher up than where the page being left stands now.
+        if (back) { if (!back.placed) { back.placed = true; back.at = null; toTop(); } restore(); }
+        else toTop();
     };
+
+    // The app moves the page itself from here on.
+    ui._.pageMoved = settled;
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an
        offset is only true until the next transition.
@@ -15951,8 +16365,12 @@ window.sednaUi = window.sednaUi || {};
 
     ui.getItem = function (k) { return readRaw(k); };
 
+    // null removes the key, so getItem answers null again rather than the text "null".
     ui.setItem = function (k, value) {
-        try { localStorage.setItem(k, value); } catch (e) { /* ignore */ }
+        try {
+            if (value === null || value === undefined) localStorage.removeItem(k);
+            else localStorage.setItem(k, value);
+        } catch (e) { /* ignore */ }
     };
 
     /* ── The settings bridge ─────────────────────────────────────────────────
@@ -15965,25 +16383,46 @@ window.sednaUi = window.sednaUi || {};
        arrive as two different objects, so an unwatch keyed on it would never
        match.
 
-       A disposed reference throws on invoke. That is the normal end of a circuit,
-       not an error, so the watcher removes itself — otherwise every navigation
-       away leaves a dead listener behind for the life of the page. */
+       .NET answers a call on a disposed reference with an error, and answers no other
+       call with one: ISednaSettings keeps what an app's handler throws to itself. So an
+       error ends the watcher, or every navigation away would leave a dead listener
+       behind for the life of the page. An error in other words is said once.
+
+       A call made while the circuit's connection is down is not answered at all, so one
+       with no answer is made again, with the settings as they are by then: a change the
+       reader makes during a reconnect arrives after it. */
     var watchers = Object.create(null);
     var nextWatcher = 1;
+    var RETELL = 5000, RETELL_MOST = 60000;   // how long an answer is waited for, doubled each time
 
     ui.watchSettings = function (ref) {
-        var id = nextWatcher++;
+        var id = nextWatcher++, timer = 0;
 
-        watchers[id] = ui.settings.onChange(function (settings) {
+        function gone(e) {
+            clearTimeout(timer);
+            if (!ui.unwatchSettings(id)) return;
+            var said = String(e && e.message || e);
+            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+        }
+
+        function tell(settings, wait) {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (watchers[id]) tell(ui.settings.load(), Math.min(wait * 2, RETELL_MOST));
+            }, wait);
+            var mine = timer;
+            function answered() { if (timer === mine) clearTimeout(timer); }
             try {
-                var call = ref.invokeMethodAsync('SettingsChanged', settings);
-                if (call && call.catch) call.catch(function () { ui.unwatchSettings(id); });
+                Promise.resolve(ref.invokeMethodAsync('SettingsChanged', settings)).then(answered, gone);
             } catch (e) {
-                ui.unwatchSettings(id);
+                gone(e);
             }
-        });
+        }
 
-        return id;
+        var off = ui.settings.onChange(function (settings) { tell(settings, RETELL); });
+        watchers[id] = function () { clearTimeout(timer); off(); };
+
+        return { id: id, settings: ui.settings.load() };
     };
 
     ui.unwatchSettings = function (id) {
@@ -15997,11 +16436,11 @@ window.sednaUi = window.sednaUi || {};
 
 })(window.sednaUi);
 
-/* ── 40-reveal.js ──────────────────────────────────────────────── */
+/* ── 40-scroll-to.js ──────────────────────────────────────────────── */
 /* ── Showing the reader a place in a text ────────────────────────────────────
-   `sednaUi.reveal(target, scrollPage)` scrolls `target` — an element or an id — to the
+   `sednaUi.scrollTo(target, scrollPage)` scrolls `target` — an element or an id — to the
    upper third of what scrolls round it: the passage a citation refers to, the record a
-   notification is about, the match "next" stopped at. ISednaUi.RevealAsync calls it.
+   notification is about, the match "next" stopped at. ISednaUi.ScrollToAsync calls it.
 
    What `scrollIntoView` does not do, and why this is not that call:
 
@@ -16059,9 +16498,8 @@ window.sednaUi = window.sednaUi || {};
     function scrollersOf(el) {
         var list = [], root = document.scrollingElement;
         for (var p = el; p; p = p.parentElement) {
-            var style = getComputedStyle(p);
-            if (p !== el && p !== root && p !== document.body && /^(auto|scroll)$/.test(style.overflowY) && p.scrollHeight > p.clientHeight) list.push(p);
-            if (style.position === 'fixed') return list;
+            if (p !== el && p !== root && p !== document.body && ui._.scrolls(p, 'y')) list.push(p);
+            if (getComputedStyle(p).position === 'fixed') return list;
         }
         if (root && root.scrollHeight > root.clientHeight) list.push(root);
         return list;
@@ -16090,12 +16528,13 @@ window.sednaUi = window.sednaUi || {};
         return by;
     }
 
-    ui.reveal = function (target, scrollPage) {
-        var el = typeof target === 'string' ? document.getElementById(target) : target;
+    ui.scrollTo = function (target, scrollPage) {
+        var el = ui._.el(target);
         if (!el || !el.isConnected || !el.getClientRects().length) return false;
 
         var box = el.getBoundingClientRect(), top = box.top, bottom = box.bottom;
         var scrollers = scrollersOf(el), reach = reachOf(el);
+        if (scrollPage && ui._.pageMoved) ui._.pageMoved();
         for (var i = 0; i < scrollers.length; i++) {
             if (!scrollPage && (i || isPage(scrollers[i]))) break;
             // Further out, what counts is what is stuck over the scroller before it.
@@ -16106,6 +16545,44 @@ window.sednaUi = window.sednaUi || {};
         }
         return true;
     };
+
+})(window.sednaUi);
+
+/* ── 41-panel.js ──────────────────────────────────────────────── */
+/* ── A panel that stays ──────────────────────────────────────────────────────
+   `popover="manual"` with `role="dialog"`, such as the chat flyover, stays open while the
+   reader works on the page. The platform gives an `auto` popover's focus back to what opened
+   it and closes it on Escape, and does neither for this one: this part does both. Escape
+   closes it from inside, once nothing in it has a use for the key.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    var openers = new WeakMap();
+    function stays(el) { return el instanceof HTMLElement && el.matches('[popover="manual"][role="dialog"]'); }
+
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!stays(panel)) return;
+        if (e.newState === 'open') {
+            var from = e.source || document.activeElement;
+            openers.set(panel, from && from !== document.body && !panel.contains(from) ? from : null);
+            return;
+        }
+        if (!panel.contains(document.activeElement)) return;
+        var to = openers.get(panel);
+        // While the panel is still shown, so the focus never falls to <body> in between.
+        if (to && to.isConnected) to.focus({ preventScroll: true });
+    }, true);
+
+    ui._.layer.onEscape(function (e) {
+        var panel = e.target instanceof Element ? e.target.closest('[popover="manual"][role="dialog"]:popover-open') : null;
+        if (!panel) return;
+        // A popover or a dialog opened from inside it is on top, and the key is its own.
+        var inner = e.target.closest(':popover-open, dialog[open]');
+        if (inner !== panel || panel.querySelector(':popover-open, dialog:modal')) return;
+        e.preventDefault();
+        panel.hidePopover();
+    });
 
 })(window.sednaUi);
 
@@ -16940,7 +17417,7 @@ window.sednaUi = window.sednaUi || {};
    platform does only for a modal one. The platform gives the top layer, a focus trap, Escape-to-close
    and inert content behind it — all four, none reachable from Blazor without
    IJSRuntime, which the consuming rules say an app should not inject. An app that
-   followed those rules otherwise fell back to a `.modal-backdrop` div behind an
+   followed those rules otherwise fell back to a panel behind an
    `@if` and lost all four.
 
    A TOGGLE KEPT IN STEP. A control that carries `aria-controls` naming a dialog and an
@@ -17150,9 +17627,7 @@ window.sednaUi = window.sednaUi || {};
         return d && d.hasAttribute('data-close-guard') && d.matches(':modal') ? d : null;
     }
 
-    // Bubbling, so a combo or a drag that handles its own Escape has cancelled it first.
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
 
         var d = guardedTarget(e.target);
@@ -17164,8 +17639,7 @@ window.sednaUi = window.sednaUi || {};
 
     /* Escape inside a dialog opened without a modal closes it, as it closes a modal one:
        a close request, so a guarded one asks first. */
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         var d = e.target instanceof Element ? e.target.closest('dialog[data-modeless][open]') : null;
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
@@ -17173,12 +17647,8 @@ window.sednaUi = window.sednaUi || {};
         d.requestClose();
     });
 
-    /* The dialog this press would close, or null.
-
-       The backdrop belongs to the dialog: a click on it is dispatched to the <dialog>
-       itself, so a press whose target is the dialog and whose point lies outside its box
-       is on the backdrop; one inside its box — its padding — is not. A lightbox fills the
-       screen, so its stage and its own ground stand in, and only with `closedby="any"`. */
+    /* A lightbox fills the screen, so its stage and its own ground stand in for the backdrop,
+       and only with `closedby="any"`. */
     function dismissible(d) {
         var by = (d.getAttribute('closedby') || '').toLowerCase();
         if (d.classList.contains('lightbox')) return by === 'any';
@@ -17187,34 +17657,15 @@ window.sednaUi = window.sednaUi || {};
         return by !== 'any';   // the platform does this one
     }
 
-    var besideDown = null;
-    function beside(e) {
+    ui._.backdropPress(function (e) {
         var t = e.target instanceof Element ? e.target : null;
-        if (!t) return null;
-        var d = t.closest('dialog[open]');
+        var d = t && t.closest('dialog[open]');
         if (!d || !dismissible(d)) return null;
         if (d.classList.contains('lightbox')) {
             return t === d || (t.classList.contains('lightbox-stage') && t.parentElement === d) ? d : null;
         }
-        if (t !== d) return null;
-        var r = d.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom ? d : null;
-    }
-    document.addEventListener('pointerdown', function (e) {
-        besideDown = e.button === 0 ? beside(e) : null;
-    }, true);
-    // A press and a release on two elements click their common ancestor — the dialog, for a
-    // press inside it and a release on its backdrop — so the release is checked where it lands.
-    document.addEventListener('pointerup', function (e) {
-        if (besideDown && beside(e) !== besideDown) besideDown = null;
-    }, true);
-    document.addEventListener('click', function (e) {
-        var was = besideDown;
-        besideDown = null;
-        var d = e.button === 0 && !e.defaultPrevented ? beside(e) : null;
-        if (!d || d !== was) return;
-        d.requestClose();
-    });
+        return ui._.onBackdrop(d, e) ? d : null;
+    }, function (d) { d.requestClose(); });
 
     // A toggle's aria-expanded follows the dialog it controls.
     function syncToggles(d) {
@@ -17259,8 +17710,10 @@ window.sednaUi = window.sednaUi || {};
    the engine, and nothing is added to the host page.
 
      var graphs = ui._.surface({
+         name: 'graph',                     names its attributes: data-graph-state, data-graph-frame
          selector: '[data-graph]',          what the app writes
-         module: 'Sedna.UI.graph.js',       the ES module beside this file; it exports attach and sweep
+         module: 'Sedna.UI.graph.js',       the ES module beside this file; it exports attach and sweep,
+                                            and imports its engine with its own address's query
          eager: 'data-graph-eager',         start at once rather than when scrolled near
          found: function (el) { … }         runs as soon as an element is seen, even while held
      });
@@ -17271,11 +17724,23 @@ window.sednaUi = window.sednaUi || {};
        starts when it comes within a screen of the viewport, unless it is eager;
      * disposing one whose element has left the document (the module's `sweep`), so a
        Blazor navigation does not leave an engine running for a page that is gone;
+     * starting one again when its element comes back: the sweep forgets what it disposed;
+     * a module that did not arrive. Loading is tried a few times; after that the element
+       carries `data-<name>-state="error"`, and it is tried again when the browser is back
+       online, when the tab is shown again and when the reader scrolls back to it. An
+       `attach` that fails sets the same state and is not tried again: the markup is what is
+       wrong. An element without a `failed` message of the app's also carries
+       `data-surface-fallback`, and the stylesheet shows its text alternative instead;
+     * the theme, for what is painted rather than styled: `ui._.onTheme(fn)` runs `fn` when
+       anything on the root or in the browser's settings may have changed a colour;
+     * paper. A surface prints with the light variant's tokens, set on it — or on the
+       frame around it, `data-<name>-frame` or `.<name>-frame`, so that a legend matches — from `beforeprint` to
+       `afterprint`, and what is painted is painted again for both;
      * waiting on a prerendered Blazor page. Interactive rendering replaces the markup
        the server prerendered, element for element, once the circuit or the WebAssembly
        runtime has started — so a surface started before that would start twice, in
        markup about to go. When the page carries Blazor's interactive markers, surfaces
-       start only once Sedna.UI.lib.module.js calls `release`, and the replaced markup
+       start only once Sedna.UI.lib.module.js calls `sednaUi.surfaces.release`, and the replaced markup
        has settled, or after a few seconds regardless.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
@@ -17290,6 +17755,66 @@ window.sednaUi = window.sednaUi || {};
     var held = false;
     var holdTimer = 0;
     var booted = false;
+
+    /* ── The theme ──
+       Every attribute the library writes on the root that can change a colour or a font
+       (10-settings.js), and where an app puts its own. */
+    var THEME_ATTRIBUTES = ['class', 'style', 'data-theme', 'data-variant', 'data-cvd', 'data-contrast', 'data-density'];
+    var THEME_QUERIES = ['(prefers-color-scheme: dark)', '(forced-colors: active)', '(prefers-contrast: more)'];
+    var themed = [];
+
+    // `now` is true when the caller cannot wait: the page is about to be printed.
+    function recolour(now) {
+        themed.slice().forEach(function (fn) { fn(now === true); });
+    }
+
+    ui._.onTheme = function (fn) {
+        if (!themed.length) {
+            new MutationObserver(function () { recolour(false); })
+                .observe(document.documentElement, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
+            THEME_QUERIES.forEach(function (q) {
+                matchMedia(q).addEventListener('change', function () { recolour(false); });
+            });
+        }
+        themed.push(fn);
+        return function () { themed = themed.filter(function (f) { return f !== fn; }); };
+    };
+
+    /* ── Paper ── */
+    var onPaper = [];
+    window.addEventListener('beforeprint', function () {
+        if (onPaper.length) return;
+        surfaces.forEach(function (s) {
+            s.begun().forEach(function (el) {
+                var host = el.closest('[data-' + s.name + '-frame], .' + s.name + '-frame') || el;
+                if (host.hasAttribute('data-variant') || getComputedStyle(host).colorScheme === 'light') return;
+                host.setAttribute('data-variant', 'light');
+                onPaper.push(host);
+            });
+        });
+        if (!onPaper.length) return;
+        surfaces.forEach(function (s) {
+            s.begun().forEach(function (el) { if (el.closest('[data-variant="light"]')) el.setAttribute('data-surface-paper', ''); });
+        });
+        recolour(true);
+        document.querySelectorAll('[data-surface-paper] canvas').forEach(asPixels);
+    });
+    /* What a canvas is painted with while the page is being printed is replayed as drawing
+       commands, and Chromium replays an absolute transform from the page's corner: the drawing
+       is lost and the corner erased. Pixels put back into it are printed as they are. */
+    function asPixels(canvas) {
+        var ctx = canvas.width && canvas.height ? canvas.getContext('2d') : null;
+        if (!ctx) return;
+        try { ctx.putImageData(ctx.getImageData(0, 0, canvas.width, canvas.height), 0, 0); }
+        catch { /* A picture from another origin was drawn into it, and it cannot be read. */ }
+    }
+
+    window.addEventListener('afterprint', function () {
+        if (!onPaper.length) return;
+        document.querySelectorAll('[data-surface-paper]').forEach(function (el) { el.removeAttribute('data-surface-paper'); });
+        onPaper.splice(0).forEach(function (host) { host.removeAttribute('data-variant'); });
+        recolour(true);
+    });
 
     function interactiveMarkers() {
         var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
@@ -17347,16 +17872,35 @@ window.sednaUi = window.sednaUi || {};
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
+    // How long to wait before each further try at a module that did not arrive.
+    var AGAIN = [400, 1600];
+
     function surface(spec) {
+        var name = spec.name;
+        var state = 'data-' + name + '-state';
         var loading = null;
+        var tries = 0;
         var seen = '__sednaSeen:' + spec.module;
         var started = '__sednaStarted:' + spec.module;
         var queued = false;
+        var begun = new Set();    // elements started and not yet let go
+        var missed = new Map();   // elements whose module did not arrive, and whether they have been out of view since
+
+        function fetchModule(again) {
+            var url = new URL(spec.module, here || document.baseURI);
+            // Safari answers a second import of an address that failed from memory. A surface's
+            // engine is imported with the query of its module, so it is asked for again as well.
+            if (tries++) url.searchParams.set('retry', String(tries - 1));
+            return import(url.href).catch(function (e) {
+                if (again >= AGAIN.length) throw e;
+                return new Promise(function (next) { setTimeout(next, AGAIN[again]); })
+                    .then(function () { return fetchModule(again + 1); });
+            });
+        }
 
         function load() {
             if (!loading) {
-                var url = new URL(spec.module, here || document.baseURI).href;
-                loading = import(url).catch(function (e) {
+                loading = fetchModule(0).catch(function (e) {
                     loading = null;
                     throw e;
                 });
@@ -17364,22 +17908,50 @@ window.sednaUi = window.sednaUi || {};
             return loading;
         }
 
+        function failed(el) {
+            el.setAttribute(state, 'error');
+            if (!el.querySelector('.' + name + '-empty--failed')) el.setAttribute('data-surface-fallback', '');
+        }
+
         var watching = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
+                    var el = entry.target;
+                    // One that failed in view is tried again once it has been out of view.
+                    if (missed.has(el) && !(entry.isIntersecting && missed.get(el))) {
+                        if (!entry.isIntersecting) missed.set(el, true);
+                        return;
+                    }
                     if (entry.isIntersecting) {
-                        watching.unobserve(entry.target);
-                        start(entry.target).catch(report);
+                        watching.unobserve(el);
+                        start(el).catch(report);
                     }
                 });
             }, { rootMargin: '100% 0px' });
 
         function start(el) {
             el[started] = true;
-            return load().then(function (m) { return m.attach(el); });
+            begun.add(el);
+            return load().then(function (m) {
+                if (missed.delete(el) || el.hasAttribute('data-surface-fallback')) {
+                    watching.unobserve(el);
+                    el.removeAttribute('data-surface-fallback');
+                    el.removeAttribute(state);
+                }
+                return Promise.resolve(m.attach(el)).catch(function (e) { failed(el); throw e; });
+            }, function (e) {
+                el[started] = false;
+                begun.delete(el);
+                failed(el);
+                if (el.isConnected) {
+                    missed.set(el, false);
+                    watching.observe(el);
+                }
+                throw e;
+            });
         }
 
         function report(e) {
-            console.error('Sedna.UI ' + (spec.name || spec.module) + ':', e);
+            console.error('Sedna.UI ' + name + ':', e);
         }
 
         function within(root) {
@@ -17393,6 +17965,16 @@ window.sednaUi = window.sednaUi || {};
         }
 
         var self = {
+            name: name,
+            begun: function () { return Array.from(begun); },
+            /* Tries again what is still waiting for a module that did not arrive. */
+            retry: function () {
+                Array.from(missed.keys()).forEach(function (el) {
+                    if (!el.isConnected) { missed.delete(el); return; }
+                    if (el[started]) return;
+                    start(el).catch(report);
+                });
+            },
             load: load,
             report: report,
             scan: function (root) {
@@ -17412,6 +17994,8 @@ window.sednaUi = window.sednaUi || {};
                 within(root).forEach(function (el) {
                     if (el[started]) return;
                     watching.unobserve(el);
+                    missed.delete(el);
+                    el.removeAttribute('data-surface-fallback');
                     el[seen] = false;
                 });
             },
@@ -17420,7 +18004,17 @@ window.sednaUi = window.sednaUi || {};
                 queued = true;
                 setTimeout(function () {
                     queued = false;
-                    loading.then(function (m) { m.sweep(); }).catch(function () { /* nothing to sweep */ });
+                    if (!loading) return;
+                    loading.then(function (m) {
+                        m.sweep();
+                        // Disposed: one that comes back is started afresh by the insert that brings it.
+                        begun.forEach(function (el) {
+                            if (el.isConnected) return;
+                            begun.delete(el);
+                            el[started] = el[seen] = false;
+                            el.removeAttribute(state);
+                        });
+                    }).catch(function () { /* nothing to sweep */ });
                 }, 0);
             },
             /* A promise of the handle for an element or an id, starting it if need be. */
@@ -17438,8 +18032,7 @@ window.sednaUi = window.sednaUi || {};
             init: function (root) {
                 var list = within(root || document);
                 return Promise.all(list.map(self.get)).then(function (all) { return all.length; });
-            },
-            release: release
+            }
         };
         surfaces.push(self);
         if (booted) self.scan(document);
@@ -17447,6 +18040,17 @@ window.sednaUi = window.sednaUi || {};
     }
 
     ui._.surface = surface;
+
+    function retry() { surfaces.forEach(function (s) { s.retry(); }); }
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') retry();
+    });
+
+    ui.surfaces = {
+        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
+        release: release
+    };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else setTimeout(boot, 0);
@@ -17472,7 +18076,8 @@ window.sednaUi = window.sednaUi || {};
    owns:
      * a chart's role and tab stop, the moment it is found;
      * the legend's buttons — `data-chart-toggle="<series>"` with `aria-pressed` —
-       delegated from document, so a legend rendered after load needs no wiring. Which
+       delegated from document, so a legend rendered after load needs no wiring; one
+       written `aria-pressed="false"` starts its chart without that series. Which
        chart a button drives: the one named by `data-chart-for` on it or on a container
        around it, else the one it sits inside, else the one in the nearest
        `[data-chart-frame]` around it.
@@ -17507,6 +18112,9 @@ window.sednaUi = window.sednaUi || {};
         var frame = el.closest('[data-chart-frame]');
         return frame ? frame.querySelector(SELECTOR) : null;
     }
+
+    // The module reads the legend's keys by the same rule when a chart starts.
+    ui._.chartOf = chartOf;
 
     ui.chart = {
         /* The chart's handle — an element, or its id — starting it if it has not
@@ -17561,7 +18169,7 @@ window.sednaUi = window.sednaUi || {};
        control rendered after load needs no wiring. Which graph a control drives: the
        one named by `data-graph-for` on it or on a container around it, else the one it
        sits inside, else the one in the nearest `[data-graph-frame]` around it;
-     * the bridge ISednaGraph calls: `invoke(id, method, args)`.
+     * the bridge ISednaGraphs calls: `invoke(id, method, args)`.
 
    Everything else is the module's. `sednaUi.graph.get(el)` hands a script the engine's
    own handle, once it exists.
@@ -17602,9 +18210,6 @@ window.sednaUi = window.sednaUi || {};
     }
 
     ui.graph = {
-        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
-        release: graphs.release,
-
         /* Starts every graph in `root` (the document by default) that has not been
            started — at once, rather than when it scrolls near. Returns a promise of
            how many it started. */
@@ -17614,7 +18219,7 @@ window.sednaUi = window.sednaUi || {};
            has not started. The handle's members are listed in docs/architecture.md. */
         get: graphs.get,
 
-        /* The ISednaGraph bridge. `method` is one of the handle's data-in, data-out
+        /* The ISednaGraphs bridge. `method` is one of the handle's data-in, data-out
            members; the result is plain data or null. An id with no graph behind it
            warns and resolves null rather than throwing: an exception crossing the
            interop boundary from a Blazor handler tears the circuit down. */
@@ -17684,9 +18289,6 @@ window.sednaUi = window.sednaUi || {};
     });
 
     ui.editor = {
-        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
-        release: editors.release,
-
         /* Starts every editor in `root` (the document by default) at once. A promise of
            how many. */
         init: editors.init,
@@ -18138,21 +18740,19 @@ window.sednaUi = window.sednaUi || {};
 
     /* The pointer or the focus on a pile opens it out (the CSS), and an open pile is
        being read: every toast in it holds its timer until both have left. */
-    var onStack = { hover: false, focus: false };
+    var overStack = false;
     var comeFrom = null;   // the element the focus was on before it entered the stack
     function watchStack(el) {
-        onStack.hover = onStack.focus = false;
-        el.addEventListener('mouseenter', function () { onStack.hover = true; syncAll(); });
-        el.addEventListener('mouseleave', function () { onStack.hover = false; syncAll(); });
+        overStack = false;
+        el.addEventListener('mouseenter', function () { overStack = true; syncAll(); });
+        el.addEventListener('mouseleave', function () { overStack = false; syncAll(); });
         el.addEventListener('focusin', function (e) {
-            onStack.focus = true;
             // Where the focus came from, for it to go back to when the last toast under it goes.
             if (e.relatedTarget instanceof Element && !el.contains(e.relatedTarget)) comeFrom = e.relatedTarget;
             syncAll();
         });
-        el.addEventListener('focusout', function (e) {
-            if (!el.contains(e.relatedTarget)) { onStack.focus = false; syncAll(); }
-        });
+        // Once the focus has moved: what holds a timer is where it is, not where it was.
+        el.addEventListener('focusout', function () { setTimeout(syncAll, 0); });
     }
 
     /* The control a toast's focus moves to when the toast goes: the next toast's, else the
@@ -18173,6 +18773,7 @@ window.sednaUi = window.sednaUi || {};
         var focused = el.contains(document.activeElement);
         var to = focused ? (reach(el.nextElementSibling) || reach(el.previousElementSibling)) : null;
         if (el.parentNode) el.parentNode.removeChild(el);
+        syncAll();
         if (host && !host.children.length) {
             if (unwatch) { unwatch(); unwatch = null; }
             if (host.parentNode) host.parentNode.removeChild(host);
@@ -18225,8 +18826,7 @@ window.sednaUi = window.sednaUi || {};
     function wire(entry, el) {
         el.addEventListener('mouseenter', function () { entry.hover = true; sync(entry); });
         el.addEventListener('mouseleave', function () { entry.hover = false; sync(entry); });
-        el.addEventListener('focusin', function () { entry.focus = true; sync(entry); });
-        el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) { entry.focus = false; sync(entry); } });
+
         swipe(entry, el);
         el.addEventListener('click', function (e) {
             if (!entry.template) return;
@@ -18268,7 +18868,7 @@ window.sednaUi = window.sednaUi || {};
             s = null;
             if (!was.swiping) return;
             if (e.type === 'pointerup') swiped.arm(500);   // a cancelled press sends no click
-            var speed = was.toward / Math.max(1, e.timeStamp - was.t);
+            var speed = was.speed.at(e.timeStamp) * was.dir;
             if (e.type === 'pointerup' && (was.toward >= Math.min(FAR, el.offsetWidth / 3) || (was.toward >= FLICK && speed >= FLICK_SPEED))) {
                 entry.remove(null);
                 return;
@@ -18281,19 +18881,20 @@ window.sednaUi = window.sednaUi || {};
         el.addEventListener('pointerdown', function (e) {
             if (e.button !== 0 || !e.isPrimary || !el.querySelector('.toast-close')) return;
             s = {
-                id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, toward: 0, swiping: false,
+                id: e.pointerId, x: e.clientX, y: e.clientY, speed: ui._.speed(), toward: 0, swiping: false,
                 // +1 when the inline end is the right, -1 when it is the left.
                 dir: getComputedStyle(el).direction === 'rtl' ? -1 : 1
             };
+            s.speed.add(e.clientX, e.timeStamp);
         });
         el.addEventListener('pointermove', function (e) {
             if (!s || e.pointerId !== s.id) return;
+            s.speed.add(e.clientX, e.timeStamp);
             var dx = e.clientX - s.x, dy = e.clientY - s.y;
             if (!s.swiping) {
                 if (Math.abs(dy) >= SLOP && Math.abs(dy) > Math.abs(dx)) { s = null; return; }   // a scroll, not a swipe
                 if (Math.abs(dx) < SLOP) return;
                 s.swiping = true;
-                s.t = e.timeStamp;
                 s.x = e.clientX;
                 dx = 0;
                 el.setAttribute('data-toast-swiping', '');
@@ -18313,8 +18914,9 @@ window.sednaUi = window.sednaUi || {};
     /* Why a toast's timer is held: the pointer on it, the focus in it, waiting behind the
        limit, or an open pile it is in. */
     function holding(entry) {
-        return !!(entry.hover || entry.focus || entry.queued ||
-            (host && entry.el.parentNode === host && host.classList.contains('toast-stack--pile') && (onStack.hover || onStack.focus)));
+        var at = document.activeElement;
+        return !!(entry.hover || entry.queued || entry.el.contains(at) ||
+            (host && entry.el.parentNode === host && host.classList.contains('toast-stack--pile') && (overStack || host.contains(at))));
     }
     function sync(entry) { if (holding(entry)) hold(entry); else release(entry); }
     function syncAll() { for (var id in live) sync(live[id]); }
@@ -18393,6 +18995,7 @@ window.sednaUi = window.sednaUi || {};
         }
 
         timeOut(entry, opts);
+        syncAll();
     }
 
     /* A toast does not run out while the reader is on it (WCAG 2.2.1): the pointer over
@@ -18426,7 +19029,7 @@ window.sednaUi = window.sednaUi || {};
         var id = nextId++;
         var entry = {
             id: id, el: document.createElement('div'), timer: 0, held: false, left: 0, started: 0, waiters: [], template: false,
-            hover: false, focus: false, queued: false
+            hover: false, queued: false
         };
         wire(entry, entry.el);
 
@@ -18506,7 +19109,7 @@ window.sednaUi = window.sednaUi || {};
        an exception would cross into a Blazor circuit. */
     ui.toast.present = function (template, data, opts) {
         opts = opts || {};
-        var t = typeof template === 'string' ? document.getElementById(template) : template;
+        var t = ui._.el(template);
         var slots = Object.create(null), href = null;
         Object.keys(data || {}).forEach(function (k) {
             if (k === 'href') href = data[k]; else slots[k] = data[k];
@@ -18528,6 +19131,7 @@ window.sednaUi = window.sednaUi || {};
         var fresh = !host || !host.isConnected;
         if (entry) {
             var hadFocus = entry.el.contains(document.activeElement);
+            entry.hover = false;   // the pointer enters the new element or is not on it
             wire(entry, node);
             entry.el.replaceWith(node);
             entry.el = node;
@@ -18545,6 +19149,7 @@ window.sednaUi = window.sednaUi || {};
         if (!node.isConnected) add(entry, fresh);
         else limit();
         timeOut(entry, opts);
+        syncAll();
         return entry.id;
     };
 

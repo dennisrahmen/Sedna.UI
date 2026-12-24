@@ -30,10 +30,9 @@ public class TableColumnsBlazorTests(CatalogueAppFixture app)
     private static Task<string> Headings(ILocator demo) =>
         demo.Locator("table").EvaluateAsync<string>("t => [...t.tHead.rows[0].cells].map(c => c.textContent.trim()).join('|')");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dragged_width_is_kept_by_the_component_and_rendered_back()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var (page, demo) = await Open(errors);
         var heading = demo.Locator("th[data-drag-item='customer']");
@@ -61,10 +60,9 @@ public class TableColumnsBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_column_moved_from_the_keyboard_is_moved_by_the_component_with_its_cells()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var (page, demo) = await Open(errors);
         Assert.Equal("Order|Customer|State|Ship to|Total (EUR)", await Headings(demo));
@@ -87,10 +85,9 @@ public class TableColumnsBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_chooser_decides_which_columns_are_rendered_and_stays_open()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var (page, demo) = await Open(errors);
 

@@ -1,7 +1,9 @@
 /*! Sedna.UI — generated, comments stripped. The commented copy ships in the package as readable/Sedna.UI.chart.js. */
 const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter'];
-const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted']);
+const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted', 'brand', 'secret']);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross'];
+const LINES = ['solid', 'dashed', 'dotted'];
+const MANY = 12;
 const warned = new Set();
 function warnOnce(key, message) {
     if (warned.has(key)) return;
@@ -16,15 +18,22 @@ function toneOf(value, fallback) {
     const s = text(value);
     if (!s) return fallback;
     if (TONES.has(s)) return s;
-    warnOnce('tone:' + s, `"${s}" is not a series tone. Use 1–6, go, warn, danger, info or muted.`);
+    warnOnce('tone:' + s, `"${s}" is not a series tone. Use 1–6, go, warn, danger, info, muted, brand or secret.`);
     return fallback;
 }
 function shapeOf(value, index) {
     const s = text(value);
     if (s && SHAPES.includes(s)) return s;
     if (s) warnOnce('shape:' + s, `"${s}" is not a marker shape. Use ${SHAPES.join(', ')}.`);
-    return SHAPES[index % SHAPES.length];
+    return SHAPES[(index + Math.floor(index / SHAPES.length)) % SHAPES.length];
 }
+function lineOf(value, index) {
+    const s = text(value);
+    if (LINES.includes(s)) return s;
+    if (s) warnOnce('line:' + s, `"${s}" is not a line. Use ${LINES.join(', ')}.`);
+    return LINES[Math.floor(index / SHAPES.length) % LINES.length];
+}
+const toneAt = index => String((index % 6) + 1);
 function plainNumber(value) {
     if (typeof value === 'number') return Number.isFinite(value) ? value : null;
     const s = text(value).replace(/[\s  ]/g, '').replace(/^−/, '-');
@@ -40,8 +49,9 @@ function fromTable(table) {
     if (!head) return { categories: [], series: [] };
     const series = Array.from(head.cells).slice(1).map((th, i) => ({
         name: text(th.textContent),
-        tone: toneOf(th.getAttribute('data-tone'), String((i % 6) + 1)),
+        tone: toneOf(th.getAttribute('data-tone'), toneAt(i)),
         shape: shapeOf(th.getAttribute('data-shape'), i),
+        line: lineOf(th.getAttribute('data-line'), i),
         values: [],
     }));
     const rows = [];
@@ -70,8 +80,9 @@ function fromObject(data, format) {
             : { label: text(c), x: plainNumber(c), tone: null });
     const series = (Array.isArray(data.series) ? data.series : []).map((s, i) => ({
         name: text(s && s.name),
-        tone: toneOf(s && s.tone, String((i % 6) + 1)),
+        tone: toneOf(s && s.tone, toneAt(i)),
         shape: shapeOf(s && s.shape, i),
+        line: lineOf(s && s.line, i),
         values: categories.map((_, j) => {
             const raw = s && Array.isArray(s.values) ? s.values[j] : null;
             const v = raw !== null && typeof raw === 'object' ? plainNumber(raw.value) : plainNumber(raw);
@@ -90,6 +101,13 @@ function readJson(raw) {
     }
 }
 function readData(c) {
+    const data = dataOf(c);
+    if (data.series.length > MANY) {
+        warnOnce('many', `${data.series.length} series are more than a reader can tell apart. Show the few that matter and add the rest up as one.`);
+    }
+    return data;
+}
+function dataOf(c) {
     if (c.given) return fromObject(c.given, c.format);
     if (c.el.hasAttribute('data-chart-json')) return fromObject(readJson(c.el.getAttribute('data-chart-json')), c.format);
     const table = c.el.querySelector('table[data-chart-data]');
@@ -133,18 +151,20 @@ function formatter(el) {
         ticksOf(axis) {
             let out = [];
             for (let extra = 0; extra <= 3; extra++) {
-                out = axis.ticks.map(t => this.tick(t, axis.step, extra));
+                out = axis.ticks.map(t => this.tick(t, axis, extra));
                 if (new Set(out).size === out.length) break;
             }
             return out;
         },
-        tick(v, step, extra = 0) {
-            const decimals = (String(clean(Math.abs(step))).split('.')[1] || '').length;
-            const digits = Math.max(0, Math.min(6, decimals + extra - (options.style === 'percent' ? 2 : 0)));
-            const key = digits;
+        tick(v, axis, extra = 0) {
+            const wanted = Math.max(0, decimalsOf(axis.step) - (options.style === 'percent' ? 2 : 0));
+            const powers = wanted > 6 && Math.max(Math.abs(axis.lo), Math.abs(axis.hi)) < 1e-3;
+            const digits = powers ? 1 + extra : Math.min(12, wanted + extra);
+            const key = digits + (powers ? 'e' : '');
             if (!ticks.has(key)) {
                 const o = Object.assign({}, options, { maximumFractionDigits: digits });
                 o.minimumFractionDigits = Math.min(o.minimumFractionDigits ?? 0, digits);
+                if (powers) o.notation = 'scientific';
                 delete o.maximumSignificantDigits;
                 delete o.minimumSignificantDigits;
                 let f;
@@ -155,7 +175,12 @@ function formatter(el) {
         },
     };
 }
-const clean = v => +v.toFixed(10);
+const clean = v => +v.toPrecision(14);
+function decimalsOf(step) {
+    const [mantissa, power] = clean(Math.abs(step)).toExponential().split('e');
+    return Math.max(0, (mantissa.split('.')[1] || '').length - Number(power));
+}
+const MOST_TICKS = 200;
 function niceStep(span, count) {
     const raw = span / Math.max(1, count);
     const mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -164,24 +189,29 @@ function niceStep(span, count) {
 }
 function niceAxis(lo, hi, count, fixed) {
     if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+    lo = Math.max(lo, -8e307);
+    hi = Math.min(hi, 8e307);
     if (lo === hi) {
         if (lo === 0) hi = 1;
         else if (lo > 0) lo = fixed.min ?? 0;
         else hi = fixed.max ?? 0;
         if (lo === hi) { lo -= 1; hi += 1; }
     }
-    const step = niceStep(hi - lo, count);
+    const step = Math.max(niceStep(Math.abs(hi - lo), count), Math.max(Math.abs(lo), Math.abs(hi)) * 1e-14, 1e-300);
     const a = fixed.min ?? clean(Math.floor(lo / step + 1e-9) * step);
-    const b = fixed.max ?? clean(Math.ceil(hi / step - 1e-9) * step);
+    const top = fixed.max ?? clean(Math.ceil(hi / step - 1e-9) * step);
+    const b = top > a ? top : a + step;
+    const first = Math.ceil(a / step - 1e-9);
+    const last = Math.min(first + MOST_TICKS, Math.floor(b / step + 1e-6));
     const ticks = [];
-    const first = clean(Math.ceil(a / step - 1e-9) * step);
-    for (let t = first; t <= b + step * 1e-6; t = clean(t + step)) ticks.push(t);
-    return { lo: a, hi: b > a ? b : a + step, step, ticks };
+    for (let k = first; k <= last; k++) ticks.push(clean(k * step));
+    return { lo: a, hi: b, step, ticks };
 }
 function attrNumber(el, name) {
     const raw = el.getAttribute(name);
     return raw === null || raw === 'auto' ? null : plainNumber(raw);
 }
+const baseline = (lo, hi) => Math.max(lo, Math.min(0, hi));
 function linear(lo, hi, from, to) {
     const span = hi - lo || 1;
     const f = v => from + ((v - lo) / span) * (to - from);
@@ -203,6 +233,35 @@ function label(parent, x, y, words, cls, anchor, baseline) {
 const round = v => Math.round(v * 10) / 10;
 function toneClass(tone) {
     return 'series-' + (tone || '1');
+}
+const PATTERNS = {
+    1: null, brand: null, go: 'M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6', muted: 'M4 0 V8',
+    2: 'M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6', 3: 'M2 2 h0.01 M6 6 h0.01', 4: 'M0 4 H8',
+    5: 'M0 8 L8 0 M0 0 L8 8', 6: 'M4 0 V8',
+    warn: 'M2 2 h0.01 M6 6 h0.01', danger: 'M0 8 L8 0 M0 0 L8 8', info: 'M0 4 H8', secret: 'M0 0 L8 8 M-2 6 L2 10 M6 -2 L10 2',
+};
+let patternIds = 0;
+function patterned(c) {
+    const asked = c.el.getAttribute('data-chart-patterns');
+    if (asked !== null) return asked !== 'none';
+    const contrast = document.documentElement.getAttribute('data-contrast');
+    return matchMedia('(forced-colors: active)').matches || contrast === 'more'
+        || (contrast === null && matchMedia('(prefers-contrast: more)').matches);
+}
+function fillIn(c, mark, tone) {
+    const d = c.patterns && PATTERNS[tone || '1'];
+    if (!d) return mark;
+    let id = c.patterns.get(tone);
+    if (!id) {
+        id = 'sedna-chart-pattern-' + (++patternIds);
+        c.patterns.set(tone, id);
+        const defs = c.svg.querySelector('defs') || node('defs', null, c.svg);
+        const p = node('pattern', { id, width: 8, height: 8, patternUnits: 'userSpaceOnUse' }, defs);
+        node('rect', { width: 8, height: 8, class: 'chart-mark ' + toneClass(tone) }, p);
+        node('path', { d, class: 'chart-pattern' }, p);
+    }
+    mark.style.setProperty('--chart-fill', `url(#${id})`);
+    return mark;
 }
 function markerPath(shape, x, y, r) {
     const p = (...pts) => 'M' + pts.map(([px, py]) => `${round(px)} ${round(py)}`).join(' L') + ' Z';
@@ -235,7 +294,7 @@ function measure(svg) {
     const style = getComputedStyle(svg);
     measurer.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const size = parseFloat(style.fontSize) || 12;
-    return { size, width: words => measurer.measureText(words).width };
+    return { size, width: words => measurer.measureText(String(words).replace(/\d/g, '0')).width };
 }
 function fit(words, room, width) {
     if (width(words) <= room) return words;
@@ -290,19 +349,29 @@ function layoutCartesian(c, shown, stacked) {
     if (fixed.min !== null) lo = Math.min(fixed.min, hi);
     if (fixed.max !== null) hi = Math.max(fixed.max, lo);
     const pad = 8;
-    const top = Math.ceil(fs * 0.6) + 2;
+    const names = { x: text(c.el.getAttribute('data-chart-x-label')), y: text(c.el.getAttribute('data-chart-y-label')) };
+    const named = { x: names.x ? fs + 6 : 0, y: names.y ? fs + 10 : 0 };
+    const top = Math.ceil(fs * 0.6) + 2 + named.y;
     const catWidths = cats.map(cat => m.width(cat.label));
     const widest = catWidths.length ? Math.max(...catWidths) : 0;
     let plot, values, catAt, band, xAxis = null;
     if (across) {
-        const bottom = fs + 12;
+        const bottom = fs + 12 + named.x;
         const plotH = Math.max(10, h - top - bottom);
         const axis = niceAxis(lo, hi, Math.max(2, Math.floor(plotH / (fs * 3.2))), fixed);
         const tickText = c.format.ticksOf(axis);
         const gutter = Math.ceil(Math.max(0, ...tickText.map(m.width))) + 10;
         const startPad = gutter;
-        let endPad = pad;
-        if (scatter || c.type === 'line' || c.type === 'area') endPad = Math.max(pad, Math.ceil((scatter ? 0 : Math.min(widest, 120)) / 2));
+        let endPad = pad, xAxisTicks, xAxisText;
+        if (scatter) {
+            const xs = cats.map(cat => cat.x).filter(x => x !== null);
+            xAxisTicks = niceAxis(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1,
+                Math.max(2, Math.floor((w - startPad - pad) / 90)), {});
+            xAxisText = c.format.ticksOf(xAxisTicks);
+            endPad = Math.max(pad, Math.ceil(m.width(xAxisText[xAxisText.length - 1] ?? '') / 2) + 2);
+        } else if (c.type === 'line' || c.type === 'area') {
+            endPad = Math.max(pad, Math.ceil(Math.min(widest, 120) / 2));
+        }
         const x0 = c.rtl ? endPad : startPad;
         const x1 = w - (c.rtl ? startPad : endPad);
         plot = { x0, x1, y0: top, y1: top + plotH };
@@ -311,11 +380,8 @@ function layoutCartesian(c, shown, stacked) {
         values.text = tickText;
         const span = x1 - x0;
         if (scatter) {
-            const xs = cats.map(cat => cat.x).filter(x => x !== null);
-            const xAxisTicks = niceAxis(Math.min(...xs, Infinity) === Infinity ? 0 : Math.min(...xs),
-                xs.length ? Math.max(...xs) : 1, Math.max(2, Math.floor(span / 90)), {});
             const sx = c.rtl ? linear(xAxisTicks.lo, xAxisTicks.hi, x1, x0) : linear(xAxisTicks.lo, xAxisTicks.hi, x0, x1);
-            xAxis = { scale: sx, axis: xAxisTicks, text: c.format.ticksOf(xAxisTicks) };
+            xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
         } else if (c.type === 'column') {
@@ -328,14 +394,14 @@ function layoutCartesian(c, shown, stacked) {
             catAt = j => (c.rtl ? x1 - inset - j * step : x0 + inset + j * step);
         }
     } else {
-        const bottom = fs + 12;
+        const bottom = fs + 12 + named.x;
         const labelRoom = Math.min(Math.ceil(widest), Math.floor(w * 0.35)) + 10;
         const x0 = c.rtl ? pad : labelRoom;
         const x1 = w - (c.rtl ? labelRoom : pad);
         const axisGuess = niceAxis(lo, hi, Math.max(2, Math.floor((x1 - x0) / 80)), fixed);
         const tickText = c.format.ticksOf(axisGuess);
         const half = Math.ceil(Math.max(0, ...tickText.map(m.width)) / 2);
-        plot = { x0: c.rtl ? x0 + half : x0, x1: c.rtl ? x1 : x1 - half, y0: pad, y1: h - bottom };
+        plot = { x0: c.rtl ? x0 + half : x0, x1: c.rtl ? x1 : x1 - half, y0: pad + named.y, y1: h - bottom };
         values = c.rtl ? linear(axisGuess.lo, axisGuess.hi, plot.x1, plot.x0) : linear(axisGuess.lo, axisGuess.hi, plot.x0, plot.x1);
         values.axis = axisGuess;
         values.text = tickText;
@@ -343,7 +409,7 @@ function layoutCartesian(c, shown, stacked) {
         band = (plot.y1 - plot.y0) / Math.max(1, n);
         catAt = j => plot.y0 + (j + 0.5) * band;
     }
-    return { plot, values, catAt, band, across, xAxis, catWidths };
+    return { plot, values, catAt, band, across, xAxis, catWidths, names };
 }
 function drawAxes(c, g, L) {
     const { plot, values, across, xAxis } = L;
@@ -366,6 +432,9 @@ function drawAxes(c, g, L) {
     const z = values(zero);
     if (across) axisLine(plot.x0, z, plot.x1, z);
     else axisLine(z, plot.y0, z, plot.y1);
+    const edge = c.rtl ? { start: c.size.w, end: plot.x0, anchor: 'end', far: 'start' } : { start: 0, end: plot.x1, anchor: 'start', far: 'end' };
+    if (L.names.y) label(ticks, edge.start, fs, fit(L.names.y, c.size.w, m.width), 'chart-axis-name', edge.anchor);
+    if (L.names.x) label(ticks, edge.end, plot.y1 + 2 * fs + 10, fit(L.names.x, plot.x1 - plot.x0, m.width), 'chart-axis-name', edge.far);
     if (xAxis) {
         xAxis.axis.ticks.forEach((t, k) => {
             const p = round(xAxis.scale(t));
@@ -380,7 +449,7 @@ function drawAxes(c, g, L) {
     if (across) {
         const spacing = n > 1 ? Math.abs(L.catAt(1) - L.catAt(0)) : plot.x1 - plot.x0;
         const widest = Math.max(...L.catWidths);
-        const every = Math.max(1, Math.ceil((widest + 12) / Math.max(1, spacing)));
+        const every = Math.max(1, Math.ceil((widest + 12) / Math.max(0.01, spacing)));
         const room = Math.max(24, every * spacing - 8);
         for (let j = 0; j < n; j += every) {
             let anchor = 'middle';
@@ -394,7 +463,7 @@ function drawAxes(c, g, L) {
                 fit(cats[j].label, room, m.width), 'chart-tick chart-category', anchor);
         }
     } else {
-        const every = Math.max(1, Math.ceil((fs + 4) / Math.max(1, L.band)));
+        const every = Math.max(1, Math.ceil((fs + 4) / Math.max(0.01, L.band)));
         const room = values.labelRoom - 10;
         for (let j = 0; j < n; j += every) {
             label(ticks, c.rtl ? plot.x1 + 8 : plot.x0 - 8, L.catAt(j), fit(cats[j].label, room, m.width),
@@ -403,6 +472,7 @@ function drawAxes(c, g, L) {
     }
 }
 const MARKERS_UP_TO = 60;
+const WIDEST_BAR = 48;
 function roundedEnd(box, side, r) {
     const { x, y, w, h } = box, x1 = x + w, y1 = y + h;
     const f = round;
@@ -425,8 +495,9 @@ function drawCartesian(c, g) {
     const v = L.values;
     if (c.type === 'column' || c.type === 'bar') {
         const across = L.across;
-        const width = L.band * (stacked || shown.length < 2 ? 0.62 : 0.78);
-        const each = stacked ? width : width / Math.max(1, shown.length);
+        const abreast = stacked ? 1 : Math.max(1, shown.length);
+        const width = Math.min(L.band * (abreast < 2 ? 0.62 : 0.78), WIDEST_BAR * abreast);
+        const each = width / abreast;
         for (let j = 0; j < n; j++) {
             let up = 0, down = 0;
             const outer = { up: -1, down: -1 };
@@ -443,7 +514,7 @@ function drawCartesian(c, g) {
                     to = from + value;
                     if (value >= 0) up = to; else down = to;
                 } else {
-                    from = Math.max(v.axis.lo, Math.min(0, v.axis.hi));
+                    from = baseline(v.axis.lo, v.axis.hi);
                     to = value;
                 }
                 const a = v(from), b = v(to);
@@ -460,19 +531,19 @@ function drawCartesian(c, g) {
                     : across ? (b < a ? 'top' : 'bottom') : (b > a ? 'right' : 'left');
                 const cls = 'chart-mark chart-bar ' + toneClass(tone);
                 if (end === 'both' || !end || radius <= 0) {
-                    node('rect', {
+                    fillIn(c, node('rect', {
                         x: round(box.x), y: round(box.y), width: round(box.w), height: round(box.h),
                         rx: end === 'both' && radius > 0 ? round(radius) : null,
                         class: cls,
-                    }, marks);
-                } else node('path', { d: roundedEnd(box, end, radius), class: cls }, marks);
+                    }, marks), tone);
+                } else fillIn(c, node('path', { d: roundedEnd(box, end, radius), class: cls }, marks), tone);
                 const tip = across ? { x: mid, y: value >= 0 ? box.y : box.y + box.h } : { x: (value >= 0) === !c.rtl ? box.x + box.w : box.x, y: mid };
                 c.points.push({ s: i, i: j, x: tip.x, y: tip.y, box, tone, shape: s.shape });
             });
         }
         return;
     }
-    const lowest = v(Math.max(v.axis.lo, Math.min(0, v.axis.hi)));
+    const lowest = v(baseline(v.axis.lo, v.axis.hi));
     const running = new Array(n).fill(0);
     const areas = node('g', { class: 'chart-areas' }, marks);
     const lines = node('g', { class: 'chart-lines' }, marks);
@@ -504,8 +575,8 @@ function drawCartesian(c, g) {
             };
             for (const p of pts) { if (p) run.push(p); else flush(); }
             flush();
-            if (area) node('path', { d: area, class: 'chart-mark chart-area ' + toneClass(s.tone) }, areas);
-            if (d) node('path', { d, class: 'chart-mark chart-line ' + toneClass(s.tone) }, lines);
+            if (area) fillIn(c, node('path', { d: area, class: 'chart-mark chart-area ' + toneClass(s.tone) }, areas), s.tone);
+            if (d) node('path', { d, class: 'chart-mark chart-line ' + (s.line === 'dashed' ? 'chart-line--dashed ' : s.line === 'dotted' ? 'chart-line--dotted ' : '') + toneClass(s.tone) }, lines);
         }
         const count = pts.filter(Boolean).length;
         const markers = c.type === 'scatter' || (c.type === 'line' && count <= MARKERS_UP_TO) || (c.type === 'area' && count <= 24 && !stacked);
@@ -533,7 +604,7 @@ function drawPie(c, g) {
         if (c.hidden.has(cat.label)) return;
         const value = series.s.values[j] && series.s.values[j].v;
         if (value === null || value === undefined || value <= 0) return;
-        slices.push({ j, value, tone: cat.tone || String((j % 6) + 1) });
+        slices.push({ j, value, tone: cat.tone || toneAt(j) });
         total += value;
     });
     c.pie = { cx, cy, r, r0, total };
@@ -543,7 +614,7 @@ function drawPie(c, g) {
         const sweep = (slice.value / total) * Math.PI * 2;
         const a0 = angle, a1 = angle + sweep;
         angle = a1;
-        node('path', { d: slicePath(cx, cy, r0, r, a0, a1), class: 'chart-mark chart-slice ' + toneClass(slice.tone) }, marks);
+        fillIn(c, node('path', { d: slicePath(cx, cy, r0, r, a0, a1), class: 'chart-mark chart-slice ' + toneClass(slice.tone) }, marks), slice.tone);
         const mid = (a0 + a1) / 2;
         const at = r0 ? (r0 + r) / 2 : r * 0.62;
         c.points.push({
@@ -700,7 +771,7 @@ function showTip(c, p) {
         const r = { left: host.left + b.x * z, top: host.top + b.y * z, width: b.w * z, height: b.h * z };
         r.right = r.left + r.width;
         r.bottom = r.top + r.height;
-        if (words) window.sednaUi.tips.at(r, words, 'top');
+        if (words) window.sednaUi.tips.at(r, words, 'top', c.el);
         return;
     }
     const f = fields(c, p);
@@ -872,7 +943,8 @@ function choose(c, p) {
     announce(c, p, 'select');
 }
 const charts = new Set();
-const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format', 'dir', 'lang'];
+const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format',
+    'data-chart-x-label', 'data-chart-y-label', 'data-chart-patterns', 'dir', 'lang'];
 function plotOf(el) {
     const plot = el.querySelector('.chart-plot');
     if (plot) return plot;
@@ -882,13 +954,38 @@ function plotOf(el) {
 function hasValues(data) {
     return data.categories.length > 0 && data.series.some(s => s.values.some(v => v.v !== null));
 }
+function hasPlace(c) {
+    if (c.type === 'pie' || c.type === 'donut' || c.el.hasAttribute('data-chart-stack')) return true;
+    const scatter = c.type === 'scatter';
+    const min = attrNumber(c.el, 'data-chart-min') ?? -Infinity, max = attrNumber(c.el, 'data-chart-max') ?? Infinity;
+    if (scatter && c.data.categories.every(cat => cat.x === null)) {
+        warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
+        return false;
+    }
+    const bars = c.type === 'column' || c.type === 'bar';
+    const base = baseline(min, max);
+    const crosses = (a, b) => Math.min(a, b) < max && Math.max(a, b) > min;
+    const placed = c.data.series.some(s => s.values.some((p, j) => {
+        if (p.v === null) return false;
+        if (p.v >= min && p.v <= max) return !scatter || c.data.categories[j].x !== null;
+        if (scatter) return false;
+        if (bars) return crosses(base, p.v);
+        const next = s.values[j + 1] ? s.values[j + 1].v : null;
+        return next !== null && (crosses(p.v, next) || (c.type === 'area' && crosses(base, p.v)));
+    }));
+    if (!placed) warnOnce('range', 'no value lies between data-chart-min and data-chart-max, so there is nothing to draw.');
+    return placed;
+}
 function render(c) {
     c.queued = false;
     c.type = typeOf(c.el);
     c.format = formatter(c.el);
     c.data = readData(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
-    c.el.setAttribute('data-chart-state', hasValues(c.data) ? 'ready' : 'empty');
+    const drawable = hasValues(c.data) && hasPlace(c);
+    c.el.setAttribute('data-chart-state', drawable ? 'ready' : 'empty');
+    c.patterns = patterned(c) ? new Map() : null;
+    c.frame.toggleAttribute('data-chart-patterned', !!c.patterns);
     const box = c.plot.getBoundingClientRect(), z = window.sednaUi._.zoomOf(c.plot);
     c.size = { w: Math.round(box.width / z), h: Math.round(box.height / z) };
     const svg = c.svg;
@@ -898,7 +995,7 @@ function render(c) {
     c.pie = null;
     c.layout = null;
     svg.setAttribute('viewBox', `0 0 ${Math.max(1, c.size.w)} ${Math.max(1, c.size.h)}`);
-    if (c.size.w < 16 || c.size.h < 16 || !hasValues(c.data)) {
+    if (c.size.w < 16 || c.size.h < 16 || !drawable) {
         c.focusLayer = c.underLayer = null;
         setActive(c, null);
         return;
@@ -951,6 +1048,9 @@ function watchTheRoot() {
     watchingRoot = true;
     new MutationObserver(() => { for (const c of charts) schedule(c); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
+    window.sednaUi._.onTheme(now => {
+        for (const c of charts) if (patterned(c) !== !!c.patterns) { if (now) render(c); else schedule(c); }
+    });
 }
 function attach(el) {
     if (el.__sednaChart) return el.__sednaChart.handle;
@@ -962,8 +1062,12 @@ function attach(el) {
         el, plot, svg,
         type: 'line', data: { categories: [], series: [] }, given: null,
         hidden: new Set(), points: [], active: null, keyed: false,
-        size: null, drawn: false, queued: false, saying: 0,
+        size: null, drawn: false, queued: false, saying: 0, patterns: null,
+        frame: el.closest('[data-chart-frame]') || el,
     };
+    for (const key of document.querySelectorAll('[data-chart-toggle][aria-pressed="false"]')) {
+        if (window.sednaUi._.chartOf(key) === el) c.hidden.add(key.getAttribute('data-chart-toggle'));
+    }
     el.__sednaChart = c;
     plot.__sednaChartOf = c;
     charts.add(c);
@@ -1050,6 +1154,7 @@ function sweep() {
         c.el.removeEventListener('focus', c.listeners.focus);
         c.el.removeEventListener('blur', c.listeners.blur);
         c.svg.remove();
+        c.frame.removeAttribute('data-chart-patterned');
         delete c.plot.__sednaChartOf;
         delete c.el.__sednaChart;
     }

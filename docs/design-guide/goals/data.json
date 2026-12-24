@@ -5,19 +5,21 @@
     "phrases": [ "data table", "data grid", "show records in a table", "list with columns", "compare rows" ],
     "answer": [
       { "page": "/table#toolbar-in-a-card", "role": "primary" },
+      { "page": "/table#two-header-rows", "role": "part" },
       { "page": "/toolbar", "role": "part" },
       { "page": "/pager", "role": "part" },
       { "page": "/badge", "role": "part" }
     ],
-    "how": "A toolbar above a card, the table straight inside the card, and the pager after it. Figures go in .col-num columns so they line up, a row's state is a badge in words, and secondary columns take .col-muted.",
+    "how": "A toolbar above a card, the table straight inside the card, and the pager after it. Figures go in .col-num columns so they line up, a row's state is a badge in words, and secondary columns take .col-muted. A heading over several columns is a th with scope=\"colgroup\" in a row above theirs.",
     "avoid": "Using a table for the fields of one record, which reads better as key/value rows in a card."
   },
   {
     "id": "sort-a-list",
     "goal": "Let the user sort a list by one of its columns",
-    "phrases": [ "sort a table", "sortable columns", "order by column", "click a header to sort" ],
+    "phrases": [ "sort a table", "sortable columns", "order by column", "click a header to sort", "sort" ],
     "answer": [
       { "page": "/table#sortable-numeric-and-selected", "role": "primary" },
+      { "page": "/table#sorting-from-c", "role": "part" },
       { "page": "/table-columns#moving-a-column", "role": "part" }
     ],
     "how": "A th-sort button fills each sortable heading and aria-sort on the th says the direction, which is what draws the arrow. SednaSort keeps the column and direction and carries them in the address.",
@@ -97,14 +99,38 @@
   {
     "id": "page-through-results",
     "goal": "Let the user page through a long result set",
-    "phrases": [ "pagination", "pager", "next page", "page numbers", "previous and next" ],
+    "phrases": [ "pagination", "pager", "next page", "page numbers", "previous and next", "rows per page", "page size" ],
     "answer": [
       { "page": "/pager#numbered-pages", "role": "primary" },
       { "page": "/pager#page-numbers-from-c", "role": "part" },
+      { "page": "/pager#rows-per-page", "role": "part" },
       { "page": "/table", "role": "part" }
     ],
     "how": "A nav of page links straight after the card it pages, the ends, the pages around the current one and the gaps from SednaPager.Window, and the range of rows at the far end.",
     "avoid": "Showing only the current page between Previous and Next for a list of known length, which says nothing about how far there is to go."
+  },
+  {
+    "id": "act-on-a-selection",
+    "goal": "Let the user act on all the rows they selected at once",
+    "phrases": [ "bulk actions", "batch actions", "act on selected rows", "bulk action bar", "select all across pages", "select all rows", "row selection" ],
+    "answer": [
+      { "page": "/table#selecting-rows-to-act-on", "role": "primary" },
+      { "page": "/toolbar#with-a-selection", "role": "part" },
+      { "page": "/menu#anchored-under-a-trigger", "role": "part" }
+    ],
+    "how": "A toolbar says how many rows are selected in words, with Select all and Clear on the leading side and the actions on the selection at the trailing end. It keeps its room while nothing is selected, so ticking a row does not move the rows, and with .table--stack a .table-stack-only checkbox in it stands in for the one in the heading. A destructive action is a soft .btn--danger or an item in the overflow menu, and its confirmation names the count it acts on.",
+    "avoid": "Treating the rows on one page as the whole result set: selecting all of the results is a separate, explicit choice."
+  },
+  {
+    "id": "set-rights-by-role",
+    "goal": "Let the user set what each role may do",
+    "phrases": [ "permission matrix", "roles and permissions", "access rights table", "matrix of checkboxes", "role permissions grid" ],
+    "answer": [
+      { "page": "/table#rights-by-role", "role": "primary" },
+      { "page": "/table#pinned-column", "role": "part" }
+    ],
+    "how": "A table with a role in each column and a right in each row, a named checkbox in every cell, the first column pinned and the rights grouped by what they are about. The changes are saved together, and a role whose rights are fixed shows them disabled.",
+    "avoid": "Saving on every tick, which gives a role half of its new rights while the reader is still deciding."
   },
   {
     "id": "browse-thousands-of-rows",
@@ -236,7 +262,7 @@
       { "page": "/tracker#calendar-of-activity", "role": "primary" },
       { "page": "/tracker#hours-by-day-in-two-sizes", "role": "part" }
     ],
-    "how": "A .heatmap of cells, each a step from --1 to --4 that the app bands from its own data, and a .heatmap-legend from less to more.",
+    "how": "A .heatmap of cells, each a step from --1 to --4 that the app bands from its own data, and a .heatmap-legend from less to more. A .heatmap-plot around it holds the months in .heatmap-cols and the days in .heatmap-rows.",
     "avoid": "Colouring cells by hand: the steps are one hue moving away from the card, which keeps their order in every theme and in forced colours."
   },
   {
@@ -246,9 +272,11 @@
     "answer": [
       { "page": "/chart#lines-from-a-table", "role": "primary" },
       { "page": "/chart#columns-tooltip-and-legend", "role": "part" },
+      { "page": "/chart#patterns-for-filled-series", "role": "part" },
+      { "page": "/chart#planned-and-confidential-series", "role": "part" },
       { "page": "/chart#loading-empty-and-failed", "role": "part" }
     ],
-    "how": "A [data-chart] holding the app's own table of the figures, which is the data and the text alternative at once, with the app's legend and tooltip around the drawing.",
+    "how": "A [data-chart] holding the app's own table of the figures, which is the data and the text alternative at once, with the app's legend and tooltip around the drawing. data-chart-patterns tells filled series apart without colour, and data-line=\"dotted\" on a column's heading draws planned values.",
     "avoid": "Reaching for a chart where a bar list, a meter or a sparkline would say it with no script."
   },
   {

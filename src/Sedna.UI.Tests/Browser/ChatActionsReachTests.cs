@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What shows on hover is reachable without one: the strip of actions on a chat message takes the keyboard's
@@ -23,10 +23,9 @@ public class ChatActionsReachTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_reaches_the_actions_of_a_message_and_the_strip_shows_itself()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         var opacity = "() => getComputedStyle(document.querySelector('.chat-actions')).opacity";
         Assert.Equal("0", await page.EvaluateAsync<string>(opacity));

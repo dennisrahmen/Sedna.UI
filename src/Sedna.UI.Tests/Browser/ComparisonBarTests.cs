@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A bar with a previous value behind its fill, measured: the line is at the previous value,
@@ -41,14 +41,13 @@ public class ComparisonBarTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("lower")]
     [InlineData("higher")]
     [InlineData("meter")]
     [InlineData("progress")]
     public async Task The_line_is_at_the_previous_value_and_nothing_paints_over_it(string id)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var m = await page.EvaluateAsync<double[]>("""
@@ -83,10 +82,9 @@ public class ComparisonBarTests : ScriptTestBase
         Assert.True(m[5] > m[6], $"The line is {m[5]}px tall on a {m[6]}px track.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_fill_paints_over_the_hatch_and_the_hatch_shows_past_a_lower_fill()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         var hits = await page.EvaluateAsync<string[]>("""
@@ -113,11 +111,10 @@ public class ComparisonBarTests : ScriptTestBase
         ["light, high contrast", "light contrast"],
     ];
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Palettes))]
     public async Task The_hatch_stands_apart_from_the_track_and_the_fill(string name, string flags)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await SetPalette(page, flags);
 
@@ -152,11 +149,9 @@ public class ComparisonBarTests : ScriptTestBase
             $"{name}: the hatch is {onCard:0.00}:1 against the card, under 3:1.");
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task In_forced_colours_the_fill_the_hatch_and_the_track_are_three_colours()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled(Fixture);
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 

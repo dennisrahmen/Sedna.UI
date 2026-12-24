@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A subtree that names its own variant — <c>&lt;section data-variant="dark"&gt;</c> on a light
@@ -66,44 +66,40 @@ public class VariantScopeTests : ScriptTestBase
         return await page.EvaluateAsync<string[]>($"() => ({Read})(document.getElementById('here'))");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("")]
     [InlineData("data-cvd=1")]
     [InlineData("data-contrast=more")]
     [InlineData("data-cvd=1 data-contrast=more")]
     public async Task A_dark_subtree_on_a_light_page_reads_as_a_dark_page(string attrs)
     {
-        if (NoBrowser) return;
         var reference = await PlainPage("dark", attrs);
         var inside = await Subtree("light", "dark", attrs);
         Assert.Equal(reference, inside);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("")]
     [InlineData("data-cvd=1")]
     [InlineData("data-contrast=more")]
     [InlineData("data-cvd=1 data-contrast=more")]
     public async Task A_light_subtree_on_a_dark_page_reads_as_a_light_page(string attrs)
     {
-        if (NoBrowser) return;
         var reference = await PlainPage("light", attrs);
         var inside = await Subtree("dark", "light", attrs);
         Assert.Equal(reference, inside);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_subtree_in_the_pages_own_variant_changes_nothing()
     {
-        if (NoBrowser) return;
         Assert.Equal(await PlainPage("light", ""), await Subtree("light", "light", ""));
         Assert.Equal(await PlainPage("dark", ""), await Subtree("dark", "dark", ""));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_is_the_variants_colours_and_nothing_the_variant_does_not_touch()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $"<div id=\"here\" data-variant=\"dark\"><a class=\"btn\" id=\"b\" href=\"#\">Open</a><p id=\"p\">Text</p></div><a class=\"btn\" id=\"plain\" href=\"#\">Open</a>",
             // An app's override of a token that is the same in both variants.
@@ -127,10 +123,9 @@ public class VariantScopeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Its_native_controls_and_text_follow_its_variant()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<div id=\"here\" data-variant=\"dark\"><p id=\"p\">Text</p></div><p id=\"plain\">Text</p>");
         await Js.Run(page, "() => { document.documentElement.dataset.variant = 'light'; }");
         var report = await page.EvaluateAsync<string[]>(@"() => {
@@ -143,10 +138,9 @@ public class VariantScopeTests : ScriptTestBase
         Assert.NotEqual(report[2], report[3]);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_reach_a_subtree_too()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(
             "<div id=\"here\" data-variant=\"dark\"><div class=\"card\" id=\"card\">Card</div></div><div class=\"card\" id=\"plain\">Card</div>",
             head: StylesheetTag, forcedColors: ForcedColors.Active);

@@ -3,6 +3,7 @@
         <li data-node="bicycle" data-tone="1" data-shape="star" data-meta="Finished product" data-root>Touring bicycle</li>
         <li data-node="frame-set" data-tone="2" data-shape="square" data-meta="Assembly" data-hub>Frame set</li>
         <li data-node="frame" data-tone="2" data-meta="Part">Frame</li>
+        <!-- cut: 26 more records like these -->
         <li data-node="fork" data-tone="2" data-meta="Part">Fork</li>
         <li data-node="headset" data-tone="2" data-meta="Part">Headset</li>
         <li data-node="seat-post" data-tone="2" data-meta="Part">Seat post</li>
@@ -29,7 +30,9 @@
         <li data-node="drivetrain" data-tone="5" data-shape="square" data-meta="Assembly" data-hub>Drivetrain</li>
         <li data-node="crankset" data-tone="5" data-meta="Part">Crankset</li>
         <li data-node="chainring" data-tone="5" data-meta="Part">Chainring</li>
+        <!-- /cut -->
         <li data-node="bottom-bracket" data-tone="5" data-meta="Part">Bottom bracket</li>
+        <!-- cut: 20 more records like these -->
         <li data-node="chain" data-tone="5" data-meta="Part">Chain</li>
         <li data-node="cassette" data-tone="5" data-meta="Part">Cassette</li>
         <li data-node="rear-derailleur" data-tone="5" data-meta="Part">Rear derailleur</li>
@@ -50,14 +53,18 @@
         <li data-node="bell" data-tone="4" data-meta="Part">Bell</li>
         <li data-node="front-light" data-tone="4" data-meta="Part">Front light</li>
         <li data-node="rear-light" data-tone="4" data-meta="Part">Rear light</li>
+        <!-- /cut -->
 
         <li data-edge data-source="frame-set" data-target="bicycle" data-label="part of">The frame set is part of the bicycle</li>
+        <!-- cut: 5 more links like these -->
         <li data-edge data-source="front-wheel" data-target="bicycle" data-label="part of">The front wheel is part of the bicycle</li>
         <li data-edge data-source="rear-wheel" data-target="bicycle" data-label="part of">The rear wheel is part of the bicycle</li>
         <li data-edge data-source="drivetrain" data-target="bicycle" data-label="part of">The drivetrain is part of the bicycle</li>
         <li data-edge data-source="brakes" data-target="bicycle" data-label="part of">The brakes is part of the bicycle</li>
         <li data-edge data-source="cockpit" data-target="bicycle" data-label="part of">The cockpit is part of the bicycle</li>
+        <!-- /cut -->
         <li data-edge data-source="frame" data-target="frame-set" data-label="part of">The frame is part of the frame set</li>
+        <!-- cut: 47 more links like these -->
         <li data-edge data-source="fork" data-target="frame-set" data-label="part of">The fork is part of the frame set</li>
         <li data-edge data-source="headset" data-target="frame-set" data-label="part of">The headset is part of the frame set</li>
         <li data-edge data-source="seat-post" data-target="frame-set" data-label="part of">The seat post is part of the frame set</li>
@@ -105,10 +112,13 @@
         <li data-edge data-source="rear-hub" data-target="rear-rotor" data-label="carries" data-line="dashed">The rear hub carries the rear rotor</li>
         <li data-edge data-source="shifter" data-target="rear-derailleur" data-label="moves" data-line="dashed">The shifter moves the rear derailleur</li>
         <li data-edge data-source="brake-levers" data-target="brake-hoses" data-label="press" data-line="dashed">The brake levers press the brake hoses</li>
+        <!-- /cut -->
         <li data-edge data-source="frame" data-target="bottom-bracket" data-label="holds" data-line="dashed">The frame holds the bottom bracket</li>
+        <!-- cut: 3 more links like these -->
         <li data-edge data-source="fork" data-target="front-caliper" data-label="holds" data-line="dashed">The fork holds the front caliper</li>
         <li data-edge data-source="handlebar" data-target="shifter" data-label="holds" data-line="dashed">The handlebar holds the shifter</li>
         <li data-edge data-source="handlebar" data-target="brake-levers" data-label="holds" data-line="dashed">The handlebar holds the brake levers</li>
+        <!-- /cut -->
     </ul>
     <div class="sedna-grid sedna-grid--fit sedna-grid--lg">
         <div class="card">
@@ -116,10 +126,10 @@
                  aria-label="The parts of a touring bicycle">
                 <div class="graph-canvas"></div>
                 <div class="graph-tools graph-tools--stack" role="toolbar" aria-label="View">
-                    <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-                    <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
                     <span class="graph-tools-sep"></span>
-                    <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
                 </div>
                 <canvas class="graph-minimap graph-minimap--start" data-graph-minimap aria-hidden="true"></canvas>
                 <div class="graph-wait skeleton skeleton-block"></div>
@@ -130,10 +140,10 @@
                  aria-label="The parts of a touring bicycle, again">
                 <div class="graph-canvas"></div>
                 <div class="graph-tools graph-tools--bottom" role="toolbar" aria-label="View">
-                    <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-                    <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
                     <span class="graph-tools-sep"></span>
-                    <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
                 </div>
                 <canvas class="graph-minimap graph-minimap--top graph-minimap--start" data-graph-minimap aria-hidden="true"></canvas>
                 <div class="graph-wait skeleton skeleton-block"></div>

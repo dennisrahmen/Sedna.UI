@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// The state helpers: <see cref="SednaSort"/>, <see cref="SednaPager"/> and
@@ -80,6 +80,17 @@ public class StateHelperTests
     }
 
     // ── SednaTabs ───────────────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("in progress", "tabs")]
+    [InlineData("open", "my tabs")]
+    [InlineData("open\n", "tabs")]
+    [InlineData("", "tabs")]
+    public void A_key_or_prefix_that_cannot_be_part_of_an_id_is_refused(string key, string prefix)
+    {
+        Assert.Throws<ArgumentException>(() => SednaTabs.Tab(key, null, prefix));
+        Assert.Throws<ArgumentException>(() => SednaTabs.Panel(key, null, prefix));
+    }
 
     [Fact]
     public void A_tab_and_its_panel_name_each_other_and_only_the_selected_one_is_a_tab_stop()

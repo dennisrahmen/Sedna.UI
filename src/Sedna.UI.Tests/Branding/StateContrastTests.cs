@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// The tokens every interactive control draws its state with clear WCAG on every surface, in every

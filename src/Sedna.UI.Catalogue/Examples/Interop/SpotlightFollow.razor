@@ -2,7 +2,7 @@
 @implements IAsyncDisposable
 
 <div class="sedna-col">
-    <div id="follow-stage" class="card" style="position:relative; height:26.25rem">
+    <div id="follow-stage" class="card">
         <div class="card-body sedna-col sedna-gap-40">
             <div class="toolbar">
                 <div class="toolbar-filters">
@@ -17,8 +17,7 @@
 
                         @* Step 1 unions the box with the results it produced, so the hole
                            covers both. *@
-                        <div class="menu menu--start" data-live-extra="@Live(0)"
-                             style="display:@(_step == 0 ? "block" : "none")">
+                        <div class="menu menu--start" data-live-extra="@Live(0)" hidden="@(_step != 0)">
                             <span class="menu-item">SHP-4471 — Rotterdam, held</span>
                         </div>
                     </div>
@@ -51,9 +50,9 @@
             <div class="spotlight-tip-actions">
                 <span class="spotlight-step">@(_step + 1) of @Steps.Length — @_side</span>
                 <span class="sedna-row sedna-gap-8">
-                    <button class="btn btn--sm" type="button" disabled="@(_step == 0)"
+                    <button class="btn btn--sm" type="button" aria-disabled="@(_step == 0 ? "true" : null)"
                             @onclick="() => Go(-1)">Back</button>
-                    <button class="btn btn--sm btn--brand btn--solid" type="button" disabled="@(_step == Steps.Length - 1)"
+                    <button class="btn btn--brand btn--solid btn--sm" type="button" aria-disabled="@(_step == Steps.Length - 1 ? "true" : null)"
                             @onclick="() => Go(1)">Next</button>
                 </span>
             </div>
@@ -66,9 +65,9 @@
 
     private static readonly Step[] Steps =
     [
-        new("The box and what it found", "One step often has to reveal a control and the UI it produced. `include` widens the hole over the results without making them the anchor."),
-        new("Hold, do not cancel", "A hold keeps the shipment's slot for 24 hours. `placement: 'auto'` puts this bubble on whichever side has the most room, and the step counter reports which one it chose."),
-        new("Today against the target", "Both figures update as shipments move. A dash means the endpoint did not answer — never a zero."),
+        new("The box and what it found", "The hole covers the search box and the results under it."),
+        new("Hold, do not cancel", "A hold keeps the shipment's slot for 24 hours."),
+        new("Today against the target", "Both figures update as shipments move."),
     ];
 
     private SednaSpotlight? _tour;
@@ -102,6 +101,8 @@
         await Update();
     }
 
+    // Back on the first step and Next on the last are aria-disabled and stay where they are, so the
+    // pressed button keeps the focus.
     private async Task Go(int by)
     {
         _step = Math.Clamp(_step + by, 0, Steps.Length - 1);

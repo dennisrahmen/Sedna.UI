@@ -20,7 +20,7 @@
 </div>
 
 <CatGroup Title="Tone and size">
-    <CatExample TExample="Examples.Button.ToneMatrix" Title="Tone and emphasis" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Button.ToneMatrix" Title="Button tones and emphasis" Demo="ex-demo--block">
         <p>
             A tone says what a button does — <code>.btn--brand</code>, <code>--go</code>, <code>--warn</code>,
             <code>--danger</code>, <code>--info</code>, <code>--secret</code> — and an emphasis how loudly:
@@ -30,17 +30,23 @@
             is what makes <code>.btn--outline</code> the secondary action on a
             <a href="/structure#with-a-picture">picture</a> or a tinted band.
         </p>
+        <p>
+            Write the classes in one order &mdash; tone, emphasis, shape, size, as in
+            <code>btn btn--brand btn--ghost btn--icon btn--sm</code> &mdash; so a search through the app
+            finds every button of a kind.
+        </p>
     </CatExample>
 
     <CatExample TExample="Examples.Button.Variants" Title="Variants in their rows" Demo="ex-demo--block">
         <p>
             The variants in the rows they belong in, each at the same height: one filled button per row,
             the primary last, and a destructive action soft and on the far side with
-            <code>.sedna-push</code> after it.
+            <code>.sedna-push</code> after it. An action repeated in every row of a table is soft too,
+            whatever its tone: a column of filled buttons has no primary.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Button.Sizes" Title="Three sizes" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Button.Sizes" Title="Button sizes" Demo="ex-demo--block">
         <p>
             <code>.btn--sm</code>, the default, and <code>.btn--lg</code>. Every control that can share a row
             takes the same three heights &mdash; 28px, 36px and 44px &mdash; so a button, a link, an
@@ -81,7 +87,7 @@
 </CatGroup>
 
 <CatGroup Title="Label and shape">
-    <CatExample TExample="Examples.Button.IconOnly" Title="Icon-only">
+    <CatExample TExample="Examples.Button.IconOnly" Title="Icon-only buttons">
         <p>
             <strong><code>.btn--icon</code> is not optional</strong> &mdash; a bare <code>.btn</code>
             keeps its text padding, so one glyph sits in a box half again as wide as it is tall. Give
@@ -92,7 +98,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Button.Pill" Title="Pill" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Button.Pill" Title="Pill buttons" Demo="ex-demo--block">
         <p>
             <code>.btn--pill</code> rounds both ends to half the button's height, at every size. The icon is
             one line square and stands concentric in the round end: its distance from the end is its
@@ -129,7 +135,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Button.Fill" Title="As wide as its container" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Button.Fill" Title="Button as wide as its container" Demo="ex-demo--block">
         <p>
             <code>.btn--fill</code> makes a lone action as wide as its container &mdash; one large touch
             target under a list on a phone. It keeps its size tier's height, and a label too long for the
@@ -173,7 +179,7 @@
 </CatGroup>
 
 <CatGroup Title="Floating">
-    <CatExample TExample="Examples.Button.FloatingActionButton" Title="Floating action button" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Button.FloatingActionButton" Title="Floating action button" Demo="ex-demo--block" Static>
         <p>
             <code>.fab</code> is one page-level action, pinned to a corner on a screen too small to show
             a toolbar; <code>.fab--icon</code> is the circular,
@@ -187,7 +193,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Button.SpeedDial" Title="Speed dial" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Button.SpeedDial" Title="Speed dial" Demo="ex-demo--block" Static RoomAbove="12">
         <p>
             <strong>Live &mdash; open it.</strong> <code>.fab-dial</code> on a <code>.menu-anchor</code>
             takes the FAB's corner and fans a <code>.menu</code> of a few related actions out above the

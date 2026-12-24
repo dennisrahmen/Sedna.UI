@@ -15,7 +15,7 @@
 
     <section class="card" aria-labelledby="cr-policy">
         <div class="card-head"><h3 id="cr-policy">Returns policy</h3></div>
-        <div class="card-body sedna-scroll prose" id="cr-source" tabindex="0" role="group" aria-labelledby="cr-policy" style="max-height: 16rem">
+        <div class="card-body sedna-scroll prose" id="cr-source" tabindex="0" role="group" aria-labelledby="cr-policy" style="--scroll-max: 16rem">
             <h4>Return window</h4>
             <p>An item may be sent back within 30 days of delivery, unused and in its original packaging. The customer
                 requests a label on the order page, and the carrier collects the parcel or takes it at a parcel shop.</p>
@@ -42,6 +42,6 @@
     private async Task Show(string passage)
     {
         _shown = passage;
-        await Ui.RevealAsync($"cr-{passage}");
+        await Ui.ScrollToAsync($"cr-{passage}");
     }
 }

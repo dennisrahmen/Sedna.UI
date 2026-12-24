@@ -2,7 +2,7 @@
    line. Scroll up while it writes: the thread stays put, and the button leads back. *@
 @implements IDisposable
 
-<div class="card" style="max-width: 37.5rem; height: 26rem">
+<div class="card">
     <div class="chat-pane">
         <div class="chat" role="log" aria-live="polite" aria-label="Conversation with Ops agent" tabindex="0" id="cs-thread" data-follow @onsedna-follow="Followed">
             @foreach (var message in _messages)
@@ -21,7 +21,7 @@
             }
         </div>
 
-        <button class="chat-jump" type="button" data-output-follow aria-controls="cs-thread">
+        <button class="chat-jump" type="button" data-follow-resume aria-controls="cs-thread">
             <span>@(_missed == 0 ? "Jump to latest" : _missed == 1 ? "1 new message" : $"{_missed} new messages")</span> <i class="ri-arrow-down-line"></i>
         </button>
 
@@ -31,14 +31,11 @@
             </div>
             <div class="chat-composer-tools">
                 <span class="chat-composer-send">
-                    @if (_answering is null)
-                    {
-                        <button class="btn btn--brand btn--solid btn--icon" type="submit" aria-label="Send" disabled="@string.IsNullOrWhiteSpace(_draft)"><i class="ri-arrow-up-line"></i></button>
-                    }
-                    else
-                    {
-                        <button class="btn btn--icon" type="button" aria-label="Stop" @onclick="Stop"><i class="ri-stop-fill"></i></button>
-                    }
+                    @* One button, Send and Stop in turn, so the focus stays on it. *@
+                    <button class="btn btn--icon @(Answering ? null : "btn--brand btn--solid")" type="@(Answering ? "button" : "submit")" aria-label="@(Answering ? "Stop" : "Send")"
+                            aria-disabled="@(!Answering && string.IsNullOrWhiteSpace(_draft) ? "true" : null)" @onclick="Stop">
+                        <i class="@(Answering ? "ri-stop-fill" : "ri-arrow-up-line")"></i>
+                    </button>
                 </span>
             </div>
         </form>
@@ -67,6 +64,7 @@
     ];
     private string _draft = "Why did the order sync fail last night?";
     private CancellationTokenSource? _answering;
+    private bool Answering => _answering is not null;
     private bool _following = true;
     private int _missed;
 

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>&lt;mark&gt;</c> picks a passage out of running text (06-base-elements.css): the brand tint under the page's
@@ -20,12 +20,11 @@ public class MarkedPassageTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task A_marked_passage_wears_the_tokens_wherever_it_stands(string variant)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await Js.Run(page, $"document.documentElement.dataset.variant = '{variant}'");
 
@@ -56,10 +55,9 @@ public class MarkedPassageTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_passage_that_wraps_leaves_the_line_height_alone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         var read = await page.EvaluateAsync<double[]>("""
             () => {
@@ -73,10 +71,9 @@ public class MarkedPassageTests : ScriptTestBase
         Assert.InRange(read[1], read[2], read[2] + 1.02);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_paper_the_line_stays()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await Js.Run(page, "document.documentElement.dataset.variant = 'light'");
         await page.EmulateMediaAsync(new() { Media = Media.Print });
@@ -87,10 +84,9 @@ public class MarkedPassageTests : ScriptTestBase
         Assert.True(line >= 3, $"{Engine}: the line under a passage is {line:0.00}:1 on paper.");
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task In_forced_colours_a_passage_is_told_from_the_text_and_the_current_one_from_the_rest()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Fixture, head: StylesheetTag, forcedColors: ForcedColors.Active);
         var read = await page.EvaluateAsync<string[]>("""
             () => ['in-prose', 'current'].map(id => {

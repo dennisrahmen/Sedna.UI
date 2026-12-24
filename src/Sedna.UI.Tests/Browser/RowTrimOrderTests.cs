@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Whether a label in a row is trimmed is a fact about the label, not about how its class attribute is written: the order of the
@@ -56,11 +56,10 @@ public class RowTrimOrderTests : ScriptTestBase
             """);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Tokens))]
     public async Task A_classed_label_in_a_row_is_the_same_box_in_every_order_and_with_any_whitespace(string tokens)
     {
-        if (NoBrowser) return;
         var results = new Dictionary<string, string>();
         foreach (var written in Written(tokens)) results[written] = await Measure(written);
 
@@ -71,16 +70,15 @@ public class RowTrimOrderTests : ScriptTestBase
             string.Join("; ", apart.Select(r => $"class={System.Text.Json.JsonSerializer.Serialize(r.Key)} is {r.Value}")));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_label_with_no_class_is_trimmed_and_one_with_a_class_of_the_apps_own_keeps_its_padding()
     {
-        if (NoBrowser) return;
         Assert.True((await Measure("")).Contains("trim-both", StringComparison.Ordinal));
         Assert.True((await MeasureWithoutAttribute()).Contains("trim-both", StringComparison.Ordinal));
         Assert.Equal("3px 3px", string.Join(' ', (await Measure(" text-muted app-tag ")).Split(' ').Skip(1).Take(2)));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("span", "text-mono", true)]
     [InlineData("span", "text-mono app-tag", false)]
     [InlineData("span", "app-tag text-mono", false)]
@@ -91,7 +89,6 @@ public class RowTrimOrderTests : ScriptTestBase
     [InlineData("code", "stale text-mono", false)]
     public async Task Monospace_is_trimmed_in_a_row_when_nothing_else_is_on_the_label(string tag, string classes, bool trimmed)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($$"""
             <div class="sedna-row" style="width:420px"><{{tag}} id="t" class="{{classes}}">Updated 2 min ago</{{tag}}></div>
             """);

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A toolbar's stop follows the controls that can change it — one hidden, disabled or removed — and only those: a class or a
@@ -19,10 +19,9 @@ public class ToolbarStopTests : ScriptTestBase
     private static Task<string[]> Stops(Microsoft.Playwright.IPage page) =>
         page.EvaluateAsync<string[]>("() => ['a', 'b', 'c'].map(id => document.getElementById(id).getAttribute('tabindex'))");
 
-    [Fact]
+    [BrowserFact]
     public async Task One_stop_follows_a_control_that_is_hidden_and_ignores_a_class_on_an_icon_inside_one()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Bar);
         Assert.Equal(["0", "-1", "-1"], await Stops(page));
 

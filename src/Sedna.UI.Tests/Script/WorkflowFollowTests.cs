@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-follow</c> on a <c>.workflow</c>: the step at work is kept in the middle of the
@@ -65,19 +65,17 @@ public class WorkflowFollowTests : ScriptTestBase
         await Js.ScrollAtRest(page, "#wf", from);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_diagram_opens_on_the_step_at_work()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: 6));
         await page.WaitForFunctionAsync(Centred(6));
         Assert.False(await page.EvaluateAsync<bool>(Paused));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_new_step_at_work_is_brought_to_the_middle()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: 3));
         await page.WaitForFunctionAsync(Centred(3));
 
@@ -85,12 +83,11 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Centred(7));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1.5)]
     [InlineData(3)]
     public async Task Under_a_css_zoom_the_step_still_lands_in_the_middle(double zoom)
     {
-        if (NoBrowser) return;
         // A wall screen is scaled with CSS `zoom` on a frame above the diagram. The rects
         // are in the viewport's pixels and the scroll offset in the diagram's own, so a
         // distance not divided back by the zoom overshoots by its factor.
@@ -102,10 +99,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync($"() => ({OffCentre(7)})() < 2 * {z}");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_smooth_burst_of_changes_lands_on_the_last_rather_than_past_it()
     {
-        if (NoBrowser) return;
         // Smooth scrolling, and five changes inside the time one smooth scroll takes. A
         // scroll BY an amount adds onto one still under way and overshoots by the sum.
         var page = await OpenDiagram(Diagram(running: 1), ReducedMotion.NoPreference);
@@ -123,10 +119,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Centred(6));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_reader_scrolling_away_releases_it_and_scrolling_back_takes_it_up_again()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: 6));
         await page.WaitForFunctionAsync(Centred(6));
         await Js.Run(page, "() => { window.follows = []; document.addEventListener('sedna-follow', e => window.follows.push(e.detail.following)); }");
@@ -147,10 +142,9 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.Equal(new[] { false, true }, await page.EvaluateAsync<bool[]>("() => window.follows"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_the_browser_delivers_late_is_still_the_readers()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: 6));
         await page.WaitForFunctionAsync(Centred(6));
         await page.Clock.InstallAsync();
@@ -164,10 +158,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_the_browser_delivers_before_the_wheel_is_still_the_readers()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: 6));
         await page.WaitForFunctionAsync(Centred(6));
 
@@ -187,10 +180,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_the_reader_did_not_make_never_releases_it()
     {
-        if (NoBrowser) return;
         // A render that changes the diagram's width, and the scrolls the script makes itself — neither is
         // the reader looking away.
         var page = await OpenDiagram(Diagram(running: 6));
@@ -204,12 +196,11 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Centred(8));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_follow_button_brings_the_step_back_and_follows_again()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: 6, after:
-            """<button class="btn btn--sm" id="back" type="button" data-workflow-follow aria-controls="wf">Back to the step at work</button>"""));
+            """<button class="btn btn--sm" id="back" type="button" data-follow-resume aria-controls="wf">Back to the step at work</button>"""));
         await page.WaitForFunctionAsync(Centred(6));
 
         await Wheel(page, -2000);
@@ -220,10 +211,9 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>(Paused));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_data_follow_the_diagram_stays_where_it_is()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: 6, attributes: ""));
         await Js.Frames(page, 6);
         Assert.Equal(0, await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft"));
@@ -237,10 +227,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Centred(8));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_diagram_run_down_in_a_box_of_fixed_height_follows_down()
     {
-        if (NoBrowser) return;
         var html = Diagram(running: 3, attributes: "data-follow style=\"max-height: 300px; overflow-y: auto\"")
             .Replace("class=\"workflow\"", "class=\"workflow workflow--down\"", StringComparison.Ordinal);
         var page = await OpenDiagram(html, ReducedMotion.NoPreference);
@@ -263,10 +252,9 @@ public class WorkflowFollowTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_step_at_work_is_the_last_running_then_waiting_then_the_next()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Diagram(running: -1));
 
         await Js.Run(page, "() => document.getElementById('s7').dataset.state = 'next'");
@@ -305,10 +293,9 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_press_inside_released_outside_leaves_nothing_behind()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         var box = await page.Locator("#wf").BoundingBoxAsync();
         await page.Mouse.MoveAsync(box!.X + 5, box.Y + 5);
@@ -320,10 +307,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await AssertFollowedWithoutLettingGo(page, 8);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_key_that_does_not_scroll_leaves_nothing_behind()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         // Tab out of the diagram.
         await Js.Run(page, "() => document.getElementById('wf').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))");
@@ -332,10 +318,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await AssertFollowedWithoutLettingGo(page, 8);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wheel_the_app_cancels_leaves_nothing_behind()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await Js.Run(page, "() => document.getElementById('wf').addEventListener('wheel', e => e.preventDefault())");
         var box = await page.Locator("#wf").BoundingBoxAsync();
@@ -347,10 +332,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await AssertFollowedWithoutLettingGo(page, 8);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_the_diagram_during_the_scroll_it_made_does_not_take_the_scroll()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await MoveAndStart(page, 6, 8);
         var box = await page.Locator("#wf").BoundingBoxAsync();
@@ -359,10 +343,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await AssertFollowedWithoutLettingGo(page, 8);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wheel_the_app_cancels_during_the_scroll_it_made_does_not_take_the_scroll()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await Js.Run(page, "() => document.getElementById('wf').addEventListener('wheel', e => e.preventDefault())");
         await MoveAndStart(page, 6, 8);
@@ -387,11 +370,10 @@ public class WorkflowFollowTests : ScriptTestBase
         { "page down on the diagram", "w.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }));" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(NotMovingAway))]
     public async Task Input_that_does_not_move_the_diagram_away_does_not_take_the_scroll_from_the_library(string name, string input)
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         // On the first scroll the reader does it; on the third the run moves on to another step.
         await Js.Run(page, "(input) => { const w = document.getElementById('wf'); let n = 0; w.addEventListener('scroll', () => { n++; if (n === 1) new Function('w', input)(w); if (n === 3) { document.getElementById('s9').dataset.state = 'done'; document.getElementById('s5').dataset.state = 'running'; } }); }", input);
@@ -406,7 +388,7 @@ public class WorkflowFollowTests : ScriptTestBase
     /// The run moves on while the diagram is still going to the last step: the new place is behind the way it was going, or ahead of
     /// it. The step the first scroll still delivers goes the old way, and is the library's.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData(0, false)]
     [InlineData(2, false)]
     [InlineData(5, false)]
@@ -415,7 +397,6 @@ public class WorkflowFollowTests : ScriptTestBase
     [InlineData(5, true)]
     public async Task A_diagram_sent_somewhere_else_while_it_scrolls_is_followed_to_the_new_place_without_letting_go(int to, bool rtl)
     {
-        if (NoBrowser) return;
         var page = await Smooth(2, "", rtl);
         await Js.Run(page, "(to) => { const w = document.getElementById('wf'); let n = 0; w.addEventListener('scroll', () => { n++; if (n === 6) { document.getElementById('s9').dataset.state = 'done'; document.getElementById('s' + to).dataset.state = 'running'; } }); }", to);
         await Js.Run(page, Move(2, 9));
@@ -430,7 +411,7 @@ public class WorkflowFollowTests : ScriptTestBase
     /// The run moves on from a timer, a moment into the scroll, to a step behind the way the diagram was going: the scroll it was making
     /// goes on the old way for some events before the new one is under way, and every one of them is the library's.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData(1, 0)]
     [InlineData(3, 0)]
     [InlineData(5, 1)]
@@ -439,7 +420,6 @@ public class WorkflowFollowTests : ScriptTestBase
     [InlineData(7, 1)]
     public async Task A_diagram_sent_back_from_a_timer_while_it_scrolls_is_followed_to_the_new_place_without_letting_go(int after, int frames)
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         // The change is made from a timer that is started on an event and a number of frames later, not from inside a scroll handler.
         await Js.Run(page, "([after, frames]) => { const w = document.getElementById('wf'); let n = 0; const change = () => { document.getElementById('s9').dataset.state = 'done'; document.getElementById('s0').dataset.state = 'running'; }; const wait = k => k ? requestAnimationFrame(() => wait(k - 1)) : setTimeout(change, 0); w.addEventListener('scroll', () => { if (++n === after) wait(frames); }); }", new[] { after, frames });
@@ -456,14 +436,13 @@ public class WorkflowFollowTests : ScriptTestBase
     /// A retarget behind the way the diagram was going: the scroll it was making delivers several more events the old way before
     /// the one to the new step moves, as the engines differ in how many. Each is the library's, and the first one nearer is the end of that. The end of the scroll that was interrupted arrives in the middle of it.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(4)]
     [InlineData(6)]
     public async Task A_retarget_behind_the_way_the_diagram_was_going_delivers_every_step_that_way_as_the_librarys(int old)
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         // The scroll to the new step starts after the diagram has gone on the old way for `old` frames: it is sent to where it was going, and then to the new place.
         await Js.Run(page, """
@@ -494,7 +473,7 @@ public class WorkflowFollowTests : ScriptTestBase
     /// What each scroll event and each end of a scroll right after a retarget is judged to be, one at a time: the steps are made on the
     /// diagram and handed to the part in the same task, so nothing else is going on between them, and the diagram is paused or not at once.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     // Behind the way it was going: the old way is the library's until the first step nearer the new place, and the one after that is the reader's.
     [InlineData(true, "+40,+20,+60", "F,F,T")]
     // An event with the diagram where it was sent from is not a step either way: the old way goes on after it.
@@ -507,7 +486,6 @@ public class WorkflowFollowTests : ScriptTestBase
     [InlineData(false, "-200", "T")]
     public async Task A_retarget_is_judged_event_by_event(bool behind, string steps, string expected)
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         await Js.Run(page, """
             (steps) => {
@@ -538,10 +516,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>The reader takes the diagram away before the scroll the library sent has made a step: the landing that waits for that scroll is the reader's to cancel.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_reader_who_takes_the_diagram_away_before_the_scroll_made_a_step_is_not_pulled_back_by_the_landing()
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         await Js.Run(page, """
             () => {
@@ -568,10 +545,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>A smooth scroll that is moving when the landing's time is up is not landed: it is left to come to rest.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_smooth_scroll_that_is_still_moving_when_the_landing_is_due_is_not_cut_short()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; window.scrolls = 0; w.scrollTo = function (o) { window.scrolls++; return scrollTo.call(this, o); }; }");
         await HoldLandings(page);
@@ -585,10 +561,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>The way the diagram was going is only the library's for the one step it still delivers: a reader going on that way after it is the reader's.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_the_way_the_diagram_was_going_before_it_was_sent_back_is_the_readers_once_it_has_landed()
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         await Js.Run(page, "() => { const w = document.getElementById('wf'); let n = 0; w.addEventListener('scroll', () => { n++; if (n === 6) { document.getElementById('s9').dataset.state = 'done'; document.getElementById('s5').dataset.state = 'running'; } }); }");
         await Js.Run(page, Move(2, 9));
@@ -607,10 +582,9 @@ public class WorkflowFollowTests : ScriptTestBase
     private static Task FireLandings(IPage page) => Js.Run(page, "() => { const h = window.held.splice(0); h.forEach(f => f()); }");
 
     /// <summary>The reader takes the diagram back where the library's scroll started: the landing that was waiting for it has nothing to land.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_reader_who_scrolls_back_to_where_the_library_started_is_not_pulled_away_by_the_landing()
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         var start = await page.EvaluateAsync<double>("() => document.getElementById('wf').scrollLeft");
         await HoldLandings(page);
@@ -633,10 +607,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>The reader nudges the diagram the way the library is taking it and it comes to rest short, the step out of view.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_nudge_the_way_the_library_is_going_that_rests_short_of_the_step_is_the_readers()
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         // Nudged by the page itself on the first event of the scroll that moved, after the part has judged it: asked for from here, a busy
         // machine lets the scroll run on until the step is in view, and then there is nothing to let go of.
@@ -661,10 +634,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>The end of an earlier scroll arrives after the step at work has changed and before the scroll to it: it says nothing about that step.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task The_end_of_an_earlier_scroll_arriving_after_the_run_moved_on_does_not_pause_following()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await Js.Run(page, "async () => { document.getElementById('s6').dataset.state = 'done'; document.getElementById('s2').dataset.state = 'running'; await Promise.resolve(); document.getElementById('wf').dispatchEvent(new Event('scrollend')); }");
         Assert.False(await page.EvaluateAsync<bool>(Paused));
@@ -676,10 +648,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>The end of the scroll a retarget interrupted arrives once the scroll to the new step has been sent and before it has moved: it says nothing about the new step.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task The_end_of_an_interrupted_scroll_arriving_after_the_new_scroll_was_sent_does_not_pause_following()
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; window.stale = false; w.scrollTo = function (o) { const r = scrollTo.call(this, o); if (window.stale && o && o.behavior === 'smooth') { window.stale = false; this.dispatchEvent(new Event('scrollend')); } return r; }; }");
         await MoveAndStart(page, 2, 9);
@@ -694,10 +665,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>A smooth scroll that has come to rest leaves nothing for the landing that waited for it to start.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_smooth_scroll_that_came_to_rest_is_not_landed_again()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; window.scrolls = 0; w.scrollTo = function (o) { window.scrolls++; return scrollTo.call(this, o); }; }");
         await HoldLandings(page);
@@ -713,10 +683,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>A smooth scroll that never starts — a tab that is not being painted gets no animation frames — is landed at once.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_smooth_scroll_that_never_starts_is_landed_at_once()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await Js.Run(page, "() => { const w = document.getElementById('wf'), scrollTo = w.scrollTo; w.scrollTo = function (o) { if (o && o.behavior === 'smooth') return; return scrollTo.call(this, o); }; }");
         await Js.Run(page, Move(6, 8));
@@ -725,10 +694,9 @@ public class WorkflowFollowTests : ScriptTestBase
     }
 
     /// <summary>The same, sent a second time inside the window the first one left: nothing is skipped.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_third_change_inside_the_window_of_the_second_is_followed_too()
     {
-        if (NoBrowser) return;
         var page = await Smooth(2);
         await Js.Run(page, "() => { const w = document.getElementById('wf'); let n = 0; w.addEventListener('scroll', () => { n++; if (n === 6) { document.getElementById('s9').dataset.state = 'done'; document.getElementById('s3').dataset.state = 'running'; } if (n === 8) { document.getElementById('s3').dataset.state = 'done'; document.getElementById('s7').dataset.state = 'running'; } }); }");
         await Js.Run(page, Move(2, 9));
@@ -738,10 +706,9 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.DoesNotContain(false, await page.EvaluateAsync<bool[]>(Follows));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_after_the_scrolling_the_library_made_ended_is_the_readers()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await MoveAndStart(page, 6, 8);
         await page.WaitForFunctionAsync(Centred(8));
@@ -751,10 +718,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_that_went_nowhere_does_not_mark_the_next_one_as_the_librarys()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         // The step at work is where it was: the diagram is centred already, so nothing is scrolled and no scrollend follows.
         await Js.Run(page, "() => { const s = document.getElementById('s6'); s.dataset.state = 'done'; s.dataset.state = 'running'; }");
@@ -766,10 +732,9 @@ public class WorkflowFollowTests : ScriptTestBase
 
     private static string Rtl(string html) => html.Replace("<div style=\"width: 600px\">", "<div dir=\"rtl\" style=\"width: 600px\">", StringComparison.Ordinal);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_diagram_in_a_right_to_left_page_follows_the_step_at_work()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Rtl(Diagram(running: 6)));
         await page.WaitForFunctionAsync(Centred(6));
 
@@ -780,10 +745,9 @@ public class WorkflowFollowTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>(Paused));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_right_to_left_page_the_reader_scrolling_away_releases_it_and_back_takes_it_up_again()
     {
-        if (NoBrowser) return;
         var page = await OpenDiagram(Rtl(Diagram(running: 6)));
         await page.WaitForFunctionAsync(Centred(6));
         await Js.ScrollAtRest(page, "#wf");
@@ -796,10 +760,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.getElementById('wf').hasAttribute('data-follow-paused')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wheel_that_cannot_move_the_diagram_does_not_take_the_scroll_from_the_library()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await MoveAndStart(page, 6, 8);
         // Turning down a diagram that only goes across moves nothing.
@@ -810,10 +773,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await AssertFollowedWithoutLettingGo(page, 8);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_that_moves_away_from_where_the_library_is_going_is_the_readers_whatever_made_it()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await MoveAndStart(page, 6, 8);
         // A focus that scrolls the diagram back: no wheel, touch, key or press in it.
@@ -822,10 +784,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_diagram_hidden_in_the_middle_of_a_scroll_leaves_no_mark_behind()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await MoveAndStart(page, 6, 8);
         await Js.Run(page, "() => { document.getElementById('wf').parentElement.style.display = 'none'; }");
@@ -837,10 +798,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_focus_that_scrolls_the_diagram_after_it_was_hidden_in_the_middle_of_a_scroll_is_the_readers()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         await MoveAndStart(page, 6, 8);
         await Js.Run(page, "() => { document.getElementById('wf').parentElement.style.display = 'none'; }");
@@ -852,10 +812,9 @@ public class WorkflowFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(Paused);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_target_within_a_pixel_is_not_scrolled_to_and_leaves_no_mark_behind()
     {
-        if (NoBrowser) return;
         var page = await Smooth();
         // Nudged a little from the middle, then the run touches the step again: the way to the middle is under a pixel.
         await Js.Run(page, "() => { document.getElementById('wf').scrollLeft += 0.6; }");

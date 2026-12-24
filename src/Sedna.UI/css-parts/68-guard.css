@@ -35,7 +35,7 @@
    writes no `position: relative`. At no specificity: an element that is already
    positioned — sticky, fixed, a drawer — keeps its own position, and is already the box
    the guard covers. */
-:where(:has(> .guard)) { position: relative; }
+:where(:not(:root):has(> .guard)) { position: relative; }
 .guard {
     position: absolute;
     inset: 0;

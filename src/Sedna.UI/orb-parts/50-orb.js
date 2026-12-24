@@ -1,6 +1,6 @@
 /* ── An orb ───────────────────────────────────────────────────────────────────
    `attach` starts one: a canvas inside the element, sized to it at the device's pixel
-   ratio (capped at 2), a probe for its colours, and a still frame at once. From there
+   ratio (capped at 3, and at 2 for a large one that moves), a probe for its colours, and a still frame at once. From there
    one shared clock draws every orb that is on screen, while the tab is visible and the
    reader allows motion — within a frame budget by size, below. What changes an orb is
    watched, never polled:
@@ -30,10 +30,16 @@ function stillFrame(o) {
     draw(o, o.since + 2.2);
 }
 
+// The size from which an orb is drawn at its finest (lodFor).
+const LARGE = 72;
+
 function resize(o) {
     const box = o.el.getBoundingClientRect();
     const size = Math.max(8, Math.round(Math.min(box.width, box.height)));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Three device pixels to one, where the screen has them, for a small orb and one at rest;
+    // a large one that moves is painted many times a second and stops at two.
+    const resting = motion.matches || o.el.hasAttribute('data-orb-still');
+    const dpr = Math.min(size < LARGE || resting ? 3 : 2, window.devicePixelRatio || 1);
     if (size === o.size && dpr === o.dpr) return;
     o.size = size;
     o.dpr = dpr;
@@ -69,6 +75,7 @@ function run() {
 function repaintAll() {
     for (const o of orbs) {
         readColours(o);
+        resize(o);
         stillFrame(o);
     }
     run();
@@ -91,6 +98,7 @@ const attributes = new MutationObserver(records => {
             o.since = now();
         }
         readColours(o);
+        resize(o);
         stillFrame(o);
     }
     run();
@@ -100,13 +108,7 @@ let watching = false;
 function watchTheWorld() {
     if (watching) return;
     watching = true;
-    new MutationObserver(repaintAll).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class', 'style', 'data-theme', 'data-variant', 'data-cvd', 'data-contrast'],
-    });
-    for (const query of ['(prefers-color-scheme: dark)', '(forced-colors: active)', '(prefers-contrast: more)']) {
-        matchMedia(query).addEventListener('change', repaintAll);
-    }
+    window.sednaUi._.onTheme(repaintAll);
     motion.addEventListener('change', repaintAll);
     document.addEventListener('visibilitychange', run);
 }
@@ -119,6 +121,8 @@ function attach(el) {
     canvas.setAttribute('aria-hidden', 'true');
     const probe = document.createElement('i');
     probe.hidden = true;
+    // The orb's own colours in forced colours too, which would answer with the page's text colour.
+    probe.style.forcedColorAdjust = 'none';
     el.append(canvas, probe);
     const o = {
         el, canvas, probe,

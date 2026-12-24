@@ -133,7 +133,7 @@
 <CatGroup Title="Wrapping grid">
     <CatExample TExample="Examples.Grid.AutoFill" Title="Tracks of a set width" Demo="ex-demo--block">
         <p>
-            Peers in as many columns as <code>--grid-min</code> (280px) allows. It fills with empty tracks,
+            Peers in as many columns as <code>--grid-min</code> (17.5rem, 280px at the default size) allows. It fills with empty tracks,
             so three children in a wide grid stay three tracks wide instead of stretching across the row.
             <code>.sedna-grid--sm</code> sets the minimum to 200px and <code>.sedna-grid--lg</code> to
             340px. <code>--grid-max</code> caps the number of columns however wide the grid is.
@@ -166,14 +166,3 @@
         </p>
     </CatExample>
 </CatGroup>
-
-<div class="callout callout--warn">
-    <i class="ri-arrow-left-right-line"></i>
-    <div class="callout-body">
-        <span class="callout-title">Renamed</span>
-        <code>.card-grid</code> is now <code>.sedna-grid</code>. <code>.card-masonry</code> is now
-        <code>.sedna-grid sedna-grid--fit sedna-grid--lg sedna-start</code>. <code>.field-grid</code> is
-        now <code>.sedna-grid sedna-grid--sm sedna-grid--fit</code>. The old names are gone, not
-        aliased.
-    </div>
-</div>

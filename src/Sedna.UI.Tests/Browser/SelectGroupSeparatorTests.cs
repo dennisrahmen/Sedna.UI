@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Two groups in a dropdown are divided by one line: the second group draws it, and an <c>&lt;hr&gt;</c>
@@ -18,10 +18,9 @@ public class SelectGroupSeparatorTests : ScriptTestBase
           <optgroup label="B"><legend>B</legend><option>Two</option></optgroup></select>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task One_line_divides_two_groups()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         if (!await page.EvaluateAsync<bool>("() => CSS.supports('appearance', 'base-select')")) return;
         var lines = await page.EvaluateAsync<string[]>("""

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The filter row holds a different control for each type of column, and the sticky
@@ -44,10 +44,9 @@ public class TableFilterLayoutTests : ScriptTestBase
         </tr>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_type_of_filter_is_as_tall_as_a_small_field_and_the_row_stays_the_sticky_offset()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <table class="table table--sticky" id="t" style="width:1100px">
               <thead>
@@ -74,10 +73,9 @@ public class TableFilterLayoutTests : ScriptTestBase
             Assert.Equal(28, control, 0.01);                    // every control at the small tier
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_clear_button_shows_only_while_the_field_has_a_value()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="input-group input-group--sm" id="g">
               <span class="input-affix"><i class="ri-search-line"></i></span>
@@ -99,10 +97,9 @@ public class TableFilterLayoutTests : ScriptTestBase
         Assert.Equal(28, fits[0], 0.5);                         // the button does not grow the group
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_header_filter_button_keeps_the_header_row_its_height_and_its_popover_reads_as_prose()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <table class="table" id="with" style="width:500px">
               <thead><tr>
@@ -110,7 +107,7 @@ public class TableFilterLayoutTests : ScriptTestBase
                 <th class="col-filtered">
                   <div class="sedna-row sedna-gap-0">
                     Status
-                    <button class="th-filter th-filter--active" type="button" popovertarget="p" aria-label="Filter by status"><i class="ri-filter-3-line"></i></button>
+                    <button class="th-filter" data-filtered type="button" popovertarget="p" aria-label="Filter by status"><i class="ri-filter-3-line"></i></button>
                     <div class="popover" id="p" popover><strong class="popover-title">Status</strong><span id="prose">Open or held</span></div>
                   </div>
                 </th>
@@ -150,10 +147,9 @@ public class TableFilterLayoutTests : ScriptTestBase
         Assert.Equal("open", result[5]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sticky_filter_row_with_every_type_stays_flush_under_the_header()
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(1, 60).Select(i =>
             $"<tr><td>ORD-{4000 + i}</td><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td></tr>"));
         var (page, _) = await OpenStyled($"""
@@ -188,10 +184,9 @@ public class TableFilterLayoutTests : ScriptTestBase
         Assert.InRange(tops[4], tops[3] - 1.01, tops[3]);       // group row under both, no strip between
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Facet_counts_line_up_at_the_end_edge_of_the_choices()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="sedna-col" id="facets" style="width: 220px">
               <label class="form-check" id="a"><input type="checkbox" checked> <span class="badge badge--info">Open</span> <span class="form-check-count" id="na">412</span></label>

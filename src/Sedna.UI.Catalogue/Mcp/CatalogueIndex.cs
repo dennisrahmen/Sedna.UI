@@ -1,7 +1,9 @@
+using System.Net;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Sedna.UI.Catalogue.Components.Docs;
+using Sedna.UI.Catalogue.Guide;
 using Sedna.UI.Catalogue.Navigation;
 
 namespace Sedna.UI.Catalogue.Mcp;
@@ -23,23 +25,37 @@ internal sealed record IndexedExample(
     /// <summary>The <c>data-*</c> attributes the markup carries — the script's behaviours are
     /// switched on by them, and an agent asks for one by its attribute.</summary>
     public IReadOnlyList<string> Attributes { get; init; } = [];
+
+    /// <summary>The heading the example stands under. A companion file adds its name to the title and
+    /// has no heading of its own: it stands under that of the example that presents it.</summary>
+    public string Heading { get; init; } = Title;
+
+    /// <summary>The example's section on its page, as a goal names a place: <c>/table#sorting</c>.</summary>
+    public string Place => $"{Route}#{Slug.From(Heading)}";
 }
 
 /// <summary>One CSS class, with what the stylesheet actually says about it.</summary>
+/// <param name="Declarations">The rules that say most about it, its own first.</param>
+/// <param name="Parts">The other classes its name begins: <c>.card-head</c> for <c>.card</c>.</param>
 internal sealed record IndexedClass(
     string Name,
     string Layer,
     string Declarations,
-    IReadOnlyList<string> Modifiers,
+    IReadOnlyList<string> Parts,
     IReadOnlyList<string> UsedByExamples)
 {
+    /// <summary>How many rules name it beside those in <see cref="Declarations"/>.</summary>
+    public int MoreRules { get; init; }
+
     /// <summary>What search reads: every rule about it, uncapped — the rules that name only
-    /// a few classes where it has any. <see cref="Declarations"/> is the first few rules,
-    /// which is what an agent is shown.</summary>
+    /// a few classes where it has any.</summary>
     public string AllDeclarations { get; init; } = Declarations;
 
     /// <summary>Its family, variants and states, from <c>Data/class-states.json</c>.</summary>
     public ClassStates States { get; init; } = ClassStates.None;
+
+    /// <summary>The page that documents it (<see cref="ClassPages"/>), or empty when none does.</summary>
+    public string Page { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -88,9 +104,6 @@ internal sealed class CatalogueIndex
     private static readonly Regex MentionedClass = new(
         @"(?<![\w-])\.(-?[a-zA-Z][a-zA-Z0-9-]*)", RegexOptions.Compiled);
 
-    private static readonly Regex LayerBlock = new(
-        @"@layer\s+(?<layer>[\w.]+)\s*\{", RegexOptions.Compiled);
-
     private readonly HashSet<string> _declared;
 
     public CatalogueIndex(IWebHostEnvironment environment)
@@ -106,19 +119,47 @@ internal sealed class CatalogueIndex
         Examples = BuildExamples(
             declaredClasses.Select(c => c.Name).ToHashSet(StringComparer.Ordinal), PublicApi);
         var states = ReadClassStates();
+        _examples = Examples.ToDictionary(e => e.Id, StringComparer.OrdinalIgnoreCase);
+        var pages = new ClassPages(declaredClasses.Select(c => c.Name).ToHashSet(StringComparer.Ordinal), Examples,
+            PageSources().Select(p => (p.Page.Route, p.Source)), DesignGuide.Embedded);
         Classes = WithUsage(declaredClasses, Examples, e => e.Classes)
-            .Select(c => c with { States = states.GetValueOrDefault(c.Name, ClassStates.None) })
+            .Select(c => c with { States = states.GetValueOrDefault(c.Name, ClassStates.None), Page = pages.Of(c) })
             .ToList();
         _declared = Classes.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
         ClassStateNames = states.Keys.ToHashSet(StringComparer.Ordinal);
         Ids = WithUsage(declaredIds, Examples, e => e.Ids);
         Tokens = ReadTokens(environment);
-        Icons = Regex.Matches(ReadStaticAsset(environment, "lib/remixicon/remixicon.css"), @"\.(ri-[a-z0-9-]+):+before")
-            .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        TokenNames = Tokens.RootElement.GetProperty("blocks").EnumerateArray()
+            .SelectMany(b => b.GetProperty("tokens").EnumerateObject().Select(t => t.Name))
+            .ToHashSet(StringComparer.Ordinal);
+        RootTokens = Tokens.RootElement.GetProperty("blocks").EnumerateArray()
+            .First(b => b.GetProperty("selector").GetString() == ":root").GetProperty("tokens").EnumerateObject()
+            .Select(t => KeyValuePair.Create(t.Name, t.Value.GetString() ?? string.Empty)).ToList();
+
+        // The names with a glyph, and beside them the ones that only size or space an icon.
+        var icons = ReadStaticAsset(environment, "lib/remixicon/remixicon.css");
+        IconNames = IconGlyph.Matches(icons).Select(m => m.Groups[1].Value)
+            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        Icons = IconClass.Matches(icons).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
     }
 
-    /// <summary>Every Remix Icon class the bundled icon font declares, for <c>check_markup</c>.</summary>
+    private readonly Dictionary<string, IndexedExample> _examples;
+
+    private static readonly Regex IconGlyph = new(@"\.(ri-[a-z0-9-]+):+before", RegexOptions.Compiled);
+    private static readonly Regex IconClass = new(@"\.(ri-[a-z0-9-]+)", RegexOptions.Compiled);
+
+    /// <summary>Every Remix Icon class the bundled icon font declares, <c>ri-fw</c> and
+    /// <c>ri-2x</c> among them, for <c>check_markup</c>.</summary>
     public IReadOnlySet<string> Icons { get; }
+
+    /// <summary>The icons themselves, in alphabetical order.</summary>
+    public IReadOnlyList<string> IconNames { get; }
+
+    /// <summary>Every token the export names, in any block.</summary>
+    public IReadOnlySet<string> TokenNames { get; }
+
+    /// <summary>The tokens of the first <c>:root</c> block with their values: the light theme's.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> RootTokens { get; }
 
     /// <summary>The shipped stylesheet, verbatim — served as an MCP resource.</summary>
     public string RawStylesheet { get; }
@@ -162,8 +203,13 @@ internal sealed class CatalogueIndex
     /// </remarks>
     public IReadOnlySet<string> PublicApi { get; }
 
-    public IndexedExample? Example(string id) =>
-        Examples.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase));
+    public IndexedExample? Example(string id) => _examples.GetValueOrDefault(id);
+
+    /// <summary>The example at a place on a page, <c>/table#sorting</c>, as a goal names it.</summary>
+    public IndexedExample? At(string place) =>
+        Examples.Where(e => string.Equals(e.Place, place, StringComparison.OrdinalIgnoreCase))
+            // The example itself before its companion file.
+            .MinBy(e => e.Title.Length);
 
     /// <summary>
     /// Whether the stylesheet declares exactly this class, spelled as a <c>class</c> attribute
@@ -196,6 +242,8 @@ internal sealed class CatalogueIndex
         IReadOnlySet<string> declared, IReadOnlySet<string> api)
     {
         var metadata = PageMetadata();
+        var members = api.Where(a => a.Contains('.', StringComparison.Ordinal))
+            .Select(a => a[(a.LastIndexOf('.') + 1)..]).ToHashSet(StringComparer.Ordinal);
         var examples = new List<IndexedExample>();
 
         foreach (var resource in ExampleSource.Names)
@@ -230,8 +278,9 @@ internal sealed class CatalogueIndex
                 Live: extension == "razor",
                 Classes: ClassesIn(markup, live: extension == "razor", declared),
                 Ids: IdsIn(markup),
-                Members: MembersIn(markup, api))
+                Members: MembersIn(markup, api, members))
             {
+                Heading = meta?.Heading ?? Humanise(name),
                 Attributes = DataAttributes.Matches(markup).Select(m => m.Value)
                     .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
             });
@@ -240,7 +289,7 @@ internal sealed class CatalogueIndex
         return examples.OrderBy(e => e.Id, StringComparer.Ordinal).ToList();
     }
 
-    private sealed record ExampleMeta(string Page, string Route, string Title, string Blurb);
+    private sealed record ExampleMeta(string Page, string Route, string Title, string Blurb, string Heading);
 
     private static readonly Regex PageDirective = new(
         @"^@page\s+""(?<route>[^""]+)""", RegexOptions.Compiled | RegexOptions.Multiline);
@@ -265,25 +314,10 @@ internal sealed class CatalogueIndex
     /// </remarks>
     private static Dictionary<string, ExampleMeta> PageMetadata()
     {
-        var assembly = typeof(CatalogueIndex).Assembly;
         var all = new List<(string Id, ExampleMeta Meta)>();
 
-        foreach (var resource in assembly.GetManifestResourceNames()
-                     .Where(n => n.Contains(".Components.Pages.", StringComparison.Ordinal)))
+        foreach (var (page, source) in PageSources())
         {
-            using var stream = assembly.GetManifestResourceStream(resource);
-            if (stream is null) continue;
-            using var reader = new StreamReader(stream);
-            var source = reader.ReadToEnd();
-            var route = PageDirective.Match(source) is { Success: true } directive
-                ? directive.Groups["route"].Value
-                : null;
-            var page = route is null ? null
-                : CataloguePages.All.FirstOrDefault(p => string.Equals(p.Route, route, StringComparison.OrdinalIgnoreCase));
-            // A component that is not a registered page — the layout, a shared part — files
-            // nothing: its examples belong to whichever page renders them.
-            if (page is null) continue;
-
             foreach (var tag in ExampleTag.Matches(source).Cast<Match>())
             {
                 var attrs = Attribute.Matches(tag.Groups["attrs"].Value)
@@ -305,7 +339,7 @@ internal sealed class CatalogueIndex
                 if (id is null || !attrs.TryGetValue("Title", out var title)) continue;
 
                 var blurb = Blurb(source, tag.Index + tag.Length);
-                all.Add((id, new ExampleMeta(PageId(page), page.Route, CatTitle.Plain(title), blurb)));
+                all.Add((id, new ExampleMeta(PageId(page), page.Route, CatTitle.Plain(title), blurb, CatTitle.Plain(title))));
 
                 // A companion file is printed by the same example, so it is found under
                 // that example's page and title rather than as an untitled orphan.
@@ -316,7 +350,8 @@ internal sealed class CatalogueIndex
                         PageId(page),
                         page.Route,
                         $"{CatTitle.Plain(title)} — {Path.GetFileName(companion)}",
-                        blurb)));
+                        blurb,
+                        CatTitle.Plain(title))));
                 }
             }
         }
@@ -331,14 +366,46 @@ internal sealed class CatalogueIndex
                 StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>The prose between an example's opening tag and its close.</summary>
+    /// <summary>The source of every registered page. A component that is no page of its own — the layout, a shared
+    /// part — is left out: its examples belong to whichever page renders them.</summary>
+    private static List<(CataloguePage Page, string Source)> PageSources()
+    {
+        var assembly = typeof(CatalogueIndex).Assembly;
+        var sources = new List<(CataloguePage, string)>();
+        foreach (var resource in assembly.GetManifestResourceNames().Where(n => n.Contains(".Components.Pages.", StringComparison.Ordinal)))
+        {
+            using var stream = assembly.GetManifestResourceStream(resource);
+            if (stream is null) continue;
+            using var reader = new StreamReader(stream);
+            var source = reader.ReadToEnd();
+            if (PageDirective.Match(source) is { Success: true } directive
+                && CataloguePages.All.FirstOrDefault(p => string.Equals(p.Route, directive.Groups["route"].Value, StringComparison.OrdinalIgnoreCase)) is { } page)
+                sources.Add((page, source));
+        }
+
+        return sources;
+    }
+
+    private static readonly Regex InlineTag = new(
+        @"</?(?:a|abbr|b|code|em|i|kbd|q|samp|small|span|strong|sub|sup|u|var|CatLink)\b[^>]*>", RegexOptions.Compiled);
+    private static readonly Regex AnyTag = new("<[^>]+>", RegexOptions.Compiled);
+    private static readonly Regex Space = new(@"\s+", RegexOptions.Compiled);
+
+    // "Live — open each." tells a reader of the page that the demo works; it says nothing about the part.
+    private static readonly Regex LiveNote = new(@"^Live\b[^.]{0,60}\.\s+(?=\S)", RegexOptions.Compiled);
+
+    /// <summary>The prose between an example's opening tag and its close, as plain text.</summary>
     private static string Blurb(string source, int from)
     {
         var end = source.IndexOf("</Cat", from, StringComparison.Ordinal);
+        // A link inside the prose closes with the same letters.
+        while (end >= 0 && string.CompareOrdinal(source, end, "</CatLink", 0, 9) == 0)
+            end = source.IndexOf("</Cat", end + 5, StringComparison.Ordinal);
         if (end < 0) return string.Empty;
 
-        var text = Regex.Replace(source[from..end], "<[^>]+>", " ");
-        return Regex.Replace(text.Replace("@@", "@", StringComparison.Ordinal), @"\s+", " ").Trim();
+        var text = AnyTag.Replace(InlineTag.Replace(source[from..end], string.Empty), " ");
+        text = WebUtility.HtmlDecode(text).Replace("@@", "@", StringComparison.Ordinal);
+        return LiveNote.Replace(Space.Replace(text, " ").Trim(), string.Empty);
     }
 
     /// <summary>
@@ -395,7 +462,7 @@ internal sealed class CatalogueIndex
     /// exports that name, which is what keeps <c>Task</c>, <c>await</c> and an app's own
     /// identifiers out.
     /// </remarks>
-    private static List<string> MembersIn(string markup, IReadOnlySet<string> api)
+    private static List<string> MembersIn(string markup, IReadOnlySet<string> api, HashSet<string> members)
     {
         var found = new SortedSet<string>(StringComparer.Ordinal);
 
@@ -410,7 +477,7 @@ internal sealed class CatalogueIndex
         foreach (var match in QualifiedIdentifier.Matches(markup).Cast<Match>())
         {
             var name = match.Groups[1].Value;
-            if (api.Any(a => a.EndsWith("." + name, StringComparison.Ordinal))) found.Add(name);
+            if (members.Contains(name)) found.Add(name);
         }
 
         return found.ToList();
@@ -489,96 +556,96 @@ internal sealed class CatalogueIndex
     // How many classes a rule may name and still be about each of them, for search.
     private const int Focused = 4;
 
+    /// <summary>How many rules an answer about one class carries.</summary>
+    private const int ShownRules = 12;
+
+    private static readonly Regex Comment = new(@"/\*.*?\*/", RegexOptions.Compiled | RegexOptions.Singleline);
+    private static readonly Regex ClassName = new(@"\.(-?[a-zA-Z][a-zA-Z0-9-]*)", RegexOptions.Compiled);
+    private static readonly Regex IdName = new(@"#(-?[a-zA-Z][a-zA-Z0-9-]*)", RegexOptions.Compiled);
+
+    /// <summary>A rule about one name: how much it is about it, lower first, and its text.</summary>
+    private readonly record struct Named(CssSelector.About About, bool Focused, string Rule);
+
     private static (List<IndexedClass> Classes, List<IndexedClass> Ids) BuildSelectors(string rawCss)
     {
-        var declarations = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        var layers = new Dictionary<string, string>(StringComparer.Ordinal);
-        var idDeclarations = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        var idLayers = new Dictionary<string, string>(StringComparer.Ordinal);
-        var focused = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var classes = new Dictionary<string, (string Layer, List<Named> Rules)>(StringComparer.Ordinal);
+        var ids = new Dictionary<string, (string Layer, List<Named> Rules)>(StringComparer.Ordinal);
 
         // Comments out first. The walker takes everything between one rule's closing
         // brace and the next opening brace as the selector, and this stylesheet
         // documents itself heavily — without this, `.accordion` reports a screenful
         // of box-drawing characters as its declaration.
-        var css = Regex.Replace(rawCss, @"/\*.*?\*/", " ", RegexOptions.Singleline);
-
-        foreach (var (selector, body, layer, condition) in Rules(css))
+        foreach (var (selector, body, layer, condition) in Rules(Comment.Replace(rawCss, " ")))
         {
-            var classes = Regex.Matches(selector, @"\.(-?[a-zA-Z][a-zA-Z0-9-]*)")
-                .Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
-            foreach (var name in classes)
-            {
-                if (!declarations.TryGetValue(name, out var list))
-                {
-                    declarations[name] = list = [];
-                    layers[name] = layer;
-                }
+            var parts = CssSelector.Parts(Squash(selector));
+            var declarations = Squash(body);
+            var whole = Rule(string.Join(", ", parts), declarations, condition);
 
-                list.Add(Rule(selector, body, condition));
-                // A rule that names a handful of classes is about them; one that lists
-                // dozens — the forced-colours focus rule — is about none in particular,
-                // and searching it made every class it names an equal hit.
-                if (classes.Count <= Focused)
+            void Add(Dictionary<string, (string Layer, List<Named> Rules)> to, Regex names, char sigil)
+            {
+                var named = names.Matches(selector).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+                foreach (var name in named)
                 {
-                    if (!focused.TryGetValue(name, out var mine)) focused[name] = mine = [];
-                    mine.Add(Rule(selector, body, condition));
+                    if (!to.TryGetValue(name, out var found)) to[name] = found = (layer, []);
+
+                    var about = parts.Min(p => CssSelector.Of(p, sigil, name));
+                    // A list of selectors is about each name through the selectors that hold it.
+                    var text = parts.Count > Focused
+                        ? Rule(string.Join(", ", parts.Where(p => CssSelector.Of(p, sigil, name) < CssSelector.About.Excluded)), declarations, condition)
+                        : whole;
+                    // A rule that names a handful of classes is about them; one that lists
+                    // dozens — the forced-colours focus rule — is about none in particular,
+                    // and searching it made every class it names an equal hit.
+                    found.Rules.Add(new Named(about, named.Count <= Focused, text));
                 }
             }
 
-            foreach (var name in Regex.Matches(selector, @"#(-?[a-zA-Z][a-zA-Z0-9-]*)")
-                         .Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal))
-            {
-                if (!idDeclarations.TryGetValue(name, out var list))
-                {
-                    idDeclarations[name] = list = [];
-                    idLayers[name] = layer;
-                }
-
-                list.Add(Rule(selector, body, condition));
-            }
+            Add(classes, ClassName, '.');
+            Add(ids, IdName, '#');
         }
 
-        var classesFound = Selectors(declarations, layers, ".")
-            .Select(c => c with
-            {
-                AllDeclarations = focused.TryGetValue(c.Name, out var mine)
-                    ? string.Join("\n", mine)
-                    : c.AllDeclarations,
-            })
-            .ToList();
-        return (classesFound, Selectors(idDeclarations, idLayers, "#"));
+        return (Selectors(classes, parts: true), Selectors(ids, parts: false));
     }
 
     /// <summary>One selector family, as the index reports it.</summary>
     /// <remarks>
-    /// <paramref name="sigil"/> decides what a modifier is: <c>.card-head</c> is a
-    /// modifier of <c>.card</c>, while an id has no such family — nothing is a
-    /// modifier of <c>#blazor-error-ui</c>, and reporting one would invent a
+    /// <c>.card-head</c> is a part of <c>.card</c>, while an id has no such family —
+    /// nothing is a part of <c>#blazor-error-ui</c>, and reporting one would invent a
     /// relationship the sheet does not have.
     /// </remarks>
     private static List<IndexedClass> Selectors(
-        Dictionary<string, List<string>> declarations,
-        Dictionary<string, string> layers,
-        string sigil) =>
-        declarations.Select(entry => new IndexedClass(
-                Name: entry.Key,
-                Layer: layers[entry.Key],
-                // Capped: .btn appears in dozens of rules and an agent needs the
-                // shape, not the whole cascade.
-                Declarations: string.Join("\n", entry.Value.Take(12)),
-                Modifiers: sigil == "."
-                    ? declarations.Keys
-                        .Where(other => other.StartsWith(entry.Key + "-", StringComparison.Ordinal)
-                                        || other.StartsWith(entry.Key + "--", StringComparison.Ordinal))
-                        .OrderBy(m => m, StringComparer.Ordinal).ToList()
-                    : [],
-                UsedByExamples: [])
+        Dictionary<string, (string Layer, List<Named> Rules)> found, bool parts)
+    {
+        // Ordinal order puts every name behind the one that begins it, so a family is one run.
+        var names = found.Keys.Order(StringComparer.Ordinal).ToArray();
+        var classes = new List<IndexedClass>(names.Length);
+
+        for (var i = 0; i < names.Length; i++)
+        {
+            var name = names[i];
+            var (layer, rules) = found[name];
+
+            var own = new List<string>();
+            for (var j = i + 1; parts && j < names.Length && names[j].StartsWith(name, StringComparison.Ordinal); j++)
+                if (names[j][name.Length] == '-') own.Add(names[j]);
+
+            // The rule for the class alone, then its states, then the rest, each in the sheet's
+            // order. One that names it only to leave it out says nothing about it, unless it is all
+            // there is.
+            var about = rules.Where(r => r.About < CssSelector.About.Excluded).OrderBy(r => r.About).ToList();
+            if (about.Count == 0) about = rules;
+            var search = about.Where(r => r.Focused).ToList();
+
+            classes.Add(new IndexedClass(name, layer,
+                string.Join("\n", about.Take(ShownRules).Select(r => r.Rule)), own, [])
             {
-                AllDeclarations = string.Join("\n", entry.Value),
-            })
-            .OrderBy(c => c.Name, StringComparer.Ordinal)
-            .ToList();
+                MoreRules = Math.Max(0, about.Count - ShownRules),
+                AllDeclarations = string.Join("\n", (search.Count > 0 ? search : about).Select(r => r.Rule)),
+            });
+        }
+
+        return classes;
+    }
 
     /// <summary>The same relation as an example's class list, read the other way round.</summary>
     private static List<IndexedClass> WithUsage(
@@ -611,37 +678,32 @@ internal sealed class CatalogueIndex
     /// </remarks>
     private static IEnumerable<(string Selector, string Body, string Layer, string Condition)> Rules(string css)
     {
-        // One frame per open block: its prelude and where its body starts.
-        var frames = new List<(string Prelude, int BodyStart)>();
+        // One frame per open block: its prelude, where its body starts, and the layer and the
+        // conditions inside it.
+        var frames = new List<(string Prelude, int BodyStart, string Layer, string Condition)>();
 
         for (var i = 0; i < css.Length; i++)
         {
             if (css[i] == '{')
             {
-                frames.Add((css[LastBoundary(css, i + 1)..i].Trim(), i + 1));
+                var prelude = css[LastBoundary(css, i + 1)..i].Trim();
+                var (layer, condition) = frames.Count == 0 ? (string.Empty, string.Empty) : (frames[^1].Layer, frames[^1].Condition);
+                if (prelude.StartsWith("@layer", StringComparison.Ordinal)) layer = prelude[6..].Trim();
+                else if (prelude.StartsWith('@')) condition = condition.Length == 0 ? Squash(prelude) : $"{condition} {Squash(prelude)}";
+                frames.Add((prelude, i + 1, layer, condition));
             }
             else if (css[i] == '}')
             {
                 if (frames.Count == 0) continue;
-                var (selector, bodyStart) = frames[^1];
+                var (selector, bodyStart, layer, condition) = frames[^1];
                 frames.RemoveAt(frames.Count - 1);
 
                 // A dot or a hash: bare element rules carry no name to index, and an
                 // id-only rule is exactly the one that was invisible — every
                 // #blazor-error-ui rule was dropped here before it reached the walker's
                 // caller, which is why the tool could only answer notFound.
-                if (!selector.StartsWith('@')
-                    && (selector.Contains('.', StringComparison.Ordinal)
-                        || selector.Contains('#', StringComparison.Ordinal)))
-                {
-                    var layer = frames
-                        .Select(f => LayerBlock.Match(f.Prelude + "{"))
-                        .LastOrDefault(m => m.Success)?.Groups["layer"].Value ?? string.Empty;
-                    var condition = string.Join(" ", frames
-                        .Where(f => f.Prelude.StartsWith('@') && !f.Prelude.StartsWith("@layer", StringComparison.Ordinal))
-                        .Select(f => f.Prelude));
+                if (!selector.StartsWith('@') && selector.AsSpan().ContainsAny('.', '#'))
                     yield return (selector, css[bodyStart..i], layer, condition);
-                }
             }
         }
     }
@@ -654,14 +716,10 @@ internal sealed class CatalogueIndex
     }
 
     // A rule as the index reports it, inside the at-rules it sits in.
-    private static string Rule(string selector, string body, string condition)
-    {
-        var rule = $"{Squash(selector)} {{ {Squash(body)} }}";
-        return condition.Length == 0 ? rule : $"{Squash(condition)} {{ {rule} }}";
-    }
+    private static string Rule(string selector, string body, string condition) =>
+        condition.Length == 0 ? $"{selector} {{ {body} }}" : $"{condition} {{ {selector} {{ {body} }} }}";
 
-    private static string Squash(string s) =>
-        Regex.Replace(s, @"\s+", " ").Trim();
+    private static string Squash(string s) => Space.Replace(s, " ").Trim();
 
     /// <summary>
     /// <c>Data/class-states.json</c>, generated by <c>build/class-states.sh</c> from the same

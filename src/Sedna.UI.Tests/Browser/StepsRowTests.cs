@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A row of steps keeps its names whole in a narrow place: four or more stand under each other there, and beside
@@ -30,7 +30,7 @@ public class StepsRowTests : ScriptTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(320, 5, "ltr", 5)]
     [InlineData(320, 5, "rtl", 5)]
     [InlineData(320, 4, "ltr", 4)]
@@ -38,15 +38,13 @@ public class StepsRowTests : ScriptTestBase
     [InlineData(700, 5, "ltr", 1)]
     public async Task Every_name_is_whole_and_inside_the_row(int width, int count, string dir, int rows)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(width, count, dir));
         Assert.Equal($"{{\"rows\":{rows},\"broken\":0,\"outside\":0,\"width\":{width}}}", await page.EvaluateAsync<string>(Read));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stacked_connector_runs_from_the_marker_to_the_next_step()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(320, 4, "ltr"));
         var off = await page.EvaluateAsync<double[]>("""
             () => [...document.querySelectorAll('.steps > li:not(:last-child)')].flatMap(li => {

@@ -3,7 +3,7 @@
 <CatHead Title="Prose">
     Long-form text the app did not author &mdash; a release note, a knowledge-base article, an
     e-mail body &mdash; the passages marked in it, and a value the reader is not allowed to see. Rendered Markdown has its own
-    class, <a href="/markdown"><code>.markdown-body</code></a>, and looks identical.
+    class, <a href="/markdown"><code>.markdown-body</code></a>: the same headings, links, lists and quotes, a step smaller for a panel.
 </CatHead>
 
 <CatExample TExample="Examples.Prose.Prose" Title="Headings, lists and quotes" Demo="ex-demo--block">
@@ -16,7 +16,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Prose.Aligned" Title="Pictures beside text" Demo="ex-demo--block ex-demo--pad">
+<CatExample TExample="Examples.Prose.Aligned" Title="Pictures beside text" Demo="ex-demo--block ex-demo--pad" Width="wide">
     <p>
         <code>data-align</code> on an <code>&lt;img&gt;</code> is how a picture sits against its text:
         <code>start</code> and <code>end</code> float it to that edge with the text beside it,
@@ -27,7 +27,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Prose.Foreign" Title="HTML from somewhere else" Demo="ex-demo--block">
+<CatExample TExample="Examples.Prose.Foreign" Title="HTML from somewhere else" Demo="ex-demo--block" Width="narrow">
     <p>
         <code>.prose--foreign</code> adds <strong>containment</strong> on top of
         <code>.prose</code>'s typography: what a 3000px-wide table, an unbroken 400-character URL or
@@ -40,7 +40,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Prose.Changes" Title="What changed" Demo="ex-demo--block">
+<CatExample TExample="Examples.Prose.Changes" Title="What changed" Demo="ex-demo--block" Width="card">
     <p>
         <code>&lt;ins&gt;</code> and <code>&lt;del&gt;</code> mark the words added and removed
         between two versions of a text &mdash; a policy, a manual page, a contract &mdash; in prose
@@ -52,19 +52,19 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Prose.Marked" Title="Marked passages" Demo="ex-demo--block">
+<CatExample TExample="Examples.Prose.Marked" Title="Marked passages" Demo="ex-demo--block" Width="card">
     <p>
         <code>&lt;mark&gt;</code> picks out the words a query matched or the passage a citation refers to, in prose,
         rendered Markdown, a chat bubble or any running text, with no class. The current one among several &mdash; the
         match &ldquo;next&rdquo; stopped at, the source a citation opened &mdash; carries
         <code>aria-current="true"</code> and is ringed. The tint is said again by the line under it, so the passage
         survives forced colours and print, and one that wraps keeps both ends on every line.
-        <code>ISednaUi.RevealAsync</code> scrolls to it and leaves focus alone, as
+        <code>ISednaUi.ScrollToAsync</code> scrolls to it and leaves focus alone, as
         <a href="/agent-chat#citations-beside-their-source">citations beside their source</a> do.
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Prose.Redacted" Title="Redacted values" Demo="ex-demo--block">
+<CatExample TExample="Examples.Prose.Redacted" Title="Redacted values" Demo="ex-demo--block" Width="narrow">
     <p>
         A value deliberately withheld — a secret, a masked identifier, a field the reader's role
         cannot see. <strong>It must not merely look hidden:</strong> this class marks a placeholder

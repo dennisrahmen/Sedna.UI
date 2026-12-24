@@ -1,29 +1,31 @@
-<table class="table" role="grid" aria-label="Order ORD-4209, lines">
-    <thead>
-        <tr><th scope="col">Line</th><th scope="col" class="col-num">Quantity</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var line in _lines)
-        {
-            var bad = line.Quantity < 1;
-            var changed = line.Quantity != line.Saved;
-            <tr @key="line">
-                <td>@line.Name</td>
-                <td class="col-num" data-dirty="@changed" aria-invalid="@(bad ? "true" : null)">
-                    @line.Quantity
-                    @if (bad) { <span class="visually-hidden">, must be at least 1</span> }
-                    else if (changed) { <span class="visually-hidden">, changed</span> }
-                    <input class="cell-editor" type="number" min="1" @bind="line.Quantity"
-                           aria-invalid="@(bad ? "true" : null)" aria-label="@($"Quantity, {line.Name}")" />
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="card">
+    <table class="table" role="grid" aria-label="Order ORD-4209, lines">
+        <thead>
+            <tr><th scope="col">Line</th><th scope="col" class="col-num">Quantity</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var line in _lines)
+            {
+                var bad = line.Quantity < 1;
+                var changed = line.Quantity != line.Saved;
+                <tr @key="line">
+                    <td>@line.Name</td>
+                    <td class="col-num" data-dirty="@changed" aria-invalid="@(bad ? "true" : null)">
+                        @line.Quantity
+                        @if (bad) { <span class="visually-hidden">, must be at least 1</span> }
+                        else if (changed) { <span class="visually-hidden">, changed</span> }
+                        <input class="cell-editor" type="number" min="1" @bind="line.Quantity"
+                               aria-invalid="@(bad ? "true" : null)" aria-label="@($"Quantity, {line.Name}")" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 <div class="sedna-row sedna-mt-24">
-    <button class="btn btn--sm btn--brand btn--solid" type="button" disabled="@(!CanSave)" @onclick="Save">Save changes</button>
-    <button class="btn btn--sm" type="button" disabled="@(!Changed)" @onclick="Discard">Discard</button>
+    <button class="btn btn--brand btn--solid btn--sm" type="button" aria-disabled="@(CanSave ? null : "true")" @onclick="Save">Save changes</button>
+    <button class="btn btn--sm" type="button" aria-disabled="@(Changed ? null : "true")" @onclick="Discard">Discard</button>
 </div>
 
 @code {
@@ -42,6 +44,11 @@
     private bool Changed => _lines.Any(l => l.Quantity != l.Saved);
     private bool CanSave => Changed && _lines.All(l => l.Quantity >= 1);
 
-    private void Save() => _lines.ForEach(l => l.Saved = l.Quantity);
+    // aria-disabled and a check here, not `disabled`: the pressed button would lose the focus.
+    private void Save()
+    {
+        if (CanSave) _lines.ForEach(l => l.Saved = l.Quantity);
+    }
+
     private void Discard() => _lines.ForEach(l => l.Quantity = l.Saved);
 }

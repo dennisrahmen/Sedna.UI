@@ -47,14 +47,17 @@ A function does not cross the boundary; a handle does. Where a JavaScript member
 function, the C# member takes or returns data naming the same thing, and the script keeps the function
 in a table keyed by it.
 
-A call that waits on the reader passes a `CancellationToken`. Blazor applies a one-minute timeout to
-every interop call that does not.
+**A call that waits for a person or for work of any length takes a `CancellationToken`; every other call
+takes none.** Blazor stops an interop call after a minute, except one that is given a token, so a dialog,
+a file picker, a large graph's layout or an export takes one and waits as long as it has to, and a call that
+only changes something on the page takes none and cannot hang. `PublicSurfaceTests` names each call that
+takes one.
 
 ## The frame
 
 The frame is CSS classes: `.layout > .content > .page`, `aside.sidebar` with `.brand`, `nav.nav >
 .nav-scroll` and `.nav-tools`, `header.topbar` with its `.topbar-spacer`, `.user-widget`. The markup is
-on the catalogue's *Shell and nav* page, and the catalogue application writes exactly that markup by hand
+on the catalogue's *Shell* page, and the catalogue application writes exactly that markup by hand
 — so a regression in the frame shows up on the documentation site first.
 
 `.page` is the only scroll container; do not wrap it in another. `.collapsed` on `.sidebar` gives the
@@ -84,7 +87,7 @@ What the package ships that markup cannot express:
 
 | Member | Purpose |
 |---|---|
-| `ActiveLink.IsActive` / `CssClass` / `AriaCurrent` | Which navigation link is the current page |
+| `ActiveLink.IsActive` / `AriaCurrent` | Which navigation link is the current page |
 | `SednaSort` | Which column a table is sorted by: `AriaSort(column)`, `Toggle(column)`, `ToQuery()` / `FromQuery()` |
 | `SednaPager.Window(current, total, edge, around)` | Which page numbers and gaps a `.pagination` shows, with a constant slot count |
 | `SednaTabs.Tab` / `Panel` | A managed tablist's `role`, ids, `aria-selected`, `tabindex` and `hidden` |
@@ -145,18 +148,17 @@ widget's text at 56.25rem and 35rem. `.layout--compact-at-sm` moves the rail's w
 `.layout--compact-at-lg` to 75rem. **Opt-in**: applying it automatically would change how every
 released app looks on a narrow screen with no app edit.
 
-The rail is written once, in `19-frame-responsive.css`, inside `@container style(--sedna-rail: forced)`.
-A media rule per width sets `--sedna-rail: forced` on the layout and the property inherits, so a fourth
-width would be one more line, not a second copy of the rail.
+The responsive rail is written once for its three widths, in `19-frame-responsive.css`, inside
+`@container style(--sedna-rail: forced)`. A media rule per width sets `--sedna-rail: forced` on the layout and the
+property inherits, so a fourth width would be one more line.
 
 Two rules hold for any layout media query added later:
 
 - **Geometry only**, or a value that comes entirely from a token. A colour set inside a breakpoint is
   invisible to both a rebrand and a theme remap, and reappears at one window size.
   `Layout_media_queries_only_change_geometry` enforces it.
-- The responsive rail **duplicates** `12-frame-collapsed-rail.css`, because CSS cannot alias a selector
-  — there is no way to say "also apply the rail when this media query matches".
-  `The_responsive_frame_mirrors_the_collapsed_rail` fails when the two drift.
+- It repeats the declarations of `12-frame-collapsed-rail.css`, the rail the reader chooses, because CSS cannot
+  alias a selector. A change to one goes into both: `The_responsive_frame_mirrors_the_collapsed_rail` fails when the two drift.
 
 ## Cascade layers
 
@@ -192,13 +194,10 @@ blocks, each with the subtree form, as the rebrand recipe shows.
 **An unconditional rule of yours beats a library rule at any specificity.** The case to check is
 compact density: an app carrying its own `.table th, .table td { padding: 8px 12px }` or
 `.card-body { padding: … }` wins over the padding compact density remaps, so those tables and cards
-stop tightening. Delete the copied rule. The same goes for a `:root[data-density="compact"] .card-body`
-rule written before cards compacted on their own: it still wins, and now fights the library's value.
+stop tightening. Delete the copied rule, and any `:root[data-density="compact"] .card-body` rule.
 
-**A rule of yours outside the layers beats every library rule, button colours included.** A bare
-`a { color: inherit }` beats the white text of `a.btn.btn--solid` in the light variant, and a bare
-`a { text-decoration: underline }` underlines every `.btn` link. Write the rule for the elements it is for
-(`.prose a`) and never for a bare element.
+**A bare element selector reaches the library's controls**, button colours included:
+[getting started](getting-started.md#your-own-css) has the case.
 
 **`!important` is actively harmful here, not merely unnecessary.** Layer order *inverts* for important
 declarations, so an `!important` inside `sedna.paint` is harder for you to override than an ordinary
@@ -206,9 +205,10 @@ declaration. The library uses none, and a test enforces it.
 
 ## Focus rings
 
-Every focus ring in the library is a `box-shadow` in a brand ring token, never an `outline`.
-`71-forced-colors.css` restates each one as an `outline`, because `box-shadow` is not painted in
-forced colours.
+Every focus ring in the library is one `outline`, `--focus-ring-width` wide in `--focus-ring`. It stands
+`--focus-ring-offset` off the control, or `--focus-ring-inset` inside one whose box is clipped. A field
+that is typed or picked into rings on its own edge in `--field-ring`. Forced colours paint an outline, so
+nothing is restated for them.
 
 Two rules in `06-base-elements.css` decide when a ring appears at all:
 
@@ -226,7 +226,7 @@ A **roving-tabindex** widget is the exception the exclusions carve out: a `.tab`
 listbox option sits at `tabindex="-1"` and *is* reached, by arrow key. Every one of those is a control,
 so an interactive tag or any ARIA role keeps its ring.
 
-A **skip-link target** — `<main id="main" tabindex="-1">` — loses its ring, deliberately: it is a
+A **skip-link target** — `<main class="page" id="main" tabindex="-1">` — loses its ring, deliberately: it is a
 viewport-sized box that says nothing, `<main>` is not keyboard-operable, and the skip link itself keeps
 its ring while it is the focused control. To put it back, write `main:focus-visible { outline: … }` in
 your own stylesheet; it is unlayered and beats the library.
@@ -245,7 +245,7 @@ or a C# helper drives a widget, it writes the attribute itself; everywhere else 
 | Focus inside | `:focus-within`, on a field's or composer's frame | The browser |
 | Pressed (a toggle) | `[aria-pressed="true"]` — toggle buttons, segmented choices, swatches | The app; the script for a `data-reveal` and a `data-fullscreen` button |
 | Selected | `[aria-selected="true"]` — tabs, listbox options, the palette's and the search's rows, grid and tree rows | The script for `data-tabs`, the combo field, the palette, the header search, the grid, the tree and drag selection; the app elsewhere |
-| Current | `[aria-current]` with `page`, `true`, `date` or `location` — nav links, pager, calendar, contents | `ActiveLink` and `SednaPager` in C#; the script for scroll-spy contents (`location`); the app elsewhere |
+| Current | `[aria-current]` with `page`, `true`, `step`, `date` or `location` — nav links, tabs and chips that are links, pager, deck dots, calendar, contents | `ActiveLink` and `SednaPager` in C#; the script for scroll-spy contents (`location`); the app elsewhere |
 | Expanded | `[aria-expanded="true"]` — a menu's, popover's, combo's or area rail's trigger, a tree item, a fold | The script for every panel it opens; the app for one it opens itself |
 | Checked | `:checked`; `[aria-checked="true"]` and `"mixed"` on a tree's checkboxes | The browser; the script for the tree |
 | Invalid | `[aria-invalid="true"]` — fields, code and numeric inputs, table cells | The app, from its validation; the script for an e-mail combo (`data-combo-validate="email"`) holding an address that is not one |
@@ -288,11 +288,11 @@ and everything behind it is inert, so the script does nothing and does not cance
 - Tokens are declared in the library's `:root`, plus the light and colour-blind blocks.
 - Every class references tokens. The library CSS contains no colour literals outside the token
   declarations.
-- An app redefines tokens in its own stylesheet, loaded after the library. Normally the `--brand*` family,
-  `--accent` and `--sidebar-active`.
-- Some tokens are derived from others rather than restated. `--brand-tint`, `--brand-ring`,
-  `--brand-ring-soft`, `--brand-ring-check` and `--brand-glow` are `color-mix()` of `--brand-solid`, which
-  follows `--brand`, so redefining `--brand` carries all five. An app may still pin any of them to change the alpha.
+- An app redefines tokens in its own stylesheet, loaded after the library. Normally the main colours: `--brand`,
+  `--accent`, `--info`, `--go`, `--warn`, `--danger`, `--secret` and `--base`.
+- Some tokens are derived from others rather than restated. `--brand-tint`, `--brand-tint-strong`,
+  `--brand-tint-active` and `--brand-glow` are `color-mix()` of `--brand-solid`, which
+  follows `--brand`, so redefining `--brand` carries all four. An app may still pin any of them to change the alpha.
   A derived token serialises through `getComputedStyle` as `color(srgb …)` rather than `rgba(…)`; the
   painted result is unchanged, but a tool that compares computed-style *strings* will report a difference
   where there is none.
@@ -352,7 +352,7 @@ lose one, and the media condition is part of the contract.
 Generated by `build/export-tokens.sh` from the same parts as the stylesheet;
 `The_token_export_matches_the_stylesheet` fails on drift, and `verify-package.sh` asserts the path ships.
 
-#### Design Tokens format
+### Design Tokens format
 
 The same tokens ship in the [Design Tokens Community Group format](https://www.designtokens.org/),
 2025.10, beside the blocks export: `Sedna.UI.tokens.dtcg.json` and one
@@ -413,12 +413,14 @@ Two consequences for a rule that sets a control's height:
 - **Contrast has three values.** `"more"` is the high-contrast palette, `"off"` is the normal one whatever the
   system's `prefers-contrast` says, and `"system"` — no attribute — follows it. The stylesheet repeats the
   attribute's token blocks under `@media (prefers-contrast: more)` while the attribute is absent, so the
-  system's setting works without script. Only a stored choice writes the attribute; with nothing stored a
-  host page's own `data-contrast` stands. A theme's roles stand aside in `"more"` and under the system's
+  system's setting works without script. A theme's roles stand aside in `"more"` and under the system's
   setting unless the attribute is `"off"`.
+- **What the host page says for itself stands while nothing is stored**: `dir`, `data-contrast`, `data-density`,
+  `data-cvd` and the app's own `data-app-*` on `<html>`. A stored choice is written over it, and taking the
+  choice back — `sednaUi.settings.save('dir', null)`, here or in another tab — brings the page's own back.
 - **An app's own preferences ride along.** The boot tag's `data-app-attrs="mochi"` names them;
   `boot.js` writes `<prefix>mochi` to `<html data-app-mochi>` before first paint, and
-  `settings.apply()` keeps the attribute in step — set from storage, removed when nothing is stored.
+  `settings.apply()` keeps the attribute in step with storage.
   Names are validated to `^[a-z][a-z0-9-]*$`; the value is only ever an attribute value.
 - **`ISednaSettings` is the C# view of the same state** — `Current`, setters, and a `Changed` event.
   `StartAsync()` in `OnAfterRenderAsync(firstRender)` reads the browser and subscribes; the service
@@ -465,14 +467,12 @@ library never infers a document's direction or language from the browser's. Neve
 The theme name with nothing stored is `SednaUiOptions.Default` — the theme `SednaUiBrand.ToCss`
 emits at bare `:root`. It reaches the browser twice, because the boot script runs before any interop
 can: `data-theme-default` on the boot script tag, and `themeDefault` from `ISednaUi.ConfigureAsync()`.
-Both fall back to `sedna`, so an app that changes neither behaves as before.
+Both fall back to `sedna`.
 
 Consuming apps select on `:root[data-variant="light"], :root [data-variant="light"]` to brand the light
 palette — the page, and a subtree that names the light variant — so that selector has to match whenever
 the light palette is in use. The dark values of tokens that differ by variant go in
-`:root, :root :where([data-variant="dark"])`. The two used to be one attribute (`data-theme` took
-`dark`/`light` directly), which is why there was nowhere to put a second theme; splitting them is a
-breaking change, permitted pre-1.0 (see [releasing](releasing.md)).
+`:root, :root :where([data-variant="dark"])`.
 
 `prefers-color-scheme` resolves into `data-variant` inside `boot.js`, never as a `@media` block —
 a media block would make the light palette reachable without the attribute, and every consuming app's
@@ -535,7 +535,7 @@ x-height of the text around it. A sans part inside monospace text takes `--font-
 A theme is data, not a stylesheet: a name and a `SednaColours`, the eight main colours (`Base`, `Brand`,
 `Accent`, `Info`, `Go`, `Warn`, `Danger`, `Secret`) and a ninth categorical hue, `Indigo`. The stylesheet
 works every ramp step and role out of them, in both variants, so a theme names no step and both variants
-exist by construction. `SednaTheme.Sedna` is `SednaColours.Sedna`; `SednaThemeTests` asserts it matches
+exist by construction. A role a ramp cannot express goes in `DarkRoles` and `LightRoles`. `SednaTheme.Sedna` is `SednaColours.Sedna`; `SednaThemeTests` asserts it matches
 the literals in `00-palette.css`.
 
 `SednaPalette(colours)` works the same ramps out in C#, for reading what a theme resolves to — in a test,
@@ -548,28 +548,11 @@ var ramp = SednaRamp.FromMain("#2f6fed");
 `FromMain` follows `docs/BRANDING.md` §2: step N has the same relative luminance for every hue, a main
 colour is kept wherever it already reads, and the algorithm is the stylesheet's own, held equal to it by
 `ColourFormulaTests` in both engines. It is implemented over a direct sRGB ⇄ OKLCH conversion, not a
-package: the library takes no third-party dependency (see [the token contract](#the-token-contract) above).
+package: the library takes no third-party dependency (see [the C# surface](#the-c-surface)).
 `SednaRamp.Surface(base)` is the neutral spine. Neither pins a step: a colour the design mandates is the
 main colour itself, and is used as it is.
 
-A role a ramp cannot express goes in `DarkRoles` and `LightRoles`, as before.
-
-Register themes and emit the palette CSS:
-
-```csharp
-// Program.cs
-builder.Services.AddSednaUi(o =>
-{
-    o.Themes  = [SednaTheme.Sedna, myTheme];
-    o.Default = "sedna";
-});
-```
-
-```razor
-<head>
-    <SednaBrandStyle />
-</head>
-```
+How an app registers themes is in [getting started](getting-started.md#the-branding-service).
 
 `SednaBrandStyle` reads the registered themes from DI and renders one `<style>`: `:root { … }`
 for `Default`'s main colours, then `:root[data-theme="<name>"] { … }` for every other registered theme —
@@ -598,12 +581,11 @@ A panel's primary action is a filled button in its semantic colour.
 
 | Layer | z-index | What sits there |
 |---|---|---|
-| Local stacking inside a component | 0, 1, 2, 3 | **not the overlay scale** — see the note below |
+| Local stacking inside a component | -1, 0, 1, 2, 3 | **not the overlay scale** — see the note below |
 | Topbar | 60 | `.topbar`, `.fab`, `.back-to-top`, a stuck `.page-head--collapse` |
 | User widget | 200 | `.user-widget` |
-| Drawer scrim | 480 | `.drawer-scrim` |
 | Drawer panel | 490 | `.drawer`, `.modal--floating` |
-| Modal backdrop | 500 | `.modal-backdrop` |
+| Full-window layer | 500 | a `dialog.modal` while it closes, `.dropzone--page`, a full-screen `.md-editor` |
 | Spotlight | 510 | `.spotlight-hole`, `.spotlight-tip` |
 | Popover, dropdown menu | 550 | `.menu`, `.search-panel`, `.popover`, `.form-combo-panel`, the user widget's own panel, an opened `.page-toc--rail` |
 | Toast | 600 | `.toast-stack` |
@@ -649,17 +631,16 @@ pinned column, which is sticky on both axes and has to beat the other header cel
 first in DOM order, so at an equal z-index every one of them paints over it. That is the whole reason
 the band is three wide rather than two.
 
-**The pinned column starts at `1` and not at `0`, and the difference is not cosmetic.** `0` is not
+**The pinned column starts at `1` and not at `0`.** `0` is not
 above `auto`: a positioned child of an ordinary cell — a `.segmented-option`, a `.switch`, a
 `.menu-anchor` — paints in the same step of the stacking order as a `z-index: 0` stacking context, and
-the tie is broken by tree order, so every such control in a column to the right of the pinned one slid
-over the top of it as the table scrolled. It read as the pinned cell being transparent. `0` stays on
-the scale for a component that wants a floor of its own.
+the tie is broken by tree order, so such a control in a column to the right would slide over the pinned
+cell as the table scrolls. `0` stays on the scale for a component that wants a floor of its own.
 
 What the flat list does not say:
 
 - **`.topbar` (60) and `.user-widget` (200) create stacking contexts.** A panel nested inside either is
-  ordered *within* that context, so its z-index is local and cannot lift it above a modal backdrop. A
+  ordered *within* that context, so its z-index is local and cannot lift it above the rest of the page. A
   dropdown that must escape belongs in the top layer instead.
 - **The top layer ignores z-index entirely.** An element promoted by `popover` or `dialog.showModal()`
   paints above every non-top-layer element regardless of this scale, and among top-layer elements the
@@ -669,7 +650,7 @@ What the flat list does not say:
   `.spotlight-hole` and `.spotlight-tip` into the top layer after the dialog, as manual popovers, and
   moves the bubble into the dialog — everything outside an open modal dialog is inert, and inertness
   follows the DOM rather than the paint order, so raising alone leaves the bubble visible and dead.
-  Rung 510 is what applies to every other step, including one over a `.modal-backdrop` div at 500.
+  Rung 510 is what applies to every other step.
 - **The library's toast stack leaves the scale too.** `sednaUi.toast` makes its `.toast-stack` a
   manual popover and re-shows it for every toast, so it is promoted above any dialog opened since.
   While a modal `<dialog>` is open the stack is moved into the one on top — for the spotlight's reason:
@@ -683,17 +664,17 @@ What the flat list does not say:
   positioned panel is laid out inside the nearest scroll container and counts towards its scrollable
   overflow, so a menu opened from a toolbar, from a `.sedna-scroll-x` around a table or from any app
   container with an `overflow` of its own both grew that container a scrollbar and was clipped at its
-  edge. It stays on rung 550, and `position-visibility: anchors-visible` hides it when its trigger
+  edge. It stays on rung 550, and `position-visibility`, at its initial value, hides it when its trigger
   scrolls out — a fixed panel does not travel with its anchor's scroller. `.user-widget > .menu` keeps
-  its own `position: absolute` anchoring: the widget is not a scroll container.
+  its own `position: absolute` anchoring: the widget is not a scroll container. `data-menu-toggle` opens
+  both, and `22-menu.js` leaves the user widget's panel out of the top layer.
 - **An open dropdown and submenu are raised into the top layer.** Fixed still follows its containing
   block: an ancestor with a `transform`, `filter` or `contain` becomes the containing block of
-  everything fixed inside it, and its `overflow` then clips the panel — a submenu in the notification
-  inbox was cut at the inbox's edge. `22-menu.js` gives an open `.menu-anchor > .menu` and its
+  everything fixed inside it, and its `overflow` then clips the panel. `22-menu.js` gives an open `.menu-anchor > .menu` and its
   `.menu-sub` `popover="manual"` and `data-menu-raised`, and shows them, so nothing they sit in can
   clip or move them; 58-menu.css undoes the platform's popover styles for `[data-menu-raised]` and the
   panel keeps its anchor positioning. A panel drawn in the flow — the phone's sheet submenu — is not
-  raised. A menu at a point is `.menu[popover]` without the marker, and stays what it was.
+  raised. A menu at a point is `.menu[popover]` without the marker.
 
 ## JavaScript
 
@@ -702,14 +683,16 @@ What the flat list does not say:
 | Member | Purpose |
 |---|---|
 | `configure(options)` | Storage prefix, notification icon, language cookie, default theme name, and the toast stack's close label (`toastDismissLabel`), pile (`toastPile`) and limit (`toastLimit`) |
-| `settings` | `load()`, `save(key, value)`, `apply()`, `onChange(fn)` → unsubscribe. Keys: `theme`, `variant`, `cvd`, `contrast`, `density`, `dir`, `lang` |
-| `tips` | Hover-hint engine. Set `tips.gate = el => bool` to suppress hints conditionally; `tips.setEnabled(bool)` switches them all, and is what `ISednaUi.SetTipsEnabledAsync` calls. The bubble is hoverable, describes its trigger with `aria-describedby` while it shows, is inert and empty once hidden, shows on keyboard focus only (`:focus-visible`) and takes `data-tip-pos` of `top`, `bottom`, `left`, `right`, `inline-start` or `inline-end` (a rail link's default). `tips.at(rect, text, pos)` shows the same bubble beside a rectangle that is no element — a record on the graph's canvas — and `tips.hide()` takes it down |
+| `settings` | `load()`, `save(key, value)` — null takes the reader's choice back, so the default applies —, `apply()`, `onChange(fn)` → unsubscribe. Keys: `theme`, `variant`, `cvd`, `contrast`, `density`, `dir`, `lang` |
+| `tips` | Hover-hint engine. Set `tips.gate = el => bool` to suppress hints conditionally; `tips.setEnabled(bool)` switches them all, `tips.enabled` says which, and is what `ISednaUi.SetTipsEnabledAsync` calls. The bubble is hoverable, describes its trigger with `aria-describedby` while it shows, is inert and empty once hidden, shows on keyboard focus only (`:focus-visible`) and takes `data-tip-pos` of `top`, `bottom`, `left`, `right`, `inline-start` or `inline-end` (a rail link's default). `tips.at(rect, text, pos, of)` shows the same bubble beside a rectangle that is no element — a record on the graph's canvas; a press or the focus inside `of`, the element it belongs to, leaves it standing — and `tips.hide()` takes it down |
 | `toast(message, options)` | Creates and reuses its own `.toast-stack[data-sedna-toasts]`, and leaves any stack the app wrote alone. The stack is a manual `popover` in the top layer, moved into the topmost open modal `<dialog>` while one is open. Returns its own remover, whose `id` names the toast; `timeout: 0` stays until dismissed; `dismissLabel` — or `configure({ toastDismissLabel })` — names the close button. `toast.show(message, options)` returns the id, `toast.dismiss(id)` removes it early, `toast.replace(id, message, options)` changes it in place or shows a new one when it has gone. `toast.present(template, data, options)` is a toast the app wrote: it clones the `<template>` (an element or an id) into the same stack, fills its `data-*` slots with text and puts `href` on its `[data-href]` link, and returns the id — 0 for no such template; `options.replace` puts it in the place of the toast it names, keeping the id. A control in it with `data-toast-value` ends it with that value and a `.toast-close` with null, and `toast.result(id)` is a promise of how a toast ended — answered at once for one already gone. With `configure({ toastPile: true })` the stack is `.toast-stack--pile`, opened by the CSS under the pointer or the focus, and every toast in an open pile holds its timer; `configure({ toastLimit: n })` shows the newest n and marks the older ones `data-toast-queued`, held until they show. A toast with a `.toast-close` can be swiped toward the inline end: the script writes `--toast-swipe`, `--toast-swipe-progress` and `data-toast-swiping`, and dismisses it as its close button would past a distance or a speed. `ISednaUi.PresentToastAsync`, `SednaToast.ResultAsync` and `ReplaceFromTemplateAsync` from C# |
 | `modal` | The presenter for an app's own `<dialog>` — `.modal`, `.drawer`, `.sheet`, `.lightbox`. `show(id)` → `showModal()`, or `show()` for a dialog with `data-modeless`, returning a promise of its `returnValue` once it closes, or `null` for a close without one; a second `show` on an open dialog joins the first wait. `close(id, value)` → `close(value)`. `idle(id)` resolves once a closed dialog's transition has finished. An id that is not a `<dialog>` warns in the console and resolves `null` — an exception crossing the interop boundary from a Blazor handler tears down the circuit. `data-close-guard` on a `<dialog>` refuses its `cancel`, so no close request — Escape, a sheet swipe, a `request-close` command — closes it, and the app's `@oncancel` decides. The script refuses it because Razor renders `@oncancel:preventDefault` as a literal attribute. On an open modal it also turns Escape into `requestClose()`, whose `cancel` is always cancelable — Chromium otherwise stops honouring the refusal after a few presses without a click between. Escape another handler cancelled, or meant for an open popover, is left alone. A click on the backdrop closes a modal `.modal`, `.drawer` or `.sheet` as Escape does — the default, with nothing to write: a close request with no `returnValue`, so `show()` resolves `null` for both, and on a guarded dialog it raises `cancel` and the app decides. A press and a release both have to land on the backdrop, so a drag from a field out to it closes nothing. `closedby="closerequest"` opts a dialog out — Escape still closes it — and `closedby="none"` gives up Escape too; the script reads the platform's attribute so the default is the same in every engine, and an explicit `any` is left to the platform. A dialog opened without a modal (`data-modeless`) has no backdrop and closes on a click on the page beside it only with `closedby="any"`. A `.lightbox` fills the screen and has no backdrop, so with `closedby="any"` a click whose press and release both land on its `.lightbox-stage` or its own ground beside the picture is the same close request (`requestClose()`). A closing `.drawer` or `.sheet` slides out over the duration it slid in, from where it rests, and its backdrop fades with it; in an engine without `overlay` the script holds the closed dialog displayed, slides it out and dims the page with a fading shadow, from the transform transition's own timing, and reduced motion removes both. While any element carries both `data-close-guard` and `data-dirty` — a `<form>` holding unsaved work — `beforeunload` is refused, so the browser asks before a reload, a closed tab or a link out of the app. `data-dirty` is the app's, written and removed as the work is changed and saved; nothing tracks it. A Blazor navigation does not unload the page and is `NavigationLock`'s to ask about |
 | `checks` | A field of checkboxes, keyed by the `name` its items post among the checkboxes of the same `<fieldset>` (else `<form>`, else page). A `[data-check-all="<name>"]` checkbox ticks or clears every item of that name and follows them — ticked when every changeable item is, `indeterminate` when some are; a `[data-check-count="<name>"]` element shows its `data-check-format` with `{n}` ticked and `{m}` in all, written into the text node already there; a `[data-check-exclusive]` item clears the others of its name when ticked, and is cleared when one of them is. A checkbox with an `aria-checked` the app rendered gets `indeterminate` to match it — set while it is `mixed` — so its native state never disagrees with it. A box it changes gets a bubbling `change`; a disabled or `aria-readonly` one is never changed. Followed on every `change`, `reset` and render that adds markup. `refresh()` |
+| `range` | What the stylesheet cannot read off a range input: on a `.form-range-box` the ends of the fill (`--range-start`, `--range-end`) and on each `.form-range-bubble` the thumb's place (`--range-at`), as ratios of the track. Of two inputs in a box, one moved past the other is put level with it before a binding hears the `input`. An element with `data-range-value` in a bubble, or in an `<output class="form-range-value">` whose `for` names the range, shows the value, and the whole readout is copied into the range's `aria-valuetext`. Followed on every `input`, `reset` and render. `refresh()` for a page that set a value from code |
+| — | `23-composer.js` adds no member. In the textarea of a `.chat-composer[data-enter-submit]` Enter presses the submit button, after a `change`, and Shift+Enter starts a line; nothing is sent while the button is disabled or busy, or while the composer offers Stop |
 | — | `21-dependent.js` adds no member. It sets `inert` on a `.choice-dependent--dim` while its option is off — on, for `.choice-dependent--off` — where the stylesheet's `interactivity: inert` has no effect, marking what it set with `data-sedna-inert` so an `inert` the app wrote is never taken away. A `.form-error` or `.form-warning` between the option and the block keeps the pair, and a section's body pairs with a `.form-check` or `.switch` in the section's legend — a checkable `.form-section--box`. |
 | `groups` | Folds a grouped list's group: a `[data-group-toggle]` inside a `.sticky-group-head` flips its `aria-expanded` on a click (not with `data-group-toggle="managed"`), and the rows up to the next head carry `data-group-hidden` while it is false — re-applied after every render, so a rendered `aria-expanded` and a row added to a folded group are followed. `toggle(button)`, `refresh()` |
-| `menu` | Delegated dropdowns. `closeAll()`, for after a navigation. An open dropdown or submenu is put in the top layer (`popover="manual"`, marked `data-menu-raised`), so no panel it sits in can clip it. In every open menu ↑ ↓ Home End move between items, and → ← enter and leave a `.menu-sub` opened by a `[data-menu-sub]` item, whose `aria-expanded` says whether it is shown; Escape in a submenu closes that level only. ↓ ↑ on the button that opens a menu open it and enter it at its first or last item, and the focus returns to the button after a choice. The pointer holds a submenu open through `data-hover` on its anchor, written from the pointer's own events, because `:hover` and `:focus-within` do not reach the anchor from inside a submenu in the top layer in Chromium. A submenu is held (`data-closing`) while the pointer is inside the polygon of its position when it left the row and the submenu's four corners, and a neighbouring row's submenu waits meanwhile (`data-sub-waiting` on the menu). The hold ends when the pointer leaves the polygon or rests for `--menu-sub-close-delay` (default 50 ms, a registered `<time>`) without coming nearer, and the row the pointer is on then opens its own submenu at once; returning to the row or reaching the submenu ends it too. A `.menu[popover]` opened at a point carries `data-menu-at-point`, and one opened by its `popovertarget` button is placed against the button. A menu opened while a pointer is down opens when it lifts, and a finger held on a `[data-menu-context]` element for `ui._.hold` asks for it (iOS sends no `contextmenu`). `--menu-sub-close-delay` is read in ms or s. `data-menu-context="<id>"` opens a `.menu[popover]` at the pointer on a right-click, or under the element for ContextMenu and Shift+F10, through an invisible `.menu-point` anchor; `openAt(panel, x, y, on)` does the same from script, with elements or ids, and returns whether a menu opened (`ISednaUi.OpenMenuAtAsync` from C#). A letter typed on an item moves to the next item whose label (`data-label`, else its text) starts with it, through the same typeahead as the tree. An `<input data-menu-filter>` inside a `.menu` filters its items with `ui._.score` as the reader types: a miss is `hidden`, as is a `.menu-label` with nothing left under it and every `.menu-sep`, the panel carries `data-menu-empty` while nothing matches, which shows the app's `.menu-empty` row, and the menu opens with the filter cleared and focused; Down leaves it for the first item, Up from that item returns, and Enter chooses the first item. The Tab or Shift+Tab that takes the focus out of an open menu — a dropdown, one at a point, a `.menu[popover]` a `popovertarget` button opened — closes it, and the focus goes on where the key sent it. Below 768px a dropdown and a menu at the pointer are a bottom sheet in the stylesheet; a press on the dimmed page above a dropdown's sheet lands on the panel's own `::before` and closes it like any press outside |
+| `menu` | Delegated dropdowns. `closeAll()`, for after a navigation. An open dropdown or submenu is put in the top layer (`popover="manual"`, marked `data-menu-raised`), so no panel it sits in can clip it. In every open menu ↑ ↓ Home End move between items, Page Up and Page Down go to the ends, and → ← enter and leave a `.menu-sub` opened by a `[data-menu-sub]` item, whose `aria-expanded` says whether it is shown; Escape in a submenu closes that level only. ↓ ↑ on the button that opens a menu open it and enter it at its first or last item, and the focus returns to the button after a choice. The pointer holds a submenu open through `data-hover` on its anchor, written from the pointer's own events, because `:hover` and `:focus-within` do not reach the anchor from inside a submenu in the top layer in Chromium. A submenu is held (`data-closing`) while the pointer is inside the polygon of its position when it left the row and the submenu's four corners, and a neighbouring row's submenu waits meanwhile (`data-sub-waiting` on the menu). The hold ends when the pointer leaves the polygon or rests for `--menu-sub-close-delay` (default 50 ms, a registered `<time>`) without coming nearer, and the row the pointer is on then opens its own submenu at once; returning to the row or reaching the submenu ends it too. A `.menu[popover]` opened at a point carries `data-menu-at-point`, and one opened by its `popovertarget` button is placed against the button. A menu opened while a pointer is down opens when it lifts, and a finger held on a `[data-menu-context]` element for `ui._.hold` asks for it (iOS sends no `contextmenu`). `--menu-sub-close-delay` is read in ms or s. `data-menu-context="<id>"` opens a `.menu[popover]` at the pointer on a right-click, or under the element for ContextMenu and Shift+F10, through an invisible `.menu-point` anchor; `openAt(panel, x, y, on)` does the same from script, with elements or ids, and returns whether a menu opened (`ISednaUi.OpenMenuAtAsync` from C#). A letter typed on an item moves to the next item whose label (`data-label`, else its text) starts with it, through the same typeahead as the tree. An `<input data-menu-filter>` inside a `.menu` filters its items with `ui._.score` as the reader types: a miss is `hidden`, as is a `.menu-label` with nothing left under it and every `.menu-sep`, the panel carries `data-menu-empty` while nothing matches, which shows the app's `.menu-empty` row, and the menu opens with the filter cleared and focused; Down leaves it for the first item, Up from that item returns, and Enter chooses the first item. The Tab or Shift+Tab that takes the focus out of an open menu — a dropdown, one at a point, a `.menu[popover]` a `popovertarget` button opened — closes it, and the focus goes on where the key sent it. Below 768px a dropdown and a menu at the pointer are a bottom sheet in the stylesheet; a press on the dimmed page above a dropdown's sheet lands on the panel's own `::before` and closes it like any press outside |
 | `popover` | A `.popover` opened from something that cannot be a `popovertarget` button. `data-popover="<id>"` on any element opens and closes that popover by click, Enter or Space and anchors it there through `showPopover({ source })`, and writes `aria-expanded` and `aria-controls` on a trigger that is a button, a link or `role="button"` (a row or a hover-only trigger gets neither); a trigger nested in the trigger the card is open at leaves the card where it is; the click is taken, so a trigger inside a link does not follow it. `show(panel, trigger)`, `hide(panel)`, `toggle(panel, trigger)`, `triggerOf(panel)`. With `data-popover-hover` it is a hover card: it opens after `--hover-delay` under a resting pointer or on focus, stays while the pointer is on the card, and a click pins it until a second click on the trigger closes it. `data-popover-hover="only"` opens it on hover and focus alone: a click neither opens nor pins it, is left to the trigger's own action, and closes the card. A finger has no hover: a touch held on a hover card's trigger for 500ms opens the card pinned, the click that follows the press is taken so neither a link nor an `"only"` trigger's own action fires, and the platform's long-press menu is refused; a card opened that way reopens when the release light-dismisses it, until the next press or key. Any number of triggers may name one panel: open at one and opened at another, it closes and opens again there, and a trigger inside another open popover opens it as that popover's child (`showPopover({ source })`). A panel with `data-popover-for` is filled per trigger: before it opens, a bubbling `sedna-popover-fill` is dispatched on the trigger with `trigger` (its id) and `popover` (the panel's id); the panel opens when its `data-popover-for` reads the trigger's id, which the app writes in the render that fills it — at once when it already does — and a request the reader has left, or a newer one replaced, opens nothing. A trigger with no id opens the panel as it is, with a console warning. A hover card does not open on hover or focus while another `auto` popover is open that it would close — a menu, a picker, a pinned card — unless the trigger or the card is inside it; an unpinned hover card gives way. A pinned card stays at the trigger it was pinned at |
 | — | `22-anchored.js` adds no member. It closes an open `.menu`, `.popover` or `.form-combo-panel` when a scroll moves its trigger — for a menu opened at a point, the element it is about, or any scroll outside it when it is about none — because an anchored `position: fixed` panel's offset is computed at reveal and never recomputed while the anchor scrolls — see the anchor-positioning note above |
 | — | `22-scroll-edge.js` adds no member. It marks every `.sedna-scroll-x` with `data-scroll-start` / `data-scroll-end` as it scrolls, which is what a pinned table column's edge shadow reads in an engine without `scroll-state()` container queries — WebKit — and agrees with the query where it exists |
@@ -721,22 +704,22 @@ What the flat list does not say:
 | `tabs` | Delegated tabs with the arrow/Home/End keyboard contract. `select(tabOrPanelId)`. `data-tabs="managed"` hands the selection to the app: the keys move focus and click the tab, and the script writes no `aria-selected`, `tabindex` or `hidden`. The arrows follow the tablist's `aria-orientation` and leave Alt, Ctrl and Meta alone; a disabled or `aria-disabled` tab is passed over and cannot be selected; the selected tab is scrolled into view; and the panels a tab hides are `hidden="until-found"`, so find-in-page searches them and a match selects its tab (`beforematch`; a click in a managed list) — `SednaTabs.Panel` renders it, and an engine without the value hides them as `hidden` does |
 | `grid` | A `table[role="grid"]` is one tab stop: the cell that holds it has `tabindex="0"`, every other cell `-1`, and the controls inside cells `-1` too. ← → ↑ ↓ move between cells (mirrored right to left), Home/End to the row's ends, Ctrl/⌘+Home/End to the grid's, Page Up/Down by the rows its scroller shows, never under a pinned column or a sticky header; Enter or F2 on a cell moves into its control and Escape back. With `aria-multiselectable="true"`, Shift with a move or a click selects a rectangle as `aria-selected` on each cell, cleared by a plain move or Escape. A cell holding a `.cell-editor` edits in place on Enter, F2 or a double-click: the script writes `data-editing` on the cell and focuses the editor; Enter commits, Tab commits and edits the next cell, Escape restores the value it began with and fires `input`, and committing is the editor's own `change` on blur. A `<tr data-editing>` the app renders is a row in edit mode: its controls stay in the tab order, focus moves to its first editor, and Enter and Escape in an editor click its `[data-row-save]` and `[data-row-cancel]`. After any render the cell at the same row and column takes the tab stop, and the focus if it fell to the page. A sticky `<tfoot>` (`.table--sticky-foot`) is kept clear like a sticky header. A `table[role="treegrid"]` is the same grid over body rows carrying `aria-level` and, on a branch, `aria-expanded`: on the row's tree cell — the one holding `.tree-toggle`, else the first — → opens a closed branch and ← closes an open one or goes to the parent row's tree cell (mirrored right to left), Enter on a tree cell with nothing to edit or press and a click on the toggle open and close; the script owns `hidden` on the body rows, showing a row while every branch above it is open, and dispatches `sedna-tree-expand` / `sedna-tree-collapse` on the row with `item` (`data-value`, else the tree cell's text) and `lazy`, marking a `data-tree-lazy` row `aria-busy="true"` until the app renders rows under it or drops the attribute. `range(grid)` → `{ top, left, bottom, right }` (rows as `table.rows` counts them, columns counting spans) or null; `expanded(grid)` → the open branches' values in document order; `refresh(grid?)`. A header cell that is a `data-drag-item` is picked up with Space while Enter still moves into its controls, and every key is the drag's while one is under way; a `.col-resize` grip keeps the arrows along its axis and Home. Sort, filter and page are the app's own state; the script holds none of them |
 | `nav` | The nav filter, the area rail, the bottom bar and region keys. `filter(input, query?)` narrows the `.nav` behind a `data-nav-filter` input to the links whose label or `data-keywords` contain every word typed, and returns how many match; Enter follows the first, Escape clears, and following a link clears. It writes `data-filtering` and `data-nav-miss` and the CSS does the rest, so a closed `.nav-group` shows its matches without its `open` changing. `showArea(itemOrPanelId)` shows the panel a `data-nav-area` rail item controls and hides the rest. A `.bottombar` with `data-hide-on-scroll` gets `data-away` while the scroller it shares a container with moves down, loses it on the way up, and loses it when focus enters the bar. F6 and Shift+F6 move focus between the frame's regions, and `moveRegion(step)` does the same from code, answering the region or null — see [Moving between regions](#moving-between-regions). The filter tests containment rather than calling the palette's ranker, because a filter shows every hit at equal weight and has no bottom for a weak one to sink to |
-| `listbox` | The keyboard and the choice behind a `.listbox` (`role="listbox"` of `role="option"` rows), delegated from `document`: `values(listbox)` → the `data-value`s (else the text) of the rows chosen, in document order. One tab stop with `aria-activedescendant` and `data-active` on the row the keyboard is on; arrows, Home, End, typeahead, Space, Shift and Ctrl/⌘ + A. The script writes `aria-selected` and sends a bubbling `change` and `sedna-listbox-select` `{ listbox, values }` after each change. A listbox posts nothing |
+| `listbox` | The keyboard and the choice behind a `.listbox` (`role="listbox"` of `role="option"` rows), delegated from `document`: `values(listbox)` → the `data-value`s (else the text) of the rows chosen, in document order. One tab stop with `aria-activedescendant` and `data-active` on the row the keyboard is on; arrows, Home, End, typeahead, Space, Shift and Ctrl/⌘ + A. The script writes `aria-selected` and sends a bubbling `change` and `sedna-listbox-select` `{ values }` after each change. A listbox posts nothing |
 | `transfer` | Names the rows chosen in a `.transfer`'s first list for its second: `add(host)`, `remove(host)`, each returning how many rows were named. Delegated from `[data-transfer-add]` / `[data-transfer-remove]` and from a double-click on a row. The script moves nothing: it dispatches a bubbling, cancelable `sedna-transfer` with `{ direction, values }` on the `[data-transfer]` container and the app moves the rows. `data-transfer-managed` on the container is for static markup with no framework: the script moves the rows itself after the event, unless it was cancelled (alphabetically only where the destination was already sorted), sends `change` on both lists, and a delegated `formdata` listener posts the destination whole under a select's `name` or a listbox's `data-transfer-name`. Selection is the platform's and nothing stays chosen after a move. The nearest `[data-transfer-live]` is filled with the app's sentence (`data-transfer-added`, `-removed`, `-none`; `{count}`, `{items}`, `{from}`, `{to}`) |
 | — | `23-days.js` adds no member. A `.cal-month`, `.cal-months` or `.cal-years` whose days, months or years are `button.cal-day` / `button.cal-pick` keeps one tab stop — the button with `aria-pressed="true"`, else `aria-current`, else the first enabled — written as `tabindex`, and moves it with the arrow keys (mirrored in a right-to-left page), Home and End; a disabled button is passed over. Up and Down go to the nearest button in the row above or below. A month of events, whose days are not buttons, is left alone |
 | `select` | `refresh(root?)` → how many it fixed. Fills in the `<selectedcontent>` clone a customizable `<select>` should have made and Blazor's render prevents, leaving the closed box blank. Runs on load and after any render that adds nodes; an app calls it only for a select it moved into place some other way |
 | `selection` | A selection toolbar. Text the reader selects inside an element with `data-selection-toolbar="<id>"` opens the app's toolbar of that id — a `.selection-toolbar`, a manual `popover` — once the selection is made, placed in JavaScript above the selection's rectangle, below it where there is no room above, clamped into the viewport, with `data-side` saying which; a selection is no element, so it cannot be an anchor. It closes when the selection collapses or leaves the element, on Escape, a scroll, and when focus leaves it, and is placed again on a resize. Alt+F10 moves focus into it, ← → Home End move inside it (mirrored right to left) and Escape gives focus back. A press on a `[data-selection-action]` control in it closes it and dispatches a bubbling `sedna-selection` on the toolbar with `action`, `text`, `item` — the `data-selection-item` of the element the whole selection sits in, or null — and `source`, the host's id or null. A selection in a field inside the host is the field's. `current()` → `{ text, item, source }` or null, `close()` |
 | `ghost` | Ghost text: a `textarea[data-suggestion]` inside a `.ghost-field` shows the rest of the app's suggestion after the caret, in the field's `.ghost-text` mirror, while it has the focus, the caret is at the end and what is typed starts the suggestion, ignoring case. The script writes the reader's text and the rest as the mirror's `data-ghost-typed` and `data-ghost-rest`, which the stylesheet draws, copies the textarea's font, spacing, padding and border widths onto it and lays it over the textarea's box. Tab writes the rest into the value and dispatches a bubbling `input`; Escape, or typing something the suggestion does not start with, dismisses it until the app writes a different one. The field's `[data-ghost-live]` element is the app's live region: the script writes its `data-ghost-said` sentence (`{suggestion}` filled in), or the suggestion, once when a suggestion appears — in an empty field too — and empties it when the suggestion goes. Textarea only; accepting is not undoable by the browser. `refresh(textarea)`, `accept(textarea)` → whether there was one, `dismiss(textarea)` |
-| `mention` | Mentions: "@" in a `textarea[data-mention]` (or an input) opens the app's `.menu` whose id it names, filtered with the palette's matcher against each item's `data-label` or text and its `data-mention-value`. The focus stays in the field, which points at the `data-active` item with `aria-activedescendant`; Up and Down move, Enter or Tab writes `@value ` in place of what was typed and dispatches `input` — taking the key from every other handler while open — and Escape closes until the next "@". `close()` closes an open list. Placed by `.mention-field` in CSS; nothing measures the caret |
+| `mention` | Mentions: "@" in a `textarea[data-mention]` (or an input) opens the app's `.menu` whose id it names, filtered with the palette's matcher against each item's `data-label` or text and its `data-mention-value`. The focus stays in the field, which points at the `data-active` item with `aria-activedescendant`; Up and Down move, Page Up and Page Down go to the ends, Enter or Tab writes `@value ` in place of what was typed and dispatches `input` — taking the key from every other handler while open — and Escape closes until the next "@". `close()` closes an open list. Placed by `.mention-field` in CSS; nothing measures the caret |
 | `palette` | Command palette over the app's own `<dialog class="palette" data-palette>`, opened by Ctrl/⌘-K once commands exist and a palette is in the page — unless what has the focus handled the key first, as the rich-text editor does for its link form: `register(list)`, `open()` → false with no palette, `close()`, `back()` → false on the root, `rank(query, page?)`. Rows are cloned from the dialog's `<template data-palette-item>`, `-group`, `-empty`, `-separator`, `-loading` and `-crumb`, with `data-label`, `data-note`, `data-icon`, `data-group` and `data-query` slots; the script adds the combobox/listbox roles and the selection state. A command with `opens` opens the page of commands whose `page` names it (its `run`, if any, is called as the page opens); Backspace in an empty input, Escape and a `data-palette-back` button go back one page, and Escape on the root closes. The script removes `hidden` from `data-palette-path` on a page and fills `data-palette-trail` with a crumb per page opened. While the dialog has `aria-busy="true"` the list ends with the loading row and the empty row is held back. A `pinned` command is never ranked and follows the matches. Separators and groups show only while nothing is typed; the arrow keys wrap. With `data-palette-source="server"` the app renders the rows and the script keeps the keyboard, the active row and the focus over them; a pick closes the dialog unless the row has `data-palette-keep`. What was found is said through the app's `[data-palette-live]` region, from `data-say-results`, `data-say-empty` and `data-say-loading` (`{count}`, `{query}`) |
 | `search` | Header search behind a `data-search` input: `register(items)`, `rank(query)`, `close()`. The results panel is the app's `[data-search-panel]` — named by `data-search="<id>"`, else the one in the box, else the first in the page — filled from its `<template data-search-item>`, `-empty` and `-more` (`data-title`, `data-code`, `data-meta`, `data-tag`, `data-query`, `data-count`). Placed under the box unless it carries `.search-panel--anchored`. With `data-search-source="server"` on the input the app renders the rows and the script keeps the rest. `[data-search-live]` says what was found, as the palette's region does |
-| `drag` | Drag and drop of the app's own items between `data-drag-zone`s: mouse and pen after a few pixels, a finger after `ui._.hold` (on a `data-drag-handle`, at once), and Space / arrows / Space or Escape from the keyboard, announced through the app's `[data-drag-live]` region in its own sentences. It moves no node: it writes `data-dragging`, `data-drop-state`, `data-drop-over` and `data-drop-edge`, raises a pointer-carried item into the top layer as a manual `popover` with its box in `--drag-*` custom properties, holds its slot open on a neighbour with `data-drag-slot`, clears all of it, then dispatches `sedna-dragstart` (cancelable), `sedna-drop` on the zone landed in (`item`, `items`, `type`, `from`, `to`, `index`, `fromIndex`, `keyboard`, `fromSlot`, `effect`; only when the item moved or was copied) and `sedna-dragend`, each with `effect`. `index` counts the destination without the item. An item lifted while selected — `aria-selected="true"`, or a checked `input[data-drag-select]` inside it — carries its zone's whole selection: `items` lists every id carried in document order (`[item]` when alone), `index` counts the destination without any of them, a zone is valid only if it takes all of them, the others are marked `data-drag-carried` and the lifted item `data-drag-count`, and `{items}` gives the count to an announcement. `data-drag-effect="copy"` on the zone a drag starts from, or on the item, makes it a copy: `effect` is `"copy"` in all three events, the original and what it carries stay where they are marked `data-drag-copy` — under a pointer it is raised but pinned over its own place, following it when anything scrolls, and its `::before` carries its name from `--drag-name` — the zone it came from does not take it, and `sedna-dragend` names the original's own place; `data-drag-effect="move"` on an item overrides its zone. A zone carrying its own `data-drag-pickup`, `data-drag-move`, `data-drag-drop` or `data-drag-cancel` is announced in that sentence rather than the live region's for that zone. Page Up and Page Down from a zone the item cannot land in go to the nearest zone that takes it before or after it in the document. Zones sharing `data-drag-group` trade items, `data-drag-accept` restricts them by `data-drag-type`, and no item is offered a zone inside itself. Scrolls any scroller the pointer is held against. Focus returns to the item once the app has re-rendered it. `data-drag-handle="pointer"` is a handle for the pointer alone — a header cell's sort button drags the column and still sorts — and the keyboard picks up the item itself. A zone with `data-drag-axis="slot"` is a place an item is put — a calendar's day or half hour — rather than a list it joins: a slot under an item that refuses the drop still takes it, `sedna-drop` adds `fromSlot` (the slot the drag started over: under the pointer, or under the item's start from the keyboard; null for any other drop), a drop back on it sends nothing, and the keyboard starts on it and moves to the nearest slot in the arrow's direction on screen. A zone with `data-drag-axis="cells"` is a `.panel-grid`: it takes only its own panels, one at a time, and only while it carries `data-arrange` and is not stacked; a panel lifts into the top layer as any item does, the cell its corner is nearest is the target, the others make room through `panels` (below) and the grid marks the cell; the arrows move it a column across — mirrored right to left — or to the next row where it lands elsewhere; `{column}` and `{row}` fill an announcement; `sedna-drop` adds `x`, `y` and `panels`, the whole arrangement, `index` is the panel's place in its reading order, and a drop that changes no panel sends nothing. A table's header row with `data-drag-axis="x"` reorders its header cells: a cell is carried along its row and never raised, and a press on a `[data-resize]` grip inside an item resizes instead. A pick-up key another part has already handled (`defaultPrevented`) picks nothing up. `cancel()`, `active()` → the dragged item's id or null, `move(item, to, index)` → whether the item moved: it sends `sedna-dragstart`, `sedna-drop` and `sedna-dragend` with `keyboard` false and moves no node, for a button the app writes where dragging is not the only way; it works for a list, a slot (a calendar's day or hour; `index` is ignored) and a panel grid (`index` is the cell in reading order, row * columns + column). An item given by its id is the first with that id inside `to` when a zone is given, else the first in the document. A refused move is silent. Only the pointer that lifted an item carries it, a touch drag arms nothing to swallow a click, and the scroll at an edge follows the time a frame took and ignores the app's `scroll-behavior`. The handle that picked an item up from the keyboard carries `aria-pressed="true"`, a drop or a cancel is announced under a pointer too, and the touch listener that stops the page scrolling sits on each zone. |
-| `resize` | A handle the app writes, `[data-resize="--property"]` with `role="separator"`, resizes its parent — or the element `data-resize-on` names — by writing that custom property in pixels: by drag, snapped to `data-resize-step` (8), bounded by `aria-valuemin`/`aria-valuemax`, else by the handle's registered `--resize-min`/`--resize-max` lengths (a `.col-resize` grip takes its column's `--col-min`/`--col-max`); by the arrow keys, a step or four with Shift; Home or a double-click removes it. `aria-orientation` picks the axis, `data-resize-measure` the child whose size it starts from. The app writes the starting `aria-valuenow`, which a focusable separator needs; the script keeps it current and dispatches a bubbling `sedna-resize` with `property`, `value` (null once reset), `folded` and `key` — the handle's `data-resize-key`, a table column's name, or null. Alt+Shift with an arrow on the element a grip is the direct child of — a header cell — moves it a step, and Alt+Shift+Home resets it; in a keyboard grid the grip keeps the arrows along its axis and Home. `data-resize-fold="<px>"` folds instead of resizing when a drag ends below it, or an arrow key asks for less at the minimum: the size goes back to what it was, `folded` is true, and the app folds it — a card takes `.card--folded`; `data-resize-folding` is on the handle while a drag is below it. A card's handle may write `--card-max-height` instead of `--card-height`, making the height a ceiling. `data-resize` naming two properties — inline size, then block size — is a corner: both axes at once, each with the bounds, step and `aria-valuenow` of the handle on the same element that writes that property alone, one `sedna-resize` per property changed, no fold. A handle on a `.panel-grid` panel writing `--panel-w` or `--panel-h` counts in cells and hands the size to `panels`: `aria-valuemin`/`aria-valuemax` are cells, `data-panel-ratio` on the panel keeps its shape to the nearest row, `sedna-resize` carries `value` in cells, `key` as the panel's id and `panels`, the app's property and the handle's `aria-valuenow` are left for the app to render, Home resets nothing, and outside arrange mode it does nothing. `reset(handle)` `step(handle, n)` grows the target by `n` steps of `data-resize-step` — cells on a panel grid — or shrinks it for a negative `n`, and sends the `sedna-resize` a drag that ended there does, for a button the app writes where dragging is not the only way. Only the pointer that pressed moves and ends a resize. `data-resize-step` and `data-resize-fold` may be written in `rem` (`1.5rem`), which the script resolves against the root font size, a bound in rem goes in `--resize-min` or `--resize-max`, an `aria-value*` is always a number, and `sedna-resize` carries the step's size in pixels as `step`, so an app that sizes in hours or lines divides `value` by it and never needs the pixels of a rem (`SednaResizeEventArgs.Step`) |
+| `drag` | Drag and drop of the app's own items between `data-drag-zone`s: mouse and pen after a few pixels, a finger after `ui._.hold` (on a `data-drag-handle`, at once), and Space / arrows / Space or Escape from the keyboard, announced through the app's `[data-drag-live]` region in its own sentences. It moves no node: it writes `data-dragging`, `data-drop-state`, `data-drop-over` and `data-drop-edge`, raises a pointer-carried item into the top layer as a manual `popover` with its box in `--drag-*` custom properties, holds its slot open on a neighbour with `data-drag-slot`, clears all of it, then dispatches `sedna-dragstart` (cancelable), `sedna-drop` on the zone landed in (`item`, `items`, `type`, `from`, `to`, `index`, `fromIndex`, `keyboard`, `fromSlot`, `effect`; only when the item moved or was copied) and `sedna-dragend`, each with `effect`. `index` counts the destination without the item. An item lifted while selected — `aria-selected="true"`, or a checked `input[data-drag-select]` inside it — carries its zone's whole selection: `items` lists every id carried in document order (`[item]` when alone), `index` counts the destination without any of them, a zone is valid only if it takes all of them, the others are marked `data-drag-carried` and the lifted item `data-drag-count`, and `{items}` gives the count to an announcement. `data-drag-effect="copy"` on the zone a drag starts from, or on the item, makes it a copy: `effect` is `"copy"` in all three events, the original and what it carries stay where they are marked `data-drag-copy` — under a pointer it is raised but pinned over its own place, following it when anything scrolls, and its `::before` carries its name from `--drag-name` — the zone it came from does not take it, and `sedna-dragend` names the original's own place; `data-drag-effect="move"` on an item overrides its zone. A zone carrying its own `data-drag-pickup`, `data-drag-move`, `data-drag-drop` or `data-drag-cancel` is announced in that sentence rather than the live region's for that zone. Space or Enter on an item that is held in place says the region's `data-drag-locked`, with `{item}`, where the app wrote it. Page Up and Page Down from a zone the item cannot land in go to the nearest zone that takes it before or after it in the document. Zones sharing `data-drag-group` trade items, `data-drag-accept` restricts them by `data-drag-type`, and no item is offered a zone inside itself. Scrolls any scroller the pointer is held against. Focus returns to the item once the app has re-rendered it. `data-drag-handle="pointer"` is a handle for the pointer alone — a header cell's sort button drags the column and still sorts — and the keyboard picks up the item itself. A zone with `data-drag-axis="slot"` is a place an item is put — a calendar's day or half hour — rather than a list it joins: a slot under an item that refuses the drop still takes it, `sedna-drop` adds `fromSlot` (the slot the drag started over: under the pointer, or under the item's start from the keyboard; null for any other drop), a drop back on it sends nothing, and the keyboard starts on it and moves to the nearest slot in the arrow's direction on screen. A zone with `data-drag-axis="cells"` is a `.panel-grid`: it takes only its own panels, one at a time, and only while it carries `data-arrange` and is not stacked; a panel lifts into the top layer as any item does, the cell its corner is nearest is the target, the others make room through `panels` (below) and the grid marks the cell; the arrows move it a column across — mirrored right to left — or to the next row where it lands elsewhere; `{column}` and `{row}` fill an announcement; `sedna-drop` adds `x`, `y` and `panels`, the whole arrangement, `index` is the panel's place in its reading order, and a drop that changes no panel sends nothing. A table's header row with `data-drag-axis="x"` reorders its header cells: a cell is carried along its row and never raised, and a press on a `[data-resize]` grip inside an item resizes instead. A pick-up key another part has already handled (`defaultPrevented`) picks nothing up. `cancel()`, `active()` → the dragged item's id or null, `move(item, to, index)` → whether the item moved: it sends `sedna-dragstart`, `sedna-drop` and `sedna-dragend` with `keyboard` false and moves no node, for a button the app writes where dragging is not the only way; it works for a list, a slot (a calendar's day or hour; `index` is ignored) and a panel grid (`index` is the cell in reading order, row * columns + column). An item given by its id is the first with that id inside `to` when a zone is given, else the first in the document. A refused move is silent. Only the pointer that lifted an item carries it, a touch drag arms nothing to swallow a click, and the scroll at an edge follows the time a frame took and ignores the app's `scroll-behavior`. The handle that picked an item up from the keyboard carries `aria-pressed="true"`, a drop or a cancel is announced under a pointer too, and the touch listener that stops the page scrolling sits on each zone. |
+| `resize` | A handle the app writes, `[data-resize="--property"]` with `role="separator"`, resizes its parent — or the element `data-resize-on` names — by writing that custom property in pixels: by drag, snapped to `data-resize-step` (8), bounded by `aria-valuemin`/`aria-valuemax`, else by the handle's registered `--resize-min`/`--resize-max` lengths (a `.col-resize` grip takes its column's `--col-min`/`--col-max`); by the arrow keys, a step or four with Shift; Home or a double-click removes it, and `aria-valuenow` is then the size drawn. Escape during a drag puts the size back and sends nothing. `aria-orientation` picks the axis, `data-resize-measure` the child whose size it starts from. The app writes the starting `aria-valuenow`, which a focusable separator needs; the script keeps it current and dispatches a bubbling `sedna-resize` with `property`, `value` (null once reset), `folded` and `key` — the handle's `data-resize-key`, a table column's name, or null. Alt+Shift with an arrow on the element a grip is the direct child of — a header cell — moves it a step, and Alt+Shift+Home resets it; in a keyboard grid the grip keeps the arrows along its axis and Home. `data-resize-fold="<px>"` folds instead of resizing when a drag ends below it, or an arrow key asks for less at the minimum: the size goes back to what it was, `folded` is true, and the app folds it — a card takes `.card--folded`; `data-resize-folding` is on the handle while a drag is below it. A card's handle may write `--card-max-height` instead of `--card-height`, making the height a ceiling. `data-resize` naming two properties — inline size, then block size — is a corner: both axes at once, each with the bounds, step and `aria-valuenow` of the handle on the same element that writes that property alone, one `sedna-resize` per property changed, no fold. A handle on a `.panel-grid` panel writing `--panel-w` or `--panel-h` counts in cells and hands the size to `panels`: `aria-valuemin`/`aria-valuemax` are cells, `data-panel-ratio` on the panel keeps its shape to the nearest row, `sedna-resize` carries `value` in cells, `key` as the panel's id and `panels`, the app's property and the handle's `aria-valuenow` are left for the app to render, Home resets nothing, and outside arrange mode it does nothing. `reset(handle)` `step(handle, n)` grows the target by `n` steps of `data-resize-step` — cells on a panel grid — or shrinks it for a negative `n`, and sends the `sedna-resize` a drag that ended there does, for a button the app writes where dragging is not the only way. Only the pointer that pressed moves and ends a resize. `data-resize-step` and `data-resize-fold` may be written in `rem` (`1.5rem`), which the script resolves against the root font size, a bound in rem goes in `--resize-min` or `--resize-max`, an `aria-value*` is always a number, and `sedna-resize` carries the step's size in pixels as `step`, so an app that sizes in hours or lines divides `value` by it and never needs the pixels of a rem (`SednaResizeEventArgs.Step`) |
 | `move` | A `dialog.modal[data-movable]` the reader moves: a press on its `.modal-header`, except on a control in it, drags it; a `[data-move-handle]` button in the header takes the arrow keys, a step or four with Shift, and Home puts it back; Escape during a drag puts it back where the drag began and closes nothing. It writes `--move-x` and `--move-y` on the dialog, in pixels, and keeps them when it closes; the header never leaves the window, checked again when the dialog opens and the window resizes. An open `.modal--floating` also gets `--float-index`, the lowest number no other open one has, which offsets it. `by(dialog, x, y)` moves it by pixels within the same bounds and `reset(dialog)` puts it back, each taking the element or its id and returning whether it moved, for a button the app writes where dragging is not the only way |
 | `panels` | The layout of a `.panel-grid`. `arrange(panels, columns, moved)` → new `{ id, x, y, w, h }` in reading order: `moved` (its id, and any of x, y, w, h) is put first, a panel in its way goes down below it, then every panel floats up until it rests on the top or a panel above it; the moved one wins a tie on its row unless it moved down. Pure; `SednaPanels.Arrange` is the same in C#, held to the same cases. `drag` and `resize` preview through it: they write `--panel-preview-x/y/w/h` on every panel and `--panel-drop-x/y/w/h` on the grid, never the app's `--panel-*`, and once a drop or resize is reported hold the preview until the app writes a panel's `style`, adds or removes a panel, or three seconds pass, then clear it |
 | `dropzone` | Delegated drag-and-drop for a `data-dropzone` zone: maintains `.dropzone--over`, hands a dropped file to the zone's own `input[type=file]` as a `change` event. `data-dropzone="page"` on the app's overlay makes the whole window the target: it carries `.dropzone--over` while files are dragged over the window, until they leave it, drop, the drag ends or Escape, and a drop outside an ordinary zone goes to the input `data-dropzone-input` names, else the overlay's own. `reset()` clears the highlight |
-| `output` | Follow-tail for a `data-follow` output pane or `.chat` thread: sticks to the newest line, also while text grows inside it or the pane changes size, releases when the reader scrolls up, re-attaches when they scroll back down. `data-follow` is the app's switch — removing it stops following, adding it again jumps to the newest line. While the reader is scrolled away the pane carries `data-follow-paused`, which shows a `.output-jump` or `.chat-jump` button, and a bubbling `sedna-follow` event with `detail.following` fires on each change. Opening a row's `<details>` past the bottom releases following, and an open menu in the pane holds it still. A `data-output-follow` button follows the pane its `aria-controls` names, or the one in its `.output-panel`, `.chat-pane` or `.chat-flyover`. `follow(pane)`, `isFollowing(pane)` |
-| `workflow` | Keeps the step at work in view in a `.workflow` with `data-follow`: the last step marked `running`, else the last `waiting`, else the first `next`. When states change it scrolls the diagram — never the page — until that step's node is in the middle, smoothly unless the reader asked for reduced motion, and lands a smooth scroll at once where the tab is not painted. A scroll that follows the reader's own input and takes the step out of view releases following: the diagram carries `data-follow-paused` and a bubbling `sedna-follow` fires with `detail.following`, as for an output pane; scrolling the step back into view follows again. A scroll the reader did not start never releases it. `data-follow` is the app's switch, and adding it again goes to the step at work. A `data-workflow-follow` button follows the diagram its `aria-controls` names, or the nearest following diagram around it. It also marks each part of every `.workflow` — a step, a fork, a loop — more than half a view out of sight `data-workflow-away`, swept on a scroll, a resize or a change inside a diagram and never per frame; the stylesheet lets the browser skip rendering such a part, at the size it had, and a part in view is never contained. `follow(canvas)`, `isFollowing(canvas)` |
+| `output` | Follow-tail for a `data-follow` output pane or `.chat` thread: sticks to the newest line, also while text grows inside it or the pane changes size, releases when the reader scrolls up, re-attaches when they scroll back down. `data-follow` is the app's switch — removing it stops following, adding it again jumps to the newest line. While the reader is scrolled away the pane carries `data-follow-paused`, which shows a `.output-jump` or `.chat-jump` button, and a bubbling `sedna-follow` event with `detail.following` fires on each change. Opening a row's `<details>` past the bottom releases following, and an open menu in the pane holds it still. A `data-follow-resume` button follows the pane its `aria-controls` names, or the one in its `.output-panel`, `.chat-pane` or `.chat-flyover`. `follow(pane)`, `isFollowing(pane)` — whether it has `data-follow` and the reader has not scrolled away |
+| `workflow` | Keeps the step at work in view in a `.workflow` with `data-follow`: the last step marked `running`, else the last `waiting`, else the first `next`. When states change it scrolls the diagram — never the page — until that step's node is in the middle, smoothly unless the reader asked for reduced motion, and lands a smooth scroll at once where the tab is not painted. A scroll that follows the reader's own input and takes the step out of view releases following: the diagram carries `data-follow-paused` and a bubbling `sedna-follow` fires with `detail.following`, as for an output pane; scrolling the step back into view follows again. A scroll the reader did not start never releases it. `data-follow` is the app's switch, and adding it again goes to the step at work. A `data-follow-resume` button follows the diagram its `aria-controls` names, or the nearest following diagram around it. It also marks each part of every `.workflow` — a step, a fork, a loop — more than half a view out of sight `data-workflow-away`, swept on a scroll, a resize or a change inside a diagram and never per frame; the stylesheet lets the browser skip rendering such a part, at the size it had, and a part in view is never contained. `follow(canvas)`, `isFollowing(canvas)` — as for a pane: whether it has `data-follow` and the reader has not scrolled away |
 | `fullscreen` | A button with `data-fullscreen` puts the element its `aria-controls` names — else the whole page — into full screen, and takes it out again; its `aria-pressed` follows, however the reader leaves. Full screen needs the reader's press, so it cannot start from a timer or on load. Make the element a surface: it is shown alone on a black backdrop. `toggle(element?)` resolves whether the element is in full screen afterwards; `isOn(element?)` |
 | `codeBlock` | `toggle(block, expanded?)` — expands or collapses a `.code-block--clamped`. Delegated from `[data-code-expand]` |
 | `clamp` | Show more for a clamped block. A `[data-clamp-toggle]` button opens and closes the `.text-clamp-2` / `.text-clamp-3` block its `aria-controls` names — else the element just before it — by flipping its own `aria-expanded` and writing `data-clamp-open` on the block, which lifts the clamp. The labels are the app's, `.text-clamp-more` and `.text-clamp-less`, shown by `aria-expanded`. While the block is closed and its text fits, the button carries `data-clamp-fits` and is hidden; that is measured on load, when content arrives and when the block changes size. `toggle(button, open?)` returns whether it is open afterwards; `refresh(root?)` measures again and returns how many toggles there are |
@@ -744,22 +727,22 @@ What the flat list does not say:
 | — | `29-fragment.js` adds no member. A click on a link written as a bare fragment (`href="#main"`) whose target is on the page is cancelled, and the target is scrolled to and focused — under `<base href="/">` the link would otherwise open the start page, and Blazor's own same-page jump never moves focus. `#top`, where no element has that id, scrolls the scroller the link is in — `.page`, a `.sedna-scroll` or the document — back to its start and focuses it. A modified click, a click another handler already cancelled, and a fragment naming no element are left alone. The address does not change |
 | — | `29-spy.js` adds no member. A nav carrying `data-spy` lists the page's sections as bare fragment links, and the link to the section the reader is in carries `aria-current="location"`: the one whose heading most recently came into the top two fifths of what scrolls it — the frame's `.page`, a `.sedna-scroll` or the document — as an `IntersectionObserver` reports, the first link before any heading has arrived and the last once the scroller is at its end. A click on one of the links makes it current until the reader scrolls again. Where the nav scrolls on its own — a `.page-toc` held beside the page, or its rail opened — the current link is kept in view inside it, never by moving the page. Lists and headings a render adds or replaces are picked up as they land |
 | — | `Sedna.UI.lib.module.js`, the Blazor initializer, wires `data-status-action` — `resume`, `retry`, `reload` or `dismiss` — in the reconnect and error bars with one delegated click handler: `resume` and `retry` call `resumeCircuit()` and `reconnect()` on the object the framework handed the initializer and reload when they fail, `dismiss` hides the `#blazor-error-ui` it is in. It works while the circuit is down and under a Content Security Policy without `'unsafe-inline'` |
-| — | `29-sticky.js` adds no member. It measures the sticky parts and writes each size, as a `-measured` property that the stylesheet's own height token is made of (`--table-head-height` is `--table-head-measured`), so a height an app sets itself is not replaced, on the element whose contents the part covers: a `.toolbar--sticky`'s height as `--toolbar-sticky-measured` on its parent (which `--toolbar-sticky-height`, `--toolbar-sticky-reach`, and so a `.table--sticky` head in that parent, read), a form actions row's as `--form-actions-measured`, a `.table--sticky` head, filter row, group row and foot as `--table-head-measured`, `--table-filter-measured`, `--table-group-measured` and `--table-foot-measured` on the table, the foot of the lowest `.sticky-group-head` as `--group-head-measured`, and `.cal-agenda-head` and `.chat-day` heights. Each part states how far it reaches as `--sticky-reach-start` / `--sticky-reach-end`, which every focusable element and every `[id]` inside takes as `scroll-margin-block`, so focus and a link to a heading stop short of the part. It measures again when a part changes size, when content lands, and when a render puts a host's `style` back, and takes a value off a host whose part has gone. Without it the stylesheet assumes one line of each |
+| — | `29-sticky.js` adds no member. It measures the sticky parts and writes each size, as a `-measured` property that the stylesheet's own height token is made of (`--table-head-height` is `--table-head-measured`), so a height an app sets itself is not replaced, on the element whose contents the part covers: a `.toolbar--sticky`'s height as `--toolbar-sticky-measured` on its parent (which `--toolbar-sticky-height`, `--toolbar-sticky-reach`, and so a `.table--sticky` head in that parent, read), a form actions row's as `--form-actions-measured`, a `.table--sticky` head, filter row, group row and foot as `--table-head-measured`, `--table-filter-measured`, `--table-group-measured` and `--table-foot-measured` on the table, the foot of the lowest `.sticky-group-head` as `--group-head-measured`, and `.cal-agenda-head`, `.cal-week-head` and `.chat-day` heights. A table's pinned columns get their width as `--table-pin-start-measured` and `--table-pin-end-measured`. Each part states how far it reaches as `--sticky-reach-start` / `--sticky-reach-end`, which every focusable element and every `[id]` inside takes as `scroll-margin-block`, so focus and a link to a heading stop short of the part; `--sticky-reach-inline-start` / `--sticky-reach-inline-end` do the same sideways. It also writes `data-table-wide` on a card, or a card's body, whose table is wider than it, and the stylesheet lets that one scroll. It measures again when a part changes size, when content lands, and when a render puts a host's `style` back, and takes a value off a host whose part has gone. Without it the stylesheet assumes one line of each |
 | — | `29-time.js` adds no member. It keeps every `<time datetime>` with `data-relative` (time since) or `data-countdown` (time left) current from one timer, which sleeps until the soonest element changes — the next whole unit, or the next unit taking over — and not at all while the page is hidden. The words are the app's: a format per unit — `data-seconds`, `data-minutes`, `data-hours`, `data-days`, `data-weeks`, `data-months`, `data-years` — with `{n}` where the number goes, and optionally one per plural category of the nearest `lang`, `data-minutes-one` and `-two`, `-few`, `-many`, `-zero`. The script picks the unit, formats the number with `Intl.NumberFormat` and writes the result into the element's own text node; a unit with no format is counted in the next smaller one that has one, and an element with no formats is left alone. Counts are whole units rounded down; a countdown never shows zero before it is zero, and at zero dispatches a bubbling `sedna-countdown-end` with `detail.until` once per element and `datetime`. Elements a render adds, and a `datetime`, format or `lang` it changes, are picked up as they land |
 | `spotlight` | Tour geometry and the input model, not the sequence. `at(hole, target, { pad, include, scroll })` positions `.spotlight-hole` over an element, a list of them or a selector — correctly inside a CSS-zoomed frame — and returns the rectangle; `scroll: 'nearest'` or `'center'` brings the target into view first, once per step under `follow` — `null` when nothing visible is left; `tipAt(tip, rect, { placement, gap, margin, boundary })` places the bubble on any of the four sides, flips it when the side does not fit, clamps it into the viewport — or into `boundary` — and reports the side used; `follow(hole, target, opts)` keeps both attached across scroll, resize, re-render and a dialog opening or closing, `focus: true` moves the keyboard focus into the bubble and back at `stop()`; returning `{ update, stop, side }`; `lock(opts)` / `unlock()` make the rest of the page inert and gate hover hints. A step whose target is inside an open modal `<dialog>` raises the hole and the bubble into the top layer after it and moves the bubble inside, and puts both back when the step leaves or the dialog closes. The steps, the copy and the order stay the app's |
-| `graph` | The graph's front door. It finds every `[data-graph]`, starts each as it comes within a screen of the viewport — importing `Sedna.UI.graph.js` and the engine, relative to itself, the first time — delegates the `data-graph-*` controls from `document`, and takes a graph down when its element leaves the document. `get(elOrId)` resolves the graph's handle, `init(root)` starts every graph in `root` at once, `invoke(id, method, args)` is the bridge `ISednaGraphs` calls, and `release()` — called by `Sedna.UI.lib.module.js` once Blazor has started — ends the wait on a prerendered page, where graphs are held so they are drawn once, in the markup the interactive render leaves. The handle, the controls and the events are in [graph.md](graph.md) |
+| `graph` | The graph's front door. It finds every `[data-graph]`, starts each as it comes within a screen of the viewport — importing `Sedna.UI.graph.js` and the engine, relative to itself, the first time — delegates the `data-graph-*` controls from `document`, and takes a graph down when its element leaves the document. `get(elOrId)` resolves the graph's handle, `init(root)` starts every graph in `root` at once, `invoke(id, method, args)` is the bridge `ISednaGraphs` calls. The handle, the controls and the events are in [graph.md](graph.md) |
 | `editor` | The rich-text editor's front door: `get(el or id)` resolves the editor's handle — `state()`, `html()`, `set(html)`, `insert(text)`, `insertImage(url, alt, width, height)`, `insertVideo(url, label, width, height)`, `mentions(list)`, `focus()`, `enable(on)`, `quill`, `destroy()` — starting it if need be; `init(root?)` starts every editor in `root` at once; `invoke(id, method, args)` is the `ISednaEditors` bridge. See `docs/editor.md` |
 | `chart` | The chart's front door. It registers `[data-chart]` with the surface loader, which imports `Sedna.UI.chart.js` the first time a page shows one, gives each chart `role="application"` and a tab stop the moment it is found, and delegates the legend's `data-chart-toggle` buttons from `document`. `get(elOrId)` resolves the chart's handle — `element`, `type`, `data`, `set(data)`, `reset()`, `toggle(name, shown)`, `redraw()` — starting it if need be; `init(root)` starts every chart in `root` at once. The markup, the keyboard and the event are in [charts.md](charts.md) |
 | — | `45-orb.js` adds no member. It is the orb's front door: it registers `[data-orb]` with the surface loader, which imports `Sedna.UI.orb.js` the first time a page shows one, and gives each orb `role="img"` the moment it is found. The app's `aria-label` names it, and its attributes drive it — see [orb.md](orb.md) |
 | — | `47-signature.js` adds no member. It is the signature pad's front door: it registers `[data-signature]` with the surface loader, which imports `Sedna.UI.signature.js` the first time a page shows one, and gives the pad's `[data-signature-pad]` `role="img"` the moment it is found. The app's field, `[data-signature-value]`, holds the value — see [signature.md](signature.md) |
 | `qr` | The QR code's front door. It registers `[data-qr]` with the surface loader, which imports `Sedna.UI.qr.js` the first time a page shows one, and gives each code `role="img"` the moment it is found. The app's `aria-label` names it, and its attributes drive it — see [qr.md](qr.md). `get(el or id)` → a promise of the code's handle (`version`, `level`, `mask`, `modules`, `mode`, `redraw()`, `toSvg(options)`, `toBlob(options)`, `download(options)`); `download(target, { format: 'svg' \| 'png', size, name })` → a promise of what was saved, which rejects with the reason; `init(root)` → a promise of how many codes it started. Every `[data-qr-download]` control the app wrote is delegated from `document`, and a save says how it went with the bubbling events `sedna-qr-download` and `sedna-qr-error` |
 | — | `46-mochi.js` adds no member. It watches every `.mochi` and marks one more than a little way out of the viewport `data-mochi-away`, which holds all its loops and skips rendering the drawing until it comes back — a drawing nobody can see costs nothing. Mochi needs no script; without this one, its loops simply run |
-| — | `42-surfaces.js` adds no public member. It is the loader every shipped surface's front door registers with — `ui._.surface(spec)` — which finds the surface's elements, holds them on a prerendered Blazor page until `Sedna.UI.lib.module.js` releases it, imports the surface's module relative to this script as one comes within a screen of the viewport, and disposes one whose element has gone |
-| `md` | Markdown editor, in three parts: `30-markdown.js` wires it, `31-markdown-render.js` is the renderer and `32-markdown-edit.js` holds the commands and keys. `init(root?)` wires every `.md-editor` in `root` (the document by default) and is idempotent per editor; it sets `data-md-view` (`write`, `preview` or `split`) from the Write/Preview/Split radios, keeps the preview — drawn only while the view shows it, and settled one top-level block at a time so the blocks a keystroke leaves alone stay the same nodes, a playing video among them — and every `[data-md-count="words|characters|lines"]` current, and runs full-screen (`data-md-fullscreen` on the root, the page behind it `inert`, Escape leaves). `apply(textarea, cmd)` runs a command on the selection and returns whether `cmd` is one: `bold` `italic` `strike` `code` `codeblock` `h1`–`h6` `ul` `ol` `task` `quote` `hr` `table` `link` `image` `video` `indent` `outdent` `undo` `redo`; `data-md-cmd` on an element of the editor calls it, and `fullscreen` is the one command that is not the textarea's. `insert(textarea, text)` replaces the selection with the app's own text — a link from its picker — and leaves the caret after it. Every edit is typed with `document.execCommand('insertText')`, so the browser's undo steps back over it one command at a time, and reaches the textarea as one bubbling `input` event, which `@bind:event="oninput"` picks up; focus returns to the textarea. A textarea keeps its selection while focus is elsewhere, so `insert` called after a dialog from the toolbar closes lands where the caret was. On the textarea: Ctrl/Cmd+B, I, K, E, Shift+X, Shift+7/8/9, Alt+1–6 and Alt+C run commands; Enter goes on with a list, task or quote and an empty item ends it; Tab and Shift+Tab indent and outdent list items and move through a table's cells, only where they can, and otherwise leave the field; an address pasted over a selection makes it a link; `data-md-keys="off"` on the root turns all of it off. A file pasted (with no text) or dropped sends `sedna-md-file`, bubbling and cancelable, with `{ files: [{ id, name, type, size }], index }`; `file(textarea, id)` is the `File`, kept for the last twenty; a file nobody takes shows `[data-md-file-notice]`. `render(src)` — CommonMark and the GitHub extensions; see below |
-| `copyText` (the Clipboard API on a secure context, false elsewhere), `openTab` (http, https, relative — resolved against the document's base — and `blob:` addresses; false for any other and for an empty one, which `ISednaUi.OpenTabAsync` returns as a bool), `viewportWidth`, `scrollPageTop`, `timeZone` | Interop helpers. `scrollPageTop` resets `.page`, which is the only scroll container the frame has and therefore the one navigation leaves where it was. `timeZone()` reads the browser's IANA zone from `Intl` at call time — an id, never an offset, and null where the browser refuses |
-| `reveal(target, scrollPage)` | Scrolls an element, or the one with an id, to the upper third of the nearest ancestor that scrolls, and moves no focus. The page and every scroller further out move only with `scrollPage`. Sticky heads, `scroll-padding`, `scroll-margin` and a CSS zoom are reckoned with, one already standing there is left, and it jumps rather than glides under reduced motion. False when there is nothing to show. `ISednaUi.RevealAsync` |
-| `getItem`, `setItem` | `localStorage` access |
-| `watchSettings`, `unwatchSettings` | The Blazor bridge for `settings.onChange`: takes a `DotNetObjectReference` and returns an id to unwatch with. `ISednaSettings` is the C# side; nothing else should call these |
+| `surfaces` | The loader every shipped surface's front door registers with — `ui._.surface(spec)` — in `42-surfaces.js`. `release()`, called by `Sedna.UI.lib.module.js` once Blazor has started, ends the wait on a prerendered page, where surfaces are held so that each starts once, in the markup the interactive render leaves. The loader finds the surface's elements, imports the surface's module relative to this script as one comes within a screen of the viewport, tries again when it did not arrive, disposes one whose element has gone, starts one again that came back, gives each the light variant while the page prints, and tells a surface that paints when its colours may have changed (`ui._.onTheme(fn)`). See [surfaces.md](surfaces.md) |
+| `md` | Markdown editor, in three parts: `30-markdown.js` wires it, `31-markdown-render.js` is the renderer and `32-markdown-edit.js` holds the commands and keys. `init(root?)` wires every `.md-editor` in `root` (the document by default) and is idempotent per editor; it sets `data-md-view` (`write`, `preview` or `split`) from the Write/Preview/Split radios, keeps the preview — drawn only while the view shows it, and settled one top-level block at a time so the blocks a keystroke leaves alone stay the same nodes, a playing video among them — and every `[data-md-count="words|characters|lines"]` in the editor or in the `.form-field` round it current, and runs full-screen (`data-md-fullscreen` on the root, the page behind it `inert`, Escape leaves). `apply(textarea, cmd)` runs a command on the selection and returns whether `cmd` is one: `bold` `italic` `strike` `code` `codeblock` `h1`–`h6` `ul` `ol` `task` `quote` `hr` `table` `link` `image` `video` `indent` `outdent` `undo` `redo`; `data-md-cmd` on an element of the editor calls it, and `fullscreen` is the one command that is not the textarea's. `insert(textarea, text)` replaces the selection with the app's own text — a link from its picker — and leaves the caret after it. Every edit is typed with `document.execCommand('insertText')`, so the browser's undo steps back over it one command at a time, and reaches the textarea as one bubbling `input` event, which `@bind:event="oninput"` picks up; focus returns to the textarea. A textarea keeps its selection while focus is elsewhere, so `insert` called after a dialog from the toolbar closes lands where the caret was. On the textarea: Ctrl/Cmd+B, I, K, E, Shift+X, Shift+7/8/9, Alt+1–6 and Alt+C run commands; Enter goes on with a list, task or quote and an empty item ends it; Tab and Shift+Tab indent and outdent list items and move through a table's cells, only where they can, and otherwise leave the field; an address pasted over a selection makes it a link; `data-md-keys="off"` on the root turns all of it off. A file pasted (with no text) or dropped sends `sedna-md-file`, bubbling and cancelable, with `{ files: [{ id, name, type, size }], index }`; `file(textarea, id)` is the `File`, kept for the last twenty; a file nobody takes shows `[data-md-file-notice]`. `render(src)` — CommonMark and the GitHub extensions; see below |
+| `copyText` (the Clipboard API on a secure context, false elsewhere), `openTab` (http, https, relative — resolved against the document's base — and `blob:` addresses; false for any other and for an empty one, which `ISednaUi.OpenTabAsync` returns as a bool), `viewportWidth`, `scrollPageTop`, `timeZone` | Interop helpers. `scrollPageTop` resets `.page`, which is the only scroll container the frame has and therefore the one navigation leaves where it was; after Back or Forward it puts the page where the reader left that entry instead, and keeps it there while the page renders, until the reader acts or something scrolls the page up — `scrollTo`, the app's own scroll. A browser without the Navigation API starts at the top. `timeZone()` reads the browser's IANA zone from `Intl` at call time — an id, never an offset, and null where the browser refuses |
+| `scrollTo(target, scrollPage)` | Scrolls an element, or the one with an id, to the upper third of the nearest ancestor that scrolls, and moves no focus. The page and every scroller further out move only with `scrollPage`. Sticky heads, `scroll-padding`, `scroll-margin` and a CSS zoom are reckoned with, one already standing there is left, and it jumps rather than glides under reduced motion. False when there is nothing to show. `ISednaUi.ScrollToAsync` |
+| `getItem`, `setItem` | `localStorage` access; `setItem(key, null)` removes the key |
+| `watchSettings`, `unwatchSettings` | The Blazor bridge for `settings.onChange`: takes a `DotNetObjectReference` and returns `{ id, settings }`: the id to unwatch with, and the settings as they are now. A call .NET does not answer, because the connection is down, is made again with the settings of that moment. `ISednaSettings` is the C# side; nothing else should call these |
 | `requestNotify`, `notify`, `ping` | Desktop notifications and an audio ping |
 
 `ui._` also exists and is **private** — shared closure state the parts need. It may change in a patch.
@@ -787,8 +770,11 @@ as `data-sheet-at`; the stylesheet makes a snapping sheet its full 85dvh. A cont
 height up, from the full one back to the first, and carries `aria-expanded` while the sheet is full.
 The collapsed rail's labels are the hover hints: a rail link's `data-tip` is placed on the inline end of the icon, on hover, keyboard focus and a long press.
 
-`palette` and `search` rank with the same matcher, `ui._.score`. Two copies would drift, and the drift
-would be found by someone seeing one query ordered two ways on one page.
+`palette` and `search` rank with the same function, `ui._.rank`: the whole query first, then every word of
+it in any order, and a hit in a secondary field — a keyword, a note — after one in the name. Two copies
+would drift, and the drift would be found by someone seeing one query ordered two ways on one page.
+
+A member that takes an element takes its id as well, and does nothing for one the page does not have.
 
 `search`'s index lives in the browser, which is what makes it suitable for a fixed, known set — an
 app's pages, reports and settings screens — and unsuitable for a database. An app that needs a query
@@ -822,28 +808,27 @@ The icons remain under the Remix Icon License v1.0, not Apache-2.0. See
 
 ## State illustrations
 
-`SednaStateArt`, placed once at the top of `<body>`, writes thirteen `<symbol>` drawings into the page,
+`SednaStateArt`, placed once at the top of `<body>`, writes the drawings into the page as `<symbol>`s,
 one per state: `nothing-yet`, `no-results`, `filtered-out`, `no-access`, `failed`, `waiting`,
 `not-found`, `server-error`, `session-expired`, `maintenance`, `all-done`, `first-run`, `offline`. A
 page references one by id:
 
 ```html
 <svg class="state-art state-art--lg" aria-hidden="true">
-    <use href="#no-access" />
+    <use href="#sedna-state-no-access" />
 </svg>
 ```
 
-The sprite is embedded in the assembly and is not a static web asset. It used to be one, referenced
-as `<use href="…/Sedna.UI.states.svg#id">`, and WebKit renders an external reference as a document
-of its own — no inherited `color`, no custom properties — so every drawing was black on iOS. A
-same-document reference inherits both in every engine, needs no second request and is in the first
-server-rendered paint.
+The sprite is embedded in the assembly and is not a static web asset, because WebKit renders an external
+`<use href="file.svg#id">` as a document of its own: no inherited `color`, no custom properties, so every
+drawing would be black on iOS. A same-document reference inherits both in every engine, needs no second
+request and is in the first server-rendered paint.
 
 The sprite carries no style: every part is one of the `.sedna-art-*` classes in `42-state-art.css`
 (line, soft, dash, accent, accent-fill, tint, knockout), which is what lets an app add a `<symbol>` of
 its own in a hidden `<svg class="sedna-sprite">` and get the same sizing, colour and motion. The accent
 is `--state-accent`, re-pointed by `.empty-state--failed` and by `.state-art--go/--warn/--danger/--info`.
-Seven drawings have a moving part, a `.sedna-art-bob/-sweep/-nudge/-blink/-tick/-twinkle` class whose
+Some drawings have a moving part, a `.sedna-art-bob/-sweep/-nudge/-blink/-tick/-twinkle` class whose
 `animation-play-state` reads `--state-motion`: `paused` at `:root`, `running` from `.state-art--live`
 and `.empty-state--pending`; `prefers-reduced-motion` removes the animations outright. Every
 animation's first frame is the resting pose.
@@ -863,7 +848,7 @@ what lets one file follow four themes.
 missing has a glyph of its own:
 
 ```html
-<i class="ri-file-list-3-line state-icon" aria-hidden="true"></i>
+<i class="ri-file-list-3-line state-icon"></i>
 ```
 
 The same three steps, as font sizes — `--sm` at `--text-10`, the bare class at `--text-11`, `--lg` at
@@ -946,21 +931,21 @@ card that should be behind it.
 ## The MCP server
 
 `/mcp` on the catalogue application: Streamable HTTP, stateless, **public, unauthenticated and
-read-only**. The tools below, plus four resources — `sednaui://stylesheet`, `sednaui://tokens`,
+read-only**. The tools below, and the resources `sednaui://stylesheet`, `sednaui://tokens`,
 `sednaui://version` and `sednaui://docs/{name}`. There must never be a tool that writes: a client
 honouring the read-only hint calls these without prompting.
 
 | Tool | Returns |
 | --- | --- |
-| `search` | References only, never markup, across the design guide's goals, examples, classes, tokens and pages. A query that is, or says, what the user should be able to do ranks its goal first. |
+| `search` | References only, never markup, across the design guide's goals, pages, examples, classes and tokens, and the icons when asked for. A query that is, or says, what the user should be able to do ranks its goal first. The words nobody writes in the catalogue — other libraries' names, German, and the subjects the library has no part for — are in `Data/search-words.txt`; `SearchQueryTests` holds the ranking to `Mcp/search-queries.txt`. A name an older release had comes back under `renamed`, with the hits for what replaced it. |
 | `get_example` | The bytes the site renders for an example, valid in a `.razor` page and an `.html` file alike. |
-| `describe_class` | What the shipped stylesheet declares for a class, its layer, its modifiers, its family and variants, the attribute selectors and pseudo-classes written on it (`states`, from `build/class-states.sh`), and the examples using it. A class a release renamed comes back under `renamed`, with the classes that replace it. |
+| `describe_class` | What the shipped stylesheet declares for a class, the page that is about it (`ClassPages`), its layer, its parts, its family and variants, the attribute selectors and pseudo-classes written on it (`states`, from `build/class-states.sh`), and the examples using it. A class a release renamed comes back under `renamed`, with the classes that replace it. |
 | `get_page` | Every example on one catalogue page and its design-guide entry, or the list of pages. |
 | `get_guide` | The design guide in `docs/design-guide/`: a goal's primary page, its parts, how they combine and what to avoid; a page's entry — use it for, combine with, not for, its goals; the list of principles, or one section; or the list of goals. |
-| `get_tokens` | The token export, as an ordered array of blocks. |
-| `get_integration_guide` | This repository's own documentation, verbatim: `host-page`, `branding`, `javascript`, `rules`, `graph`, `editor`, `charts` — and `upgrade`, every class each release renamed, from `docs/renames/`. |
-| `check_markup` | For markup an agent wrote: every class the stylesheet does not declare, with the nearest library class; every class a release renamed or removed, judged against the installed version; every class newer than it; every icon the font does not have. Classes only. |
-| `get_changes` | What two releases differ by: classes, tokens and public C# members added and removed, the renames, and each release between with its notes. Removals come from `build/class-history.sh`, which records the release that removed each name. |
+| `get_tokens` | The tokens of `:root` and the names of the other blocks, or with a filter every block that sets a token of that name. The whole export is `sednaui://tokens`. |
+| `get_integration_guide` | This repository's own documentation, verbatim, one section per question and one per surface, and `upgrade`, every class each release renamed, from `docs/renames/`. A document longer than an answer comes in parts by its headings. |
+| `check_markup` | For markup an agent wrote: every class, icon and token the library does not have, with the nearest; every class, token, attribute, id or member a release renamed or removed, judged against the installed version; a class completed at run time that may be old; every class newer than it; and what no example does — a variant without its base, a part outside its block, a class on the wrong element, a control without a name, an element left open, an id written twice. Those rules are derived from the examples on the first call, never listed, so a new component brings its own; `CheckMarkupTests` holds every example to them. |
+| `get_changes` | What an upgrade asks of an app: the releases between the two, those with a breaking change marked; every name renamed or removed, with what to write now, from `docs/renames/`; how many classes, tokens and C# members were added, and which of them the app already uses. `build/class-history.sh` records the releases and what each added and removed. |
 | `describe_api` | A C# type or member's signatures, XML documentation, release and the examples using it, read by reflection and from the documentation file the library's build writes; a `sednaUi` member's row of the table under **JavaScript** above. |
 
 Nothing in the index is hand-listed. Examples come from the same embedded resources the pages render,
@@ -972,17 +957,16 @@ which the site's own design guide page and every page's guide panel render too.
 A tool's payload is the JSON text of its response, read from `content[0].text`. **No tool declares an
 `outputSchema`**, and a test fails on any schema a tool publishes that uses a boolean subschema.
 
-The tools return anonymous objects, which the SDK cannot describe, so enabling structured content made
-every one of them advertise the placeholder `{"type":"object","properties":{"result":true}}`. That is
-legal JSON Schema and the Zod validator in the MCP TypeScript SDK rejects it, so a client validating the
-tool list dropped every tool — while the server stayed connected and its instructions loaded. The
-whole surface vanished with no error anywhere.
+The tools return anonymous objects, which the SDK describes only with the placeholder
+`{"type":"object","properties":{"result":true}}`. That is legal JSON Schema, and the Zod validator in the MCP
+TypeScript SDK rejects it: a client that validates the list drops every tool, while the server stays connected
+and nothing reports an error.
 
 ### The version envelope
 
-Every response carries `meta`: the branch, the commit and build time, the latest release, and — when
-the caller passed one — its `installedVersion` and a `warning` naming everything that version does not
-have. Every class, token and example also carries `since`, which is `build/class-history.sh` data and
+Every response carries `meta`: the branch, the latest release, and — when the caller passed one — its
+`installedVersion` and a `warning` naming everything that version does not have. The commit and the
+build time are in `sednaui://version`. Every class, token and example also carries `since`, which is `build/class-history.sh` data and
 never a hand-kept list. `since` is the literal `"unreleased"` rather than a missing key, so
 "in no release yet" cannot be read as "not reported".
 
@@ -1004,11 +988,8 @@ the release it has looked *exactly* like since, which `class-history.sh` derives
 copy of the file byte for byte. It is deliberately not "when the file first appeared": an example
 rewritten to demonstrate a new API keeps the path it has always had.
 
-That fallback used to be `latestRelease`, and it was wrong in the one direction that matters. Every
-JavaScript and C# snippet in the catalogue reported itself as first shipping in whatever the newest
-release happened to be, so an agent on the previous version — following the documented rule, do not copy
-anything whose `since` is newer than your pinned version — concluded the command palette was unavailable
-while it was fully available from C#.
+It is not `latestRelease` either: that would tell an agent on the previous version that a snippet it can use
+is too new for it.
 
 The C# history has two implementations on purpose. `build/api-inventory.sh` parses source, because
 reflecting over an old tag's surface would mean building that tag once per CI run for ever; the
@@ -1017,7 +998,7 @@ alone is trustworthy, so `McpApiHistoryTests` holds the two against each other. 
 version history for the *script's* own surface; a JavaScript snippet is dated by its classes and its
 file, and that is the gap.
 
-`meta.commit` is baked at image build time from `-p:SourceRevisionId`, and falls back to `SOURCE_COMMIT`
+The commit is baked at image build time from `-p:SourceRevisionId`, and falls back to `SOURCE_COMMIT`
 or `RAILWAY_GIT_COMMIT_SHA` in the environment. Never a runtime `git` call — `.git` is excluded from the
 Docker context. Both build arguments are declared in the Dockerfile, because a builder only passes a
 variable it already holds to an `ARG` the Dockerfile names. An empty value counts as absent at every
@@ -1029,9 +1010,9 @@ could not be. `"unknown"` is what it says when there is genuinely nothing to rep
 
 **Every rejection is an `McpException`**, whose message the SDK propagates to the caller. Any other
 exception type arrives as the bare `An error occurred invoking 'x'.`, which tells a model nothing and
-leaves it retrying the same call. So a rejection states the limit it broke or lists the values the
-argument accepts: an unknown `kind`, an unknown guide section, an unknown doc name, too many ids, and an
-`installedVersion` that is not a version are all errors rather than empty results.
+leaves it retrying the same call. So a rejection states the limit it broke, lists the values the
+argument accepts or names the nearest ones: an unknown `kind`, an unknown guide section, an unknown doc name, too many ids, and an
+`installedVersion` that is not a version are errors rather than empty results.
 
 An `installedVersion` this cannot parse is rejected rather than ignored, because it would otherwise
 compare as `0.0.0` and produce a confident warning built from nonsense.
@@ -1055,50 +1036,42 @@ grow the heap.
 
 Recorded so they are not re-opened from intuition.
 
-**The graph is loaded on demand, not with the script.** Measured on the shipped assets, the graph costs
-every page about 2.3KB of brotli in `Sedna.UI.js` — the front door — and about 2.5KB in the
-stylesheet. A page that shows a graph fetches `Sedna.UI.graph.js` (about 40KB) and the engine (about
-112KB) once, and each plugin — 4KB to 57KB — only when a graph first uses it. Bundled into
-`Sedna.UI.js`, the engine alone would have tripled what every page of every app downloads, for a
-feature most pages never show. The package carries all of it: about 380KB more `.nupkg`, none of which a
-page without a graph ever requests.
+**A large surface is loaded on demand, not with the script.** The graph's engine alone is larger than
+`Sedna.UI.js`, and most pages show no graph. The main script and the stylesheet hold only the front door; a page
+that shows a graph fetches its script and the engine once, and each plugin when a graph first uses it. The editor,
+the chart, the QR code, the signature pad and the orb are loaded in the same way.
 
 **Comments stripped, nothing else.** The served stylesheet and scripts are the bundles with their
 comments taken out by `build/strip-comments.py`, and nothing renamed, reordered or collapsed, so
 DevTools still shows readable rules and code. The commented bundles ship in the package under
-`readable/` and are never static web assets. Measured when this was introduced (November 2026), with
-gzip: the stylesheet went from 244 KB to 68 KB, the main script from 87 KB to 37 KB, and the five
-bundles together from 426 KB to 164 KB. Both bundlers write both copies, `--check` compares both,
+`readable/` and are never static web assets. Compressed, the comments are the larger part of a bundle. Both bundlers write both copies, `--check` compares both,
 and `GeneratedArtefactTests` holds the served copy to the readable one.
 
 **`MapStaticAssets`, not `UseStaticFiles`.** The publish writes a `.br` and a `.gz` beside every
-compressible asset; `UseStaticFiles` can serve neither, so the 466KB stylesheet went out raw for the
-proxy in front to re-gzip on the fly at 125KB, while the 97KB brotli sat unread in the same
-directory. Across the four compressible assets that is about **48KB a cold visit did not need to
-carry**, and a re-compression the edge repeated on every miss. It also sets a freshness lifetime,
-where `UseStaticFiles` sent only an ETag.
+compressible asset, and only `MapStaticAssets` sends them. The stylesheet's brotli copy is about a ninth of the
+file, and smaller than what a proxy makes of it on the fly. It also sets a freshness lifetime, where
+`UseStaticFiles` sends only an ETag.
 
-An asset has two addresses. The host page links the fingerprinted one, through `@Assets["…"]`, which is
-cached for a year because a deploy changes the address. The plain address, the one
-`docs/getting-started.md` says to paste, serves the same bytes with
-`Cache-Control: public, max-age=60, must-revalidate`: a deploy changes what is behind it, so the lifetime
-is a minute and the ETag answers the rest with a bodyless 304 (`Http/SiteHeaders.cs`).
+An asset has two addresses. The fingerprinted one, through `@Assets["…"]`, is cached for a year because a deploy
+changes the address. The plain one serves the same bytes; the catalogue sends it with
+`Cache-Control: public, max-age=60, must-revalidate`, because a deploy changes what is behind it, and the ETag
+answers the rest with a bodyless 304 (`Http/SiteHeaders.cs`). The catalogue references the library as a project and
+links the fingerprinted addresses. For a file of a **package** the framework writes no compressed copy under that
+address, so an app links the library's files by their plain ones, as
+[getting started](getting-started.md#host-page) says.
 `StaticAssetDeliveryTests` pins `MapStaticAssets` at the source, because the compressed variants exist
 only after a publish and an in-process test would assert nothing.
 
-**No `PublishReadyToRun`.** The obvious answer to a ~1.4s cold start, and measured at no gain:
-1385ms and 1411ms with it against 1064ms and 1409ms without, for **47% more image** (10MB against
-6.8MB). Almost all of that start is framework code, which the shared runtime already ships
-precompiled; R2R only reaches this app's own small assembly. The cold start is real, and it is paid
-once per deploy by Railway's own healthcheck rather than by a reader, because `overlapSeconds` keeps
-the previous container serving until `/health` answers.
+**No `PublishReadyToRun`.** Measured on the catalogue, it does not shorten the cold start and makes the image about
+half as large again: almost all of the start is framework code, which the shared runtime ships precompiled. The
+cold start is paid once per deploy by the health check, not by a reader, because `overlapSeconds` keeps the previous
+container serving until `/health` answers.
 
-**No pixel baselines for visual regression.** Screenshot comparison is the obvious tool and the wrong
-one here: baselines rendered on Windows do not match the Linux CI runner (font rasterisation and
-scrollbar metrics differ), so the suite either fails constantly or gets a tolerance wide enough to
-miss real changes. The regressions this library actually suffers are **cascade** regressions — a class
-that loses a property to a more specific rule and silently does nothing. Those are found by reading
-`getComputedStyle`, never by looking, which is why the browser tests assert computed values.
+**No pixel baselines for visual regression.** Baselines rendered on one system do not match the CI runner: font
+rasterisation and scrollbar metrics differ, so the suite either fails constantly or gets a tolerance wide enough
+to miss real changes. The usual regression here is in the cascade: a class loses a property to a more specific rule
+and silently does nothing. `getComputedStyle` finds those, so the browser tests assert computed values, and measure
+painted pixels only where nothing else shows the fault.
 
 **CSS anchor positioning, deliberately.** The floor is current Chromium and current Safari on iOS, so
 `anchor-name`, `anchor-scope`, `position-area` and `align-self: anchor-center` are all available, and
@@ -1110,9 +1083,7 @@ vertically and lets a child out sideways — so a panel inside one is either cli
 scroll. `position: fixed` takes the viewport as its containing block and escapes the clip; anchor
 positioning is then what tells it where to go without measuring anything in JavaScript.
 
-`.menu` came to need it for the same reason. An absolutely positioned panel is laid out inside the
-nearest scroll container and counts towards its scrollable overflow, so a menu opened in a toolbar or a
-scrolling table both grew that container a scrollbar and got clipped at its edge. `.menu-anchor` still
+`.menu` needs it for the same reason ([Z-order](#z-order)). `.menu-anchor` still
 carries `position: relative`, which is what the panel's own `--start` variant and the fallback rung
 resolve against. Use anchor positioning where the alternative is a measurement, not as a default.
 

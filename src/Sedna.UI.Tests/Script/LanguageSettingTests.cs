@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The language setting is a language tag or it is not used, and a cookie the script writes
@@ -16,14 +16,13 @@ public class LanguageSettingTests : ScriptTestBase
 {
     private const string Cookies = """<script src="/js/Sedna.UI.boot.js" data-lang-cookie="true" data-tz-cookie="tz"></script>""";
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("de")]
     [InlineData("pt-BR")]
     [InlineData("zh-Hant-TW")]
     [InlineData("en-u-ca-gregory")]
     public async Task A_language_tag_is_saved_and_its_cookie_is_secure(string tag)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: Cookies);
 
         await Js.Run(page, "t => { sednaUi.configure({ langCookie: true }); sednaUi.settings.save('lang', t); }", tag);
@@ -35,7 +34,7 @@ public class LanguageSettingTests : ScriptTestBase
         Assert.Equal("/", cookie.Path);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("en_US")]
     [InlineData("de DE")]
     [InlineData("e")]
@@ -47,7 +46,6 @@ public class LanguageSettingTests : ScriptTestBase
     [InlineData("en-aaaaaaaaa")]
     public async Task A_value_that_is_not_a_language_tag_is_not_saved(string value)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: Cookies);
 
         await Js.Run(page, "v => { sednaUi.configure({ langCookie: true }); sednaUi.settings.save('lang', v); }", value);
@@ -57,10 +55,9 @@ public class LanguageSettingTests : ScriptTestBase
         Assert.Null(await page.EvaluateAsync<string?>("() => localStorage.getItem('sedna.lang')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stored_value_that_is_not_a_tag_is_ignored_by_the_boot_script_and_by_load()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: Cookies,
             storage: new Dictionary<string, string> { ["sedna.lang"] = "en_US" });
 
@@ -69,10 +66,9 @@ public class LanguageSettingTests : ScriptTestBase
         Assert.DoesNotContain(await page.Context.CookiesAsync(), c => c.Name == "sedna.lang");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_boot_script_applies_a_stored_tag_and_writes_secure_cookies()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: Cookies, withMainScript: false,
             storage: new Dictionary<string, string> { ["sedna.lang"] = "de-AT" });
 

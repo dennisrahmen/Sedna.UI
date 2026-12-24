@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The developer output blocks: a terminal's prompt and the command beside it, a stack
@@ -25,10 +25,9 @@ public class OutputLayoutTests : ScriptTestBase
         </ul>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_terminal_command_stands_on_the_prompts_line_and_wraps_under_itself()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Terminal);
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -54,13 +53,12 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("output")]
     [InlineData("output output--columns")]
     [InlineData("output output--columns output--nowrap output--dense")]
     public async Task A_line_is_as_tall_as_its_text_makes_it(string classes)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($$"""
             <ul class="{{classes}}" style="width:480px; max-height:none">
               <li class="output-line output-line--info" id="line"><span class="output-level">INFO</span> <span class="output-msg">Order synced</span></li>
@@ -82,10 +80,9 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_terminal_line_is_not_tinted_on_hover()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Terminal + """
             <ul class="output" style="width:360px"><li class="output-line" id="log">a log line</li></ul>
             """);
@@ -98,10 +95,9 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_prompt_is_on_the_right_of_the_command()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="rtl">{Terminal}</div>""");
         var m = await page.EvaluateAsync<double[]>("""
             () => [document.getElementById('sign').getBoundingClientRect().left,
@@ -126,18 +122,17 @@ public class OutputLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task External_frames_fold_away_and_open_from_their_summary()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Trace(720));
         await Assertions.Expect(page.Locator("#ext")).ToBeHiddenAsync();
-        var closed = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').transform");
+        var closed = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').rotate");
 
         await page.ClickAsync("#fold-summary");
         await Assertions.Expect(page.Locator("#ext")).ToBeVisibleAsync();
-        var open = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').transform");
-        Assert.NotEqual(closed, open);
+        // The caret turns over a moment.
+        await page.WaitForFunctionAsync("closed => getComputedStyle(document.getElementById('fold-summary'), '::before').rotate !== closed", closed);
 
         var colours = await page.EvaluateAsync<string[]>("""
             () => [getComputedStyle(document.getElementById('own')).color, getComputedStyle(document.getElementById('ext')).color]
@@ -146,10 +141,9 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_frames_location_stands_at_its_end_and_drops_under_the_call_when_narrow()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Trace(720) + Trace(240).Replace("id=\"", "id=\"n-", StringComparison.Ordinal));
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -165,10 +159,9 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_a_frames_location_stands_at_its_left()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="rtl">{Trace(720)}</div>""");
         var m = await page.EvaluateAsync<double[]>("""
             () => [document.getElementById('loc').getBoundingClientRect().left, document.getElementById('own').getBoundingClientRect().left]
@@ -186,7 +179,7 @@ public class OutputLayoutTests : ScriptTestBase
               <span class="stack-bar-segment series-muted" id="seg-skip" style="--value: 22.2%"></span>
             </div>
           </div>
-          <details class="test-suite test-suite--fail" id="suite" open>
+          <details class="test-suite" data-state="failed" id="suite" open>
             <summary id="suite-row">
               <i class="ri-close-circle-fill" id="suite-icon" aria-hidden="true"></i>
               <span class="test-suite-name">Orders.Tests.SyncTests</span>
@@ -194,13 +187,13 @@ public class OutputLayoutTests : ScriptTestBase
               <span class="test-time" id="suite-time">1.84 s</span>
             </summary>
             <ul class="test-cases">
-              <li class="test-case test-case--pass" id="pass">
+              <li class="test-case" data-state="done" id="pass">
                 <i class="ri-checkbox-circle-fill" id="pass-icon" aria-hidden="true"></i>
                 <span class="test-case-name">Reconcile_releases_a_hold</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time" id="pass-time">41 ms</span>
               </li>
-              <li class="test-case test-case--fail" id="fail">
+              <li class="test-case" data-state="failed" id="fail">
                 <i class="ri-close-circle-fill" id="fail-icon" aria-hidden="true"></i>
                 <span class="test-case-name" id="fail-name">Reconcile_throws_on_an_empty_batch</span>
                 <span class="visually-hidden">failed</span>
@@ -209,19 +202,18 @@ public class OutputLayoutTests : ScriptTestBase
               </li>
             </ul>
           </details>
-          <details class="test-suite test-suite--skip" id="skipped">
+          <details class="test-suite" data-state="skipped" id="skipped">
             <summary><i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
               <span class="test-suite-name">Orders.Tests.CarrierTests</span><span class="test-suite-count">1 skipped</span><span class="test-time">0 s</span></summary>
-            <ul class="test-cases"><li class="test-case test-case--skip" id="skip"><i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
+            <ul class="test-cases"><li class="test-case" data-state="skipped" id="skip"><i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
               <span class="test-case-name">Label_prints</span><span class="visually-hidden">skipped</span><span class="test-time">0 ms</span></li></ul>
           </details>
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_test_run_lines_its_tests_up_under_the_suite_with_the_times_down_one_edge()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Run);
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -247,10 +239,9 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_test_runs_tones_follow_the_outcome_and_the_bar_its_shares()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Run + """
             <span id="go" style="color: var(--go-fg)">x</span><span id="danger" style="color: var(--danger-fg)">x</span>
             """);
@@ -269,13 +260,12 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_a_closed_suites_caret_points_toward_the_inline_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div id="ltr">{Run}</div><div dir="rtl">{Run.Replace("id=\"", "id=\"r-", StringComparison.Ordinal)}</div>""");
         var t = await page.EvaluateAsync<string[]>("""
-            () => ['skipped', 'r-skipped'].map(id => getComputedStyle(document.querySelector('#' + id + ' > summary'), '::before').transform)
+            () => ['skipped', 'r-skipped'].map(id => getComputedStyle(document.querySelector('#' + id + ' > summary'), '::before').rotate)
             """);
         Assert.NotEqual(t[0], t[1]);
         Assert.NotEqual("none", t[1]);
@@ -299,10 +289,9 @@ public class OutputLayoutTests : ScriptTestBase
     private static Task<string> Security(IPage page) =>
         page.EvaluateAsync<string>("() => { const s = getComputedStyle(document.getElementById('secret')); return s.webkitTextSecurity || s.getPropertyValue('-webkit-text-security'); }");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_secret_value_is_masked_until_its_reveal_is_pressed_and_masked_again_after()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Env);
         Assert.Equal("disc", await Security(page));
         await Assertions.Expect(page.Locator("#eye")).ToBeVisibleAsync();
@@ -321,10 +310,9 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_masked_value_still_copies_in_full()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Env);
         await page.ClickAsync("#copy");
         await Assertions.Expect(page.Locator("#copy")).ToHaveAttributeAsync("data-copied", "ok");
@@ -332,10 +320,9 @@ public class OutputLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_actions_column_stays_at_the_rows_end_in_either_direction()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Env + $"""<div dir="rtl">{Env.Replace("id=\"", "id=\"r-", StringComparison.Ordinal).Replace("aria-controls=\"secret\"", "aria-controls=\"r-secret\"", StringComparison.Ordinal)}</div>""");
         var m = await page.EvaluateAsync<double[]>("""
             () => {

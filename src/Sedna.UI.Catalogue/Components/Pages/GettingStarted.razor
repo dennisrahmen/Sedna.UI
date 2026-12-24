@@ -1,7 +1,7 @@
 @page "/getting-started"
 @using Sedna.UI.Catalogue.Navigation
 
-<CatHead Title="Getting started" Tier="@CatHead.Site">
+<CatHead Title="Getting started" Tier="@CatHead.Guide">
     Install the package, put the stylesheet and two scripts in the host page, and set your brand's
     tokens. Nothing else is required.
 </CatHead>
@@ -54,7 +54,12 @@
 
 <CatGroup Title="Set up">
     <CatSnippet Name="Index/Install.txt" Title="Add the package">
-        <p>Pin the version. Do not use a floating version range.</p>
+        <p>
+            The first two lines are for a new app, which needs the .NET 10 SDK or later. Pin the version. Do
+            not use a floating version range. The last lines take out the template's own look: its Bootstrap
+            and CSS stand outside the cascade layers, so they beat every rule of the library, and both use
+            names such as <code>.btn</code> and <code>.card</code>.
+        </p>
     </CatSnippet>
 
     <CatSnippet Name="Index/HostPage.html" Title="Host page">
@@ -76,8 +81,9 @@
     <CatSnippet Name="StatusBar/HostPage.html" Title="Reconnect status bar">
         <p>
             Blazor Server injects its own reconnect UI unless the host page supplies one. Add this inside
-            <code>&lt;body&gt;</code>, before the component that carries the render mode, and supply all
-            four rows &mdash; a state with no row renders as an empty bar. The
+            <code>&lt;body&gt;</code>, before the component that carries the render mode. The
+            reconnecting, failed and expired rows are required &mdash; without one of them that state is
+            an empty bar &mdash; and the two for a paused circuit are optional. The
             <a href="/status-bar">Status bar</a> page has the state table.
         </p>
     </CatSnippet>
@@ -99,8 +105,7 @@
 
     <CatSnippet Name="Index/Rebrand.css" Title="Brand stylesheet">
         <p>
-            <code>--brand-tint</code>, <code>--brand-ring</code>, <code>--brand-ring-soft</code>,
-            <code>--brand-ring-check</code> and <code>--brand-glow</code> are mixed from
+            <code>--brand-tint</code> and <code>--brand-glow</code> are mixed from
             <code>--brand-solid</code>, which follows <code>--brand</code> in both variants. Set them only to change the alpha the
             library chose.
         </p>
@@ -128,30 +133,28 @@
         <a href="/frame">Shell</a> and <a href="/nav">Sidebar and nav</a>.
     </p>
 
-    <CatExample TExample="Examples.Interop.ActiveNavLink" Title="Current page link" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.ActiveNavLink" Title="Current page link" Demo="ex-demo--block" Width="narrow">
         <p>
-            The one thing markup cannot express. <code>Nav.CssClass(href)</code> appends
-            <code>active</code> and <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or
-            null; matching drops the query string and the fragment, ignores a trailing slash, and
-            requires a prefix match to end on a path segment, so <strong>the link to the root needs
-            <code>NavLinkMatch.All</code></strong> or it is active everywhere.
+            Blazor's <code>NavLink</code> marks the page being read with <code>aria-current="page"</code>,
+            which the stylesheet paints. <strong>The link to the root needs
+            <code>NavLinkMatch.All</code></strong> or it is current everywhere. For an open group or an
+            area, which is no plain link, <code>ActiveLink</code> answers the same question; see
+            <a href="/nav#which-group-is-open">Sidebar and nav</a>.
         </p>
         <p>
-            <strong>Subscribe to <code>LocationChanged</code> in the component that renders the
-            links</strong>, not in the layout around it — a sidebar whose parameters are unchanged is
-            skipped on re-render and goes on showing the previous address. Call
-            <code>sednaUi.scrollPageTop</code> from the same handler, because <code>.page</code> is the
-            only scroll container.
+            <code>.page</code> is the only scroll container, so call <code>ScrollPageTopAsync</code> from the
+            layout's <code>LocationChanged</code> handler: a new page then starts at its top.
         </p>
     </CatExample>
 
     <h3 id="agents">Agent setup <CatAnchor Id="agents" /></h3>
     <p class="cat-lede">
         Add the <a href="/mcp-server">MCP server</a> —
-        <code>{ "type": "http", "url": "@CatalogueLinks.Mcp" }</code> — then copy
+        <code>{ "type": "http", "url": "@CatalogueLinks.Mcp" }</code> — then copy the short block of
         <CatLink Href="https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/CLAUDE.consuming-app.md">
         <code>docs/CLAUDE.consuming-app.md</code></CatLink> into your app's own
-        <code>CLAUDE.md</code>. The server answers questions; the rules file is what stops an agent
-        inventing a token name or wrapping a table in a component.
+        <code>CLAUDE.md</code>, and install the <a href="/tooling">agent skill</a>. The server answers
+        questions; the rules are what stops an agent inventing a token name or wrapping a table in a
+        component.
     </p>
 </CatGroup>

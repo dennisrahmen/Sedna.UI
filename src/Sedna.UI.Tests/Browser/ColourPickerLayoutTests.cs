@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.form-color-picker</c> (45-colour-picker.css): the area fills the picker and shows the pure
@@ -64,12 +64,11 @@ public class ColourPickerLayoutTests : ScriptTestBase
         System.Text.Json.JsonSerializer.Deserialize<Layout>(
             await page.EvaluateAsync<string>("() => JSON.stringify((" + Measure + ")())"), Json)!;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task The_area_fills_the_picker_and_the_thumb_sits_on_its_point(string variant)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker);
         await Js.Run(page, "v => { document.documentElement.dataset.variant = v; }", variant);
         var l = await Read(page);
@@ -98,10 +97,9 @@ public class ColourPickerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_sliders_stay_left_to_right_under_rtl()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="rtl">{Picker}</div>""");
         var l = await Read(page);
         Assert.Equal("ltr", l.HueDirection);
@@ -114,11 +112,9 @@ public class ColourPickerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_keep_the_spectrum_the_thumbs_and_a_focus_ring()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, errors) = await OpenStyled(Picker);
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
         await page.FocusAsync("#area");

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A leading or trailing slot an app renders with nothing in it takes no room: what stands around
@@ -31,7 +31,7 @@ public class EmptySlotTests : ScriptTestBase
         Assert.Contains("card-head-lead", slots);
 
         var part = Assets.StripComments(File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", "69-empty-slots.css")));
-        var hidden = Regex.Match(part, @":is\((?<l>[^)]*)\):empty").Groups["l"].Value;
+        var hidden = Regex.Match(part, @"(?<l>(\.[a-z][a-z0-9-]+:empty,?\s*)+)\{").Groups["l"].Value;
         var listed = Regex.Matches(hidden, @"\.([a-z][a-z0-9-]+)").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
         var missing = slots.Where(s => !listed.Contains(s) && !Exempt.ContainsKey(s)).Order(StringComparer.Ordinal).ToList();
@@ -39,7 +39,7 @@ public class EmptySlotTests : ScriptTestBase
         var stale = Exempt.Keys.Where(s => !slots.Contains(s) || listed.Contains(s)).ToList();
         Assert.True(stale.Count == 0, "Exempt slots that are gone or listed: " + string.Join(", ", stale));
         // A second list, so a misspelt name is not a rule that never matches.
-        var css2 = css.Replace(hidden, "", StringComparison.Ordinal);
+        var css2 = Regex.Replace(css, @"\.[a-z][a-z0-9-]+:empty,?", "");
         var unknown = listed.Where(c => !Regex.IsMatch(css2, $@"\.{Regex.Escape(c)}(?![\w-])")).ToList();
         Assert.True(unknown.Count == 0, "69-empty-slots.css names classes nothing else declares: " + string.Join(", ", unknown));
     }
@@ -86,11 +86,10 @@ public class EmptySlotTests : ScriptTestBase
         })
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task An_empty_slot_moves_nothing(string name, string content)
     {
-        if (NoBrowser) return;
         var (slot, markup) = Fixtures[name];
         string Box(string id, string fill) => $"""<div id="{id}" style="width:600px">{markup.Replace("SLOT", fill, StringComparison.Ordinal)}</div>""";
         var (page, errors) = await OpenStyled(Box("a", "") + Box("b", $"""<div class="{slot}">{content}</div>"""));
@@ -102,12 +101,11 @@ public class EmptySlotTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_filled_lead_keeps_its_gap_to_the_title_and_between_its_items(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div dir="{dir}" style="width:600px"><div class="card"><div class="card-head">
               <span class="card-head-lead"><i id="one" style="width:16px">a</i><i id="two" style="width:16px">b</i></span><h3 id="title">Open orders</h3>

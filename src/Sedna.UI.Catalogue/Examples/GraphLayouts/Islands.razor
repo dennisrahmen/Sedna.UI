@@ -6,6 +6,7 @@
                 <li data-node="web" data-group="web" data-cluster="commerce" data-tone="1" data-shape="hexagon" data-icon="ri-team-line">Web team</li>
                 <li data-node="storefront" data-group="web" data-tone="1">Storefront</li>
                 <li data-node="product-pages" data-group="web" data-tone="1">Product pages</li>
+                <!-- cut: 34 more records like these -->
                 <li data-node="account-pages" data-group="web" data-tone="1">Account pages</li>
                 <li data-node="cms" data-group="web" data-tone="1">Content editor</li>
 
@@ -46,6 +47,7 @@
                 <li data-node="loader" data-group="data" data-tone="3">Nightly loader</li>
                 <li data-node="reports" data-group="data" data-tone="3">Reports</li>
                 <li data-node="forecasts" data-group="data" data-tone="3">Stock forecasts</li>
+                <!-- /cut -->
 
                 <li data-node="event-bus" data-tone="muted" data-shape="diamond">Event bus</li>
                 <li data-node="design-system" data-tone="muted" data-shape="diamond">Design system</li>
@@ -55,6 +57,7 @@
                 <li data-edge data-source="web" data-target="account-pages">The web team owns the account pages</li>
                 <li data-edge data-source="web" data-target="cms">The web team owns the content editor</li>
                 <li data-edge data-source="storefront" data-target="product-pages">The storefront shows the product pages</li>
+                <!-- cut: 58 more links like these -->
                 <li data-edge data-source="cms" data-target="product-pages">The content editor publishes the product pages</li>
                 <li data-edge data-source="checkout" data-target="cart">The checkout team owns the cart</li>
                 <li data-edge data-source="checkout" data-target="checkout-svc">The checkout team owns checkout</li>
@@ -114,6 +117,7 @@
                 <li data-edge data-source="account-pages" data-target="design-system">The account pages are built with the design system</li>
                 <li data-edge data-source="helpdesk" data-target="design-system">The helpdesk is built with the design system</li>
                 <li data-edge data-source="refunds" data-target="design-system">The refunds console is built with the design system</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <canvas class="graph-minimap graph-minimap--top" data-graph-minimap aria-hidden="true"></canvas>

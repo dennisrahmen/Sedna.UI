@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.form-input--grow</c> text area starts as tall as its <c>rows</c>, grows with its text to
@@ -11,7 +11,7 @@ public class GrowingTextareaTests : ScriptTestBase
 {
     private static string Lines(int n) => string.Join("\n", Enumerable.Range(1, n).Select(i => "Line " + i));
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1, "")]
     [InlineData(2, "")]
     [InlineData(4, "")]
@@ -19,7 +19,6 @@ public class GrowingTextareaTests : ScriptTestBase
     [InlineData(3, "form-input--lg")]
     public async Task It_starts_at_its_rows(int rows, string size)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <textarea class="form-input {size}" id="plain" rows="{rows}"></textarea>
             <textarea class="form-input {size} form-input--grow" id="grow" rows="{rows}"></textarea>
@@ -33,10 +32,9 @@ public class GrowingTextareaTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_grows_with_what_is_typed_and_scrolls_at_the_ceiling()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""<div style="--form-grow-height:160px"><textarea class="form-input form-input--grow" id="t" rows="2" style="width:300px"></textarea></div>""");
         const string Measure = "() => { const t = document.getElementById('t'); return [t.getBoundingClientRect().height, t.scrollHeight - t.clientHeight, parseFloat(getComputedStyle(t).lineHeight)]; }";
         await page.FocusAsync("#t");
@@ -53,10 +51,9 @@ public class GrowingTextareaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_has_no_grip_unless_one_is_asked_for()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <textarea class="form-input form-input--grow"></textarea>
             <textarea class="form-input form-input--grow form-input--resize-both"></textarea>
@@ -65,10 +62,9 @@ public class GrowingTextareaTests : ScriptTestBase
         Assert.Equal(["none", "both", "none"], await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('textarea')].map(t => getComputedStyle(t).resize)"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_markdown_source_still_grows_after_its_preview_was_shown()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="md-editor" data-md-editor data-md-view="write">
               <div class="md-toolbar"><label><input type="radio" name="v" data-md-tab="write" id="write" checked> Write</label><label><input type="radio" name="v" data-md-tab="preview" id="preview"> Preview</label></div>

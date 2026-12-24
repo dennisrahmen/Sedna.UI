@@ -67,6 +67,27 @@
     <None Include="readable\*" Pack="true" PackagePath="readable\" Visible="false" />
   </ItemGroup>
 
+  <!-- The sources beside the targets are compiled by Sedna.UI.Tooling and the catalogue, and are no
+       part of this assembly. -->
+  <ItemGroup>
+    <Compile Remove="Tooling\**" />
+  </ItemGroup>
+
+  <!-- The class check's assembly. Packing alone builds it first; the solution's build has already
+       made it when packing runs with no build. A project reference would make it a dependency. -->
+  <PropertyGroup>
+    <!-- NU5100: an assembly outside lib/, which is the point: no app references it. -->
+    <NoWarn>$(NoWarn);NU5100</NoWarn>
+    <ToolingProject>..\Sedna.UI.Tooling\Sedna.UI.Tooling.csproj</ToolingProject>
+  </PropertyGroup>
+  <Target Name="BuildTooling" BeforeTargets="_GetPackageFiles" Condition="'$(NoBuild)' != 'true'">
+    <MSBuild Projects="$(ToolingProject)" Targets="Restore" Properties="Configuration=$(Configuration);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+    <MSBuild Projects="$(ToolingProject)" Targets="Build" Properties="Configuration=$(Configuration)" />
+  </Target>
+  <ItemGroup>
+    <None Include="..\Sedna.UI.Tooling\bin\$(Configuration)\netstandard2.0\Sedna.UI.Tooling.dll" Pack="true" PackagePath="tasks\netstandard2.0\Sedna.UI.Tooling.dll" Visible="false" />
+  </ItemGroup>
+
   <!-- The app's own tooling, matched to this version: the class check NuGet imports into the
        app's build, the maps and the history it reads, the rename script, the Stylelint config
        and the agent skill. None of it is a static web asset; tooling/ is no folder NuGet acts on. -->
@@ -115,5 +136,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
   </ItemGroup>
+
+  <Target Name="WarnAboutClassHistory" BeforeTargets="GenerateNuspec" Condition="!Exists('Contract\class-history.json')">
+    <Warning Text="This package has no tooling/class-history.json, so the class check and SednaContract do not know which release a name is from. Run build/class-history.sh first; it needs the release tags: git fetch --tags." />
+  </Target>
 
 </Project>

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A right-click on an element with a menu at the pointer does not select the word under it,
@@ -31,10 +31,9 @@ public class MenuContextSelectionTests : ScriptTestBase
     private static async Task<bool[]> Presses(IPage page) =>
         await page.EvaluateAsync<bool[]>("() => prevented.map(p => p[2])");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_secondary_press_on_an_element_with_a_menu_is_cancelled_so_no_word_is_selected()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Page);
         var box = (await page.Locator("#row").BoundingBoxAsync())!;
 
@@ -46,10 +45,9 @@ public class MenuContextSelectionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Selecting_text_with_the_primary_button_is_untouched_everywhere()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Page);
         var box = (await page.Locator("#row").BoundingBoxAsync())!;
 
@@ -58,10 +56,9 @@ public class MenuContextSelectionTests : ScriptTestBase
         Assert.Equal(new[] { false, false }, await Presses(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_secondary_press_elsewhere_or_on_an_element_whose_menu_is_missing_is_left_alone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Page);
         var plain = (await page.Locator("#plain").BoundingBoxAsync())!;
         var stray = (await page.Locator("#stray").BoundingBoxAsync())!;

@@ -29,8 +29,7 @@
             is no second legend to keep in step. Its <code>.graph-swatch</code> wears the <code>.series-*</code> class
             of the kind's tone and the modifier of its shape &mdash; <code>--square</code>, <code>--diamond</code>,
             <code>--triangle</code>, <code>--hexagon</code> &mdash; and a chip that is off <strong>hides its
-            value</strong>. A <code>button.chip</code> with <code>aria-pressed="true"</code> looks chosen by itself;
-            it needs no <code>.chip--active</code>.
+            value</strong>. A <code>button.chip</code> with <code>aria-pressed="true"</code> looks chosen by itself.
         </p>
         <p>
             <code>data-graph-stats</code> keeps a sentence current in the app's words. <code>.graph-empty--filtered</code>
@@ -83,7 +82,7 @@
 </CatGroup>
 
 <CatGroup Title="Finding a record">
-    <CatExample TExample="Examples.GraphExploring.Search" Title="Search" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.GraphExploring.Search" Title="Searching the records" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live &mdash; try &ldquo;refund&rdquo;, then &ldquo;login code&rdquo;.</strong> A text field with
             <code>data-graph-search</code> marks records as it is typed in, and once typing pauses the view settles on
@@ -98,7 +97,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.GraphExploring.Neighbourhood" Title="Neighbourhood" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.GraphExploring.Neighbourhood" Title="One record and its neighbours" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live &mdash; reach two steps out, then right-click http-client.</strong> A neighbourhood is one
             record and what it touches, and nothing else. <code>data-graph-focus</code> starts the graph on one, and
@@ -209,7 +208,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.GraphExploring.Names" Title="Names" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.GraphExploring.Names" Title="Which names are drawn" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live.</strong> <code>data-graph-option="labels"</code>: <code>auto</code> names what there is room
             for, the way a map does &mdash; what is pointed at, selected or found first, then <code>data-hub</code>
@@ -252,7 +251,7 @@
     </CatExample>
 
     <h3 id="controls">Controls <CatAnchor Id="controls" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Complete explorer: attribute, on, does">
         <table class="table">
             <thead>
                 <tr><th>Attribute</th><th>On</th><th>Does</th></tr>
@@ -272,7 +271,7 @@
     </div>
 
     <h3 id="filling">Markup the script fills <CatAnchor Id="filling" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Complete explorer: attribute, where, gets">
         <table class="table">
             <thead>
                 <tr><th>Attribute</th><th>Where</th><th>Gets</th></tr>
@@ -296,7 +295,7 @@
     </p>
 
     <h3 id="keyboard">Keyboard <CatAnchor Id="keyboard" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Complete explorer: key, pointer, does">
         <table class="table">
             <thead>
                 <tr><th>Key</th><th>Pointer</th><th>Does</th></tr>
@@ -315,13 +314,13 @@
     </div>
 
     <h3 id="events">Events <CatAnchor Id="events" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Complete explorer: event, detail, sent">
         <table class="table">
             <thead>
-                <tr><th>Event</th><th>Detail</th><th></th></tr>
+                <tr><th>Event</th><th>Detail</th><th>Sent</th></tr>
             </thead>
             <tbody>
-                <tr><td><code>sedna-graph-select</code></td><td>the record, or <code>{ id: null }</code></td><td></td></tr>
+                <tr><td><code>sedna-graph-select</code></td><td>the record, or <code>{ id: null }</code></td><td>Chosen, or let go.</td></tr>
                 <tr><td><code>sedna-graph-hover</code></td><td>the record</td><td>Pointed at, or reached by keyboard.</td></tr>
                 <tr><td><code>sedna-graph-open</code></td><td>the record</td><td>Cancelable: cancelled, <code>data-href</code> is not followed.</td></tr>
                 <tr><td><code>sedna-graph-context</code></td><td>the record, with <code>x</code> and <code>y</code></td><td>Cancelable: cancelled, the app's menu does not open.</td></tr>

@@ -87,19 +87,20 @@
         if (panel && panel.matches(':popover-open')) panel.hidePopover();
     }
 
+    // The panel and its trigger are elements or ids.
     ui.popover = {
-        show: show,
-        hide: hide,
-        toggle: function (panel, trigger) {
+        show: function (panel, trigger) { show(ui._.el(panel), ui._.el(trigger)); },
+        hide: function (panel) { hide(ui._.el(panel)); },
+        toggle: function (target, trigger) {
+            var panel = ui._.el(target);
             if (!panel) return;
-            if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
+            if (isOpen(panel)) hide(panel); else show(panel, ui._.el(trigger));
         },
         /* The element a popover was opened from: the one show() was given, or its
            popovertarget button. 22-anchored.js closes a panel whose trigger scrolled. */
-        triggerOf: function (panel) {
-            var t = triggers.get(panel);
-            if (t) return t;
-            return panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null;
+        triggerOf: function (target) {
+            var panel = ui._.el(target);
+            return panel ? triggers.get(panel) || ui._.targeting(panel) : null;
         }
     };
 
@@ -192,6 +193,22 @@
         return at === trigger;
     }
 
+    /* A press on a trigger, by pointer or by key; `here` says the panel is open at it already. A
+       hover card pressed is pinned: shown, and no longer closed by the pointer or the focus
+       leaving, nor opened again by the hover that was under way. Pressed again once pinned, it
+       closes, as a popovertarget button toggles its panel. */
+    function act(trigger, panel, here) {
+        var card = trigger.hasAttribute('data-popover-hover');
+        if (card) { clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null; }
+        if (here && (!card || pinned.has(panel))) {
+            cancelFill();
+            pinned.delete(panel);
+            hide(panel);
+            return;
+        }
+        request(panel, trigger, card);
+    }
+
     document.addEventListener('click', function (e) {
         var trigger = e.target instanceof Element ? e.target.closest('[data-popover]') : null;
         if (!trigger) return;
@@ -207,22 +224,7 @@
         }
         e.preventDefault();
         e.stopPropagation();
-        var here = openAt(panel, trigger);
-        // A hover card clicked is pinned: shown, and no longer closed by the pointer leaving.
-        // Clicked again once pinned, it closes, as a popovertarget button toggles its panel.
-        if (trigger.hasAttribute('data-popover-hover')) {
-            clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null;
-            if (pinned.has(panel) && here) {
-                cancelFill();
-                pinned.delete(panel);
-                hide(panel);
-                return;
-            }
-            request(panel, trigger, true);
-            return;
-        }
-        if (here) { cancelFill(); hide(panel); return; }
-        request(panel, trigger, false);
+        act(trigger, panel, openAt(panel, trigger));
     });
 
     document.addEventListener('keydown', function (e) {
@@ -234,8 +236,7 @@
         var panel = target(trigger);
         if (!panel) return;
         e.preventDefault();
-        if (isOpen(panel) && triggers.get(panel) === trigger) { cancelFill(); hide(panel); }
-        else request(panel, trigger, false);
+        act(trigger, panel, isOpen(panel) && triggers.get(panel) === trigger);
     });
 
     /* ── A hover card ──────────────────────────────────────────────────────
@@ -384,7 +385,11 @@
     document.addEventListener('contextmenu', function (e) {
         if ((press && press.trigger.contains(e.target)) || (pressedOn && pressedOn.contains(e.target))) e.preventDefault();
     }, true);
-    document.addEventListener('keydown', function () { held = null; }, true);
+    // Escape also calls off a card that is only on its way: resting, or waiting to be filled.
+    document.addEventListener('keydown', function (e) {
+        held = null;
+        if (e.key === 'Escape' && !ui._.composing(e)) { clearTimeout(hoverTimer); cancelFill(); }
+    }, true);
 
     /* The trigger says whether its panel is open, however the panel was closed:
        light dismiss, Escape, or the app. */

@@ -6,20 +6,20 @@
     <!-- Where the reader is, once a command has opened a page of its own. Hidden on
          the root by the script; the trail gets one crumb per page opened. -->
     <div class="palette-path" data-palette-path hidden>
-        <button class="btn btn--sm btn--icon" type="button" data-palette-back aria-label="Back">
-            <i class="ri-arrow-left-line" aria-hidden="true"></i>
+        <button class="btn btn--icon btn--sm" type="button" data-palette-back aria-label="Back">
+            <i class="ri-arrow-left-line"></i>
         </button>
         <span class="palette-trail" data-palette-trail></span>
     </div>
 
     <input autofocus class="palette-input" type="text" placeholder="Search commands…" aria-label="Search commands" />
 
-    <ul class="palette-list" aria-label="Commands"></ul>
+    <ul class="palette-list" aria-label="Matching commands"></ul>
 
     <div class="palette-footer">
-        <span><span class="kbd">&uarr;</span> <span class="kbd">&darr;</span> to move</span>
-        <span><span class="kbd">Enter</span> to run</span>
-        <span><span class="kbd">Esc</span> to close</span>
+        <span><kbd class="kbd">&uarr;</kbd> <kbd class="kbd">&darr;</kbd> to move</span>
+        <span><kbd class="kbd">Enter</kbd> to run</span>
+        <span><kbd class="kbd">Esc</kbd> to close</span>
     </div>
 
     <!-- One command. data-label and data-note take text; data-icon takes the command's

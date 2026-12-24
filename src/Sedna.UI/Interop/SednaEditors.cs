@@ -11,7 +11,7 @@ namespace Sedna.UI;
 /// method name and its arguments: the browser is the single implementation of every behaviour,
 /// and an editor that is not there answers null rather than throwing into the circuit.
 /// </remarks>
-public sealed class SednaEditors : ISednaEditors
+internal sealed class SednaEditors : ISednaEditors
 {
     private const string Bridge = "sednaUi.editor.invoke";
     private readonly IJSRuntime _js;
@@ -25,74 +25,76 @@ public sealed class SednaEditors : ISednaEditors
         _js = jsRuntime;
     }
 
-    private ValueTask<T> Call<T>(string editorId, string method, CancellationToken cancellationToken, params object?[] args)
+    // No token: Blazor's own limit on a call applies. See "The interop boundary" in docs/architecture.md.
+    private ValueTask<T> Call<T>(string editorId, string method, params object?[] args)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(editorId);
-        return _js.InvokeAsync<T>(Bridge, cancellationToken, [editorId, method, args]);
+        return _js.InvokeAsync<T>(Bridge, [editorId, method, args]);
     }
 
     /// <inheritdoc />
-    public async Task<SednaEditorState?> GetStateAsync(string editorId, CancellationToken cancellationToken = default)
-        => await Call<SednaEditorState?>(editorId, "state", cancellationToken);
+    public async Task<SednaEditorState?> GetStateAsync(string editorId)
+        => await Call<SednaEditorState?>(editorId, "state");
 
     /// <inheritdoc />
-    public async Task<SednaEditorState?> SetHtmlAsync(string editorId, string? html, CancellationToken cancellationToken = default)
-        => await Call<SednaEditorState?>(editorId, "set", cancellationToken, html ?? string.Empty);
+    public async Task<SednaEditorState?> SetHtmlAsync(string editorId, string? html)
+        => await Call<SednaEditorState?>(editorId, "set", html ?? string.Empty);
 
     /// <inheritdoc />
-    public async Task<SednaEditorState?> InsertTextAsync(string editorId, string text, CancellationToken cancellationToken = default)
+    public async Task<SednaEditorState?> InsertTextAsync(string editorId, string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return await Call<SednaEditorState?>(editorId, "insert", cancellationToken, text);
+        return await Call<SednaEditorState?>(editorId, "insert", text);
     }
 
     /// <inheritdoc />
-    public async Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt = null, CancellationToken cancellationToken = default)
+    public async Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
-        return await Call<SednaEditorState?>(editorId, "image", cancellationToken, url, alt ?? string.Empty);
+        return await Call<SednaEditorState?>(editorId, "image", url, alt ?? string.Empty);
     }
 
     /// <inheritdoc />
-    public async Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt, int? width, int? height = null, CancellationToken cancellationToken = default)
+    public async Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt, int? width, int? height = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
-        return await Call<SednaEditorState?>(editorId, "image", cancellationToken, url, alt ?? string.Empty, width, height);
+        return await Call<SednaEditorState?>(editorId, "image", url, alt ?? string.Empty, width, height);
     }
 
     /// <inheritdoc />
-    public async Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label = null, CancellationToken cancellationToken = default)
+    public async Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
-        return await Call<SednaEditorState?>(editorId, "video", cancellationToken, url, label ?? string.Empty);
+        return await Call<SednaEditorState?>(editorId, "video", url, label ?? string.Empty);
     }
 
     /// <inheritdoc />
-    public async Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label, int? width, int? height = null, CancellationToken cancellationToken = default)
+    public async Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label, int? width, int? height = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
-        return await Call<SednaEditorState?>(editorId, "video", cancellationToken, url, label ?? string.Empty, width, height);
+        return await Call<SednaEditorState?>(editorId, "video", url, label ?? string.Empty, width, height);
     }
 
     /// <inheritdoc />
     public async Task<IJSStreamReference?> OpenFileAsync(string editorId, string fileId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fileId);
-        return await Call<IJSStreamReference?>(editorId, "file", cancellationToken, fileId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(editorId);
+        return await _js.InvokeAsync<IJSStreamReference?>(Bridge, cancellationToken, [editorId, "file", new object?[] { fileId }]);
     }
 
     /// <inheritdoc />
-    public async Task<int?> SetMentionsAsync(string editorId, IEnumerable<SednaMention> mentions, CancellationToken cancellationToken = default)
+    public async Task<int?> SetMentionsAsync(string editorId, IEnumerable<SednaMention> mentions)
     {
         ArgumentNullException.ThrowIfNull(mentions);
-        return await Call<int?>(editorId, "mentions", cancellationToken, new object?[] { mentions.ToArray() });
+        return await Call<int?>(editorId, "mentions", new object?[] { mentions.ToArray() });
     }
 
     /// <inheritdoc />
-    public async Task FocusAsync(string editorId, CancellationToken cancellationToken = default)
-        => await Call<object?>(editorId, "focus", cancellationToken);
+    public async Task FocusAsync(string editorId)
+        => await Call<object?>(editorId, "focus");
 
     /// <inheritdoc />
-    public async Task SetEnabledAsync(string editorId, bool enabled, CancellationToken cancellationToken = default)
-        => await Call<object?>(editorId, "enable", cancellationToken, enabled);
+    public async Task SetEnabledAsync(string editorId, bool enabled)
+        => await Call<object?>(editorId, "enable", enabled);
 }

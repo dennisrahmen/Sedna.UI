@@ -9,12 +9,10 @@ namespace Sedna.UI.Catalogue.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>UseStaticFiles</c> can do neither, and the cost was measured rather than assumed:
-/// the 466KB stylesheet went out raw, for the proxy in front to re-gzip on the fly to
-/// 125KB, where the <c>.br</c> sitting unread beside it in the same directory is 97KB.
-/// Across the four compressible assets a cold visit carried about 48KB it did not need
-/// to. No <c>Cache-Control</c> was set at all, only an ETag, which leaves the lifetime
-/// to a browser's own heuristic.
+/// <c>UseStaticFiles</c> can do neither: an asset goes out raw, for the proxy in front to
+/// compress on the fly to more bytes than the <c>.br</c> beside it in the same directory
+/// has. It sets no <c>Cache-Control</c>, only an ETag, which leaves the lifetime to a
+/// browser's own heuristic.
 /// </para>
 /// <para>
 /// <b>This is a source guard, and it has to be.</b> The compressed variants are written

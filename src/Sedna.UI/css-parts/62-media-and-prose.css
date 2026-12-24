@@ -46,7 +46,9 @@
    --border, so they follow the variant, the contrast setting and an app's brand.
    `--checker-size` is one square's side. */
 :is(.media-frame--transparency, .file-tile-thumb--transparency, .file-thumb--transparency,
-    .choice-tile-art--transparency, .lightbox-stage--transparency) > :is(img, svg) {
+    .choice-tile-art--transparency, .lightbox-stage--transparency) > img,
+:is(.media-frame--transparency, .file-tile-thumb--transparency, .file-thumb--transparency,
+    .choice-tile-art--transparency, .lightbox-stage--transparency) > svg {
     background-color: var(--surface-soft);
     background-image: repeating-conic-gradient(var(--border) 0 25%, transparent 0 50%);
     background-size: calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
@@ -56,6 +58,8 @@
    caption. An image whose meaning is in the caption still needs a real alt. */
 .media-figure { margin: 0; }
 .media-figure > figcaption { margin-top: var(--space-3); color: var(--muted); font-size: var(--text-3); }
+/* A credit or a hint under pictures and files stands off them, as a caption does. */
+:is(.gallery, .file-grid, .file-list, .media-player, .carousel) + .form-hint { margin-block-start: var(--space-4); }
 
 /* ── Gallery ────────────────────────────────────────────────────────────────
    Thumbnails, breakpoint-free like the other grids. Each tile is a link or a button
@@ -69,10 +73,10 @@
 .gallery { --media-ratio: 1; }
 .gallery > a:hover .media-frame,
 .gallery > button:hover .media-frame { border-color: var(--border-hover); }
-.gallery > *:focus-visible { outline: none; }
+.gallery > *:has(.media-frame):focus-visible { outline: none; }
 /* An outline inside the frame, over the picture: the button round it clips what is drawn past its
    edge, and a shadow inside would be painted under the picture. */
-.gallery > *:focus-visible .media-frame { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.gallery > *:focus-visible .media-frame { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
 /* Pictures that share one frame — the photos in a message, the ones on a card — two
    across with a hairline between them. The frame they sit in has the corners, so the
    pictures have none of their own. */
@@ -109,7 +113,6 @@
     overflow: hidden;
 }
 .link-preview:hover { border-color: var(--border-strong); text-decoration: none; }
-.link-preview:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .link-preview > img { width: 88px; height: 100%; object-fit: cover; }
 .link-preview-body {
     display: flex;
@@ -128,8 +131,9 @@
    a knowledge-base article, an e-mail body.
 
    `.markdown-body` already styles rendered Markdown; `.prose` is for the same job
-   where the HTML did not come from Markdown. They deliberately look the same: two
-   typographic voices in one app is worse than one shared rule set.
+   where the HTML did not come from Markdown. They share the rules below, because two
+   typographic voices in one app is worse than one: the difference is the size of the text
+   and how close it is set, `.markdown-body` being the one for a panel.
 
    The measure is capped at 72 characters. Beyond about that the eye loses the line
    it is returning to, which no amount of line-height fixes.
@@ -143,29 +147,48 @@
    ─────────────────────────────────────────────────────────────────────────── */
 .prose {
     --prose-measure: 72ch;
+    --prose-gap: 0.8em;
+    --prose-head-gap: 1.4em 0 0.4em;
+    --prose-item-gap: 0.3em;
     color: var(--fg-soft);
     font-size: var(--text-5);
     line-height: 1.65;
     max-width: var(--prose-measure);
 }
 /* Running text avoids a last line of a single word, at the cost of a little work in the engine. */
-.prose :is(p, li, blockquote) { text-wrap: pretty; }
-.prose > :first-child { margin-top: 0; }
-.prose > :last-child { margin-bottom: 0; }
-.prose h1, .prose h2, .prose h3, .prose h4 { color: var(--fg); line-height: 1.3; margin: 1.4em 0 0.4em; }
-.prose h1 { font-size: 1.5em; }
-.prose h2 { font-size: 1.25em; }
-.prose h3 { font-size: 1.1em; }
-.prose p, .prose ul, .prose ol { margin: 0.8em 0; }
-.prose li { margin: 0.3em 0; }
-.prose a { color: var(--accent-text); text-decoration: underline; }
-:is(.prose, .markdown-body) mark :is(a, code) { color: inherit; }
-.prose blockquote {
+:is(.prose, .markdown-body) p,
+:is(.prose, .markdown-body) li,
+:is(.prose, .markdown-body) blockquote { text-wrap: pretty; }
+:is(.prose, .markdown-body) > :first-child { margin-top: 0; }
+:is(.prose, .markdown-body) > :last-child { margin-bottom: 0; }
+:is(.prose, .markdown-body) h1,
+:is(.prose, .markdown-body) h2,
+:is(.prose, .markdown-body) h3,
+:is(.prose, .markdown-body) h4,
+:is(.prose, .markdown-body) h5,
+:is(.prose, .markdown-body) h6 { color: var(--fg); line-height: 1.3; margin: var(--prose-head-gap); }
+:is(.prose, .markdown-body) h1 { font-size: 1.5em; }
+:is(.prose, .markdown-body) h2 { font-size: 1.25em; }
+:is(.prose, .markdown-body) h3 { font-size: 1.1em; }
+:is(.prose, .markdown-body) h4 { font-size: 1em; }
+:is(.prose, .markdown-body) h5 { font-size: 0.9em; }
+:is(.prose, .markdown-body) h6 { font-size: 0.9em; color: var(--muted); }
+:is(.prose, .markdown-body) p { margin: var(--prose-gap) 0; }
+:is(.prose, .markdown-body) ul,
+:is(.prose, .markdown-body) ol { margin: var(--prose-gap) 0; padding-inline-start: 1.5em; }
+:is(.prose, .markdown-body) li { margin: var(--prose-item-gap) 0; }
+/* Underlined, not colour alone: a link inside a block of text is told apart without its hue. */
+:is(.prose, .markdown-body) a { color: var(--accent-text); text-decoration: underline; }
+:is(.prose, .markdown-body) mark a,
+:is(.prose, .markdown-body) mark code { color: inherit; }
+:is(.prose, .markdown-body) blockquote {
     margin: 1em 0;
     padding: 0.2em 0 0.2em 1em;
     border-inline-start: 3px solid var(--border);
     color: var(--muted);
 }
+:is(.prose, .markdown-body) blockquote > :first-child { margin-top: 0; }
+:is(.prose, .markdown-body) blockquote > :last-child { margin-bottom: 0; }
 .prose data[value] { color: var(--accent-text); font-weight: 500; }
 /* What the rich-text editor writes for alignment, direction and the indent of a paragraph — classes
    of its own, so the HTML it posts reads the same where it is shown. `right` is the physical edge
@@ -183,7 +206,7 @@
 .prose :is(p, h1, h2, h3, h4, h5, h6, blockquote).ql-indent-6 { padding-inline-start: 18em; }
 .prose :is(p, h1, h2, h3, h4, h5, h6, blockquote).ql-indent-7 { padding-inline-start: 21em; }
 .prose :is(p, h1, h2, h3, h4, h5, h6, blockquote).ql-indent-8 { padding-inline-start: 24em; }
-.prose hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
+:is(.prose, .markdown-body) hr { border: none; border-top: 1px solid var(--border); margin: calc(2.5 * var(--prose-gap)) 0; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius-small); }
 .prose video { display: block; max-width: 100%; height: auto; margin: 1em 0; border-radius: var(--radius-small); }
 /* How a picture or a video sits against its text — `data-align`, which the rich-text editor writes.
@@ -191,7 +214,8 @@
    instead of squeezing the text into a column. A block that holds a float contains it. */
 .prose img[data-align="start"] { float: inline-start; margin-block: 0.25em 0.5em; margin-inline: 0 1em; }
 .prose img[data-align="end"] { float: inline-end; margin-block: 0.25em 0.5em; margin-inline: 1em 0; }
-.prose :is(img, video)[data-align="center"] { display: block; margin-inline: auto; }
+.prose img[data-align="center"],
+.prose video[data-align="center"] { display: block; margin-inline: auto; }
 .prose video[data-align="start"] { margin-inline: 0 auto; }
 .prose video[data-align="end"] { margin-inline: auto 0; }
 .prose:has(img[data-align="start"], img[data-align="end"]) { display: flow-root; }
@@ -203,7 +227,7 @@
    its own content sets its minimum size. */
 .prose table { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
-.prose :is(th, td):not(:has(*)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
+.prose :is(th, td):not(:has(> *)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
 .prose th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 
 /* ── Redacted ───────────────────────────────────────────────────────────────
@@ -231,7 +255,7 @@
 }
 .redacted i { font-size: var(--text-4); }
 /* Centred on its capitals beside the icon: a monospace line sits high in its box (06-base-elements.css). */
-.redacted > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.redacted > span:not([class]):not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* ── Prose that arrived from somewhere else ─────────────────────────────────
    `.prose` sets the typography. This adds the CONTAINMENT, and the two are a

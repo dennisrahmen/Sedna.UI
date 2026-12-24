@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Ordinary controls the app writes — chips, checkboxes, selects, radios, a search field,
@@ -27,10 +27,9 @@ public class GraphControlTests : GraphTestBase
 
     // ── Filters ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chip_turned_off_hides_its_value_and_nothing_else()
     {
-        if (NoBrowser) return;
         // A chip is a legend key that switches: turning "Orders" off hides the orders
         // group — not every record that happens to have no group at all.
         var page = await OpenGraph(Framed("""
@@ -58,10 +57,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_checkbox_chip_keeps_its_own_state_and_hides_its_value_while_unchecked()
     {
-        if (NoBrowser) return;
         // A checkbox's state can be a Blazor binding's; the script reads it and never
         // writes it.
         var page = await OpenGraph(Framed("""
@@ -81,10 +79,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chip_on_edge_kind_hides_links_of_that_kind_and_keeps_every_record()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <button class="chip" type="button" data-graph-filter="edge.kind" value="reads" aria-pressed="true" id="reads">Reads</button>
             """));
@@ -98,10 +95,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_select_chooses_its_value_and_the_empty_value_chooses_everything()
     {
-        if (NoBrowser) return;
         // A select is a choice: "the orders group" does not include a record in no group.
         var page = await OpenGraph(Framed("""
             <select data-graph-filter="group" id="group" aria-label="Group">
@@ -124,10 +120,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Radios_choose_one_value_and_the_empty_one_chooses_everything()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <label><input type="radio" name="kind" data-graph-filter="kind" value="" checked id="all"> All</label>
             <label><input type="radio" name="kind" data-graph-filter="kind" value="service" id="services"> Services</label>
@@ -150,10 +145,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Filters_that_hide_every_record_show_the_apps_filtered_state()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <select data-graph-filter="kind" id="kind" aria-label="Kind">
               <option value="">Every kind</option><option value="printer">Printers</option>
@@ -164,7 +158,7 @@ public class GraphControlTests : GraphTestBase
         await page.Locator("#kind").SelectOptionAsync("printer");
         await State(page, "g", "filtered");
         await Assertions.Expect(page.Locator("#g .graph-empty--filtered")).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--error)")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--failed)")).ToBeHiddenAsync();
 
         await page.Locator("#kind").SelectOptionAsync("");
         await State(page, "g", "ready");
@@ -172,10 +166,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_muted_and_show_isolated_hide_what_they_name_while_off()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <label><input type="checkbox" data-graph-show="muted" checked id="muted"> Settled</label>
             <button class="chip" type="button" data-graph-show="isolated" aria-pressed="true" id="isolated">Unlinked</button>
@@ -195,10 +188,9 @@ public class GraphControlTests : GraphTestBase
 
     // ── Search and stats ──────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Search_marks_what_matches_without_hiding_anything_and_the_stats_say_so()
     {
-        if (NoBrowser) return;
         // Search marks rather than hides: where a record sits among the others is the
         // point of a graph.
         var page = await OpenGraph(Framed("""
@@ -229,10 +221,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Search_waits_for_the_typing_to_pause_before_it_moves_the_view()
     {
-        if (NoBrowser) return;
         // A view that flies to each keystroke's matches cannot be read: one search, for
         // what was typed, once the reader stops.
         var page = await OpenGraph(Framed("""<input type="search" data-graph-search aria-label="Find a record" id="find">"""));
@@ -267,10 +258,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Stats_outside_the_frame_are_found_by_data_graph_for_and_follow_every_filter()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager") + """
             <p id="stats" data-graph-for="g" data-graph-stats="{nodes} of {totalNodes} records, {edges} of {totalEdges} links"></p>
             <div data-graph-for="g">
@@ -287,10 +277,9 @@ public class GraphControlTests : GraphTestBase
 
     // ── Options ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_layout_option_lays_the_drawing_out_again()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <select data-graph-option="layout" id="layout" aria-label="Layout">
               <option value="force">Map</option><option value="grid">Grid</option><option value="circle">Circle</option>
@@ -331,10 +320,9 @@ public class GraphControlTests : GraphTestBase
         return (counts[0], counts[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_view_options_reach_the_drawing()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <select data-graph-option="labels" id="labels" aria-label="Names"><option value="auto">Auto</option><option value="all">All</option><option value="none">None</option></select>
             <select data-graph-option="edge-labels" id="edge-labels" aria-label="Link names"><option value="hover">Hover</option><option value="always">Always</option></select>
@@ -369,10 +357,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_colour_option_repaints_each_record_in_its_other_tone()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <select data-graph-option="colour" id="colour" aria-label="Colour by">
               <option value="tone">Kind</option><option value="team">Team</option>
@@ -429,10 +416,9 @@ public class GraphControlTests : GraphTestBase
     private const string ViewCentre =
         "() => { const e = cyOf('g').extent(); return [(e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2]; }";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zoom_slider_zooms_the_graph_and_follows_every_other_zoom()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + ZoomControls));
         await Ready(page);
         await ClearLog(page);
@@ -471,10 +457,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zoom_select_chooses_a_percentage_and_shows_its_empty_option_for_a_zoom_no_option_names()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <select data-graph-option="zoom" id="percent" aria-label="Zoom">
               <option value="">Other</option><option value="50">50 %</option><option value="100">100 %</option><option value="200">200 %</option>
@@ -495,10 +480,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zoom_slider_keeps_the_range_the_app_gave_it_and_counts_the_drawings_own_zoom_at_any_scale()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + """
             <div class="graph-tools"><input type="range" min="25" max="300" data-graph-option="zoom" id="zoom" aria-label="Zoom" /></div>
             """, attrs: "data-graph-eager data-graph-scale=\"2\""));
@@ -512,10 +496,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Zoom_in_zoom_out_and_fit_move_the_view()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tools));
         await Ready(page);
         var fitted = await Eval<double>(page, "() => cyOf('g').zoom()");
@@ -553,10 +536,9 @@ public class GraphControlTests : GraphTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Arrange_puts_every_record_back_where_the_first_drawing_had_it()
     {
-        if (NoBrowser) return;
         // Every layout is deterministic: the drawing a reader learned is the one that
         // comes back, however they pushed it around in between.
         var page = await OpenGraph(Graph(inside: Services + Tools));
@@ -569,10 +551,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Arrange_puts_the_records_a_reader_moved_back_where_it_laid_them()
     {
-        if (NoBrowser) return;
         // A short frame fits the drawing below full size, where a record's size does not
         // change with the zoom — see LayoutDependsOnZoom for above it.
         var page = await OpenGraph(Graph(inside: Services + Tools, attrs: "data-graph-eager style=\"--graph-height: 9rem\""));
@@ -587,10 +568,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Arrange_lays_the_same_records_out_the_same_way_at_any_zoom()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tools));
         await Ready(page);
         await page.Locator("#arrange").ClickAsync();
@@ -603,10 +583,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Select_focus_and_unfocus_act_on_the_record_their_value_names()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <button type="button" data-graph-action="select" value="db" id="select-db">Show the database</button>
             <button type="button" data-graph-action="clear" id="clear">Clear</button>
@@ -634,10 +613,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_depth_option_widens_the_focus_by_hops()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <select data-graph-option="depth" id="depth" aria-label="Hops"><option value="1">1</option><option value="2">2</option></select>
             <button type="button" data-graph-action="focus" value="db" id="focus-db">Around the database</button>
@@ -654,10 +632,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Hide_takes_its_value_else_the_selection_and_show_all_brings_them_back()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <button type="button" data-graph-action="hide" value="runner" id="hide-runner">Hide the runner</button>
             <button type="button" data-graph-action="hide" id="hide">Hide the selection</button>
@@ -678,10 +655,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Open_as_an_action_dispatches_the_open_event_for_its_record()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <button type="button" data-graph-action="open" value="api" id="open-api">Open the API</button>
             """));
@@ -698,10 +674,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Reset_puts_every_control_and_the_drawing_back_as_they_were_first_drawn()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <button class="chip" type="button" data-graph-filter="group" value="shop" aria-pressed="true" id="shop">Shop</button>
             <label><input type="checkbox" data-graph-show="muted" checked id="muted"> Settled</label>
@@ -735,10 +710,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_by_call_keeps_the_focus_unless_it_names_one()
     {
-        if (NoBrowser) return;
         // The focus is the reader's place; narrowing what is shown should not throw them out of it.
         var page = await OpenGraph(Framed("""
             <button type="button" data-graph-action="focus" value="web" id="focus-web">Around the shop</button>
@@ -758,10 +732,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_set_by_call_is_what_the_controls_apply_on_top_of()
     {
-        if (NoBrowser) return;
         // The app narrows by call — this reader's records — and the reader's own chips
         // narrow further; turning a chip back on does not undo the app's filter.
         var page = await OpenGraph(Framed("""
@@ -789,10 +762,9 @@ public class GraphControlTests : GraphTestBase
 
     // ── Which graph a control drives ──────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_control_drives_the_graph_it_names_else_the_one_it_is_in_else_the_one_in_its_frame()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph($"""
             <div class="graph-frame" data-graph-frame>
               <div class="toolbar">
@@ -827,10 +799,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_control_on_a_graph_that_has_not_started_starts_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph("""<div style="height: 400vh"></div>""" + Graph(attrs: "") + """
             <div style="position: fixed; top: 0; left: 0" data-graph-for="g">
               <button class="chip" type="button" data-graph-filter="kind" value="store" aria-pressed="true" id="stores">Stores</button>
@@ -847,10 +818,9 @@ public class GraphControlTests : GraphTestBase
 
     // ── Reset, the colouring, the root, the stats ─────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Reset_puts_back_the_view_options_as_well_as_the_controls()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed("""
             <label><input type="radio" name="by" data-graph-option="colour" value="tone" checked id="by-tone" /> Kind</label>
             <label><input type="radio" name="by" data-graph-option="colour" value="team" id="by-team" /> Team</label>
@@ -876,10 +846,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chip_hides_the_root_of_its_kind_like_any_other_record()
     {
-        if (NoBrowser) return;
         // The root is what the graph is about, but a legend key that is off means "not these".
         var page = await OpenGraph(Framed("""
             <button class="chip" type="button" data-graph-filter="kind" value="service" aria-pressed="true" id="services">Services</button>
@@ -892,10 +861,9 @@ public class GraphControlTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Stats_inside_an_element_that_names_the_graph_are_kept_current()
     {
-        if (NoBrowser) return;
         // data-graph-for on a container is the same claim for everything in it — controls,
         // stats, a panel — wherever the container is on the page.
         var page = await OpenGraph("""

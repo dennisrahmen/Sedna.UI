@@ -18,18 +18,18 @@
 </div>
 
 <CatGroup Title="Busy and spinners">
-    <CatExample TExample="Examples.Progress.Busy" Title="Busy controls and surfaces" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Progress.Busy" Title="Busy controls and surfaces" Demo="ex-demo--block" Width="narrow" Static="true">
         <p>
             <code>aria-busy="true"</code> is the one switch, and the paint follows what is announced. On a
             control — a menu item, a tab, a list row, a chip, a page link — its leading icon becomes the
             spinner and it takes no pointer, so the work cannot start twice; a <code>.btn</code> covers its
             label instead. On a surface — a card, a list, a table, a dialog, a drawer — the content stays
-            in place, dimmed and out of reach, with a bar along the top edge. Under reduced motion both
+            in place and out of reach, with a bar along the top edge. Under reduced motion both
             stand still; an indeterminate bar is then striped across its track, so it does not look finished.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Progress.Spinner" Title="Spinner">
+    <CatExample TExample="Examples.Progress.Spinner" Title="Spinner sizes">
         <p>
             Sized in <code>em</code>, so it matches whatever text it sits in without a second class.
             A button whose action is running does not take one: it is <code>aria-busy="true"</code>,
@@ -41,7 +41,7 @@
 </CatGroup>
 
 <CatGroup Title="Progress bars">
-    <CatExample TExample="Examples.Progress.Progress" Title="Determinate and indeterminate" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Progress.Progress" Title="Determinate and indeterminate" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             Determinate: set the inline <code>width</code> on <code>.progress-bar</code>.
             Indeterminate: leave the width off and add <code>.progress--indeterminate</code> to the
@@ -50,24 +50,26 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Progress.Threshold" Title="Towards a threshold" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Progress.Threshold" Title="Towards a threshold" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
-            <code>.progress-bar--muted</code> is for a bar measuring progress <em>towards</em> a
+            A bar that means something takes a <code>.series-*</code> class, as every drawn value does:
+            <code>.series-go</code>, <code>.series-warn</code>, <code>.series-danger</code>.
+            <code>.series-muted</code> is for a bar measuring progress <em>towards</em> a
             threshold rather than the completion of a task, where well below the line is neither a
             warning nor a failure. The base bar is <code>var(--brand-solid)</code>, which reads as an alarm
             wherever the brand is a red.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Progress.Severity" Title="Ranked bars" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Progress.Severity" Title="Ranked bars" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             <code>.progress-bar--sev-1</code> … <code>--sev-5</code> take the ordered ramp behind the
             <a href="/badge">severity badges</a>, for a bar that measures a rank rather than a fraction.
-            They are a fill and carry no label — where there is one, use <code>.badge-sev-N</code>.
+            They are a fill and carry no label — where there is one, use <code>.badge--sev-N</code>.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Progress.RunningJobs" Title="Running jobs" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Progress.RunningJobs" Title="Running jobs" Demo="ex-demo--block" Width="card">
         <p>
             Where these end up in practice: one row per job, with the shape that matches what is known —
             a percentage gets a determinate bar, a wait with no total gets the indeterminate one and a

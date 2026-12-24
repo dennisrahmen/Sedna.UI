@@ -5,7 +5,7 @@
     the groups that collapse, and the icon rail the whole thing shrinks to.
 </CatHead>
 
-<CatExample TExample="Examples.Nav.NavItems" Title="Nav items" Demo="ex-demo--block ex-demo--flush">
+<CatExample TExample="Examples.Nav.NavItems" Title="Nav items" Demo="ex-demo--block ex-demo--flush" Height="tall">
     <p>
         Every kind of row a sidebar nav can hold, in one nav — copy the rows you need and delete
         the rest. <strong>Every link carries an icon</strong>, because the collapsed rail drops the
@@ -16,7 +16,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Nav.BrandLogoImage" Title="Logo image in the brand tile" Demo="ex-demo--block ex-demo--flush">
+<CatExample TExample="Examples.Nav.BrandLogoImage" Title="Logo image in the brand tile" Demo="ex-demo--block ex-demo--flush" Height="short">
     <p>
         <code>.brand-logo</code> sizes and clips whatever is in it, so an app's own logo goes in as a
         plain <code>&lt;img&gt;</code> carrying no width, height or radius of its own — the tile is
@@ -27,19 +27,20 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Interop.ActiveNavLink" Title="Active link" Demo="ex-demo--block">
+<CatExample TExample="Examples.Interop.ActiveNavLink" Title="Active link" Demo="ex-demo--block" Width="narrow">
     <p>
-        Which link is the current page is the one thing this markup cannot express, so the package
-        ships <code>ActiveLink</code>: <code>Nav.CssClass(href)</code> appends <code>active</code>
-        and <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or null, which Blazor
-        omits. <strong>The link to the root needs <code>NavLinkMatch.All</code></strong> or it is
-        active everywhere, and a sidebar that survives navigation subscribes to
-        <code>LocationChanged</code> <strong>in the component that renders the links</strong>, not
-        in the layout around it — Blazor skips a child whose parameters have not changed.
+        Blazor's <code>NavLink</code> writes <code>aria-current="page"</code> on the link to the page
+        being read, and the stylesheet paints that. <strong>The link to the root needs
+        <code>NavLinkMatch.All</code></strong> or it is current everywhere. Where the markup is no plain
+        link, such as an open group or an area, <code>ActiveLink</code> answers the same question:
+        <code>Nav.IsActive(href)</code> and <code>Nav.AriaCurrent(href)</code>. It does not listen for
+        navigation, so <strong>the component that renders the links</strong> subscribes to
+        <code>LocationChanged</code>, not the layout around it: Blazor skips a child whose parameters
+        have not changed.
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Nav.CollapsibleNavGroup" Title="Collapsible nav group" Demo="ex-demo--block ex-demo--flush">
+<CatExample TExample="Examples.Nav.CollapsibleNavGroup" Title="Collapsible nav group" Demo="ex-demo--block ex-demo--flush" Height="medium">
     <p>
         A <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code> pair, so the open state, the
         keyboard operation and the announcement come from the platform and the group survives
@@ -49,7 +50,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Interop.NavGroupOpen" Title="Which group is open" Demo="ex-demo--block">
+<CatExample TExample="Examples.Interop.NavGroupOpen" Title="Which group is open" Demo="ex-demo--block" Height="short">
     <p>
         <strong>Live — click a link and watch the groups.</strong> <code>open</code> is an
         attribute and no selector can set one, so the group asks <code>ActiveLink.IsActive</code>
@@ -58,7 +59,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Nav.CollapsedRail" Title="Collapsed rail" Demo="ex-demo--block ex-demo--flush">
+<CatExample TExample="Examples.Nav.CollapsedRail" Title="Collapsed rail" Demo="ex-demo--block ex-demo--flush" Height="short">
     <p>
         Add <code>.collapsed</code> to <code>.sidebar</code> — no other markup changes. Labels and
         status text drop out, the count pill moves onto the icon, and each item's

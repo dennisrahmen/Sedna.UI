@@ -3,9 +3,9 @@
 @namespace Sedna.UI
 @implements IDisposable
 
-@if (_attached)
+@if (_service is { } service && service.IsActive(this))
 {
-    foreach (var entry in Service.Open)
+    foreach (var entry in service.Open)
     {
         <CascadingValue Value="entry.Overlay" IsFixed="true" @key="entry.Overlay.Id">
             <DynamicComponent Type="entry.Component" Parameters="entry.Parameters" />

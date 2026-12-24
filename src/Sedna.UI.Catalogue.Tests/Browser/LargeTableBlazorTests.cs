@@ -24,10 +24,9 @@ public class LargeTableBlazorTests(CatalogueAppFixture app)
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_lazy_branch_is_rendered_by_the_component_and_its_state_kept_by_the_events()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var demo = ExampleFiles.Demo(page, "Tree grid from Blazor");
@@ -57,10 +56,9 @@ public class LargeTableBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_virtualized_table_keeps_its_stripe_on_the_row_number_as_the_window_moves()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var scroller = ExampleFiles.Demo(page, "Virtualized rows").Locator(".sedna-scroll");

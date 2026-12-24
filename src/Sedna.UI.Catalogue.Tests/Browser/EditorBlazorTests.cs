@@ -34,10 +34,9 @@ public class EditorBlazorTests(CatalogueAppFixture app)
     private static ILocator Example(IPage page) =>
         page.Locator("#reply").Locator("xpath=ancestor::section[@data-example][1]").Locator(".ex-demo");
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_reaches_the_bound_field_and_the_change_event_with_its_length()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var demo = Example(page);
@@ -57,10 +56,9 @@ public class EditorBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_set_in_csharp_reaches_the_document_and_a_call_types_at_the_caret()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var demo = Example(page);
@@ -81,10 +79,9 @@ public class EditorBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_editor_on_the_page_starts_once_in_the_markup_that_stays()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
 

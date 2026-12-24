@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 using Sedna.UI.Catalogue.Theming;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// An app sets one main colour per family and every shade, text colour, edge, tint and ring follows,
@@ -86,11 +86,10 @@ public class ColourFormulaTests : ScriptTestBase
         ["#ec2427", "#e30613", "#ff8800", "#ffcc00", "#22c55e", "#0057ff", "#7a00ff", "#e6007e", "#000000", "#808080"];
 
     /// <summary>What a reader sees a brand fill in, in each variant and contrast mode: the brand's own hue.</summary>
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(States))]
     public async Task A_saturated_brand_keeps_its_hue_in_every_filled_role(string variant, bool cvd, bool contrast)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
         var roles = new[] { "--brand-solid", "--brand-hover", "--brand-active", "--on-solid" };
         var failures = new List<string>();
@@ -114,10 +113,9 @@ public class ColourFormulaTests : ScriptTestBase
         Assert.True(failures.Count == 0, $"[{Engine}] {variant}:\n  " + string.Join("\n  ", failures));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_browser_works_every_ramp_out_as_the_C_sharp_solver_does()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
         var random = new Random(20261202);
         var failures = new List<string>();
@@ -159,11 +157,10 @@ public class ColourFormulaTests : ScriptTestBase
         from contrast in new[] { false, true }
         select new object[] { variant, cvd, contrast };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(States))]
     public async Task Every_documented_pair_holds_for_random_main_colours(string variant, bool cvd, bool contrast)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
         var random = new Random(20261202 + (variant == "dark" ? 0 : 1) + (cvd ? 10 : 0) + (contrast ? 100 : 0));
         var pairs = ColourPairs.All;
@@ -206,12 +203,11 @@ public class ColourFormulaTests : ScriptTestBase
     /// system's (prefers-contrast: more): its roles are worked out from them, so changing a main colour moves
     /// them, and every documented pair still holds.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("attribute")]
     [InlineData("system")]
     public async Task High_contrast_follows_the_main_colours_and_every_pair_holds(string trigger)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
         if (trigger == "system") await page.EmulateMediaAsync(new() { Contrast = Microsoft.Playwright.Contrast.More });
         var random = new Random(4242);
@@ -256,10 +252,9 @@ public class ColourFormulaTests : ScriptTestBase
     /// The colour-blind palette's go is blue so go and danger separate; it is not an app family, so an app's
     /// red accent cannot turn it red beside danger.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task The_colour_blind_go_does_not_follow_the_apps_accent()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
         var state = new { variant = "dark", cvd = true, contrast = false };
         var names = new[] { "--go-solid", "--go-fg", "--go-hover" };
@@ -274,10 +269,9 @@ public class ColourFormulaTests : ScriptTestBase
     /// The ramps are worked out at :root, so the main colours are set there: a main set on a descendant moves
     /// nothing, and a subtree that names its own variant still follows the ones set on :root.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task Main_colours_are_set_on_root_and_a_variant_subtree_follows_them()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""<section id="below"><i id="probe"></i></section><section data-variant="light" id="band"><i id="inner"></i></section>""");
         var read = """
             () => {

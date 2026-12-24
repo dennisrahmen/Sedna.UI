@@ -23,8 +23,9 @@
    `data-chart-state` on `.chart`: `ready`, or `empty` when the data holds no value.
    Until it is written the app's `.chart-wait` covers the plot; `aria-busy="true"`,
    which the app sets while it fetches, brings the wait back. `.chart-empty` shows
-   when the data is empty, and `.chart-empty--error` when the app sets
-   `data-chart-error` on the chart.
+   when the data is empty, and `.chart-empty--failed` when the app sets
+   `data-chart-error` on the chart or the drawing's own script did not arrive
+   (`data-chart-state="error"`).
 
    ── Height ──
    SVG has no height of its own, so the chart sets one: `--chart-height`, 16rem by
@@ -56,7 +57,8 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 2px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-inset);
     pointer-events: none;
 }
 
@@ -116,21 +118,29 @@
 }
 .chart-tick { fill: var(--muted); }
 .chart-category { fill: var(--fg-soft); }
+.chart-axis-name { fill: var(--muted); }
 
 /* Every mark paints the colour of its `.series-*` class. */
-.chart-mark { fill: currentColor; stroke: none; }
+/* The script names a pattern in `--chart-fill` where a mark has one. */
+.chart-svg { --chart-fill: var(--series-ink); }
+.chart-mark { fill: var(--chart-fill); stroke: none; }
 .chart-line {
     fill: none;
-    stroke: currentColor;
+    stroke: var(--series-ink);
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
 }
+/* Past six series the tones start again, and the line says which round it is. */
+.chart-line--dashed { stroke-dasharray: 7 5; }
+.chart-line--dotted { stroke-dasharray: 0.1 5; }
 .chart-area { fill-opacity: 0.18; }
-.chart-marker { stroke: var(--surface-here, var(--bg)); stroke-width: 1.5; }
+/* The hatch cut out of a filled mark, in the colour of what is behind it. */
+.chart-pattern { fill: none; stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 1.75; stroke-linecap: round; }
+.chart-marker { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 1.5; }
 .chart-marker--active { stroke-width: 2; }
 /* Slices are parted by the ground they sit on, so neighbours never touch. */
-.chart-slice { stroke: var(--surface-here, var(--bg)); stroke-width: 2; stroke-linejoin: round; }
+.chart-slice { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 2; stroke-linejoin: round; }
 
 /* The point the reader is on: a ring, and its category marked under the marks. */
 .chart-ring {
@@ -192,7 +202,7 @@
     width: 8px;
     height: 8px;
     color: var(--chart-tip-tone);
-    background: currentColor;
+    background: var(--series-ink);
     border-radius: 2px;
 }
 .chart-tip-value {
@@ -213,6 +223,8 @@
 [data-chart-tone="danger"] { --chart-tip-tone: var(--danger-mark); }
 [data-chart-tone="info"] { --chart-tip-tone: var(--info-mark); }
 [data-chart-tone="muted"] { --chart-tip-tone: var(--muted); }
+[data-chart-tone="brand"] { --chart-tip-tone: var(--brand-soft); }
+[data-chart-tone="secret"] { --chart-tip-tone: var(--secret-mark); }
 
 /* ── Waiting, empty, failed ───────────────────────────────────────────────────── */
 .chart-wait,
@@ -232,8 +244,9 @@
     overflow: auto;
     margin: 0;
 }
-.chart[data-chart-state="empty"]:not([aria-busy="true"], [data-chart-error]) .chart-empty:not(.chart-empty--error),
-.chart[data-chart-error]:not([aria-busy="true"]) .chart-empty--error { display: flex; }
+.chart[data-chart-state="empty"]:not([aria-busy="true"], [data-chart-error]) .chart-empty:not(.chart-empty--failed),
+.chart[data-chart-state="error"]:not([aria-busy="true"]) .chart-empty--failed,
+.chart[data-chart-error]:not([aria-busy="true"]) .chart-empty--failed { display: flex; }
 /* What would be drawn under a wait or a message is not drawn twice. */
 .chart:is([aria-busy="true"], [data-chart-error]) .chart-plot { visibility: hidden; }
 
@@ -255,7 +268,7 @@
 }
 .chart-total-value {
     font-size: var(--text-9);
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
     color: var(--fg);
@@ -295,7 +308,6 @@ button.chart-key {
     cursor: pointer;
 }
 button.chart-key:hover { background: var(--bg-hover); }
-button.chart-key:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 button.chart-key[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 
@@ -304,7 +316,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     flex-shrink: 0;
     width: 10px;
     height: 10px;
-    background: currentColor;
+    background: var(--series-ink);
     border-radius: 50%;
 }
 .chart-swatch--square { border-radius: 1px; }
@@ -322,6 +334,45 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     width: 16px;
     height: 2px;
     border-radius: 1px;
+}
+/* The same line, broken as the chart breaks it: a series past the sixth. */
+.chart-swatch--dashed { mask: repeating-linear-gradient(to right, currentColor 0 6px, transparent 6px 10px); }
+.chart-swatch--dotted { mask: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 5px); }
+
+/* A drawing with patterns: its filled keys wear the same hatch, by the same tones as the
+   script's (30-svg.js), on a key large enough to show one. The larger key stands in the room of
+   the plain one: the script says there are patterns when it draws, and the legend stays put. */
+[data-chart-patterned] .chart-swatch--block {
+    --chart-cut: var(--series-gap, var(--surface-here, var(--bg)));
+    width: 14px;
+    height: 14px;
+    margin: -2px;
+}
+[data-chart-patterned] .chart-swatch--block:is(.series-2, .series-go) { background-image: repeating-linear-gradient(-45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
+[data-chart-patterned] .chart-swatch--block.series-secret { background-image: repeating-linear-gradient(45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
+[data-chart-patterned] .chart-swatch--block:is(.series-3, .series-warn) { background-image: radial-gradient(circle, var(--chart-cut) 1px, transparent 1.4px); background-size: 5px 5px; }
+[data-chart-patterned] .chart-swatch--block:is(.series-4, .series-info) { background-image: repeating-linear-gradient(var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
+[data-chart-patterned] .chart-swatch--block:is(.series-5, .series-danger) { background-image: repeating-linear-gradient(-45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 6px), repeating-linear-gradient(45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 6px); }
+[data-chart-patterned] .chart-swatch--block:is(.series-6, .series-muted) { background-image: repeating-linear-gradient(to right, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
+
+/* The drawing did not arrive and the app wrote no message for it: the numbers instead. */
+.chart[data-surface-fallback] {
+    display: block;
+    height: auto;
+    max-height: var(--chart-height, 16rem);
+    overflow: auto;
+}
+.chart[data-surface-fallback] .chart-plot,
+.chart[data-surface-fallback] .chart-total { display: none; }
+.chart[data-surface-fallback] .chart-data {
+    position: static;
+    width: auto;
+    height: auto;
+    table-layout: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
 }
 
 /* ── Without scripting ─────────────────────────────────────────────────────────
@@ -351,4 +402,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 /* On paper the drawing is the point: the tooltip is left behind. */
 @media print {
     .chart-tip { display: none; }
+    /* The drawing prints in the light variant (42-surfaces.js). Where the reader prints
+       backgrounds too, it brings its own, so it never stands on a dark card. */
+    .chart-plot { background: var(--card-bg); }
 }

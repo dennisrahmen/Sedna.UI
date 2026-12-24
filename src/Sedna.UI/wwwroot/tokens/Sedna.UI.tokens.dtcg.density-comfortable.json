@@ -81,5 +81,14 @@
       "$type": "dimension",
       "$value": "{space.space-7}"
     }
+  },
+  "row": {
+    "row-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      }
+    }
   }
 }

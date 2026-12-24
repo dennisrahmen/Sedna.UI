@@ -65,9 +65,9 @@ An agent may make a breaking change when a system needs it. Then, without except
 
 - classify it by the version rules in `CLAUDE.md` — before 1.0.0 it ships in a minor bump;
 - no alias, no fallback, no second name for the same idea;
-- list every removed and renamed class at the top of the release notes;
-- commit `docs/renames/<version>.json` for every renamed class, each old name with the class or
-  classes that look the same;
+- list every removed and renamed name at the top of the release notes;
+- add a line for each to `docs/renames/<version>.json` — class, token, attribute, id, C# or script member —
+  with what to write now, as [`docs/renames/README.md`](renames/README.md) describes;
 - say in the issue reply that the release has breaking changes, listed at the top of its notes.
 
 ## Naming

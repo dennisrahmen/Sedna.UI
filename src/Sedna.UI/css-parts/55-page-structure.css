@@ -23,7 +23,9 @@
    reads as the actions being on a line above the title. Matched on the head rather than on
    .page-head-text, and for every level a page head can carry: a sub-page opening on an h2
    is as ordinary as a top-level page opening on an h1. */
-.page-head :is(h1, h2, h3) { margin: 0; }
+.page-head h1,
+.page-head h2,
+.page-head h3 { margin: 0; }
 .page-head-text > p { margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-4); }
 /* Beside the heading, `space-between` puts the actions at the end edge. Wrapped onto a
    line of their own under it — a narrow screen — they start where the heading starts, so
@@ -75,12 +77,14 @@
 }
 /* What the folded head covers, from the scroller's edge: its title row and the padding
    it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
-:has(> .page-head--collapse) {
+:where(:not(:root)):has(> .page-head--collapse) {
     --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
 }
 /* The title is at least as tall as the actions beside it, so folding the line under
    it takes exactly that line off the head. */
-.page-head--collapse .page-head-text > :is(h1, h2, h3) {
+.page-head--collapse .page-head-text > h1,
+.page-head--collapse .page-head-text > h2,
+.page-head--collapse .page-head-text > h3 {
     min-block-size: var(--control-height);
     align-content: center;
 }
@@ -193,7 +197,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
 }
 .divider-labelled::before,
 .divider-labelled::after {
@@ -234,7 +238,7 @@
     font-size: var(--text-8);
     flex-shrink: 0;
     color: var(--muted);
-    margin-block-start: calc((var(--row-line) - 1em) / 2);
+    margin-block-start: var(--callout-icon-top, calc((var(--row-line) - 1em) / 2));
 }
 .callout-body { min-width: 0; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .callout-body > :first-child { margin-top: 0; }
@@ -248,8 +252,7 @@
 
    A title is what makes centring wrong: then the callout is two blocks, and the
    icon belongs against the first line rather than floating to the middle of both. */
-.callout:not(:has(.callout-title)) { align-items: center; }
-.callout:not(:has(.callout-title)) > i { margin-block-start: 0; }
+.callout:not(:has(.callout-title)) { align-items: center; --callout-icon-top: 0px; }
 
 /* A title with nothing under it IS the content, so its gap has nothing left to
    separate. The icon needs no rule of its own here: it already stands on the first line,

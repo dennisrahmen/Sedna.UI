@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// In a stacked column or bar chart only the outer end of the whole stack is rounded: the segments
@@ -36,13 +36,12 @@ public class ChartStackEndsTests : ScriptTestBase
         public double Bottom { get; set; }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("column", "ltr")]
     [InlineData("bar", "ltr")]
     [InlineData("bar", "rtl")]
     public async Task Only_the_outer_end_of_a_stack_is_rounded(string type, string dir)
     {
-        if (NoBrowser) return;
         var page = await Open($"""
             <div dir="{dir}" style="width:560px; padding:16px">
               <div class="chart" id="c" data-chart="{type}" data-chart-stack data-chart-eager aria-label="Orders per month">

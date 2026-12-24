@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A double-click on a drag item or a listbox option selects no text: WebKit honours only the
@@ -20,12 +20,11 @@ public class UserSelectTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(".drag-item")]
     [InlineData("#lb [role=option]")]
     public async Task A_double_click_selects_no_text(string target)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.Locator(target).ClickAsync(new() { ClickCount = 2 });
         var selected = await page.EvaluateAsync<string>("() => String(getSelection())");

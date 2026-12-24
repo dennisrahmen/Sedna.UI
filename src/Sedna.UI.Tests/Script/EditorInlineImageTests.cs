@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-editor-inline-images</c>: an editor with nowhere to upload to keeps a pasted or dropped
@@ -36,10 +36,9 @@ public class EditorInlineImageTests : EditorTestBase
         }
         """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pasted_screenshot_nobody_takes_is_kept_in_the_document()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("data-editor-inline-images"));
         await Js.Run(page, "() => { window.offered = 0; document.addEventListener('sedna-editor-file', () => window.offered++); }");
         await Paste(page, "image/png");
@@ -48,10 +47,9 @@ public class EditorInlineImageTests : EditorTestBase
         Assert.True(await page.Locator("[data-editor-file-notice]").IsHiddenAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_file_the_app_takes_is_not_inlined()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("data-editor-inline-images"));
         await Js.Run(page, "() => document.addEventListener('sedna-editor-file', e => e.preventDefault())");
         await Paste(page, "image/png");
@@ -59,22 +57,20 @@ public class EditorInlineImageTests : EditorTestBase
         Assert.DoesNotContain("<img", await Value(page), StringComparison.Ordinal);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("image/svg+xml", 0, "")]
     [InlineData("image/png", 4000, "data-editor-inline-max=\"1000\"")]
     public async Task An_svg_or_a_picture_over_the_cap_shows_the_notice_and_is_not_kept(string type, int bytes, string cap)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("data-editor-inline-images " + cap));
         await Paste(page, type, bytes);
         await Assertions.Expect(page.Locator("[data-editor-file-notice]")).ToBeVisibleAsync();
         Assert.DoesNotContain("<img", await Value(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Loaded_html_keeps_a_raster_inline_picture_and_drops_an_svg_one()
     {
-        if (NoBrowser) return;
         var html = $"&lt;p&gt;a&lt;img src=\"{Png}\"&gt;b&lt;img src=\"data:image/svg+xml;base64,PHN2Zy8+\"&gt;c&lt;/p&gt;";
         var page = await OpenEditor(Editor("data-editor-inline-images", html));
         var value = await page.EvaluateAsync<string>("() => sednaUi.editor.get('note').then(h => h.html())");
@@ -82,10 +78,9 @@ public class EditorInlineImageTests : EditorTestBase
         Assert.DoesNotContain("svg", value, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_the_opt_in_an_inline_picture_is_dropped_everywhere()
     {
-        if (NoBrowser) return;
         var html = $"&lt;p&gt;a&lt;img src=\"{Png}\"&gt;b&lt;/p&gt;";
         var page = await OpenEditor(Editor("", html));
         Assert.DoesNotContain("data:", await page.EvaluateAsync<string>("() => sednaUi.editor.get('note').then(h => h.html())"), StringComparison.Ordinal);
@@ -95,10 +90,9 @@ public class EditorInlineImageTests : EditorTestBase
         Assert.DoesNotContain("data:", await page.EvaluateAsync<string>("() => sednaUi.editor.get('note').then(h => h.html())"), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task InsertImage_takes_an_inline_picture_where_the_editor_opted_in()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("data-editor-inline-images"));
         await Js.Run(page, $"() => sednaUi.editor.get('note').then(h => h.insertImage('{Png}', 'A screenshot'))");
         await page.WaitForFunctionAsync("() => document.getElementById('note-value').value.includes('data:image/png;base64,')");

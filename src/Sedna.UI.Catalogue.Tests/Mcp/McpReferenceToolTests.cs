@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Sedna.UI.Catalogue.Tests.TestSupport;
-
 using Sedna.UI.Catalogue.Mcp;
+using Sedna.UI.Catalogue.Mcp.Markup;
+using Sedna.UI.Catalogue.Tests.TestSupport;
 
 namespace Sedna.UI.Catalogue.Tests;
 
@@ -47,7 +47,7 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         var renamed = result.GetProperty("renamed")[0];
         Assert.Equal(".btn-go", renamed.GetProperty("name").GetString());
         Assert.Equal([".btn--go", ".btn--solid"], renamed.GetProperty("use").EnumerateArray().Select(n => n.GetString()!).ToArray());
-        Assert.Empty(result.GetProperty("unknown").EnumerateArray());
+        Assert.False(result.TryGetProperty("unknown", out _));
     }
 
     [Fact]
@@ -59,11 +59,11 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
             installedVersion = "0.27.0",
         });
 
-        Assert.Empty(result.GetProperty("renamed").EnumerateArray());
-        Assert.Empty(result.GetProperty("unknown").EnumerateArray());
+        Assert.False(result.TryGetProperty("renamed", out _));
+        Assert.False(result.TryGetProperty("unknown", out _));
         var later = result.GetProperty("changesOnUpgrade")[0];
         Assert.Equal(".btn-go", later.GetProperty("name").GetString());
-        Assert.Equal("0.28.0", later.GetProperty("changesIn").GetString());
+        Assert.Equal("0.28.0", later.GetProperty("since").GetString());
         Assert.True(result.GetProperty("ok").GetBoolean());
     }
 
@@ -72,12 +72,12 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     {
         var result = await Mcp.Tool("check_markup", new
         {
-            markup = """<div class="kv kv--text"><span class="k">Owner</span><span class="v">Alex Fischer</span></div>""",
+            markup = """<div class="kv"><span class="k">Owner</span><span class="v">Alex Fischer</span><span class="kv-action"><a href="#">Change</a></span></div>""",
             installedVersion = "0.27.0",
         });
 
         var names = Names(result.GetProperty("notInInstalledVersion")).ToList();
-        Assert.Contains(".kv--text", names);
+        Assert.Contains(".kv-action", names);
         Assert.DoesNotContain(".kv", names);
         Assert.False(string.IsNullOrEmpty(result.GetProperty("meta").GetProperty("warning").GetString()));
     }
@@ -91,13 +91,12 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         });
 
         Assert.True(result.GetProperty("ok").GetBoolean(), result.ToString());
-        Assert.Contains("@Extra", result.GetProperty("dynamicClasses").EnumerateArray().Select(n => n.GetString()));
+        Assert.Contains("@Extra", result.GetProperty("dynamicClasses").EnumerateArray().Select(n => n.GetProperty("expression").GetString()));
     }
 
     [Theory]
     [InlineData("Btn")]
     [InlineData("BTN")]
-    [InlineData(".btn")]
     public async Task A_class_is_known_only_as_the_stylesheet_spells_it(string written)
     {
         var result = await Mcp.Tool("check_markup", new { markup = $"<button class=\"{written}\">Save</button>" });
@@ -109,23 +108,24 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     }
 
     [Theory]
-    [InlineData("""<a class="btn @(active ? "is-on" : "is-off") btn--sm">""", "btn|@(active ? \"is-on\" : \"is-off\")|btn--sm")]
-    [InlineData("""<a class="@Css("a )", x) card">""", "@Css(\"a )\", x)|card")]
+    [InlineData("""<a class="btn @(active ? "is-on" : "is-off") btn--sm">""", "btn|@(active ? \"is-on\" : \"is-off\")|is-on|is-off|btn--sm")]
+    [InlineData("""<a class="@Css("a )", x) card">""", "@Css(\"a )\", x)|a|)|card")]
     [InlineData("""<a class="btn btn--@(Tone["x y"])">""", "btn|btn--@(Tone[\"x y\"])")]
     [InlineData("""<a class="@(open" data-x="1">""", "@(open")]
     [InlineData("""<a data-class="foo" class = 'card'>""", "card")]
     [InlineData("""<Card Class="card" BodyClass="x" />""", "card")]
-    [InlineData("""<a class="btn""", "")]
+    [InlineData("""<a class="btn""", "btn")]
     public void The_tokens_of_a_class_attribute_are_read_with_a_razor_expression_as_one(string markup, string tokens) =>
-        Assert.Equal(tokens, string.Join('|', ClassTokens.In(markup)));
+        Assert.Equal(tokens, string.Join('|', MarkupReader.Read(markup).Elements.SelectMany(e => e.Words).Select(w => w.Text)));
 
     [Fact]
-    public async Task A_razor_expression_with_quotes_is_left_unchecked_whole()
+    public async Task The_classes_a_razor_expression_writes_are_checked_and_it_is_listed_whole()
     {
-        var result = await Mcp.Tool("check_markup", new { markup = """<a class="btn @(active ? "is-on" : "is-off")" data-class="foo">x</a>""" });
+        var result = await Mcp.Tool("check_markup", new { markup = """<a class="btn @(active ? "btn--sm" : "btn--smal")" data-class="foo">x</a>""" });
 
-        Assert.True(result.GetProperty("ok").GetBoolean(), result.ToString());
-        Assert.Equal("@(active ? \"is-on\" : \"is-off\")", Assert.Single(result.GetProperty("dynamicClasses").EnumerateArray()).GetString());
+        Assert.Equal([".btn--smal"], Names(result.GetProperty("unknown")).ToArray());
+        Assert.Equal("@(active ? \"btn--sm\" : \"btn--smal\")",
+            Assert.Single(result.GetProperty("dynamicClasses").EnumerateArray()).GetProperty("expression").GetString());
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     {
         var result = await Mcp.Tool("check_markup", new { markup = """<i class="ri-not-an-icon-line"></i><i class="ri-check-line"></i>""" });
 
-        Assert.Equal(["ri-not-an-icon-line"], result.GetProperty("unknownIcons").EnumerateArray().Select(n => n.GetString()!).ToArray());
+        Assert.Equal(["ri-not-an-icon-line"], Names(result.GetProperty("unknownIcons")).ToArray());
     }
 
     [Fact]
@@ -156,17 +156,78 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         Assert.Contains("64 KB", message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Old_names_of_every_kind_are_answered_with_what_to_write()
+    {
+        var result = await Mcp.Tool("check_markup", new
+        {
+            markup = """
+                <div style="color: var(--scrollbar-hover)"></div>
+                <svg class="state-art" aria-hidden="true"><use href="#no-access"></use></svg>
+                """,
+        });
+
+        var renamed = result.GetProperty("renamed").EnumerateArray().ToDictionary(r => r.GetProperty("name").GetString()!);
+        Assert.Equal("#sedna-state-no-access", renamed["#no-access"].GetProperty("use")[0].GetString());
+        Assert.Contains("--scrollbar", renamed["--scrollbar-hover"].GetProperty("note").GetString(), StringComparison.Ordinal);
+        Assert.False(result.GetProperty("ok").GetBoolean());
+    }
+
+    [Fact]
+    public async Task An_old_class_completed_at_run_time_is_named_with_its_line()
+    {
+        var result = await Mcp.Tool("check_markup", new { markup = "<p>State</p>\n<span class=\"badge badge-@Tone\">Paid</span>" });
+
+        var place = Assert.Single(result.GetProperty("toCheck").EnumerateArray());
+        Assert.Equal(2, place.GetProperty("line").GetInt32());
+        Assert.Contains("Check by hand", place.GetProperty("note").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_state_drawing_that_does_not_exist_is_named_with_the_nearest_one()
+    {
+        var result = await Mcp.Tool("check_markup", new
+        {
+            markup = """
+                <svg class="state-art" aria-hidden="true"><use href="#sedna-state-no-result"></use></svg>
+                <svg class="state-art" aria-hidden="true"><use href="#sedna-state-offline"></use></svg>
+                <svg hidden><symbol id="orders-empty"></symbol></svg>
+                <svg class="state-art" aria-hidden="true"><use href="#orders-empty"></use></svg>
+                """,
+        });
+
+        var unknown = Assert.Single(result.GetProperty("unknownStateArt").GetProperty("ids").EnumerateArray());
+        Assert.Equal("#sedna-state-no-result", unknown.GetProperty("name").GetString());
+        Assert.StartsWith("#sedna-state-no-", unknown.GetProperty("nearest").GetString(), StringComparison.Ordinal);
+        Assert.False(result.GetProperty("ok").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData("background:red", true)]
+    [InlineData("border: 1px solid White;", true)]
+    [InlineData("color: #ff0000", true)]
+    [InlineData("color: var(--go); background: none", false)]
+    [InlineData("grid-area: red", false)]
+    [InlineData("color: currentColor", false)]
+    public async Task A_fixed_color_in_a_style_is_warned_about(string style, bool warned)
+    {
+        var result = await Mcp.Tool("check_markup", new { markup = $"<p style=\"{style}\">Text</p>" });
+
+        Assert.Equal(warned, result.GetRawText().Contains("stays the same in the dark theme", StringComparison.Ordinal));
+    }
+
     // ── get_changes ─────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task A_release_that_renamed_classes_lists_them_as_renamed_and_removed()
+    public async Task A_release_that_renamed_classes_lists_them_as_renamed_and_not_as_removed()
     {
         var result = await Mcp.Tool("get_changes", new { from = "0.27.0", to = "0.28.0" });
 
         Assert.Contains(".btn-go", Names(result.GetProperty("renamed")));
-        Assert.Contains(".btn-go", Names(result.GetProperty("removed").GetProperty("classes").GetProperty("names")));
+        Assert.DoesNotContain(".btn-go", Names(result.GetProperty("removed")));
         Assert.Equal(["0.28.0"], result.GetProperty("releases").EnumerateArray().Select(r => r.GetProperty("version").GetString()!).ToArray());
         Assert.EndsWith("/tag/v0.28.0", result.GetProperty("releases")[0].GetProperty("notes").GetString(), StringComparison.Ordinal);
+        Assert.True(result.GetProperty("releases")[0].GetProperty("breaking").GetBoolean());
     }
 
     [Fact]
@@ -174,7 +235,8 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     {
         var result = await Mcp.Tool("get_changes", new { from = "0.27.0", to = "0.28.0", kind = "classes" });
 
-        var added = Names(result.GetProperty("added").GetProperty("classes").GetProperty("names")).ToList();
+        var added = result.GetProperty("added").GetProperty("classes").GetProperty("names").GetProperty("0.28.0")
+            .EnumerateArray().Select(n => n.GetString()!).ToList();
         Assert.Contains(".btn--go", added);
         Assert.DoesNotContain(".btn", added);
         Assert.False(result.GetProperty("added").TryGetProperty("tokens", out _));
@@ -186,14 +248,73 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         var latest = (await Mcp.Tool("get_page", new { })).GetProperty("meta").GetProperty("latestRelease").GetString()!;
         var result = await Mcp.Tool("get_changes", new { from = latest, to = "main", kind = "classes" });
 
-        foreach (var entry in result.GetProperty("added").GetProperty("classes").GetProperty("names").EnumerateArray())
-            Assert.Equal("unreleased", entry.GetProperty("since").GetString());
+        foreach (var release in result.GetProperty("added").GetProperty("classes").GetProperty("names").EnumerateObject())
+            Assert.Equal("unreleased", release.Name);
+
+        // A map written before its release is tagged is main's, and no release's.
+        var main = await Mcp.Tool("get_changes", new { from = latest, to = "main", kind = "ids" });
+        Assert.Contains("#no-access", Names(main.GetProperty("renamed")));
+        var released = await Mcp.Tool("get_changes", new { from = "0.40.0", to = "0.40.1", kind = "ids" });
+        Assert.Empty(released.GetProperty("renamed").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task The_releases_in_a_range_are_the_tags_of_the_repository()
+    {
+        var tags = Git("for-each-ref", "--format=%(refname:short)", "refs/tags/v[0-9]*")
+            .Select(t => t[1..]).Where(t => VersionEnvelope.Compare(t, "0.30.0") > 0)
+            .Order(Comparer<string>.Create(VersionEnvelope.Compare)).ToArray();
+        if (tags.Length == 0) return; // a checkout without its tags
+
+        var result = await Mcp.Tool("get_changes", new { from = "0.30.0" });
+
+        Assert.Equal(tags, result.GetProperty("releases").EnumerateArray().Select(r => r.GetProperty("version").GetString()!).ToArray());
+    }
+
+    private static string[] Git(params string[] arguments)
+    {
+        using var git = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", ["-C", Assets.RepoRoot, .. arguments])
+        {
+            RedirectStandardOutput = true,
+        })!;
+        var said = git.StandardOutput.ReadToEnd();
+        git.WaitForExit();
+        return said.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    [Fact]
+    public async Task A_removed_name_comes_with_what_to_use_instead()
+    {
+        var result = await Mcp.Tool("get_changes", new { from = "0.37.0", to = "0.38.0" });
+
+        var token = result.GetProperty("removed").EnumerateArray().Single(r => r.GetProperty("name").GetString() == "--scrollbar-hover");
+        Assert.Contains("--scrollbar", token.GetProperty("note").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Additions_are_a_count_until_a_kind_is_named()
+    {
+        var added = (await Mcp.Tool("get_changes", new { from = "0.27.0", to = "0.28.0" })).GetProperty("added").GetProperty("classes");
+
+        Assert.True(added.GetProperty("count").GetInt32() > 0);
+        Assert.False(added.TryGetProperty("names", out var names) && names.ValueKind != JsonValueKind.Null);
+    }
+
+    [Theory]
+    [InlineData("btn--go orders-row")]
+    [InlineData(".orders-row .btn--go { margin: 0 } /* 1.5rem */")]
+    public async Task The_names_an_app_already_uses_are_the_only_collisions_said(string usedNames)
+    {
+        var result = await Mcp.Tool("get_changes", new { from = "0.27.0", to = "0.28.0", usedNames });
+
+        Assert.Equal([".btn--go"], Names(result.GetProperty("collisions")).ToArray());
     }
 
     [Theory]
     [InlineData("0.30.0", "0.28.0", "newer than")]
     [InlineData("0.27.0", "0.28.0", "Unknown kind", "styles")]
     [InlineData("not-a-version", null, "not a version")]
+    [InlineData("0.27.0", "99.0.0", "is no release")]
     public async Task A_bad_range_is_rejected_with_the_reason(string from, string? to, string reason, string? kind = null)
     {
         var message = await Mcp.Failure("get_changes", new { from, to, kind });
@@ -236,6 +357,17 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         Assert.Contains("toast-stack", row.GetProperty("purpose").GetString(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("SednaRamp.FromAnchor", "SednaRamp.FromMain")]
+    [InlineData("SednaUiSettings.Compact", "Density")]
+    [InlineData("sednaUi.graph.release", "sednaUi.surfaces.release")]
+    public async Task A_member_a_release_removed_is_answered_with_what_to_use(string name, string use)
+    {
+        var result = await Mcp.Tool("describe_api", new { names = new[] { name } });
+
+        Assert.Contains(use, result.GetProperty("notFound")[0].GetProperty("note").GetString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task An_unknown_name_is_answered_with_the_nearest_ones()
     {
@@ -243,5 +375,24 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
 
         var missing = result.GetProperty("notFound")[0];
         Assert.Contains("ISednaUi.ShowModalAsync", missing.GetProperty("nearest").EnumerateArray().Select(n => n.GetString()));
+    }
+
+    [Fact]
+    public async Task A_member_named_under_the_wrong_type_is_answered_with_the_right_one()
+    {
+        var result = await Mcp.Tool("describe_api", new { names = new[] { "SednaOverlayService.ShowModalAsync" } });
+
+        Assert.Contains("ISednaUi.ShowModalAsync",
+            result.GetProperty("notFound")[0].GetProperty("nearest").EnumerateArray().Select(n => n.GetString()));
+    }
+
+    [Fact]
+    public async Task A_member_that_stays_and_changed_says_so_to_an_older_version()
+    {
+        var older = await Mcp.Tool("describe_api", new { names = new[] { "ISednaGraphs.SelectAsync" }, installedVersion = "0.40.0" });
+        Assert.Contains("CancellationToken", older.GetProperty("csharp")[0].GetProperty("changed").GetString(), StringComparison.Ordinal);
+
+        var none = await Mcp.Tool("describe_api", new { names = new[] { "ISednaGraphs.SelectAsync" } });
+        Assert.False(none.GetProperty("csharp")[0].TryGetProperty("changed", out var changed) && changed.ValueKind != JsonValueKind.Null);
     }
 }

@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// The browser floor is current Chromium and current Safari on iOS. A pull request, every push to
@@ -34,13 +34,66 @@ public class BrowserFloorTests
             Assert.True(engines.Contains(engine), $"{Suite}'s plan job puts no slice in {engine}. Add it to the engines the matrix is built for.");
         Assert.True(engines.All(e => BrowserEngine.All.Contains(e)),
             $"{Suite}'s plan job names an engine the floor does not cover: {string.Join(", ", engines.Except(BrowserEngine.All))}.");
-
-        // Every engine runs the same slices, or one would be tested less than the other.
-        var bySlice = slices.GroupBy(s => s.Slug.Substring(s.Slug.IndexOf('-', StringComparison.Ordinal) + 1))
-            .Where(g => g.Select(s => s.Engine).Distinct().Count() != BrowserEngine.All.Length)
-            .Select(g => g.Key).ToList();
-        Assert.True(bySlice.Count == 0, $"{Suite}: these slices do not run in every engine: {string.Join(", ", bySlice)}.");
+        Assert.True(slices.Select(s => s.Slug).Distinct().Count() == slices.Count, $"{Suite}: two slices share a slug, so one's results replace the other's.");
     }
+
+    /// <summary>The part of a filter that leaves the tests of no browser to Chromium's slices.</summary>
+    private const string BrowserOnly = "&Needs=Browser";
+
+    /// <summary>What a slice selects among the tests that open a page: its filter without <see cref="BrowserOnly"/>, which every engine but the first carries.</summary>
+    private static string PageFilter(WorkflowYaml.Slice slice)
+    {
+        if (slice.Engine == BrowserEngine.All[0])
+        {
+            Assert.True(!slice.Filter.Contains("Needs", StringComparison.Ordinal), $"{Suite}: {slice.Slug} leaves out tests that need no browser, and no other slice runs them.");
+            return slice.Filter;
+        }
+
+        Assert.True(slice.Filter.EndsWith(BrowserOnly, StringComparison.Ordinal), $"{Suite}: {slice.Slug} runs tests that need no browser, which {BrowserEngine.All[0]} already runs.");
+        return slice.Filter[..^BrowserOnly.Length];
+    }
+
+    /// <summary>
+    /// The library's tests are cut into slices by namespace. Every test of this assembly is put to
+    /// every slice's filter: each engine runs each browser test exactly once, and Chromium the rest.
+    /// </summary>
+    [Fact]
+    public void Every_library_test_is_in_exactly_one_slice_of_an_engine()
+    {
+        var tests = typeof(BrowserFloorTests).Assembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false })
+            .SelectMany(t => t.GetMethods().Select(m => (name: $"{t.FullName}.{m.Name}", marks: m.GetCustomAttributes(typeof(FactAttribute), true))))
+            .Where(t => t.marks.Length > 0)
+            .Select(t => (t.name, browser: t.marks.Any(a => a is BrowserFactAttribute or BrowserTheoryAttribute)))
+            .ToList();
+        Assert.NotEmpty(tests);
+
+        var slices = WorkflowYaml.Matrix(Workflow(Suite)).Where(s => s.Project == "src/Sedna.UI.Tests").ToList();
+        var problems = new List<string>();
+        foreach (var engine in BrowserEngine.All)
+        {
+            var mine = slices.Where(s => s.Engine == engine).ToList();
+            foreach (var slice in mine) PageFilter(slice);
+            foreach (var (name, browser) in tests)
+            {
+                var hits = mine.Where(s => Selects(s.Filter, name, browser)).Select(s => s.Slug).ToList();
+                var want = browser || engine == BrowserEngine.All[0] ? 1 : 0;
+                if (hits.Count != want) problems.Add($"{name} is in {hits.Count} slices of {engine} ({string.Join(", ", hits)}), not {want}");
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join('\n', problems.Take(20)));
+    }
+
+    /// <summary>A test filter of the plan's, for a test of the library: conditions on the name and on <c>Needs</c>, all of which hold.</summary>
+    private static bool Selects(string filter, string name, bool browser) => filter.Split('&').All(condition =>
+        condition switch
+        {
+            _ when condition.StartsWith("FullyQualifiedName!~", StringComparison.Ordinal) => !name.Contains(condition["FullyQualifiedName!~".Length..], StringComparison.Ordinal),
+            _ when condition.StartsWith("FullyQualifiedName~", StringComparison.Ordinal) => name.Contains(condition["FullyQualifiedName~".Length..], StringComparison.Ordinal),
+            "Needs=Browser" => browser,
+            _ => throw new InvalidOperationException($"{Suite}: this test does not know the condition `{condition}`."),
+        });
 
     [Fact]
     public void The_suite_tests_every_test_project()
@@ -71,11 +124,11 @@ public class BrowserFloorTests
         foreach (var engine in BrowserEngine.All)
         {
             var slices = catalogue.Where(s => s.Engine == engine).ToList();
-            var rest = slices.Where(s => s.Filter == "Kind!=Scan").ToList();
+            var rest = slices.Where(s => PageFilter(s) == "Kind!=Scan").ToList();
             Assert.True(rest.Count == 1 && rest[0].Shard == "",
                 $"{Suite}: in {engine} the catalogue's tests that are not scans must be exactly one slice with filter `Kind!=Scan` and no shard; there are {rest.Count}.");
 
-            var scans = slices.Where(s => s.Filter == "Kind=Scan").ToList();
+            var scans = slices.Where(s => PageFilter(s) == "Kind=Scan").ToList();
             Assert.True(scans.Count > 0, $"{Suite}: in {engine} no slice runs the catalogue's page scans (`Kind=Scan`).");
             var parts = scans.Select(s => Regex.Match(s.Shard, @"^(?<k>\d+)/(?<n>\d+)$")).ToList();
             Assert.True(parts.All(p => p.Success), $"{Suite}: a `Kind=Scan` slice has no shard of the form k/n: {string.Join(", ", scans.Select(s => $"'{s.Shard}'"))}.");
@@ -103,6 +156,12 @@ public class BrowserFloorTests
         var yaml = Workflow(Suite);
         Assert.Matches(@"SEDNA_UI_BROWSER_TESTS:\s*'1'", yaml);
         Assert.Matches(@"SEDNA_UI_BROWSER:\s*\$\{\{ matrix\.engine \}\}", yaml);
+
+        // A skipped test is no failure to `dotnet test`: the results are read after the run.
+        var run = yaml.IndexOf("- name: Test\n", StringComparison.Ordinal);
+        var check = yaml.IndexOf("build/test-results.py check --engine \"$ENGINE\" \"TestResults/$SLUG.trx\"", StringComparison.Ordinal);
+        Assert.True(run > 0 && check > run, $"{Suite} does not check after the tests that every one of them ran.");
+        Assert.Contains("LogFileName=$SLUG.trx", yaml, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -308,7 +367,7 @@ internal static class WorkflowYaml
     public sealed record Slice(string Engine, string Project, string Filter, string Shard, string Slug, int Timeout);
 
     /// <summary>
-    /// The matrix tests.yml's `plan` job prints, from running its script with the shard count it sets.
+    /// The matrix tests.yml's `plan` job prints, from running its script.
     /// </summary>
     public static IReadOnlyList<Slice> Matrix(string text)
     {
@@ -320,9 +379,6 @@ internal static class WorkflowYaml
         Assert.True(end > 0, "tests.yml's plan script has no closing PY line.");
         var indent = lines[0].Length - lines[0].TrimStart().Length;
         var script = string.Join("\n", lines.Take(end).Select(l => l.Length >= indent ? l[indent..] : l.TrimStart()));
-
-        var shards = Regex.Match(plan, @"SHARDS:\s*'(?<n>\d+)'");
-        Assert.True(shards.Success, "tests.yml's plan job sets no SHARDS.");
 
         // The script is run from a file, not piped in: a write to the interpreter's input fails
         // with a broken pipe whenever the interpreter has gone first, and hides why it went.
@@ -338,7 +394,6 @@ internal static class WorkflowYaml
             };
             info.ArgumentList.Add("-I");
             info.ArgumentList.Add(file);
-            info.Environment["SHARDS"] = shards.Groups["n"].Value;
             using var process = Process.Start(info)!;
             stdout = process.StandardOutput.ReadToEndAsync();
             stderr = process.StandardError.ReadToEndAsync();

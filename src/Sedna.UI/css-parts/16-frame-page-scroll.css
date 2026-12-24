@@ -50,7 +50,10 @@
 /* A scroller inside the page is the edge for what sticks inside it, and it has no padding
    of its own to reach through. Give a scroller of the app's own `.sedna-scroll`, which is
    how this knows it is one. */
-:is(.page, .full-layout--panes) :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) {
+:is(.page, .full-layout--panes) .sedna-scroll, :is(.page, .full-layout--panes) .sedna-scroll-x,
+:is(.page, .full-layout--panes) .sedna-scroll-fit[data-scroll-fit], :is(.page, .full-layout--panes) .modal-body,
+:is(.page, .full-layout--panes) .drawer-body, :is(.page, .full-layout--panes) .card--fill > .card-body,
+:is(.page, .full-layout--panes) .card--resizable > .card-body {
     --page-sticky-top: 0px;
     --page-sticky-gap: 0px;
     --page-sticky-bottom: 0px;
@@ -66,10 +69,12 @@
         --page-reach-start: var(--page-sticky-top);
         --page-reach-end: var(--page-sticky-bottom);
     }
-    .layout--flow:has(> .content > .topbar) > .content > :is(.page, .full-layout--panes) {
+    .layout--flow:has(> .content > .topbar) > .content > .page,
+    .layout--flow:has(> .content > .topbar) > .content > .full-layout--panes {
         --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height));
     }
-    .layout--flow:has(> .content > .bottombar) > .content > :is(.page, .full-layout--panes) { --page-sticky-bottom: var(--bottombar-reach); }
+    .layout--flow:has(> .content > .bottombar) > .content > .page,
+    .layout--flow:has(> .content > .bottombar) > .content > .full-layout--panes { --page-sticky-bottom: var(--bottombar-reach); }
 }
 
 /* Every other scroller holds what is positioned inside it, for the reason `.page` does: a
@@ -78,12 +83,15 @@
    the whole page scroll sideways into nothing. At no specificity, so a scroller that is placed —
    a sticky contents list, a panel — keeps its own position. A new scroller is added here
    (`ScrollerContainmentTests` reads the stylesheet for them). */
-:where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
-    .nav-scroll, .nav-areas-list, .topbar-nav, .modal-body, .deck-body, .drawer-body, .editor-body, .md-preview, .markdown-body pre, .markdown-body table,
-    .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-frame:fullscreen,
-    .code-block pre, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
-    .drag-board, .media-transcript > ol, .palette-list, .cal-week-body, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
-    .inbox-list, .artifact-body, .output, .workflow, .menu) { position: relative; }
+:where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
+:where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.topbar-nav), :where(.modal-body), :where(.deck-body),
+:where(.drawer-body), :where(.editor-body), :where(.md-preview), :where(.markdown-body pre), :where(.markdown-body table), :where(.ql-editor),
+:where(.form-check-list--scroll), :where(.form-combo-list), :where(.form-combo-panel > .tree), :where(.tabs), :where(.chart-empty),
+:where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]),
+:where(.graph-frame:fullscreen), :where(.code-block pre), :where(pre.code-block), :where(.code-block--clamped pre), :where(.diff-body), :where(.page-toc),
+:where(.tr-detail-body), :where(.listbox), :where(.carousel-track), :where(.prose table), :where(.prose--foreign pre), :where(.drag-board),
+:where(.media-transcript > ol), :where(.palette-list), :where(.cal-week), :where(.chat-bubble pre), :where(.chat-pane > .chat),
+:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 
 /* A scroller that is a column keeps its children's height and scrolls. As flex items they would
    shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
@@ -93,7 +101,7 @@
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week-body, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -106,6 +114,8 @@
      --sticky-reach-start   how far, from the edge of the scroller at its start, the parts
                             stuck there reach
      --sticky-reach-end     the same at its end
+     --sticky-reach-inline-start, --sticky-reach-inline-end   the same sideways, from the
+                            scroller's inline edges
 
    Each is the foot of the lowest part stuck at that edge, from the scroller's edge, and
    already includes the parts above it: a table's head under a toolbar under the
@@ -115,7 +125,8 @@
 
      .toolbar--sticky, .page-head--collapse, .table--sticky (its head, a pinned record,
      a group row and its foot), .form-actions--sticky and --save-bar, .sticky-group-head,
-     .topbar--sticky, a flowing page's own bars, .cal-agenda-head and .chat-day
+     .topbar--sticky, a flowing page's own bars, .cal-agenda-head, .cal-week-head and .chat-day;
+     sideways, .cal-hours, .cal-timeline-label and a table's pinned columns
 
    Used as `scroll-margin` on what the keyboard reaches and what a link names, rather
    than `scroll-padding` on each scroller, because a part's parent is rarely the scroller
@@ -129,13 +140,18 @@
    `--page-reach-start` and `--page-reach-end`, which a part's tokens never replace: what
    is kept clear is the larger of the two.
 
+   `:focus-visible` is there for a scroller with nothing to focus in it: the browser puts it in the
+   Tab order by itself, with no `tabindex` to select it by.
+
    In an app's own sticky part, set the two on its parent in the same way. */
-:is(a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id]) {
+a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id], :focus-visible {
     scroll-margin-block:
         max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
         max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
+    scroll-margin-inline: var(--sticky-reach-inline-start, 0px) var(--sticky-reach-inline-end, 0px);
 }
-:where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention) {
+:where(dialog), :where([popover]), :where(.popover), :where(.menu), :where(.search-panel), :where(.form-combo-panel), :where(.form-combo-list),
+:where(.listbox), :where(.palette-list), :where(.modal-body), :where(.drawer-body), :where(.deck-body), :where(.editor-slash), :where(.editor-mention) {
     --page-reach-start: 0px;
     --page-reach-end: 0px;
 }
@@ -143,14 +159,18 @@
    that stick to what scrolls round it do not reach into it. `:where()`, so a part that sticks
    in the scroller itself states its own reach over this. A flowing page's bars cover the
    document and so what is in a scroller on it; only a panel over the page is clear of them. */
-:where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention,
-    .sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
-    .nav-scroll, .nav-areas-list, .md-preview, .ql-editor, .editor-body, .form-check-list--scroll, .tree, .page-toc, .drag-board,
-    .media-transcript > ol, .cal-week-body, .chart-empty, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
-    .toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .page-head--collapse,
-    .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .chat-day) {
+:where(dialog), :where([popover]), :where(.popover), :where(.menu), :where(.search-panel), :where(.form-combo-panel), :where(.form-combo-list),
+:where(.listbox), :where(.palette-list), :where(.modal-body), :where(.drawer-body), :where(.deck-body), :where(.editor-slash), :where(.editor-mention),
+:where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
+:where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.md-preview), :where(.ql-editor), :where(.editor-body),
+:where(.form-check-list--scroll), :where(.tree), :where(.page-toc), :where(.drag-board), :where(.media-transcript > ol), :where(.cal-week),
+:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
+:where(.toolbar--sticky), :where(.form-actions--sticky), :where(.form-actions--save-bar), :where(.page-head--collapse), :where(.table--sticky thead),
+:where(.table--sticky tfoot), :where(.sticky-group-head), :where(.topbar--sticky), :where(.cal-agenda-head), :where(.cal-week-head), :where(.chat-day) {
     --sticky-reach-start: 0px;
     --sticky-reach-end: 0px;
+    --sticky-reach-inline-start: 0px;
+    --sticky-reach-inline-end: 0px;
 }
 
 /* ── The rhythm between page sections ───────────────────────────────────────
@@ -190,6 +210,9 @@
    `--page-gap: 0` on `.page` turns the whole thing off for a page that manages its
    own vertical rhythm. */
 .page > * + *:not(h1, h2, h3, h4, h5, h6, .lede, dialog, [popover]) { margin-block-start: var(--page-gap); }
+/* A `<main>` inside the page — the page keeps a footer outside it — holds the sections, so the
+   rhythm is between its children. */
+.page > main > * + *:not(h1, h2, h3, h4, h5, h6, .lede, dialog, [popover]) { margin-block-start: var(--page-gap); }
 
 /* ── A page whose last thing sits at the bottom ─────────────────────────────
    `.page--fill` makes the page a flex column, so a `.page-foot` — a footer, a
@@ -252,4 +275,3 @@
 .palette-list,
 .form-combo-list { --surface-here: var(--bg-elevated); --muted-here: var(--muted); }
 .nav-scroll { --surface-here: var(--sidebar-bg); --muted-here: var(--sidebar-muted); }
-

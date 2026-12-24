@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// An element that has finished arriving leaves nothing behind that traps a fixed panel:
@@ -78,11 +78,10 @@ public class EntranceAnimationTests : ScriptTestBase
         },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Arrivals))]
     public async Task A_finished_arrival_leaves_a_fixed_descendant_on_the_viewport(string selector, string markup)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(markup);
 
         var trapped = await page.EvaluateAsync<string[]>(
@@ -112,10 +111,9 @@ public class EntranceAnimationTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_on_the_last_staggered_row_of_a_card_is_not_clipped()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $"""
             <div style="padding:24px">

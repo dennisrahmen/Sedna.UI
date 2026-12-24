@@ -1,0 +1,375 @@
+# What search has to answer: a query, and the answers that are right for it.
+#
+#     query | accepted, accepted, … | how far down (1 when left out)
+#
+# An accepted answer is a page route (a hit of any kind on that page counts), a hit's own
+# ref (".badge--go", "--brand", "upload-files"), "absent:map" for a subject the library does
+# not have, or "none" for a query nothing answers. A query added here is one somebody typed.
+
+
+## What a user should be able to do
+
+let the user upload a file | /form-file
+let the user sort a table | /table
+confirm a destructive action | /modal
+confirm before deleting | /modal
+show a loading spinner while saving | /button, /progress, /form-saving | 2
+let the user pick a date range | /form-datetime
+show an error next to a form field | /form-validation
+show a success message after saving | /toast, /form-saving, /banner
+filter a list by status | /filtering, /table
+page through a long list | /pager
+let the user drag cards between columns | /drag-drop
+show the user's profile picture | /avatar
+dark mode toggle | change-the-appearance, /theme-builder, /tokens, /concepts, /form-choice, /getting-started, /script
+multi step form | /form-flow
+wizard with steps | /form-flow, /page-recipes
+warn about unsaved changes | /form-saving
+empty list with a call to action | /empty-state | 2
+empty table because of the filter | /empty-state, /table, /filtering
+show progress of a long running import | /progress | 2
+undo a deletion | /toast, Interop/ToastUndo
+wo bin ich in der Anwendung | /breadcrumbs, /nav | 3
+dashboard with KPI cards | /stat, /grid, /page-recipes
+login page | /common-pages, /page-recipes, /form, /frame
+sign in page | /common-pages, /page-recipes, /form, /frame
+settings page | /page-recipes, /form
+autosave a form | /form-saving
+copy to clipboard button | /code-blocks, /button, /script
+mobile navigation | /bottombar, /nav
+sidebar with collapsible groups | /nav
+show a notification count on a bell icon | /count, /notifications
+searchable dropdown | /form-combo
+multi select | /form-combo
+infinite scroll table | /table-large
+show how many characters are left | /form-textarea, /form-text
+password strength | /form-text, /form-validation
+undo a delete | /toast
+bulk actions on selected rows | /table, /toolbar
+chat with an AI assistant | /agent-chat, /chat, /assistant-panels
+make a table responsive on a phone | /table, /table-columns, /table-large
+print a page | /utility-visibility
+export table to csv | /table, /menu, /toolbar
+
+## Other libraries' names
+
+Accordion | /collections
+DataGrid | /table, /table-editing, /table-large
+data grid | /table, /table-editing, /table-large
+Snackbar | /toast
+Stepper | /collections, /form-flow, /form-numeric
+Autocomplete | /form-combo
+Typeahead | /form-combo
+Switch | /form-choice
+Toggle switch | /form-choice
+Checkbox | /form-choice
+Radio group | /form-choice
+Dropdown | /menu, /form-select, /form-combo
+Tooltip | /hover-hints
+Dialog | /modal
+Offcanvas | /drawer
+Sheet | /drawer
+Navbar | /topbar, /nav
+AppBar | /topbar
+Spinner | /progress
+Loader | /progress, /skeleton
+Pagination | /pager
+Breadcrumb | /breadcrumbs
+Tag input | /form-combo, /chip
+Pill | /badge, /chip
+Jumbotron | /structure, /page-recipes, /frame
+Hero | /structure, /page-recipes, /frame
+Callout | /structure | 3
+Popconfirm | /popover, /modal
+DatePicker | /form-datetime
+Date picker | /form-datetime
+TimePicker | /form-datetime
+ColorPicker | /form-color
+File uploader | /form-file
+Combobox | /form-combo
+TreeView | /tree
+Splitter | /drag-drop, /panel-grid, /grid, /frame, /chat
+Kanban board | /drag-drop
+Gantt | absent:gantt
+Speed dial | /button
+Floating action button | /button
+Slider | /form-numeric
+Range slider | /form-numeric
+NumericUpDown | /form-numeric
+Rich text editor | /editor
+WYSIWYG | /editor
+Command palette | /palette
+cmdk | /palette
+Lightbox | /media
+Context menu | /menu
+Progress bar | /progress
+MudDataGrid | /table, /table-editing, /table-large
+MudBlazor | /compared
+Toast | /toast
+Alert | /alert
+Tabs | /tabs
+Divider | /structure, .divider
+EditForm | /form-validation, /form
+InputText | /form-text
+
+## Classes, tokens, C# and old names
+
+btn-go | .btn--go
+btn-primary | /button
+btn--primary | /button
+btn-danger | .btn--danger
+badge--go | .badge--go
+.card-head | .card-head
+--brand | --brand
+modal--lg | /modal
+form-control | /form, /form-text
+table-striped | /table
+ShowModalAsync | /script, /modal
+ISednaOverlays | /script, /modal
+ri-check-line | ri-check-line
+
+## German
+
+Tabelle | /table
+Datei hochladen | /form-file
+Schaltfläche | /button
+Knopf | /button
+Fehlermeldung | /form-validation, /alert
+Datum auswählen | /form-datetime
+Suche | /search, /filtering
+Bestätigung löschen | /modal
+Dialogfenster | /modal
+Kalender | /calendar
+Speichern | /form-saving, /button
+Löschen | /modal
+Menü | /menu
+Einstellungen | /page-recipes
+Formular | /form
+Auswahl | /form-select
+Datum | /form-datetime
+Farbe | /form-color, /tokens
+Anmelden | /page-recipes
+Bild | /media
+Liste | /list
+Hinweis | /alert, /hover-hints
+Tabelle sortieren | /table
+Datei hochladen und Fortschritt | /form-file, /files | 3
+Ladeanzeige | /progress
+Seitenleiste | /nav
+Schalter | /form-choice
+Diagramm | /chart
+Benachrichtigung | /notifications, /toast
+Fehlerseite | /common-pages
+
+## Misspellings
+
+accordian | /collections
+breadcrum | /breadcrumbs
+calender | /calendar
+pagnation | /pager
+dropdwon | /menu, /form-select
+tooltp | /hover-hints
+notfication | /notifications, /toast
+checkbx | /form-choice
+tabel | /table
+modla | /modal
+uplod a file | /form-file
+
+## Questions, punctuation and layout
+
+how do I build a sortable table with status badges? | /table
+filter bar above a sortable table with status badges | /table, /filtering | 2
+I need a button that shows it is loading | /button
+what is the class for a primary button? | /button
+sort, filter | /filtering, /table
+table/sort | /table
+toast. | /toast
+upload | /form-file
+the user should be able to delete a record | /modal
+responsive layout two columns | /grid
+center content vertically | /utility-layout
+spacing between buttons | /button-group, /utility-spacing, /utility-layout
+icon | /button, /getting-started, /menu
+z-index | /concepts
+validation summary | /form-validation | 2
+
+## Words typed into the site
+
+drop down | /menu, /form-select
+popup | /modal, /popover
+pop-up | /modal, /popover
+grid | /grid
+loading | /progress, /button, /skeleton
+notification | /notifications, /toast
+collapse | /collections
+expander | /collections
+paging | /pager
+multiselect | /form-combo
+file upload | /form-file
+drag and drop | /drag-drop
+wizard | /page-recipes, /form-flow, /collections
+side menu | /nav
+hamburger | /nav, /topbar, /frame
+login | /page-recipes
+dark mode | /theme-builder, /tokens
+dark theme | /theme-builder, /tokens
+theme | /theme-builder
+install | /getting-started
+nuget | /getting-started
+changelog | /tooling
+release notes | /tooling
+upgrade | /tooling
+what's new | /tooling
+breaking changes | /tooling
+colors | /tokens, /form-color
+typography | /tokens, /utility-text
+font | /tokens, /utility-text
+spacing | /utility-spacing, /design-guide, /principles
+margin | /utility-spacing
+tag | /badge, /chip
+image | /media
+gallery | /media
+pie chart | /chart
+graph | /graph
+nav bar | /nav, /topbar
+header | /topbar, /structure
+footer | /frame
+textbox | /form-text
+number input | /form-numeric
+password | /form-text
+validation | /form-validation
+error message | /form-validation, /alert
+confirm delete | /modal
+empty | /empty-state
+no data | /empty-state
+print | /utility-visibility
+rtl | /utility-text, /theme-builder, /concepts, /tokens, /getting-started, /utility-layout, /utility-spacing
+accessibility | /principles
+keyboard | /kbd, /table-editing
+shortcut | /kbd, /palette
+sort | /table
+filter | /filtering, /toolbar
+copy | /code-blocks, /script
+licence | /getting-started, /compared, /tooling
+mcp | /mcp-server
+csp | /getting-started
+content security policy | /getting-started
+right click | /menu
+panel | /card, /panel-grid, /drawer
+stars | /form-rating
+chatbot | /agent-chat
+split pane | /grid, /frame
+resizable | /panel-grid, /grid, /table-columns
+carousel | /carousel
+2fa | /form-code
+phone number | /form-text
+iban | /form-text
+scrollbar | /utility-scroll
+sticky header | /table, /page-recipes, /structure
+export | /table, /graph-plugins, /toolbar
+excel | /table, /table-editing
+virtual scroll | /table-large
+cookie banner | /banner
+404 | /common-pages
+reconnect | /status-bar
+flex | /utility-layout
+mobile | /frame, /bottombar
+bottom sheet | /drawer
+fab | /button
+floating button | /button
+treeviw | /tree
+buton | /button
+paginaton | /pager
+privacy | /banner
+
+## Tasks in an app
+
+customer list with search, column filters, sorting and paging | /page-recipes, /table
+upload a file? | /form-file
+select rows and run a bulk action | /toolbar, /table
+select rows in a table and run a bulk action | /toolbar, /table
+empty state when a filter finds nothing | /empty-state, /table
+column filter popover in table header | /table
+tabs in blazor selected from C# | /tabs
+edit form with validation in EditForm | /form-validation, /form
+sticky save bar unsaved changes | /form-saving
+dashboard with stats and a chart | /page-recipes, /stat, /grid
+recent activity feed | /timeline
+open a modal component from code and get a result | /modal
+open a drawer from code with a result | /drawer
+streaming chat answer from an agent | /agent-chat
+theme toggle light dark | /theme-builder, /tokens, /script
+ValidationMessage | /form-validation
+row selection | /table, /toolbar
+select all rows | /table, /form-check-list, /toolbar
+list with search, filters, sorting and paging | /page-recipes, /table | 2
+month picker | /form-datetime
+time picker | /form-datetime
+timezone select | /form-select, /form-combo, Interop/TimeZoneFromCsharp
+phone number with country code | /form-text
+amount of money with currency | /form-text
+confirm in a popover beside the button | /popover | 2
+keyboard shortcuts overview | /kbd
+crop an image | /media
+cascading select | /form-combo, /form-choice
+vertical tabs | /tabs
+load more rows | /table-large
+infinite scroll | /table-large
+page size selector | /pager
+rows per page | /pager
+totals row in a table | /table, /table-large
+comments on a record | /timeline, /chat
+comment thread | /timeline, /chat
+activity log | /timeline
+invoice page to print | /utility-visibility
+toggle button | /button, /segmented
+split button | /button-group
+copy a value | /script, /code-blocks, /badge
+inline edit a text | /table-editing, /menu, /form-text
+undo an action | /toast
+undo in a toast | /toast
+revert button in a toast | /toast
+rich tooltip | /popover
+emoji picker | /chat
+avatar upload | /form-file, /avatar
+column drag to reorder | /table-columns
+freeze first column | /table
+transfer list | /form-select
+slider with marks | /form-numeric
+tabs on the side | /tabs
+matrix of checkboxes | /form-check-list, /table | 3
+session list and revoke | /page-recipes
+two factor setup | /form-code
+onboarding checklist | /form-flow, /page-recipes, /spotlight | 3
+confirm by typing the name | /modal
+compare two records side by side | /diff, /frame, /table | 3
+countdown timer | /live-state
+status page uptime | /tracker
+chat with support | /chat
+bulk edit | /toolbar, /table-editing, /table
+live search results highlight | /prose, /search
+color theme switch | /theme-builder
+language switch | /script, /page-recipes
+notification settings | /page-recipes, /form-choice
+money input | /form-text
+empty search | /empty-state
+error page | /common-pages
+let the user delete a record | /modal
+recurring event | /form-datetime
+repeat every week recurrence | /form-datetime
+
+## What the library does not have
+
+map with locations | absent:map
+gantt chart | absent:gantt
+gantt chart with dependencies | absent:gantt
+pivot table | absent:pivot-table
+barcode | absent:barcode
+scan a barcode | absent:barcode
+code editor | absent:code-editor
+watermark | absent:watermark
+radar chart | absent:other-charts
+funnel chart | absent:other-charts
+waterfall chart | absent:other-charts
+xylophone quantum | none
+asdfghjk | none

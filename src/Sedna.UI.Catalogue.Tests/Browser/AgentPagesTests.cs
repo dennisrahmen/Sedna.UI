@@ -27,10 +27,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_orbs_draw_once_the_page_is_interactive()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/orb", errors);
 
@@ -50,10 +49,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_playground_writes_the_attributes_it_shows()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/mochi", errors);
         var mochi = page.Locator("#mochi-playground");
@@ -93,10 +91,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_failed_tool_call_is_open_and_a_question_waits_for_its_answer()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/agent-steps", errors);
 
@@ -115,10 +112,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Resting_on_the_context_ring_opens_what_the_context_holds()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/agent-chat", errors);
         var card = page.Locator("#context-window");
@@ -136,12 +132,11 @@ public class AgentPagesTests(CatalogueAppFixture app)
 
     // ── The prompt's model choice, toolbar, docked composer and context ring ──────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("/agent-chat")]
     [InlineData("/assistant-panels")]
     public async Task No_id_on_the_page_is_written_twice(string route)
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(route, errors);
 
@@ -161,13 +156,12 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("[data-example]:has(#model-choice) button[popovertarget='model-choice']", "#model-choice")]
     [InlineData("[data-example]:has(#prompt-field) button[popovertarget='pf-models']", "#pf-models")]
     [InlineData("[data-example]:has(#prompt-toolbar) button[popovertarget='pt-models']", "#pt-models")]
     public async Task The_model_button_opens_the_list_of_models_under_itself(string trigger, string panel)
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/agent-chat", errors);
         var button = page.Locator(trigger);
@@ -196,10 +190,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_labelled_button_beside_send_keeps_the_control_radius_and_only_icons_are_round()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/agent-chat", errors);
 
@@ -223,10 +216,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_prompt_toolbar_is_one_row_inside_the_frame_with_the_attachments_above_the_text()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/agent-chat", errors);
         var form = page.Locator("[data-example]:has(#prompt-toolbar) form.chat-composer--prompt");
@@ -273,10 +265,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_composer_in_a_docked_panel_is_set_in_from_the_panels_edges()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/assistant-panels", errors);
         await page.Locator("[data-example]:has(#assistant-beside-the-page) .topbar-btn").ClickAsync();
@@ -302,10 +293,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_context_ring_has_the_same_room_either_side()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/agent-chat", errors);
         var button = page.Locator("[data-popover='context-window']");
@@ -325,10 +315,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_version_pagers_arrows_stand_off_the_label_they_sit_beside()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/assistant-panels", errors);
         var pager = page.Locator("[data-example]:has(#file-beside-the-conversation) .chat-versions");
@@ -352,10 +341,9 @@ public class AgentPagesTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hint_in_the_prompts_toolbar_starts_where_the_text_does()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open("/agent-chat", errors);
         await page.Locator("#ghost-hint").ScrollIntoViewIfNeededAsync();

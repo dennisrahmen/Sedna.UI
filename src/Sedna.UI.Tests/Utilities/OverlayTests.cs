@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// <see cref="ISednaOverlays"/> and <see cref="SednaOverlayHost"/>: an app component rendered,
@@ -135,6 +135,57 @@ public class OverlayTests : BunitContext
 
         first.WaitForAssertion(() => first.Find("dialog"));
         Assert.Empty(second.FindAll("dialog"));
+    }
+
+    [Fact]
+    public async Task A_layout_that_swaps_two_hosts_keeps_showing_overlays()
+    {
+        // The new host starts before the old one is disposed.
+        var layout = Render<TwoLayouts>();
+        layout.Render(p => p.Add(l => l.Wide, true));
+
+        await layout.InvokeAsync(() => { _ = Overlays.ShowAsync<DeleteQueue, bool>(); });
+
+        layout.WaitForAssertion(() => layout.Find("main ~ dialog"));
+    }
+
+    [Fact]
+    public async Task An_overlay_open_when_its_host_goes_is_cancelled_and_not_shown_by_the_next_host()
+    {
+        var layout = Render<TwoLayouts>();
+        Task<bool?> shown = null!;
+        await layout.InvokeAsync(() => { shown = Overlays.ShowAsync<DeleteQueue, bool?>(); });
+        layout.WaitForAssertion(() => layout.Find("section ~ dialog"));
+
+        layout.Render(p => p.Add(l => l.Wide, true));
+
+        layout.WaitForAssertion(() => Assert.Empty(layout.FindAll("dialog")));
+        _show.SetResult(null);
+        Assert.Null(await shown);
+    }
+
+    private sealed class TwoLayouts : ComponentBase
+    {
+        [Parameter] public bool Wide { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            // Two places in the source, as an @if and its else are, so the hosts are two components.
+            if (Wide)
+            {
+                builder.OpenElement(0, "main");
+                builder.CloseElement();
+                builder.OpenComponent<SednaOverlayHost>(1);
+                builder.CloseComponent();
+            }
+            else
+            {
+                builder.OpenElement(2, "section");
+                builder.CloseElement();
+                builder.OpenComponent<SednaOverlayHost>(3);
+                builder.CloseComponent();
+            }
+        }
     }
 
     /// <summary>An app's confirmation, written the way the documentation tells an app to.</summary>

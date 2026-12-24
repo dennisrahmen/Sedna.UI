@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>.form-color-picker</c> (23-colour.js): a pointer or the keyboard on the area, and the hue and
@@ -45,10 +45,9 @@ public class ColourAreaTests : ScriptTestBase
         Js.Run(page, "([id, text, type]) => { const i = document.getElementById(id); i.value = text; i.dispatchEvent(new Event(type, { bubbles: true })); }",
             new object[] { id, text, type });
 
-    [Fact]
+    [BrowserFact]
     public async Task The_picker_starts_from_the_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker());
 
         Assert.Equal("201", await Value(page, "hue"));
@@ -69,10 +68,9 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drag_over_the_area_writes_the_field_and_ends_with_a_change()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker());
         var box = (await page.Locator("#area").BoundingBoxAsync())!;
 
@@ -101,10 +99,9 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrow_keys_move_the_thumb_by_one_and_by_ten_with_shift()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker());
         await Type(page, "hex", "#ff0000", "input");
         await Read(page);
@@ -130,12 +127,11 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_spectrum_and_its_keys_stay_physical_in_either_direction(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker(dir));
         await Type(page, "hex", "#808080", "input");
         await page.FocusAsync("#area");
@@ -160,10 +156,9 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_hue_and_alpha_ranges_write_the_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker());
 
         await Type(page, "hue", "0", "input");
@@ -186,10 +181,9 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_in_a_field_moves_the_rest_and_a_change_rewrites_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker());
 
         await Type(page, "hex", "#0f08", "input");
@@ -216,10 +210,9 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_read_only_area_takes_neither_the_pointer_nor_the_keys()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker());
         await Js.Run(page, "() => document.getElementById('area').setAttribute('aria-readonly', 'true')");
         await page.FocusAsync("#area");
@@ -231,10 +224,9 @@ public class ColourAreaTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_reset_reads_the_colour_again()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker());
         await Type(page, "hue", "0", "input");
         await Js.Run(page, "() => document.getElementById('f').reset()");

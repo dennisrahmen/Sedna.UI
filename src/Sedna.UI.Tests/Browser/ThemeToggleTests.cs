@@ -1,17 +1,15 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A theme, colour-blind or density toggle changes token values only, never geometry.
 /// </summary>
 public class ThemeToggleTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_theme_and_density_toggles_only_change_token_values()
     {
-        if (NoBrowser) return;
-
         var (page, errors) = await OpenStyled("<p>fixture</p>");
         Assert.Empty(errors);
 

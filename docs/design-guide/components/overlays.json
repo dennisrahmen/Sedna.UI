@@ -1,10 +1,10 @@
 [
   {
     "page": "/modal",
-    "useFor": "A question the reader has to answer before anything else happens: a confirmation, a short prompt, an edit that must be saved or cancelled, a first-run welcome. A click on the backdrop closes it like Escape; a form with something typed into it says closedby=\"closerequest\" so a stray click does not lose the work. A button on the page opens it with command=\"show-modal\" and commandfor, and the safe or main button in it carries autofocus. It fades as it opens and as it closes. A question that may wait while the reader works is a .modal--floating with data-modeless, which blocks nothing, and data-movable lets the reader put it aside.",
+    "useFor": "A question the reader has to answer before anything else happens: a confirmation, a short prompt, an edit to save or cancel.",
     "combineWith": [
       { "page": "/button#in-a-footer-row", "how": "The answer in .modal-footer: Cancel first in the source, the confirming button last and the only filled one." },
-      { "page": "/form#fields", "how": "A prompt's fields in .modal-body, the whole panel in one form so Enter submits it." },
+      { "page": "/form#label-field-and-hint", "how": "A prompt's fields in .modal-body, the whole panel in one form so Enter submits it." },
       { "page": "/alert", "how": "What will be lost, named in the body above the question, for a destructive confirmation." },
       { "page": "/form-saving#leaving-from-blazor", "how": "The question asked before the reader leaves a page with unsaved work is a modal of the page's own." },
       { "page": "/toast", "how": "The receipt once the dialog has closed and the work is done." }
@@ -14,19 +14,21 @@
       { "text": "A little detail anchored to the control that opened it", "instead": "/popover" },
       { "text": "A list of actions opened from a button", "instead": "/menu" },
       { "text": "Telling the reader something that needs no answer", "instead": "/toast" },
+      { "text": "Several steps with something to fill in", "instead": "/page-recipes#step-in-a-longer-task" },
       { "text": "Looking at one picture large", "instead": "/media#looking-at-one-large" }
     ],
-    "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "keep-working-while-a-question-waits", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large" ],
-    "stamp": "4d50c594efc92527"
+    "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "keep-working-while-a-question-waits", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large", "show-keyboard-shortcuts", "undo-an-action" ],
+    "stamp": "c2267118f6551ce5"
   },
   {
     "page": "/drawer",
-    "useFor": "A panel from an edge for a secondary flow that should not lose the page behind it: a record's detail, filters, a form on a phone, a sheet of actions. A click on the backdrop closes it like Escape, and it leaves the way it came, the backdrop fading with the panel.",
+    "useFor": "A panel from an edge for a secondary flow that keeps the page behind it: a record's detail, filters, a form on a phone, a sheet of actions.",
     "combineWith": [
       { "page": "/filtering#drawer-on-a-narrow-screen", "how": "The filter panel moves into a start drawer on a narrow screen, opened by a Filters button with the count that applies." },
       { "page": "/list", "how": "A sheet's body is a list of button rows, and a record's drawer is opened from its row." },
       { "page": "/timeline", "how": "The record's history under its fields in .drawer-body, after a divider." },
       { "page": "/card#key-value-rows", "how": "The record's fields as .kv rows at the top of .drawer-body." },
+      { "page": "/tabs", "how": "A record with more than one screen of detail has a tab strip between the header and .drawer-body." },
       { "page": "/bottombar#menu-first", "how": "A bottom bar's menu button opens every page of the app in a sheet." },
       { "page": "/modal", "how": "A modal opened from inside a drawer covers it, for a confirmation of something done in the drawer." }
     ],
@@ -37,7 +39,7 @@
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
     "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant", "keep-working-while-a-question-waits" ],
-    "stamp": "8002bce756bbf8e8"
+    "stamp": "845ee3500d510476"
   },
   {
     "page": "/palette",
@@ -53,7 +55,7 @@
       { "text": "Moving between the app's pages with a pointer", "instead": "/nav" }
     ],
     "goals": [ "run-a-command-by-name", "find-a-record-from-the-keyboard" ],
-    "stamp": "6467ddbb713a0039"
+    "stamp": "321bb1bcd00d7546"
   },
   {
     "page": "/spotlight",
@@ -69,6 +71,6 @@
       { "text": "Detail about a control the reader asked for", "instead": "/popover" }
     ],
     "goals": [ "take-a-guided-tour", "point-out-something-new", "welcome-a-new-user" ],
-    "stamp": "4a553aa854df5049"
+    "stamp": "879107d515f771bc"
   }
 ]

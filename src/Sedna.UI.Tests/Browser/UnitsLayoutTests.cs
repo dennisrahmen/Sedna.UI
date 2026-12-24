@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What the units do in a layout engine at the default text size and at a larger one: a dot that is
@@ -12,12 +12,11 @@ public class UnitsLayoutTests : GraphTestBase
     private static Task Root(IPage page, int px) =>
         Js.Run(page, $"() => {{ document.documentElement.style.fontSize = '{px}px'; }}");
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16)]
     [InlineData(24)]
     public async Task An_empty_count_badge_is_a_square_dot_at_every_text_size(int root)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <span class="count-host" id="host"><i class="ri-mail-line"></i><span class="count-badge" id="dot"></span></span>
             <span class="count-host"><i class="ri-mail-line"></i><span class="count-badge count-badge--lg" id="dot-lg"></span></span>
@@ -32,10 +31,9 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_holiday_in_a_weekday_heading_is_as_tall_as_its_line()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="cal-weekday" id="day"><span class="cal-holiday" id="h"><i class="ri-flag-2-line"></i><span class="cal-holiday-name">Bank holiday</span></span></div>
             """);
@@ -45,12 +43,11 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16)]
     [InlineData(24)]
     public async Task A_grid_with_a_height_keeps_its_rows_stretched(int root)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="sedna-grid" id="grid" style="height:25rem">
               <div class="card" id="a"><div class="card-body">One</div></div>
@@ -65,10 +62,9 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Cards_in_a_grid_hold_their_text_at_a_larger_root_size()
     {
-        if (NoBrowser) return;
         // The catalogue's link cards: the grid's columns are a minimum in rem and its rows follow its cards.
         var (page, errors) = await OpenStyled("""
             <div class="sedna-grid sedna-grid--sm" id="grid">
@@ -91,7 +87,7 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16, "")]
     [InlineData(20, "bottombar--tint")]
     [InlineData(24, "bottombar--icons")]
@@ -99,14 +95,13 @@ public class UnitsLayoutTests : GraphTestBase
     [InlineData(20, "")]
     public async Task The_bottom_bars_sticky_reach_is_its_height_at_a_phone_width_and_any_root_size(int root, string variant)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div class="layout layout--flow layout--bottombar" id="layout">
               <div class="content">
                 <main class="page"><p>Page</p></main>
                 <nav class="bottombar {variant}" id="bar" aria-label="Main">
                   <div class="bottombar-items">
-                    <a class="bottombar-item active" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a>
+                    <a class="bottombar-item" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a>
                     <a class="bottombar-item" href="#"><span class="bottombar-icon"><i class="ri-search-line"></i></span><span class="bottombar-label">Search</span></a>
                   </div>
                 </nav>
@@ -138,12 +133,11 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16)]
     [InlineData(24)]
     public async Task A_group_heads_unmeasured_reach_is_its_height(int root)
     {
-        if (NoBrowser) return;
         // Without the script, which measures the heads, the reach is the head's own height.
         var page = await Open("""
             <ul class="list" id="list"><li class="sticky-group-head" id="head">Today</li><li><div class="list-row">A row</div></li></ul>
@@ -168,10 +162,9 @@ public class UnitsLayoutTests : GraphTestBase
         return await Eval<double>(page, "() => { const n = cyOf('g').nodes().filter(x => !x.isParent()).first(); return parseFloat(n.style('font-size')) * (n.data('zoom') ?? 1); }");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graphs_names_follow_the_root_font_size()
     {
-        if (NoBrowser) return;
         var normal = await NameSize(16);
         var larger = await NameSize(24);
         Assert.InRange(larger / normal, 1.45, 1.55);
@@ -188,12 +181,11 @@ public class UnitsLayoutTests : GraphTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16)]
     [InlineData(32)]
     public async Task A_box_records_width_holds_its_text_at_any_root_size(int root)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-nodes=\"box\""),
             head: $"<style>html {{ font-size: {root}px; }}</style>");
         await Ready(page);
@@ -203,10 +195,9 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.InRange(m[2] / (12.5 * root / 16), 0.99, 1.01);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_root_size_change_at_run_time_restyles_names_boxes_and_links()
     {
-        if (NoBrowser) return;
         var dots = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-edge-labels=\"always\""));
         await Ready(dots);
         // What a name draws at on the screen: its style, times the zoom the drawing is seen at.
@@ -228,10 +219,9 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.True(large[0] >= large[1] + 28, $"A box is {large[0]}px wide for text {large[1]}px wide after the root grew.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_root_size_change_at_run_time_keeps_the_arrangement_of_a_graph_with_groups()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="orders">Orders</li>
@@ -270,15 +260,14 @@ public class UnitsLayoutTests : GraphTestBase
             }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_x_height_adjustment_reaches_monospace_text_and_not_the_icons_or_sans_parts_inside_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <span class="badge badge--mono" id="badge"><i class="ri-file-copy-line" id="badge-icon"></i><span>ORD-1</span></span>
             <kbd class="kbd" id="kbd"><i class="ri-arrow-up-line" id="kbd-icon"></i> K</kbd>
-            <dl class="kv"><dt class="k">Order</dt><dd class="v" id="v"><span class="badge badge--go" id="v-badge">Open</span> ORD-1</dd></dl>
-            <dl class="kv kv--text"><dt class="k">Note</dt><dd class="v" id="text-v">Plain words</dd></dl>
+            <dl class="kv kv--mono"><dt class="k">Order</dt><dd class="v" id="v"><span class="badge badge--go" id="v-badge">Open</span> ORD-1</dd></dl>
+            <dl class="kv"><dt class="k">Note</dt><dd class="v" id="text-v">Plain words</dd></dl>
             <p>Text with <code id="code">code <a href="#" id="code-link">link</a></code></p>
             """);
         var adjust = await page.EvaluateAsync<Dictionary<string, string>>("""
@@ -289,12 +278,11 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16)]
     [InlineData(24)]
     public async Task The_chat_flyover_sits_a_gap_above_the_launcher_and_leaves_the_top_edge_clear(int root)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <button class="chat-launcher" id="launcher" type="button" aria-label="Chat"><i class="ri-chat-3-line"></i></button>
             <div class="chat-flyover" id="flyover" popover="manual" role="dialog" aria-label="Chat"><div class="chat-flyover-head"><strong>Alex Fischer</strong></div><div class="chat"></div></div>
@@ -314,13 +302,12 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16)]
     [InlineData(20)]
     [InlineData(24)]
     public async Task A_resize_by_one_step_moves_exactly_one_step_whatever_the_text_size(int root)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="card card--resizable" id="card" style="--card-height: 4.5rem">
               <div class="card-body">Rows</div>
@@ -382,10 +369,9 @@ public class UnitsLayoutTests : GraphTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_diagram_of_several_hundred_parts_out_of_view_has_the_size_it_has_drawn_and_never_folds()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Steps(400));
         await page.SetViewportSizeAsync(390, 800);
         await Js.Frames(page, 30);
@@ -398,12 +384,11 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(24)]
     [InlineData(32)]
     public async Task A_root_size_change_at_run_time_is_followed_by_every_part_of_a_diagram(int root)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Steps(400));
         await page.SetViewportSizeAsync(390, 800);
         await Js.Frames(page, 30);
@@ -417,10 +402,9 @@ public class UnitsLayoutTests : GraphTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sans_part_set_inside_monospace_text_is_as_wide_as_it_is_outside_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <p><span class="badge badge--go" id="out">Open orders</span> <button class="btn" id="out-btn" type="button">Dispatch now</button> <span class="chip" id="out-chip">Retiring</span></p>
             <dl class="kv"><dt class="k">Status</dt><dd class="v"><span class="badge badge--go" id="in">Open orders</span> <button class="btn" id="in-btn" type="button">Dispatch now</button> <span class="chip" id="in-chip">Retiring</span></dd></dl>

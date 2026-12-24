@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What every modal dialog does as it closes and while it scrolls, and how a header holds its
@@ -25,11 +25,10 @@ public class OverlayDialogTests : ScriptTestBase
         return d;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Each))]
     public async Task A_modal_dialog_and_its_backdrop_contain_scroll(int family)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("<div style=\"height:4000px\">Page</div>" + Families[family]);
         await Js.Run(page, "() => document.getElementById('d').showModal()");
         var computed = await page.EvaluateAsync<string[]>("""
@@ -42,10 +41,9 @@ public class OverlayDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_parts_that_scroll_inside_a_dialog_contain_scroll()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="modal"><div class="modal-body" id="a"></div></div>
             <div class="drawer"><div class="drawer-body" id="b"></div></div>
@@ -55,12 +53,11 @@ public class OverlayDialogTests : ScriptTestBase
             Assert.Equal("contain", await page.EvaluateAsync<string>($"() => getComputedStyle(document.getElementById('{id}')).overscrollBehaviorY"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("modal")]
     [InlineData("drawer")]
     public async Task A_closing_dialog_leaves_over_a_fade_instead_of_vanishing(string kind)
     {
-        if (NoBrowser) return;
         // Both engines: where there is no `overlay` property 42-modal-exit.js holds the dialog.
         var (page, errors) = await OpenStyled($"""
             <dialog id="d" class="{kind}"><div class="{kind}-body"><p>Body</p></div></dialog>
@@ -79,12 +76,11 @@ public class OverlayDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("modal", "modal-header")]
     [InlineData("drawer", "drawer-header")]
     public async Task A_header_styles_every_heading_level_alike(string kind, string header)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="{kind}"><div class="{header}"><h1>A</h1></div></div>
             <div class="{kind}"><div class="{header}"><h2>A</h2></div></div>
@@ -99,10 +95,9 @@ public class OverlayDialogTests : ScriptTestBase
         Assert.Single(seen.Distinct());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_tip_of_a_step_takes_the_focus_when_asked_and_gives_it_back()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <button id="anchor" type="button">Anchor</button>
             <div class="spotlight-hole" id="hole"></div>
@@ -116,10 +111,9 @@ public class OverlayDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_closing_modal_is_held_where_it_was_open_not_at_its_place_in_the_document()
     {
-        if (NoBrowser) return;
         // 3000px of content before the dialog: held at its document place, the fade plays there.
         var (page, errors) = await OpenStyled("""
             <div style="height:3000px">Page</div>
@@ -141,11 +135,10 @@ public class OverlayDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Each))]
     public async Task A_wheel_over_an_open_modal_or_its_backdrop_does_not_scroll_the_page(int family)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("<div style=\"height:4000px\">Page</div>" + Families[family]);
         await Js.Run(page, "() => document.getElementById('d').showModal()");
         await Js.Settle(page);
@@ -163,17 +156,16 @@ public class OverlayDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_that_does_not_scroll_keeps_its_width_when_a_modal_opens()
     {
-        if (NoBrowser) return;
         // An app shell scrolls its own regions and never the document, so locking the document must reserve
         // nothing: the page behind a modal is as wide as it was, on a classic scrollbar too.
         var (page, errors) = await OpenStyled("<div id=\"w\" style=\"width:100%\">Shell</div>" + Families[0]);
         var width = "() => document.getElementById('w').getBoundingClientRect().width";
         var before = await page.EvaluateAsync<double>(width);
         await Js.Run(page, "() => document.getElementById('d').showModal()");
-        Assert.Equal("hidden", await page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).overflowY"));
+        Assert.Equal("hidden", await page.EvaluateAsync<string>("() => getComputedStyle(document.body).overflowY"));
         Assert.Equal("auto", await page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).scrollbarGutter"));
         Assert.Equal(before, await page.EvaluateAsync<double>(width), 1);
         Assert.Empty(errors);

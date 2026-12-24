@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The reader every test reads a computed colour with is held to what the browser paints: for a table of
@@ -21,11 +21,10 @@ public class ColourReaderTests : ScriptTestBase
         "color-mix(in srgb, red 40%, blue)", "color(display-p3 0.2 0.8 0.4)", "lab(60 40 -20)"
     ];
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Colours))]
     public async Task The_reader_gives_what_the_browser_paints(string css)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
         // What the engine computes for the colour is what a test reads, so it is the computed value that is read.
         var read = await page.EvaluateAsync<double[][]>("""

@@ -1,6 +1,6 @@
 <div class="card">
     <div class="card-head">
-        <strong>Card terminals down at store 14</strong>
+        <h3>Card terminals down at store 14</h3>
         <div class="card-head-right"><span class="agent-status" role="status"><span class="orb" data-orb="waiting" role="img" aria-label="waiting"></span><span class="agent-status-label text-shimmer">Waiting while the caller restarts the router</span><span class="agent-status-time">0:12</span></span></div>
     </div>
     <ol role="list" class="workflow workflow--fill" tabindex="0" aria-label="Where the request is now">
@@ -14,6 +14,7 @@
                 <header class="workflow-node-head"><span class="workflow-node-icon series-2"><i class="ri-coupon-3-line"></i></span><span class="workflow-node-title">Ticket</span><span class="workflow-node-meta">Not yet</span></header>
             </article>
         </li>
+        <!-- cut: three more stages, Triage, Decision and On call -->
         <li class="workflow-step">
             <article class="workflow-node workflow-node--agent">
                 <header class="workflow-node-head"><span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-scales-3-line"></i></span><span class="workflow-node-title">Triage</span><span class="workflow-node-meta">Agent</span></header>
@@ -29,6 +30,7 @@
                 <header class="workflow-node-head"><span class="workflow-node-icon series-danger"><i class="ri-alarm-warning-line"></i></span><span class="workflow-node-title">On call</span><span class="workflow-node-meta">Network team</span></header>
             </article>
         </li>
+        <!-- /cut -->
     </ol>
     <ol role="list" class="workflow workflow--sm workflow--grid workflow--auto" tabindex="0" data-follow aria-label="Every step of the request">
         <li class="workflow-step" data-state="done"><span class="workflow-end"><i class="ri-phone-line"></i><span>Call in</span><span class="visually-hidden">, done</span></span></li>
@@ -67,6 +69,7 @@
             <div class="workflow-branch">
                 <span class="workflow-label">Not fixed</span>
                 <ol role="list" class="workflow-path">
+                    <!-- cut: eleven more steps, Create a ticket to Handed over; the checks stand in a workflow-fork, the choice in a workflow-fork--decision -->
                     <li class="workflow-step">
                         <article class="workflow-node">
                             <header class="workflow-node-head"><span class="workflow-node-icon series-2"><i class="ri-coupon-3-line"></i></span><span class="workflow-node-title">Create a ticket</span><span class="workflow-node-meta">Ticketing</span></header>
@@ -144,14 +147,15 @@
                         </article>
                     </li>
                     <li class="workflow-step"><span class="workflow-end"><i class="ri-flag-line"></i><span>Handed over</span></span></li>
+                    <!-- /cut -->
                 </ol>
             </div>
         </li>
     </ol>
     <div class="card-body sedna-grid sedna-grid--lg">
         <section class="card">
-            <div class="card-head"><strong>The call</strong><span class="health-badge health-badge--live"><span class="health-dot"></span><span>On the line</span></span></div>
-            <div class="chat chat--flat sedna-scroll" role="log" aria-label="Call transcript" style="--scroll-max: 18.75rem">
+            <div class="card-head"><h3>The call</h3><span class="health-badge health-badge--live"><span class="health-dot"></span><span>On the line</span></span></div>
+            <div class="chat chat--flat sedna-scroll" role="log" aria-live="polite" aria-label="Call transcript" style="--scroll-max: 18.75rem">
                 <div class="chat-message">
                     <span class="agent-avatar agent-avatar--sm" role="img" aria-label="Voice agent"></span>
                     <div class="chat-body">
@@ -166,6 +170,7 @@
                         <div class="chat-bubble">Alex Fischer, store 14 at Northwind Retail. None of our card terminals work.</div>
                     </div>
                 </div>
+                <!-- cut: three more lines of the call -->
                 <div class="chat-message">
                     <span class="agent-avatar agent-avatar--sm" role="img" aria-label="Voice agent"></span>
                     <div class="chat-body">
@@ -187,10 +192,11 @@
                         <div class="chat-bubble">Could you restart the router in the back office? It's the box with the blue lights.</div>
                     </div>
                 </div>
+                <!-- /cut -->
             </div>
         </section>
         <section class="card">
-            <div class="card-head"><strong>Where the ticket goes</strong></div>
+            <div class="card-head"><h3>Where the ticket goes</h3></div>
             <div class="card-body">
                 <p class="text-muted text-sm">Nothing to decide until there is a ticket.</p>
             </div>
@@ -204,6 +210,7 @@
             <li class="output-line"><span class="output-time">21:00:01</span><span class="output-level">STATE</span><span class="output-source">identify</span><span class="output-msg">running</span></li>
             <li class="output-line"><span class="output-time">21:00:01</span><span class="output-level">SAID</span><span class="output-source">agent</span><span class="output-msg">Service desk, this is the virtual agent. Who am I speaking with?</span></li>
             <li class="output-line"><span class="output-time">21:00:06</span><span class="output-level">SAID</span><span class="output-source">caller</span><span class="output-msg">Alex Fischer, store 14 at Northwind Retail. None of our card terminals work.</span></li>
+            <!-- cut: 16 more events, one line each -->
             <li class="output-line"><span class="output-time">21:00:10</span><span class="output-level">STATE</span><span class="output-source">identify</span><span class="output-msg">done</span></li>
             <li class="output-line"><span class="output-time">21:00:10</span><span class="output-level">STATE</span><span class="output-source">talk</span><span class="output-msg">running</span></li>
             <li class="output-line"><span class="output-time">21:00:10</span><span class="output-level">STATE</span><span class="output-source">ask</span><span class="output-msg">running</span></li>
@@ -220,6 +227,7 @@
             <li class="output-line"><span class="output-time">21:00:24</span><span class="output-level">SAID</span><span class="output-source">agent</span><span class="output-msg">Could you restart the router in the back office? It's the box with the blue lights.</span></li>
             <li class="output-line"><span class="output-time">21:00:24</span><span class="output-level">STATE</span><span class="output-source">ask</span><span class="output-msg">done</span></li>
             <li class="output-line"><span class="output-time">21:00:24</span><span class="output-level">STATE</span><span class="output-source">listen</span><span class="output-msg">waiting</span></li>
+            <!-- /cut -->
         </ul>
     </div>
 </div>

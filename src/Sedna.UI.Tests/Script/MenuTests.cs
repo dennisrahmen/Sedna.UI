@@ -2,7 +2,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Delegated dropdowns: hidden is the closed state, and Escape returns focus to the trigger.
@@ -19,10 +19,9 @@ public class MenuTests : ScriptTestBase
         <button type="button" id="outside">Elsewhere</button>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_opens_on_its_toggle_and_closes_on_an_outside_click()
     {
-        if (NoBrowser) return;
         var page = await Open(MenuFixture);
 
         await page.Locator("#trigger").ClickAsync();
@@ -35,10 +34,9 @@ public class MenuTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.querySelector('.menu').hidden"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_closes_a_menu_and_gives_focus_back_to_the_control_that_opened_it()
     {
-        if (NoBrowser) return;
         // Without the focus return, focus is left on a node that has just been hidden
         // and the next Tab starts from the top of the document.
         var page = await Open(MenuFixture);
@@ -51,10 +49,9 @@ public class MenuTests : ScriptTestBase
         Assert.Equal("trigger", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Clicking_a_menu_item_closes_the_menu_and_closeAll_closes_every_one()
     {
-        if (NoBrowser) return;
         var page = await Open(MenuFixture);
 
         await page.Locator("#trigger").ClickAsync();
@@ -81,10 +78,9 @@ public class MenuTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_letter_moves_to_the_next_item_whose_label_starts_with_it()
     {
-        if (NoBrowser) return;
         // Paused, so letters typed one after another are one word or two only as the test says.
         var page = await Open(LettersFixture, clockPausedAt: new DateTime(2030, 1, 1));
 
@@ -137,10 +133,9 @@ public class MenuTests : ScriptTestBase
     private static Task<string[]> Shown(IPage page) =>
         page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#panel > [id]')].filter(el => el.getClientRects().length > 0).map(el => el.id)");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_hides_the_items_that_do_not_match_and_the_headings_left_with_nothing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(FilterFixture);
 
         await page.Locator("#trigger").ClickAsync();
@@ -169,10 +164,9 @@ public class MenuTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrow_keys_move_between_the_filter_and_the_items_that_match()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(FilterFixture);
 
         await page.Locator("#trigger").ClickAsync();
@@ -241,11 +235,10 @@ public class MenuTests : ScriptTestBase
     private const string MenuShown =
         "() => { const m = document.getElementById('m'); return m.hasAttribute('popover') ? m.matches(':popover-open') : !m.hidden; }";
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(TabFixtures))]
     public async Task Tab_out_of_a_menu_closes_it_and_the_focus_goes_on(string kind, string markup, string open)
     {
-        if (NoBrowser) return;
         _ = kind;
         var (page, errors) = await OpenStyled(markup);
 
@@ -271,10 +264,9 @@ public class MenuTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_at_the_pointer_with_a_filter_opens_on_the_filter()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <div id="row" data-menu-context="ctx">ORD-4209</div>
             <div class="menu" id="ctx" popover>

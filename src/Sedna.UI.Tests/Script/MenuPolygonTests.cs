@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A submenu is held for a pointer heading for it, inside the polygon of the pointer's position and
@@ -79,11 +79,10 @@ public class MenuPolygonTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task A_slow_diagonal_from_a_row_to_its_submenu_across_the_neighbouring_row_keeps_the_submenu(bool atPointer, bool rtl)
     {
-        if (NoBrowser) return;
         // 250 ms of rest is allowed; the move takes more than that in all, a step at a time.
         var page = await Opened(this, atPointer, rtl, "250ms");
         await page.HoverAsync("#s1");
@@ -104,11 +103,10 @@ public class MenuPolygonTests : ScriptTestBase
         Assert.Equal("true", await page.GetAttributeAsync("#s1", "aria-expanded"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task Leaving_the_polygon_for_the_neighbour_opens_its_submenu_at_once(bool atPointer, bool rtl)
     {
-        if (NoBrowser) return;
         // 5 s of rest: only leaving the polygon can open the neighbour's submenu now.
         var page = await Opened(this, atPointer, rtl, "5s");
         await page.HoverAsync("#s1");
@@ -121,11 +119,10 @@ public class MenuPolygonTests : ScriptTestBase
         Assert.Equal("false", await page.GetAttributeAsync("#s1", "aria-expanded"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task A_resting_pointer_settles_and_the_submenu_goes(bool atPointer, bool rtl)
     {
-        if (NoBrowser) return;
         var page = await Opened(this, atPointer, rtl, "200ms");
         await page.HoverAsync("#s1");
         // Onto the neighbouring row, on its side towards the submenu, and no further: the pointer is in
@@ -141,11 +138,10 @@ public class MenuPolygonTests : ScriptTestBase
         Assert.Equal("false", await page.GetAttributeAsync("#s1", "aria-expanded"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task A_zero_rest_closes_at_once(bool atPointer, bool rtl)
     {
-        if (NoBrowser) return;
         var page = await Opened(this, atPointer, rtl, "0ms");
         await page.HoverAsync("#s1");
         await page.HoverAsync("#last");

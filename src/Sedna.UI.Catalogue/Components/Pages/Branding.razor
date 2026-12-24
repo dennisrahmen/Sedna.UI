@@ -4,7 +4,7 @@
 @inject IJSRuntime Js
 @inject ISednaSettings Settings
 
-<CatHead Title="Branding" Tier="@CatHead.Site">
+<CatHead Title="Branding" Tier="@CatHead.Guide">
     Sedna.UI's own brand: the mark in its three drawings, the palette it is generated from, and the
     decisions behind it. To rebrand an app, use the <a href="/theme-builder">Theme builder</a>. The full
     manual is <a href="@CatalogueLinks.BrandingDoc">docs/BRANDING.md</a>.
@@ -83,17 +83,15 @@
         </div>
     </div>
 
-    <div class="card">
-        <table class="table">
-            <thead><tr><th>Rule</th><th>Value</th></tr></thead>
-            <tbody>
-                <tr><td>Clear space, all four sides</td><td>The radius of the focal body</td></tr>
-                <tr><td>Minimum size, standalone icon</td><td>20px — below that, the micro tier</td></tr>
-                <tr><td>Minimum width, horizontal lockup</td><td>96px</td></tr>
-                <tr><td>Misuse</td><td>Never rotate, recolour or add an effect. Never rebuild the wordmark in another face.</td></tr>
-            </tbody>
-        </table>
-    </div>
+    <CatTable>
+        <thead><tr><th>Rule</th><th>Value</th></tr></thead>
+        <tbody>
+            <tr><td data-label="Rule">Clear space, all four sides</td><td data-label="Value">The radius of the focal body</td></tr>
+            <tr><td data-label="Rule">Minimum size, standalone icon</td><td data-label="Value">20px — below that, the micro tier</td></tr>
+            <tr><td data-label="Rule">Minimum width, horizontal lockup</td><td data-label="Value">96px</td></tr>
+            <tr><td data-label="Rule">Misuse</td><td data-label="Value">Never rotate, recolour or add an effect. Never rebuild the wordmark in another face.</td></tr>
+        </tbody>
+    </CatTable>
 
     <div class="callout callout--warn">
         <i class="ri-error-warning-line"></i>
@@ -136,35 +134,32 @@
         than a hard-coded value, so it holds for every theme above.
     </p>
 
-    <div class="card">
-        <table class="table">
-            <thead><tr><th>Decision</th><th>Why</th></tr></thead>
-            <tbody>
-                <tr>
-                    <td><strong>Sedna Red cannot be a button</strong></td>
-                    <td>
-                        White on Sedna Red measures 2.82:1, short of the 4.5:1 a filled control's label
-                        needs. <code>--brand-solid</code> takes ramp step 600 instead, solved for the contrast
-                        floor, which reaches 4.55:1.
-                    </td>
-                </tr>
-                <tr>
-                    <td><strong>The accent is Orbit Blue</strong></td>
-                    <td>
-                        A second coral would make a link and a button the same colour, so
-                        <code>--accent</code> takes Orbit Blue.
-                    </td>
-                </tr>
-                <tr>
-                    <td><strong>Danger cannot stay red</strong></td>
-                    <td>
-                        The old danger red sat 7° from the brand in OKLCH. Danger moves to crimson, 32°
-                        away, so a destructive action and the brand separate on hue as well as on fill.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <CatTable>
+        <thead><tr><th>Decision</th><th>Why</th></tr></thead>
+        <tbody>
+            <tr>
+                <td data-label="Decision"><strong>Sedna Red cannot be a button</strong></td>
+                <td data-label="Why">
+                    White on Sedna Red measures 2.82:1, short of the 4.5:1 a filled control's label
+                    needs. <code>--brand-solid</code> takes ramp step 600 instead, solved for the contrast
+                    floor, which reaches 4.6:1.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Decision"><strong>The accent is Orbit Blue</strong></td>
+                <td data-label="Why">
+                    A second coral would make a link and a button the same colour, so
+                    <code>--accent</code> takes Orbit Blue.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Decision"><strong>Danger cannot stay red</strong></td>
+                <td data-label="Why">
+                    Danger is crimson, 32° from the brand in OKLCH, so a destructive action and the brand separate on hue as well as on fill.
+                </td>
+            </tr>
+        </tbody>
+    </CatTable>
 </CatGroup>
 
 @code {

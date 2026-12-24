@@ -15,6 +15,9 @@
                                       trigger a render removed while its hint or its
                                       panel was showing. Returns a function that stops
                                       watching.
+     ui._.layer.onEscape(fn)          calls fn(event) for an Escape nothing inside a container
+                                      took. One that closes its container prevents the default,
+                                      and the ones registered after it are not asked.
 
    Only nodes the library created go through raise(): moving a node a framework
    rendered would fight its renderer. 41-spotlight.js keeps its own, richer handling
@@ -78,6 +81,16 @@
     document.addEventListener('toggle', track, true);
     document.addEventListener('close', track, true);
 
+    /* A container — a menu, a panel, a dialog — closes on the Escape nothing inside it took. The
+       parts inside listen on the document, so this listens on the window, which hears the key
+       after all of them. The containers are asked in the order they were registered, which is
+       the order the parts load in: what opens inside another comes first. */
+    var closers = [];
+    window.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
+        for (var i = 0; i < closers.length && !e.defaultPrevented; i++) closers[i](e);
+    });
+
     // One observer for every watched element, alive only while something is watched.
     var watched = [];
     var observer = null;
@@ -110,6 +123,7 @@
         topModal: topModal,
         raise: raise,
         onChange: function (fn) { listeners.push(fn); },
-        whenGone: whenGone
+        whenGone: whenGone,
+        onEscape: function (fn) { closers.push(fn); }
     };
 })(window.sednaUi);

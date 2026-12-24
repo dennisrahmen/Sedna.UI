@@ -449,10 +449,12 @@ function still() { return motion.matches || document.visibilityState !== 'visibl
 function stillFrame(o) {
     draw(o, o.since + 2.2);
 }
+const LARGE = 72;
 function resize(o) {
     const box = o.el.getBoundingClientRect();
     const size = Math.max(8, Math.round(Math.min(box.width, box.height)));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const resting = motion.matches || o.el.hasAttribute('data-orb-still');
+    const dpr = Math.min(size < LARGE || resting ? 3 : 2, window.devicePixelRatio || 1);
     if (size === o.size && dpr === o.dpr) return;
     o.size = size;
     o.dpr = dpr;
@@ -481,6 +483,7 @@ function run() {
 function repaintAll() {
     for (const o of orbs) {
         readColours(o);
+        resize(o);
         stillFrame(o);
     }
     run();
@@ -502,6 +505,7 @@ const attributes = new MutationObserver(records => {
             o.since = now();
         }
         readColours(o);
+        resize(o);
         stillFrame(o);
     }
     run();
@@ -510,13 +514,7 @@ let watching = false;
 function watchTheWorld() {
     if (watching) return;
     watching = true;
-    new MutationObserver(repaintAll).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class', 'style', 'data-theme', 'data-variant', 'data-cvd', 'data-contrast'],
-    });
-    for (const query of ['(prefers-color-scheme: dark)', '(forced-colors: active)', '(prefers-contrast: more)']) {
-        matchMedia(query).addEventListener('change', repaintAll);
-    }
+    window.sednaUi._.onTheme(repaintAll);
     motion.addEventListener('change', repaintAll);
     document.addEventListener('visibilitychange', run);
 }
@@ -527,6 +525,7 @@ function attach(el) {
     canvas.setAttribute('aria-hidden', 'true');
     const probe = document.createElement('i');
     probe.hidden = true;
+    probe.style.forcedColorAdjust = 'none';
     el.append(canvas, probe);
     const o = {
         el, canvas, probe,

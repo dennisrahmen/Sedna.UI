@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.col-fill</c> on a <c>.table--fixed</c>: the column takes the room the others leave in place
@@ -37,10 +37,9 @@ public class TableFillColumnTests : ScriptTestBase
         public string End { get; set; } = "";
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_wide_box_the_fill_column_takes_the_rest()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table(3));
         var r = await page.EvaluateAsync<Report>(Measure);
         Assert.All(r.Cols[..^1], w => Assert.Equal(120, w, 1));
@@ -50,10 +49,9 @@ public class TableFillColumnTests : ScriptTestBase
         Assert.True(r.End is "none" or "normal", $"The end cell is still drawn: {r.End}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Once_the_columns_outgrow_the_box_the_fill_column_holds_its_minimum_and_the_box_scrolls()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table(7));
         var r = await page.EvaluateAsync<Report>(Measure);
         Assert.All(r.Cols[..^1], w => Assert.Equal(120, w, 1));
@@ -61,10 +59,9 @@ public class TableFillColumnTests : ScriptTestBase
         Assert.True(r.Scrolls, "The columns outgrew the box and it does not scroll.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_column_width_set_by_the_grip_moves_only_that_column()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table(3));
         await Js.Run(page, "() => document.querySelector('#t thead th').style.setProperty('--col-width', '200px')");
         var r = await page.EvaluateAsync<Report>(Measure);

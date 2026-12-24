@@ -42,7 +42,7 @@ first time one comes within a screen of the viewport. A page without a graph nev
 
 `data-graph-state` on the element says where it is — `loading`, `ready`, `empty`, `filtered` or
 `error` — and the stylesheet shows the app's `.graph-wait` while loading, `.graph-empty` when there
-are no records, `.graph-empty--filtered` when the filters hide every one and `.graph-empty--error`
+are no records, `.graph-empty--filtered` when the filters hide every one and `.graph-empty--failed`
 when the data could not be read.
 
 `data-graph-colouring` on the element names the colouring on show — `tone`, or the `<name>` of the
@@ -56,7 +56,7 @@ with CSS alone: `[data-graph-colouring="status"] .legend-status`.
 | `data-node="id"` | `id` | Required, unique among records and links. |
 | text, `data-label` | `label` | The name on the canvas. |
 | `data-kind` | `kind` | A category — what a filter, a legend and a tooltip slot name. |
-| `data-tone` | `tone` | `1`–`6`, `go`, `warn`, `danger`, `info`, `muted`, `brand`, `accent` — the colour of the `.series-*` class of the same name. Default `1`, the brand. |
+| `data-tone` | `tone` | `1`–`6`, `go`, `warn`, `danger`, `info`, `muted`, `brand`, `secret`, `accent` — the colour of the `.series-*` class of the same name. Default `1`, the brand. |
 | `data-tone-<name>` | `tones` | Another colouring, which `data-graph-colour="<name>"` switches to. |
 | `data-shape` | `shape` | `circle`, `square`, `rounded`, `diamond`, `hexagon`, `octagon`, `pentagon`, `triangle`, `tag`, `star`, `barrel`, `rhomboid`, `vee`. |
 | `data-icon` | `icon` | A Remix Icon class drawn inside the record. |
@@ -85,7 +85,7 @@ with CSS alone: `[data-graph-colouring="status"] .legend-status`.
 | `data-source`, `data-target` | `source`, `target` | Required: record ids. |
 | text, `data-label` | `label` | Written on the link when it is lit, or always with `data-graph-edge-labels="always"`. |
 | `data-kind` | `kind` | What an `edge.kind` filter names. |
-| `data-tone` | `tone` | As a record's. Default: the quiet border colour. |
+| `data-tone` | `tone` | As a record's. Default: `--graph-line`. |
 | `data-line` | `line` | `solid`, `dashed`, `dotted`. |
 | `data-weight` | `weight` | `light`, `normal`, `heavy`, or a number (1 is normal): how thick it is drawn, and how hard it holds its ends together in a layout — in `dagre`, a `light` link gives way to the links the hierarchy is made of. |
 | `data-arrow` | `arrow` | `none`, `target`, `source`, `both`. Default: `data-graph-arrows`. |
@@ -154,7 +154,7 @@ On the `[data-graph]` element:
 | `.graph-menu` | On a `.menu`: the context menu, opened where the pointer is. |
 | `.graph-edge-tool` | A button or a few on a link's midpoint, on a raised pill — the copy of a `<template data-graph-edge-tool>`; see [A button on a link](#a-button-on-a-link). |
 | `.graph-wait` | Covers the canvas while loading — on a `.skeleton`. |
-| `.graph-empty` | Covers the canvas when there is nothing — on an `.empty-state`; `--filtered`, `--error`. |
+| `.graph-empty` | Covers the canvas when there is nothing — on an `.empty-state`; `--filtered`, `--failed`. |
 | `.graph-legend`, `.graph-key` | A row of keys. |
 | `.graph-swatch` | A record's key, in a `.series-*` colour: `--square`, `--rounded`, `--diamond`, `--triangle`, `--hexagon`, `--star`, `--tag`, `--muted`, `--group`. |
 | `.graph-line` | A link's key: `--dashed`, `--dotted`, `--light`, `--heavy`, `--arrow`. |
@@ -449,6 +449,13 @@ whenever any of them changes. A label's outline is whatever the graph sits on. T
 and link, the root and the record in focus are drawn in `--selected`, the brand unless an app
 points it elsewhere. Colour is never the only carrier: give kinds a shape, links a line style and a
 label.
+
+A link without a tone is drawn in `--graph-line`, which reaches 3:1 on the page and on a card. Links
+between groups, and muted ones, are fainter; so are all of them in a graph with thousands. However far
+the view is zoomed out, a line stays wide enough to see.
+
+Under forced colours a series tone keeps its hue, mixed with the reader's own text colour, as in the
+legend. On paper a graph is painted with the light variant's colours.
 
 ## Large graphs
 

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>a.stat</c>: a linked tile is measured against the same row of plain <c>div.stat</c>
@@ -71,14 +71,12 @@ public class StatLinkTests : ScriptTestBase
         return measured;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("plain")]
     [InlineData("divided")]
     [InlineData("card")]
     public async Task A_linked_tile_lines_up_with_a_plain_tile_in_the_same_row(string layout)
     {
-        if (NoBrowser) return;
-
         var plain = await MeasureRow(layout, mixed: false);
         var mixed = await MeasureRow(layout, mixed: true);
 

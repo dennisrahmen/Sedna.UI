@@ -2,7 +2,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Delegated tabs exist mostly for the keyboard: arrows that skip a disabled tab, Home/End, and a roving tabindex.
@@ -20,10 +20,9 @@ public class TabsTests : ScriptTestBase
         <div class="tab-panel" role="tabpanel" id="p3" hidden>third</div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Selecting_a_tab_shows_its_panel_and_leaves_only_it_in_the_tab_order()
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture);
 
         await page.Locator("#t3").ClickAsync();
@@ -46,10 +45,9 @@ public class TabsTests : ScriptTestBase
             state.GetProperty("visible").EnumerateArray().Select(e => e.GetBoolean()).ToArray());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Arrow_keys_skip_a_disabled_tab_and_wrap_and_Home_End_jump()
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture);
 
         await page.Locator("#t1").FocusAsync();
@@ -71,10 +69,9 @@ public class TabsTests : ScriptTestBase
         Assert.Equal("false", await page.Locator("#t2").GetAttributeAsync("aria-selected"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_right_to_left_page_the_left_arrow_goes_to_the_next_tab()
     {
-        if (NoBrowser) return;
         var page = await Open($"<div dir=\"rtl\">{TabsFixture}</div>");
 
         await page.Locator("#t1").FocusAsync();
@@ -85,10 +82,9 @@ public class TabsTests : ScriptTestBase
         Assert.Equal("t1", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tabs_can_be_selected_programmatically_by_panel_id()
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture);
 
         await Js.Run(page, "() => sednaUi.tabs.select('p3')");
@@ -97,10 +93,9 @@ public class TabsTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('p3').hidden"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tabs_can_be_selected_programmatically_by_their_own_id()
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture);
 
         await Js.Run(page, "() => sednaUi.tabs.select('t3')");
@@ -111,10 +106,9 @@ public class TabsTests : ScriptTestBase
 
     // ── declarative copy ────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_tablist_leaves_the_selection_to_the_app_and_clicks_on_the_keys()
     {
-        if (NoBrowser) return;
         // data-tabs="managed": the app renders aria-selected, tabindex and hidden from its
         // own state. The script must not write them, or there are two writers again; it moves
         // focus and clicks, and the app's handler — a stand-in here — does the rest.
@@ -150,14 +144,13 @@ public class TabsTests : ScriptTestBase
         Assert.Equal(["m-t2", "m-t1"], await page.EvaluateAsync<string[]>("() => window.clicked"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("Alt+ArrowRight")]
     [InlineData("Control+ArrowRight")]
     [InlineData("Meta+ArrowRight")]
     [InlineData("Alt+Home")]
     public async Task A_key_with_a_modifier_is_the_browsers_and_moves_no_tab(string chord)
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture);
         await Js.Run(page, "() => { window.prevented = null; document.addEventListener('keydown', e => { window.prevented = e.defaultPrevented; }); }");
         await page.Locator("#t1").FocusAsync();
@@ -167,10 +160,9 @@ public class TabsTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => window.prevented === true"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrows_follow_the_orientation_of_the_tablist()
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture.Replace("class=\"tabs\" data-tabs", "class=\"tabs\" role=\"tablist\" data-tabs", StringComparison.Ordinal));
 
         // Horizontal: the vertical arrows are the page's.
@@ -185,10 +177,9 @@ public class TabsTests : ScriptTestBase
         Assert.Equal("t3", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_aria_disabled_tab_cannot_be_selected_by_a_click_or_by_the_script()
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture.Replace("id=\"t3\"", "id=\"t3\" aria-disabled=\"true\"", StringComparison.Ordinal));
 
         await page.Locator("#t3").ClickAsync(new() { Force = true });
@@ -198,10 +189,9 @@ public class TabsTests : ScriptTestBase
         Assert.Equal("true", await page.GetAttributeAsync("#t1", "aria-selected"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_a_tab_hides_is_found_by_the_browser_and_a_match_selects_its_tab()
     {
-        if (NoBrowser) return;
         var page = await Open(TabsFixture);
 
         await page.Locator("#t3").ClickAsync();
@@ -214,10 +204,9 @@ public class TabsTests : ScriptTestBase
         Assert.Equal("until-found", await page.GetAttributeAsync("#p3", "hidden"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_selected_tab_is_scrolled_into_view_in_a_strip_that_scrolls()
     {
-        if (NoBrowser) return;
         var tabs = string.Concat(Enumerable.Range(1, 12).Select(i =>
             $"<button class=\"tab\" role=\"tab\" aria-controls=\"q{i}\" aria-selected=\"{(i == 1 ? "true" : "false")}\" id=\"s{i}\">Section number {i}</button>"));
         var page = await Open($"<div class=\"tabs\" role=\"tablist\" data-tabs id=\"strip\" style=\"width:300px\">{tabs}</div>", head: StylesheetTag);
@@ -234,10 +223,9 @@ public class TabsTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('strip').scrollLeft < 5"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_strip_that_opens_on_a_tab_past_its_edge_shows_it_without_moving_the_page()
     {
-        if (NoBrowser) return;
         var tabs = string.Concat(Enumerable.Range(1, 12).Select(i =>
             $"<button class=\"tab\" role=\"tab\" aria-controls=\"o{i}\" aria-selected=\"{(i == 12 ? "true" : "false")}\" id=\"o{i}t\">Section number {i}</button>"));
         var page = await Open($"<div style=\"height:2000px\"></div><div class=\"tabs\" role=\"tablist\" data-tabs id=\"strip\" style=\"width:300px\">{tabs}</div>", head: StylesheetTag);
@@ -256,10 +244,9 @@ public class TabsTests : ScriptTestBase
         <button type="button" id="after">After</button>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_the_tabs_hide_has_no_box_of_its_own_and_no_tab_stop_even_when_it_was_written_with_one()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(UntilFound);
 
         var box = await page.EvaluateAsync<string[]>("""

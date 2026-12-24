@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The dot in front of an unread notification's time stands on the centre of the time's own
@@ -23,12 +23,11 @@ public class InboxUnreadDotTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_dot_stands_on_the_centre_of_the_time(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Markup, deviceScaleFactor: Ink.Scale);
         await Js.Run(page, $"() => {{ document.documentElement.dir = '{dir}'; }}");
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");

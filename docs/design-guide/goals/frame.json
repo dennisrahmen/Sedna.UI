@@ -21,7 +21,7 @@
       { "page": "/nav#active-link", "role": "part" },
       { "page": "/frame#full-shell", "role": "part" }
     ],
-    "how": "A .nav in the .sidebar, one .nav-link per page with an icon and its label, sections under a .nav-section-label and folding groups as .nav-group. ActiveLink marks the current page with .active and aria-current.",
+    "how": "A .nav in the .sidebar, one .nav-link per page with an icon and its label, sections under a .nav-section-label and folding groups as .nav-group. Blazor's NavLink marks the current page with aria-current, the root link with NavLinkMatch.All; ActiveLink answers the same for a group that opens or an area.",
     "avoid": "A link without an icon, which the collapsed rail leaves as a blank box."
   },
   {
@@ -30,10 +30,11 @@
     "phrases": [ "collapse the menu", "collapsible sidebar", "icon rail", "mini sidebar", "navigation rail" ],
     "answer": [
       { "page": "/nav#collapsed-rail", "role": "primary" },
+      { "page": "/frame#collapsing-the-sidebar", "role": "part" },
       { "page": "/topbar", "role": "part" },
       { "page": "/frame#narrow-screens", "role": "part" }
     ],
-    "how": ".collapsed on the .sidebar, toggled by a .topbar-btn--start in the header: the labels drop, the counts ride the icons and each link's data-tip becomes its hover-hint label. .layout--responsive forces the rail on a narrow screen.",
+    "how": "A .topbar-btn--start in the header flips .collapsed on the .sidebar, says so with aria-pressed and keeps the choice in the browser: the labels drop, the counts ride the icons and each link's data-tip becomes its hover-hint label. .layout--responsive forces the rail on a narrow screen, where .topbar-btn--rail takes the button away.",
     "avoid": "Hiding the sidebar altogether on a wide screen, which takes away the way to every other page."
   },
   {
@@ -105,8 +106,8 @@
       { "page": "/menu#anchored-under-a-trigger", "role": "part" },
       { "page": "/page-recipes#account-page", "role": "part" }
     ],
-    "how": "A .user-widget at the end of the topbar, its trigger the avatar, the name and the e-mail, and a .menu under it with the account's links and Sign out after a separator.",
-    "avoid": "Declaring role=\"menu\" on it: its items are ordinary links and buttons that tab."
+    "how": "A .user-widget at the end of the topbar, its trigger the avatar, the name and the e-mail, and a .menu under it with the account's links and Sign out after a separator. data-menu-toggle on the .user-trigger opens it; an aria-label on the trigger names the account, because a phone shows the avatar alone.",
+    "avoid": "A .menu-anchor inside the .user-widget or on it, which places the panel wrongly: the widget is the anchor; or declaring role=\"menu\", as the items are ordinary links and buttons that tab."
   },
   {
     "id": "switch-between-apps",
@@ -138,7 +139,7 @@
       { "page": "/status-bar#six-states", "role": "part" },
       { "page": "/common-pages#session-expired", "role": "part" }
     ],
-    "how": "One .status-bar row per state inside #components-reconnect-modal in the host page; Blazor sets the state class on the container and the matching row shows. Resume and Retry are plain onclick handlers that fall back to a reload.",
+    "how": "One .status-bar row per state inside #components-reconnect-modal in the host page; Blazor sets the state class on the container and the matching row shows. Resume and Retry carry data-status-action=\"resume\" and \"retry\", which the script answers and which fall back to a reload.",
     "avoid": "Putting .status-bar on the id itself, or leaving out a state's row, which shows that state as an empty strip."
   },
   {
@@ -149,7 +150,7 @@
       { "page": "/status-bar#unhandled-error-bar", "role": "primary" },
       { "page": "/common-pages#something-went-wrong", "role": "part" }
     ],
-    "how": "A .status-bar--error strip inside #blazor-error-ui with a Reload action and a dismiss button, both plain onclick handlers because the circuit is gone by then.",
+    "how": "A .status-bar--error strip inside #blazor-error-ui with a Reload action and a dismiss button, marked data-status-action=\"reload\" and \"dismiss\" for the script, because the circuit is gone by then.",
     "avoid": "Putting the class on #blazor-error-ui itself, whose inline display: block then lays the bar out as a line of text."
   },
   {
@@ -158,9 +159,9 @@
     "phrases": [ "site-wide banner", "announcement bar", "outage banner", "maintenance notice", "system message" ],
     "answer": [
       { "page": "/banner#under-the-topbar", "role": "primary" },
-      { "page": "/banner#tones", "role": "part" },
+      { "page": "/banner#banner-tones", "role": "part" },
       { "page": "/banner#more-than-one-line", "role": "part" },
-      { "page": "/banner#dismissing", "role": "part" }
+      { "page": "/banner#remembering-a-dismissed-banner", "role": "part" }
     ],
     "how": "A .page-banner between the topbar and the page, toned by what the reader has to do: danger while something is broken, warn while it will be, go once it is over. Name it as a region, and let the reader dismiss it unless it is an outage in progress.",
     "avoid": "Using a banner for one part of the page, which is an alert in place."
@@ -205,7 +206,7 @@
     "answer": [
       { "page": "/hover-hints#on-any-control", "role": "primary" },
       { "page": "/hover-hints#which-side", "role": "part" },
-      { "page": "/button#icon-only", "role": "part" }
+      { "page": "/button#icon-only-buttons", "role": "part" }
     ],
     "how": "data-tip on the control, saying what it acts on and what changes; one bubble serves the whole document, on hover, on keyboard focus and on a press and hold; the pointer can move onto it, and the control is described by it while it shows. An icon button keeps its name in aria-label and its consequence in the hint.",
     "avoid": "Repeating the label in the hint, or making the hint the only label, which a screen reader does not take as a name."
@@ -257,7 +258,7 @@
   {
     "id": "use-the-app-on-a-narrow-screen",
     "goal": "Let the user keep the navigation on a narrow screen",
-    "phrases": [ "responsive layout", "responsive sidebar", "mobile layout", "sidebar on small screens" ],
+    "phrases": [ "responsive layout", "responsive sidebar", "mobile layout", "sidebar on small screens", "mobile" ],
     "answer": [
       { "page": "/frame#narrow-screens", "role": "primary" },
       { "page": "/frame#document-scrolling-on-phones", "role": "part" },
@@ -270,7 +271,7 @@
   {
     "id": "fit-the-header-on-a-phone",
     "goal": "Let the user reach the header's controls and their menu at phone width",
-    "phrases": [ "which buttons show at phone width", "topbar responsive hide button on phone", "header too wide on mobile", "user menu pushed off screen", "hide a header item on a narrow screen" ],
+    "phrases": [ "which buttons show at phone width", "hide a header button on a phone", "responsive header", "header too wide on mobile", "user menu pushed off screen", "hide a header item on a narrow screen" ],
     "answer": [
       { "page": "/topbar#on-a-phone", "role": "primary" },
       { "page": "/frame#narrow-screens", "role": "part" }
@@ -329,9 +330,10 @@
     "answer": [
       { "page": "/common-pages#not-found", "role": "primary" },
       { "page": "/frame#full-shell", "role": "part" },
-      { "page": "/breadcrumbs#breadcrumb-trail", "role": "part" }
+      { "page": "/breadcrumbs#breadcrumb-trail", "role": "part" },
+      { "page": "/search#ranking-pages-from-c", "role": "part" }
     ],
-    "how": "The frame stays, since the reader is signed in, and one .empty-state--page sits at the top of .page under the trail. It names the reference that was not found and offers to search for it.",
+    "how": "The frame stays, since the reader is signed in, and one .empty-state--page sits at the top of .page under the trail. It names the reference that was not found and offers to search for it; RankSearchAsync finds the pages nearest the words of the address.",
     "avoid": "Dropping the frame, which takes away the nav the reader would carry on with."
   },
   {
@@ -373,7 +375,7 @@
     "goal": "Let the user know when the app is back during maintenance",
     "phrases": [ "service unavailable page", "maintenance page", "503 page", "down for maintenance", "under maintenance" ],
     "answer": [
-      { "page": "/common-pages#maintenance", "role": "primary" },
+      { "page": "/common-pages#maintenance-page", "role": "primary" },
       { "page": "/banner#more-than-one-line", "role": "part" }
     ],
     "how": ".auth-layout with one .empty-state--page whose title is the time the app is back, a line on what happens to work already sent, Check again and the status page. A banner warns of the window beforehand.",
@@ -384,9 +386,9 @@
     "goal": "Let the user see at a glance how things stand and what needs them",
     "phrases": [ "overview page", "home dashboard", "dashboard page", "summary page", "home page" ],
     "answer": [
-      { "page": "/page-recipes#overview", "role": "primary" },
+      { "page": "/page-recipes#overview-page", "role": "primary" },
       { "page": "/stat#row-of-tiles", "role": "part" },
-      { "page": "/grid#two-independent-columns", "role": "part" }
+      { "page": "/grid#column-spans", "role": "part" }
     ],
     "how": "The figures first, as a .stat-row in one card; the charts on a .sedna-grid-24 under them; then the lists that send the reader somewhere, each panel ending in a link to the page it summarises. A control for the period goes in the page head.",
     "avoid": "A period control inside one card, which reads as that card's alone when it applies to the whole page."
@@ -402,8 +404,8 @@
       { "page": "/pager#numbered-pages", "role": "part" },
       { "page": "/chip#applied-filters", "role": "part" }
     ],
-    "how": "Page head, toolbar, the chips of what is applied, the table in a card and the pager, each a child of .page so its rhythm spaces them. The toolbar's count and the pager agree.",
-    "avoid": "Swapping the table for an empty page when a filter finds nothing: the table keeps its head and one .tr-empty row."
+    "how": "Page head, toolbar, the chips of what is applied, the table in a card and the pager, each a child of .page so its rhythm spaces them. The toolbar's count and the pager agree. On a phone .table--stack turns each row into a card, and a .table-stack-only select stands in for the sortable headings.",
+    "avoid": "Swapping the table for an empty page when a filter finds nothing: the table keeps its head and one .tr-empty row; or building the page when only the search above a list is missing, which is the toolbar alone."
   },
   {
     "id": "keep-a-list-searchable-while-it-scrolls",
@@ -452,11 +454,11 @@
     "phrases": [ "wizard", "wizard page", "multi-step wizard", "setup wizard", "guided steps" ],
     "answer": [
       { "page": "/page-recipes#step-in-a-longer-task", "role": "primary" },
-      { "page": "/collections#steps", "role": "part" },
+      { "page": "/collections#step-indicator", "role": "part" },
       { "page": "/form-flow#task-list", "role": "part" }
     ],
     "how": "The .steps row says where the reader is and how far is left, the card asks one question with Continue as its only button, and a .back-link above the page head goes to the previous step. An option that cannot be chosen says why.",
-    "avoid": "A wizard where later questions do not depend on earlier ones; a long form filled in over several sittings is a task list."
+    "avoid": "A wizard where later questions do not depend on earlier ones; a long form filled in over several sittings is a task list, and one question a page is the form flow."
   },
   {
     "id": "work-through-records",
@@ -530,5 +532,17 @@
     ],
     "how": "A page head with a picture, the offers as cards that are links in a grid, and a closing band that is dark in either variant with the one thing to do. A public page has no frame around it.",
     "avoid": "Wrapping the page in the app's sidebar and topbar: a visitor has nowhere in them to go."
+  },
+  {
+    "id": "change-the-appearance",
+    "goal": "Let the user choose dark or light, the theme, the density and the language",
+    "phrases": [ "dark mode toggle", "switch to dark mode", "light and dark theme", "language switcher", "change the language", "appearance settings", "theme settings", "theme switch in settings", "theme switcher" ],
+    "answer": [
+      { "page": "/page-recipes#settings-panel", "role": "primary" },
+      { "page": "/page-recipes#settings-page", "role": "part" },
+      { "page": "/segmented", "role": "part" }
+    ],
+    "how": "One control per choice on the settings page, bound to ISednaSettings, which stores it, applies it at once and says when the system changes it. The settings panel is the C# for all of them; the settings page recipe is the page around it.",
+    "avoid": "A toggle that sets data-variant itself, so the choice is lost on the next visit."
   }
 ]

@@ -16,7 +16,8 @@
    owns:
      * a chart's role and tab stop, the moment it is found;
      * the legend's buttons — `data-chart-toggle="<series>"` with `aria-pressed` —
-       delegated from document, so a legend rendered after load needs no wiring. Which
+       delegated from document, so a legend rendered after load needs no wiring; one
+       written `aria-pressed="false"` starts its chart without that series. Which
        chart a button drives: the one named by `data-chart-for` on it or on a container
        around it, else the one it sits inside, else the one in the nearest
        `[data-chart-frame]` around it.
@@ -51,6 +52,9 @@
         var frame = el.closest('[data-chart-frame]');
         return frame ? frame.querySelector(SELECTOR) : null;
     }
+
+    // The module reads the legend's keys by the same rule when a chart starts.
+    ui._.chartOf = chartOf;
 
     ui.chart = {
         /* The chart's handle — an element, or its id — starting it if it has not

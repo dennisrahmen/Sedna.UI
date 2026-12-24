@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What a <c>data-popover</c> trigger says about its panel, the platform anchoring it, and a
@@ -22,10 +22,9 @@ public partial class PopoverOverlayTests : ScriptTestBase
     // The page's clock is paused where a test waits for a hover delay or for a card to stay: the test runs the time.
     private static readonly DateTime Epoch = new(2030, 1, 1);
 
-    [Fact]
+    [BrowserFact]
     public async Task Only_a_control_that_opens_its_panel_says_so_and_a_hover_only_trigger_does_not()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Body, clockPausedAt: Epoch);
         await page.FocusAsync("#hover");
         await page.Clock.RunForAsync(700);
@@ -47,10 +46,9 @@ public partial class PopoverOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_panel_is_anchored_by_the_platform_with_no_anchor_bookkeeping()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Body);
         await page.ClickAsync("#plain");
         var r = await page.EvaluateAsync<double[]>("""
@@ -64,10 +62,9 @@ public partial class PopoverOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_trigger_nested_in_the_one_the_card_is_open_at_does_not_move_the_card()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="padding:200px 100px">
               <div id="pill" data-popover="card" data-popover-hover="only" style="display:inline-flex;gap:80px;padding:4px">

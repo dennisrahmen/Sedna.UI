@@ -1,7 +1,7 @@
 @* .layout > (.sidebar) > .content > (.topbar) > .page — the library's frame,
    written by hand. With no frame components this markup is the documentation, and
    FrameMarkupTests asserts every class it names exists in the shipped stylesheet
-   and appears on the Shell & nav page.
+   and appears on the Shell page.
 
    data-interactive is a test hook, not a style hook: a browser test that clicks a
    Blazor handler has to wait for the circuit, and RendererInfo.IsInteractive is
@@ -11,31 +11,27 @@
 @using Sedna.UI.Catalogue.Navigation
 @inject NavigationManager Nav
 @inject ISednaUi Ui
-@inject CatalogueSearch Search
+@inject IJSRuntime Js
 @inject PageContents Contents
-@inject Sedna.UI.Catalogue.Guide.DesignGuide Guide
 
 @* Examples/Frame/SkipLink.html, as written: a bare fragment. Under <base href="/">
    that would open the landing page, and Sedna.UI.js is what keeps it here and moves
-   focus — which is what the Shell & nav page tells an app to rely on. *@
+   focus — which is what the Shell page tells an app to rely on. *@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <CatalogueHead />
 
 @* .layout--flow: on a phone the document scrolls, so Safari collapses its toolbar
    as the reader scrolls — with the page scrolling inside a box it never does. *@
-<div class="layout layout--flow @(_navOpen ? "cat-nav-open" : null)"
+<div class="layout layout--flow"
      data-interactive="@(RendererInfo.IsInteractive ? "true" : null)">
 
     <div class="cat-drawer">
-        <CatalogueSidebar Collapsed="_collapsed" AreaChosen="KeepDrawerOpen" />
+        <CatalogueSidebar Collapsed="_collapsed" AreaChosen="ExpandRail" />
     </div>
 
-    <button class="cat-scrim" type="button" aria-label="Close navigation"
-            hidden="@(!_navOpen)" @onclick="CloseDrawer"></button>
-
     <div class="content">
-        <CatalogueTopbar @bind-NavOpen="_navOpen" @bind-Collapsed="_collapsed" />
+        <CatalogueTopbar @bind-Collapsed="_collapsed" />
 
         <div class="page page--fill">
             @* The library's own answer to a footer on a short page: the page is a flex
@@ -47,9 +43,9 @@
                     <main class="cat-main" id="main" tabindex="-1">
                         @Body
                         @* The page's design-guide entry, at its foot, found by the route. *@
-                        <CatGuide Route="@Route" />
+                        <CatGuide Route="@PageContents.RouteOf(Nav)" />
                     </main>
-                    @if (Sections is { Count: > 1 } sections)
+                    @if (Contents.For(Nav) is { Count: > 1 } sections)
                     {
                         <div class="sedna-split-aside cat-toc"><CatContents Sections="sections" /></div>
                     }
@@ -60,16 +56,25 @@
     </div>
 </div>
 
+@* The same navigation on a phone, where the frame has no room for it: the library's drawer
+   around the library's sidebar. The dialog brings the scrim, Escape, the focus and the
+   page behind it out of reach, and the topbar's button opens it without the circuit. *@
+<dialog class="drawer drawer--start cat-nav" id="@NavId" aria-label="Navigation" autofocus>
+    <CatalogueSidebar AreaChosen="KeepDrawerOpen" />
+</dialog>
+
 @* The command palette and the search results: app markup, like everything else on the
    page. The script fills their lists from these templates and draws nothing itself, so
    the words are this site's. Outside .layout, so neither is inside .topbar's stacking
    context. *@
-<dialog class="palette" data-palette aria-label="Commands">
-    <input class="palette-input" type="text" placeholder="Search commands…" aria-label="Search commands" />
-    <ul class="palette-list" aria-label="Commands"></ul>
+<dialog class="palette" data-palette aria-label="Search">
+    <input class="palette-input" type="text" enterkeyhint="go" placeholder="Search pages and examples…" aria-label="Search the catalogue" />
+    <ul class="palette-list" aria-label="Results"></ul>
+    <p class="visually-hidden" role="status" data-palette-live data-say-results="Results for {query}: {count}"
+       data-say-empty="Nothing matches {query}."></p>
     <div class="palette-footer">
         <span><span class="kbd">&uarr;</span> <span class="kbd">&darr;</span> to move</span>
-        <span><span class="kbd">Enter</span> to run</span>
+        <span><span class="kbd">Enter</span> to open</span>
         <span><span class="kbd">Esc</span> to close</span>
     </div>
     <template data-palette-item>
@@ -106,35 +111,16 @@
         <div class="search-status"><span data-count></span> more. Keep typing to narrow it down.</div>
     </template>
 </div>
+<p class="visually-hidden" role="status" data-search-live data-say-results="Results for {query}: {count}"
+   data-say-empty="Nothing matches {query}."></p>
 
 @* Renders the overlay components ISednaOverlays presents. No element of its own, and
    its position does not matter: an open modal dialog is in the top layer. *@
 <SednaOverlayHost />
 
 @code {
-    // The current page's route, without query or fragment.
-    private string Route
-    {
-        get
-        {
-            var path = "/" + Nav.ToBaseRelativePath(Nav.Uri);
-            var end = path.IndexOfAny(['?', '#']);
-            return end < 0 ? path : path[..end];
-        }
-    }
+    public const string NavId = "cat-nav";
 
-    // The page's sections, and its design-guide entry's heading last when it has one.
-    private IReadOnlyList<PageSection> Sections
-    {
-        get
-        {
-            var route = Route;
-            var sections = Contents.For(route);
-            return Guide.EntryFor(route) is null ? sections : [.. sections, new PageSection(CatGuide.HeadingId, "Goes well with")];
-        }
-    }
-
-    private bool _navOpen;
     private bool _collapsed;
     // Set by the sidebar when a rail area is chosen: that navigation opens the
     // area's first page, and the drawer stays so the reader can pick one of its pages.
@@ -148,19 +134,16 @@
 
     public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
 
-    // The topbar search's index and the palette's commands. Registered here rather
-    // than in the topbar because the layout survives navigation, so this runs once
-    // per circuit; and after the first render, because an interop call cannot run
-    // during prerendering.
+    // The circuit draws the page again, over the one the server sent. What the reader had
+    // opened or typed by then is only in the browser, so the script puts it back.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        await Ui.RegisterSearchAsync(Search.Items);
-
-        // Until something is registered, sednaUi.palette deliberately leaves the
-        // browser's own Ctrl-K alone — so a site that documents the palette and
-        // never calls this has one in the stylesheet and none in the browser.
-        await Ui.RegisterCommandsAsync(CatalogueCommands.All);
+        try
+        {
+            await Js.InvokeVoidAsync("sednaUiCatalogue.takeOver");
+        }
+        catch (JSDisconnectedException) { /* the circuit is gone, and the page with it */ }
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -168,7 +151,7 @@
         // Navigating from inside the drawer closes it: on a phone the destination
         // is behind the panel that was just used to reach it — unless the navigation
         // was a rail area, whose pages the reader has not seen yet.
-        if (!_keepOpen) _navOpen = false;
+        if (!_keepOpen) _ = Ui.CloseModalAsync(NavId);
         _keepOpen = false;
         // Same for the result panel. It is anchored to a box the enhanced
         // navigation may have just moved, and a list for the previous page is
@@ -185,13 +168,9 @@
         StateHasChanged();
     }
 
-    private void CloseDrawer() => _navOpen = false;
+    // An area is a list of pages: on a desktop a collapsed rail opens back up to show it,
+    // and on a phone the drawer stays open.
+    private void ExpandRail() => _collapsed = false;
 
-    // On a phone the drawer stays; on a desktop a collapsed rail opens back up —
-    // an area is a list of pages, and the rail alone cannot show it.
-    private void KeepDrawerOpen()
-    {
-        _keepOpen = true;
-        _collapsed = false;
-    }
+    private void KeepDrawerOpen() => _keepOpen = true;
 }

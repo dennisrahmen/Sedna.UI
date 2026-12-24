@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Every class the library puts on a <c>&lt;dialog&gt;</c> answers the UA stylesheet.
@@ -104,9 +104,8 @@ public class DialogTests
         if (display.Count == 0) return;
 
         // `dialog.<name>:not([open]) { display: none }`. The element is named on purpose:
-        // the same class is also worn by non-dialog markup — `.modal` sits on a
-        // `.modal-backdrop` div in the fallback form, and hiding that unconditionally
-        // would break it.
+        // the same class is also worn by non-dialog markup — a `.modal` panel drawn in the
+        // page's flow — and hiding that unconditionally would break it.
         var hidden = Regex.Matches(css, @"(?<selector>[^{}@;]*)\{(?<body>[^{}]*)\}")
             .Where(m => Regex.IsMatch(
                 m.Groups["selector"].Value,

@@ -9,6 +9,7 @@
                 <li data-node="riverside" data-tone="5" data-tone-region="4" data-tone-status="warn" data-shape="rounded" data-meta="Depot · East · running late">Riverside depot</li>
                 <li data-node="airport" data-tone="5" data-tone-region="3" data-tone-status="danger" data-shape="rounded" data-meta="Depot · South · stopped">Airport depot</li>
                 <li data-node="north-gate" data-tone="2" data-tone-region="2" data-tone-status="go" data-meta="Store · North · on schedule">North Gate store</li>
+                <!-- cut: 10 more records like these -->
                 <li data-node="university" data-tone="2" data-tone-region="2" data-tone-status="go" data-meta="Store · North · on schedule">University store</li>
                 <li data-node="botanic" data-tone="2" data-tone-region="2" data-tone-status="go" data-meta="Store · North · on schedule">Botanic Garden store</li>
                 <li data-node="old-town" data-tone="2" data-tone-region="5" data-tone-status="go" data-meta="Store · West · on schedule">Old Town store</li>
@@ -19,12 +20,14 @@
                 <li data-node="canal-street" data-tone="2" data-tone-region="4" data-tone-status="go" data-meta="Store · East · on schedule">Canal Street store</li>
                 <li data-node="exhibition" data-tone="2" data-tone-region="3" data-tone-status="danger" data-meta="Store · South · stopped">Exhibition store</li>
                 <li data-node="stadium" data-tone="2" data-tone-region="3" data-tone-status="danger" data-meta="Store · South · stopped">Stadium store</li>
+                <!-- /cut -->
                 <li data-node="south-park" data-tone="2" data-tone-region="3" data-tone-status="warn" data-meta="Store · South · running late">South Park store</li>
 
                 <li data-edge data-source="north-hub" data-target="south-hub" data-label="trunk" data-weight="heavy" data-arrow="both">Both hubs share a trunk route</li>
                 <li data-edge data-source="north-hub" data-target="hilltop" data-label="supplies">North hub supplies Hilltop depot</li>
                 <li data-edge data-source="north-hub" data-target="harbour" data-label="supplies">North hub supplies Harbour depot</li>
                 <li data-edge data-source="south-hub" data-target="riverside" data-label="supplies">South hub supplies Riverside depot</li>
+                <!-- cut: 13 more links like these -->
                 <li data-edge data-source="south-hub" data-target="airport" data-label="supplies">South hub supplies Airport depot</li>
                 <li data-edge data-source="hilltop" data-target="north-gate" data-label="delivers">Hilltop depot delivers to North Gate store</li>
                 <li data-edge data-source="hilltop" data-target="university" data-label="delivers">Hilltop depot delivers to University store</li>
@@ -38,6 +41,7 @@
                 <li data-edge data-source="airport" data-target="exhibition" data-label="delivers">Airport depot delivers to Exhibition store</li>
                 <li data-edge data-source="airport" data-target="stadium" data-label="delivers">Airport depot delivers to Stadium store</li>
                 <li data-edge data-source="airport" data-target="south-park" data-label="delivers">Airport depot delivers to South Park store</li>
+                <!-- /cut -->
                 <li data-edge data-source="riverside" data-target="south-park" data-label="covers" data-line="dashed">Riverside depot covers South Park store while the airport depot is stopped</li>
             </ul>
             <div class="graph-canvas"></div>

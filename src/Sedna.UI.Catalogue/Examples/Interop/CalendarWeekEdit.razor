@@ -15,7 +15,7 @@
             <span class="cal-weekday" aria-current="@(day == Today ? "date" : null)">@day.ToString("ddd d", CultureInfo.InvariantCulture)</span>
         }
     </div>
-    <div class="cal-week-body sedna-scroll">
+    <div class="cal-week-body">
         <div class="cal-hours">
             @for (var h = 0; h < Hours; h++)
             {

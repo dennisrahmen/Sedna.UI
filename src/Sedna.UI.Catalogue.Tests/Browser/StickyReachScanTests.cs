@@ -18,7 +18,8 @@ namespace Sedna.UI.Catalogue.Tests;
 /// A cell pinned to an edge of its row is a column held in view, which the inline axis settles, and is not counted.
 /// A part that pins is opaque: rows scroll under it, and a second pinned row at the same place shows
 /// through the first. Each sticky element, and the cells of a sticky head or foot, has a background
-/// colour with no transparency, except the few that are drawn over nothing on purpose.
+/// colour with no transparency, except the few that are drawn over nothing on purpose. A part that is held
+/// sideways only and is as wide as what scrolls has nothing beside it to slide under it.
 /// </para>
 /// </remarks>
 [Collection(CatalogueAppCollection.Name)]
@@ -66,6 +67,7 @@ public class StickyReachScanTests(CatalogueAppFixture app)
           for (const e of document.querySelectorAll('.cat-main *')) {
             const c = getComputedStyle(e);
             if (c.position !== 'sticky' || e.matches(allowed) || !e.checkVisibility()) continue;
+            if (c.top === 'auto' && c.bottom === 'auto' && e.parentElement.clientWidth <= e.offsetWidth + 1) continue;
             const cells = ['THEAD', 'TFOOT', 'TR'].includes(e.tagName) ? [...e.querySelectorAll('th, td')] : [e];
             for (const cell of cells) {
               if (!cell.checkVisibility()) continue;
@@ -76,11 +78,11 @@ public class StickyReachScanTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task Sticky_parts_never_cover_the_focused_element_and_are_opaque(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var problems = new List<string>();
         foreach (var (width, height) in new[] { (1280, 420), (1280, 700), (1280, 1000), (390, 700) })
         {

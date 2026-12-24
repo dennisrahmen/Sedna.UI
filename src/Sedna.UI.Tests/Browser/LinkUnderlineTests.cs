@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A link in running text is underlined whatever else its class says — no class, an empty one, a text utility, a
@@ -11,10 +11,9 @@ public class LinkUnderlineTests : ScriptTestBase
     private static readonly string[] Running = ["", "class=\"\"", "class=\"text-sm\"", "class=\"sedna-mt-12\"", "class=\"active\"", "class=\"sedna-push text-sm\""];
     private static readonly string[] Linklike = ["btn", "btn btn--sm", "tab", "nav-link", "nav-link active", "list-row", "card", "chip", "cal-event", "page-link", "menu-item", "page-toc-link", "bottombar-item", "back-link", "brand", "bare-brand"];
 
-    [Fact]
+    [BrowserFact]
     public async Task Running_text_links_are_underlined_whatever_their_class_and_link_like_families_are_not()
     {
-        if (NoBrowser) return;
         var body = "<p>" + string.Concat(Running.Select((a, i) => $"<a href=\"#\" id=\"r{i}\" {a}>link</a> "))
             + string.Concat(Linklike.Select((c, i) => $"<a href=\"#\" id=\"k{i}\" class=\"{c}\">x</a> ")) + "</p>";
         var (page, errors) = await OpenStyled(body);
@@ -29,10 +28,9 @@ public class LinkUnderlineTests : ScriptTestBase
     }
 
     /// <summary><c>TintedTextContrastTests</c> measures --fg on the banner's tint, which is what a link in its words inherits; this holds the link to it.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_link_in_a_page_banner_takes_the_words_ink_whatever_class_it_carries()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="page-banner page-banner--warn"><div class="page-banner-body">Words <a id="a" href="#">plain</a> <a id="b" class="text-sm" href="#">text</a></div></div>
             """);

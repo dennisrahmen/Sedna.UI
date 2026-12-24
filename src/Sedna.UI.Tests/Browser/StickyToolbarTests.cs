@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.toolbar--sticky</c> and the <c>.table--sticky</c> head under it, measured in a layout
@@ -82,12 +82,11 @@ public class StickyToolbarTests : ScriptTestBase
             """), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1000)]
     [InlineData(375)]
     public async Task In_the_frame_the_toolbar_reaches_the_page_edge_and_the_head_in_a_card_sits_under_it(int width)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(InFrame(ListPage(Table()), width));
 
         var rest = await At(page, 0);
@@ -107,10 +106,9 @@ public class StickyToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toolbar_that_wraps_moves_the_head_down_with_it()
     {
-        if (NoBrowser) return;
         // 360px of page is narrower than the wide search and the select side by side.
         var (page, _) = await OpenStyled(InFrame(ListPage(Table()).Replace("toolbar-input--grow", "toolbar-input--wide", StringComparison.Ordinal), 408));
 
@@ -121,10 +119,9 @@ public class StickyToolbarTests : ScriptTestBase
         Assert.Equal(r.BarBottom + r.Pad, r.HeadTop, 1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_the_script_a_toolbar_on_one_line_still_has_the_head_under_it()
     {
-        if (NoBrowser) return;
         var page = await Open(InFrame(ListPage(Table())), head: StylesheetTag, withMainScript: false);
 
         var r = await At(page, 600, measured: false);
@@ -133,10 +130,9 @@ public class StickyToolbarTests : ScriptTestBase
         Assert.Equal(r.BarBottom + r.Pad, r.HeadTop, 1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_scroller_of_its_own_the_toolbar_sticks_to_that_scroller()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(
             $"""<div class="sedna-scroll" id="scroller" style="--scroll-max: 320px; width: 700px">{Toolbar()}{Table()}</div>""");
 
@@ -145,10 +141,9 @@ public class StickyToolbarTests : ScriptTestBase
         Assert.Equal(r.BarBottom + r.Pad, r.HeadTop, 1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_table_that_scrolls_sideways_keeps_its_head_in_its_own_frame()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame(ListPage(Table("sedna-scroll-x"))));
 
         await At(page, 600);
@@ -156,10 +151,9 @@ public class StickyToolbarTests : ScriptTestBase
         Assert.Equal("0px", top);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sticky_head_with_no_toolbar_sticks_at_the_page_edge()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame(Table()));
 
         await Js.Run(page, "y => { document.getElementById('scroller').scrollTop = y; }", 600);
@@ -170,10 +164,9 @@ public class StickyToolbarTests : ScriptTestBase
         Assert.Equal(0, gap, 1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toolbar_that_leaves_takes_its_height_off_its_parent()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame(ListPage(Table())));
 
         await At(page, 0);
@@ -182,10 +175,9 @@ public class StickyToolbarTests : ScriptTestBase
             "() => document.getElementById('scroller').style.getPropertyValue('--toolbar-sticky-measured') === ''");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_render_that_puts_the_parents_style_back_is_measured_again()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame(ListPage(Table())));
 
         await At(page, 0);
@@ -197,10 +189,9 @@ public class StickyToolbarTests : ScriptTestBase
     // `overflow: clip` gives a card no zero minimum of its own, as `hidden` did; the card
     // states one, so a wide table does not widen its grid column and a fill card in a fixed
     // row still scrolls its body.
-    [Fact]
+    [BrowserFact]
     public async Task A_card_that_clips_keeps_the_zero_minimum_of_a_card_that_scrolled()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="display:grid; grid-template-columns: 1fr 1fr; width: 600px">
               <div class="card" id="wide"><div style="width: 900px">A row too wide for its column</div></div>
@@ -220,12 +211,11 @@ public class StickyToolbarTests : ScriptTestBase
             "() => { const b = document.getElementById('fill-body'); return b.scrollHeight > b.clientHeight; }"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1000)]
     [InlineData(375)]
     public async Task The_keyboard_leaves_every_row_wholly_clear_of_the_band_and_the_head(int width)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame(ListPage(Table()), width));
         await Js.Frames(page, 3);
         await page.FocusAsync("input[type=search]");

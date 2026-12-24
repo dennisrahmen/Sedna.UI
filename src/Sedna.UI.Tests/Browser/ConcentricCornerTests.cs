@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A fill or a row inside its parent's padding has the parent's radius less the room between the two,
@@ -18,7 +18,10 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class ConcentricCornerTests : ScriptTestBase
 {
-    public static IEnumerable<object[]> Sites => NestedCorner.All.Where(s => s.Html.Length > 0).Select(s => new object[] { s.Name });
+    public static IEnumerable<object[]> Sites => Where(_ => true);
+
+    private static IEnumerable<object[]> Where(Func<NestedCorner, bool> of) =>
+        NestedCorner.All.Where(s => s.Html.Length > 0 && of(s)).Select(s => new object[] { s.Name });
 
     private const string Measure = """
         ([corner, pseudo]) => {
@@ -100,11 +103,10 @@ public class ConcentricCornerTests : ScriptTestBase
     private static double D(JsonElement e, string n) => e.GetProperty(n).GetDouble();
     private static NestedCorner Site(string name) => NestedCorner.All.Single(s => s.Name == name);
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Sites))]
     public async Task A_nested_corner_is_the_outer_radius_less_the_gap(string name)
     {
-        if (NoBrowser) return;
         var site = Site(name);
         var m = await Read(site);
         var want = Math.Max(0, D(m, "outerVar") - D(m, "gapVar"));
@@ -112,49 +114,52 @@ public class ConcentricCornerTests : ScriptTestBase
             $"{site}: the corner is {D(m, "part")}px, not max(0, {D(m, "outerVar")} − {D(m, "gapVar")}) = {want}px.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Sites))]
     public async Task The_declared_outer_radius_is_the_radius_of_the_box_the_part_is_in(string name)
     {
-        if (NoBrowser) return;
         var site = Site(name);
         var m = await Read(site);
         Assert.True(Math.Abs(D(m, "outerVar") - D(m, "box")) <= 0.05,
             $"{site}: the parent declares an outer radius of {D(m, "outerVar")}px but the box it is in is rounded {D(m, "box")}px.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Sites))]
     public async Task The_declared_gap_is_the_room_the_part_has_from_the_corner(string name)
     {
-        if (NoBrowser) return;
         var site = Site(name);
         var m = await Read(site);
         Assert.True(Math.Abs(D(m, "gapVar") - D(m, "room")) <= 0.5,
             $"{site}: the part is {D(m, "room")}px from the corner of its box, past its own margin, and the parent declares a gap of {D(m, "gapVar")}px.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Sites))]
     public async Task A_gap_wider_than_the_radius_leaves_the_corner_square(string name)
     {
-        if (NoBrowser) return;
         var site = Site(name);
         var m = await Read(site, "999px");
         Assert.True(Math.Abs(D(m, "part")) <= 0.05, $"{site}: with a gap of 999px the corner is {D(m, "part")}px, not 0.");
         Assert.True(Math.Abs(D(m, "token")) <= 0.05, $"{site}: with a gap of 999px --radius-inner is {D(m, "token")}px, not 0; it is a length others compute from.");
     }
 
-    [Theory]
-    [MemberData(nameof(Sites))]
+    /// <summary>
+    /// Without a pseudo-element's pair, which is its own element's, declared on the form control that
+    /// draws it, and without the colour input, a part of the group only through the group's own end rule.
+    /// </summary>
+    public static IEnumerable<object[]> MovableSites => Where(s =>
+        !(s.Pseudo.Length > 0 && s.Name != "card corner grip") && !(s.Direct && s.Selectors.Length == 0));
+
+    /// <summary>The parts an element can be put around: a real element, and not one its parent names as a direct child.</summary>
+    public static IEnumerable<object[]> WrappableSites => Where(s =>
+        !s.Direct && s.Pseudo.Length == 0 && s.Html.Contains("id=\"t\"", StringComparison.Ordinal));
+
+    [BrowserTheory]
+    [MemberData(nameof(MovableSites))]
     public async Task A_part_outside_its_parent_takes_the_small_radius(string name)
     {
-        if (NoBrowser) return;
         var site = Site(name);
-        // A pseudo-element's pair is its own element's, declared on the form control that draws it.
-        if (site.Pseudo.Length > 0 && site.Name != "card corner grip") return;
-        // The colour input is a part of the group only through the group's own end rule; alone it is a control.
-        if (site.Direct && site.Selectors.Length == 0) return;
         var (page, _) = await OpenStyled(site.Html);
         var m = await page.EvaluateAsync<JsonElement>(Alone, new[] { site.Corner, site.Pseudo });
         // A modal's head and foot are the panel's wherever they sit in it; the other parts must not take its pair.
@@ -183,12 +188,11 @@ public class ConcentricCornerTests : ScriptTestBase
         """;
 
     /// <summary>A wrapper between the parent and the part — a form, a div — changes nothing: the parent names its parts.</summary>
-    [Theory]
-    [MemberData(nameof(Sites))]
+    [BrowserTheory]
+    [MemberData(nameof(WrappableSites))]
     public async Task A_wrapper_between_the_parent_and_the_part_leaves_its_corner_as_it_was(string name)
     {
         var site = Site(name);
-        if (NoBrowser || site.Direct || site.Pseudo.Length > 0 || !site.Html.Contains("id=\"t\"", StringComparison.Ordinal)) return;
         var plain = await Read(site);
         var (page, _) = await OpenStyled(site.Html);
         var m = await page.EvaluateAsync<JsonElement>(Wrapped, new[] { site.Corner, site.Pseudo });
@@ -198,10 +202,9 @@ public class ConcentricCornerTests : ScriptTestBase
     }
 
     /// <summary>Where two parents name one element, the nearer parent's pair is the one it takes, whichever is later in the stylesheet.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task Where_two_parents_name_one_part_the_nearer_parent_wins()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="menu" style="width:300px"><div class="input-group"><label class="form-check" id="check"><input type="checkbox"> Name</label><input class="form-input" aria-label="x"></div></div>
             <div class="menu" style="width:300px"><label class="form-check" id="plain-check"><input type="checkbox"> Name</label></div>
@@ -219,10 +222,9 @@ public class ConcentricCornerTests : ScriptTestBase
     }
 
     /// <summary>The input group names its two ends, not every first or last child inside it.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_part_nested_deeper_in_an_input_group_gets_nothing_from_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="input-group" style="width:320px"><div class="form-combo"><div class="form-combo-box"><span class="chip" id="deep-first">Alex</span></div></div><span class="input-affix" id="end">.com</span></div>
             """);

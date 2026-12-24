@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The chart from markup to drawing, asserted against <c>docs/charts.md</c>: it loads only when a
@@ -49,17 +49,16 @@ public class ChartTests : ScriptTestBase
     private static Task<int> Count(IPage page, string selector) =>
         page.EvaluateAsync<int>($"() => document.querySelectorAll('{selector}').length");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_without_a_chart_never_downloads_the_module()
     {
-        if (NoBrowser) return;
         var page = await OpenChart("<main><p>No chart here.</p></main>");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         Assert.DoesNotContain(Requests, r => r.Url.Contains("Sedna.UI.chart.js", StringComparison.Ordinal));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("line", ".chart-line", 2)]
     [InlineData("line", ".chart-marker", 7)]
     [InlineData("area", ".chart-area", 2)]
@@ -69,7 +68,6 @@ public class ChartTests : ScriptTestBase
     [InlineData("donut", ".chart-slice", 4)]
     public async Task Every_type_draws_a_mark_for_every_value(string type, string mark, int expected)
     {
-        if (NoBrowser) return;
         // Seven values: two series of four, with March's 2025 cell empty — a gap, never a zero.
         // A line breaks at it, so the 2025 area is one path of two runs.
         var page = await OpenChart(Chart(type));
@@ -79,10 +77,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal("ready", await page.GetAttributeAsync("#c", "data-chart-state"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scatter_places_each_value_at_its_row_s_own_number()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("scatter", table: """
             <table class="chart-data" data-chart-data>
               <thead><tr><th>Size</th><th>Search</th></tr></thead>
@@ -99,10 +96,9 @@ public class ChartTests : ScriptTestBase
         Assert.True(xs[0] < xs[2] && xs[2] < xs[1], $"Markers at {string.Join(", ", xs)}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_marks_wear_the_series_class_of_their_tone_and_a_shape_each()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("line", table: """
             <table class="chart-data" data-chart-data>
               <thead><tr><th>Day</th><th>A</th><th data-tone="go">B</th><th data-shape="cross">C</th></tr></thead>
@@ -124,10 +120,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal(3, shapes.Distinct().Count());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_render_that_changes_the_table_redraws_the_chart()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column"));
         await Drawn(page);
         var before = await page.EvaluateAsync<double>("() => document.querySelector('#c .chart-bar').getBBox().height");
@@ -145,10 +140,9 @@ public class ChartTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('c').dataset.chartState === 'empty'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_type_and_the_json_are_attributes_a_render_changes()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("line", table: "", attrs: """
             data-chart-json='{"categories":["a","b","c"],"series":[{"name":"S","values":[1,2,3]}]}'
             """));
@@ -162,10 +156,9 @@ public class ChartTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.querySelectorAll('#c .chart-bar').length === 1");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_handle_draws_data_it_is_given_and_goes_back_to_the_markup()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column"));
         await Drawn(page);
 
@@ -181,10 +174,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal(207, drawn);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_moves_between_points_and_says_each_in_the_app_s_words()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("line", inside: """
             <p data-chart-live aria-live="polite"
                data-chart-announce="{category}, {series}: {value} orders, {index} of {count}."
@@ -221,10 +213,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal(0, await Count(page, "#c .chart-ring"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_bar_chart_lies_down_and_so_do_its_keys()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("bar", inside: """<p data-chart-live data-chart-announce="{category} {series}"></p>"""));
         await Drawn(page);
 
@@ -235,10 +226,9 @@ public class ChartTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#c [data-chart-live]")).ToHaveTextAsync("Feb 2025");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pie_s_arrows_walk_its_slices()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("pie", inside: """<p data-chart-live data-chart-announce="{category}: {percent}"></p>"""));
         await Drawn(page);
 
@@ -251,10 +241,9 @@ public class ChartTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#c [data-chart-live]")).ToHaveTextAsync("Apr: 25.6%");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_categories_run_from_the_right_and_the_arrows_follow_the_drawing()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column", attrs: "dir=\"rtl\"", inside: """<p data-chart-live data-chart-announce="{category}"></p>"""));
         await Drawn(page);
 
@@ -268,10 +257,9 @@ public class ChartTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#c [data-chart-live]")).ToHaveTextAsync("Feb");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_app_s_tooltip_is_filled_with_a_row_per_series()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column", inside: """
             <div class="chart-tip" data-chart-tip hidden>
               <span class="chart-tip-title" data-chart-field="category"></span>
@@ -300,10 +288,9 @@ public class ChartTests : ScriptTestBase
         Assert.True(inside, "The tooltip is placed outside the chart.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_pointer_shows_the_point_under_it_and_a_click_chooses_it()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column", inside: """
             <div class="chart-tip" data-chart-tip hidden><span data-chart-field="category"></span> <span data-chart-field="series"></span></div>
             """));
@@ -321,10 +308,9 @@ public class ChartTests : ScriptTestBase
         Assert.NotNull(await page.GetAttributeAsync("#c", "data-chart-pointer"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_legend_key_hides_and_shows_its_series()
     {
-        if (NoBrowser) return;
         var page = await OpenChart($"""
             <div data-chart-frame>
               {Chart("column")}
@@ -343,10 +329,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal("true", await page.GetAttributeAsync("#k", "aria-pressed"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_theme_and_colour_vision_reach_the_marks_through_the_series_tokens()
     {
-        if (NoBrowser) return;
         // Series 3, whose step differs between the variants.
         var page = await OpenChart(Chart("column", table: Table.Replace("<th>2025</th>", "<th data-tone=\"3\">2025</th>", StringComparison.Ordinal)));
         await Drawn(page);
@@ -368,10 +353,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal(await page.EvaluateAsync<string>(Token), await page.EvaluateAsync<string>(Fill));
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Under_forced_colours_the_series_keep_apart()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await OpenChart(Chart("column"), forced: ForcedColors.Active);
         await Drawn(page);
 
@@ -381,10 +365,9 @@ public class ChartTests : ScriptTestBase
         Assert.NotEqual(fills[0], fills[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_chart_follows_its_container_s_size()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column", width: "480px"));
         await Drawn(page);
         var before = await page.EvaluateAsync<double>("() => document.querySelector('#c .chart-svg').viewBox.baseVal.width");
@@ -400,10 +383,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal(0, outside);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_the_chart_is_drawn_whole_at_once()
     {
-        if (NoBrowser) return;
         var still = await OpenChart(Chart("column"), reduced: true);
         await Drawn(still);
         Assert.Equal("none", await still.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#c .chart-marks')).animationName"));
@@ -417,10 +399,9 @@ public class ChartTests : ScriptTestBase
         Assert.Equal("none", await moving.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#c .chart-marks')).animationName"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chart_whose_element_has_gone_is_let_go()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("line"));
         await Drawn(page);
 
@@ -429,10 +410,9 @@ public class ChartTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => window.__chart.querySelector('.chart-svg') === null");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_chart_writes_no_word_of_its_own()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column"));
         await Drawn(page);
 
@@ -455,10 +435,9 @@ public class ChartTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_tip_repeats_a_row_whose_template_a_renderer_filled()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column", inside: """<div class="chart-tip" data-chart-tip id="tip" hidden><span data-chart-field="category"></span></div>"""));
         await Drawn(page);
         await Js.Run(page, RenderedRow);
@@ -470,15 +449,48 @@ public class ChartTests : ScriptTestBase
         Assert.Equal("", await page.EvaluateAsync<string>("() => document.querySelector('#tip template b').textContent"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_hint_of_a_chart_that_is_removed_goes_with_it()
     {
-        if (NoBrowser) return;
         var page = await OpenChart("<div id=\"slot\">" + Chart("column") + "</div>");
         await Drawn(page);
         await page.Locator("#c .chart-bar").First.HoverAsync();
         await page.WaitForFunctionAsync("() => !!document.querySelector('.sedna-tip--visible')");
         await Js.Run(page, "() => { document.getElementById('slot').innerHTML = ''; }");
         await page.WaitForFunctionAsync("() => !document.querySelector('.sedna-tip--visible')");
+    }
+
+    /// <summary>A bar reaches from the baseline to its value and an area hangs under its line, so either is seen
+    /// past a fixed end; a point is not.</summary>
+    [BrowserTheory]
+    [InlineData("column", "data-chart-max=\"100\"", "120", "ready")]
+    [InlineData("bar", "data-chart-max=\"100\"", "120", "ready")]
+    [InlineData("column", "data-chart-min=\"-100\"", "-120", "ready")]
+    [InlineData("column", "data-chart-min=\"50\" data-chart-max=\"100\"", "120", "ready")]
+    [InlineData("column", "data-chart-min=\"50\"", "20", "empty")]
+    [InlineData("column", "data-chart-min=\"0\"", "-20", "empty")]
+    [InlineData("area", "data-chart-max=\"100\"", "120,130", "ready")]
+    [InlineData("area", "data-chart-max=\"100\"", "120", "empty")]
+    [InlineData("line", "data-chart-max=\"100\"", "120,130", "empty")]
+    [InlineData("line", "data-chart-min=\"0\" data-chart-max=\"100\"", "-20,130", "ready")]
+    [InlineData("scatter", "data-chart-max=\"100\"", "120,130", "empty")]
+    public async Task Values_past_a_fixed_end_are_drawn_where_their_mark_reaches_the_plot(string type, string ends, string values, string state)
+    {
+        var rows = string.Concat(values.Split(',').Select((v, i) => $"<tr><th>{i + 1}</th><td>{v}</td></tr>"));
+        var page = await OpenChart(Chart(type, ends, table: $"<table class=\"chart-data\" data-chart-data><thead><tr><th>Host</th><th>Load</th></tr></thead><tbody>{rows}</tbody></table>"));
+        await page.WaitForFunctionAsync("() => ['ready', 'empty'].includes(document.getElementById('c').dataset.chartState)");
+        Assert.Equal(state, await page.GetAttributeAsync("#c", "data-chart-state"));
+        if (state == "empty") return;
+
+        // And what is drawn lies over the plot.
+        Assert.True(await page.EvaluateAsync<bool>("""
+            () => {
+                const svg = document.querySelector('#c .chart-svg').getBoundingClientRect();
+                return [...document.querySelectorAll('#c .chart-mark')].some(m => {
+                    const b = m.getBoundingClientRect();
+                    return Math.min(b.bottom, svg.bottom) - Math.max(b.top, svg.top) > 10 && Math.min(b.right, svg.right) - Math.max(b.left, svg.left) > 10;
+                });
+            }
+            """));
     }
 }

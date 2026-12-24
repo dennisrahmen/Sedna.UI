@@ -9,14 +9,25 @@
    display:contents keeps the .sidebar a direct flex child of .layout on the
    desktop, so the library's own frame layout applies untouched. */
 .cat-drawer { display: contents; }
-
-.cat-scrim { display: none; }
+/* The same sidebar in the library's drawer, on a phone. */
+.cat-nav { --drawer-width: 18rem; }
+/* As tall as the bar, like the buttons beside it. */
+.cat-display { display: flex; height: auto; }
+.cat-nav > * { width: 100%; height: 100%; }
 
 /* ── Topbar additions ─────────────────────────────────────────────────────── */
 .cat-burger { display: none; }
+/* What moves into the Display menu below 64rem: the version and the repository. */
+.cat-narrow { display: none; }
+@media (max-width: 64rem) {
+    .cat-wide { display: none; }
+    .cat-narrow { display: flex; }
+    hr.cat-narrow { display: block; }
+}
 
 .cat-topbrand {
     display: none;
+    flex-shrink: 0;
     align-items: center;
     gap: 8px;
     padding: 0 4px 0 12px;
@@ -54,10 +65,19 @@
 .cat-main { padding-bottom: 64px; }
 /* A page with contents beside it is given their width as well, so its examples keep theirs. */
 .cat-column:has(.cat-toc) { max-width: calc(68.75rem + 14rem + var(--space-9)); }
-/* Below the split's stacking width the contents would sit above the page and push it down;
-   the reader has the page itself to scroll, and the search to jump. */
+/* Below the split's stacking width the full list would push the page down, so the same
+   contents stand folded under the page's opening text instead. */
+.cat-toc-folded { display: none; }
 @container sedna-split (width < 56.25rem) {
     .cat-toc { display: none; }
+    .cat-toc-folded {
+        display: block;
+        margin: 16px 0 24px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--card-bg);
+    }
 }
 /* A page that is nothing but a page-level empty state — the 404 — wraps it in
    .cat-centre, which centres it between the top and the footer. */
@@ -86,6 +106,27 @@
     color: var(--muted);
     white-space: nowrap;
 }
+.cat-tier, .cat-tier:hover { text-decoration: none; }
+.cat-tier:hover { border-color: var(--border-strong); color: var(--fg); }
+
+/* An example that uses something no release has yet: the badge, then what it is. */
+.cat-unreleased {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+}
+
+/* A reference table's cells hold sentences. Where its rows are cards, each reads under its
+   label from the start edge, where a figure in an app's table stands at the end. */
+@media (max-width: 40rem) {
+    .cat-table { padding: 12px 12px 0; }
+    .cat-table > table > tbody > tr > td { text-align: start; }
+    .cat-table > table > tbody > tr > td::before { float: none; display: block; margin-bottom: 4px; }
+}
+
+/* The names a release added, which wrap like words and stand apart like a list. */
+.cat-names { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 
 .cat-lede { color: var(--muted); margin: 0 0 12px; line-height: 1.65; }
 
@@ -121,6 +162,9 @@
 .cat-main h2:hover .cat-anchor,
 .cat-main h3:hover .cat-anchor,
 .cat-anchor:focus-visible { opacity: 1; text-decoration: none; }
+@media (hover: none) {
+    .cat-anchor { opacity: 1; }
+}
 
 /* A topic on a long page (CatGroup): its heading a step up from an example's, and a rule
    above every topic after the first, so the page reads as a few topics rather than one
@@ -176,7 +220,9 @@
     background: var(--brand-solid);
 }
 
-.cat-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 4px; }
+.cat-install { max-width: 30rem; margin: 22px 0 0; }
+.cat-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.cat-actions + .cat-ex { margin-top: 34px; }
 
 /* ── Pitch (overview page) ────────────────────────────────────────────────── */
 .cat-pitch { margin: 30px 0 8px; }
@@ -351,7 +397,8 @@
    do — and the reader is better served by seeing the block exactly as it renders
    in their own app. */
 .ex-demo {
-    padding: 20px;
+    --ex-pad: 20px;
+    padding: var(--ex-pad);
     margin-bottom: 8px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -359,17 +406,56 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    align-items: flex-start;
+    align-items: center;
     /* A wide demo scrolls sideways; nothing scrolls it up and down. */
     overflow-x: auto;
     overflow-y: hidden;
 }
 .ex-demo--block { display: block; }
-.ex-demo--pad { padding: 32px; }
+.ex-demo--pad { --ex-pad: 32px; }
 /* A demo that is a whole frame: its own chrome is the edge, so the box's padding
    only doubles the border. Doubled class because the narrow-width rule below
-   sets `.ex-demo` padding again and would otherwise win on order. */
-.ex-demo.ex-demo--flush { padding: 0; }
+   sets the padding again and would otherwise win on order. */
+.ex-demo.ex-demo--flush { --ex-pad: 0px; }
+
+/* CatExample's Width, Height, Room and Static. What a demo needs only to be shown is set
+   here, so that the markup under it is what an app writes. A width is taken from the end
+   edge as padding: nothing in the example is touched, and its own width still counts. */
+.ex-demo--narrow { --ex-width: 22.5rem; }
+.ex-demo--card { --ex-width: 32.5rem; }
+.ex-demo--wide { --ex-width: 45rem; }
+.ex-demo:is(.ex-demo--narrow, .ex-demo--card, .ex-demo--wide) {
+    padding-inline-end: max(var(--ex-pad), 100% - var(--ex-pad) - var(--ex-width) - 2px);
+}
+.ex-demo--phone { max-width: 375px; }
+.ex-demo--phone > * { flex: 1 1 100%; min-width: 0; }
+
+.ex-demo--short > * { height: 20rem; }
+.ex-demo--medium > * { height: 30rem; }
+.ex-demo--tall > * { height: 37.5rem; }
+.ex-demo--page > * { min-height: 35rem; }
+
+.ex-demo--room-4 { padding-block-end: 4rem; }
+.ex-demo--room-8 { padding-block-end: 8rem; }
+.ex-demo--room-12 { padding-block-end: 12rem; }
+.ex-demo--room-16 { padding-block-end: 16rem; }
+.ex-demo--room-20 { padding-block-end: 20rem; }
+.ex-demo--room-24 { padding-block-end: 24rem; }
+.ex-demo--room-above-4 { padding-block-start: 4rem; }
+.ex-demo--room-above-8 { padding-block-start: 8rem; }
+.ex-demo--room-above-12 { padding-block-start: 12rem; }
+.ex-demo--room-above-16 { padding-block-start: 16rem; }
+.ex-demo--room-above-20 { padding-block-start: 20rem; }
+.ex-demo--room-above-24 { padding-block-start: 24rem; }
+
+/* The one rule here that reaches a library class, and it says where it stands, never how it looks. */
+.ex-demo--static .fab,
+.ex-demo--static .fab-dial,
+.ex-demo--static .toast-stack,
+.ex-demo--static :not(.fab-dial) > .menu { position: static; inset: auto; }
+
+/* A spotlight's hole and bubble stand against their positioned ancestor: here the frame. */
+.ex-demo--stage { position: relative; }
 
 /* ── Token swatches ──────────────────────────────────────────────────────── */
 .cat-swatches {
@@ -447,46 +533,14 @@
     .cat-collapse { display: none; }
     .cat-topbrand { display: flex; }
 
-    /* The sidebar becomes an off-canvas drawer, on the drawer band of the shared
-       scale: scrim 480, panel 490 — both BELOW the modal backdrop at 500, so a
-       modal opened from inside the drawer still covers it. The earlier values (510
-       and 500) borrowed the spotlight and modal-backdrop rungs, which would have
-       interleaved a drawer with a real modal. */
-    .cat-drawer {
-        display: block;
-        position: fixed;
-        top: 0; bottom: 0; left: 0;
-        z-index: 490;
-        transform: translateX(-100%);
-        transition: transform 0.18s ease;
-    }
-    .cat-drawer > * { height: 100%; }
-    /* The state class sits on the .layout element, not on <body>: Blazor owns the
-       layout's class list and does not own document.body's, and anything this file
-       needed the app's JavaScript to toggle would be reverted on the next render. */
-    .cat-nav-open .cat-drawer { transform: none; }
-
-    /* Shown only while the drawer is open. Driven by the state class rather than
-       the `hidden` attribute: an author `display: block` outranks the UA
-       [hidden] rule regardless of specificity, which would leave a full-viewport
-       backdrop swallowing every click on the page. */
-    .cat-nav-open .cat-scrim {
-        display: block;
-        position: fixed;
-        inset: 0;
-        z-index: 480;
-        border: none;
-        padding: 0;
-        background: var(--backdrop);
-        cursor: pointer;
-    }
+    .cat-drawer { display: none; }
 
     .cat-hero-logo, .cat-mark--hero { width: 60px; height: 60px; }
     .cat-hero-text h1 { font-size: 1.5rem; }
     .cat-hero-text { min-width: 0; }
     .cat-tiles, .cat-points { grid-template-columns: 1fr; }
     .cat-main { padding-bottom: 48px; }
-    .ex-demo { padding: 14px; }
+    .ex-demo { --ex-pad: 14px; }
 }
 
 /* The page's design-guide entry, at its foot (Components/Docs/CatGuide.razor): a rule, a
@@ -522,12 +576,17 @@
 .cat-goal a { text-decoration: underline; text-underline-offset: 2px; }
 
 
+/* The mark alone where the name has no room. */
+@media (max-width: 24rem) {
+    .cat-wordmark { display: none; }
+}
+
 @media (max-width: 35rem) {
     .cat-head { flex-direction: column; gap: 6px; }
     .cat-tier { margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .cat-drawer, .cat-tile, .cat-tile-go, .cat-anchor { transition: none; }
+    .cat-tile, .cat-tile-go, .cat-anchor { transition: none; }
     .cat-tile:hover { transform: none; }
 }

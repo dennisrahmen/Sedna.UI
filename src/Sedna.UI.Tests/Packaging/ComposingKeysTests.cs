@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// A keydown handler whose target can be a text field asks <c>ui._.composing(e)</c> (the editor's own
@@ -26,7 +26,6 @@ public class ComposingKeysTests
         ["20-tips.js::document.addEventListener('keydown', function (e) { >> if (e.key !== 'Escape' || !tipEl || !tipEl.classList.contains('sedna-tip--visible')) return;"] = "hides a hint on Escape and edits nothing",
         ["21-readonly.js::document.addEventListener('keydown', function (e) { >> var t = e.target;"] = "a read-only field has no composition",
         ["22-listbox.js::document.addEventListener('keydown', function (e) { >> var box = e.target && e.target.matches && e.target.matches('.listbox[role=\"listbox\"]') ? e.target : null;"] = "the target is a listbox, which is not a text field",
-        ["22-popover.js::document.addEventListener('keydown', function () { held = null; }, true); >> /* The trigger says whether its panel is open, however the panel was closed:"] = "only clears a flag",
         ["26-drag.js::document.addEventListener('keydown', function (e) { >> // Alt, Ctrl and Meta with an arrow are the browser's and the system's, not a move."] = "runs while a handle, which is not a text field, carries an item",
         ["23-tabs.js::document.addEventListener('keydown', function (e) { >> if (e.altKey || e.ctrlKey || e.metaKey) return;"] = "the target is a tab",
         ["26-resize.js::document.addEventListener('keydown', function (e) { >> var el = e.target instanceof Element ? e.target : null;"] = "the target is a resize grip or the cell it sits in",

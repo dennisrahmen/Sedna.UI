@@ -5,12 +5,13 @@
      <SednaStateArt />
      …
      <svg class="state-art state-art--lg" aria-hidden="true">
-       <use href="#no-access" />
+       <use href="#sedna-state-no-access" />
      </svg>
 
-   Thirteen symbols: nothing-yet, no-results, filtered-out, no-access, failed,
-   waiting, not-found, server-error, session-expired, maintenance, all-done,
-   first-run, offline.
+   Symbols: sedna-state-nothing-yet, sedna-state-no-results, sedna-state-filtered-out,
+   sedna-state-no-access, sedna-state-failed, sedna-state-waiting, sedna-state-not-found,
+   sedna-state-server-error, sedna-state-session-expired, sedna-state-maintenance,
+   sedna-state-all-done, sedna-state-first-run, sedna-state-offline.
 
    ── Why a sprite in the page, and not a file ──
    A `<use>` pointing at an external file is rendered as a document of its own in
@@ -25,7 +26,7 @@
    reader still has to read the sentence to learn whether there is no data, no
    permission, or no connection. A drawing per state is the part that can be read
    before the text. It is not a second icon set: an icon set is a vocabulary an app
-   draws from, and this is thirteen fixed pictures of thirteen fixed states.
+   draws from, and this is one fixed picture for each of a few fixed states.
 
    The icon is still available, as `.state-icon` below, for what the sprite cannot
    say: which kind of thing is missing — invoices, attachments, members. Pick the glyph

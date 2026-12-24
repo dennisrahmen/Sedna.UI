@@ -63,7 +63,7 @@
     transition: background var(--motion-fast);
 }
 .agent-tool > summary:hover { background: var(--bg-hover); }
-.agent-tool > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-surface); }
+.agent-tool > summary:focus-visible { outline-offset: var(--focus-ring-inset); border-radius: var(--radius-surface); }
 .agent-tool[open] > summary { border-block-end: 1px solid var(--border); }
 .agent-tool-icon {
     display: grid;

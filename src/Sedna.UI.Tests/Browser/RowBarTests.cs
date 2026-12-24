@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The bar at the start of an expanded row's detail and of a selected row fills the row from the
@@ -97,11 +97,10 @@ public class RowBarTests : ScriptTestBase
         return (barRun.Value.First, barRun.Value.End, above, below);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_bar_fills_the_row_from_line_to_line_and_stays_when_the_row_is_hovered(string name, string classes, string rows, string bar)
     {
-        if (NoBrowser) return;
         foreach (var scale in new[] { 1, 2, 3 })
         {
             var (page, errors) = await OpenStyled(Table(classes, rows), deviceScaleFactor: scale);

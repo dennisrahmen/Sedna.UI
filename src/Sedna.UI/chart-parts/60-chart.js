@@ -5,13 +5,15 @@
      * its data — the table inside it, or its `data-chart-json`, changed by a render:
        read again and drawn again, the point the reader was on kept where it still exists;
      * its options — `data-chart`, `data-chart-stack`, `data-chart-min`,
-       `data-chart-max`, `data-chart-format` — and its direction and language;
+       `data-chart-max`, `data-chart-format`, `data-chart-x-label`, `data-chart-y-label`,
+       `data-chart-patterns` — and its direction and language;
      * its size — a ResizeObserver on the plot, so the chart follows its container;
      * a series switched off or on by a legend button (`data-chart-toggle`, in the
        front door) — redrawn without it, the axis fitted to what is left.
 
    A change of theme needs nothing: the marks are coloured by their `.series-*`
-   classes, and the browser repaints them itself.
+   classes, and the browser repaints them itself. Only the patterns a reader's contrast
+   setting turns on (30-svg.js) are drawn again for it.
 
    The first drawing fades in, once, unless the reader asked for less motion — the
    stylesheet decides, from `data-chart-enter` on the svg. Nothing after it moves.
@@ -19,7 +21,8 @@
    `sweep` lets go of every chart whose element has left the document.
    ─────────────────────────────────────────────────────────────────────────── */
 const charts = new Set();
-const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format', 'dir', 'lang'];
+const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format',
+    'data-chart-x-label', 'data-chart-y-label', 'data-chart-patterns', 'dir', 'lang'];
 
 function plotOf(el) {
     const plot = el.querySelector('.chart-plot');
@@ -32,13 +35,43 @@ function hasValues(data) {
     return data.categories.length > 0 && data.series.some(s => s.values.some(v => v.v !== null));
 }
 
+/* Whether anything has a place on the axes: a scatter's points stand at their category's number,
+   and a value past a fixed end stands nowhere. What is drawn from one value to another is cut at
+   the end instead: a bar from the baseline, a line to the next value, an area by both. */
+function hasPlace(c) {
+    if (c.type === 'pie' || c.type === 'donut' || c.el.hasAttribute('data-chart-stack')) return true;
+    const scatter = c.type === 'scatter';
+    const min = attrNumber(c.el, 'data-chart-min') ?? -Infinity, max = attrNumber(c.el, 'data-chart-max') ?? Infinity;
+    if (scatter && c.data.categories.every(cat => cat.x === null)) {
+        warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
+        return false;
+    }
+    const bars = c.type === 'column' || c.type === 'bar';
+    const base = baseline(min, max);
+    const crosses = (a, b) => Math.min(a, b) < max && Math.max(a, b) > min;
+    const placed = c.data.series.some(s => s.values.some((p, j) => {
+        if (p.v === null) return false;
+        if (p.v >= min && p.v <= max) return !scatter || c.data.categories[j].x !== null;
+        if (scatter) return false;
+        if (bars) return crosses(base, p.v);
+        const next = s.values[j + 1] ? s.values[j + 1].v : null;
+        return next !== null && (crosses(p.v, next) || (c.type === 'area' && crosses(base, p.v)));
+    }));
+    if (!placed) warnOnce('range', 'no value lies between data-chart-min and data-chart-max, so there is nothing to draw.');
+    return placed;
+}
+
 function render(c) {
     c.queued = false;
     c.type = typeOf(c.el);
     c.format = formatter(c.el);
     c.data = readData(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
-    c.el.setAttribute('data-chart-state', hasValues(c.data) ? 'ready' : 'empty');
+    const drawable = hasValues(c.data) && hasPlace(c);
+    c.el.setAttribute('data-chart-state', drawable ? 'ready' : 'empty');
+    // The drawing's patterns by tone, or null when it has none.
+    c.patterns = patterned(c) ? new Map() : null;
+    c.frame.toggleAttribute('data-chart-patterned', !!c.patterns);
 
     // In the chart's own pixels, so a CSS zoom — a wall screen's — enlarges the words with the marks.
     const box = c.plot.getBoundingClientRect(), z = window.sednaUi._.zoomOf(c.plot);
@@ -50,7 +83,7 @@ function render(c) {
     c.pie = null;
     c.layout = null;
     svg.setAttribute('viewBox', `0 0 ${Math.max(1, c.size.w)} ${Math.max(1, c.size.h)}`);
-    if (c.size.w < 16 || c.size.h < 16 || !hasValues(c.data)) {
+    if (c.size.w < 16 || c.size.h < 16 || !drawable) {
         c.focusLayer = c.underLayer = null;
         setActive(c, null);
         return;
@@ -114,6 +147,9 @@ function watchTheRoot() {
     // The page's direction and language change the axes; nothing else on the root does.
     new MutationObserver(() => { for (const c of charts) schedule(c); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
+    window.sednaUi._.onTheme(now => {
+        for (const c of charts) if (patterned(c) !== !!c.patterns) { if (now) render(c); else schedule(c); }
+    });
 }
 
 /** Starts the chart on an element the app wrote. Resolves its handle. */
@@ -127,8 +163,14 @@ function attach(el) {
         el, plot, svg,
         type: 'line', data: { categories: [], series: [] }, given: null,
         hidden: new Set(), points: [], active: null, keyed: false,
-        size: null, drawn: false, queued: false, saying: 0,
+        size: null, drawn: false, queued: false, saying: 0, patterns: null,
+        // Where the legend is as well: its swatches wear the drawing's patterns.
+        frame: el.closest('[data-chart-frame]') || el,
     };
+    // A key the app wrote as switched off: its series starts hidden.
+    for (const key of document.querySelectorAll('[data-chart-toggle][aria-pressed="false"]')) {
+        if (window.sednaUi._.chartOf(key) === el) c.hidden.add(key.getAttribute('data-chart-toggle'));
+    }
     el.__sednaChart = c;
     plot.__sednaChartOf = c;
     charts.add(c);
@@ -230,6 +272,7 @@ function sweep() {
         c.el.removeEventListener('focus', c.listeners.focus);
         c.el.removeEventListener('blur', c.listeners.blur);
         c.svg.remove();
+        c.frame.removeAttribute('data-chart-patterned');
         delete c.plot.__sednaChartOf;
         delete c.el.__sednaChart;
     }

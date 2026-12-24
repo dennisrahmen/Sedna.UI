@@ -31,10 +31,9 @@ public class GridBlazorTests(CatalogueAppFixture app)
     private static Task<string> Focused(IPage page) =>
         page.EvaluateAsync<string>("() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim()");
 
-    [Fact]
+    [BrowserFact]
     public async Task An_edit_reaches_the_binding_and_the_cell_shows_what_the_component_renders_back()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var demo = ExampleFiles.Demo(page, "Editing cells from Blazor");
@@ -63,10 +62,9 @@ public class GridBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_entering_and_leaving_edit_mode_keeps_the_focus_through_each_render()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var demo = ExampleFiles.Demo(page, "Row edit mode from Blazor");

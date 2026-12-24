@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every framed panel sits flush in a card through a <c>--flush</c> modifier of its own.
@@ -76,10 +76,9 @@ public class FlushFrameTests : ScriptTestBase
         Assert.True(stale.Count == 0, "No longer a framed panel, so drop the exception: " + string.Join(", ", stale));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_flush_panel_in_a_card_leaves_the_card_the_only_frame()
     {
-        if (NoBrowser) return;
         var panels = Flushable();
         var fixture = string.Concat(panels.Select(p => $"""
             <div class="card" style="width:320px">

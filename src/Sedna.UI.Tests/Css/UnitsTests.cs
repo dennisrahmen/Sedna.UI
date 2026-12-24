@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Every size is in the unit that suits what it holds (<c>css-parts/CLAUDE.md</c>, "Units"): text
@@ -105,7 +105,7 @@ public class UnitsTests
     private static readonly string[] DrawnMarks =
     [
         // A dot, a tick, a bar or a chevron drawn on a pseudo-element or an empty element. No text sits in it.
-        ".bottombar--icons .bottombar-item.active::after, .bottombar--icons .bottombar-item[aria-current=\"page\"]::after",
+        ".bottombar--icons .bottombar-item[aria-current]:not([aria-current=\"false\"])::after",
         ".btn[aria-busy=\"true\"]::after",
         ".cal-day--marked::after",
         ".cal-now::before",
@@ -113,7 +113,6 @@ public class UnitsTests
         ".choice-tile:has(> input:checked)::after",
         ".count-badge:empty",
         ".form-check input[type=\"radio\"]:checked::after",
-        ".form-combo-option::before",
         ".form-combo-option[aria-selected=\"true\"]::after",
         ".form-select::picker-icon",
         ".inbox-item--unread .inbox-item-time::before",
@@ -121,11 +120,11 @@ public class UnitsTests
         ".menu-item[aria-current]:not([aria-current=\"false\"])::after",
         ".sticky-group-toggle::before",
         ".switch input[type=\"checkbox\"]::after",
-        ".th-filter--active::after",
+        ".th-filter[data-filtered]::after",
         ".tree [aria-busy=\"true\"] > .tree-row > .tree-toggle::before, .table[role=\"treegrid\"] tr[aria-busy=\"true\"] > * > .tree-toggle::before",
         ".tree [aria-checked=\"mixed\"] > .tree-row > .tree-check::after",
         ".workflow-fork--decision::after",
-        ":is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option, .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy=\"true\"] > i:first-of-type::after",
+        ":is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option, .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy=\"true\"] > i:first-of-type::after",
     ];
 
     private static readonly string[] DrawnGraphics =
@@ -137,10 +136,10 @@ public class UnitsTests
         ".cal-now",
         ".chart-swatch",
         ".chart-swatch--line",
+        "[data-chart-patterned] .chart-swatch--block",
         ".chart-tip-swatch",
         ".chat-feedback-sep",
         ".chat-typing > i",
-        ".chip--lg .chip-dot",
         ".chip--sm .chip-dot",
         ".chip-dot",
         ".confidence-bars",
@@ -190,6 +189,12 @@ public class UnitsTests
         ".listbox",
         ".switch input[type=\"checkbox\"]",
         ".tree-check",
+        // A round icon button inside another control: as tall as that control's text tier less a hairline gap,
+        // in rem with it, and there is an icon in it and no text.
+        ".chip--lg .chip-dismiss",
+        ".chip-dismiss",
+        ".search-clear",
+        ".th-filter",
     ];
 
     private static readonly string[] Images =
@@ -258,51 +263,34 @@ public class UnitsTests
         ".avatar-presence:has(> .avatar--lg)|--presence-size",
         ".bare-brand .brand-logo|height",
         ".bare-brand .brand-logo|width",
-        ".bottombar--icons .bottombar-item.active::after, .bottombar--icons .bottombar-item[aria-current=\"page\"]::after|width",
+        ".bottombar--icons .bottombar-item[aria-current]:not([aria-current=\"false\"])::after|width",
         ".bottombar-item|min-width",
         ".bottombar-meter|flex",
         ".brand-logo|height",
         ".brand-logo|width",
         ".cal-resize::after|inline-size",
         ".chart-swatch--line|width",
+        "[data-chart-patterned] .chart-swatch--block|height",
+        "[data-chart-patterned] .chart-swatch--block|width",
         ".chat-feedback-sep|block-size",
         ".chat-message--agent > .agent-avatar|--size",
         ".choice-tile:has(> input:checked)::after|block-size",
         ".choice-tile:has(> input:checked)::after|inline-size",
         ".confidence-bars > i:nth-child(3)|block-size",
         ".confidence-bars|block-size",
-        ".deck-dot--active, .deck-dot[aria-current]|width",
+        ".deck-dot[aria-current]:not([aria-current=\"false\"])|width",
         ".empty-state--page.empty-state--pending > .spinner, .empty-state--page.empty-state--pending > .spinner--lg|height",
         ".empty-state--page.empty-state--pending > .spinner, .empty-state--page.empty-state--pending > .spinner--lg|width",
         ".empty-state--pending > .spinner, .empty-state--pending > .spinner--lg|height",
         ".empty-state--pending > .spinner, .empty-state--pending > .spinner--lg|width",
-        ".form-check input[type=\"checkbox\"]|height",
-        ".form-check input[type=\"checkbox\"]|width",
-        ".form-check input[type=\"radio\"]|height",
-        ".form-check input[type=\"radio\"]|width",
-        ".form-check-skeleton > .skeleton:first-child|block-size",
-        ".form-check-skeleton > .skeleton:first-child|inline-size",
         ".form-check-skeleton > .skeleton:not(:first-child)|block-size",
         ".form-color-picker|--picker-area",
-        ".form-combo-option::before|height",
-        ".form-combo-option::before|width",
-        ".form-combo-option[aria-selected=\"true\"]::after|height",
-        ".form-combo-option[aria-selected=\"true\"]::after|width",
         ".form-range-box--vertical > .form-range|block-size",
         ".gauge--lg|--gauge-width",
         ".gauge|--gauge-width",
         ".graph-line|width",
         ".graph-swatch--group|width",
-        ".heatmap--lg|--heatmap-cell",
-        ".heatmap-cell|block-size",
-        ".heatmap-cell|inline-size",
-        ".heatmap-legend|--heatmap-cell",
-        ".heatmap|--heatmap-cell",
         ".link-preview > img|width",
-        ".listbox [role=\"option\"][aria-selected=\"true\"]::after|height",
-        ".listbox [role=\"option\"][aria-selected=\"true\"]::after|width",
-        ".menu-item[aria-current]:not([aria-current=\"false\"])::after|height",
-        ".menu-item[aria-current]:not([aria-current=\"false\"])::after|width",
         ".meter--lg|height",
         ".mochi--lg|--size",
         ".mochi--md|--size",
@@ -354,21 +342,28 @@ public class UnitsTests
         ".voice-stage|inline-size",
         ".workflow-fork--decision::after|block-size",
         ".workflow-fork--decision::after|inline-size",
+        // Half of what is left of a row beside the switch's track, which is drawn.
+        ".switch:has(> .choice-text)|--choice-shift",
+        // The least a target may be, whatever the text size.
+        ".topbar > .topbar-btn:not(.topbar-btn--start)|min-width",
+        ":root|--choice-size",
+        ":root|--tick-size",
         ":root|--touch-target",
     ];
 
     [Fact]
     public void A_size_in_pixels_through_any_property_is_a_drawn_graphic_and_nothing_that_holds_text()
     {
-        var allowed = DrawnSizes.ToHashSet(StringComparer.Ordinal);
         var excluded = new Regex(@"radius|shadow|border|outline|space|padding|margin|gap|inset|translate|transform|background|clip|mask|stroke|filter|scroll-|^(top|left|right|bottom)$|letter|text-indent|rotate|perspective|offset|blur|glow|ring|-pad|-gap|leader|dot|swatch|thumb|track|wire|curve|comet|slot|^--(drag|look|py|px|br-|fr-|bl-|fl-|m-|e-|a-|finger|clip|pivot|lean|prot|safe|spectrum|sticky|page-sticky|page-reach|toolbar-sticky|table-sticky|strip|toast-swipe|resize|cal-edge|cal-day-min|workflow-lead|workflow-stream|carousel-peek)", RegexOptions.Compiled);
         var floor = new Regex(@"^max\(\d+px, [\d.]+rem\)$", RegexOptions.Compiled);
 
-        var offenders = Declarations()
+        var found = Declarations()
             .Where(d => !excluded.IsMatch(d.Property))
             .Where(d => !floor.IsMatch(d.Value))
             .Where(d => Px.Matches(Regex.Replace(d.Value, @"100(?:vw|dvh)[^)]*\)?", "")).Any(m => double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) >= 12))
-            .Where(d => !allowed.Contains(d.Selector + "|" + d.Property))
+            .ToList();
+        var open = Exemptions.Apply(nameof(DrawnSizes), found.Select(d => d.Selector + "|" + d.Property), DrawnSizes);
+        var offenders = found.Where(d => open.Contains(d.Selector + "|" + d.Property))
             .Select(d => $"{d.Selector} {{ {d.Property}: {d.Value} }}")
             .Distinct()
             .ToList();
@@ -430,7 +425,7 @@ public class UnitsTests
     [InlineData(".text-mono")]
     [InlineData(".kbd")]
     [InlineData(".badge--mono")]
-    [InlineData(".kv .v")]
+    [InlineData(".kv--mono .v")]
     [InlineData(".agent-tool-name")]
     [InlineData(".topbar-version")]
     public void Every_monospace_part_set_beside_text_carries_the_same_x_height(string selector)

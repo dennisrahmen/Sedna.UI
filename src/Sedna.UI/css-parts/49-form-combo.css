@@ -31,10 +31,18 @@
    ─────────────────────────────────────────────────────────────────────────── */
 .form-combo {
     position: relative;
+    --combo-height: var(--control-height);
+    /* What stands in the box — a chip, the input, a button — and the size of its text. */
+    --combo-part: var(--control-height-sm);
+    --combo-text: var(--text-4);
     display: block;
     width: 100%;
     anchor-scope: --sedna-combo;
 }
+/* The three tiers of a text field. In the small one the parts take what the box leaves inside
+   its edge. The list keeps its own size. */
+.form-combo--sm { --combo-height: var(--control-height-sm); --combo-part: calc(var(--control-height-sm) - var(--space-1) * 2 - 2px); --combo-text: var(--text-3); }
+.form-combo--lg { --combo-height: var(--control-height-lg); --combo-part: var(--control-height); --combo-text: var(--text-5); }
 
 .form-combo-box {
     position: relative;
@@ -42,7 +50,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-    min-height: var(--control-height);
+    min-height: var(--combo-height);
     /* A single row of small-tier chips is centred by `align-items` in a box that is
        exactly one control tall, so a field with chips is as tall as one without. The
        block padding only matters once they wrap, where it keeps the rows off the
@@ -59,7 +67,8 @@
 .form-combo-box:hover { border-color: var(--border-hover); }
 .form-combo-box:focus-within {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--field-ring);
+    outline: var(--focus-ring-width) solid var(--field-ring);
+    outline-offset: 0;
 }
 /* Disabled is the INPUT's attribute, which is where a screen reader reads it, and the
    box follows. So do the field states, in 46-form-layout.css. */
@@ -81,15 +90,16 @@
 .form-combo-input {
     flex: 1 1 8ch;
     min-width: 8ch;
-    min-height: var(--control-height-sm);
+    min-height: var(--combo-part);
     padding: 0 var(--space-3);
     background: none;
     border: 0;
     outline: none;
     color: var(--fg);
     font: inherit;
-    font-size: var(--text-4);
+    font-size: var(--combo-text);
 }
+.form-combo-box > .chip { min-height: min(var(--combo-part), var(--control-height-sm)); }
 .form-combo-input::placeholder { color: var(--placeholder); }
 .form-combo-input:disabled { cursor: not-allowed; }
 
@@ -115,12 +125,13 @@
 /* A leading icon takes a column of its own before the value. */
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) { grid-template-columns: auto minmax(0, 1fr) auto; }
 .form-combo-box:has(> .form-combo-value) > .form-combo-icon { grid-row: 1; grid-column: 1; }
-.form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > :is(.form-combo-value, .form-combo-input) { grid-column: 2; }
+.form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-value,
+.form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-input { grid-column: 2; }
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-actions { grid-column: 3; }
 .form-combo-value {
     overflow-x: clip;
     padding: 0 var(--space-3);
-    font-size: var(--text-4);
+    font-size: var(--combo-text);
     text-overflow: ellipsis;
     white-space: nowrap;
     pointer-events: none;
@@ -142,8 +153,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--control-height-sm);
-    height: var(--control-height-sm);
+    width: var(--combo-part);
+    height: var(--combo-part);
     padding: 0;
     background: none;
     border: 0;
@@ -154,23 +165,25 @@
     cursor: pointer;
 }
 .form-combo-btn:hover { background: var(--bg-hover); color: var(--fg); }
-.form-combo-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
-.form-combo-toggle i { transition: transform var(--motion-fast); }
-.form-combo-box:has(> .form-combo-input[aria-expanded="true"]) .form-combo-toggle i { transform: rotate(180deg); }
-/* Clear appears once there is something to clear. */
-.form-combo-box:not(:has(> .chip, > .form-combo-value:not(:empty))) .form-combo-clear { display: none; }
-.form-combo-box:has(> .form-combo-input:disabled) .form-combo-btn { display: none; }
+.form-combo-toggle i { transition: rotate var(--motion-fast); }
+.form-combo-input[aria-expanded="true"] ~ .form-combo-actions .form-combo-toggle i { rotate: 180deg; }
+/* Clear appears once there is something to clear, which stands before it in the box. */
+.form-combo-btn.form-combo-clear { display: none; }
+.form-combo-box > .chip ~ .form-combo-actions .form-combo-clear,
+.form-combo-box > .form-combo-value:not(:empty) ~ .form-combo-actions .form-combo-clear { display: inline-flex; }
+.form-combo-box > .form-combo-input:disabled ~ .form-combo-actions .form-combo-btn { display: none; }
 /* A spinner in the actions, shown while the list is busy — the app's server
    search sets aria-busy on the list, and this follows it. */
-.form-combo-busy { margin-inline: var(--space-3); }
-.form-combo:not(:has(.form-combo-list[aria-busy="true"])) .form-combo-busy { display: none; }
+.form-combo-busy { display: none; margin-inline: var(--space-3); }
+.form-combo:has(.form-combo-list[aria-busy="true"]) .form-combo-busy { display: inline-block; }
 
 /* The chip Backspace will remove next. 23-combo.js marks it on the first press
    and clicks its dismiss button on the second, so holding Backspace to fix a typo
    never eats the picks in front of it. */
 .form-combo-box > .chip[data-armed] {
     border-color: var(--brand-soft);
-    box-shadow: 0 0 0 2px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
     color: var(--fg);
 }
 
@@ -191,6 +204,9 @@
 }
 .form-combo--collapse:not(:focus-within) > .form-combo-box > .chip { flex-shrink: 1; min-width: 0; }
 .form-combo--collapse:not(:focus-within) > .form-combo-box > .form-combo-input { flex-basis: 0; }
+/* The chips say what is chosen; in a narrow field they need the room the prompt would take. */
+.form-combo--collapse:not(:focus-within) > .form-combo-box > .chip ~ .form-combo-input { min-width: 1rem; }
+.form-combo--collapse:not(:focus-within) > .form-combo-box > .chip ~ .form-combo-input::placeholder { color: transparent; }
 .form-combo--collapse:not(:focus-within) > .form-combo-box > .chip:nth-child(n + 4 of .chip) {
     position: absolute;
     visibility: hidden;
@@ -242,7 +258,6 @@
     min-width: max(anchor-size(width), 14rem);
     max-width: calc(100vw - 2 * var(--space-7));
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     padding: var(--space-2);
     --surface-here: var(--bg-elevated);
@@ -250,7 +265,7 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
     z-index: 550;
 }
 .form-combo:has(> .form-combo-box > .form-combo-input[aria-expanded="true"]) > .form-combo-panel { display: block; }
@@ -295,11 +310,13 @@
    reader still types into it; nothing dims the page, because the field is on it. A
    tap outside moves the focus and closes the list, as it does anywhere. On a page whose
    viewport does not resize for the on-screen keyboard the keyboard covers the bottom
-   edge — such a page sets `interactive-widget=resizes-content` in its viewport meta. */
+   edge — such a page sets `interactive-widget=resizes-content` in its viewport meta.
+   A box that cannot be scrolled clear of the sheet keeps its list beside it: the script says so
+   with `data-combo-anchored` on the field. */
 /* px on purpose: the phone and portrait tablet widths are a device class, and the sheet is
    for a thumb, whatever the text size. */
 @media (max-width: 767px) {
-    .form-combo:not(.form-combo--inline) > .form-combo-panel {
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel {
         inset: auto 0 0;
         position-area: none;
         position-try-fallbacks: none;
@@ -314,7 +331,9 @@
         border-radius: var(--radius-panel) var(--radius-panel) 0 0;
         box-shadow: var(--shadow-modal);
     }
-    .form-combo:not(.form-combo--inline) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    /* Opening scrolls the box to the top of what it scrolls in, clear of the bars that stick there. */
+    .form-combo-box { scroll-margin-block-start: calc(max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px)) + var(--space-7)); }
 }
 
 /* `.form-combo--fit` sizes the panel to its longest row, so a long name is read
@@ -369,9 +388,8 @@
     overscroll-behavior: contain;
 }
 
-/* Busy keeps the rows that are there, dimmed, until the new ones land: a list
-   that empties on every keystroke flickers, and reads as "no results" between. */
-.form-combo-list[aria-busy="true"] > .form-combo-option { opacity: 0.5; }
+/* Busy keeps the rows that are there, under the running bar of 69-busy.css, until the new ones
+   land: a list that empties on every keystroke flickers, and reads as "no results" between. */
 
 .form-combo-head {
     display: flex;
@@ -418,27 +436,42 @@
 .form-combo-option[aria-disabled="true"] { color: var(--muted); cursor: default; }
 .form-combo-option[aria-disabled="true"]:hover { background: none; }
 
-/* The marker is drawn, so an option's markup is its text and nothing else. A
-   single select ticks the chosen row; a multiselectable list draws a checkbox. */
+/* The marker is drawn, so an option's markup is its text and nothing else. The chosen row of
+   a single select is a chosen row anywhere — a `.form-select` option, a `.listbox` row, a
+   menu's current item: the brand tint, the brand text and a tick at the end. */
 .form-combo-option { position: relative; }
-.form-combo-option::before {
-    content: "";
-    flex-shrink: 0;
-    width: 15px;
-    height: 15px;
+.form-combo-option[aria-selected="true"] {
+    --muted: var(--brand-text);
+    padding-inline-end: calc(var(--space-4) * 2 + var(--tick-size));
+    background: var(--brand-tint);
+    color: var(--brand-text);
 }
-/* The tick is the one `.form-check` draws (34-forms.css), 13px square over the slot's
-   padding box: placed from the inline start and centred on the option's own line. */
+.form-combo-option[aria-selected="true"]:hover,
+.form-combo-option[aria-selected="true"][data-active] { background: var(--brand-tint-strong); }
+/* The tick is the one `.form-check` draws (34-forms.css). */
 .form-combo-option[aria-selected="true"]::after {
     inset: auto;
-    inset-inline-start: calc(var(--space-4) + 1px);
-    top: calc(50% - 6.5px);
-    width: 13px;
-    height: 13px;
+    inset-inline-end: var(--space-4);
+    top: calc(50% - var(--tick-size) / 2);
+    width: var(--tick-size);
+    height: var(--tick-size);
     background: var(--brand-text);
 }
-/* The same box `.form-check` draws, so a multiselect reads as a list of checkboxes. */
+/* A multiselectable list draws the box `.form-check` draws, so it reads as a list of
+   checkboxes: the box says which rows are chosen, and the row keeps its own look. */
+[aria-multiselectable="true"] > .form-combo-option[aria-selected="true"] {
+    --muted: inherit;
+    padding-inline-end: var(--space-4);
+    background: none;
+    color: var(--fg);
+}
+[aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]:hover,
+[aria-multiselectable="true"] > .form-combo-option[aria-selected="true"][data-active] { background: var(--bg-hover); }
 [aria-multiselectable="true"] > .form-combo-option::before {
+    content: "";
+    flex-shrink: 0;
+    width: var(--choice-size);
+    height: var(--choice-size);
     background: var(--bg);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-small);
@@ -448,6 +481,7 @@
     border-color: var(--control-on);
 }
 [aria-multiselectable="true"] > .form-combo-option[aria-selected="true"]::after {
+    inset-inline: calc(var(--space-4) + 1px) auto;
     background: var(--on-control);
 }
 
@@ -483,7 +517,7 @@
     color: var(--muted);
     font-size: var(--text-1);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
 }
 
@@ -526,12 +560,8 @@
 .form-combo-group-action:hover { text-decoration: underline; }
 .form-combo-group-action[data-active] {
     background: var(--bg-hover);
-    box-shadow: 0 0 0 2px var(--focus-ring);
-}
-.form-combo-group-action:disabled {
-    color: var(--muted);
-    text-decoration: none;
-    cursor: default;
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
 }
 .form-combo-group[data-all-selected] .form-combo-group-pick,
 .form-combo-group:not([data-all-selected]) .form-combo-group-unpick { display: none; }
@@ -539,7 +569,7 @@
 /* What the query matched, painted through the CSS Custom Highlight API — the
    script registers ranges and never touches the text nodes, which Blazor holds
    references to. */
-::highlight(sedna-combo-match) {
+.form-combo-panel ::highlight(sedna-combo-match) {
     background-color: var(--brand-tint-strong);
     color: var(--fg);
     /* The tint is under 1.2:1 against its row in the dark variant and says nothing to a reader who
@@ -562,8 +592,7 @@
 /* Shown whenever no option is visible and nothing is loading — after filtering,
    and for a server result that came back empty — so neither the script nor the
    app has to toggle it. */
-.form-combo-empty { display: none; }
-.form-combo-panel:not(:has(.form-combo-option:not([hidden]), [role="treeitem"]:not([hidden]))):not(:has([aria-busy="true"])) > .form-combo-empty { display: flex; }
+.form-combo-panel:has(.form-combo-option:not([hidden]), [role="treeitem"]:not([hidden]), [aria-busy="true"]) > .form-combo-empty { display: none; }
 .form-combo-status--error { color: var(--danger-fg); }
 .form-combo-status .btn { margin-inline-start: auto; }
 

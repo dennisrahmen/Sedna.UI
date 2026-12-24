@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A modifier changes the declaration it names, measured in a layout engine.
@@ -41,10 +41,9 @@ public class ModifierEffectTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_resize_modifiers_change_the_axis_they_name()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var resize = await page.EvaluateAsync<string[]>(
@@ -57,10 +56,9 @@ public class ModifierEffectTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_width_utilities_beat_the_controls_own_full_width_rule()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var widths = await page.EvaluateAsync<double[]>(

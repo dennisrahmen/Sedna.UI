@@ -12,19 +12,19 @@
       { "text": "A receipt for something the reader just did", "instead": "/toast" },
       { "text": "A notice about the whole app, such as an outage or a maintenance window", "instead": "/banner#under-the-topbar" },
       { "text": "A caveat about one card's own data", "instead": "/card#caveat-about-its-content" },
-      { "text": "A permanent aside inside prose", "instead": "/structure#callouts" },
+      { "text": "A permanent aside inside prose", "instead": "/structure#callouts-in-the-page" },
       { "text": "A question that must be answered before anything else happens", "instead": "/modal" }
     ],
     "goals": [ "explain-a-page-condition", "summarise-form-errors", "show-field-errors", "confirm-before-it-happens" ],
-    "stamp": "a1d51d93a9b092b8"
+    "stamp": "34a6fce60609b5eb"
   },
   {
     "page": "/toast",
-    "useFor": "A receipt for something the reader just did, which goes on its own and would change nothing if it were missed. Each toast is read alone, and the focus moves to a neighbour when the one it was in is dismissed.",
+    "useFor": "A receipt for something the reader just did, which goes on its own and would change nothing if it were missed.",
     "combineWith": [
       { "page": "/alert", "how": "Whatever stays true, or still needs the reader, goes in an alert in the page; the toast only reports that something happened." },
       { "page": "/notifications#arrives", "how": "A notification that arrives is added to the inbox and may also be presented as a toast the app writes, never only as one." },
-      { "page": "/progress#spinner", "how": "A .spinner in the icon's place for a toast that stands for work still running, replaced in place by its outcome." }
+      { "page": "/progress#spinner-sizes", "how": "A .spinner in the icon's place for a toast that stands for work still running, replaced in place by its outcome." }
     ],
     "notFor": [
       { "text": "An error the reader must fix, or anything they need later", "instead": "/alert" },
@@ -33,8 +33,8 @@
       { "text": "A message about one field", "instead": "/form-validation" },
       { "text": "An action that ended on another page, after a redirect", "instead": "/banner#after-a-redirect" }
     ],
-    "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect" ],
-    "stamp": "9eaf161a1bae8b7b"
+    "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect", "undo-an-action" ],
+    "stamp": "39cc4022c1e9f661"
   },
   {
     "page": "/notifications",
@@ -53,8 +53,8 @@
       { "text": "Something that must be answered before anything else", "instead": "/modal" },
       { "text": "The history of one record, told as events", "instead": "/timeline" }
     ],
-    "goals": [ "catch-up-on-notifications", "announce-something-that-arrived" ],
-    "stamp": "43197866f6de8db2"
+    "goals": [ "catch-up-on-notifications", "announce-something-that-arrived", "show-an-unread-count" ],
+    "stamp": "1c3ff63cff8b9838"
   },
   {
     "page": "/progress",
@@ -70,10 +70,10 @@
       { "text": "A value against a limit with its thresholds marked", "instead": "/bars#value-against-thresholds" },
       { "text": "A wait whose content has a known shape", "instead": "/skeleton" },
       { "text": "A panel with nothing to show yet", "instead": "/empty-state#waiting-and-failed" },
-      { "text": "The steps of a task the reader moves through", "instead": "/collections#steps" }
+      { "text": "The steps of a task the reader moves through", "instead": "/collections#step-indicator" }
     ],
     "goals": [ "show-progress-of-a-job", "show-busy-state", "list-running-jobs", "show-route-progress", "show-app-starting", "show-saving-then-saved", "show-usage-against-a-limit", "follow-an-agents-plan", "follow-uploads" ],
-    "stamp": "484936cd849c82da"
+    "stamp": "f2696d5e4ca53ba7"
   },
   {
     "page": "/skeleton",
@@ -89,16 +89,16 @@
     "notFor": [
       { "text": "A refresh of content already on screen", "instead": "/progress#busy-controls-and-surfaces" },
       { "text": "A wait with a known percentage", "instead": "/progress#determinate-and-indeterminate" },
-      { "text": "A view that has loaded and holds nothing", "instead": "/empty-state#empty" }
+      { "text": "A view that has loaded and holds nothing", "instead": "/empty-state#kinds-of-empty" }
     ],
     "goals": [ "show-content-loading", "show-route-progress", "search-a-server-list" ],
-    "stamp": "6830ee8772a2d2fa"
+    "stamp": "abd2a54fc460f056"
   },
   {
     "page": "/empty-state",
     "useFor": "A view with nothing to show, or nothing yet: saying which kind of empty it is, or that it failed, and giving the one action that resolves it.",
     "combineWith": [
-      { "page": "/state-art#thirteen-states", "how": "The drawing above the title names the state at a glance; a state icon takes its place where the missing thing has a glyph." },
+      { "page": "/state-art#state-illustrations", "how": "The drawing above the title names the state at a glance; a state icon takes its place where the missing thing has a glyph." },
       { "page": "/card", "how": "Inside the card of the panel it stands for, in the content's place, with the card's head still above it." },
       { "page": "/table#nothing-found-and-refreshing", "how": "In a table, in one full-width row under the real headings." },
       { "page": "/list#nothing-in-it", "how": "In a list, in the place of its rows." },
@@ -112,13 +112,13 @@
       { "text": "A whole page that is an error or a refusal", "instead": "/common-pages" }
     ],
     "goals": [ "explain-an-empty-view", "recover-from-a-failed-load", "keep-working-through-an-outage", "illustrate-a-state", "keep-a-footer-at-the-bottom", "explain-access-denied", "recover-from-a-server-error" ],
-    "stamp": "9d0cf3ec848a9169"
+    "stamp": "00a8aaa95d8fb091"
   },
   {
     "page": "/state-art",
     "useFor": "The drawing that names a view's state before its sentence is read: nothing yet, filtered out, failed, offline, waiting, all done.",
     "combineWith": [
-      { "page": "/empty-state#empty", "how": "Above the empty state's title and aria-hidden, since the title says the same in words." },
+      { "page": "/empty-state#kinds-of-empty", "how": "Above the empty state's title and aria-hidden, since the title says the same in words." },
       { "page": "/table#nothing-found-and-refreshing", "how": "The small size in a table row with nothing in it." },
       { "page": "/list#nothing-in-it", "how": "The small size in a list's place when the list is empty." },
       { "page": "/common-pages#not-found", "how": "The large size on a page that is nothing but the state." }
@@ -128,7 +128,7 @@
       { "text": "A picture that is part of the content", "instead": "/media" }
     ],
     "goals": [ "illustrate-a-state", "explain-an-empty-view" ],
-    "stamp": "f071fc0a88c730f6"
+    "stamp": "8ac6277873bbce8b"
   },
   {
     "page": "/live-state",
@@ -148,7 +148,7 @@
       { "text": "A share done with no output to show", "instead": "/progress#determinate-and-indeterminate" }
     ],
     "goals": [ "show-how-long-ago", "count-down-to-a-deadline", "list-running-jobs", "keep-working-through-an-outage", "follow-live-output", "warn-before-the-session-ends" ],
-    "stamp": "c84a71babfb25559"
+    "stamp": "0934cd0aa3c0a7b0"
   },
   {
     "page": "/logs",
@@ -169,6 +169,6 @@
       { "text": "Code shown for the reader to copy", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "follow-live-output", "read-an-application-log", "show-a-terminal-session", "read-a-stack-trace", "show-test-results", "show-environment-variables" ],
-    "stamp": "8297c4498273f70d"
+    "stamp": "bb2424fb97978820"
   }
 ]

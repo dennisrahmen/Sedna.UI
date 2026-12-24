@@ -1,6 +1,6 @@
-<div class="form-field" style="max-width:16.25rem">
+<div class="form-field">
     <span class="form-label" id="carrier-label">Carrier pick-up</span>
-    <button class="form-input" type="button" popovertarget="carrier-slot" aria-labelledby="carrier-label carrier-value" style="text-align:start">
+    <button class="form-input form-trigger" type="button" popovertarget="carrier-slot" aria-labelledby="carrier-label carrier-value">
         <i class="ri-calendar-schedule-line"></i> <span id="carrier-value">Thu 24 Sep 2026, 14:00</span>
     </button>
 </div>
@@ -30,6 +30,7 @@
             <button class="cal-day cal-day--weekend" type="button" aria-label="Saturday 5 September 2026" aria-pressed="false">5</button>
             <button class="cal-day cal-day--weekend" type="button" aria-label="Sunday 6 September 2026" aria-pressed="false">6</button>
         </div>
+        <!-- cut: the next two weeks -->
         <div class="cal-row">
             <button class="cal-day" type="button" aria-label="Monday 7 September 2026" aria-pressed="false">7</button>
             <button class="cal-day" type="button" aria-label="Tuesday 8 September 2026" aria-pressed="false">8</button>
@@ -48,6 +49,7 @@
             <button class="cal-day cal-day--weekend" type="button" aria-label="Saturday 19 September 2026" aria-pressed="false">19</button>
             <button class="cal-day cal-day--weekend" type="button" aria-label="Sunday 20 September 2026" aria-pressed="false">20</button>
         </div>
+        <!-- /cut -->
         <div class="cal-row">
             <button class="cal-day" type="button" aria-label="Monday 21 September 2026" aria-pressed="false">21</button>
             <button class="cal-day" type="button" aria-label="Tuesday 22 September 2026" aria-pressed="false">22</button>
@@ -57,6 +59,7 @@
             <button class="cal-day cal-day--weekend" type="button" aria-label="Saturday 26 September 2026" aria-pressed="false">26</button>
             <button class="cal-day cal-day--weekend" type="button" aria-label="Sunday 27 September 2026" aria-pressed="false">27</button>
         </div>
+        <!-- cut: the last week -->
         <div class="cal-row">
             <button class="cal-day" type="button" aria-label="Monday 28 September 2026" aria-pressed="false">28</button>
             <button class="cal-day" type="button" aria-label="Tuesday 29 September 2026" aria-pressed="false">29</button>
@@ -66,6 +69,7 @@
             <span class="cal-day cal-day--outside"></span>
             <span class="cal-day cal-day--outside"></span>
         </div>
+        <!-- /cut -->
     </div>
     <div class="datepicker-time">
         <label for="carrier-slot-from">From</label>

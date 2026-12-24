@@ -1,0 +1,160 @@
+@inject ISednaUi Ui
+
+<div class="toolbar">
+    <div class="toolbar-filters">
+        <input enterkeyhint="search" class="form-input toolbar-input" type="search" placeholder="Search orders…" aria-label="Search orders"
+               @bind="_search" @bind:event="oninput" @bind:after="@(() => _page = 1)" />
+    </div>
+    <span class="toolbar-count">@Found.Count of @_orders.Count orders</span>
+</div>
+
+@* Always here, so ticking a row moves nothing under the pointer. A button with nothing to act on says
+   aria-disabled and does nothing: `disabled` would take the focus from the button just pressed. *@
+<div class="toolbar">
+    <div class="toolbar-filters">
+        @* The table's heading is not seen while its rows are stacked: this stands in for its checkbox. *@
+        <label class="form-check table-stack-only">
+            <input type="checkbox" checked="@AllOnPage" aria-checked="@PageChecked" @onchange="SelectPage" /> <span>Select this page</span>
+        </label>
+        <strong>@_selected.Count selected</strong>
+        <button class="btn btn--ghost btn--sm" type="button" aria-disabled="@Off(Found.All(o => _selected.Contains(o.Id)))" @onclick="SelectAllFound">Select all @Found.Count</button>
+        <button class="btn btn--ghost btn--sm" type="button" aria-disabled="@Off(_selected.Count == 0)" @onclick="Clear">Clear</button>
+    </div>
+    <div class="toolbar-actions">
+        <button class="btn btn--danger btn--sm" type="button" aria-disabled="@Off(_selected.Count == 0)" @onclick="Delete"><i class="ri-delete-bin-line"></i> <span>Delete</span></button>
+        <button class="btn btn--go btn--solid btn--sm" type="button" aria-disabled="@Off(_selected.Count == 0)" @onclick="Dispatch"><i class="ri-send-plane-line"></i> <span>Dispatch</span></button>
+    </div>
+</div>
+
+<div class="card">
+    <table class="table table--stack" aria-label="Orders">
+        <thead>
+            <tr>
+                <th scope="col" class="col-fit">
+                    @* Half ticked is aria-checked="mixed": the stylesheet draws it and a screen reader says it. *@
+                    <label class="form-check"><input type="checkbox" aria-label="Select this page" checked="@AllOnPage"
+                                                     aria-checked="@PageChecked" @onchange="SelectPage" /></label>
+                </th>
+                <th scope="col">Order</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Rows)
+            {
+                var id = order.Id;
+                <tr @key="id" aria-selected="@(_selected.Contains(id) ? "true" : null)">
+                    <td class="col-fit">
+                        <label class="form-check"><input type="checkbox" aria-label="@($"Select {id}")" checked="@_selected.Contains(id)"
+                                                         @onchange="@(e => Select(id, e.Value is true))" /></label>
+                    </td>
+                    <td class="text-nowrap" data-label="Order">@id</td>
+                    <td data-label="Customer">@order.Customer</td>
+                    <td data-label="Status"><span class="badge @(order.Dispatched ? "badge--go" : "badge--info")">@(order.Dispatched ? "Dispatched" : "Open")</span></td>
+                </tr>
+            }
+            @if (Rows.Count == 0)
+            {
+                <tr class="tr-empty"><td colspan="999">No order matches the search.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<nav class="pagination" aria-label="Order pages">
+    <button class="page-link" type="button" aria-disabled="@Off(_page == 1)" @onclick="@(() => Go(_page - 1))"><i class="ri-arrow-left-s-line"></i> <span>Previous</span></button>
+    @for (var n = 1; n <= Pages; n++)
+    {
+        var page = n;
+        <button class="page-link" type="button" aria-label="@($"Page {page}")" aria-current="@(page == _page ? "page" : null)" @onclick="@(() => Go(page))">@(page)</button>
+    }
+    <button class="page-link" type="button" aria-disabled="@Off(_page == Pages)" @onclick="@(() => Go(_page + 1))"><span>Next</span> <i class="ri-arrow-right-s-line"></i></button>
+</nav>
+
+<p class="visually-hidden" role="status">@_said</p>
+
+<dialog id="delete-selection" class="modal modal--sm" aria-labelledby="delete-selection-title">
+    <form method="dialog">
+        <div class="modal-header"><h3 id="delete-selection-title">Delete @Orders(_selected.Count)?</h3></div>
+        <div class="modal-body"><p>Their lines and their history go with them. This cannot be undone.</p></div>
+        <div class="modal-footer">
+            <button class="btn" value="cancel" autofocus>Cancel</button>
+            <button class="btn btn--danger btn--solid" value="delete"><i class="ri-delete-bin-line"></i> <span>Delete @Orders(_selected.Count)</span></button>
+        </div>
+    </form>
+</dialog>
+
+@code {
+    private sealed record Order(string Id, string Customer, bool Dispatched = false);
+
+    private const int PageSize = 5;
+    private static readonly string[] Customers = ["Northwind Retail", "Alex Fischer", "Priya Nair", "Jordan Weiss"];
+
+    private List<Order> _orders = [.. Enumerable.Range(4182, 13).Select(n => new Order($"ORD-{n}", Customers[n % 4]))];
+
+    // The selection is a set of ids, not of rows: it holds across pages and searches.
+    private readonly HashSet<string> _selected = [];
+    private string _search = "", _said = "";
+    private int _page = 1;
+
+    private List<Order> Found => [.. _orders.Where(o => $"{o.Id} {o.Customer}".Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase))];
+    private List<Order> Rows => [.. Found.Skip((_page - 1) * PageSize).Take(PageSize)];
+    private int Pages => Math.Max(1, (Found.Count + PageSize - 1) / PageSize);
+    private int OnPage => Rows.Count(o => _selected.Contains(o.Id));
+
+    private bool AllOnPage => OnPage == Rows.Count && OnPage > 0;
+    private string PageChecked => OnPage == 0 ? "false" : AllOnPage ? "true" : "mixed";
+
+    private static string? Off(bool off) => off ? "true" : null;
+    private static string Orders(int n) => n == 1 ? "1 order" : $"{n} orders";
+
+    private void Go(int page) => _page = Math.Clamp(page, 1, Pages);
+
+    private void Select(string id, bool on)
+    {
+        if (on) _selected.Add(id); else _selected.Remove(id);
+        _said = $"{_selected.Count} selected";
+    }
+
+    // Selecting the page is not selecting the results: the toolbar offers that on its own.
+    private void SelectPage(ChangeEventArgs e)
+    {
+        var all = OnPage < Rows.Count;
+        foreach (var order in Rows) Select(order.Id, all);
+    }
+
+    private void SelectAllFound()
+    {
+        foreach (var order in Found) Select(order.Id, true);
+    }
+
+    private void Clear()
+    {
+        _selected.Clear();
+        _said = "0 selected";
+    }
+
+    private void Dispatch()
+    {
+        if (_selected.Count == 0) return;
+        _orders = [.. _orders.Select(o => _selected.Contains(o.Id) ? o with { Dispatched = true } : o)];
+        Done("dispatched");
+    }
+
+    private async Task Delete()
+    {
+        if (_selected.Count == 0) return;
+        if (await Ui.ShowModalAsync("delete-selection") != "delete") return;
+        _orders.RemoveAll(o => _selected.Contains(o.Id));
+        Done("deleted");
+    }
+
+    // The action is done: nothing stays selected, and the page still exists.
+    private void Done(string what)
+    {
+        _said = $"{Orders(_selected.Count)} {what}";
+        _selected.Clear();
+        _page = Math.Min(_page, Pages);
+    }
+}

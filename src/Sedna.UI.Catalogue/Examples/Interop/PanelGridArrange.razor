@@ -22,7 +22,7 @@
             <div class="card-head">
                 <span class="card-head-lead">
                     <button class="drag-handle" type="button" data-drag-handle aria-label="@($"Move {content.Title}")">
-                        <i class="ri-draggable" aria-hidden="true"></i>
+                        <i class="ri-draggable"></i>
                     </button>
                 </span>
                 <h3 id="@($"{panel.Id}-title")">@content.Title</h3>
@@ -39,11 +39,9 @@
             }
             else
             {
-                <div class="card-body card-body--flush">
-                    <div class="media-frame" style="--media-ratio: auto; block-size: 100%; border: 0; border-radius: 0">
-                        <i class="ri-live-line" aria-hidden="true"></i>
+                <div class="card-body sedna-place-center">
+                        <i class="ri-live-line state-icon"></i>
                         <span class="visually-hidden">@content.Note</span>
-                    </div>
                 </div>
             }
             <div class="card-resize card-resize--inline" data-resize="--panel-w" role="separator" aria-orientation="vertical"
@@ -62,7 +60,7 @@
 
     private static readonly Dictionary<string, Content> Contents = new()
     {
-        ["orders"] = new("Open orders", "Open now", "1 204", "37 awaiting stock", 6, 3),
+        ["orders"] = new("Open orders", "Open now", "1,204", "37 awaiting stock", 6, 3),
         ["dispatch"] = new("Dispatch", "Median time", "4.2 h", "20 min faster than last week", 6, 3),
         ["returns"] = new("Returns", "This week", "12", "3 awaiting inspection", 6, 3),
         ["dock"] = new("Dock 4 camera", "", "", "Live view of dock 4", 6, 2, Ratio: "16:9"),

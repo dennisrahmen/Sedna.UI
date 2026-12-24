@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.sedna-grid-24</c>, <c>.sedna-split</c> and <c>.card--fill</c>, measured.
@@ -56,7 +56,7 @@ public class LayoutGridTests : ScriptTestBase
             }
             """);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(960, "", new[] { "sedna-span-16", "sedna-span-8" })]
     [InlineData(960, "", new[] { "sedna-span-8", "sedna-span-8", "sedna-span-8" })]
     [InlineData(961, "", new[] { "sedna-span-6", "sedna-span-6", "sedna-span-6", "sedna-span-6" })]
@@ -65,7 +65,6 @@ public class LayoutGridTests : ScriptTestBase
     [InlineData(999, "sedna-gap-8", new[] { "sedna-span-5", "sedna-span-7", "sedna-span-12" })]
     public async Task Spans_that_sum_to_24_share_one_row_and_fill_it(int width, string gridClass, string[] spans)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid24(width, gridClass, Boxes(spans)));
 
         var boxes = await Measure(page, spans.Length);
@@ -77,10 +76,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_span_is_its_share_of_24_columns()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid24(960, "sedna-gap-0", Boxes("sedna-span-6", "sedna-span-18")));
 
         var boxes = await Measure(page, 2);
@@ -88,10 +86,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Equal(720, boxes[1].Width, 0.5);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_child_with_no_span_takes_the_whole_row()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid24(960, "", Boxes("", "sedna-span-6")));
 
         var boxes = await Measure(page, 2);
@@ -100,10 +97,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.True(boxes[1].Top > boxes[0].Top, "The span after a full-row child should start the next row.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Below_the_middle_step_tiles_pair_up_and_panels_take_the_row()
     {
-        if (NoBrowser) return;
         // 640px is under --grid-md (48rem) and over --grid-sm (30rem).
         var (page, _) = await OpenStyled(Grid24(640, "sedna-gap-0",
             Boxes("sedna-span-6", "sedna-span-6", "sedna-span-6", "sedna-span-6", "sedna-span-16", "sedna-span-8")));
@@ -117,10 +113,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Equal(640, boxes[5].Width, 0.5);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Below_the_small_step_every_child_takes_the_row()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid24(400, "", Boxes("sedna-span-3", "sedna-span-6", "sedna-span-12")));
 
         var boxes = await Measure(page, 3);
@@ -130,13 +125,12 @@ public class LayoutGridTests : ScriptTestBase
     // 23 column gaps of 16px are 368px, so a grid narrower than that — a phone's column —
     // used to shrink its tracks to nothing and still push every full-row child past its
     // edge. A gap step makes it worse, not better.
-    [Theory]
+    [BrowserTheory]
     [InlineData(327, "")]
     [InlineData(280, "")]
     [InlineData(327, "sedna-gap-20")]
     public async Task A_grid_narrower_than_its_gaps_keeps_every_child_inside_it(int width, string gridClass)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid24(width, gridClass, Boxes("sedna-span-6", "", "sedna-span-12")));
 
         var boxes = await Measure(page, 3);
@@ -151,10 +145,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_steps_read_the_grid_and_not_the_viewport()
     {
-        if (NoBrowser) return;
         // A wide viewport, a narrow grid: the grid must collapse by its own width.
         var (page, _) = await OpenStyled(Grid24(400, "", Boxes("sedna-span-6", "sedna-span-6")));
         await page.SetViewportSizeAsync(1600, 900);
@@ -163,10 +156,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Equal(400, boxes[0].Width, 0.5);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_opened_in_a_panel_is_not_clipped_by_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div style="width:960px">
@@ -205,10 +197,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_two_rows_tall_leaves_the_rows_beside_it_to_the_short_ones()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(
             """
             <div style="width:960px">
@@ -230,10 +221,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.True(b[3].Left > b[0].Right, "The second row of short panels should sit beside the tall one.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stack_is_as_long_as_its_own_content_and_moves_nothing_beside_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(
             """
             <div style="width:960px">
@@ -256,10 +246,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Equal(b[0].Top + 400 + 16, b[1].Top, 0.5);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_fixed_rows_a_panel_is_its_rows_tall_and_its_body_scrolls()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div style="width:960px">
@@ -297,12 +286,11 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", false)]
     [InlineData("sedna-grid-24--dense", true)]
     public async Task Dense_fills_the_hole_a_wide_panel_leaves(string modifier, bool filled)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid24(960, modifier,
             Boxes("sedna-span-16", "sedna-span-16", "sedna-span-8")));
 
@@ -320,10 +308,9 @@ public class LayoutGridTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_split_puts_the_aside_beside_the_main_column_while_there_is_room()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(string.Format(SplitFixture, 960));
 
         var (main, aside) = await MainAndAside(page);
@@ -332,10 +319,9 @@ public class LayoutGridTests : ScriptTestBase
         Assert.True(aside.Width < main.Width, $"The aside measured {aside.Width}px against a {main.Width}px main column.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_split_stacks_when_the_main_column_would_get_too_narrow()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(string.Format(SplitFixture, 420));
 
         var (main, aside) = await MainAndAside(page);
@@ -356,10 +342,9 @@ public class LayoutGridTests : ScriptTestBase
         return (boxes[0], boxes[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Filled_cards_in_one_row_end_their_feet_on_one_line()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div style="width:960px">

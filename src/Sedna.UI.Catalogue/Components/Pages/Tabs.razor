@@ -23,8 +23,7 @@
         to <code>sednaUi.tabs</code> — clicking, arrow keys, <kbd>Home</kbd>/<kbd>End</kbd>, showing
         the matching <code>aria-controls</code> panel, and the roving <code>tabindex</code> that
         makes <kbd>Tab</kbd> step over the whole tablist. Mark the selected tab with
-        <code>aria-selected="true"</code> rather than <code>.tab--active</code>, which is for a
-        strip that is genuinely not a tablist. An app driving its tabs from C# uses
+        <code>aria-selected="true"</code>. An app driving its tabs from C# uses
         <code>data-tabs="managed"</code> instead — below.
     </p>
     <p>
@@ -52,7 +51,7 @@
 
 
 
-<CatExample TExample="Examples.Tabs.TabsInACard" Title="In a card head" Demo="ex-demo--block">
+<CatExample TExample="Examples.Tabs.TabsInACard" Title="In a card head" Demo="ex-demo--block" Width="card">
     <p>
         <strong>Live — switch between them.</strong> The tablist goes in
         <a href="/card"><code>.card-head</code></a> and the panels in the body.
@@ -65,7 +64,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Tabs.Fill" Title="Sharing the row" Demo="ex-demo--block">
+<CatExample TExample="Examples.Tabs.Fill" Title="Sharing the row" Demo="ex-demo--block" Width="phone">
     <p>
         <code>.tabs--fill</code> gives every tab an equal share of the row, so a short strip stays in
         view on a phone instead of scrolling. A label too long for its share wraps onto a second line
@@ -82,11 +81,21 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Tabs.FillWithMenu" Title="Menu in a shared row" Demo="ex-demo--block">
+<CatExample TExample="Examples.Tabs.FillWithMenu" Title="Menu in a shared row" Demo="ex-demo--block" Width="phone" Room="12">
     <p>
         A tab that opens a <a href="/menu">menu</a> sits in a <code>.menu-anchor</code>, and in a
         <code>.tabs--fill</code> the anchor takes the same share as every other tab, with the tab filling
         it. <code>.segmented--fill</code> treats an option in a <code>.menu-anchor</code> the same way.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Tabs.Vertical" Title="Tabs down the side" Demo="ex-demo--block">
+    <p>
+        <code>aria-orientation="vertical"</code> on the tablist stands the tabs in a column beside their
+        panel &mdash; the sections of a settings page. The attribute is all there is to it: it lays the
+        strip out, and it turns the arrow keys to <kbd>↑</kbd> and <kbd>↓</kbd>.
+        <a href="/grid"><code>.sedna-split</code></a> holds the two side by side, and one above the other where there is no
+        room.
     </p>
 </CatExample>
 
@@ -95,8 +104,7 @@
         The same look over a row of <code>&lt;a&gt;</code>s to other addresses &mdash; a record's
         sections, each a page of its own. This is not a tablist: there is no panel to swap and no
         arrow-key contract, so it is a <code>&lt;nav&gt;</code> with an <code>aria-label</code>,
-        <code>.tab--active</code> marks the current page and <code>aria-current="page"</code> is
-        what announces it, as <code>ActiveLink</code> writes both. Leave <code>role</code> and
+        <code>aria-current="page"</code> marks the current page, as <code>ActiveLink</code> writes it. Leave <code>role</code> and
         <code>data-tabs</code> off.
     </p>
 </CatExample>

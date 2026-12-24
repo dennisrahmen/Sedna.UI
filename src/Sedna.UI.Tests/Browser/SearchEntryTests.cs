@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Between the header search and <c>.topbar-btn--search</c> there is always exactly one
@@ -25,7 +25,7 @@ public class SearchEntryTests : ScriptTestBase
             <main class="page">Orders</main>
             <nav class="bottombar" id="bar" aria-label="Main">
               <div class="bottombar-items">
-                <a class="bottombar-item active" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
+                <a class="bottombar-item" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
                 <button class="bottombar-item bottombar-item--end" type="button"><span class="bottombar-icon"><i class="ri-search-line"></i></span><span class="bottombar-label">Search</span></button>
               </div>
             </nav>
@@ -43,21 +43,20 @@ public class SearchEntryTests : ScriptTestBase
             """);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1280, "box bar")]
     [InlineData(721, "box bar")]
     [InlineData(720, "btn bar")]
     [InlineData(375, "btn bar")]
     public async Task Without_a_bottombar_layout_the_button_stands_in_for_the_box(int width, string expected)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame(""));
 
         Assert.Equal(expected, await Visible(page, width));
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1280, "box")]
     [InlineData(721, "box")]
     [InlineData(720, "btn")]
@@ -67,7 +66,6 @@ public class SearchEntryTests : ScriptTestBase
     [InlineData(375, "bar")]
     public async Task Under_a_bottombar_layout_each_width_has_exactly_one_way_in(int width, string expected)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame("layout--bottombar"));
 
         Assert.Equal(expected, await Visible(page, width));

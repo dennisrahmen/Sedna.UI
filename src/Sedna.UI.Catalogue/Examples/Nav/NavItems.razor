@@ -1,12 +1,12 @@
-<aside class="sidebar" style="height:35rem; overflow:hidden">
+<aside class="sidebar">
     <a class="brand" href="#">
-        <span class="brand-logo" style="background:var(--brand-solid)"></span>
+        <span class="brand-logo"></span>
         <span class="brand-text"><strong>Northwind Retail</strong><span class="brand-sub">fulfilment</span></span>
     </a>
     <nav class="nav">
         <div class="nav-scroll">
             <a class="nav-link" href="#"><i class="ri-dashboard-line"></i><span>Overview</span></a>
-            <a class="nav-link active" aria-current="page" href="#">
+            <a class="nav-link" aria-current="page" href="#">
                 <i class="ri-inbox-line"></i><span>Orders</span><span class="nav-count">12</span>
             </a>
             <a class="nav-link" href="#"><i class="ri-truck-line"></i><span>Shipments</span></a>
@@ -31,21 +31,21 @@
         </div>
 
         <div class="nav-tools">
-            <a class="nav-status-card nav-status-card--ok" href="#">
+            <a class="nav-status-card" data-state="done" href="#">
                 <span class="nav-status-label">Carrier API</span>
                 <span class="nav-status-row">
                     <span class="nav-status-dot"></span>
                     <span class="nav-status-state">Connected</span>
                 </span>
             </a>
-            <a class="nav-status-card nav-status-card--warn" href="#">
+            <a class="nav-status-card" data-state="warn" href="#">
                 <span class="nav-status-label">Stock feed</span>
                 <span class="nav-status-row">
                     <span class="nav-status-dot"></span>
                     <span class="nav-status-state">Slow, 40 s behind</span>
                 </span>
             </a>
-            <a class="nav-status-card nav-status-card--fail" href="#">
+            <a class="nav-status-card" data-state="failed" href="#">
                 <span class="nav-status-label">Label printer</span>
                 <span class="nav-status-row">
                     <span class="nav-status-dot"></span>

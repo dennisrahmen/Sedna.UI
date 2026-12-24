@@ -31,7 +31,7 @@
         </div>
     </div>
 
-    <CatExample TExample="Examples.Toast.ToastOrAlert" Title="Toast or alert" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Toast.ToastOrAlert" Title="Toast or alert" Demo="ex-demo--block" Width="card" Static="true">
         <p>
             The same event, told both ways. A toast is a receipt for something that already happened and
             needs nothing from the reader; an <a href="/alert">alert</a> stays until the state changes,
@@ -53,11 +53,11 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Toast.MoreTones" Title="Brand and secret tones" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Toast.MoreTones" Title="Brand and secret tones" Demo="ex-demo--block ex-demo--pad" Static="true">
         <p>Beside go, warn, danger and info, a toast takes <code>brand</code> and <code>secret</code>, from script as <code>kind</code> too.</p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.ToastPile" Title="Several at once" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Interop.ToastPile" Title="Several at once" Demo="ex-demo--block ex-demo--pad" Static="true">
         <p>
             Several toasts at once can take over a corner of the screen. Pile them, cap how many show, and
             let a pointer swipe one away. All three are the library's stack; nothing changes in what you
@@ -121,7 +121,7 @@
         three.
     </p>
 
-    <CatExample TExample="Examples.Interop.ToastCards" Title="Notification card" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Interop.ToastCards" Title="Notification card" Demo="ex-demo--block ex-demo--pad" Width="narrow" Static="true">
         <p>
             <strong>Live.</strong> <code>sednaUi.toast.present(templateId, data, options)</code> clones
             the template's first element into the stack and fills its <code>data-*</code> slots with text
@@ -133,6 +133,17 @@
             <code>data-toast-value</code> ends the toast with that value, which
             <code>sednaUi.toast.result(id)</code> resolves with; a <code>.toast-close</code> ends it with
             <code>null</code>, as a dismissal or the timeout do. A link still navigates.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.ToastUndo" Title="Undo after archiving" Demo="ex-demo--block" Width="card">
+        <p>
+            <strong>Live &mdash; archive an order, then take it back.</strong> The order leaves the list at once
+            and nothing is asked first: <code>ResultAsync</code> answers <code>"undo"</code> when the reader
+            presses the button, and the row goes back where it was. The toast stands longer than a plain
+            receipt, and its timer is held while the pointer or the focus is on it. It is never the only way
+            back: what was archived is still in the archive. What cannot be taken back is
+            <a href="/modal#destructive-confirm">asked first</a> instead.
         </p>
     </CatExample>
 
@@ -150,7 +161,7 @@
 </CatGroup>
 
 <CatGroup Title="Markup and API">
-    <CatExample TExample="Examples.Toast.Toast" Title="Stack markup" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Toast.Toast" Title="Stack markup" Demo="ex-demo--block ex-demo--pad" Static="true">
         <p>
             You do not write this for <code>sednaUi.toast</code>, and a toast you write goes in a
             <code>&lt;template&gt;</code> for <code>toast.present</code>. It is here for an app that

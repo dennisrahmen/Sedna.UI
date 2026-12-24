@@ -12,13 +12,13 @@
       { "text": "A filter or a pick the user can remove", "instead": "/chip#filter-sets" },
       { "text": "What an agent is doing right now", "instead": "/agent-status#status-pill" },
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" },
-      { "text": "A condition of the whole page", "instead": "/alert#every-tone" },
+      { "text": "A condition of the whole page", "instead": "/alert#alert-tones" },
       { "text": "A count on a navigation link", "instead": "/nav#nav-items" },
       { "text": "A count on the corner of an icon or a button", "instead": "/count#on-a-button" },
       { "text": "Whether a connection or a feed is live", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "compare-records", "show-a-status", "label-a-category", "show-a-priority", "mark-ai-generated-values", "finish-parts-in-any-order", "show-a-service-phase", "read-a-record-s-fields", "open-an-item-from-a-list", "mark-ai-generated-content" ],
-    "stamp": "b405ac943f1c8f32"
+    "stamp": "aa68acbe9990c91c"
   },
   {
     "page": "/chip",
@@ -32,10 +32,10 @@
     "notFor": [
       { "text": "A state that reflects the data", "instead": "/badge#semantic-tones" },
       { "text": "An action", "instead": "/button" },
-      { "text": "A choice between a few views or settings", "instead": "/segmented#one-choice-of-a-few" }
+      { "text": "A choice between a few settings or layouts of one view", "instead": "/segmented#one-choice-of-a-few" }
     ],
     "goals": [ "narrow-a-long-list", "search-a-list", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "pick-several-as-chips", "find-a-record-on-a-list-page", "approve-an-agent-action" ],
-    "stamp": "10f70367ae76d49e"
+    "stamp": "8fd88b730bb7ff76"
   },
   {
     "page": "/avatar",
@@ -53,7 +53,7 @@
       { "text": "What a person did, in order", "instead": "/timeline#avatar-markers" }
     ],
     "goals": [ "change-a-value-in-place", "show-who", "show-several-people", "show-presence", "show-acting-as", "list-people", "manage-their-account", "chat-with-people", "pick-a-conversation" ],
-    "stamp": "42e18c96e2d67d00"
+    "stamp": "88ff735217d1e3db"
   },
   {
     "page": "/status-dot",
@@ -69,14 +69,14 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-connection-state" ],
-    "stamp": "c3d1204dbeeb484e"
+    "stamp": "e526bfb9e5531201"
   },
   {
     "page": "/count",
     "useFor": "How many are waiting, or that something is new, as a number or a dot on the corner of an icon, an avatar or a button.",
     "combineWith": [
       { "page": "/notifications#bell-and-unread-count", "how": "The bell that opens the inbox carries the unread count on its corner." },
-      { "page": "/button#icon-only", "how": "On an icon button, the button's name says the count in words." },
+      { "page": "/button#icon-only-buttons", "how": "On an icon button, the button's name says the count in words." },
       { "page": "/avatar#sizes-and-fallbacks", "how": "On an avatar, with .count-host--round, unread messages from that person." }
     ],
     "notFor": [
@@ -84,8 +84,8 @@
       { "text": "A count on a navigation link", "instead": "/nav#nav-items" },
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
-    "goals": [],
-    "stamp": "b454bb4294b475c0"
+    "goals": [ "show-an-unread-count" ],
+    "stamp": "ff2bbbc50bb34a1c"
   },
   {
     "page": "/kbd",
@@ -98,8 +98,8 @@
     "notFor": [
       { "text": "Code or a value the reader copies", "instead": "/badge#identifiers" }
     ],
-    "goals": [],
-    "stamp": "f3b8360594b2dbf9"
+    "goals": [ "show-keyboard-shortcuts" ],
+    "stamp": "31c2e06e0ec7bf64"
   },
   {
     "page": "/ribbon",
@@ -110,9 +110,9 @@
     ],
     "notFor": [
       { "text": "The state of one value on the card", "instead": "/badge#semantic-tones" },
-      { "text": "A condition that needs a sentence", "instead": "/alert#every-tone" }
+      { "text": "A condition that needs a sentence", "instead": "/alert#alert-tones" }
     ],
-    "goals": [],
-    "stamp": "a7a7277be297259f"
+    "goals": [ "mark-a-card-as-new" ],
+    "stamp": "01f356b12f162c0e"
   }
 ]

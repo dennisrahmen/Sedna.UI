@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.JSInterop;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// The typed wrappers over the browser API. These assert the <b>call shape</b> —
@@ -83,13 +83,13 @@ public class InteropTests : BunitContext
     [Fact]
     public async Task Reveal_passes_the_element_or_the_id_and_whether_the_page_scrolls()
     {
-        JSInterop.Setup<bool>("sednaUi.reveal", _ => true).SetResult(true);
+        JSInterop.Setup<bool>("sednaUi.scrollTo", _ => true).SetResult(true);
         var passage = new ElementReference("passage-1");
 
-        Assert.True(await Wrapper().RevealAsync(passage));
-        Assert.True(await Wrapper().RevealAsync("policy-refund", scrollPage: true));
+        Assert.True(await Wrapper().ScrollToAsync(passage));
+        Assert.True(await Wrapper().ScrollToAsync("policy-refund", scrollPage: true));
 
-        var calls = JSInterop.Invocations["sednaUi.reveal"];
+        var calls = JSInterop.Invocations["sednaUi.scrollTo"];
         Assert.Equal(new object?[] { passage, false }, calls[0].Arguments);
         Assert.Equal(new object?[] { "policy-refund", true }, calls[1].Arguments);
     }
@@ -383,7 +383,7 @@ public class InteropTests : BunitContext
     public async Task Starting_the_settings_twice_at_once_loads_them_once_and_both_wait()
     {
         var load = JSInterop.Setup<SednaUiSettings>("sednaUi.settings.load");
-        JSInterop.Setup<int>("sednaUi.watchSettings", _ => true).SetResult(1);
+        JSInterop.Setup<SednaSettings.SettingsWatch>("sednaUi.watchSettings", _ => true).SetResult(new(1, null));
         JSInterop.SetupVoid("sednaUi.unwatchSettings", _ => true).SetVoidResult();
         var options = new SednaUiOptions();
         await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
@@ -402,6 +402,24 @@ public class InteropTests : BunitContext
         Only("sednaUi.watchSettings");
     }
 
+    /// <summary>An app's component test in loose mode answers every call nobody set up with the type's default.</summary>
+    [Fact]
+    public async Task The_settings_start_once_where_the_browser_answers_nothing()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var options = new SednaUiOptions();
+        await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+        var heard = 0;
+        settings.Changed += s => { Assert.NotNull(s); heard++; };
+
+        await settings.StartAsync();
+        await settings.StartAsync();
+
+        Assert.Equal(options.Default, settings.Current.Theme);
+        Assert.Equal(1, heard);
+        Only("sednaUi.watchSettings");
+    }
+
     [Fact]
     public async Task A_start_that_failed_releases_its_reference_and_can_be_tried_again()
     {
@@ -415,6 +433,53 @@ public class InteropTests : BunitContext
         Assert.Equal(2, js.References.Count);
         Assert.Throws<ObjectDisposedException>(() => js.References[0].Value);
         Assert.NotNull(js.References[1].Value);
+    }
+
+    [Fact]
+    public async Task The_settings_that_come_with_the_watcher_are_the_ones_announced()
+    {
+        JSInterop.Setup<SednaUiSettings>("sednaUi.settings.load").SetResult(new SednaUiSettings { Variant = "dark" });
+        JSInterop.Setup<SednaSettings.SettingsWatch>("sednaUi.watchSettings", _ => true)
+            .SetResult(new(1, new SednaUiSettings { Variant = "light" }));
+        JSInterop.SetupVoid("sednaUi.unwatchSettings", _ => true).SetVoidResult();
+        var options = new SednaUiOptions();
+        await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+        var heard = new List<string?>();
+        settings.Changed += s => heard.Add(s.Variant);
+
+        await settings.StartAsync();
+
+        Assert.Equal(["light"], heard);
+    }
+
+    [Fact]
+    public async Task A_handler_that_throws_is_logged_and_the_others_are_told()
+    {
+        var options = new SednaUiOptions();
+        var log = new ListLogger();
+        await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options, log);
+        var heard = new List<string?>();
+        settings.Changed += _ => throw new InvalidOperationException("the app's own");
+        settings.Changed += s => heard.Add(s.Variant);
+
+        settings.SettingsChanged(new SednaUiSettings { Variant = "light" });
+        settings.SettingsChanged(new SednaUiSettings { Variant = "dark" });
+
+        Assert.Equal(["light", "dark"], heard);
+        Assert.Equal("dark", settings.Current.Variant);
+        Assert.Equal(["the app's own", "the app's own"], log.Errors);
+    }
+
+    private sealed class ListLogger : Microsoft.Extensions.Logging.ILogger<SednaSettings>
+    {
+        public List<string> Errors { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state,
+            Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == Microsoft.Extensions.Logging.LogLevel.Error) Errors.Add(exception!.Message);
+        }
     }
 
     [Fact]
@@ -442,9 +507,10 @@ public class InteropTests : BunitContext
             if (identifier == "sednaUi.settings.load") return new((TValue)settings);
             if (identifier != "sednaUi.watchSettings") return new(default(TValue)!);
             References.Add((DotNetObjectReference<SednaSettings>)args![0]!);
+            object watch = new SednaSettings.SettingsWatch(1, null);
             return References.Count == 1
                 ? ValueTask.FromException<TValue>(new JSException("watch"))
-                : new((TValue)(object)1);
+                : new((TValue)watch);
         }
     }
 

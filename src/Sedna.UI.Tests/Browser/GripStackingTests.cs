@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every grip the library ships is the top of its holder's local stacking, and the holder
@@ -110,11 +110,10 @@ public class GripStackingTests : ScriptTestBase
 
     public static IEnumerable<object[]> Grips => Fixtures.Keys.Select(k => new object[] { k });
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Grips))]
     public async Task A_grip_is_above_an_app_layer_at_two_and_below_what_lies_over_its_holder(string grip)
     {
-        if (NoBrowser) return;
         // After the holder, a positioned box at 1 over the grip's point: what the holder
         // scrolls under. An isolated holder keeps the grip under it.
         var (page, errors) = await OpenStyled($"""

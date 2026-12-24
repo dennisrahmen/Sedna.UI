@@ -126,8 +126,6 @@ jobs:
       id-token: write        # to request the GitHub OIDC token for trusted publishing
 
     steps:
-      # Every action in this job is pinned to a commit: the job can write to the repository and
-      # mint a publishing key. Bump the SHA and the version comment together.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0      # full history so SourceLink records real commits
@@ -183,10 +181,8 @@ jobs:
       # The key is requested immediately before the push on purpose: request it
       # too early in a long job and it can expire before the push runs.
       - name: Exchange OIDC token for a short-lived NuGet key
-        # Pinned to a commit rather than a tag: this is the one third-party action
-        # in the repository and it is handed an OIDC token that mints a nuget.org
-        # publishing key. A tag can be moved; a commit cannot. Bump both the SHA
-        # and the version comment together.
+        # The one third-party action in the repository, and it is handed an OIDC token
+        # that mints a nuget.org publishing key.
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: nuget-login
         with:

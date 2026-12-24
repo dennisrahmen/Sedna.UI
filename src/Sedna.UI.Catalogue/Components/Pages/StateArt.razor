@@ -1,14 +1,14 @@
 @page "/state-art"
 
 <CatHead Title="State art">
-    The drawing that says which state a view is in, before the sentence is read. Thirteen of them
-    ship with the package, one per state; an app adds its own with the same classes. Where the
+    The drawing that says which state a view is in, before the sentence is read. The package ships
+    one per state; an app adds its own with the same classes. Where the
     thing that is missing has a glyph of its own, the <a href="/empty-state#state-icon">state
     icon</a> takes the drawing's place.
 </CatHead>
 
 <CatGroup Title="Shipped drawings">
-    <CatSnippet Name="StateArt/Use.html" Title="Putting it on a page">
+    <CatSnippet Name="StateArt/Use.html" Title="Putting the drawings on a page">
         <p>
             <code>&lt;SednaStateArt /&gt;</code> once, at the top of <code>&lt;body&gt;</code> in the
             host page, writes the sprite into the document; every page then references a drawing by
@@ -21,17 +21,23 @@
         </p>
     </CatSnippet>
 
-    <CatExample TExample="Examples.StateArt.Sprite" Title="Thirteen states" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.StateArt.Sprite" Title="State illustrations" Demo="ex-demo--block ex-demo--pad">
         <p>
-            Pick by what happened: <code>#nothing-yet</code> and <code>#all-done</code> are both an
-            empty list and are opposites; <code>#failed</code> came back wrong and
-            <code>#offline</code> never left; <code>#no-results</code> searched everything and
-            <code>#filtered-out</code> excluded it. Reusing one drawing across two states makes them
+            Pick by what happened: <code>#sedna-state-nothing-yet</code> and <code>#sedna-state-all-done</code> are both an
+            empty list and are opposites; <code>#sedna-state-failed</code> came back wrong and
+            <code>#sedna-state-offline</code> never left; <code>#sedna-state-no-results</code> searched everything and
+            <code>#sedna-state-filtered-out</code> excluded it. Reusing one drawing across two states makes them
             look like the same page to somebody scanning a screenshot in a ticket.
+        </p>
+        <p>
+            Every id: @for (var i = 0; i < SednaStateArt.Ids.Count; i++) {@(i > 0 ? ", " : "")<code>#@SednaStateArt.Ids[i]</code>}.
+            C# reads the same list as <code>SednaStateArt.Ids</code>. A <code>&lt;use&gt;</code> of an id that is not
+            on the page draws nothing and says nothing; <code>check_markup</code> of the
+            <a href="/mcp-server">MCP server</a> names one.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.StateArt.Sizes" Title="Three sizes" Demo="ex-demo--block">
+    <CatExample TExample="Examples.StateArt.Sizes" Title="Three drawing sizes" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.state-art--sm</code> (56px) for a row inside a table or a narrow panel, the bare
             <code>.state-art</code> (96px) for a card, and <code>.state-art--lg</code> (152px) for a
@@ -68,7 +74,7 @@
 </CatGroup>
 
 <CatGroup Title="Drawing your own">
-    <CatExample TExample="Examples.StateArt.OwnSprite" Title="Symbol in your own sprite" Demo="ex-demo--block">
+    <CatExample TExample="Examples.StateArt.OwnSprite" Title="Symbol in your own sprite" Demo="ex-demo--block" Width="narrow">
         <p>
             Put a <code>&lt;symbol&gt;</code> in a hidden <code>&lt;svg class="sedna-sprite"&gt;</code>
             anywhere in the page &mdash; the layout, the page itself &mdash; and reference it exactly

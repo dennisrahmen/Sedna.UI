@@ -14,6 +14,7 @@
                 <li data-node="storefront" data-tone="1" data-icon="ri-store-2-line" data-meta="Commerce">Storefront</li>
                 <li data-node="catalogue" data-tone="1" data-icon="ri-book-shelf-line" data-meta="Commerce">Catalogue</li>
                 <li data-node="search" data-tone="1" data-icon="ri-search-line" data-meta="Commerce">Search</li>
+                <!-- cut: 15 more records like these -->
                 <li data-node="cart" data-tone="1" data-icon="ri-shopping-cart-2-line" data-meta="Commerce">Cart</li>
                 <li data-node="checkout" data-tone="1" data-icon="ri-secure-payment-line" data-meta="Commerce">Checkout</li>
                 <li data-node="payments" data-tone="2" data-icon="ri-bank-card-line" data-meta="Payments">Payments</li>
@@ -29,9 +30,11 @@
                 <li data-node="notify" data-tone="4" data-icon="ri-notification-3-line" data-meta="Platform">Notifications</li>
                 <li data-node="audit" data-tone="4" data-icon="ri-file-shield-2-line" data-meta="Platform">Audit log</li>
                 <li data-node="flags" data-tone="4" data-icon="ri-toggle-line" data-meta="Platform">Feature flags</li>
+                <!-- /cut -->
                 <li data-edge data-source="storefront" data-target="catalogue" data-label="lists">The storefront lists products from the catalogue</li>
                 <li data-edge data-source="storefront" data-target="search" data-label="searches">The storefront searches with search</li>
                 <li data-edge data-source="search" data-target="catalogue" data-label="indexes" data-line="dashed">Search indexes the catalogue</li>
+                <!-- cut: 21 more links like these -->
                 <li data-edge data-source="storefront" data-target="cart" data-label="fills">The storefront fills the cart</li>
                 <li data-edge data-source="cart" data-target="checkout" data-label="hands over">The cart hands over to checkout</li>
                 <li data-edge data-source="checkout" data-target="payments" data-label="charges">Checkout charges through payments</li>
@@ -53,20 +56,21 @@
                 <li data-edge data-source="identity" data-target="audit" data-label="records" data-line="dashed">Identity records every sign-in in the audit log</li>
                 <li data-edge data-source="checkout" data-target="flags" data-label="reads">Checkout reads its feature flags</li>
                 <li data-edge data-source="storefront" data-target="flags" data-label="reads">The storefront reads its feature flags</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in"
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in"
                         aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out"
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out"
                         aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit"
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit"
                         aria-label="Fit" data-tip="Fit everything"><i class="ri-focus-3-line"></i></button>
                 <span class="graph-tools-sep" aria-hidden="true"></span>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="arrange"
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="arrange"
                         aria-label="Arrange" data-tip="Arrange again"><i class="ri-magic-line"></i></button>
                 <span class="graph-tools-sep" aria-hidden="true"></span>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fullscreen"
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fullscreen"
                         aria-pressed="false" aria-label="Full screen" data-tip="Full screen">
                     <i class="ri-fullscreen-line graph-when-off"></i>
                     <i class="ri-fullscreen-exit-line graph-when-on"></i>
@@ -75,7 +79,7 @@
             <canvas class="graph-minimap" data-graph-minimap aria-hidden="true"></canvas>
             <div class="graph-wait skeleton skeleton-block"></div>
             <div class="graph-empty empty-state">
-                <svg class="state-art" aria-hidden="true"><use href="#nothing-yet" /></svg>
+                <svg class="state-art" aria-hidden="true"><use href="#sedna-state-nothing-yet" /></svg>
                 <span class="empty-state-title">Deploy a service to see it here</span>
                 <p>A service appears once its first deployment reports in.</p>
             </div>

@@ -15,12 +15,10 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class PageLoadTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     [Trait(ScanKind.Name, ScanKind.Scan)]
-    public async Task Every_page_loads_without_a_console_error()
+    public async Task Every_page_loads_without_a_console_error_and_asks_no_other_host()
     {
-        if (app.NoBrowser) return;
-
         var problems = new List<string>();
 
         foreach (var route in RoutedPages.Scanned)
@@ -28,19 +26,17 @@ public class PageLoadTests(CatalogueAppFixture app)
             var page = await RouteWait.Of(route, app.Browser!.NewPageAsync(), "opening a page");
             page.Console += (_, message) =>
             {
-                // A photograph that did not arrive is not this page's fault. /media
-                // loads from CatalogueAssets.PhotoHost, and a runner with no egress —
-                // or a third party having a bad afternoon — logs one "failed to load
-                // resource" per image. Failing the whole suite on somebody else's
-                // uptime is the wrong trade for the one page that has an external
-                // dependency at all, and the assets that actually matter are asserted
-                // by /health.
                 if (message.Type != "error") return;
-                if (message.Text.Contains(CatalogueAssets.PhotoHost, StringComparison.OrdinalIgnoreCase)) return;
-
                 problems.Add($"{route}: {message.Text}");
             };
             page.PageError += (_, error) => problems.Add($"{route}: {error}");
+            // The privacy notice says no other host learns who reads a page.
+            page.Request += (_, request) =>
+            {
+                var to = new Uri(request.Url);
+                if (to.Scheme is "http" or "https" or "ws" or "wss" && to.Authority != app.BaseAddress.Authority)
+                    problems.Add($"{route}: requests {request.Url}, on another host");
+            };
 
             // Interactive, then two frames: what the circuit's connection logs is logged by then.
             IResponse? response = null;
@@ -76,11 +72,9 @@ public class PageLoadTests(CatalogueAppFixture app)
     /// markup is identical either way: the resolution is the browser's, and only a
     /// browser can be asked what it actually requested.
     /// </remarks>
-    [Fact]
+    [BrowserFact]
     public async Task A_sub_route_hit_directly_resolves_its_assets_against_the_root()
     {
-        if (app.NoBrowser) return;
-
         var route = RoutedPages.All.First(r => r != "/");
         if (route is null) return;
         var page = await app.Browser!.NewPageAsync();
@@ -112,12 +106,10 @@ public class PageLoadTests(CatalogueAppFixture app)
             + Environment.NewLine + string.Join(Environment.NewLine, failures));
     }
 
-    [Fact]
+    [BrowserFact]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task Every_page_renders_its_examples_and_its_navigation()
     {
-        if (app.NoBrowser) return;
-
         var problems = new List<string>();
 
         foreach (var route in RoutedPages.Scanned)
@@ -137,10 +129,10 @@ public class PageLoadTests(CatalogueAppFixture app)
             if (areas != CataloguePages.Groups.Count)
                 problems.Add($"{route}: {areas} areas rendered, expected {CataloguePages.Groups.Count}");
 
-            var activeAreas = await RouteWait.Of(route, sidebar.Locator(".nav-area.active").CountAsync(), "counting the active areas");
+            var activeAreas = await RouteWait.Of(route, sidebar.Locator(".nav-area[aria-current]").CountAsync(), "counting the active areas");
             if (activeAreas != 1) problems.Add($"{route}: {activeAreas} areas are active, expected 1");
 
-            var active = await RouteWait.Of(route, sidebar.Locator(".nav-link.active").CountAsync(), "counting the active links");
+            var active = await RouteWait.Of(route, sidebar.Locator(".nav-link[aria-current]").CountAsync(), "counting the active links");
             if (active != 1) problems.Add($"{route}: {active} nav links are active, expected 1");
 
             // Server-rendered, so this holds before the circuit connects.
@@ -166,13 +158,11 @@ public class PageLoadTests(CatalogueAppFixture app)
         { 1280, "rtl" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Viewports))]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task No_demo_spills_out_of_its_box(int width, string dir)
     {
-        if (app.NoBrowser) return;
-
         // The defect this pins is the one a reader reports first: a panel that hangs
         // off the side of the bordered box it is in, so it has to be scrolled to
         // before it can be read. A source scan cannot see it; only a layout engine
@@ -299,11 +289,9 @@ public class PageLoadTests(CatalogueAppFixture app)
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_active_link_follows_navigation_without_a_reload()
     {
-        if (app.NoBrowser) return;
-
         // The regression this pins: the sidebar survives navigation, so nothing
         // re-renders it unless it subscribes to LocationChanged ITSELF. Subscribing
         // in the layout instead compiles, runs, and does nothing — Blazor skips a
@@ -322,7 +310,7 @@ public class PageLoadTests(CatalogueAppFixture app)
             if (await sidebar.Locator($".nav-link[href='{route}']").CountAsync() == 0)
             {
                 await sidebar.Locator($".nav-area[href='{areaHref}']").ClickAsync();
-                await sidebar.Locator($".nav-area.active[href='{areaHref}']")
+                await sidebar.Locator($".nav-area[aria-current][href='{areaHref}']")
                     .WaitForAsync();
             }
 
@@ -330,10 +318,10 @@ public class PageLoadTests(CatalogueAppFixture app)
 
             // A Playwright timeout here names the selector, which is the whole
             // diagnosis: the link for the page we are on never became active.
-            await sidebar.Locator($".nav-link.active[href='{route}']")
+            await sidebar.Locator($".nav-link[aria-current][href='{route}']")
                 .WaitForAsync();
 
-            var active = await sidebar.Locator(".nav-link.active").AllAsync();
+            var active = await sidebar.Locator(".nav-link[aria-current]").AllAsync();
             var hrefs = await Task.WhenAll(active.Select(a => a.GetAttributeAsync("href")));
 
             Assert.Equal([route], hrefs.Select(h => h ?? "«no href»").ToList());
@@ -343,11 +331,9 @@ public class PageLoadTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Choosing_an_area_on_the_collapsed_rail_opens_the_sidebar_again()
     {
-        if (app.NoBrowser) return;
-
         // A collapsed rail shows the areas and nothing else. Choosing one means
         // "show me its pages", which the rail cannot — so the sidebar opens back up.
         var page = await app.OpenInteractiveAsync("/");

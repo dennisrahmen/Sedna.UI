@@ -1,4 +1,4 @@
-<div role="group" class="sedna-scroll" style="max-height: 24rem" tabindex="0" aria-label="Operations handbook, contents as a rail">
+<div role="group" class="sedna-scroll" style="--scroll-max: 24rem" tabindex="0" aria-label="Operations handbook, contents as a rail">
     <div class="sedna-split sedna-split--sm sedna-split--stack-sm sedna-split--sticky">
         <article>
             <h2 id="rl-accounts">Accounts</h2>
@@ -12,7 +12,7 @@
             <h2 id="rl-orders">Orders</h2>
             <p>An order is one delivery address and the items going to it, from placing to delivery.</p>
             <h3 id="rl-placing-an-order">Placing an order</h3>
-            <p>An order placed before 2 pm on a working day leaves the warehouse the same day.</p>
+            <p>An order placed before 14:00 on a working day leaves the warehouse the same day.</p>
             <h3 id="rl-order-states">Order states</h3>
             <p>Placed, picked, packed, sent and delivered. Each change is stamped with who made it and when.</p>
             <h3 id="rl-partial-delivery">Partial delivery</h3>
@@ -35,32 +35,6 @@
             <p>The refund goes back to the card the order was paid with, within 3 working days of the check.</p>
             <h3 id="rl-exchanges">Exchanges</h3>
             <p>An exchange is a return and a new order, linked so the customer pays nothing twice.</p>
-            <h2 id="rl-invoices">Invoices</h2>
-            <p>An invoice is issued when the order is sent, not when it is placed.</p>
-            <h3 id="rl-invoice-numbers">Invoice numbers</h3>
-            <p>Numbers run without gaps within a year; a cancelled invoice keeps its number.</p>
-            <h3 id="rl-credit-notes">Credit notes</h3>
-            <p>A refund raises a credit note against the invoice, never an edit of it.</p>
-            <h3 id="rl-payment-terms">Payment terms</h3>
-            <p>Business customers pay within 30 days; a reminder goes out on day 31.</p>
-            <h2 id="rl-stock">Stock</h2>
-            <p>Stock is counted per warehouse, and an order takes it from the nearest one that has it.</p>
-            <h3 id="rl-warehouses">Warehouses</h3>
-            <p>Each warehouse has its own cut-off time for same-day dispatch.</p>
-            <h3 id="rl-reorder-levels">Reorder levels</h3>
-            <p>When stock falls below its reorder level, the item appears on the buying list.</p>
-            <h2 id="rl-reports">Reports</h2>
-            <p>Reports are built overnight from the day's closed orders.</p>
-            <h3 id="rl-daily-summary">Daily summary</h3>
-            <p>The daily summary lands in every operator's inbox at 7 am.</p>
-            <h3 id="rl-exports">Exports</h3>
-            <p>Any report can be exported as CSV for the finance team.</p>
-            <h2 id="rl-integrations">Integrations</h2>
-            <p>Other systems hear about orders through webhooks, and ask through the API.</p>
-            <h3 id="rl-webhooks">Webhooks</h3>
-            <p>A webhook that fails is retried five times over an hour, then reported.</p>
-            <h3 id="rl-rate-limits">Rate limits</h3>
-            <p>The API takes 600 requests a minute per key; past that it answers 429.</p>
         </article>
         <div class="sedna-split-aside">
             <nav class="page-toc page-toc--rail" style="--page-toc-max: calc(24rem - 2 * var(--space-7))" aria-label="On this page" data-spy>
@@ -97,35 +71,6 @@
                             <li><a class="page-toc-link" href="#rl-return-reasons">Return reasons</a></li>
                             <li><a class="page-toc-link" href="#rl-refunds">Refunds</a></li>
                             <li><a class="page-toc-link" href="#rl-exchanges">Exchanges</a></li>
-                        </ol>
-                    </li>
-                    <li>
-                        <a class="page-toc-link" href="#rl-invoices">Invoices</a>
-                        <ol role="list" class="page-toc-list">
-                            <li><a class="page-toc-link" href="#rl-invoice-numbers">Invoice numbers</a></li>
-                            <li><a class="page-toc-link" href="#rl-credit-notes">Credit notes</a></li>
-                            <li><a class="page-toc-link" href="#rl-payment-terms">Payment terms</a></li>
-                        </ol>
-                    </li>
-                    <li>
-                        <a class="page-toc-link" href="#rl-stock">Stock</a>
-                        <ol role="list" class="page-toc-list">
-                            <li><a class="page-toc-link" href="#rl-warehouses">Warehouses</a></li>
-                            <li><a class="page-toc-link" href="#rl-reorder-levels">Reorder levels</a></li>
-                        </ol>
-                    </li>
-                    <li>
-                        <a class="page-toc-link" href="#rl-reports">Reports</a>
-                        <ol role="list" class="page-toc-list">
-                            <li><a class="page-toc-link" href="#rl-daily-summary">Daily summary</a></li>
-                            <li><a class="page-toc-link" href="#rl-exports">Exports</a></li>
-                        </ol>
-                    </li>
-                    <li>
-                        <a class="page-toc-link" href="#rl-integrations">Integrations</a>
-                        <ol role="list" class="page-toc-list">
-                            <li><a class="page-toc-link" href="#rl-webhooks">Webhooks</a></li>
-                            <li><a class="page-toc-link" href="#rl-rate-limits">Rate limits</a></li>
                         </ol>
                     </li>
                 </ol>

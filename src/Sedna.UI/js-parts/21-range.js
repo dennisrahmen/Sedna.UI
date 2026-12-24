@@ -29,8 +29,8 @@
    read beside the slider's own value: put `aria-live="off"` on it.
 
    It follows every `input` and `reset`, and a render that adds or swaps markup. A
-   value set from code without either — a binding writing `value` — is picked up at
-   the next of those; dispatch an `input` event on the range after setting one.
+   value set from code without either — a binding writing `value` — has no event and no
+   state of its own to follow: call `sednaUi.range.refresh()` after setting one.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -124,6 +124,12 @@
         // A range in a box may have a readout outside it as well.
         syncReadouts();
     }
+
+    ui.range = {
+        /* Brings every box, bubble and readout in line with its range, for a page that set a
+           value this part did not see. */
+        refresh: function () { syncAll(); }
+    };
 
     function init() {
         syncAll();

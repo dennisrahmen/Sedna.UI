@@ -47,22 +47,21 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
     [Fact]
     public async Task The_site_serves_the_documented_policy_with_a_nonce_of_its_own_for_each_response()
     {
-        using var client = app.Client;
+        var client = app.Client;
         var policies = new List<string>();
         foreach (var _ in new[] { 1, 2 })
         {
             using var response = await client.GetAsync("/");
-            // Blazor adds its own frame-ancestors header beside it; the policy is the one that holds a nonce.
-            policies.Add(response.Headers.GetValues("Content-Security-Policy").Single(h => h.Contains("nonce-", StringComparison.Ordinal)));
+            // One header: Blazor's own, which says frame-ancestors, is switched off because the policy says it.
+            policies.Add(response.Headers.GetValues("Content-Security-Policy").Single());
         }
 
         var nonces = policies.Select(p => Regex.Match(p, @"'nonce-([^']+)'").Groups[1].Value).ToList();
         Assert.All(nonces, n => Assert.True(n.Length >= 22));
         Assert.NotEqual(nonces[0], nonces[1]);
 
-        // The documented block, as a site: its nonce filled in and its one difference — the photograph host.
-        var expected = Documented.Replace("{nonce}", nonces[0], StringComparison.Ordinal)
-            .Replace("img-src 'self' data: blob:", $"img-src 'self' data: blob: https://{CatalogueAssets.PhotoHost}", StringComparison.Ordinal);
+        // The documented block, as a site: its nonce filled in.
+        var expected = Documented.Replace("{nonce}", nonces[0], StringComparison.Ordinal);
         Assert.Equal(expected, policies[0]);
         Assert.Contains("script-src 'self' 'nonce-", policies[0], StringComparison.Ordinal);
         Assert.DoesNotContain("unsafe-inline'", policies[0].Replace("style-src-attr 'unsafe-inline'", "", StringComparison.Ordinal), StringComparison.Ordinal);
@@ -72,18 +71,18 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
     [Fact]
     public async Task The_endpoint_for_agents_carries_no_page_policy()
     {
-        using var client = app.Client;
+        var client = app.Client;
         using var response = await client.GetAsync("/mcp");
 
         Assert.False(response.Headers.Contains("Content-Security-Policy"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task A_page_breaks_no_part_of_the_policy(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -98,10 +97,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dialog_opens_and_closes_with_the_browsers_own_commands_under_the_policy()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -127,10 +125,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_button_that_calls_the_library_from_csharp_works_under_the_policy()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -155,10 +152,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
     /// into the page with <c>innerHTML</c> and a string, the circuit fails on the first batch, and no policy name an
     /// app lists can fix that. Report-only mode is what such a page can use, and it is what this holds the library to.
     /// </remarks>
-    [Fact]
+    [BrowserFact]
     public async Task In_report_only_mode_the_library_reports_no_trusted_types_sink_on_a_blazor_page()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -185,10 +181,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_theme_builders_live_style_carries_the_nonce_whichever_way_the_page_is_reached()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {

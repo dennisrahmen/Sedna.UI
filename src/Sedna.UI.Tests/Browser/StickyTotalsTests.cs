@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.table--sticky-foot</c> holds the totals at the bottom of the scroller while the body
@@ -28,10 +28,9 @@ public class StickyTotalsTests : ScriptTestBase
             """;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_totals_stay_at_the_bottom_of_the_scroller_and_the_pinned_row_under_the_headings()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Table());
 
         foreach (var top in new[] { 0, 300, 100_000 })
@@ -52,10 +51,9 @@ public class StickyTotalsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_totals_are_opaque_and_paint_over_the_pinned_column_of_the_rows_beneath()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table());
         await Js.Run(page, "() => { const s = document.getElementById('s'); s.scrollTop = 300; s.scrollLeft = 200; }");
 
@@ -88,10 +86,9 @@ public class StickyTotalsTests : ScriptTestBase
         Assert.StartsWith("sticky|", cells[2], StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grid_keeps_the_cell_it_reaches_above_the_sticky_totals()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table("role=\"grid\""));
         await page.Locator("#r0").FocusAsync();
 

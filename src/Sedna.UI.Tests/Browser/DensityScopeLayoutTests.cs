@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>data-density</c> on a part of the page: a compact list of row tools gets the compact small
@@ -15,12 +15,11 @@ public class DensityScopeLayoutTests : ScriptTestBase
         <button class="btn btn--icon btn--sm" type="button" aria-label="Remove" id="page"><i class="ri-delete-bin-line"></i></button>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(null, 24, 28, 28)]
     [InlineData("compact", 24, 28, 24)]
     public async Task A_part_of_the_page_takes_its_own_density(string? page, double dense, double plain, double rest)
     {
-        if (NoBrowser) return;
         var (p, _) = await OpenStyled(Markup);
         if (page is not null) await Js.Run(p, $"() => document.documentElement.setAttribute('data-density', '{page}')");
         var r = await p.EvaluateAsync<double[]>(@"() => ['tool', 'plain', 'page'].flatMap(id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.width, b.height]; })");

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The carousel measured in a layout engine: a track that snaps a slide at a time on the inline
@@ -48,12 +48,11 @@ public class CarouselLayoutTests : ScriptTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_track_snaps_a_slide_at_a_time_and_each_variant_sizes_its_slides(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture(dir));
 
         var plain = await page.EvaluateAsync<JsonElement>(Measure, "plain");
@@ -99,10 +98,9 @@ public class CarouselLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_carousel_in_a_narrow_column_keeps_its_slides_inside_the_track()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div style="width:240px">{Track("narrow", "carousel--peek", "width:auto")}</div>""");
 
         var m = await page.EvaluateAsync<JsonElement>(Measure, "narrow");

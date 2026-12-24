@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The script under a CSS <c>zoom</c>, which a kiosk frame sets: a pointer and a measured box are in the
@@ -20,12 +20,11 @@ public class CssZoomTests : ScriptTestBase
         if (release) await page.Mouse.UpAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task The_zoom_read_is_exact_with_and_without_the_engine_s_own(bool native)
     {
-        if (NoBrowser) return;
         // An engine without currentCSSZoom rounds a box's laid-out width, so nothing may be reckoned from it.
         var (page, errors) = await OpenStyled("""
             <div id="plain" style="width: 12.4px; height: 10px"></div>
@@ -41,10 +40,9 @@ public class CssZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_moved_dialog_stays_under_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <dialog class="modal modal--sm" data-movable id="d" style="zoom: 1.5" aria-labelledby="t">
               <div class="modal-header" id="head"><h3 id="t">Late start</h3></div><div class="modal-body">Go on.</div></dialog>
@@ -60,10 +58,9 @@ public class CssZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_resized_card_follows_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="zoom: 2; width: 300px"><div class="card card--resizable" id="card" style="--card-height: 100px">
               <div class="card-body"><p style="height: 300px">Rows</p></div>
@@ -78,10 +75,9 @@ public class CssZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dragged_item_stays_under_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="zoom: 1.5"><ul class="drag-list" style="width: 300px" data-drag-zone="q" aria-label="Queue">
               <li class="drag-item" data-drag-item="a" id="a">Alpha</li><li class="drag-item" data-drag-item="b">Bravo</li>
@@ -97,10 +93,9 @@ public class CssZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sticky_toolbar_is_measured_in_its_own_pixels()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="zoom: 1.5"><div class="page" id="page"><div class="toolbar toolbar--sticky" id="bar" style="height: 60px">Orders</div>
               <div style="height: 2000px">Rows</div></div></div>
@@ -112,10 +107,9 @@ public class CssZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_context_menu_opens_at_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <style>body { zoom: 1.5 }</style><div><div data-menu-context="m" id="area" style="width: 400px; height: 250px">Orders</div>
               <div class="menu" id="m" role="menu" popover><button class="menu-item" type="button">Copy</button></div></div>
@@ -129,10 +123,9 @@ public class CssZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chart_is_drawn_and_read_in_its_own_pixels()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <div style="zoom: 2; width: 400px"><div class="chart" id="c" data-chart="column" data-chart-eager aria-label="Orders">
               <table class="chart-data" data-chart-data><thead><tr><th>Month</th><th>2026</th></tr></thead>
@@ -151,10 +144,9 @@ public class CssZoomTests : ScriptTestBase
         Assert.InRange(tip[0], bar[0] - tip[2] - 40, bar[1] + 40);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grid_cell_reached_by_the_keyboard_is_scrolled_just_into_view()
     {
-        if (NoBrowser) return;
         var cells = string.Concat(Enumerable.Range(0, 12).Select(i => $"<td id=\"k{i}\" style=\"min-width: 100px\">Value {i}</td>"));
         var (page, errors) = await OpenStyled($"""
             <div style="zoom: 2; width: 300px"><div class="table-wrap" id="wrap" style="overflow-x: auto"><table class="table" role="grid" aria-label="Orders" style="width: max-content">

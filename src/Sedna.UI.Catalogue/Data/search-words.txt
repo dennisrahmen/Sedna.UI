@@ -1,0 +1,215 @@
+# What people type and the catalogue does not write. The search reads this list, for the MCP
+# server and for the box in the site's header. Case and punctuation do not matter.
+#
+#   a word, another word = the English words the catalogue uses for it
+#   /page: another name for the part on that page, another name
+#   Folder/Example: what else that example is asked for as
+#   !id | Subject the library has no part for | /closest-page | other names | what to do instead
+
+# ── Other names for a page's part ───────────────────────────────────────────────────────────
+/topbar: navbar, nav bar, app bar, header, top bar, navigation bar
+/nav: side menu, sidebar, side bar, navigation menu, hamburger, hamburger menu, sidenav, nav menu
+/structure: jumbotron, hero, page header, divider, separator
+/frame: app shell, layout, footer, master page
+/drawer: offcanvas, off canvas, side sheet, bottom sheet, slide over, side panel, flyout
+/modal: popup, dialog, dialog box, message box, lightbox dialog, confirm delete, alert dialog
+/popover: popup, rich tooltip
+/hover-hints: tooltip, tool tip
+/menu: dropdown, drop down, context menu, right click, action menu, kebab menu
+/table: data grid, datagrid, grid view, data table, list view, striped table, striped rows, responsive table
+/table-large: virtual scroll, virtualize, infinite scroll, load more rows, lazy loading
+/table-editing: inline editing, spreadsheet, excel like editing
+/pager: paging, paginator
+/collections: expander, collapse, accordion, expansion panel, collapsible, disclosure, details
+/tree: treeview, tree view, tree list
+/tabs: tab strip, vertical tabs, tab panel, tabs on the side
+/grid: splitter, split pane, resizable, layout grid, columns, split view
+/list: list group, bild liste
+/card: panel, tile, group box
+/badge: tag, pill, label
+/progress: spinner, loader, loading, loading indicator, progress bar, busy indicator, long running import, long running task, progress of an import
+/skeleton: placeholder, shimmer, loading placeholder
+/toast: snackbar, notification, growl
+/alert: message bar, info bar, callout, error message
+/notifications: notification, notification center, bell
+/banner: cookie banner, announcement bar, privacy
+/empty-state: empty, no data, no results, empty search, blank slate, empty list, empty table, empty because of the filter, filtered out
+/form: edit form, editform, form group, field set
+/form-text: textbox, text box, input, text input, text field, form control, password, numeric text box, masked input
+/form-textarea: textarea, multiline input, memo, character count
+/form-numeric: number input, slider, range slider, numeric up down, spin button, stepper, spinbutton
+/form-datetime: date picker, datepicker, time picker, timepicker, month picker, date range picker, clock, calendar picker
+/form-select: select, select box, dropdown list, dropdown, drop down, listbox, transfer list
+/form-combo: combobox, combo box, autocomplete, auto complete, multiselect, multi select, typeahead, tag input, tags input
+/form-choice: checkbox, switch, toggle switch, radio button, radio group, radio
+/form-check-list: checkbox list
+/form-file: file upload, upload, uploader, file uploader, file input, dropzone
+/form-rating: rating, stars, star rating
+/form-color: color picker, colorpicker, colors
+/form-code: otp, one time password, pin input, 2fa, two factor, two factor setup
+/form-flow: wizard, stepper, multi step form
+/form-saving: autosave, auto save, save button, save bar, unsaved changes
+/form-validation: validation message, validation summary, field error, error message
+/theme-builder: dark mode, dark theme, light mode, theme, theme toggle, theme switch, color theme, dark mode toggle, light dark mode toggle
+/tokens: css variables, design tokens, typography, font, font size, colors, palette of colors
+/utility-text: text align, font weight, typography, truncate text, rtl, right to left
+/utility-spacing: margin, padding, spacing between, gap
+/utility-layout: flex, flexbox, stack, center content, align items, center content vertically
+/utility-visibility: print, print page, invoice page to print, hide on mobile, visually hidden
+/utility-scroll: scrollbar, scroll area
+/getting-started: install, installation, nuget, setup, csp, content security policy, licence, icons, how to install, icon
+/tooling: changelog, release notes, breaking changes, what's new, upgrade, migration
+/script: copy to clipboard, javascript api, c# api, language switch, js interop, ISednaUi, ISednaOverlays, sednaUi
+/principles: accessibility, a11y, wcag, design rules
+/common-pages: 404, error page, not found page, maintenance page
+/page-recipes: login, sign in, login page, sign in page, settings page, dashboard, list page, detail page, notification settings, session list
+/status-bar: reconnect, reconnecting, offline bar, connection lost
+/compared: mudblazor, radzen, syncfusion, fluent ui, fluentui, blazorise, telerik, devexpress, bootstrap, material design
+/kbd: shortcut, keyboard shortcuts, hotkeys
+/palette: command menu, cmdk, spotlight search, quick open
+/spotlight: tour, coach mark, onboarding, product tour
+/timeline: activity log, recent activity feed, activity feed, audit log, history
+/chat: messages, conversation, emoji picker, comments, messaging
+/agent-chat: chatbot, ai chat, copilot, streaming chat answer
+/avatar: profile picture, persona, user picture
+/media: image, picture, gallery, image gallery, lightbox, crop an image
+/chart: pie chart, bar chart, line chart, donut chart, graphs, diagram
+/graph: network graph, node graph, diagram of nodes, org chart
+/tracker: status page, uptime, heatmap, status page uptime
+/live-state: countdown, countdown timer
+/button: floating button, fab, floating action button, toggle button, loading button, primary button
+/button-group: split button, dropdown button
+/segmented: toggle buttons, button toggle, toggle group
+/table-columns: column chooser, reorder columns, column drag to reorder, resize columns
+/drag-drop: kanban, sortable list, reorder a list, drag drop
+/filtering: filter, facets, query builder, filter panel
+/editor: wysiwyg, rich text, html editor, text editor
+/code-blocks: syntax highlighting, code block, snippet, copy
+/panel-grid: dashboard tiles, widget grid, resizable panels
+/breadcrumbs: breadcrumb trail, you are here, wo bin ich, wo bin ich in der anwendung
+/bottombar: tab bar, mobile navigation
+/bars: gauge, meter
+/stat: kpi, metric card, stat card, statistic
+/carousel: slider, image slider, slideshow
+/diff: compare versions, compare two records side by side
+/calendar: scheduler, event calendar, month view
+/files: file manager, file list
+/prose: highlight search results, article, markdown styles
+/video: video player
+/audio: audio player
+/chip: removable tag, filter chip
+/concepts: z-index, z index, stacking order, cascade layers
+
+# ── Other names for one example ─────────────────────────────────────────────────────────────
+Table/PinnedColumn: freeze first column, freeze a column, sticky column, pinned column, frozen column
+Kbd/ShortcutList: keyboard shortcuts overview, list of shortcuts, shortcut help
+FormNumeric/Ticks: slider with marks, tick marks, slider steps
+FormText/AffixKinds: money input, currency input, amount of money with currency, price field
+FormText/AskPhone: phone number, phone number with country code, telephone
+FormText/AskBankDetails: iban, bank details, credit card
+FormText/PasswordReveal: show password
+Interop/ToastCards: toast with a button
+Interop/ToastUndo: undo in a toast, revert button in a toast, undo a delete, undo a deletion
+Interop/ConfirmByName: type to confirm, type the name to delete, delete workspace
+Interop/ModalFormErrors: validation in a dialog, form in a modal
+Interop/SelectionFromCsharp: row selection, bulk edit, select all rows, checkbox column
+Popover/Confirm: popconfirm, confirm in a popover, inline confirmation
+Pager/PageSize: page size selector, rows per page, items per page
+Table/PermissionMatrix: permission matrix, matrix of checkboxes, access rights, roles and rights
+Table/HeaderLevels: grouped columns, column groups, multi-level header, spanning header
+Table/LoadFailed: table error, failed to load rows
+Timeline/Thread: comment thread, comments, discussion, replies
+Toolbar/BulkSelection: export table to csv, export, csv export
+Interop/TimeZoneFromCsharp: timezone select, time zone, timezone
+FormCombo/ServerStates: cascading select, dependent select, country and city
+
+# ── German ──────────────────────────────────────────────────────────────────────────────────
+tabelle, tabellen, datentabelle = table
+knopf, schaltflaeche, schaltflaechen, knoepfe = button
+dialogfenster, dialogbox, meldungsfenster = modal
+kalender, terminkalender = calendar
+speichern, sichern, gespeichert = save
+loeschen, entfernen, geloescht = delete
+menue, kontextmenue, menues = menu
+einstellungen, einstellung = settings page
+formular, formulare, eingabemaske = form
+auswahl, auswahlliste, auswahlfeld, auswaehlen, waehlen = select
+datum, datumsauswahl, datumsfeld = date
+uhrzeit, zeit, zeitauswahl = time
+farbe, farben, farbauswahl = color
+anmelden, anmeldung, einloggen, anmeldeseite = sign in
+abmelden = sign out
+bild, bilder, bildergalerie = image
+liste, listen = list
+datei, dateien = file
+hochladen, dateiupload = upload
+herunterladen = download
+fortschritt, fortschrittsbalken, fortschrittsanzeige = progress
+ladeanzeige, laden, ladebalken = loading
+seitenleiste, seitenmenue = sidebar
+navigation, navigationsleiste = nav
+kopfzeile = header
+fusszeile = footer
+schalter, umschalter = switch
+diagramm, diagramme = chart
+benachrichtigung, benachrichtigungen, mitteilung, mitteilungen = notification
+fehlerseite = error page
+fehlermeldung, fehlermeldungen, fehler = error message
+meldung, warnung, warnhinweis, hinweis, hinweise = alert
+suche, suchen, suchfeld, suchleiste = search
+filtern, filter setzen = filter
+sortieren, sortierung = sort
+bestaetigung, bestaetigen = confirm
+bearbeiten, aendern = edit
+eingabefeld, textfeld, eingabe = text field
+kontrollkaestchen, ankreuzfeld = checkbox
+reiter, registerkarten, registerkarte = tabs
+karte, karten, kachel, kacheln = card
+baum, baumansicht = tree
+abzeichen, etikett, plakette = badge
+schieberegler = slider
+bewertung, sterne = rating
+unterschrift = signature
+passwort, kennwort = password
+telefonnummer = phone number
+symbol, symbole = icons
+abstand, abstaende = spacing
+schrift, schriftart, schriftgroesse = typography
+dunkelmodus, dunkles design = dark mode
+barrierefreiheit = accessibility
+tastenkuerzel, tastenkombination = shortcut
+seitenzahlen, blaettern, seitennavigation = paging
+aufklappen, ausklappen, akkordeon = accordion
+werkzeugleiste, symbolleiste = toolbar
+leer, keine daten = empty
+gruppieren = group
+kopieren = copy
+drucken = print
+rueckgaengig = undo
+zeitstrahl, zeitleiste, verlauf = timeline
+profilbild = avatar
+suchvorschlaege = autocomplete
+startseite, uebersicht = dashboard
+impressum, datenschutz = cookie banner
+
+# ── The same thing in other words ───────────────────────────────────────────────────────────
+modals = modal
+pop up, popups = popup
+treeviews = treeview
+recurrence, recurring, repeats weekly, serientermin = recurring event
+gantt chart = gantt
+mud data grid = data grid
+mud button = button
+mud dialog = dialog
+mud select = select
+fluent button = button
+radzen data grid = data grid
+
+# ── What the library has no part for ────────────────────────────────────────────────────────
+!map | Map | /list | maps, map with locations, geographic map, google maps, leaflet, map pins, landkarte | There is no map: it needs a map engine and its tiles. Put the engine's element in a .card, with the places beside it in a .list.
+!gantt | Gantt chart | /timeline | gantt, gantt diagram, project schedule, task dependencies chart, gantt with dependencies | There is no Gantt chart. A run with its steps in order is /workflow-run, events in order are /timeline, and dates in a month are /calendar.
+!pivot-table | Pivot table | /table | pivot, pivot grid, cross table | There is no pivot table: summarise the data in the app and show the result as a table with totals.
+!barcode | Barcode | /qr | barcodes, scan a barcode, barcode scanner, ean code | There is no barcode and no scanner. A QR code is drawn by the library.
+!code-editor | Code editor | /code-blocks | monaco, code mirror, edit source code, json editor, sql editor | There is no code editor. Code is shown with /code-blocks, formatted text is written with /editor.
+!watermark | Watermark | /ribbon | water mark, page watermark, wasserzeichen | There is no watermark. A ribbon marks one card or page as a draft.
+!other-charts | Radar, funnel, waterfall and candlestick chart | /chart | radar chart, funnel chart, waterfall chart, candlestick chart, sankey diagram, treemap, bubble chart, polar chart | The library draws no chart of this kind. See /chart for the kinds it has; a bar chart usually answers the same question.

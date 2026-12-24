@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The rows of a tree keep a gap, so a picked row and the one the pointer is on never touch: between
@@ -17,10 +17,9 @@ public class TreeRowGapTests : ScriptTestBase
         </ul>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Rows_are_a_step_apart_between_siblings_and_down_into_a_branch()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         var gaps = await page.EvaluateAsync<double[]>("""
             () => {

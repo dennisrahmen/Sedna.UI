@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// The quiet texts — a placeholder, an empty editor's prompt, the dash of a stat that could not be
@@ -63,7 +63,7 @@ public class PlaceholderContrastTests
         foreach (Match rule in Rule.Matches(css))
         {
             var colour = Regex.Match(rule.Groups["body"].Value,
-                @"(?<![-\w])color\s*:\s*var\(\s*(?<t>--[a-z0-9-]+)\s*\)");
+                @"(?<![-\w])color\s*:\s*var\(\s*(?:--field-placeholder,\s*var\(\s*)?(?<t>--[a-z0-9-]+)\s*\)");
             if (!colour.Success) continue;
 
             foreach (var part in rule.Groups["selector"].Value.Split(','))

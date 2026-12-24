@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The signature pad from markup to value, asserted against <c>docs/signature.md</c>: a stroke drawn
@@ -77,20 +77,18 @@ public class SignatureTests : ScriptTestBase
             }
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_without_a_pad_never_downloads_the_module()
     {
-        if (NoBrowser) return;
         var page = await Open("<main><p>No pad here.</p></main>");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         Assert.DoesNotContain(Requests, r => r.Url.Contains("Sedna.UI.signature.js", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stroke_writes_the_field_with_input_then_change()
     {
-        if (NoBrowser) return;
         var page = await OpenPad();
         Assert.Equal("", await Value(page));
         Assert.Null(await page.GetAttributeAsync("#s", "data-signature-inked"));
@@ -121,10 +119,9 @@ public class SignatureTests : ScriptTestBase
         Assert.Equal(value, await page.EvaluateAsync<string>("() => new FormData(document.getElementById('f')).get('signature')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Undo_takes_the_last_stroke_and_clear_takes_every_stroke()
     {
-        if (NoBrowser) return;
         var page = await OpenPad();
         await Stroke(page, (0.1, 0.5), (0.4, 0.4));
         var first = await Value(page);
@@ -146,10 +143,9 @@ public class SignatureTests : ScriptTestBase
         Assert.Equal(0, (await Paint(page))[0]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dot_is_a_stroke()
     {
-        if (NoBrowser) return;
         var page = await OpenPad();
         var box = (await page.Locator("#pad").BoundingBoxAsync())!;
         await page.Mouse.ClickAsync(box.X + (box.Width / 2), box.Y + (box.Height / 2));
@@ -158,10 +154,9 @@ public class SignatureTests : ScriptTestBase
         Assert.True((await Paint(page))[0] > 0, "The dot was not drawn.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_new_size_redraws_the_same_strokes_scaled_to_it()
     {
-        if (NoBrowser) return;
         var page = await OpenPad();
         await Stroke(page, (0.2, 0.5), (0.5, 0.3), (0.8, 0.6));
         var value = await Value(page);
@@ -181,10 +176,9 @@ public class SignatureTests : ScriptTestBase
         Assert.Equal(before[2], after[2], 0.03);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_canvas_is_drawn_at_the_device_pixel_ratio()
     {
-        if (NoBrowser) return;
         var page = await OpenPad(scale: 2);
         var sizes = await page.EvaluateAsync<double[]>("""
             () => { const c = document.querySelector('#pad > canvas'), r = c.getBoundingClientRect(); return [c.width, r.width, c.height, r.height]; }
@@ -195,10 +189,9 @@ public class SignatureTests : ScriptTestBase
         Assert.Equal(3, sizes[1] / sizes[3], 1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_set_from_outside_is_drawn_and_its_strokes_can_be_undone()
     {
-        if (NoBrowser) return;
         var page = await OpenPad();
         await Js.Run(page, "() => { document.getElementById('v').value = 'M100 100Q200 50 300 100L400 150M500 200L500 200'; }");
 
@@ -212,10 +205,9 @@ public class SignatureTests : ScriptTestBase
 
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_form_reset_puts_a_textarea_field_and_the_pad_back()
     {
-        if (NoBrowser) return;
         // A hidden input's value is its default, so a reset leaves it; a textarea's is not.
         var (page, _) = await OpenStyled("""
             <form id="f" style="width:600px">
@@ -236,10 +228,9 @@ public class SignatureTests : ScriptTestBase
         Assert.Equal(0, (await Paint(page))[0]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_read_only_field_shows_its_signature_and_takes_no_stroke()
     {
-        if (NoBrowser) return;
         var page = await OpenPad(" readonly value=\"M100 100L400 200\"");
         Assert.NotNull(await page.GetAttributeAsync("#s", "data-signature-inked"));
         Assert.True((await Paint(page))[0] > 0, "The signature was not drawn.");
@@ -251,10 +242,9 @@ public class SignatureTests : ScriptTestBase
         Assert.Empty(await Events(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_disabled_field_takes_no_stroke_until_it_is_enabled()
     {
-        if (NoBrowser) return;
         var page = await OpenPad(" disabled");
         await Stroke(page, (0.2, 0.5), (0.8, 0.5));
         Assert.Equal("", await Value(page));
@@ -271,10 +261,9 @@ public class SignatureTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('undo').disabled && document.getElementById('clear').disabled");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_ink_is_its_token_and_follows_the_variant()
     {
-        if (NoBrowser) return;
         var page = await OpenPad();
         await Stroke(page, (0.1, 0.5), (0.9, 0.5));
 
@@ -302,10 +291,9 @@ public class SignatureTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_pad_is_an_image_named_by_the_app_and_its_edge_follows_the_field()
     {
-        if (NoBrowser) return;
         // A transition would hand back a colour on its way there.
         var page = await OpenPad(extraHead: "<style>*, *::before, *::after { transition: none !important; }</style>");
         Assert.Equal("img", await page.GetAttributeAsync("#pad", "role"));
@@ -336,10 +324,9 @@ public class SignatureTests : ScriptTestBase
         for (var i = 0; i < edges.Length; i += 2) Assert.Equal(edges[i + 1], edges[i]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Markup_without_a_field_is_reported_not_drawn()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""<div class="form-signature" id="s" data-signature data-signature-eager><div class="form-signature-pad" data-signature-pad aria-label="Signature"></div></div>""");
         await page.WaitForFunctionAsync("() => document.getElementById('s').dataset.signatureState === 'error'");
         Assert.Equal(0, await page.Locator("#s canvas").CountAsync());

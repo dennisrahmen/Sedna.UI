@@ -18,7 +18,8 @@ in step with any change to the surface.
 
 The parts are concatenated into **one** module and share its top-level scope. The build checks both:
 
-- **Only `00-imports.js` imports** — Quill, by relative path. Nothing is imported later.
+- **Only `00-imports.js` imports** — Quill, by relative path and with the module's own query, which is how
+  the loader asks for both again. Nothing is imported later.
 - **Only `99-exports.js` exports** — `attach` and `sweep`, for the loader. A script reaches an editor
   through `sednaUi.editor.get()`, never through an import of this file.
 
@@ -30,10 +31,15 @@ Everything an editor holds lives on its own object, `e`, made in `70-editor.js`.
 | `10` | reading the app's markup, and the formats it offers |
 | `12` | the formats whose value Quill writes into the HTML as it finds it — the code block's language, a table cell's row — held to the shape of a name |
 | `20` | the value — the textarea, loading, writing back, `required` |
+| `25` | the length limit — the count, and what is refused past it |
 | `30` | the toolbar |
 | `40` | the link form |
 | `45` | the slash menu — the app's `.menu` that "/" opens to turn a line into another block |
 | `50` | images and videos — their formats, the addresses kept, the media form, the paste |
+| `55` | the bar on a chosen image or video |
+| `60` | the horizontal rule |
+| `62` | Markdown shortcuts while typing |
+| `65` | mentions — the app's list that opens as a name is typed |
 | `70` | an editor: starting, its label and state, the handle, the bridge |
 | `99` | the exports |
 

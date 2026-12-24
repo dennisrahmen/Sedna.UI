@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.md.render</c> reads any source in time that grows no faster than the source: a
@@ -51,10 +51,9 @@ public class MarkdownBoundsTests : ScriptTestBase
         })
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_shape_costs_the_same_per_character_at_four_times_the_size()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var slow = await page.EvaluateAsync<string[]>($$"""
@@ -82,10 +81,9 @@ public class MarkdownBoundsTests : ScriptTestBase
         Assert.True(slow.Length == 0, "Shapes whose time grows faster than their size:\n  " + string.Join("\n  ", slow));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Items_nested_in_items_cost_the_same_at_twice_the_depth_as_a_linear_read()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         // A task item's first block is read once at every level, so a source one level deeper
@@ -106,10 +104,9 @@ public class MarkdownBoundsTests : ScriptTestBase
             Assert.True(ms[i + 1] < ms[i] * 40 && ms[i + 1] < 1000, $"depth 20 took {ms[i + 1]:0.0} ms against {ms[i]:0.0} ms at depth 8 (shape {i / 2})");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_expansion_path_writes_output_within_a_fixed_multiple_of_the_source()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var found = await page.EvaluateAsync<string[]>("""
@@ -147,10 +144,9 @@ public class MarkdownBoundsTests : ScriptTestBase
         Assert.True(found.Length == 0, string.Join("\n", found));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_document_that_uses_one_reference_often_or_holds_a_large_table_renders_whole()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var result = await page.EvaluateAsync<int[]>("""
@@ -169,10 +165,9 @@ public class MarkdownBoundsTests : ScriptTestBase
         Assert.Equal(0, result[3]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_destination_renders_whole_and_an_unfinished_one_stays_fast()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var result = await page.EvaluateAsync<double[]>("""
@@ -189,10 +184,9 @@ public class MarkdownBoundsTests : ScriptTestBase
         Assert.True(result[1] < 1500, $"an unfinished destination took {result[1]:0} ms");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Line_separators_end_a_line_and_nothing_makes_the_parser_stand_still()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var result = await page.EvaluateAsync<string[]>("""
@@ -224,10 +218,9 @@ public class MarkdownBoundsTests : ScriptTestBase
         Assert.True(result.Length == 0, string.Join("\n", result));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_with_the_name_of_an_object_member_as_a_reference_label_renders_it_as_text()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var html = await page.EvaluateAsync<string[]>("""
@@ -245,10 +238,9 @@ public class MarkdownBoundsTests : ScriptTestBase
         Assert.Contains("<a href=\"/a\"", html[7], StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Images_nested_as_deep_as_the_source_reads_do_not_overflow_the_stack()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var html = await page.EvaluateAsync<string>("""

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A rule that parses fine and silently loses to a more specific one is the failure mode no source scan can see. Three of these shipped before this existed.
@@ -12,11 +12,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class CascadeTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task Single_purpose_classes_are_not_outranked_by_the_rules_they_sit_beside()
     {
-        if (NoBrowser) return;
-
         var (page, problems) = await OpenStyled("<p>fixture</p>");
 
         // Each case is a class whose whole job is one property, placed inside the
@@ -42,17 +40,17 @@ public class CascadeTests : ScriptTestBase
              // The bar is the cell's ::before, drawn over the lines around the row.
              "#probe", "::before", "backgroundColor", "rgb(255, 107, 74)"),
 
-            // The caret is a real ::picker-icon box, and no background paints a second one.
+            // The caret is the ::picker-icon box cut to the shared shape.
             ("<select class='form-input form-select'><option>a</option></select>",
              "select", "::picker-icon",
-             "backgroundSize", "5px 5px, 5px 5px"),
+             "width", "10px"),
 
             // The input group's inner control must give up its own border, or the
             // group draws two nested ones.
             ("<div class='input-group'><input class='form-input' /></div>",
              ".input-group .form-input", "", "borderStyle", "none"),
 
-            // .tab--active must not change the box height, or the label jumps.
+            // A selected tab must not change the box height, or the label jumps.
             ("<div class='tabs'><button class='tab'>a</button></div>",
              ".tab", "", "borderBottomWidth", "2px")
         ];

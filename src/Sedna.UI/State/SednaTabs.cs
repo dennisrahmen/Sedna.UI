@@ -13,31 +13,41 @@ namespace Sedna.UI;
 /// </para>
 /// <code>
 /// &lt;div class="tabs" role="tablist" data-tabs="managed"&gt;
-///     &lt;button class="tab" type="button" @attributes="SednaTabs.Tab("open", _tab)" @onclick="() =&gt; _tab = "open""&gt;Open&lt;/button&gt;
-///     &lt;button class="tab" type="button" @attributes="SednaTabs.Tab("all", _tab)" @onclick="() =&gt; _tab = "all""&gt;All&lt;/button&gt;
+///     &lt;button class="tab" type="button" @attributes='SednaTabs.Tab("open", _tab)' @onclick='() =&gt; _tab = "open"'&gt;Open&lt;/button&gt;
+///     &lt;button class="tab" type="button" @attributes='SednaTabs.Tab("all", _tab)' @onclick='() =&gt; _tab = "all"'&gt;All&lt;/button&gt;
 /// &lt;/div&gt;
-/// &lt;div class="tab-panel" @attributes="SednaTabs.Panel("open", _tab)"&gt;…&lt;/div&gt;
-/// &lt;div class="tab-panel" @attributes="SednaTabs.Panel("all", _tab)"&gt;…&lt;/div&gt;
+/// &lt;div class="tab-panel" @attributes='SednaTabs.Panel("open", _tab)'&gt;…&lt;/div&gt;
+/// &lt;div class="tab-panel" @attributes='SednaTabs.Panel("all", _tab)'&gt;…&lt;/div&gt;
 /// </code>
 /// <para>
 /// Ids are <c>{prefix}-tab-{key}</c> and <c>{prefix}-panel-{key}</c>, so a tab and its panel
-/// name each other. Give each tablist on a page its own <c>prefix</c>.
+/// name each other. Give each tablist on a page its own <c>prefix</c>. Neither may hold a space:
+/// <c>aria-controls</c> reads one as the gap between two ids.
 /// </para>
 /// </remarks>
 public static class SednaTabs
 {
+    private static void InAnId(string value, string parameter)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value, parameter);
+        if (value.Any(char.IsWhiteSpace))
+            throw new ArgumentException($"\"{value}\" becomes part of an id, which cannot hold a space.", parameter);
+    }
+
     /// <summary>A tab's attributes: role, id, <c>aria-controls</c>, <c>aria-selected</c> and the roving <c>tabindex</c>.</summary>
     /// <param name="key">This tab's key.</param>
     /// <param name="selected">The app's selected key.</param>
     /// <param name="prefix">Keeps the ids of two tablists on one page apart.</param>
     /// <returns>The attributes, for <c>@attributes</c>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="key"/> or <paramref name="prefix"/> is empty or holds a space.</exception>
     /// <remarks>
     /// Only the selected tab is a tab stop (<c>tabindex="0"</c>), so <kbd>Tab</kbd> moves
     /// past the whole tablist; the arrows move within it.
     /// </remarks>
     public static IReadOnlyDictionary<string, object> Tab(string key, string? selected, string prefix = "tabs")
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        InAnId(key, nameof(key));
+        InAnId(prefix, nameof(prefix));
         var isSelected = string.Equals(key, selected, StringComparison.Ordinal);
         return new Dictionary<string, object>(StringComparer.Ordinal)
         {
@@ -55,9 +65,11 @@ public static class SednaTabs
     /// <param name="prefix">The same prefix its tab was given.</param>
     /// <param name="focusable">A panel of text only is a tab stop while it is shown (<c>tabindex</c> 0, and -1 when hidden), so the keyboard reaches its text.</param>
     /// <returns>The attributes, for <c>@attributes</c>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="key"/> or <paramref name="prefix"/> is empty or holds a space.</exception>
     public static IReadOnlyDictionary<string, object> Panel(string key, string? selected, string prefix = "tabs", bool focusable = false)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        InAnId(key, nameof(key));
+        InAnId(prefix, nameof(prefix));
         var shown = string.Equals(key, selected, StringComparison.Ordinal);
         var attributes = new Dictionary<string, object>(StringComparer.Ordinal)
         {

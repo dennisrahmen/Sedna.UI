@@ -9,11 +9,6 @@
      --expired        the session is gone from the server
      --error          an unhandled error reached the browser
 
-   This was two mechanisms: `.reconnect-*` rows for Blazor's connection UI, and a
-   separate block of rules on `#blazor-error-ui` for the framework's error bar.
-   Same strip, same position, same two severities, two vocabularies — and a reader
-   had to know both to style one bar. There is one family now.
-
    WHERE IT MOUNTS. Two framework-owned ids carry it. Neither is a library class:
    the app writes the id because the framework looks for that id.
 
@@ -135,7 +130,7 @@
    `.topbar-btn` and `.user-signout` already are.
 
    The fill is the semantic solid, which carries its family's own ink at AA in every
-   theme (white on warn 5.31, on danger 4.61 — docs/BRANDING.md §6). Hover is a
+   theme (docs/BRANDING.md §2.1). Hover is a
    ring in `currentColor` rather than a darker fill: the token set has no
    `--danger-hover`, because `.btn--danger` hovers on its tint, and a ring works
    on both palettes and in every theme without one. */
@@ -159,7 +154,7 @@
 }
 .status-bar-action i { font-size: var(--text-4); }
 .status-bar-action:hover { border-color: currentColor; text-decoration: none; }
-.status-bar-action:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
+.status-bar-action:focus-visible { outline-color: currentColor; }
 .status-bar--reconnecting .status-bar-action,
 .status-bar--paused .status-bar-action { background: var(--warn-solid); color: var(--warn-on-solid); }
 .status-bar--failed .status-bar-action,
@@ -191,8 +186,8 @@
     cursor: pointer;
 }
 .status-bar-action ~ .status-bar-dismiss { margin-inline-start: var(--space-3); }
-.status-bar-dismiss:hover { opacity: 1; }
-.status-bar-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
+.status-bar-dismiss:where(:not(:disabled, [aria-disabled="true"])):hover { opacity: 1; }
+.status-bar-dismiss:focus-visible { outline-color: currentColor; }
 
 /* Inside the reconnect modal, one row at a time. The id carries the specificity,
    so there is no !important here and nothing for an app to fight. */
@@ -206,9 +201,9 @@
 #components-reconnect-modal.components-reconnect-rejected .status-bar--expired      { display: flex; }
 #components-reconnect-modal.components-reconnect-resume-failed .status-bar--resume-failed { display: flex; }
 /* A failed resume with no row of its own reads as a failed reconnect. */
-#components-reconnect-modal.components-reconnect-resume-failed:not(:has(.status-bar--resume-failed))
-    .status-bar--failed { display: flex; }
+#components-reconnect-modal.components-reconnect-resume-failed .status-bar--failed { display: flex; }
+#components-reconnect-modal.components-reconnect-resume-failed:has(.status-bar--resume-failed) .status-bar--failed { display: none; }
 /* Paused with no row of its own falls back to reconnecting, rather than to an
    empty bar. */
-#components-reconnect-modal.components-reconnect-paused:not(:has(.status-bar--paused))
-    .status-bar--reconnecting { display: flex; }
+#components-reconnect-modal.components-reconnect-paused .status-bar--reconnecting { display: flex; }
+#components-reconnect-modal.components-reconnect-paused:has(.status-bar--paused) .status-bar--reconnecting { display: none; }

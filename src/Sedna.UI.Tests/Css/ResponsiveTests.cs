@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Layout media queries move geometry only, and the responsive rail mirrors the collapsed one.
@@ -42,7 +42,7 @@ public class ResponsiveTests
         "position-try-fallbacks", "position-visibility",
         "overflow", "overflow-x", "overflow-y", "z-index",
         "border-radius", "border-width", "border-style",
-        "font-size", "font-weight", "line-height", "letter-spacing",
+        "font-size", "font-weight", "line-height", "letter-spacing", "text-box",
         "text-align", "text-transform", "white-space", "text-overflow",
         // Switching motion off is not an appearance decision.
         "transition", "animation"

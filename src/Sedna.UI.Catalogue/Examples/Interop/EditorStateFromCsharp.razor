@@ -17,14 +17,10 @@
     <div class="toolbar">
         <div class="toolbar-filters">
             <button class="btn btn--sm" type="button" disabled="@_inReview" @onclick="AddVideo"><i class="ri-video-add-line"></i> <span>Add the training video</span></button>
-            @if (_inReview)
-            {
-                <button class="btn btn--sm" type="button" @onclick="BackToEditing"><i class="ri-edit-line"></i> <span>Back to editing</span></button>
-            }
-            else
-            {
-                <button class="btn btn--go btn--solid btn--sm" type="button" @onclick="SendForReview"><i class="ri-send-plane-line"></i> <span>Send for review</span></button>
-            }
+            @* One button for both states: in an @if of two, the pressed one goes and the focus with it. *@
+            <button class="btn btn--sm @(_inReview ? null : "btn--go btn--solid")" type="button" @onclick="@(_inReview ? BackToEditing : SendForReview)">
+                <i class="@(_inReview ? "ri-edit-line" : "ri-send-plane-line")"></i> <span>@(_inReview ? "Back to editing" : "Send for review")</span>
+            </button>
         </div>
         <span class="toolbar-count" role="status">@_status</span>
     </div>
@@ -36,7 +32,7 @@
             {
                 <li>
                     <div class="list-row">
-                        <i class="ri-image-line" aria-hidden="true"></i>
+                        <i class="ri-image-line"></i>
                         <span class="list-main">
                             <span class="list-title">@file.Name</span>
                             <span class="list-sub">@file.Type · @file.Bytes.ToString("N0") bytes read</span>

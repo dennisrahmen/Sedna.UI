@@ -1,7 +1,8 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
+using Sedna.UI.Tests.Script;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// Shipped code carries no feature query, vendor prefix or platform feature check unless a current
@@ -79,7 +80,12 @@ public class EngineNeedsTests
         new("48-form-numeric.css", "-webkit-calendar-picker-indicator", "Both",
             "Date input internals have only prefixed pseudo-elements in Chromium and WebKit.", 2),
         new("48-form-numeric.css", "-webkit-date-and-time-value", "Both",
-            "Date input internals have only prefixed pseudo-elements in Chromium and WebKit."),
+            "Date input internals have only prefixed pseudo-elements in Chromium and WebKit.", 2),
+        .. new[] { "", "-fields-wrapper", "-text", "-year-field", "-month-field", "-week-field", "-day-field", "-hour-field", "-minute-field", "-second-field", "-meridiem-field" }
+            .Select(part => new Need("48-form-numeric.css", "-webkit-datetime-edit" + part, "Both",
+                "Date input internals have only prefixed pseudo-elements in Chromium and WebKit.")),
+        new("48-form-numeric.css", "-webkit-text-fill-color", "Both",
+            "A disabled field's text is drawn in this property, which has no unprefixed form."),
         new("48-form-numeric.css", "-webkit-inner-spin-button", "Both",
             "Range track, thumb and number spin buttons have only prefixed pseudo-elements in Chromium and WebKit."),
         new("48-form-numeric.css", "-webkit-outer-spin-button", "Both",
@@ -162,6 +168,8 @@ public class EngineNeedsTests
             "Blocked storage or cookies throw in either engine; first paint falls back to the default.", 3),
         new("Sedna.UI.lib.module.js", "catch", "App value",
             "Blazor throws on an event name the app registered first; the app's registration stays."),
+        new("catalogue.js", "catch", "Both",
+            "The search index could not be fetched: the next use of the search asks again."),
         new("chart-parts/10-model.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("chart-parts/20-scale.js", "catch", "Both",
@@ -225,13 +233,11 @@ public class EngineNeedsTests
         new("js-parts/00-layer.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 3),
         new("js-parts/10-settings.js", "catch", "Both",
-            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 4),
+            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 5),
         new("js-parts/10-settings.js", "typeof fn !== 'function'", "App value",
             "A callback the app supplied may be absent."),
         new("js-parts/20-tips.js", "typeof api.gate === 'function'", "App value",
             "A callback the app supplied may be absent."),
-        new("js-parts/21-transfer.js", "x.f ? x.f() : null", "Both",
-            "The event target or a lookup result may be a document or text node, which has no closest, matches or querySelector.", 2),
         new("js-parts/22-grid.js", "'value' in editor", "App value",
             "Tests whether the app's object names a key, not what the engine has."),
         new("js-parts/22-grid.js", "catch", "Both",
@@ -269,12 +275,10 @@ public class EngineNeedsTests
         new("js-parts/26-move.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("js-parts/26-resize.js", "catch", "Both",
-            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
+            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 2),
         new("js-parts/27-output.js", "x.f ? x.f() : null", "Both",
             "The event target or a lookup result may be a document or text node, which has no closest, matches or querySelector."),
         new("js-parts/27-workflow.js", "x.f ? x.f() : null", "Both",
-            "The event target or a lookup result may be a document or text node, which has no closest, matches or querySelector."),
-        new("js-parts/29-carousel.js", "x.f ? x.f() : null", "Both",
             "The event target or a lookup result may be a document or text node, which has no closest, matches or querySelector."),
         new("js-parts/29-fragment.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
@@ -295,7 +299,7 @@ public class EngineNeedsTests
         new("js-parts/32-markdown-edit.js", "navigator.userAgent", "Both",
             "Apple platforms bind Home and End differently; no feature query tells them apart."),
         new("js-parts/40-interop.js", "catch", "Both",
-            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 6),
+            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 4),
         new("js-parts/41-spotlight.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("js-parts/41-spotlight.js", "typeof previous === 'function'", "App value",
@@ -307,7 +311,7 @@ public class EngineNeedsTests
         new("js-parts/42-modal.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 3),
         new("js-parts/42-surfaces.js", "catch", "Both",
-            "A surface module that fails to load or start is reported once; the page stays usable.", 4),
+            "A surface module that fails to load is asked for again and then reported; a canvas that holds a picture from another origin cannot be read. The page stays usable.", 8),
         new("js-parts/43-chart.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("js-parts/43-chart.js", "x.f ? x.f() : null", "Both",
@@ -332,6 +336,8 @@ public class EngineNeedsTests
             "The event target or a lookup result may be a document or text node, which has no closest, matches or querySelector."),
         new("orb-parts/20-colour.js", "CSS.supports(", "App value",
             "Validates a colour string the app supplied; not a floor-engine check."),
+        new("qr-parts/60-qr.js", "catch", "WebKit",
+            "ResizeObserver refuses the box 'device-pixel-content-box' there; the element is watched by its own box instead."),
         new("qr-parts/62-contrast.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("qr-parts/70-export.js", "catch", "Both",

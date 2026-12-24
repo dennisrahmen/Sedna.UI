@@ -106,8 +106,10 @@
     color: var(--fg);
     font-size: var(--text-4);
 }
+/* The item's own controls stand at its end, one under the other down the list. */
+.drag-item > .btn:last-child,
+.drag-item > .btn-group:last-child { margin-inline-start: auto; }
 .drag-item:has(> .drag-handle) { padding-inline-start: var(--space-2); }
-.drag-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .drag-item[aria-disabled="true"] {
     background: var(--surface-soft);
     color: var(--muted);
@@ -121,13 +123,15 @@
     padding: var(--space-4);
     text-align: center;
 }
+.drag-grid > .drag-item > .btn:last-child,
+.drag-grid > .drag-item > .btn-group:last-child { margin-inline-start: 0; }
 .drag-grid > .drag-item > i { font-size: var(--text-8); color: var(--muted); }
 
 /* The grip. As tall as the row, so a finger does not have to find a glyph. It is the top
    of its holder's local stacking (3), and the holder isolates it, so a positioned layer
    of the app's beside it at 2 or below lies under the grip, and the grip never paints
    over a pinned column or a sticky header around its row. */
-:where(:has(> .drag-handle)) { isolation: isolate; }
+:where(:not(:root):has(> .drag-handle)) { isolation: isolate; }
 .drag-handle {
     position: relative;
     z-index: 3;
@@ -148,7 +152,6 @@
     line-height: 1;
 }
 .drag-handle:hover { background: var(--bg-hover); color: var(--fg); }
-.drag-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 [aria-disabled="true"] > .drag-handle { color: var(--muted); background: none; }
 
 /* ── A board of lanes ───────────────────────────────────────────────────────
@@ -267,7 +270,7 @@
 [data-dragging="keyboard"] {
     outline: 2px solid var(--brand-soft);
     outline-offset: 2px;
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
 }
 
 /* ── Carrying a selection ───────────────────────────────────────────────────
@@ -291,7 +294,7 @@
     border-radius: var(--radius-pill);
     background: var(--brand-solid);
     color: var(--on-solid);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
     font-size: var(--text-2);
     font-weight: 600;
     font-variant-numeric: tabular-nums;

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.list-item</c> lays out one <c>.list-row</c> and the actions after it as one row: the row
@@ -38,11 +38,10 @@ public class ListItemTests : ScriptTestBase
     private async Task<Microsoft.Playwright.IPage> Open(string place, string items, string dir = "ltr") =>
         (await OpenStyled($"""<div dir="{dir}" style="width:360px;padding:20px">{Places[place].Replace("ITEMS", items, StringComparison.Ordinal)}</div>""")).Item1;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_row_takes_the_room_left_and_the_actions_end_on_the_rows_inset(string place, string dir)
     {
-        if (NoBrowser) return;
         var page = await Open(place, Items(), dir);
         var faults = await page.EvaluateAsync<string[]>("""
             () => {
@@ -77,14 +76,13 @@ public class ListItemTests : ScriptTestBase
     private static Task Still(Microsoft.Playwright.IPage page) =>
         page.AddStyleTagAsync(new() { Content = "* { transition: none !important; }" });
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("card", "#row")]
     [InlineData("card", "#action")]
     [InlineData("cards", "#row")]
     [InlineData("cards", "#action")]
     public async Task The_hover_covers_the_row_and_its_actions(string place, string over)
     {
-        if (NoBrowser) return;
         var page = await Open(place, Items());
         await Still(page);
         await page.HoverAsync("#plain .list-row");
@@ -97,13 +95,12 @@ public class ListItemTests : ScriptTestBase
         Assert.Equal(Clear, await page.EvaluateAsync<string>(Paint, "row"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("card", "aria-current")]
     [InlineData("card", "aria-selected")]
     [InlineData("cards", "aria-current")]
     public async Task The_selection_is_painted_on_the_item_and_the_focus_on_the_row(string place, string attribute)
     {
-        if (NoBrowser) return;
         var page = await Open(place, Items($"{attribute}='true'"));
         await Still(page);
         // The same state on a plain row, which is what the item has to look like.
@@ -127,18 +124,17 @@ public class ListItemTests : ScriptTestBase
         await page.FocusAsync("#plain .list-row");
         await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal("row", await page.EvaluateAsync<string>("() => document.activeElement.id"));
-        var focused = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('row')).boxShadow");
-        Assert.Contains("2px inset", focused, StringComparison.Ordinal);
+        var focused = await page.EvaluateAsync<string[]>("() => { const s = getComputedStyle(document.getElementById('row')); return [s.outlineStyle, s.outlineWidth, s.outlineOffset]; }");
+        Assert.Equal(["solid", "2px", "-2px"], focused);
         Assert.Equal(plain, await page.EvaluateAsync<string>(Paint, "item"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("disabled")]
     [InlineData("aria-disabled='true'")]
     [InlineData("aria-busy='true'")]
     public async Task A_row_that_cannot_be_used_takes_no_hover_and_its_actions_still_work(string state)
     {
-        if (NoBrowser) return;
         var page = await Open("card", Items(state, "button"));
         await Still(page);
         var rest = await page.EvaluateAsync<string>(Paint, "item");
@@ -147,10 +143,9 @@ public class ListItemTests : ScriptTestBase
         Assert.Equal("auto", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('action')).pointerEvents"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pressed_row_presses_the_item_and_a_pressed_action_does_not()
     {
-        if (NoBrowser) return;
         var page = await Open("card", Items("", "button"));
         await Still(page);
         await page.HoverAsync("#action");
@@ -164,10 +159,9 @@ public class ListItemTests : ScriptTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_outline_the_item_once()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open("card", Items("aria-current='true'"));
         await page.EmulateMediaAsync(new() { ForcedColors = Microsoft.Playwright.ForcedColors.Active });
         var r = await page.EvaluateAsync<string[]>("() => ['item', 'row'].map(id => getComputedStyle(document.getElementById(id)).outlineStyle)");
@@ -177,12 +171,11 @@ public class ListItemTests : ScriptTestBase
         Assert.Equal("solid", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('row')).outlineStyle"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", "3px")]
     [InlineData("rtl", "-3px")]
     public async Task The_selected_bar_is_at_the_inline_start(string dir, string offset)
     {
-        if (NoBrowser) return;
         var page = await Open("card", Items("aria-current='true'"), dir);
         await Js.Run(page, "() => document.querySelector('#plain .list-row').setAttribute('aria-current', 'true')");
         var shadows = await page.EvaluateAsync<string[]>("() => ['#item', '#plain .list-row'].map(s => getComputedStyle(document.querySelector(s)).boxShadow)");

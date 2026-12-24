@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What the drawing looks like once it has settled: groups that do not overlap, names where
@@ -70,12 +70,11 @@ public class GraphDrawingTests : GraphTestBase
         }
         """);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("force")]
     [InlineData("fcose")]
     public async Task Groups_inside_groups_come_out_clear_of_each_other_and_of_the_records_outside(string layout)
     {
-        if (NoBrowser) return;
         // A group is drawn around its records' names, which are held at their screen size —
         // so a layout measured at one zoom and seen at another grew its groups into each other.
         var page = await OpenGraph(Graph(inside: Sites, attrs: $"data-graph-eager data-graph-layout=\"{layout}\""));
@@ -108,13 +107,12 @@ public class GraphDrawingTests : GraphTestBase
         </ul>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("TB", "bottom", "center")]
     [InlineData("LR", "center", "right")]
     [InlineData("RL", "center", "left")]
     public async Task A_hierarchy_that_runs_sideways_writes_each_name_beside_its_record(string direction, string valign, string halign)
     {
-        if (NoBrowser) return;
         // A level of a sideways tree is a column: a name beneath each record would make the
         // column as tall as its records and their names, and the drawing a narrow band.
         var page = await OpenGraph(Graph(inside: Catalogue,
@@ -145,10 +143,9 @@ public class GraphDrawingTests : GraphTestBase
         </ul>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_layered_layout_draws_each_link_along_its_route_unless_the_app_chose_a_curve()
     {
-        if (NoBrowser) return;
         // A link that skips a rank drawn straight goes through the records in the ranks it
         // skips; the layout found a way round them, and that is what is drawn.
         var page = await OpenGraph(Graph(inside: Flow, attrs: "data-graph-eager data-graph-layout=\"dagre\" data-graph-nodes=\"box\""));
@@ -169,10 +166,9 @@ public class GraphDrawingTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Link_names_written_always_keep_their_size_on_screen_when_zoomed_out()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-edge-labels=\"always\""));
         await Ready(page);
         // Zoomed as a reader does, then the frame's size delivered: the graph's own first fit
@@ -186,10 +182,9 @@ public class GraphDrawingTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_search_match_is_ringed_in_the_text_colour_inside_a_halo_so_it_reads_on_every_tone()
     {
-        if (NoBrowser) return;
         // An accent ring alone disappears on a record whose tone is the accent's hue.
         var page = await OpenGraph(Graph(inside: Services + """
             <input type="search" data-graph-search id="find" aria-label="Find" />
@@ -253,12 +248,11 @@ public class GraphDrawingTests : GraphTestBase
 
     // The icon font writes `content: "\eb1c" / ""`; the record draws the glyph alone, never the
     // alternative text after it, so its ink stays well inside its square.
-    [Theory]
+    [BrowserTheory]
     [InlineData("dot")]
     [InlineData("box")]
     public async Task A_records_icon_is_drawn_as_its_one_glyph(string nodes)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Draft, attrs: $"data-graph-eager data-graph-layout=\"dagre\" data-graph-direction=\"LR\" data-graph-nodes=\"{nodes}\""));
         await Ready(page);
 
@@ -286,12 +280,11 @@ public class GraphDrawingTests : GraphTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dot")]
     [InlineData("box")]
     public async Task A_placeholder_is_drawn_unfilled_and_dashed_with_its_plus_in_its_tones_token(string nodes)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Draft, attrs: $"data-graph-eager data-graph-layout=\"dagre\" data-graph-direction=\"LR\" data-graph-nodes=\"{nodes}\""));
         await Ready(page);
 
@@ -313,10 +306,9 @@ public class GraphDrawingTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_placeholders_colour_follows_the_theme()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Draft, attrs: "data-graph-eager data-graph-nodes=\"box\""));
         await Ready(page);
         var before = await Eval<string>(page, "() => flat(cyOf('g').getElementById('next').style('border-color'))");

@@ -9,14 +9,11 @@ fix. [Open an issue](https://github.com/dennisrahmen/Sedna.UI/issues) with:
 - where it is used, and what you would otherwise write locally
 - whether an existing token or class nearly fits
 
-Adding a token, class or variant is a minor release. Renaming or removing one is major, so requests to
-rename are weighed against every app already using the old name.
-
-A release can also be major with nothing renamed or removed: changing an existing rule enough to move
-layout or colour, and making an existing app override stop working, both count. So does adding a class
-whose name a consuming app already styles — the two sets of declarations merge and the app's appearance
-changes with no error. Every release therefore lists the class names it adds, so you can grep your own
-stylesheets before bumping.
+Before 1.0.0 a breaking change ships as a minor release, and its notes list it first. From 1.0.0, adding a token, class
+or variant is minor, and renaming or removing one, or changing a rule enough to move layout or colour, is major. An
+added class whose name apps are likely to use already counts as breaking, because the two rules merge with no error.
+Every release lists the class names it adds, so you can grep your own stylesheets before bumping. The levels are in
+[docs/releasing.md](docs/releasing.md).
 
 Until a release lands, use an **app-prefixed** variable (`--myapp-…`) in your own stylesheet rather than a
 new bare `--` name, which a future library version could claim with a different meaning. Do not override
@@ -51,8 +48,8 @@ dotnet build Sedna.UI.slnx
 dotnet test  Sedna.UI.slnx
 ```
 
-The tests are source scans that enforce the design rules, not behaviour checks. If one fails it is
-telling you the change breaks a documented contract — read the failure message before working around it.
+The tests are source scans, component tests and browser tests. If one fails, the change breaks a documented
+contract — read the failure message before working around it.
 See [docs/development.md](docs/development.md) for what each guard covers.
 
 A pull request runs the whole suite on Linux, in Chromium and WebKit, and the coverage checks
@@ -88,6 +85,7 @@ A pull request runs the whole suite on Linux, in Chromium and WebKit, and the co
    generated, and a guard test rejects a hand-edit.
 2. Add or extend a catalogue page under `src/Sedna.UI.Catalogue/Components/Pages/`, with its
    example markup as a file under `Examples/`, and register the page in `CataloguePages`.
+   [Adding a catalogue page](docs/development.md#adding-a-catalogue-page) has every step.
 3. `dotnet test`.
 
 Conventions — naming, the token contract, the three tiers — are in [CLAUDE.md](CLAUDE.md). It is written for

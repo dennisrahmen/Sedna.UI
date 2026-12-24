@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What holds still: an avatar marked still moves in no state, and an indeterminate bar under
@@ -9,10 +9,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class StillStateTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task An_avatar_marked_still_does_not_swirl_in_any_state()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <span class="agent-avatar" id="moving" data-state="working" role="img" aria-label="Working"></span>
             <span class="agent-avatar agent-avatar--still" id="still" data-state="working" role="img" aria-label="Working"></span>
@@ -24,10 +23,9 @@ public class StillStateTests : ScriptTestBase
         Assert.Equal("none", names[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_indeterminate_bar_under_reduced_motion_is_striped_and_not_solid()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <div class="progress progress--indeterminate" id="bar" role="progressbar" aria-label="Loading"><div class="progress-bar" id="fill"></div></div>
             """, head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);

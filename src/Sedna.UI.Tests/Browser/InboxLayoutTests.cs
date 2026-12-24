@@ -2,7 +2,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The notification inbox: a closed panel stays closed, the panel fits its screen, the count
@@ -61,10 +61,9 @@ public class InboxLayoutTests : ScriptTestBase
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_closed_panel_stays_closed_and_the_bell_opens_it()
     {
-        if (NoBrowser) return;
         // `.inbox` lays out a panel, and a class that set `display` would outrank the UA's
         // rule for a closed popover and show it on every page load.
         var page = await OpenInbox();
@@ -75,14 +74,13 @@ public class InboxLayoutTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('inbox').matches(':popover-open')"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", 1280)]
     [InlineData("rtl", 1280)]
     [InlineData("ltr", 375)]
     [InlineData("rtl", 375)]
     public async Task The_panel_opens_under_the_bell_and_stays_on_the_screen(string dir, int width)
     {
-        if (NoBrowser) return;
         var page = await OpenInbox(dir, width);
         await page.Locator("#bell").ClickAsync();
         await Assertions.Expect(page.Locator("#inbox")).ToBeVisibleAsync();
@@ -105,12 +103,11 @@ public class InboxLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(item.Width - (panel.Width - 2)) < 1, "An item does not span the panel.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_count_sits_on_the_bells_end_corner_and_the_dot_before_the_time(string dir)
     {
-        if (NoBrowser) return;
         var page = await OpenInbox(dir);
         await page.Locator("#bell").ClickAsync();
         await Assertions.Expect(page.Locator("#inbox")).ToBeVisibleAsync();
@@ -152,10 +149,9 @@ public class InboxLayoutTests : ScriptTestBase
         Assert.True(probe.GetProperty("timeFromAvatar").GetDouble() > 0, "The time starts under the avatar, not beside it.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_row_opens_its_notification_and_its_controls_stay_its_own()
     {
-        if (NoBrowser) return;
         var page = await OpenInbox();
         await page.Locator("#bell").ClickAsync();
         await Assertions.Expect(page.Locator("#inbox")).ToBeVisibleAsync();
@@ -180,10 +176,9 @@ public class InboxLayoutTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('inbox').matches(':popover-open')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_list_scrolls_inside_the_panel()
     {
-        if (NoBrowser) return;
         var page = await OpenInbox(items: 12);
         await page.Locator("#bell").ClickAsync();
         await Assertions.Expect(page.Locator("#inbox")).ToBeVisibleAsync();
@@ -197,10 +192,9 @@ public class InboxLayoutTests : ScriptTestBase
         Assert.True(foot.Y + foot.Height <= panel.Y + panel.Height + 0.5, "The foot is pushed out of the panel.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_empty_count_is_a_dot()
     {
-        if (NoBrowser) return;
         var page = await OpenInbox();
         var size = await page.EvaluateAsync<double[]>("""
             () => {

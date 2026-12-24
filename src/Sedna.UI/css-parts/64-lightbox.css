@@ -136,9 +136,8 @@ dialog.lightbox::before {
 }
 .lightbox-prev { inset-inline-start: calc(var(--space-4) + var(--safe-inline-start)); }
 .lightbox-next { inset-inline-end: calc(var(--space-4) + var(--safe-inline-end)); }
-.lightbox-prev:hover, .lightbox-next:hover { background: var(--bg-elevated); color: var(--fg); }
-.lightbox-prev:focus-visible, .lightbox-next:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
-.lightbox-prev:disabled, .lightbox-next:disabled { opacity: 0.35; cursor: not-allowed; }
+.lightbox-prev:where(:not(:disabled, [aria-disabled="true"])):hover,
+.lightbox-next:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--bg-elevated); color: var(--fg); }
 
 .lightbox-caption {
     position: absolute;
@@ -171,4 +170,5 @@ dialog.lightbox::before {
 /* A bare picture loses its baseline gap. A `.media-frame` keeps its own display: it
    centres what it holds, a picture that does not fill it or a `.file-icon` alike. */
 .media-open > img { display: block; }
-.media-open:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+/* On a picture the ring is a step wider: what lies behind it is not a surface of the theme. */
+.media-open:focus-visible { outline-width: 3px; outline-offset: -3px; }

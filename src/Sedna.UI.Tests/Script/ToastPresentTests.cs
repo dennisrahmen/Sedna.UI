@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.toast.present</c>: a toast the app wrote in a <c>&lt;template&gt;</c>, shown in the
@@ -36,10 +36,9 @@ public class ToastPresentTests : ScriptTestBase
         </template>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_template_toast_joins_the_librarys_stack_with_its_slots_filled_as_text()
     {
-        if (NoBrowser) return;
         var page = await Open(Templates + "<a id='elsewhere' href='#'>Elsewhere</a>");
 
         var probe = await page.EvaluateAsync<JsonElement>("""
@@ -76,10 +75,9 @@ public class ToastPresentTests : ScriptTestBase
         Assert.Equal(0, probe.GetProperty("missing").GetInt32());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_result_is_the_value_of_the_control_pressed_and_null_for_any_other_end()
     {
-        if (NoBrowser) return;
         var page = await Open(Templates);
 
         await Js.Run(page, """
@@ -111,10 +109,9 @@ public class ToastPresentTests : ScriptTestBase
         Assert.Equal("review", await page.EvaluateAsync<string?>("() => sednaUi.toast.result(1)"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_body_still_navigates_and_ends_the_toast_with_its_value()
     {
-        if (NoBrowser) return;
         var page = await Open(Templates, serve: new Dictionary<string, Served>
         {
             ["/orders/4182"] = new("<p>ORD-4182</p>", "text/html; charset=utf-8"),
@@ -137,10 +134,9 @@ public class ToastPresentTests : ScriptTestBase
         Assert.Equal("open", await page.EvaluateAsync<string>("() => sessionStorage.getItem('ended')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Replacing_keeps_the_place_the_id_and_the_wait()
     {
-        if (NoBrowser) return;
         var page = await Open(Templates);
         var probe = await page.EvaluateAsync<JsonElement>("""
             () => {
@@ -161,10 +157,9 @@ public class ToastPresentTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => 'moreEnded' in window"));   // still waiting
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_template_toast_over_an_open_modal_is_inside_it_and_takes_the_click()
     {
-        if (NoBrowser) return;
         var page = await Open(Templates + """<dialog class="modal" id="dlg"><p>Editing</p></dialog>""");
         await Js.Run(page, "() => document.getElementById('dlg').showModal()");
         await Js.Run(page, "() => { sednaUi.toast.result(sednaUi.toast.present('review', { title: 'Check this' }, { timeout: 0 })).then(v => window.ended = v); }");
@@ -174,10 +169,9 @@ public class ToastPresentTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => window.ended === 'later'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_pointer_on_a_template_toast_holds_its_timer()
     {
-        if (NoBrowser) return;
         var page = await Open(Templates, clockPausedAt: new DateTime(2030, 1, 1));
         await page.EvaluateAsync<int>("() => sednaUi.toast.present('review', { title: 'Check this' }, { timeout: 1200 })");
         // The toast is shown once the live region has settled, on the paused clock too.

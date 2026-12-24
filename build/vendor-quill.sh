@@ -27,6 +27,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "--check" "$@"
+
 DEST="src/Sedna.UI/wwwroot/lib/quill"
 
 if [[ ! -d src/Sedna.UI ]]; then

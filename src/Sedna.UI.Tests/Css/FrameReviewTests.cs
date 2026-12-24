@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// What the frame review of the topbar, the sidebar's foot, the banner and the busy bar
@@ -14,6 +14,25 @@ public class FrameReviewTests : ScriptTestBase
     private const string Frames =
         "const frames = n => new Promise(r => { const step = k => k ? requestAnimationFrame(() => step(k - 1)) : r(); step(n); });";
 
+    // ── The brand's tile ───────────────────────────────────────────────────
+
+    [BrowserFact]
+    public async Task A_brand_tile_without_a_picture_is_the_brand_colour_and_one_with_a_picture_has_no_ground()
+    {
+        var (page, errors) = await OpenStyled(
+            """
+            <span id="ref" style="background: var(--brand-solid)"></span>
+            <div class="brand"><div class="brand-logo" id="plain"></div></div>
+            <div class="brand"><div class="brand-logo" id="drawn"><svg viewBox="0 0 8 8"></svg></div></div>
+            """);
+        var ground = await page.EvaluateAsync<string[]>(
+            "() => ['ref', 'plain', 'drawn'].map(id => getComputedStyle(document.getElementById(id)).backgroundColor)");
+
+        Assert.Equal(ground[0], ground[1]);
+        Assert.Equal(0, await ColourReader.Alpha(page, ground[2]));
+        Assert.Empty(errors);
+    }
+
     // ── The busy bar ───────────────────────────────────────────────────────
 
     /// <summary>
@@ -21,12 +40,11 @@ public class FrameReviewTests : ScriptTestBase
     /// the track less the bar. Its first and last frames therefore sit fully outside the track,
     /// or it pops in and vanishes before it leaves.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_busy_bar_enters_and_leaves_outside_its_track(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $"""<div dir="{dir}" style="width:400px"><div class="card" id="c" aria-busy="true" style="height:60px"><div class="card-body">Loading</div></div></div>""");
 
@@ -71,10 +89,9 @@ public class FrameReviewTests : ScriptTestBase
 
     // ── The header's dividers ──────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task One_token_recolours_every_divider_in_the_header()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div style="--topbar-border: rgb(255, 0, 0)">
@@ -103,10 +120,9 @@ public class FrameReviewTests : ScriptTestBase
 
     // ── A banner under the header ──────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_banner_under_the_header_carries_the_shadow_the_header_gives_up()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div class="bare-layout" style="height:200px">
@@ -189,10 +205,9 @@ public class FrameReviewTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_user_menu_and_the_app_switcher_keep_the_same_gap_whatever_the_header_height()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(HeaderPanels);
         await page.SetViewportSizeAsync(900, 500);
 
@@ -216,10 +231,9 @@ public class FrameReviewTests : ScriptTestBase
 
     // ── The app switcher's tile ────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task An_app_switcher_tile_is_as_deep_below_its_name_as_above_its_mark()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <nav class="app-switcher" aria-label="Apps" style="margin:20px">
@@ -242,10 +256,9 @@ public class FrameReviewTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_switcher_without_names_draws_the_marks_alone_and_keeps_the_names_readable_to_a_screen_reader()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <nav class="app-switcher app-switcher--icons" aria-label="Apps" style="margin:20px">
@@ -271,10 +284,9 @@ public class FrameReviewTests : ScriptTestBase
 
     // ── The sidebar's foot ─────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_separator_in_the_nav_tools_has_the_same_space_above_and_below()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """<div class="nav-tools" style="width:240px"><hr class="nav-tools-sep" id="sep"></div>""");
 

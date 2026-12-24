@@ -23,7 +23,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Files.Names" Title="Names cut in the middle" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Files.Names" Title="Names cut in the middle" Demo="ex-demo--block" Width="narrow">
         <p>
             A name written as plain text in <code>.file-name</code> (or <code>.file-item-name</code>, or
             <code>.form-file-name</code>) stays inside its box and ends in an ellipsis. But
@@ -48,7 +48,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Files.EmptyFolder" Title="Empty folder" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Files.EmptyFolder" Title="Empty folder" Demo="ex-demo--block" Width="wide">
         <p>
             An <a href="/empty-state"><code>.empty-state</code></a> where the table or the grid would
             be, with the path still above it so the reader knows which folder is empty, and the one
@@ -58,7 +58,7 @@
 </CatGroup>
 
 <CatGroup Title="Lists and attachments">
-    <CatExample TExample="Examples.Files.Recent" Title="File list" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Files.Recent" Title="File list" Demo="ex-demo--block" Width="card">
         <p>
             Where there are no columns to compare &mdash; recent files, a panel beside a record &mdash;
             the rows are a <a href="/list"><code>.list</code></a>: the icon leading, the name as the
@@ -68,7 +68,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Files.Attachments" Title="Record attachments" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Files.Attachments" Title="Record attachments" Demo="ex-demo--block" Width="card">
         <p>
             A <code>.file-list</code> of <code>.file-item</code> cards, each an <code>&lt;a&gt;</code>
             that downloads. <code>.file-item-main</code> stacks the name over its meta line, and
@@ -80,13 +80,13 @@
 </CatGroup>
 
 <CatGroup Title="Uploads">
-    <CatExample TExample="Examples.Files.Upload" Title="Upload progress" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Files.Upload" Title="Upload progress" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; drag a file onto it.</strong> The
             <a href="/form-file"><code>.dropzone</code></a> above, and one <code>.file-item</code> per
-            file under it. Uploading needs no modifier: a <a href="/progress"><code>.progress</code></a>
+            file under it. Uploading needs no state: a <a href="/progress"><code>.progress</code></a>
             in <code>.file-item-main</code> is the state and the size column says how far.
-            <code>.file-item--done</code>, <code>.file-item--warn</code> and <code>.file-item--error</code> colour the
+            <code>data-state</code> on the item &mdash; <code>done</code>, <code>warn</code>, <code>failed</code> &mdash; colours the
             <code>.file-item-status</code> glyph, whose shape says the same without the colour, and a
             failure's meta line says why. <code>.file-item-actions</code> holds what can be done to it
             now &mdash; cancel while it goes, retry when it failed, delete once it is there. Name every
@@ -94,23 +94,23 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Files.UploadControls" Title="Upload controls" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Files.UploadControls" Title="Upload controls" Demo="ex-demo--block" Width="card">
         <p>
             Each upload carries its own buttons in <code>.file-item-actions</code> &mdash; pause and cancel while
             it goes, resume when paused, retry when it failed &mdash; and a <code>.file-meta</code> under its bar
-            with how much is done, the speed and the time left. <code>.file-item--paused</code> takes the colour
+            with how much is done, the speed and the time left. <code>data-state="paused"</code> takes the colour
             out of the bar, so a stopped row does not read as a moving one. The app pauses, resumes and
             retries; the classes only say which.
         </p>
         <p>
             <code>.file-batch</code> is one line over the list: how far the whole batch has got, &ldquo;3 of
             5&rdquo;, and the buttons that act on all of it, with a bar along its foot.
-            <code>.file-batch--paused</code>, <code>--done</code>, <code>--warn</code> and <code>--error</code> colour its glyph and
-            bar as the item modifiers colour an item's. Keep the counts in words, not only in the bar.
+            The same <code>data-state</code> values as an item's colour its glyph and
+            bar. Keep the counts in words, not only in the bar.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Files.Waiting" Title="Pending attachments" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Files.Waiting" Title="Pending attachments" Demo="ex-demo--block" Width="card">
         <p>
             A picture waiting to go is a <code>.file-thumb</code>: the thumbnail with its remove button
             over the corner, beside the <a href="/chip">chips</a> of the other files. It is what a

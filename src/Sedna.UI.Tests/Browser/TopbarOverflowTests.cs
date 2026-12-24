@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// However much an app puts in its header, the user widget and the leading button stay whole and
@@ -72,11 +72,10 @@ public class TopbarOverflowTests : ScriptTestBase
                     return { left: r.left, right: r.right, width: r.width, natural: el.scrollWidth }; }
             """);
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Shells))]
     public async Task The_user_trigger_stays_whole_inside_a_phone_screen_under_an_overfull_header(string shell, string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shell(shell, dir));
         await page.SetViewportSizeAsync(375, 700);
         await Js.Settle(page);
@@ -100,10 +99,9 @@ public class TopbarOverflowTests : ScriptTestBase
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_header_with_room_keeps_every_button_at_its_full_width()
     {
-        if (NoBrowser) return;
         // The floor only acts when the bar is overfull: at desktop width nothing is shrunk.
         var (page, errors) = await OpenStyled(Shell("bare", "ltr"));
         await page.SetViewportSizeAsync(1280, 700);

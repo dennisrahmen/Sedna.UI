@@ -4,10 +4,11 @@
    its build, the rename script, the Stylelint config and the agent skill. Each snippet is a
    file under Examples/Tooling/. *@
 
-<CatHead Title="Upgrading and tooling" Tier="@CatHead.Tooling">
-    The package checks the app's own files as well as styling its pages: its build warns on a class a
+<CatHead Title="Upgrade tools" Tier="@CatHead.Tooling">
+    The package checks the app's own files as well as styling its pages: its build warns on a name a
     release renamed or removed, a script applies the renames, a Stylelint config keeps the app's CSS off
-    the library's classes, and a skill hands an agent the rules.
+    the library's classes, and a skill hands an agent the rules. <a href="/changes">What changed</a>
+    lists what each release added, renamed and removed.
 </CatHead>
 
 <div class="callout callout--info">
@@ -22,18 +23,23 @@
 
 <CatGroup Title="Class check">
     <p class="cat-lede">
-        On by default. After each build it reads the app's <code>.razor</code>, <code>.cshtml</code>,
-        <code>.html</code> and <code>.css</code> files and warns once per use of a class that no longer
-        exists, with the file and the line, so an IDE jumps to it.
+        On by default. Each build reads the app's markup, stylesheets, C# and scripts and warns once per use of
+        a class, a token, an attribute, a state illustration's id or a member that no longer exists, with the file
+        and the line, so an IDE jumps to it. It runs before the compiler, so a removed C# member is explained
+        beside the compiler's error.
     </p>
 
     <CatSnippet Name="Tooling/ClassCheckOutput.txt" Title="Reading the warnings">
         <p>
-            <code>SEDNAUI001</code> is a class a release renamed, with the class or classes that look the
-            same now; <code>SEDNAUI002</code> is a class a release removed with nothing alike. In markup a
-            class counts as a whole token, in a stylesheet as a selector, so <code>my-btn-go</code> and
-            <code>btn-go-x</code> are never reported. They stay warnings under
-            <code>TreatWarningsAsErrors</code>.
+            <code>SEDNAUI001</code> is a name a release renamed, with what to write now;
+            <code>SEDNAUI002</code> is a name a release removed, with what to use instead;
+            <code>SEDNAUI003</code> is a place to look at, because a class is completed at run time or a string may
+            be a class. A name counts only where it is one: an id, an address, a key or a sentence with the same
+            letters is never reported.
+        </p>
+        <p>
+            They stay warnings under <code>TreatWarningsAsErrors</code>. A build with <code>-warnaserror</code> makes
+            them errors, and the second line is the way through one upgrade.
         </p>
     </CatSnippet>
 
@@ -50,10 +56,15 @@
             It needs Python 3 and nothing else. Run it dry first, then let it write.
         </p>
         <p>
-            <code>--from</code> is the version the app had; <code>--to</code> defaults to the newest release in the package.
-            A class is replaced whole, never as a prefix, and one that became two is written as two
-            &mdash; two tokens in markup, one compound selector in a stylesheet. A class already on the
-            element is not written twice. A removed class is left alone: the release notes say what replaces it.
+            <code>--from</code> is the version the app had; <code>--to</code> defaults to the newest release in the package,
+            and <code>--exclude</code> leaves a folder or a file pattern out. A class that became two is written as two
+            &mdash; two words in markup, one compound selector in a stylesheet &mdash; and one that became an attribute
+            leaves the class list for it.
+        </p>
+        <p>
+            What the script cannot decide it lists at the end and leaves alone: a removed name with what to use, a class
+            completed at run time, a C# member, and the same letters in an id, an address or a sentence. A second run
+            changes nothing.
         </p>
     </CatSnippet>
 </CatGroup>
@@ -62,7 +73,7 @@
     <CatSnippet Name="Tooling/StylelintConfig.txt" Title="Extending the Stylelint config">
         <p>
             A config generated from the stylesheet of the same version. It reports a selector that names a
-            class the library owns and a colour literal anywhere but as a token's value in
+            class the library owns, a class or token a release renamed or removed, and a colour literal anywhere but as a token's value in
             <code>brand.css</code>, and holds <code>brand.css</code> to the tokens the library declares.
         </p>
         <p>
@@ -81,14 +92,14 @@
 
     <CatSnippet Name="Tooling/SkillInstall.txt" Title="Installing the agent skill">
         <p>
-            The rules an agent follows in a consuming app, as a skill: the same text as the
-            <code>CLAUDE.md</code> block in the repository's <code>docs/CLAUDE.consuming-app.md</code>, with
-            front matter.
+            The rules an agent follows in a consuming app, as a skill: the rules in the repository's
+            <code>docs/CLAUDE.consuming-app.md</code>, with front matter.
         </p>
         <p>
-            Copy the folder into the app's <code>.claude/skills/</code>. Use the skill or the
-            <code>CLAUDE.md</code> block, not both. Pair it with the <a href="/mcp-server">MCP server</a>,
-            which the skill tells the agent to use for every piece of markup.
+            Copy the folder into the app's <code>.claude/skills/</code>, and the short block at the top of
+            that document into the app's <code>CLAUDE.md</code>, which names the skill. Pair it with the
+            <a href="/mcp-server">MCP server</a>, which the skill tells the agent to use for every piece of
+            markup.
         </p>
     </CatSnippet>
 </CatGroup>

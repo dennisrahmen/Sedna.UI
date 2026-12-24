@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A grouped list's group folds from its head: the rows up to the next head go, the count
@@ -27,10 +27,9 @@ public class GroupFoldTests : ScriptTestBase
     private static Task<bool[]> Shown(IPage page) =>
         page.EvaluateAsync<bool[]>("() => ['a1', 'a2', 'b1', 'c1'].map(id => document.getElementById(id).getClientRects().length > 0)");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_folds_the_group_up_to_the_next_head_and_the_count_stays()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(List());
 
         await page.ClickAsync("#t1");
@@ -44,10 +43,9 @@ public class GroupFoldTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_rendered_folded_starts_folded_and_a_row_added_to_it_is_folded_too()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(List(expanded: "false"));
         Assert.Equal(new[] { false, false, true, true }, await Shown(page));
 
@@ -56,10 +54,9 @@ public class GroupFoldTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_toggle_leaves_the_click_to_the_app_and_follows_what_it_renders()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(List(mode: "=\"managed\""));
 
         await page.ClickAsync("#t1");
@@ -72,12 +69,11 @@ public class GroupFoldTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("() => document.getElementById('t1').closest('li').remove()")]
     [InlineData("() => { document.querySelectorAll('.sticky-group-head').forEach(h => h.remove()); }")]
     public async Task The_rows_of_a_folded_group_show_again_when_its_head_goes(string change)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(List(expanded: "false"));
         await page.WaitForFunctionAsync("() => document.getElementById('a1').hasAttribute('data-group-hidden')");
         await Js.Run(page, change);

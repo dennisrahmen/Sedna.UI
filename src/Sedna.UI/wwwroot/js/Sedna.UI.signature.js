@@ -183,13 +183,7 @@ let watching = false;
 function watchTheWorld() {
     if (watching) return;
     watching = true;
-    new MutationObserver(repaintAll).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class', 'style', 'data-theme', 'data-variant', 'data-cvd', 'data-contrast'],
-    });
-    for (const query of ['(prefers-color-scheme: dark)', '(forced-colors: active)', '(prefers-contrast: more)']) {
-        matchMedia(query).addEventListener('change', repaintAll);
-    }
+    window.sednaUi._.onTheme(repaintAll);
 }
 const sizes = new ResizeObserver(entries => {
     for (const e of entries) {
@@ -241,6 +235,7 @@ function attach(el) {
     canvas.setAttribute('aria-hidden', 'true');
     const probe = document.createElement('i');
     probe.hidden = true;
+    probe.style.forcedColorAdjust = 'none';
     pad.append(canvas, probe);
     const p = {
         el, pad, value, canvas, probe,
@@ -289,6 +284,7 @@ function sweep() {
         p.cleanups.forEach(fn => fn());
         p.canvas.remove();
         p.probe.remove();
+        p.el.removeAttribute('data-signature-state');
         delete p.el.__sednaSignature;
         delete p.pad.__sednaSignaturePad;
         delete p.value.__sednaSignaturePad;

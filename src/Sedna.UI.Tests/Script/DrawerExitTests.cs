@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A drawer or a sheet leaves the way it came: the panel slides out over the same duration, from
@@ -201,12 +201,10 @@ public class DrawerExitTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Routes))]
     public async Task The_panel_and_its_backdrop_leave_together_by_every_route(string markup, string route)
     {
-        if (NoBrowser) return;
-
         var (page, errors, restMove, restDim, extent) = await Opened(markup);
 
         await Close(page, route);
@@ -216,11 +214,10 @@ public class DrawerExitTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Dialogs))]
     public async Task Every_drawer_and_sheet_slides_out_from_where_it_rests(string markup)
     {
-        if (NoBrowser) return;
         var (page, errors, restMove, restDim, extent) = await Opened(markup);
 
         await Close(page, "button");
@@ -230,10 +227,9 @@ public class DrawerExitTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Reduced_motion_closes_it_at_once()
     {
-        if (NoBrowser) return;
         var page = await Open(
             $"""<dialog id="d" class="drawer sheet" data-sheet data-sheet-snap="50%">{Panel}</dialog>""",
             head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);

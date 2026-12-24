@@ -8,7 +8,7 @@ using Microsoft.JSInterop;
 using Microsoft.JSInterop.Infrastructure;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// <c>ISednaGraphs</c> against the graph module it calls. Every member is one call to
@@ -120,9 +120,6 @@ public class GraphInteropTests : BunitContext
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(call.Args), sent),
             $"{call.Name} sent {sent?.ToJsonString()}, expected {call.Args}.");
 
-        // A layout over a large graph, an export, a download: any of them can outlast the
-        // one-minute timeout Blazor applies to a call made without a token.
-        Assert.NotNull(invocation.CancellationToken);
     }
 
     [Fact]

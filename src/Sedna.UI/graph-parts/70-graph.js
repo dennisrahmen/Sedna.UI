@@ -263,10 +263,13 @@ function nodeDetail(ele, extra) {
    it is built from has changed: one of the options it reads, the app's own rules, or a
    colour (`force`, from a repaint). Laying the drawing out again, or changing an option the
    stylesheet does not read, restyles nothing. */
-const STYLE_OPTIONS = ['nodes', 'layout', 'direction', 'curve', 'curveChosen', 'edgeLabels', 'arrows', 'colourBy', 'veil'];
+const STYLE_OPTIONS = ['nodes', 'layout', 'direction', 'curve', 'curveChosen', 'edgeLabels', 'arrows', 'colourBy', 'veil', 'links'];
+/* How many links, as far as the stylesheet cares: every count it draws at full strength is one. */
+const linksOf = g => (linkStrength(g.model.edges.length) === 1 ? 0 : Math.round(g.model.edges.length / 200) * 200);
 const styleKeyOf = o => STYLE_OPTIONS.map(k => String(o[k])).join('|');
 
 function restyle(g, force) {
+    if (g.model) g.options.links = linksOf(g);
     const key = styleKeyOf(g.options);
     if (force || key !== g.styleKey) {
         g.styleKey = key;
@@ -284,6 +287,7 @@ function colouring(g) {
 function changed(g) {
     // Taken down while what changed it was still under way: there is no one to tell.
     if (g.disposed) return null;
+    restyle(g);
     const s = stats(g);
     const empty = g.model.nodes.length === 0;
     // Still waiting for the records a call will bring: the wait stays up, not "empty".
@@ -684,6 +688,15 @@ function repaint(g) {
     g.minimap?.now();
 }
 
+/* The canvas painted at once rather than at the engine's next frame, which does not come
+   before the browser takes the page for paper. */
+function paintNow(g) {
+    const r = g.cy.container() ? g.cy.renderer() : null;
+    if (!r?.data?.canvasNeedsRedraw) return;
+    r.data.canvasNeedsRedraw.fill(true);
+    r.render({});
+}
+
 function wire(g) {
     const cy = g.cy;
     const el = g.el;
@@ -867,14 +880,8 @@ function wire(g) {
     // contrast — and the canvas is the one surface CSS cannot reach.
     let paint = 0;
     const soon = () => { clearTimeout(paint); paint = setTimeout(() => repaint(g), 16); };
-    const theme = new MutationObserver(soon);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-variant', 'data-cvd', 'data-density', 'class', 'style'] });
-    g.observers.push(theme);
-    for (const q of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
-        const mq = window.matchMedia(q);
-        mq.addEventListener('change', soon);
-        g.listeners.push(() => mq.removeEventListener('change', soon));
-    }
+    // `now` before the page is printed: the paper is drawn from what is on the canvas then.
+    g.listeners.push(window.sednaUi._.onTheme(now => { if (now) { repaint(g); paintNow(g); } else soon(); }));
     g.listeners.push(() => clearTimeout(paint));
 
     // A run's motion (43-run.js) stops in a tab nobody is looking at and for a reader who
@@ -975,6 +982,7 @@ async function start(g) {
     if (g.disposed) return;
 
     const count = g.model.nodes.length + g.model.edges.length;
+    g.options.links = linksOf(g);
     declareEngineStyle();
     g.cy = cytoscape({
         headless: true,

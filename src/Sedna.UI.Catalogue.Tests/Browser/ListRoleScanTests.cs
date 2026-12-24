@@ -37,11 +37,11 @@ public class ListRoleScanTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task A_list_without_markers_carries_the_list_role(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         try
         {

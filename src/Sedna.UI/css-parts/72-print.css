@@ -35,15 +35,14 @@
     .dropzone--page,
     .fab-dial,
     .drawer,
-    .drawer-scrim,
     .spotlight-hole,
     .spotlight-tip,
     .status-bar,
     .page-banner,
-    .modal-backdrop,
     .page-head-actions,
     .form-actions,
     .code-block-copy,
+    .code-block-lip,
     .confirmation-panel [data-copy],
     .chat-launcher,
     .chat-flyover,
@@ -142,6 +141,9 @@
     .diff-body { overflow: visible; }
     .diff-code { white-space: pre-wrap; overflow-wrap: anywhere; }
     .diff-table tr { break-inside: avoid; }
+    /* Code does the same, and a clamped block prints in full, across pages where it is long. */
+    .code-block pre { max-height: none; overflow: visible; padding-block-end: var(--space-6); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .code-block { break-inside: auto; }
     /* A PDF frame has nothing to print — the document prints from its own viewer. */
     .pdf-frame { display: none; }
     /* A signature prints as signed, without the buttons that changed it; a QR code
@@ -152,3 +154,18 @@
     /* Headings should not be the last line on a page. */
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
 }
+
+/* A part that is its own paint and nothing else: a bar, a ring, a key. A browser leaves
+   backgrounds out unless it is told that one is the content. The same parts opt out of
+   forced colours for the same reason (71-forced-colors.css). */
+.progress,
+.progress-ring,
+.context-ring,
+.meter,
+.stack-bar,
+.stack-bar-swatch,
+.bar-list-track,
+.cal-day--marked::after,
+.workflow-node-icon,
+.chart-swatch,
+.graph-swatch { print-color-adjust: exact; }

@@ -1,24 +1,21 @@
-@if (_signedOut)
-{
-    <div class="alert alert--danger" role="alert">
-        <i class="ri-lock-line"></i>
+@* One alert for both states, so its button stays in the page and keeps the focus. *@
+<div class="alert @(_signedOut ? "alert--danger" : "alert--warn")" role="@(_signedOut ? "alert" : "status")">
+    <i class="@(_signedOut ? "ri-lock-line" : "ri-timer-line")"></i>
+    @if (_signedOut)
+    {
         <span>You were signed out to keep this account safe.</span>
-        <button class="btn btn--sm sedna-push" type="button" @onclick="StaySignedIn">Sign in again</button>
-    </div>
-}
-else
-{
-    <div class="alert alert--warn" role="status">
-        <i class="ri-timer-line"></i>
+    }
+    else
+    {
         <span>
             Your session ends in
             <time datetime="@_until.ToString("O")" data-countdown @onsedna-countdown-end="SignedOut"
                   data-minutes-one="{n} minute" data-minutes="{n} minutes"
                   data-seconds-one="{n} second" data-seconds="{n} seconds">@Remaining</time>.
         </span>
-        <button class="btn btn--sm sedna-push" type="button" @onclick="StaySignedIn">Stay signed in</button>
-    </div>
-}
+    }
+    <button class="btn btn--sm sedna-push" type="button" @onclick="StaySignedIn">@(_signedOut ? "Sign in again" : "Stay signed in")</button>
+</div>
 
 @code {
     // The server's own deadline. The browser counts down to it; the server still ends the

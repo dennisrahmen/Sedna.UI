@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What a finger and a long row need from the stylesheet: grips that claim the touch, buttons
@@ -10,10 +10,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class TouchAndStripTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task Every_grip_a_script_drags_claims_the_touch_whatever_class_it_has()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div id="a" class="app-grip" data-resize="--w" role="separator" aria-orientation="vertical" tabindex="0"></div>
             <canvas id="b" class="app-minimap" data-graph-minimap></canvas>
@@ -25,10 +24,9 @@ public class TouchAndStripTests : ScriptTestBase
         Assert.Equal(["none", "none", "manipulation"], r);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Button_deck_dots_are_at_least_24px_apart_centre_to_centre()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="deck-dots" style="width:300px">
               <button class="deck-dot" type="button" aria-label="1" aria-current="true"></button>
@@ -43,10 +41,9 @@ public class TouchAndStripTests : ScriptTestBase
             Assert.True(centres[i] - centres[i - 1] >= 24, $"Dots {i} and {i + 1} are {centres[i] - centres[i - 1]}px apart.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_strip_fades_the_end_that_has_more_past_it()
     {
-        if (NoBrowser) return;
         var tabs = string.Concat(Enumerable.Range(1, 12).Select(i => $"<button class=\"tab\" type=\"button\">Section number {i}</button>"));
         var (page, _) = await OpenStyled($"<div class=\"tabs\" id=\"strip\" style=\"width:300px\">{tabs}</div>");
         if (await page.EvaluateAsync<bool>("() => !CSS.supports('animation-timeline: scroll()')")) return;
@@ -62,10 +59,9 @@ public class TouchAndStripTests : ScriptTestBase
         Assert.Equal("0px", await page.EvaluateAsync<string>(Read("--strip-fade-end")));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stagger_counts_a_rows_own_place_and_not_one_inherited()
     {
-        if (NoBrowser) return;
         // The rows from the thirteenth on have no place of their own to name, so they would take
         // the one their parent row carries.
         var rows = string.Concat(Enumerable.Range(1, 14).Select(i => $"<li>r{i}</li>"));
@@ -88,10 +84,9 @@ public class TouchAndStripTests : ScriptTestBase
 
     private static string Normalise(string seconds) => double.Parse(seconds.TrimEnd('s'), System.Globalization.CultureInfo.InvariantCulture).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_strip_does_not_fade_in_forced_colours()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var tabs = string.Concat(Enumerable.Range(1, 12).Select(i => $"<button class=\"tab\" type=\"button\">Section number {i}</button>"));
         var page = await Open($"<div class=\"tabs\" id=\"strip\" style=\"width:300px\">{tabs}</div>", head: StylesheetTag, forcedColors: Microsoft.Playwright.ForcedColors.Active);
         if (await page.EvaluateAsync<bool>("() => !CSS.supports('animation-timeline: scroll()') || !matchMedia('(forced-colors: active)').matches")) return;
@@ -100,10 +95,9 @@ public class TouchAndStripTests : ScriptTestBase
         Assert.Equal("0px", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('strip')).getPropertyValue('--strip-fade-start')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_strip_fade_is_released_when_the_strip_stops_overflowing()
     {
-        if (NoBrowser) return;
         var tabs = string.Concat(Enumerable.Range(1, 12).Select(i => $"<button class=\"tab\" type=\"button\">Section number {i}</button>"));
         var (page, _) = await OpenStyled($"<div class=\"tabs\" id=\"strip\" style=\"width:300px\">{tabs}</div>");
         if (await page.EvaluateAsync<bool>("() => !CSS.supports('animation-timeline: scroll()')")) return;

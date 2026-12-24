@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A stat's words stand the same distance from the start of their tile as from its top and its
@@ -39,11 +39,10 @@ public class StatInkTests : ScriptTestBase
         { "small value, toned", $"""<div class="stat-row" style="width:640px; align-items:start"><div class="stat stat--sm stat--info" id="s">{Tile}</div><div class="stat">{Tile}</div></div>""", "#s" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_label_stands_as_far_from_the_top_as_from_the_start_and_the_figure_from_the_foot(string name, string markup, string box)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div style="padding:32px">{markup}</div>""", deviceScaleFactor: Ink.Scale);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);

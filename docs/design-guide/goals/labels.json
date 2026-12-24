@@ -17,7 +17,7 @@
     "phrases": [ "category tag", "colour coded label", "type label", "categorical colours" ],
     "answer": [
       { "page": "/badge#categorical-hues", "role": "primary" },
-      { "page": "/badge#tone-and-emphasis", "role": "part" }
+      { "page": "/badge#badge-tones-and-emphasis", "role": "part" }
     ],
     "how": ".badge--cyan, --orange and --teal mean nothing but different, for a type, a queue or a source. Reach for them only after the semantic set does not fit.",
     "avoid": "Giving a category a semantic tone, which reads as good or bad."
@@ -39,7 +39,7 @@
     "answer": [
       { "page": "/badge#ai-label-on-a-value", "role": "primary" },
       { "page": "/popover#from-a-button", "role": "part" },
-      { "page": "/agent-status#confidence", "role": "part" }
+      { "page": "/agent-status#confidence-of-an-answer", "role": "part" }
     ],
     "how": "A .badge-ai button after the value opens a popover saying which agent, from what, how sure, and what was there before, with Revert to the original at its foot. .badge-ai--icon is the sparkle alone, named by a visually hidden span.",
     "avoid": "Marking a generated value with no way to see why or to undo it."
@@ -53,7 +53,7 @@
       { "page": "/chip#filter-sets", "role": "part" },
       { "page": "/toolbar#filters-and-a-count", "role": "part" }
     ],
-    "how": "A .chip-set under the toolbar with one .chip--active per filter in force, each with a .chip-dismiss button named after the value it removes, then Clear all. The toolbar changes the filters; the chips say what is applied.",
+    "how": "A .chip-set under the toolbar with one .chip.chip--brand per filter in force, each with a .chip-dismiss button named after the value it removes, then Clear all. The toolbar changes the filters; the chips say what is applied.",
     "avoid": "A bare × with no name on the remove button: a screen reader hears only \"button\"."
   },
   {
@@ -99,8 +99,8 @@
       { "page": "/avatar#acting-as-in-a-list", "role": "part" },
       { "page": "/topbar#user-menu", "role": "part" }
     ],
-    "how": "The user widget shows the person being acted as, .avatar--ring-warn on the avatar and an Acting as badge in place of the e-mail line; its menu says who is really signed in and offers the way back. In a user list the same ring and badge mark that person.",
-    "avoid": "A ring with no words: write Acting as beside it, and on the trigger's aria-label where a phone hides the badge."
+    "how": "The user widget shows the name and e-mail of the person being acted as, .avatar--ring-warn on the .user-avatar and Acting as in the trigger's aria-label; its menu says who is really signed in and offers the way back. In a user list the same ring and a .badge--warn that says Acting as mark that person.",
+    "avoid": "A ring with no words: write Acting as beside it in a list, and in the trigger's aria-label in the header."
   },
   {
     "id": "list-people",
@@ -124,5 +124,38 @@
     ],
     "how": "A .health-badge with its dot and a word, where live, streaming and connecting pulse and idle, degraded and down stand still, and a .stale beside the figure it dates, turned --warn when it is too old to trust.",
     "avoid": "A dot with no word, which says nothing to a reader who cannot tell the colours apart."
+  },
+  {
+    "id": "show-an-unread-count",
+    "goal": "Let the user see on an icon how many things are waiting",
+    "phrases": [ "badge on an icon", "notification dot", "count on the bell", "red dot on an avatar" ],
+    "answer": [
+      { "page": "/count#on-an-icon", "role": "primary" },
+      { "page": "/notifications#bell-and-unread-count", "role": "part" }
+    ],
+    "how": "The count sits on the corner of the icon button, and the button's accessible name says the number in words.",
+    "avoid": "A number with no words for a screen reader."
+  },
+  {
+    "id": "show-keyboard-shortcuts",
+    "goal": "Let the user look up the keyboard shortcuts",
+    "phrases": [ "keyboard shortcuts", "shortcut list", "hotkey help", "show which key to press", "keyboard cheat sheet" ],
+    "answer": [
+      { "page": "/kbd#shortcut-list", "role": "primary" },
+      { "page": "/modal#native-dialog", "role": "part" }
+    ],
+    "how": "One row per command with its keys at the end, in a dialog the reader can open from anywhere.",
+    "avoid": "Keys written as plain text, which read as part of the sentence."
+  },
+  {
+    "id": "mark-a-card-as-new",
+    "goal": "Let the user spot the card that is new, in beta or retiring",
+    "phrases": [ "corner ribbon", "new label on a card", "beta badge on a tile", "ribbon across a corner" ],
+    "answer": [
+      { "page": "/ribbon#band-across-the-corner", "role": "primary" },
+      { "page": "/card", "role": "part" }
+    ],
+    "how": "The card is the .ribbon-host and the ribbon holds one or two words about the whole card.",
+    "avoid": "A ribbon on every card, so none stands out."
   }
 ]

@@ -61,8 +61,8 @@ function minimap(g, canvas) {
 
         const edges = cy.edges().not('.hidden');
         if (edges.length < 6000) {
-            ctx.strokeStyle = p.line;
-            ctx.globalAlpha = 0.35;
+            ctx.strokeStyle = p.link;
+            ctx.globalAlpha = 0.6 * linkStrength(edges.length);
             ctx.lineWidth = Math.max(0.5, dpr * 0.6);
             ctx.beginPath();
             edges.forEach(e => {

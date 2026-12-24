@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// An anchored panel is closed by a scroll that moves its trigger, and left alone
@@ -59,10 +59,9 @@ public class AnchoredPanelTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_that_moves_the_trigger_closes_the_menu()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         Assert.True(await page.EvaluateAsync<bool>(ClickTheToggle), "The menu did not open.");
@@ -87,10 +86,9 @@ public class AnchoredPanelTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_that_does_not_move_the_trigger_leaves_the_menu_open()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         Assert.True(await page.EvaluateAsync<bool>(ClickTheToggle), "The menu did not open.");
@@ -114,11 +112,9 @@ public class AnchoredPanelTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_panels_own_scrolling_leaves_it_open()
     {
-        if (NoBrowser) return;
-
         // A menu tall enough to scroll itself. Without the guard in 22-anchored.js
         // the first wheel inside a long menu would dismiss it.
         var (page, errors) = await OpenStyled(
@@ -157,10 +153,9 @@ public class AnchoredPanelTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_popover_closes_on_a_scroll_that_moves_its_invoker()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div id="host" style="height:180px; overflow-y:auto; border:1px solid #888">
@@ -241,10 +236,9 @@ public class AnchoredPanelTests : ScriptTestBase
             }
             """, id);
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_a_dropdown_is_a_sheet_on_the_bottom_edge_and_a_press_above_it_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(PhoneFixture);
         await page.SetViewportSizeAsync(375, 700);
 
@@ -268,10 +262,9 @@ public class AnchoredPanelTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_a_menu_at_the_pointer_and_a_combo_panel_are_sheets_too()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(PhoneFixture);
         await page.SetViewportSizeAsync(375, 700);
 
@@ -294,10 +287,9 @@ public class AnchoredPanelTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_wide_screen_the_same_dropdown_stays_anchored_under_its_trigger()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(PhoneFixture);
         await page.SetViewportSizeAsync(1024, 700);
 
@@ -314,12 +306,11 @@ public class AnchoredPanelTests : ScriptTestBase
 
     // ── A speed dial ────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(375)]
     [InlineData(1280)]
     public async Task A_speed_dial_fans_its_actions_out_above_the_button_at_its_end_edge(int width)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="menu-anchor fab-dial">
               <button class="fab fab--icon" id="fab" type="button" data-menu-toggle aria-expanded="false" aria-label="Create"><i class="ri-add-line"></i></button>

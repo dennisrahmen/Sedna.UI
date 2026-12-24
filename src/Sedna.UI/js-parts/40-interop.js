@@ -53,12 +53,71 @@
 
        The window as well, always: under .layout--flow on a phone the document is the
        scroller, and for a page that is not inside the frame — a bare-layout sign-in
-       screen — it is the only one. */
-    ui.scrollPageTop = function () {
-        var page = document.querySelector('.page, .full-layout--panes');
+       screen — it is the only one.
+
+       Back and Forward are the exception. The browser keeps the window's position for each
+       entry of the history and knows nothing of a box inside the page, so the position of the
+       page column is kept here, and a reader who goes back stands where they left. The call
+       from LocationChanged leaves that alone. It ends when the reader acts, or when anything
+       scrolls the page up: the app to a record, a screen reader through the text. */
+    var RETURN_MS = 5000;    // how long a page that is still rendering is brought back to its place
+    var left = new Map();    // the key of a history entry -> where its page stood
+    var back = null;         // after Back or Forward, until settled: where the page and the window
+                             // stood, `at` where they were last put, the observer and its timer
+
+    function pageColumn() { return document.querySelector('.page, .full-layout--panes'); }
+
+    // Whether something scrolled a box up from where it was put. One whose content became shorter
+    // stands at its end instead.
+    function scrolledUp(box, from) { return box.scrollTop < from - 1 && box.scrollTop < box.scrollHeight - box.clientHeight - 1; }
+
+    // A page still being rendered is too short to stand where it stood, so this runs again with
+    // each change to it.
+    function restore() {
+        var page = pageColumn(), root = document.scrollingElement, at = back.at;
+        if (at && ((page && page === at.el && scrolledUp(page, at.page)) || scrolledUp(root, at.win))) { settled(); return; }
+        if (page && page.scrollTop < back.page) page.scrollTop = back.page;
+        if (root.scrollTop < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+        back.at = { el: page, page: page ? page.scrollTop : 0, win: root.scrollTop };
+    }
+    function settled() {
+        if (!back) return;
+        back.observer.disconnect();
+        clearTimeout(back.timer);
+        back = null;
+    }
+    function toTop() {
+        var page = pageColumn();
         if (page) page.scrollTop = 0;
         window.scrollTo(0, 0);
+    }
+
+    // Without the Navigation API a page starts at the top after Back, as after any other move.
+    if (window.navigation) navigation.addEventListener('currententrychange', function (e) {
+        // An entry rewritten in place has the same key, and is not somewhere else.
+        if (!e.navigationType || e.navigationType === 'replace') return;
+        settled();
+        var page = pageColumn(), now = navigation.currentEntry;
+        left.set(e.from.key, { page: page ? page.scrollTop : 0, win: window.scrollY });
+        var was = e.navigationType === 'traverse' && now ? left.get(now.key) : null;
+        if (!was) return;
+        back = { page: was.page, win: was.win, observer: new MutationObserver(restore), timer: setTimeout(settled, RETURN_MS) };
+        back.observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
+    });
+    // The reader who scrolls or presses goes on from where they are. A press a screen reader
+    // makes is a click alone.
+    ['wheel', 'pointerdown', 'keydown', 'click'].forEach(function (type) {
+        document.addEventListener(type, settled, { capture: true, passive: true });
+    });
+
+    ui.scrollPageTop = function () {
+        // The place left may be higher up than where the page being left stands now.
+        if (back) { if (!back.placed) { back.placed = true; back.at = null; toTop(); } restore(); }
+        else toTop();
     };
+
+    // The app moves the page itself from here on.
+    ui._.pageMoved = settled;
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an
        offset is only true until the next transition.
@@ -77,8 +136,12 @@
 
     ui.getItem = function (k) { return readRaw(k); };
 
+    // null removes the key, so getItem answers null again rather than the text "null".
     ui.setItem = function (k, value) {
-        try { localStorage.setItem(k, value); } catch (e) { /* ignore */ }
+        try {
+            if (value === null || value === undefined) localStorage.removeItem(k);
+            else localStorage.setItem(k, value);
+        } catch (e) { /* ignore */ }
     };
 
     /* ── The settings bridge ─────────────────────────────────────────────────
@@ -91,25 +154,46 @@
        arrive as two different objects, so an unwatch keyed on it would never
        match.
 
-       A disposed reference throws on invoke. That is the normal end of a circuit,
-       not an error, so the watcher removes itself — otherwise every navigation
-       away leaves a dead listener behind for the life of the page. */
+       .NET answers a call on a disposed reference with an error, and answers no other
+       call with one: ISednaSettings keeps what an app's handler throws to itself. So an
+       error ends the watcher, or every navigation away would leave a dead listener
+       behind for the life of the page. An error in other words is said once.
+
+       A call made while the circuit's connection is down is not answered at all, so one
+       with no answer is made again, with the settings as they are by then: a change the
+       reader makes during a reconnect arrives after it. */
     var watchers = Object.create(null);
     var nextWatcher = 1;
+    var RETELL = 5000, RETELL_MOST = 60000;   // how long an answer is waited for, doubled each time
 
     ui.watchSettings = function (ref) {
-        var id = nextWatcher++;
+        var id = nextWatcher++, timer = 0;
 
-        watchers[id] = ui.settings.onChange(function (settings) {
+        function gone(e) {
+            clearTimeout(timer);
+            if (!ui.unwatchSettings(id)) return;
+            var said = String(e && e.message || e);
+            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+        }
+
+        function tell(settings, wait) {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (watchers[id]) tell(ui.settings.load(), Math.min(wait * 2, RETELL_MOST));
+            }, wait);
+            var mine = timer;
+            function answered() { if (timer === mine) clearTimeout(timer); }
             try {
-                var call = ref.invokeMethodAsync('SettingsChanged', settings);
-                if (call && call.catch) call.catch(function () { ui.unwatchSettings(id); });
+                Promise.resolve(ref.invokeMethodAsync('SettingsChanged', settings)).then(answered, gone);
             } catch (e) {
-                ui.unwatchSettings(id);
+                gone(e);
             }
-        });
+        }
 
-        return id;
+        var off = ui.settings.onChange(function (settings) { tell(settings, RETELL); });
+        watchers[id] = function () { clearTimeout(timer); off(); };
+
+        return { id: id, settings: ui.settings.load() };
     };
 
     ui.unwatchSettings = function (id) {

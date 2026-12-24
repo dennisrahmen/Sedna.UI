@@ -43,6 +43,8 @@ internal static class GuideFiles
         ["/theme-builder"] = "A tool for writing a brand.css, not a part of a page.",
         ["/mcp-server"] = "This site's MCP server.",
         ["/script"] = "The script's and the C# API reference.",
+        ["/changes"] = "What each release changed.",
+
         ["/tooling"] = "The app's build tooling.",
     };
 

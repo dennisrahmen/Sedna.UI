@@ -13,7 +13,7 @@
 </p>
 
 <CatGroup Title="Empty and waiting">
-    <CatExample TExample="Examples.EmptyState.EmptyState" Title="Empty" Demo="ex-demo--block">
+    <CatExample TExample="Examples.EmptyState.EmptyState" Title="Kinds of empty" Demo="ex-demo--block" Width="card">
         <p>
             The kinds of empty are not interchangeable: nothing yet is an invitation, nothing found
             needs the query echoed back, filtered to nothing needs the filters named and a way to clear
@@ -23,16 +23,16 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.EmptyState.Pending" Title="Waiting and failed" Demo="ex-demo--block">
+    <CatExample TExample="Examples.EmptyState.Pending" Title="Waiting and failed" Demo="ex-demo--block" Width="card">
         <p>
             <code>.empty-state--pending</code> is a wait with nothing to report, so put a
             <code>.spinner--lg</code> where the drawing goes &mdash; use
             <a href="/progress"><code>.progress</code></a> where there is progress, a
             <code>.skeleton</code> where the shape of what is coming is known, and the
-            <code>#waiting</code> drawing where the reader can be told and then leave.
+            <code>#sedna-state-waiting</code> drawing where the reader can be told and then leave.
             <code>.empty-state--failed</code> moves <code>--state-accent</code> into the danger ramp and
             leaves the line work grey; put the endpoint, the code and the time it was tried in
-            <code>.empty-state-detail</code>, and keep <code>#failed</code> and <code>#offline</code>
+            <code>.empty-state-detail</code>, and keep <code>#sedna-state-failed</code> and <code>#sedna-state-offline</code>
             apart &mdash; only a request that never left is worth retrying immediately.
         </p>
     </CatExample>
@@ -57,7 +57,7 @@
 <CatGroup Title="With an icon">
     <p>An icon in place of the drawing, when what is missing has one of its own.</p>
 
-    <CatExample TExample="Examples.EmptyState.StateIcon" Title="State icon" Demo="ex-demo--block">
+    <CatExample TExample="Examples.EmptyState.StateIcon" Title="State icon" Demo="ex-demo--block" Width="card">
         <p>
             <code>.state-icon</code> on a Remix Icon <code>&lt;i&gt;</code> takes the drawing's place,
             with the same title, sentence and actions under it. Use it where the thing that is missing
@@ -68,7 +68,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.EmptyState.StateIconSizes" Title="Icon sizes" Demo="ex-demo--block">
+    <CatExample TExample="Examples.EmptyState.StateIconSizes" Title="Icon sizes" Demo="ex-demo--block" Width="wide">
         <p>
             The same three places as the drawing: <code>.state-icon--sm</code> in a table row or a
             narrow panel, the bare <code>.state-icon</code> in a card, and <code>.state-icon--lg</code>

@@ -102,9 +102,18 @@
     // for HTTPS only.
     var cookieTail = ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
 
+    // What the host page says for itself in an attribute a stored choice overwrites, by attribute.
+    // The main script puts it back when the reader takes the choice back.
+    var root = document.documentElement;
+    var own = root.sednaOwn = {};
+    function choose(attr, value) {
+        if (!(attr in own)) own[attr] = root.getAttribute(attr);
+        if (value === null) root.removeAttribute(attr);
+        else root.setAttribute(attr, value);
+    }
+
     try {
         var get = function (k) { return localStorage.getItem(prefix + k); };
-        var root = document.documentElement;
 
         root.setAttribute('data-theme', get('theme') || themeFallback);
 
@@ -121,19 +130,22 @@
             variant = mode === 'light' ? 'light' : 'dark';
         }
         root.setAttribute('data-variant', variant);
-        if (get('cvd') === '1') root.setAttribute('data-cvd', '1');
-        // One rule with sednaUi.settings: "more" or "off" as chosen, "system" removes the attribute so
-        // the system's own media query decides, and nothing stored leaves a host page's data-contrast.
+        // One rule for these four with sednaUi.settings: a choice is written, the choice that is no
+        // attribute ("0", "system", "comfortable") removes it, and nothing stored leaves the host
+        // page's own. With contrast on "system" the system's own media query decides.
+        var cvd = get('cvd');
+        if (cvd !== null) choose('data-cvd', cvd === '1' ? '1' : null);
         var contrast = get('contrast');
-        if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
-        else if (contrast === 'system') root.removeAttribute('data-contrast');
+        if (contrast === 'more' || contrast === 'off') choose('data-contrast', contrast);
+        else if (contrast === 'system') choose('data-contrast', null);
         var density = get('density');
-        if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
+        if (density === 'compact' || density === 'touch') choose('data-density', density);
+        else if (density === 'comfortable') choose('data-density', null);
 
         // Before first paint or not at all: a document that paints left-to-right and
         // then mirrors is a worse flash than a theme change, because every box moves.
         var dir = get('dir');
-        if (dir === 'rtl' || dir === 'ltr') root.dir = dir;
+        if (dir === 'rtl' || dir === 'ltr') choose('dir', dir);
 
         // A STORED choice only. With none, <html lang> keeps whatever the host page
         // declared, and that is the correct answer: navigator.language is the
@@ -161,7 +173,7 @@
             var name = appNames[i];
             if (!/^[a-z][a-z0-9-]*$/.test(name)) continue;
             var stored = localStorage.getItem(prefix + name);
-            if (stored !== null) document.documentElement.setAttribute('data-app-' + name, stored);
+            if (stored !== null) choose('data-app-' + name, stored);
         }
     } catch (e) {
         /* storage blocked — the app's stylesheet falls back to its own default */

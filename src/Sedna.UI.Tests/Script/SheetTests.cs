@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A sheet with <c>data-sheet-snap</c> rests at the heights it lists as well as its full
@@ -39,14 +39,14 @@ public class SheetTests : ScriptTestBase
     /// Drags the sheet's header by <paramref name="share"/> of its height (down is positive),
     /// as dispatched pointer events in one go — a flick, its speed set by nothing but the
     /// distance — or, given <paramref name="slowMs"/>, with at least that much of the page's
-    /// own time between the press and the release, which no flick survives.
+    /// own time between the last move and the release: a finger that rests before it lifts does not flick.
     /// </summary>
     private static async Task Drag(IPage page, double share, int slowMs = 0)
     {
         // A flick is one task from press to release: sent as two calls, a busy machine puts time between them and it is a slow drag.
         if (slowMs == 0) { await Js.Run(page, DragSteps, new object[] { share, "flick" }); return; }
-        await Js.Run(page, DragSteps, new object[] { share, "down" });
-        // The page's own clock runs the time between the press and the release, so the drag is slow by it, not by the runner's.
+        await Js.Run(page, DragSteps, new object[] { share, "drag" });
+        // The page's own clock runs the time before the release, so the drag is slow by it, not by the runner's.
         await page.Clock.RunForAsync(slowMs);
         await Js.Run(page, DragSteps, new object[] { share, "up" });
     }
@@ -61,17 +61,18 @@ public class SheetTests : ScriptTestBase
             const fire = (type, at) => grip.dispatchEvent(new PointerEvent(type, {
                 bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0, isPrimary: true,
                 clientX: x, clientY: at }));
-            if (phase !== 'up') fire('pointerdown', y);
-            if (phase === 'down') return;
+            if (phase === 'up') { fire('pointerup', sheet.dragEnd); return; }
+            fire('pointerdown', y);
             for (let i = 1; i <= 6; i++) fire('pointermove', y + dy * i / 6);
-            fire('pointerup', y + dy);
+            // The header is under the finger by now, so the release is where the last move was.
+            sheet.dragEnd = y + dy;
+            if (phase === 'flick') fire('pointerup', y + dy);
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_snapping_sheet_opens_at_its_first_height_and_is_as_tall_as_a_sheet_may_be()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await page.Locator("#open").ClickAsync();
@@ -91,10 +92,9 @@ public class SheetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_handle_steps_up_through_the_heights_from_the_keyboard_and_back_to_the_first()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await Js.Run(page, "() => document.getElementById('steps').showModal()");
@@ -119,10 +119,9 @@ public class SheetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_slow_drag_lets_go_at_the_nearest_height()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture, clockPausedAt: new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         await page.Clock.ResumeAsync();
 
@@ -153,10 +152,9 @@ public class SheetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_flick_goes_on_to_the_next_height_and_from_the_lowest_closes_the_sheet()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await page.Locator("#open").ClickAsync();
@@ -176,10 +174,9 @@ public class SheetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_the_handle_after_dragging_it_is_not_a_step()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await page.Locator("#open").ClickAsync();
@@ -204,10 +201,9 @@ public class SheetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_reduced_motion_the_sheet_moves_between_heights_without_sliding()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
 
         await page.Locator("#open").ClickAsync();

@@ -48,10 +48,13 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 1 "" "$@"
+
 DIR="${1:-}"
 if [[ -z "$DIR" ]]; then
-    echo "usage: $(basename "$0") <directory>" >&2
-    exit 2
+    refuse "$0" "no directory given"
 fi
 if [[ ! -d "$DIR" ]]; then
     echo "::error::No such directory: $DIR" >&2

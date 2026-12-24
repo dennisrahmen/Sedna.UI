@@ -2,13 +2,15 @@
   {
     "id": "confirm-before-it-happens",
     "goal": "Let the user confirm a destructive action before it happens",
-    "phrases": [ "confirm dialog", "are you sure", "delete confirmation", "confirmation modal", "confirm before deleting" ],
+    "phrases": [ "confirm dialog", "are you sure", "delete confirmation", "confirmation modal", "confirm before deleting", "delete a record", "delete with confirmation", "are you sure dialog", "type the name to confirm" ],
     "answer": [
       { "page": "/modal#destructive-confirm", "role": "primary" },
       { "page": "/modal#confirmation-from-c", "role": "part" },
+      { "page": "/modal#typing-the-name-to-confirm", "role": "part" },
+      { "page": "/popover#asking-before-a-small-action", "role": "part" },
       { "page": "/alert", "role": "part" }
     ],
-    "how": "A .modal--sm the page writes, its heading the question, its body naming what will be lost, and its footer Cancel, which takes the first focus with autofocus, then the action repeated on a filled danger button. ShowModalAsync returns the value of the button pressed, and Escape comes back as null.",
+    "how": "A .modal--sm the page writes, its heading the question, its body naming what will be lost, and its footer Cancel, which takes the first focus with autofocus, then the action repeated on a filled danger button. ShowModalAsync returns the value of the button pressed, and Escape comes back as null. Only what takes a great deal with it asks for the name; something small asks in a popover beside its button.",
     "avoid": "Yes and No on the buttons: the confirming button repeats the action, so the reader knows what they agreed to without reading the question again."
   },
   {
@@ -17,8 +19,8 @@
     "phrases": [ "modal", "dialog", "modal dialog", "popup window", "dialog box" ],
     "answer": [
       { "page": "/modal#native-dialog", "role": "primary" },
-      { "page": "/modal#opened-from-c", "role": "part" },
-      { "page": "/modal#widths", "role": "part" },
+      { "page": "/modal#modal-opened-from-c", "role": "part" },
+      { "page": "/modal#dialog-widths", "role": "part" },
       { "page": "/modal#closing-on-a-backdrop-click", "role": "part" }
     ],
     "how": "A dialog.modal opened with showModal(), aria-labelledby on its heading, header, body and footer rows, and the whole panel in a form method=\"dialog\" so each button closes it with its value. A button on the page opens it with command=\"show-modal\" and commandfor, and the safe or main button carries autofocus. The platform gives the top layer, the focus trap, Escape and focus back on close.",
@@ -41,10 +43,11 @@
     "phrases": [ "edit dialog", "form in a modal", "modal form", "popup form", "dialog component with a result" ],
     "answer": [
       { "page": "/modal#component-of-its-own", "role": "primary" },
+      { "page": "/modal#form-with-an-error", "role": "part" },
       { "page": "/modal#asking-before-it-closes", "role": "part" },
-      { "page": "/form#fields", "role": "part" }
+      { "page": "/form#label-field-and-hint", "role": "part" }
     ],
-    "how": "A component of its own that writes a dialog.modal with its form, presented with ISednaOverlays.ShowAsync from one SednaOverlayHost in the layout and closed with Overlay.CloseAsync(result). data-close-guard asks before Escape throws away what was typed.",
+    "how": "A component of its own that writes a dialog.modal with its form, presented with ISednaOverlays.ShowAsync from one SednaOverlayHost in the layout and closed with Overlay.CloseAsync(result). data-close-guard asks before Escape throws away what was typed. A form the app checks has no method=\"dialog\": a wrong answer leaves the dialog open, its message under the field and the focus in it.",
     "avoid": "Rendering the dialog component inline in the page and opening it through a @ref: it is rendered on every visit and its state outlives each opening."
   },
   {
@@ -57,7 +60,7 @@
       { "page": "/spotlight#three-step-tour", "role": "part" }
     ],
     "how": "A .modal.deck of a few slides, one rendered at a time and keyed on the step, with a dot button per step marked aria-current=\"step\", the position in words, and Back and Next. A tour of the page itself follows once the reader has seen it.",
-    "avoid": "A deck of more than a few slides: what the reader needs to start is short, and the rest is better shown on the page itself."
+    "avoid": "A deck of more than a few slides: what the reader needs to start is short, and the rest is better shown on the page itself; or fields on a slide, which belong on a page of steps."
   },
   {
     "id": "open-a-record-beside-the-list",
@@ -65,7 +68,8 @@
     "phrases": [ "drawer", "side sheet", "slide-over panel", "off-canvas panel", "detail panel from the side" ],
     "answer": [
       { "page": "/drawer#record-detail", "role": "primary" },
-      { "page": "/drawer#opened-from-c", "role": "part" },
+      { "page": "/drawer#drawer-opened-from-c", "role": "part" },
+      { "page": "/drawer#drawer-with-tabs", "role": "part" },
       { "page": "/drawer#custom-width", "role": "part" },
       { "page": "/timeline", "role": "part" }
     ],

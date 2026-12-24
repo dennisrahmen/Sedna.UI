@@ -377,6 +377,10 @@
       "$type": "color",
       "$value": "{coral.coral-950}"
     },
+    "brand-tint-active": {
+      "$type": "color",
+      "$value": "{coral.coral-900}"
+    },
     "brand-tint-strong": {
       "$type": "color",
       "$value": "{coral.coral-900}"
@@ -750,20 +754,7 @@
   "secret": {
     "secret-active": {
       "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7251,
-          0.6815,
-          0.8801
-        ],
-        "hex": "#b9aee0"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--secret-fg), var(--secret-bg) 25%)"
-        }
-      }
+      "$value": "{violet.violet-100}"
     },
     "secret-bg": {
       "$type": "color",
@@ -787,24 +778,32 @@
     },
     "secret-hover": {
       "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7814,
-          0.7425,
-          0.9281
-        ],
-        "hex": "#c7bded"
-      },
-      "$extensions": {
-        "com.sedna-ui": {
-          "css": "color-mix(in srgb, var(--secret-fg), var(--secret-bg) 15%)"
-        }
-      }
+      "$value": "{violet.violet-200}"
     },
     "secret-mark": {
       "$type": "color",
       "$value": "{violet.violet-400}"
+    },
+    "secret-on-solid": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color(from var(--secret-solid) srgb-linear var(--ink) var(--ink) var(--ink))"
+        }
+      }
+    },
+    "secret-solid": {
+      "$type": "color",
+      "$value": "{violet.violet-300}"
     }
   },
   "sev": {

@@ -24,9 +24,13 @@
 
    The app's own preferences ride along. The boot script's data-app-attrs names
    them, and for each one apply() writes the value stored under that name to
-   <html data-app-<name>> — or removes the attribute when nothing is stored — so a
-   save('mochi', 'off') moves the attribute the boot script stamped before first
-   paint. The list is read off the boot script's own tag, so it is written once.
+   <html data-app-<name>>, so a save('mochi', 'off') moves the attribute the boot
+   script stamped before first paint. The list is read off the boot script's own tag,
+   so it is written once.
+
+   What the host page says for itself — dir, data-contrast, data-density, data-cvd, an
+   app's own data-app-* — stands while nothing is stored, and comes back when a stored
+   choice is taken back, here or in another tab.
 
    A setting changed in another tab of the origin is applied here too, as it arrives.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -83,6 +87,12 @@
         return (attr === 'more' || attr === 'off') ? attr : 'system';
     }
 
+    // The stored density, else the document's own.
+    function storedDensity(stored) {
+        var density = stored === null ? document.documentElement.getAttribute('data-density') : stored;
+        return density === 'compact' || density === 'touch' ? density : 'comfortable';
+    }
+
     // Who wants to know when the applied settings change. Plain functions, so this
     // part stays framework-agnostic; the Blazor bridge is in 40-interop.js.
     var listeners = [];
@@ -94,6 +104,35 @@
         listeners.slice().forEach(function (fn) {
             try { fn(current); } catch (e) { /* a bad listener is not the theme's problem */ }
         });
+    }
+
+    // What the host page said in each attribute a stored choice stands over now, by attribute.
+    // The boot script leaves the ones it overwrote; an attribute that is not here is the page's.
+    var own = document.documentElement.sednaOwn || {};
+
+    // Writes a stored choice, null for one that is no attribute. Undefined is nothing stored: the
+    // page's own comes back if a choice stood over it, and is left alone otherwise.
+    function put(attr, value) {
+        var root = document.documentElement;
+        if (value === undefined) {
+            if (!(attr in own)) return;
+            value = own[attr];
+            delete own[attr];
+        } else if (!(attr in own)) {
+            own[attr] = root.getAttribute(attr);
+        }
+        if (value === null) root.removeAttribute(attr);
+        else root.setAttribute(attr, value);
+    }
+
+    // Nothing stored any more, so apply() brings the default back. The language stays what the page
+    // is marked as: the words on it are the ones the app rendered, and the next load brings the
+    // app's own.
+    function forget(k) {
+        try { localStorage.removeItem(key(k)); } catch (e) { /* ignore */ }
+        if (k === 'lang' && config.langCookie) {
+            document.cookie = key('lang') + '=' + core.cookieTail(true);
+        }
     }
 
     ui.settings = {
@@ -108,11 +147,11 @@
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
-                cvd:     g('cvd') === '1',
+                cvd:     (g('cvd') === null ? document.documentElement.getAttribute('data-cvd') : g('cvd')) === '1',
                 // A stored choice, else what the document already says: the attribute is the
                 // app's own until the reader chooses, and "system" is no attribute at all.
                 contrast: storedContrast(g('contrast')),
-                density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
+                density: storedDensity(g('density')),
                 // The document's own direction when nothing is stored, for the same
                 // reason as lang above: the host page is the authority until the
                 // reader chooses otherwise.
@@ -120,7 +159,9 @@
                              : (document.documentElement.dir || 'ltr'))
             };
         },
+        // null takes the choice back: nothing is stored and the default applies.
         save: function (k, value) {
+            if (value === null || value === undefined) { forget(k); this.apply(); return; }
             // The language is a tag or it is not saved: it goes into a cookie and onto <html lang>.
             if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }
@@ -143,27 +184,23 @@
             root.setAttribute('data-variant',
                 mode === 'system' ? (systemPrefersLight() ? 'light' : 'dark') : mode);
 
-            if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
-            else root.removeAttribute('data-cvd');
-            // Only a stored choice writes the attribute, as dir does: with nothing stored the
-            // host page's own data-contrast stands. "system" is stored as itself and removes it.
+            var cvd = g('cvd');
+            put('data-cvd', cvd === null ? undefined : cvd === '1' ? '1' : null);
+            // "system" is stored as itself and is no attribute.
             var contrast = g('contrast');
-            if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
-            else if (contrast === 'system') root.removeAttribute('data-contrast');
+            put('data-contrast', contrast === 'more' || contrast === 'off' ? contrast : contrast === 'system' ? null : undefined);
             var density = g('density');
-            if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
-            else root.removeAttribute('data-density');
+            put('data-density', density === 'compact' || density === 'touch' ? density : density === 'comfortable' ? null : undefined);
             // Only a stored choice writes dir, and "ltr" is stored explicitly rather
             // than treated as absent — otherwise switching back would delete a dir
             // the host page set for itself. An app whose document is RTL by default
             // says so in its own markup and this leaves it alone.
             var dir = g('dir');
-            if (dir === 'rtl' || dir === 'ltr') root.dir = dir;
+            put('dir', dir === 'rtl' || dir === 'ltr' ? dir : undefined);
 
             appNames().forEach(function (name) {
                 var value = g(name);
-                if (value === null) root.removeAttribute('data-app-' + name);
-                else root.setAttribute('data-app-' + name, value);
+                put('data-app-' + name, value === null ? undefined : value);
             });
 
             // Last, so a listener that reads the document sees the attributes this

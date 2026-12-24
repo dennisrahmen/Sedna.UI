@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A managed free-entry combo says what changed in the app's words: a chip added, removed, cleared, an entry refused
@@ -37,10 +37,9 @@ public class ComboSaysTests : ScriptTestBase
 
     private static Task<string> Said(IPage page, string id = "live") => page.EvaluateAsync<string>("id => document.getElementById(id).textContent.trim()", id);
 
-    [Fact]
+    [BrowserFact]
     public async Task Chips_added_removed_cleared_and_refused_are_said_and_the_refusal_is_explained_where_the_input_points()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.FocusAsync("#in");
         await page.Keyboard.TypeAsync("alex.fischer@example.com");
@@ -66,10 +65,9 @@ public class ComboSaysTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_that_matches_nothing_is_said_once()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await page.FocusAsync("#q");
         await page.Keyboard.TypeAsync("zzz");
@@ -80,10 +78,9 @@ public class ComboSaysTests : ScriptTestBase
         Assert.Equal("", await Said(page, "live2"));
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_rejected_chips_wave_is_drawn_in_forced_colours_in_a_colour_that_differs_from_the_ground()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open("""
             <div style="padding:24px"><span class="chip chip--invalid" id="c"><span class="chip-label" id="l">ops@example</span></span></div>
             """, head: StylesheetTag, forcedColors: ForcedColors.Active);
@@ -97,10 +94,9 @@ public class ComboSaysTests : ScriptTestBase
         Assert.NotEqual(look[3], look[2]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_refused_entry_with_dollar_signs_in_it_is_said_as_typed()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.FocusAsync("#in");
         await page.Keyboard.TypeAsync("a$&b");

@@ -34,10 +34,9 @@ public class PanelGridBlazorTests(CatalogueAppFixture app)
         page.EvaluateAsync<string>(
             $"() => {{ const el = document.querySelector(\"{Grid} > [data-drag-item='{id}']\"); return el.getAttribute('style').replace(/\\s+/g, ''); }}");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_keyboard_move_and_a_resize_reach_the_component_and_its_render_stays()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
 
@@ -67,10 +66,9 @@ public class PanelGridBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Done_takes_the_grid_out_of_arrange_mode_and_its_handles_away()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var demo = page.Locator("section[data-example]").Filter(new() { Has = page.Locator(Grid) });

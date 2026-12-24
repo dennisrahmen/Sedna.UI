@@ -45,7 +45,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Toolbar.ActionsFold" Title="Actions that fold into a menu" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Toolbar.ActionsFold" Title="Actions that fold into a menu" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>.toolbar-actions--fold</code> is the page head&rsquo;s fold for a toolbar: below 40rem of
             the toolbar&rsquo;s width every child of the group but <code>.actions-more</code> and those
@@ -94,8 +94,9 @@
             last before the overflow. Say how many are
             selected in text, and offer &ldquo;select all 128&rdquo; separately — selecting a page is not
             selecting a result set. The overflow is a <a href="/menu"><code>.menu-anchor</code></a> with
-            <code>data-menu-toggle</code>, and anything destructive goes in there behind
-            <code>.menu-item--danger</code>, naming the count it will act on.
+            <code>data-menu-toggle</code>. A destructive action goes in there last, as a
+            <code>.menu-item--danger</code>, or stands in the bar when it is one of its few actions; either
+            way it names the count it will act on.
         </p>
     </CatExample>
 </CatGroup>

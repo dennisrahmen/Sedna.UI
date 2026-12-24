@@ -50,7 +50,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
           // A sticky or fixed part — a table's head, a bar, a pill — is drawn over what scrolls under it.
           const stuck = el => { for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'sticky' || p === 'fixed') return true; } return false; };
           // What is on the page now, in `where` (the page or the overlay that is open).
-          const measure = (where, found, skip) => {
+          const measure = (where, found, skip, within) => {
             const items = [];
             const range = document.createRange();
             const hiddenAway = el => {
@@ -88,7 +88,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 if (cs.overflowX !== 'visible') { vis.left = Math.max(vis.left, ar.left); vis.right = Math.min(vis.right, ar.right); }
                 if (cs.overflowY !== 'visible') { vis.top = Math.max(vis.top, ar.top); vis.bottom = Math.min(vis.bottom, ar.bottom); }
               }
-              if (box && !glyph && !el.closest('.count-badge') && box.cs.overflowX === 'visible' && box.cs.overflowY === 'visible' && (box.ar.width && box.ar.height) &&
+              if (box && !glyph && !el.closest('.count-badge, .bottombar-count') && box.cs.overflowX === 'visible' && box.cs.overflowY === 'visible' && (box.ar.width && box.ar.height) &&
                   (vis.right > box.ar.right + 1.5 || vis.left < box.ar.left - 1.5 || vis.bottom > box.ar.bottom + slack || vis.top < box.ar.top - slack))
                 found.add(where + 'spills: ' + label + ' out of ' + name(box.a));
               return vis;
@@ -98,7 +98,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
               const text = node.data.trim();
               if (!text) continue;
               const el = node.parentElement;
-              if (!el || hiddenAway(el) || skip?.has(el)) continue;
+              if (!el || hiddenAway(el) || skip?.has(el) || (within && !within.contains(el))) continue;
               range.selectNodeContents(node);
               const label = name(el) + '|' + text.slice(0, 24);
               // A trimmed line (text-box: trim-both) is drawn inside its line box: what is not ink at its ends is
@@ -117,7 +117,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
             }
             // An icon is a glyph drawn from the font on a pseudo-element: it has no text node.
             for (const el of document.body.querySelectorAll('i[class*="ri-"]')) {
-              if (hiddenAway(el) || skip?.has(el)) continue;
+              if (hiddenAway(el) || skip?.has(el) || (within && !within.contains(el))) continue;
               const r = el.getBoundingClientRect();
               if (r.width < 1 || r.height < 1) continue;
               judge(el, r, name(el), 1.5, true);
@@ -165,15 +165,16 @@ public class TextSizeScanTests(CatalogueAppFixture app)
             const onPage = new Set();
             for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); w.nextNode();) if (w.currentNode.parentElement) onPage.add(w.currentNode.parentElement);
             for (const i of document.body.querySelectorAll('i[class*="ri-"]')) onPage.add(i);
-            const one = async (where, open, close) => {
+            // A dialog or a popover is one element; a menu, a combo panel and a toast are what appeared.
+            const one = async (where, open, close, within) => {
               try { open(); } catch { return; }
               await frames();
-              measure(where + ': ', found, onPage);
+              measure(where + ': ', found, onPage, within);
               try { close(); } catch { /* already closed */ }
               await frames();
             };
-            for (const d of document.querySelectorAll('dialog:not([open])')) await one('dialog ' + name(d) + '#' + d.id, () => d.showModal(), () => d.close());
-            for (const p of document.querySelectorAll('[popover]:not(dialog)')) await one('popover ' + name(p) + '#' + p.id, () => p.showPopover(), () => p.hidePopover());
+            for (const d of document.querySelectorAll('dialog:not([open])')) await one('dialog ' + name(d) + '#' + d.id, () => d.showModal(), () => d.close(), d);
+            for (const p of document.querySelectorAll('[popover]:not(dialog)')) await one('popover ' + name(p) + '#' + p.id, () => p.showPopover(), () => p.hidePopover(), p);
             for (const t of document.querySelectorAll('[data-menu-toggle], [aria-haspopup="menu"], [aria-haspopup="true"]')) {
               if (!t.getClientRects().length || t.disabled) continue;
               await one('menu of ' + name(t), () => t.click(), () => window.sednaUi?.menu?.closeAll?.());
@@ -241,11 +242,11 @@ public class TextSizeScanTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task No_text_is_clipped_overlapped_or_pushed_past_the_viewport_at_larger_root_sizes(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var problems = new List<string>();
         // A desktop window and a phone's, each 80 and 24.4 rem wide at every size.
         foreach (var (width, height, kind) in new[] { (1280, 900, "desktop"), (390, 844, "phone") })

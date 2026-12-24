@@ -2,11 +2,22 @@
 @inject ISednaUi Ui
 @implements IDisposable
 
-<div class="card" style="max-width:35rem">
+<div class="card">
     <div class="card-body sedna-col sedna-gap-20">
+        <div class="segmented" role="radiogroup" aria-label="Dark, light or as the system is">
+            @foreach (var variant in Variants)
+            {
+                <label class="segmented-option">
+                    <input type="radio" name="ex-panel-variant" checked="@(Settings.Current.Variant == variant.Value)"
+                           @onchange="@(() => Settings.SetVariantAsync(variant.Value))" />
+                    <i class="@variant.Icon"></i> <span>@variant.Label</span>
+                </label>
+            }
+        </div>
+
         <div class="form-field">
             <label class="form-label" for="ex-theme">Theme</label>
-            <select class="form-input form-select" id="ex-theme" value="@Settings.Current.Theme"
+            <select class="form-select" id="ex-theme" value="@Settings.Current.Theme"
                     @onchange="@(e => Settings.SetThemeAsync(e.Value?.ToString() ?? "sedna"))">
                 <option value="sedna">Sedna</option>
                 <option value="forest">Forest</option>
@@ -44,7 +55,7 @@
         </label>
 
         <div class="sedna-row-wrap sedna-gap-20">
-            <select class="form-input form-select sedna-w-fit" aria-label="Language" value="@Settings.Current.Language"
+            <select class="form-select sedna-w-fit" aria-label="Language" value="@Settings.Current.Language"
                     @onchange="@(e => Settings.SetLanguageAsync(e.Value?.ToString() ?? "en"))">
                 <option value="en">English</option>
                 <option value="de">Deutsch</option>
@@ -76,6 +87,9 @@
 </div>
 
 @code {
+    private static readonly (string Value, string Label, string Icon)[] Variants =
+        [("dark", "Dark", "ri-moon-line"), ("light", "Light", "ri-sun-line"), ("system", "System", "ri-computer-line")];
+
     private static readonly (string Value, string Label)[] Densities =
         [("comfortable", "Comfortable"), ("compact", "Compact"), ("touch", "Touch")];
 

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// An open dropdown and its submenus are in the top layer, so the panel they sit in cannot clip
@@ -47,10 +47,9 @@ public class MenuTopLayerTests : ScriptTestBase
         }
         """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dropdown_and_its_submenu_open_past_the_edge_of_the_box_they_sit_in()
     {
-        if (NoBrowser) return;
         var page = await Open();
         await page.Locator("#toggle").ClickAsync();
         await Assertions.Expect(page.Locator("#menu")).ToBeVisibleAsync();
@@ -72,10 +71,9 @@ public class MenuTopLayerTests : ScriptTestBase
             "An open dropdown and submenu are in the top layer.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_panels_stand_where_the_trigger_puts_them_whatever_the_box_does()
     {
-        if (NoBrowser) return;
         var page = await Open();
         await page.Locator("#toggle").ClickAsync();
         await page.Locator("#snooze").HoverAsync();
@@ -92,10 +90,9 @@ public class MenuTopLayerTests : ScriptTestBase
         Assert.True(Math.Abs(sub.X - (menu.X + menu.Width)) < 12, $"The submenu is {sub.X - menu.X - menu.Width:0}px from the dropdown's end.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Leaving_the_item_closes_the_submenu_and_Escape_closes_the_dropdown()
     {
-        if (NoBrowser) return;
         var page = await Open();
         await page.Locator("#toggle").ClickAsync();
         await page.Locator("#snooze").HoverAsync();
@@ -112,10 +109,9 @@ public class MenuTopLayerTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('menu').matches(':popover-open')"), "A closed dropdown is still in the top layer.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_opens_the_submenu_into_the_top_layer_and_closing_the_dropdown_takes_it_down()
     {
-        if (NoBrowser) return;
         var page = await Open();
         await page.Locator("#toggle").ClickAsync();
         await page.Locator("#snooze").FocusAsync();
@@ -128,10 +124,9 @@ public class MenuTopLayerTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('menu').matches(':popover-open')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_the_submenu_stays_in_the_sheet_s_own_flow()
     {
-        if (NoBrowser) return;
         var page = await Open(375);
         await page.Locator("#toggle").ClickAsync();
         await page.Locator("#snooze").ClickAsync();

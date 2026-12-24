@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A sortable header stands over its column: in a <c>.col-num</c> column the label ends
@@ -8,12 +8,11 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class SortHeaderAlignTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("none")]
     [InlineData("ascending")]
     public async Task A_sortable_numeric_header_ends_its_label_over_the_digits(string sort)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <table class="table" style="width:400px">
               <thead><tr><th>Host</th><th class="col-num" aria-sort="{sort}"><button class="th-sort" type="button"><span id="label">Tasks</span></button></th></tr></thead>

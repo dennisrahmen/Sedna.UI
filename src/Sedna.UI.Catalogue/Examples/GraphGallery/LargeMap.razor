@@ -14,19 +14,22 @@
         </div>
         <span class="toolbar-count" data-graph-stats="{nodes} records · {edges} links" data-graph-stats-match="{matches} of {nodes} records match"></span>
     </div>
-    <div class="graph graph--lg card" data-graph id="large-map" data-graph-layout="islands" data-graph-arrows="target"
+    <div class="graph graph--lg card" data-graph id="large-map-graph" data-graph-layout="islands" data-graph-arrows="target"
          aria-label="Map of every service, in islands by domain" aria-roledescription="graph">
         <ul class="graph-data" data-graph-data>
             <li data-node="domain-1" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="11 services · Platform A">Domain 1</li>
             <li data-node="service-1" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 1</li>
             <li data-node="service-2" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 2</li>
+            <!-- cut: 6 more services and domains like these -->
             <li data-node="service-3" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 3</li>
             <li data-node="service-4" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 4</li>
             <li data-node="service-5" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 5</li>
             <li data-node="service-6" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 6</li>
             <li data-node="service-7" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 7</li>
             <li data-node="service-8" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 8</li>
+            <!-- /cut -->
             <li data-node="service-9" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1 · retired" data-muted>Service 9</li>
+            <!-- cut: 134 more services and domains like these -->
             <li data-node="service-10" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 10</li>
             <li data-node="service-11" data-group="domain-1" data-cluster="platform-a" data-tone="1" data-meta="Domain 1">Service 11</li>
             <li data-node="domain-2" data-group="domain-2" data-cluster="platform-a" data-tone="2" data-meta="11 services · Platform A">Domain 2</li>
@@ -161,9 +164,11 @@
             <li data-node="service-129" data-group="domain-13" data-cluster="platform-c" data-tone="1" data-meta="Domain 13">Service 129</li>
             <li data-node="service-130" data-group="domain-13" data-cluster="platform-c" data-tone="1" data-meta="Domain 13">Service 130</li>
             <li data-node="service-131" data-group="domain-13" data-cluster="platform-c" data-tone="1" data-meta="Domain 13">Service 131</li>
+            <!-- /cut -->
 
             <li data-edge data-source="domain-1" data-target="service-1" data-label="exposes" data-weight="heavy">Domain 1 exposes Service 1.</li>
             <li data-edge data-source="domain-1" data-target="service-2" data-label="exposes" data-weight="heavy">Domain 1 exposes Service 2.</li>
+            <!-- cut: 8 more calls like these -->
             <li data-edge data-source="service-1" data-target="service-3" data-label="calls">Service 1 calls Service 3.</li>
             <li data-edge data-source="service-2" data-target="service-4" data-label="calls">Service 2 calls Service 4.</li>
             <li data-edge data-source="service-2" data-target="service-5" data-label="calls">Service 2 calls Service 5.</li>
@@ -172,7 +177,9 @@
             <li data-edge data-source="service-3" data-target="service-7" data-label="calls">Service 3 calls Service 7.</li>
             <li data-edge data-source="service-4" data-target="service-8" data-label="calls">Service 4 calls Service 8.</li>
             <li data-edge data-source="service-5" data-target="service-9" data-label="calls">Service 5 calls Service 9.</li>
+            <!-- /cut -->
             <li data-edge data-source="service-2" data-target="service-9" data-label="calls">Service 2 calls Service 9.</li>
+            <!-- cut: 178 more calls like these -->
             <li data-edge data-source="service-8" data-target="service-10" data-label="calls">Service 8 calls Service 10.</li>
             <li data-edge data-source="service-2" data-target="service-10" data-label="calls">Service 2 calls Service 10.</li>
             <li data-edge data-source="service-7" data-target="service-11" data-label="calls">Service 7 calls Service 11.</li>
@@ -351,21 +358,22 @@
             <li data-edge data-source="service-102" data-target="service-82" data-label="calls">Service 102 calls Service 82.</li>
             <li data-edge data-source="service-124" data-target="service-92" data-label="calls">Service 124 calls Service 92.</li>
             <li data-edge data-source="service-54" data-target="service-64" data-label="calls">Service 54 calls Service 64.</li>
+            <!-- /cut -->
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools" role="toolbar" aria-label="View">
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
             <span class="graph-tools-sep"></span>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fullscreen" aria-pressed="false" aria-label="Full screen" data-tip="Full screen">
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fullscreen" aria-pressed="false" aria-label="Full screen" data-tip="Full screen">
                 <i class="ri-fullscreen-line graph-when-off"></i><i class="ri-fullscreen-exit-line graph-when-on"></i>
             </button>
         </div>
         <canvas class="graph-minimap" data-graph-minimap aria-hidden="true"></canvas>
         <div class="graph-wait skeleton skeleton-block"></div>
         <div class="graph-empty graph-empty--filtered empty-state">
-            <svg class="state-art" aria-hidden="true"><use href="#filtered-out" /></svg>
+            <svg class="state-art" aria-hidden="true"><use href="#sedna-state-filtered-out" /></svg>
             <span class="empty-state-title">Switch a platform back on to see the map</span>
             <p>Every platform is switched off.</p>
             <button class="btn btn--sm" type="button" data-graph-action="reset"><i class="ri-restart-line"></i> <span>Show every platform</span></button>

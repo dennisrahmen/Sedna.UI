@@ -58,7 +58,7 @@ function showTip(c, p) {
         const r = { left: host.left + b.x * z, top: host.top + b.y * z, width: b.w * z, height: b.h * z };
         r.right = r.left + r.width;
         r.bottom = r.top + r.height;
-        if (words) window.sednaUi.tips.at(r, words, 'top');
+        if (words) window.sednaUi.tips.at(r, words, 'top', c.el);
         return;
     }
     const f = fields(c, p);

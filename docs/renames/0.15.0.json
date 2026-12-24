@@ -1,0 +1,14 @@
+{
+  "release": "0.15.0",
+  "from": "0.14.0",
+  "about": "A file or a voice message in a chat bubble is the same markup as anywhere else.",
+  "changes": [
+    { "kind": "class", "old": "chat-attachment", "removed": "Write a .file-item with a .file-icon, a .file-item-name and a .file-item-size, as on /files." },
+    { "kind": "class", "old": "chat-attachment-name", "removed": "Write a .file-item with a .file-icon, a .file-item-name and a .file-item-size, as on /files." },
+    { "kind": "class", "old": "chat-attachment-size", "removed": "Write a .file-item with a .file-icon, a .file-item-name and a .file-item-size, as on /files." },
+    { "kind": "class", "old": "chat-audio", "new": ["audio-wave"] },
+    { "kind": "class", "old": "chat-audio-bars", "new": ["audio-wave-bars"] },
+    { "kind": "class", "old": "chat-audio-heard", "new": ["audio-wave-heard"] },
+    { "kind": "class", "old": "chat-audio-time", "new": ["audio-wave-time"] }
+  ]
+}

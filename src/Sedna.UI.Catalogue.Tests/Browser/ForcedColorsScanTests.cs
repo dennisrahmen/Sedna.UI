@@ -143,11 +143,11 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
         }
         """;
 
-    [Theory]
+    [BrowserTheory(Needs = Capability.ForcedColors)]
     [MemberData(nameof(Pages))]
     public async Task Nothing_an_example_draws_is_lost_in_forced_colours(string route, ColorScheme scheme)
     {
-        if (app.NoBrowser || route.Length == 0 || !BrowserEngine.EmulatesForcedColors) return;
+        if (route.Length == 0) return;
         var problems = new List<string>();
         var measured = 0;
         var context = await app.Browser!.NewContextAsync(new()

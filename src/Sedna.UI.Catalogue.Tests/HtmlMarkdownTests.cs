@@ -102,6 +102,23 @@ public class HtmlMarkdownTests
     }
 
     [Fact]
+    public void Links_with_nothing_between_them_are_a_list()
+    {
+        var md = Convert("""
+            <div><a class="cat-tile" href="/frame"><strong>Shell</strong> <span>The frame.</span></a><a class="cat-tile" href="/topbar"><strong>Topbar</strong></a></div>
+            <p>See <a href="/a">A</a> <a href="/b">B</a></p>
+            """);
+
+        Assert.Equal("""
+            - [**Shell** The frame.](https://www.example.com/frame)
+            - [**Topbar**](https://www.example.com/topbar)
+
+            See [A](https://www.example.com/a) [B](https://www.example.com/b)
+
+            """, md);
+    }
+
+    [Fact]
     public void Interface_hidden_content_and_scripts_are_left_out()
     {
         var md = Convert("""

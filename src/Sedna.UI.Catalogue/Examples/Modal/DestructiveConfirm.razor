@@ -1,17 +1,23 @@
-<div class="modal modal--sm">
-    <div class="modal-header">
-        <h3>Delete this warehouse?</h3>
-        <button class="modal-close" type="button" aria-label="Close"><i class="ri-close-line"></i></button>
-    </div>
-    <div class="modal-body">
-        <div class="alert alert--danger sedna-mb-0">
-            <i class="ri-error-warning-line"></i>
-            <span>This cannot be undone. 14 open orders currently route here.</span>
+<button class="btn btn--danger" type="button" command="show-modal" commandfor="delete-warehouse">
+    <i class="ri-delete-bin-line"></i> <span>Delete warehouse</span>
+</button>
+
+<dialog class="modal modal--sm" id="delete-warehouse" aria-labelledby="delete-warehouse-title">
+    <form method="dialog">
+        <div class="modal-header">
+            <h3 id="delete-warehouse-title">Delete this warehouse?</h3>
+            <button class="modal-close" value="cancel" aria-label="Close"><i class="ri-close-line"></i></button>
         </div>
-        <p><strong>EU-West</strong> will be removed from every automatic reservation.</p>
-    </div>
-    <div class="modal-footer">
-        <button class="btn" type="button">Cancel</button>
-        <button class="btn btn--danger btn--solid" type="button"><i class="ri-delete-bin-line"></i> <span>Delete warehouse</span></button>
-    </div>
-</div>
+        <div class="modal-body">
+            <div class="alert alert--danger sedna-mb-0">
+                <i class="ri-error-warning-line"></i>
+                <span>This cannot be undone. 14 open orders currently route here.</span>
+            </div>
+            <p><strong>EU-West</strong> will be removed from every automatic reservation.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" value="cancel" autofocus>Cancel</button>
+            <button class="btn btn--danger btn--solid" value="delete"><i class="ri-delete-bin-line"></i> <span>Delete warehouse</span></button>
+        </div>
+    </form>
+</dialog>

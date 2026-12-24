@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <see cref="SednaQrPayload"/>: the standard payload strings, exactly as a phone reads them, and
@@ -34,6 +34,8 @@ public class SednaQrPayloadTests
             "mailto:support@example.com?subject=Pairing%20help&body=Line%20one%0D%0AA%20%26%20B",
             SednaQrPayload.Email("support@example.com", "Pairing help", "Line one\r\nA & B"));
         Assert.Equal("mailto:a%2Bb@example.com?cc=c@example.com", SednaQrPayload.Email("a+b@example.com", cc: "c@example.com"));
+        Assert.Equal("mailto:a@example.com,b@example.com?cc=c%2Bx@example.com,j%C3%B6rg@example.com",
+            SednaQrPayload.Email("a@example.com, b@example.com", cc: "c+x@example.com , jörg@example.com"));
     }
 
     [Fact]

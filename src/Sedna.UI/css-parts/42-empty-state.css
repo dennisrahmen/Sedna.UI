@@ -25,7 +25,7 @@
 .state-icon { margin-bottom: var(--space-4); }
 
 .empty-state-title { font-size: var(--text-5); font-weight: 600; color: var(--fg); text-wrap: balance; }
-.empty-state p     { margin: 0; font-size: var(--text-4); max-width: 44ch; }
+.empty-state p     { margin: 0; font-size: var(--text-4); max-width: 44ch; text-wrap: balance; }
 /* The action is a separate decision from the sentence above it, so it gets more air
    than the lines of text get between themselves. */
 .empty-state .btn  { margin-top: var(--space-3); }
@@ -100,8 +100,9 @@
        sidebar. That is the page for a 404 inside the app, where the nav is still the
        way out and centring the message would push it below the fold on a laptop. */
 .empty-state--page {
-    flex: 1;
-    min-height: 0;
+    /* Grows, and never below its content: in a short window the page scrolls, where a block
+       that gave way had its buttons on the line under it. */
+    flex: 1 0 auto;
     justify-content: center;
     gap: var(--space-5);
     padding-block: var(--space-11);
@@ -126,7 +127,7 @@
     font-size-adjust: 0.52;
     font-size: var(--text-2);
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--muted);
 }

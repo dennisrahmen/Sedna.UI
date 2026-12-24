@@ -4,19 +4,18 @@ using Sedna.UI.Catalogue.Tests.TestSupport;
 namespace Sedna.UI.Catalogue.Tests;
 
 /// <summary>
-/// The settings panel on <c>/script</c> through a real Blazor circuit: the contrast choice reaches the
+/// The settings panel on <c>/page-recipes</c> through a real Blazor circuit: the contrast choice reaches the
 /// document's <c>data-contrast</c> through <c>ISednaSettings</c>, and "Back to the defaults" hands it back to the system.
 /// </summary>
 [Collection(CatalogueAppCollection.Name)]
 public class SettingsPanelBlazorTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_contrast_choice_sets_the_attribute_and_the_defaults_give_it_back_to_the_system()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var page = await context.NewPageAsync();
-        await page.GotoAsync(app.Url("/script"), new() { WaitUntil = WaitUntilState.Load });
+        await page.GotoAsync(app.Url("/page-recipes"), new() { WaitUntil = WaitUntilState.Load });
         await page.WaitForSelectorAsync("[data-interactive='true']");
         var attribute = "() => document.documentElement.getAttribute('data-contrast')";
 

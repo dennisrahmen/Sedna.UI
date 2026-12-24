@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A selected control that the keyboard reaches looks different from the same control at rest, in
@@ -19,7 +19,7 @@ public class SelectedFocusTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("workflow", "dark")]
     [InlineData("workflow", "light")]
     [InlineData("swatch", "dark")]
@@ -30,7 +30,6 @@ public class SelectedFocusTests : ScriptTestBase
     [InlineData("day", "light")]
     public async Task A_focused_selected_control_paints_differently_from_a_resting_one(string id, string variant)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
 

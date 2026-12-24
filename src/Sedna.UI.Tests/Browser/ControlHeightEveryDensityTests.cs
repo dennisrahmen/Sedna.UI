@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
+using Sedna.UI.Tests.Css;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every control is as tall as its height token in every density and at every root size: the room above and
@@ -30,14 +31,14 @@ public class ControlHeightEveryDensityTests : ScriptTestBase
                 <select class="form-select {sel}" data-tok="{token}" data-n="select {tier}" aria-label="x"><option>x</option></select>
                 <div class="segmented {seg}" data-tok="{token}" data-n="segmented {tier}"><label class="segmented-option"><input type="radio" name="s{tier}" checked> One</label><label class="segmented-option"><input type="radio" name="s{tier}"> Two</label></div>
                 <div class="input-group {(tier.Length == 0 ? "" : "input-group" + tier)}" data-tok="{token}" data-n="input group {tier}"><span class="input-affix">@</span><input class="form-input" value="x" aria-label="x"></div>
+                <div class="form-combo {(tier.Length == 0 ? "" : "form-combo" + tier)}"><div class="form-combo-box" data-tok="{token}" data-n="combo {tier}"><input class="form-combo-input" value="x" aria-label="x"></div></div>
+                <div class="form-value-display {(tier.Length == 0 ? "" : "form-value-display" + tier)}" data-tok="{token}" data-n="value display {tier}">x</div>
+                <input class="search-input {(tier.Length == 0 ? "" : "search-input" + tier)}" data-tok="{token}" data-n="search {tier}" value="x" aria-label="x">
                 """);
         }
         html.Append("""
             <span class="chip" data-tok="--control-height-sm" data-n="chip"><span class="chip-label">x</span></span>
             <span class="chip chip--lg" data-tok="--control-height" data-n="chip large"><span class="chip-label">x</span></span>
-            <div class="form-combo"><div class="form-combo-box" data-tok="--control-height" data-n="combo"><input class="form-combo-input" value="x" aria-label="x"></div></div>
-            <div class="form-value-display" data-tok="--control-height" data-n="value display">x</div>
-            <input class="search-input" data-tok="--control-height" data-n="search" value="x" aria-label="x">
             <textarea class="form-input" rows="1" data-tok="--control-height" data-n="textarea" aria-label="x">x</textarea>
             """);
         return $"<div style=\"display:flex;flex-direction:column;align-items:flex-start;gap:4px\">{html}</div>";
@@ -52,11 +53,10 @@ public class ControlHeightEveryDensityTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task Every_control_equals_its_height_token(string density, int root)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Controls());
         await Js.Run(page, "([d, r]) => { const h = document.documentElement; if (d) h.setAttribute('data-density', d); h.style.fontSize = r + 'px'; }", new object[] { density, root });
         var rows = await page.EvaluateAsync<JsonElement>("""
@@ -80,6 +80,9 @@ public class ControlHeightEveryDensityTests : ScriptTestBase
         [".form-select--sm"] = "", [".form-select--lg"] = "",
         [".input-group--sm"] = "", [".input-group--lg"] = "",
         [".segmented--sm"] = "", [".segmented--lg"] = "",
+        [".form-combo--sm"] = "", [".form-combo--lg"] = "",
+        [".form-value-display--sm"] = "", [".form-value-display--lg"] = "",
+        [".search-input--sm"] = "", [".search-input--lg"] = "",
         [".chip--lg"] = "",
         [".chip--sm"] = "a step under the small tier on purpose, for a dense row",
         [".dropzone--sm"] = "a drop target, not a field",

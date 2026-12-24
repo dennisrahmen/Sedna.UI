@@ -1,7 +1,7 @@
 using System.Globalization;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// The six series colours stay told apart: every pair, in both variants and every built-in
@@ -111,8 +111,8 @@ public class SeriesSeparationTests
         Assert.Equal(shapes.Length, shapes.Distinct(StringComparer.Ordinal).Count());
 
         // A series with no tone of its own takes the run 1 to 6, in the shapes' order.
-        Assert.Contains("String((i % 6) + 1)", model, StringComparison.Ordinal);
-        Assert.Contains("SHAPES[index % SHAPES.length]", model, StringComparison.Ordinal);
+        Assert.Contains("String((index % 6) + 1)", model, StringComparison.Ordinal);
+        Assert.Contains("SHAPES[(index + Math.floor(index / SHAPES.length)) % SHAPES.length]", model, StringComparison.Ordinal);
 
         // The legend names every shape; the first is the swatch's own circle.
         var classes = Assets.ClassSelectors(Assets.StripComments(Assets.Css));
@@ -122,7 +122,7 @@ public class SeriesSeparationTests
 
         // Marks paint the series class they wear; there is no chart colour token.
         var css = Assets.StripComments(File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", "54-chart.css")));
-        Assert.Matches(@"\.chart-mark\s*\{[^}]*fill:\s*currentColor", css);
+        Assert.Matches(@"\.chart-mark\s*\{[^}]*fill:\s*var\(--chart-fill\)", css);
         Assert.DoesNotMatch(@"--chart-\d", Assets.Css);
         foreach (var token in Series)
             Assert.Contains($"var({token})", css, StringComparison.Ordinal);

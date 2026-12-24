@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The Markdown editor's commands, keys, lists, tables, paste and drop, driven as a reader
@@ -85,14 +85,13 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Inline commands ──────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("bold", "a **b** c")]
     [InlineData("italic", "a _b_ c")]
     [InlineData("strike", "a ~~b~~ c")]
     [InlineData("code", "a `b` c")]
     public async Task An_inline_command_marks_the_selection_and_keeps_it_selected(string cmd, string expected)
     {
-        if (NoBrowser) return;
         var page = await Editor("a b c", 2, 3);
 
         await Apply(page, cmd);
@@ -102,7 +101,7 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("b", s.Selected);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("bold", "a **b** c", 4, 5)]
     [InlineData("bold", "a **b** c", 2, 7)]
     [InlineData("italic", "a _b_ c", 3, 4)]
@@ -110,7 +109,6 @@ public class MarkdownEditingTests : ScriptTestBase
     [InlineData("code", "a `b` c", 3, 4)]
     public async Task The_same_command_again_takes_the_marks_off_whether_they_are_in_the_selection_or_around_it(string cmd, string text, int start, int end)
     {
-        if (NoBrowser) return;
         var page = await Editor(text, start, end);
 
         await Apply(page, cmd);
@@ -120,10 +118,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("b", s.Selected);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_nothing_selected_a_placeholder_is_marked_and_selected_for_typing_over()
     {
-        if (NoBrowser) return;
         var page = await Editor("a  c", 2);
 
         await Apply(page, "bold");
@@ -133,10 +130,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("bold text", s.Selected);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Whitespace_at_the_ends_of_a_selection_stays_outside_the_marks()
     {
-        if (NoBrowser) return;
         // A double click that takes the space after the word: "** b **" is not emphasis.
         var page = await Editor("a b c", 1, 4);
 
@@ -145,10 +141,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("a **b** c", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_command_is_one_input_event_and_one_step_of_the_browsers_undo()
     {
-        if (NoBrowser) return;
         var page = await Editor("one two", 0, 3, attributes: "data-md-view=split");
         await Js.Run(page, "() => { window.__inputs = 0; document.getElementById('ed').addEventListener('input', () => window.__inputs++); }");
 
@@ -165,10 +160,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.DoesNotContain("<strong>", await page.InnerHTMLAsync("#preview"), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toolbar_button_acts_on_the_selection_the_field_kept_while_the_button_had_focus()
     {
-        if (NoBrowser) return;
         var page = await Editor("alpha beta", 6, 10);
 
         await page.ClickAsync("#b-bold");
@@ -178,7 +172,7 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Lines ────────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("h1", "plain", "# plain")]
     [InlineData("h3", "plain", "### plain")]
     [InlineData("h6", "plain", "###### plain")]
@@ -186,7 +180,6 @@ public class MarkdownEditingTests : ScriptTestBase
     [InlineData("h2", "## plain", "plain")]
     public async Task A_heading_command_sets_the_level_of_the_line_and_a_second_press_takes_it_off(string cmd, string before, string after)
     {
-        if (NoBrowser) return;
         var page = await Editor(before, 2);
 
         await Apply(page, cmd);
@@ -194,10 +187,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(after, (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_heading_on_an_empty_line_is_the_marker_and_a_caret_after_it()
     {
-        if (NoBrowser) return;
         var page = await Editor("a\n\nb", 2);
 
         await Apply(page, "h2");
@@ -208,7 +200,7 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(5, s.End);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ul", "a\nb", "- a\n- b")]
     [InlineData("ol", "a\nb", "1. a\n2. b")]
     [InlineData("task", "a\nb", "- [ ] a\n- [ ] b")]
@@ -224,7 +216,6 @@ public class MarkdownEditingTests : ScriptTestBase
     [InlineData("ul", "a\n\nb", "- a\n\n- b")]
     public async Task A_list_command_puts_the_marker_on_every_line_and_takes_it_off_when_every_line_has_it(string cmd, string before, string after)
     {
-        if (NoBrowser) return;
         var page = await Editor(before, 0, before.Length);
 
         await Apply(page, cmd);
@@ -232,10 +223,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(after, (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_list_command_keeps_the_indent_of_a_nested_item()
     {
-        if (NoBrowser) return;
         var page = await Editor("a\n  b", 0, 5);
 
         await Apply(page, "ul");
@@ -243,10 +233,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("- a\n  - b", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_list_command_on_the_line_the_selection_only_ends_at_the_start_of_leaves_that_line_alone()
     {
-        if (NoBrowser) return;
         var page = await Editor("a\nb", 0, 2);
 
         await Apply(page, "ul");
@@ -256,10 +245,9 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Blocks ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_rule_goes_on_a_line_of_its_own_with_an_empty_line_either_side_so_it_never_underlines_the_paragraph_above()
     {
-        if (NoBrowser) return;
         var page = await Editor("first\nsecond line", 3, attributes: "data-md-view=split");
 
         await Apply(page, "hr");
@@ -268,10 +256,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Contains("<hr>", await page.InnerHTMLAsync("#preview"), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_rule_on_an_empty_line_takes_that_line()
     {
-        if (NoBrowser) return;
         var page = await Editor("first\n\nsecond", 6);
 
         await Apply(page, "hr");
@@ -279,10 +266,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("first\n\n---\n\nsecond", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_table_is_inserted_as_a_block_with_its_first_heading_selected()
     {
-        if (NoBrowser) return;
         var page = await Editor("Orders by carrier", 17, attributes: "data-md-view=split");
 
         await Apply(page, "table");
@@ -293,10 +279,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(1, await page.EvaluateAsync<int>("() => document.querySelectorAll('#preview table').length"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_code_block_fences_the_selection_on_lines_of_their_own()
     {
-        if (NoBrowser) return;
         var page = await Editor("run npm test now", 4, 12);
 
         await Apply(page, "codeblock");
@@ -306,10 +291,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("npm test", s.Selected);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_code_block_with_nothing_selected_offers_a_word_to_type_over_and_a_longer_fence_when_the_text_holds_one()
     {
-        if (NoBrowser) return;
         var page = await Editor("", 0);
         await Apply(page, "codeblock");
         var s = await State(page);
@@ -323,10 +307,9 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Links ────────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_over_a_selection_leaves_the_address_selected_for_typing()
     {
-        if (NoBrowser) return;
         var page = await Editor("see the order", 4, 13);
 
         await Apply(page, "link");
@@ -336,10 +319,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("https://", s.Selected);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_over_a_selected_address_keeps_it_and_selects_the_text_to_write()
     {
-        if (NoBrowser) return;
         var page = await Editor("see https://example.com/orders", 4, 30);
 
         await Apply(page, "link");
@@ -349,10 +331,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("link text", s.Selected);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_address_pasted_over_a_selection_makes_the_selection_a_link_and_is_one_undo_step()
     {
-        if (NoBrowser) return;
         var page = await Editor("see the order", 4, 13);
 
         var prevented = await Paste(page, "https://example.com/orders/4204");
@@ -363,14 +344,13 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("see the order", (await State(page)).Value);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("see the order", 4, 13, "the order and more")]
     [InlineData("see the order", 4, 4, "https://example.com/orders")]
     [InlineData("see the order", 4, 13, "https://example.com/a https://example.com/b")]
     [InlineData("see\nthe order", 0, 13, "https://example.com/orders")]
     public async Task Anything_else_pasted_is_left_to_the_browser(string text, int start, int end, string clipboard)
     {
-        if (NoBrowser) return;
         var page = await Editor(text, start, end);
 
         Assert.False(await Paste(page, clipboard));
@@ -379,7 +359,7 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Keys ─────────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("B", "a **b** c")]
     [InlineData("I", "a _b_ c")]
     [InlineData("E", "a `b` c")]
@@ -393,7 +373,6 @@ public class MarkdownEditingTests : ScriptTestBase
     [InlineData("Alt+C", "a \n```\nb\n```\n c")]
     public async Task A_shortcut_runs_the_command_while_the_field_has_focus(string chord, string expected)
     {
-        if (NoBrowser) return;
         var page = await Editor("a b c", 2, 3);
 
         await page.Keyboard.PressAsync(Keys.Primary(chord));
@@ -401,10 +380,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(expected, (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Shortcuts_are_the_editors_to_turn_off()
     {
-        if (NoBrowser) return;
         var page = await Editor("a b c", 2, 3, attributes: "data-md-keys=off");
 
         await page.Keyboard.PressAsync(Keys.Primary("B"));
@@ -412,10 +390,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("a b c", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_shortcut_does_nothing_in_a_read_only_field()
     {
-        if (NoBrowser) return;
         var page = await Editor("a b c", 2, 3);
         await Js.Run(page, "() => document.getElementById('ta').readOnly = true");
 
@@ -427,7 +404,7 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Enter ────────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("- a", "- a\n- ")]
     [InlineData("* a", "* a\n* ")]
     [InlineData("+ a", "+ a\n+ ")]
@@ -443,7 +420,6 @@ public class MarkdownEditingTests : ScriptTestBase
     [InlineData("a", "a\n")]
     public async Task Enter_at_the_end_of_a_line_goes_on_with_the_marker_it_ends(string text, string expected)
     {
-        if (NoBrowser) return;
         var page = await Editor(text);
 
         await page.Keyboard.PressAsync("Enter");
@@ -451,7 +427,7 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(expected, (await State(page)).Value);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("- a\n- ", "- a\n")]
     [InlineData("1. a\n2. ", "1. a\n")]
     [InlineData("- [ ] a\n- [ ] ", "- [ ] a\n")]
@@ -459,7 +435,6 @@ public class MarkdownEditingTests : ScriptTestBase
     [InlineData("- ", "")]
     public async Task Enter_on_an_empty_item_ends_the_list(string text, string expected)
     {
-        if (NoBrowser) return;
         var page = await Editor(text);
 
         await page.Keyboard.PressAsync("Enter");
@@ -467,10 +442,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(expected, (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_on_an_empty_nested_item_moves_it_out_one_level_first()
     {
-        if (NoBrowser) return;
         var page = await Editor("- a\n  - b\n  - ");
 
         await page.Keyboard.PressAsync("Enter");
@@ -478,10 +452,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("- a\n  - b\n- ", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_in_the_middle_of_an_item_carries_the_rest_of_the_text_to_the_next_one_and_types_there()
     {
-        if (NoBrowser) return;
         var page = await Editor("- one two", 5);
 
         await page.Keyboard.PressAsync("Enter");
@@ -490,10 +463,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("- one\n- X two", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_in_front_of_the_marker_or_with_Shift_or_inside_a_code_block_is_an_ordinary_newline()
     {
-        if (NoBrowser) return;
         var page = await Editor("- a", 1);
         await page.Keyboard.PressAsync("Enter");
         Assert.Equal("-\n a", (await State(page)).Value);
@@ -507,10 +479,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("```\n- a\n", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_replaces_a_selection_as_it_always_does()
     {
-        if (NoBrowser) return;
         var page = await Editor("- one two", 2, 5);
 
         await page.Keyboard.PressAsync("Enter");
@@ -518,10 +489,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("- \n two", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_on_a_line_of_thousands_of_quote_markers_does_not_stall_the_page()
     {
-        if (NoBrowser) return;
         // The pattern that reads the quote prefix once backtracked over a run like this.
         var line = ">" + string.Concat(Enumerable.Repeat("\t>", 40000)) + "x";
         var page = await Editor(line);
@@ -538,10 +508,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.True(ms < 10_000, $"Enter took {ms:0} ms");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_list_continued_with_Enter_numbers_each_item_and_is_one_undo_step_per_press()
     {
-        if (NoBrowser) return;
         var page = await Editor("1. a", attributes: "data-md-view=split");
 
         await page.Keyboard.PressAsync("Enter");
@@ -563,10 +532,9 @@ public class MarkdownEditingTests : ScriptTestBase
 
     private static Task<bool[]> Tabs(IPage page) => page.EvaluateAsync<bool[]>("() => window.__tabs");
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_indents_a_list_item_under_the_one_above_and_Shift_Tab_brings_it_back()
     {
-        if (NoBrowser) return;
         var page = await Editor("- a\n- b", 7, attributes: "data-md-view=split");
         await WatchTab(page);
 
@@ -579,10 +547,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(new[] { true, true }, await Tabs(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_under_a_numbered_item_indents_by_the_width_of_its_marker()
     {
-        if (NoBrowser) return;
         var page = await Editor("1. a\n- b", 8);
 
         await PressTab(page);
@@ -590,10 +557,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("1. a\n   - b", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_indents_every_item_the_selection_touches()
     {
-        if (NoBrowser) return;
         var page = await Editor("- a\n- b\n- c", 4, 11);
 
         await PressTab(page);
@@ -601,10 +567,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("- a\n  - b\n  - c", (await State(page)).Value);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Shift_Tab_goes_out_to_the_indent_of_the_item_it_was_under()
     {
-        if (NoBrowser) return;
         var page = await Editor("- a\n  - b\n    - c", 17);
 
         await PressTab(page, shift: true);
@@ -612,14 +577,13 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("- a\n  - b\n  - c", (await State(page)).Value);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("- a", 3, false)]
     [InlineData("- a\n  - b", 9, false)]
     [InlineData("just a paragraph", 4, false)]
     [InlineData("- a\n- b", 7, true)]
     public async Task Tab_does_not_take_focus_where_there_is_no_level_to_move_an_item_to(string text, int caret, bool shift)
     {
-        if (NoBrowser) return;
         var page = await Editor(text, caret);
         await WatchTab(page);
 
@@ -632,10 +596,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.NotEqual("ta", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_moves_through_the_cells_of_a_table_and_adds_a_row_after_the_last()
     {
-        if (NoBrowser) return;
         var page = await Editor("| a | b |\n| --- | --- |\n| 1 | 2 |", 2);
 
         await PressTab(page);
@@ -685,10 +648,9 @@ public class MarkdownEditingTests : ScriptTestBase
                    return !ta.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }
             """, new object[] { name, type, withText });
 
-    [Fact]
+    [BrowserFact]
     public async Task A_file_pasted_sends_a_cancelable_event_naming_it_and_the_app_reads_it_by_its_id()
     {
-        if (NoBrowser) return;
         var page = await Editor("see ", 4);
         await WatchFiles(page, take: true);
 
@@ -706,10 +668,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('notice').hidden"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Files_nobody_takes_show_the_editors_notice_and_one_taken_hides_it_again()
     {
-        if (NoBrowser) return;
         var page = await Editor("see ", 4);
         await Js.Run(page, """
             () => { window.__take = false;
@@ -724,10 +685,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('notice').hidden"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_paste_that_carries_text_as_well_is_pasted_as_the_text()
     {
-        if (NoBrowser) return;
         var page = await Editor("");
         await WatchFiles(page, take: true);
 
@@ -737,10 +697,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => window.__files.length"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_file_dropped_is_offered_the_same_way_and_the_browser_does_not_open_it_in_the_tab()
     {
-        if (NoBrowser) return;
         var page = await Editor("see ", 4);
         await WatchFiles(page, take: true);
 
@@ -758,10 +717,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("tour.mp4", await page.EvaluateAsync<string>("() => window.__files[0].files[0].name"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Text_dragged_into_the_field_is_left_to_the_browser()
     {
-        if (NoBrowser) return;
         var page = await Editor("");
 
         var prevented = await page.EvaluateAsync<bool>("""
@@ -772,10 +730,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.False(prevented);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_editor_keeps_only_the_last_files_it_was_given()
     {
-        if (NoBrowser) return;
         var page = await Editor("");
         await WatchFiles(page, take: true);
 
@@ -789,10 +746,9 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Counts ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_counts_are_numbers_the_app_has_marked_and_follow_every_edit()
     {
-        if (NoBrowser) return;
         var page = await Editor("");
         Assert.Equal(["0", "0", "0"], await Counts(page));
 
@@ -805,10 +761,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.NotEqual("26", (await Counts(page))[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_character_outside_the_basic_plane_is_one_character()
     {
-        if (NoBrowser) return;
         var page = await Editor("");
 
         await Js.Run(page, "() => { const ta = document.getElementById('ta'); ta.value = 'a\\u{1F600}b'; ta.dispatchEvent(new Event('input', { bubbles: true })); }");
@@ -821,10 +776,9 @@ public class MarkdownEditingTests : ScriptTestBase
 
     // ── Views ────────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Split_shows_the_text_and_its_preview_side_by_side_the_same_height_and_keeps_it_current()
     {
-        if (NoBrowser) return;
         var page = await Editor("# Title\n\nSome *text*.", styled: true);
         await page.SetViewportSizeAsync(1100, 800);
 
@@ -851,10 +805,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.True(after[2] > after[1] + 100, "the preview scrolls");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Split_stacks_the_two_where_the_window_is_narrow()
     {
-        if (NoBrowser) return;
         var page = await Editor("# Title", styled: true);
         await page.SetViewportSizeAsync(480, 800);
 
@@ -866,19 +819,17 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.True(stacked);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_split_editor_is_split_before_anything_is_wired_and_its_switch_agrees()
     {
-        if (NoBrowser) return;
         var page = await Editor("x", attributes: "data-md-view=split");
 
         Assert.True(await page.IsCheckedAsync("#r-split"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Full_screen_covers_the_window_makes_the_page_inert_and_Escape_gives_it_back()
     {
-        if (NoBrowser) return;
         var page = await Editor("# Title", styled: true);
         await page.SetViewportSizeAsync(900, 700);
 
@@ -898,10 +849,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('page-before').inert || document.getElementById('page-after').inert"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Full_screen_fills_the_window_with_the_text_and_with_both_panes_when_split()
     {
-        if (NoBrowser) return;
         var page = await Editor("# Title", styled: true);
         await page.SetViewportSizeAsync(1000, 700);
         await page.ClickAsync("#b-full");
@@ -931,10 +881,9 @@ public class MarkdownEditingTests : ScriptTestBase
 
     private static Task<string> Preview(IPage page) => page.InnerHTMLAsync("#preview");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_preview_is_not_drawn_while_the_view_is_write_and_is_drawn_when_it_is_shown()
     {
-        if (NoBrowser) return;
         var page = await Editor("");
 
         await Type(page, "# Title\n\nSome *text*.");
@@ -954,10 +903,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Equal("<p>Changed.</p>", (await Preview(page)).Trim());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_view_written_by_the_app_draws_the_preview_too()
     {
-        if (NoBrowser) return;
         var page = await Editor("");
         await Type(page, "*one*");
         Assert.Equal("", await Preview(page));
@@ -967,10 +915,9 @@ public class MarkdownEditingTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#preview em")).ToHaveTextAsync("one");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Split_keeps_the_blocks_a_keystroke_leaves_alone_as_the_same_nodes()
     {
-        if (NoBrowser) return;
         var page = await Editor("", attributes: "data-md-view=split");
         await Type(page, "First paragraph.\n\n![The dock camera](https://example.com/dock.mp4)\n\nLast paragraph.");
         await Js.Run(page, """
@@ -994,10 +941,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Contains("gate.mp4", await Preview(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_preview_is_drawn_through_a_trusted_types_policy_with_a_name_apps_can_allow()
     {
-        if (NoBrowser) return;
         var violations = new List<string>();
         var page = await Open(Fixture, head: """<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types sedna-ui-markdown">""");
         page.Console += (_, m) => { if (m.Type == "error") violations.Add(m.Text); };
@@ -1014,10 +960,9 @@ public class MarkdownEditingTests : ScriptTestBase
         Assert.Empty(violations);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_that_allows_no_policy_name_fails_loudly_and_draws_nothing()
     {
-        if (NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(Fixture, head: """<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types other-policy">""");
         page.PageError += (_, e) => errors.Add(e);

@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// Guards on <c>StateArt/Sedna.UI.states.svg</c>, the state illustrations.
@@ -129,7 +129,7 @@ public class StateSpriteTests
         var css = File.ReadAllText(
             Path.Combine(Assets.ProjectDir, "css-parts", "42-state-art.css"));
 
-        var documented = Regex.Match(css, @"Thirteen symbols:(.*?)\.\s", RegexOptions.Singleline)
+        var documented = Regex.Match(css, @"\bSymbols:(.*?)\.\s", RegexOptions.Singleline)
             .Groups[1].Value
             .Split(',', '\n')
             .Select(s => s.Trim())
@@ -143,5 +143,6 @@ public class StateSpriteTests
             .ToList();
 
         Assert.Equal(actual, documented);
+        Assert.Equal(actual, SednaStateArt.Ids.Order(StringComparer.Ordinal));
     }
 }

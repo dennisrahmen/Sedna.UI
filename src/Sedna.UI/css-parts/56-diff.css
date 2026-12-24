@@ -137,7 +137,8 @@ td.diff-gap { background: var(--surface-soft); }
 /* What changed inside a line: the row's tint, stronger. No underline or strike — the
    row's marker already says which side it is — and no padding, so the columns of a
    monospace line stay where they are. */
-.diff-code :is(ins, del) {
+.diff-code ins,
+.diff-code del {
     padding-inline: 0;
     border-radius: var(--radius-small);
     color: inherit;

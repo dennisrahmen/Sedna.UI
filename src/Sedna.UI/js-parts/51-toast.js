@@ -139,21 +139,19 @@
 
     /* The pointer or the focus on a pile opens it out (the CSS), and an open pile is
        being read: every toast in it holds its timer until both have left. */
-    var onStack = { hover: false, focus: false };
+    var overStack = false;
     var comeFrom = null;   // the element the focus was on before it entered the stack
     function watchStack(el) {
-        onStack.hover = onStack.focus = false;
-        el.addEventListener('mouseenter', function () { onStack.hover = true; syncAll(); });
-        el.addEventListener('mouseleave', function () { onStack.hover = false; syncAll(); });
+        overStack = false;
+        el.addEventListener('mouseenter', function () { overStack = true; syncAll(); });
+        el.addEventListener('mouseleave', function () { overStack = false; syncAll(); });
         el.addEventListener('focusin', function (e) {
-            onStack.focus = true;
             // Where the focus came from, for it to go back to when the last toast under it goes.
             if (e.relatedTarget instanceof Element && !el.contains(e.relatedTarget)) comeFrom = e.relatedTarget;
             syncAll();
         });
-        el.addEventListener('focusout', function (e) {
-            if (!el.contains(e.relatedTarget)) { onStack.focus = false; syncAll(); }
-        });
+        // Once the focus has moved: what holds a timer is where it is, not where it was.
+        el.addEventListener('focusout', function () { setTimeout(syncAll, 0); });
     }
 
     /* The control a toast's focus moves to when the toast goes: the next toast's, else the
@@ -174,6 +172,7 @@
         var focused = el.contains(document.activeElement);
         var to = focused ? (reach(el.nextElementSibling) || reach(el.previousElementSibling)) : null;
         if (el.parentNode) el.parentNode.removeChild(el);
+        syncAll();
         if (host && !host.children.length) {
             if (unwatch) { unwatch(); unwatch = null; }
             if (host.parentNode) host.parentNode.removeChild(host);
@@ -226,8 +225,7 @@
     function wire(entry, el) {
         el.addEventListener('mouseenter', function () { entry.hover = true; sync(entry); });
         el.addEventListener('mouseleave', function () { entry.hover = false; sync(entry); });
-        el.addEventListener('focusin', function () { entry.focus = true; sync(entry); });
-        el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) { entry.focus = false; sync(entry); } });
+
         swipe(entry, el);
         el.addEventListener('click', function (e) {
             if (!entry.template) return;
@@ -269,7 +267,7 @@
             s = null;
             if (!was.swiping) return;
             if (e.type === 'pointerup') swiped.arm(500);   // a cancelled press sends no click
-            var speed = was.toward / Math.max(1, e.timeStamp - was.t);
+            var speed = was.speed.at(e.timeStamp) * was.dir;
             if (e.type === 'pointerup' && (was.toward >= Math.min(FAR, el.offsetWidth / 3) || (was.toward >= FLICK && speed >= FLICK_SPEED))) {
                 entry.remove(null);
                 return;
@@ -282,19 +280,20 @@
         el.addEventListener('pointerdown', function (e) {
             if (e.button !== 0 || !e.isPrimary || !el.querySelector('.toast-close')) return;
             s = {
-                id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, toward: 0, swiping: false,
+                id: e.pointerId, x: e.clientX, y: e.clientY, speed: ui._.speed(), toward: 0, swiping: false,
                 // +1 when the inline end is the right, -1 when it is the left.
                 dir: getComputedStyle(el).direction === 'rtl' ? -1 : 1
             };
+            s.speed.add(e.clientX, e.timeStamp);
         });
         el.addEventListener('pointermove', function (e) {
             if (!s || e.pointerId !== s.id) return;
+            s.speed.add(e.clientX, e.timeStamp);
             var dx = e.clientX - s.x, dy = e.clientY - s.y;
             if (!s.swiping) {
                 if (Math.abs(dy) >= SLOP && Math.abs(dy) > Math.abs(dx)) { s = null; return; }   // a scroll, not a swipe
                 if (Math.abs(dx) < SLOP) return;
                 s.swiping = true;
-                s.t = e.timeStamp;
                 s.x = e.clientX;
                 dx = 0;
                 el.setAttribute('data-toast-swiping', '');
@@ -314,8 +313,9 @@
     /* Why a toast's timer is held: the pointer on it, the focus in it, waiting behind the
        limit, or an open pile it is in. */
     function holding(entry) {
-        return !!(entry.hover || entry.focus || entry.queued ||
-            (host && entry.el.parentNode === host && host.classList.contains('toast-stack--pile') && (onStack.hover || onStack.focus)));
+        var at = document.activeElement;
+        return !!(entry.hover || entry.queued || entry.el.contains(at) ||
+            (host && entry.el.parentNode === host && host.classList.contains('toast-stack--pile') && (overStack || host.contains(at))));
     }
     function sync(entry) { if (holding(entry)) hold(entry); else release(entry); }
     function syncAll() { for (var id in live) sync(live[id]); }
@@ -394,6 +394,7 @@
         }
 
         timeOut(entry, opts);
+        syncAll();
     }
 
     /* A toast does not run out while the reader is on it (WCAG 2.2.1): the pointer over
@@ -427,7 +428,7 @@
         var id = nextId++;
         var entry = {
             id: id, el: document.createElement('div'), timer: 0, held: false, left: 0, started: 0, waiters: [], template: false,
-            hover: false, focus: false, queued: false
+            hover: false, queued: false
         };
         wire(entry, entry.el);
 
@@ -507,7 +508,7 @@
        an exception would cross into a Blazor circuit. */
     ui.toast.present = function (template, data, opts) {
         opts = opts || {};
-        var t = typeof template === 'string' ? document.getElementById(template) : template;
+        var t = ui._.el(template);
         var slots = Object.create(null), href = null;
         Object.keys(data || {}).forEach(function (k) {
             if (k === 'href') href = data[k]; else slots[k] = data[k];
@@ -529,6 +530,7 @@
         var fresh = !host || !host.isConnected;
         if (entry) {
             var hadFocus = entry.el.contains(document.activeElement);
+            entry.hover = false;   // the pointer enters the new element or is not on it
             wire(entry, node);
             entry.el.replaceWith(node);
             entry.el = node;
@@ -546,6 +548,7 @@
         if (!node.isConnected) add(entry, fresh);
         else limit();
         timeOut(entry, opts);
+        syncAll();
         return entry.id;
     };
 

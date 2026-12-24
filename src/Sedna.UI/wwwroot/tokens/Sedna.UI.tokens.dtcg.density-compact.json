@@ -75,5 +75,14 @@
       "$type": "dimension",
       "$value": "{space.space-5}"
     }
+  },
+  "row": {
+    "row-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.75,
+        "unit": "rem"
+      }
+    }
   }
 }

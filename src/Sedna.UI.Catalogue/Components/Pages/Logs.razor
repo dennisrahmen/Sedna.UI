@@ -8,11 +8,11 @@
 </CatHead>
 
 <CatGroup Title="Reading a log">
-    <CatExample TExample="Examples.Logs.LiveTail" Title="Live tail" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.LiveTail" Title="Live tail" Demo="ex-demo--block" Width="wide">
         <p>
             A <code>data-follow</code> pane sticks to the newest line and lets go when the reader scrolls
             up. Scroll this one up: Sedna.UI.js marks the pane <code>data-follow-paused</code> and the
-            <code>.output-jump</code> button appears over its foot; <code>data-output-follow</code> on
+            <code>.output-jump</code> button appears over its foot; <code>data-follow-resume</code> on
             the button follows again. <code>.output-panel</code> holds the head, the pane and the
             button. <strong>Pausing is the app's</strong>: render the pane without
             <code>data-follow</code> and it stops following, render it with the attribute again and it
@@ -22,7 +22,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.ApplicationLog" Title="Application log" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.ApplicationLog" Title="Application log" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.output--columns</code> lays each line out as <code>.output-time</code>,
             <code>.output-level</code>, <code>.output-source</code> and <code>.output-msg</code>, aligned
@@ -37,7 +37,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.Plain" Title="Without highlighting" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.Plain" Title="Without highlighting" Demo="ex-demo--block" Width="wide">
         <p>
             The same columns with no level modifier and no token classes, for a log where colour would
             claim more than the data does &mdash; an audit trail, where every entry matters equally.
@@ -45,7 +45,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.ExpandingRows" Title="Expanding rows" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.ExpandingRows" Title="Expanding rows" Demo="ex-demo--block" Width="wide">
         <p>
             A row with a stack trace, a request or the entry's fields is a <code>&lt;details&gt;</code>
             with <code>.output-details</code> inside the line: the columns go in its
@@ -57,7 +57,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.RowActions" Title="Row actions" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.RowActions" Title="Row actions" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.output-actions</code> is a strip at the end of the line that shows on hover and on
             focus, and stays while its <a href="/menu"><code>.menu</code></a> is open. The buttons are
@@ -71,17 +71,17 @@
 </CatGroup>
 
 <CatGroup Title="Narrowing the view">
-    <CatExample TExample="Examples.Logs.Filters" Title="Level filters and wrapping" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.Filters" Title="Level filters and wrapping" Demo="ex-demo--block" Width="wide">
         <p>
             The level filter is a set of <a href="/chip"><code>.chip</code></a> buttons in a
-            <a href="/toolbar"><code>.toolbar</code></a>: <code>aria-pressed</code> for the state and
-            <code>.chip--active</code> for the look, set together by the app, which then renders only
+            <a href="/toolbar"><code>.toolbar</code></a>: <code>aria-pressed</code> is the state
+            and the look, set by the app, which then renders only
             the matching lines. Wrapping is a <a href="/segmented"><code>.segmented</code></a> setting
             that switches <code>.output--nowrap</code> on the pane.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.TimeRange" Title="Time range and auto-refresh" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Logs.TimeRange" Title="Time range and auto-refresh" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <strong>Live &mdash; open it.</strong> The span of the log is a
             <code>.form-trigger</code> opening a <code>.popover</code> of
@@ -93,7 +93,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.OneLineDense" Title="One line per entry, dense" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.OneLineDense" Title="One line per entry, dense" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.output--nowrap</code> keeps every entry on one line and cuts the message with an
             ellipsis; the pane never scrolls sideways, so the row actions stay in view. Wrapping stays the
@@ -105,7 +105,7 @@
 </CatGroup>
 
 <CatGroup Title="Empty and loading">
-    <CatExample TExample="Examples.Logs.Empty" Title="Nothing to show" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.Empty" Title="Nothing to show" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.output-empty</code> is an <code>&lt;li&gt;</code> in the pane holding an
             <a href="/empty-state"><code>.empty-state</code></a>, so the pane keeps its frame. Say
@@ -113,7 +113,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.Loading" Title="Loading" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.Loading" Title="Log still loading" Demo="ex-demo--block" Width="wide">
         <p>
             The first load is <a href="/skeleton"><code>.skeleton-text</code></a> lines. Fetching more
             around lines already shown is <code>.output-busy</code>, an <code>&lt;li&gt;</code> with a
@@ -124,7 +124,7 @@
 </CatGroup>
 
 <CatGroup Title="Developer output">
-    <CatExample TExample="Examples.Logs.Terminal" Title="Terminal" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.Terminal" Title="Terminal output" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.output--terminal</code> is the pane as a shell shows it: each command an
             <code>.output-line--prompt</code> holding <code>.output-prompt</code> &mdash; the app's
@@ -136,7 +136,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.StackTrace" Title="Stack trace" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.StackTrace" Title="Stack trace" Demo="ex-demo--block" Width="wide">
         <p>
             An <code>.output-trace</code> read frame by frame: <code>.output-exception</code> says what was
             thrown, <code>.output-frames</code> lists the <code>.output-frame</code>s, each the call and its
@@ -148,22 +148,22 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.TestResults" Title="Test results" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.TestResults" Title="Test results" Demo="ex-demo--block" Width="wide">
         <p>
             The run as a whole is a <a href="/bars"><code>.stack-bar</code></a> of <code>series-go</code>,
             <code>series-warn</code>, <code>series-danger</code> and <code>series-muted</code> with its legend in words. Each suite is a
             <code>details.test-suite</code>, open where something failed, its summary the
             <code>.test-suite-name</code>, the <code>.test-suite-count</code> and the
             <code>.test-time</code>. Each test is a <code>.test-case</code> in <code>.test-cases</code>, under
-            its suite's icon. <code>--pass</code>, <code>--warn</code>, <code>--fail</code> and <code>--skip</code> colour the
-            icon &mdash; <code>--warn</code> is a test that passed with something to look at, with
-            <code>ri-alert-fill</code> as the warn tone's glyph everywhere &mdash; and <strong>the outcome is in words as well</strong>: the count on a suite, a
+            its suite's icon. <code>data-state</code> on either &mdash; <code>done</code>, <code>warn</code>, <code>failed</code>,
+            <code>skipped</code> &mdash; colours the icon; <code>warn</code> is a test that passed with something to look at, with
+            <code>ri-alert-fill</code> as the warn tone's glyph everywhere, and <strong>the outcome is in words as well</strong>: the count on a suite, a
             <code>.visually-hidden</code> word on a test. A failed test's message follows it in an
             <code>.output-trace</code>.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Logs.EnvironmentVariables" Title="Environment variables" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Logs.EnvironmentVariables" Title="Environment variables" Demo="ex-demo--block" Width="wide">
         <p>
             <strong>Live &mdash; show one.</strong> <a href="/card"><code>.kv</code></a> rows with a
             <code>.kv-action</code> column. <code>.secret-value</code> draws a value as dots, not selectable,

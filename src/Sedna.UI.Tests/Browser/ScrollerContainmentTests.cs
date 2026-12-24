@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A scroller clips and scrolls what is positioned inside it only while it is that element's containing block, so
@@ -32,17 +32,17 @@ public partial class ScrollerContainmentTests : ScriptTestBase
         }
         Assert.NotEmpty(scrollers);
         // `.md-editor .md-preview` is held by `.md-preview`: the last compound is the element.
-        var missing = scrollers.Except(HoldNothing).Where(s => !positioned.Contains(s) && !positioned.Contains(s.Split(' ')[^1])).ToList();
+        var missing = Exemptions.Apply(nameof(HoldNothing),
+            scrollers.Where(s => !positioned.Contains(s) && !positioned.Contains(s.Split(' ')[^1])), HoldNothing);
         Assert.True(missing.Count == 0, "Scrollers with no position, to add in 16-frame-page-scroll.css: " + string.Join(", ", missing));
     }
 
     [GeneratedRegex(@"(?<![\w-])overflow(-y|-block)?\s*:[^;]*\b(auto|scroll)\b")] private static partial Regex ScrollsDown();
     [GeneratedRegex(@"^(\.[\w-]+)( > \.[\w-]+)?(\[[\w-]+\])?$")] private static partial Regex Plain();
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_scroller_that_is_a_column_keeps_its_childrens_height()
     {
-        if (NoBrowser) return;
         var scrollers = Rules().Matches(Comments().Replace(Assets.Css, ""))
             .Where(r => ScrollsDown().IsMatch(r.Groups[2].Value)).SelectMany(r => Split(r.Groups[1].Value))
             .Where(s => Plain().IsMatch(s)).Except(HoldNothing).Distinct().ToArray();
@@ -72,13 +72,12 @@ public partial class ScrollerContainmentTests : ScriptTestBase
         Assert.True(shrinks.Length == 0, "Scrollers whose children shrink in a column, to add in 16-frame-page-scroll.css: " + string.Join(", ", shrinks));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("modal-body")]
     [InlineData("drawer-body sedna-col")]
     [InlineData("sedna-scroll sedna-col")]
     public async Task A_card_in_a_low_scrolling_column_keeps_its_height_and_the_column_scrolls(string column)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="display: flex; flex-direction: column; block-size: 200px">
               <div class="{column}" id="column" tabindex="0" role="group" aria-label="Settings">
@@ -92,27 +91,18 @@ public partial class ScrollerContainmentTests : ScriptTestBase
         Assert.True(r[2] > r[3], "the column does not scroll.");
     }
 
-    private static IEnumerable<string> Split(string selector)
-    {
-        var text = string.Join(' ', selector.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (text.StartsWith(":where(", StringComparison.Ordinal) && text.EndsWith(')')) text = text[7..^1];
-        int depth = 0, from = 0;
-        for (var i = 0; i < text.Length; i++)
-        {
-            if (text[i] is '(' or '[') depth++;
-            else if (text[i] is ')' or ']') depth--;
-            else if (text[i] == ',' && depth == 0) { yield return text[from..i].Trim(); from = i + 1; }
-        }
-        yield return text[from..].Trim();
-    }
+    /// <summary>The selectors of a list, each without the <c>:where()</c> that takes its weight away.</summary>
+    private static IEnumerable<string> Split(string selector) =>
+        Assets.SplitSelectors(Assets.Squash(selector))
+            .SelectMany(s => s.StartsWith(":where(", StringComparison.Ordinal) && s.IndexOf(')', StringComparison.Ordinal) == s.Length - 1
+                ? Assets.SplitSelectors(s[7..^1]) : [s]);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("sedna-scroll-x")]
     [InlineData("sedna-scroll-fit")]
     [InlineData("sedna-scroll")]
     public async Task A_hidden_column_head_in_a_wide_table_does_not_widen_the_page(string scroller)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="{scroller}" id="frame" tabindex="0" role="group" aria-label="Orders" style="inline-size: 300px">
               <table class="table" style="min-inline-size: 3000px"><thead><tr><th>Order</th><th class="col-fit"><span class="visually-hidden">Delete</span></th></tr></thead>

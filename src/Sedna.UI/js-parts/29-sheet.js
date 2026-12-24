@@ -175,7 +175,7 @@
             sheet: sheet,
             id: e.pointerId,
             y0: e.clientY,
-            t0: e.timeStamp,
+            speed: ui._.speed(),
             dy: 0,
             moved: 0,
             captured: false,
@@ -184,6 +184,7 @@
             // Where it rests now, in px below its full height: zero for a sheet that does not snap.
             rest: snap ? (1 - shareOf(sheet)) * height : 0
         };
+        drag.speed.add(e.clientY, e.timeStamp);
         sheet.classList.add(DRAGGING);
 
         // Stops the drag selecting the header's text. Focus is untouched — a control
@@ -193,6 +194,7 @@
 
     document.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
+        drag.speed.add(e.clientY, e.timeStamp);
 
         // Capture on the sheet once the pointer moves, so the gesture survives it leaving
         // the grip — which it does at once, because the grip is at the top and the drag
@@ -221,7 +223,7 @@
 
         try { d.sheet.releasePointerCapture(e.pointerId); } catch (err) { /* already gone */ }
 
-        var speed = d.dy / Math.max(1, e.timeStamp - d.t0);
+        var speed = d.speed.at(e.timeStamp);
         if (d.moved > 3) dragged = true;
 
         // A cancelled gesture is not a release: the sheet goes back to where it rested.

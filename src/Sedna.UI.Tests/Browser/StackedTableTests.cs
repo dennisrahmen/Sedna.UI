@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Below 640px a <c>.table--stack</c> row is a card and each cell a label beside one
@@ -23,10 +23,9 @@ public class StackedTableTests : ScriptTestBase
         </table>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_cell_with_several_elements_lays_them_out_as_one_value_at_the_end_edge()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Table);
         await page.SetViewportSizeAsync(375, 700);
 
@@ -48,10 +47,9 @@ public class StackedTableTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_cell_with_no_label_keeps_its_content_at_the_start()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table);
         await page.SetViewportSizeAsync(375, 700);
 
@@ -65,10 +63,9 @@ public class StackedTableTests : ScriptTestBase
         Assert.True(Math.Abs(gap) < 1, $"The actions cell's button is {gap:0.0}px from its start.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_row_spans_the_table_on_a_phone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table);
         await page.SetViewportSizeAsync(375, 700);
 
@@ -77,10 +74,9 @@ public class StackedTableTests : ScriptTestBase
         Assert.True(widths[0] >= widths[1] - 1, $"The group row is {widths[0]:0}px wide in a {widths[1]:0}px table.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_that_cannot_wrap_in_a_wide_cell_wraps_in_a_card()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width: 341px" id="box">
               <table class="table table--stack" id="t">
@@ -102,10 +98,9 @@ public class StackedTableTests : ScriptTestBase
 
     // A table that fills its width without a fill column ends every row in a blank cell;
     // in a card it would be a band of padding under the last value.
-    [Fact]
+    [BrowserFact]
     public async Task A_blank_cell_is_no_line_of_the_card()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <table class="table table--stack" id="t">
               <thead><tr><th>Order</th><th>State</th><th>Note</th><th aria-hidden="true"></th></tr></thead>
@@ -140,12 +135,11 @@ public class StackedTableTests : ScriptTestBase
 
     // A fixed table with a fill column holds its body cells at zero width so that only its
     // header sizes a column; on a phone there is no column, and the cells are the card's width.
-    [Theory]
+    [BrowserTheory]
     [InlineData("table table--fixed table--stack", true)]
     [InlineData("table table--fixed table--stack", false)]
     public async Task A_fixed_table_stacks_on_a_phone(string classes, bool fill)
     {
-        if (NoBrowser) return;
         var notes = fill ? """<th class="col-fill" style="--col-min: 160px">Notes</th>""" : "<th>Notes</th>";
         var (page, errors) = await OpenStyled($"""
             <div class="sedna-scroll-x" id="box">

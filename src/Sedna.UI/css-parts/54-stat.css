@@ -14,7 +14,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted);
 }
 .stat-value {
@@ -75,7 +75,11 @@
    meter, a stacked bar, a tracker — stands a step further from the line above it than
    the lines of text stand from each other, so the tile reads as its words, then its
    picture. Every one the library draws, so none needs a margin utility in a stat. */
-.stat > :is(.progress, .meter, .stack-bar, .tracker, .sparkline) { margin-top: var(--space-2); }
+.stat > .progress,
+.stat > .meter,
+.stat > .stack-bar,
+.stat > .tracker,
+.stat > .sparkline { margin-top: var(--space-2); }
 
 /* The first and last line of a stat stand on their capitals, not on their line box.
    A line of text has leading above and below its capitals, so a tile padded the same on
@@ -87,9 +91,20 @@
    padding (a tint's, a link's hover, a card's body) is the distance the eye sees. A delta
    is a flex row of an icon and a word, with nothing to trim, and takes the margin alone. A
    drawing as the last child has no line to give back. */
-.stat > :is(.stat-label, .stat-value, .stat-note, .stat-target) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
-.stat > :is(.stat-label, .stat-value, .stat-note, .stat-target, .stat-delta):first-child { margin-block-start: calc(var(--cap-gap) * -1); }
-.stat > :is(.stat-label, .stat-value, .stat-note, .stat-target, .stat-delta):last-child  { margin-block-end:   calc(var(--cap-gap) * -1); }
+.stat > .stat-label,
+.stat > .stat-value,
+.stat > .stat-note,
+.stat > .stat-target { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.stat > .stat-label:first-child,
+.stat > .stat-value:first-child,
+.stat > .stat-note:first-child,
+.stat > .stat-target:first-child,
+.stat > .stat-delta:first-child { margin-block-start: calc(var(--cap-gap) * -1); }
+.stat > .stat-label:last-child,
+.stat > .stat-value:last-child,
+.stat > .stat-note:last-child,
+.stat > .stat-target:last-child,
+.stat > .stat-delta:last-child { margin-block-end:   calc(var(--cap-gap) * -1); }
 
 /* ── A stat that opens something ────────────────────────────────────────────
    For a tile that leads to the thing it counts. An <a>, so it is a real link. The
@@ -105,16 +120,15 @@ a.stat {
 }
 a.stat:hover { background: var(--bg-hover); text-decoration: none; }
 a.stat:hover .stat-value { color: var(--brand-text); }
-a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* ── Rolling up to the figure ───────────────────────────────────────────────
    A figure that counts up from zero when it appears — the one number a wall screen or a
    landing tile leads with. The figure stays the app's own text: `--roll-to` is the same
    number as a plain integer, and the count is drawn over the text while it runs.
 
-     <span class="stat-value stat-value--roll" style="--roll-to: 1240">1 240</span>
+     <span class="stat-value stat-value--roll" style="--roll-to: 1240">1,240</span>
 
-   The text is in the element all along, so a screen reader reads "1 240" from the first
+   The text is in the element all along, so a screen reader reads "1,240" from the first
    moment, and the count is generated content with an empty alternative (`/ ""`), so it
    is never read. While the count runs the text's fill is transparent; when it ends the
    count goes and the text is what is left, formatted as the app wrote it. A unit or any
@@ -175,17 +189,17 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    touch. The edge is a border, so forced-colors mode keeps it when the tint is
    flattened. `.stat.stat--*` outranks `a.stat`, so a linked tile takes the same box. */
 .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret) {
-    padding: calc(var(--space-3) - 1px);
-    margin: calc(var(--space-3) * -1);
+    padding: calc(var(--space-4) - 1px);
+    margin: calc(var(--space-4) * -1);
     border: 1px solid transparent;
     border-radius: var(--radius-surface);
 }
 /* In a card the plain tile already stands `--space-2` inside its track, so a tint reaches
-   only `--space-1` past it: the label stands the same distance from the tint's top as from
+   only `--space-2` past it: the label stands the same distance from the tint's top as from
    its start, and a tint is no taller than the card body can hold. */
 .card-body > .stat-row > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret) {
-    margin-block: calc(var(--space-1) * -1);
-    padding-block: calc(var(--space-2) + var(--space-1) - 1px);
+    margin-block: calc(var(--space-2) * -1);
+    padding-block: calc(var(--space-4) - 1px);
 }
 
 /* A row of tiles. Breakpoint-free, like the other grids: it responds to the space
@@ -201,8 +215,10 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
    of the dividing rules below, which stand a whole `--space-7` outside. */
 .stat-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(9.375rem, 100%), 1fr));
-    gap: var(--space-7);
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    /* Wider between two rows of tiles than between the lines of one tile, and wide enough for two
+       toned tiles side by side; the same with and without a tone, so rows line up. */
+    gap: var(--space-9);
     clip-path: inset(calc(var(--space-6) * -1));
 }
 /* ── A dividing rule between tiles ──────────────────────────────────────────
@@ -221,7 +237,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .card-body > .stat-row {
     grid-template-columns: repeat(auto-fit, minmax(min(calc(9.375rem - 2 * var(--space-7)), 100%), 1fr));
     column-gap: calc(2 * var(--space-7));
-    row-gap: var(--space-7);
+    row-gap: var(--space-9);
 }
 .stat-row--divided > .stat,
 .card-body > .stat-row > .stat { position: relative; }
@@ -247,10 +263,10 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 /* A toned tile's box reaches past its track by its tint; the rule does not. */
 .stat-row--divided > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret)::before,
 .card-body > .stat-row > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret)::before {
-    inset-block: calc(var(--space-3) - 1px);
-    inset-inline-start: calc(var(--space-3) - 1px - var(--space-7));
+    inset-block: calc(var(--space-4) - 1px);
+    inset-inline-start: calc(var(--space-4) - 1px - var(--space-7));
 }
-/* In a card a tint reaches `--space-1` past the track, not `--space-3`. */
+/* In a card a tint reaches `--space-2` past the track, not `--space-4`. */
 .card-body > .stat-row > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret)::before {
-    inset-block: calc(var(--space-1) - 1px);
+    inset-block: calc(var(--space-2) - 1px);
 }

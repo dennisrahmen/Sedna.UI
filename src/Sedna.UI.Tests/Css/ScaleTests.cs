@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Spacing, type and motion ride their scales, so a literal cannot escape the token layer.
@@ -58,11 +58,17 @@ public class ScaleTests
         Scan($@"(?<![\w-])(?:{spacingProps})\s*:(?<value>[^;}}]+)", "spacing");
         Scan(@"(?<![\w-])font-size\s*:(?<value>[^;}]+)", "type");
 
-        // Durations: any bare `<n>s` outside the token block.
-        foreach (var m in Regex.Matches(css, @"(?<![\w-])(?:transition|animation)\s*:(?<value>[^;}]+)").Cast<Match>())
+        // Durations: any bare `<n>s` or `<n>ms` outside the token block. A drawing that moves by itself — the
+        // character, the empty-state pictures — keeps the times it was animated with.
+        foreach (var m in Regex.Matches(css, @"(?<![\w-])(?:transition|animation)(?:-duration|-delay)?\s*:(?<value>[^;}]+)").Cast<Match>())
         {
             if (InTokenBlock(m.Index)) continue;
-            foreach (var _ in Regex.Matches(m.Groups["value"].Value, @"(?<![\w.])\d*\.?\d+s(?![\w])"))
+            var open = css.LastIndexOf('{', m.Index);
+            var selector = css[(css.LastIndexOfAny(['}', '{', ';'], Math.Max(0, open - 1)) + 1)..open];
+            if (Regex.IsMatch(selector, @"\.sedna-(?:art|mochi)-|\.mochi")) continue;
+            // The transition of --sedna-checked draws nothing: it is how the script hears that a box changed.
+            var drawn = m.Groups["value"].Value.Replace("--sedna-checked 1ms", "", StringComparison.Ordinal);
+            foreach (var _ in Regex.Matches(drawn, @"(?<![\w.])\d*\.?\d+m?s(?![\w])").Where(d => !Regex.IsMatch(d.Value, @"^0m?s$")))
             {
                 var line = css.Take(m.Index).Count(c => c == '\n') + 1;
                 offenders.Add($"line {line}: motion — {Assets.Squash(m.Value)}");

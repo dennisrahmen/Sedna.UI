@@ -1,12 +1,12 @@
 <div class="card" data-graph-frame>
     <div class="card-head">
-        <strong>Session store is down</strong>
+        <h3>Session store is down</h3>
         <span class="badge badge--danger">Since 09:12</span>
     </div>
     <div class="card-body">
         <div class="toolbar">
             <div class="toolbar-filters">
-                <div class="segmented segmented--sm" role="group" aria-label="How far to follow the calls">
+                <div class="segmented segmented--sm" role="radiogroup" aria-label="How far to follow the calls">
                     <label class="segmented-option"><input type="radio" name="blast-depth" value="1" data-graph-option="depth" /> <span>1 hop</span></label>
                     <label class="segmented-option"><input type="radio" name="blast-depth" value="2" data-graph-option="depth" checked /> <span>2 hops</span></label>
                     <label class="segmented-option"><input type="radio" name="blast-depth" value="3" data-graph-option="depth" /> <span>3 hops</span></label>
@@ -26,13 +26,16 @@
             <li data-node="session-store" data-tone="danger" data-shape="square" data-icon="ri-database-2-line" data-meta="Down · connection refused" data-root>Session store</li>
             <li data-node="identity-api" data-tone="warn" data-icon="ri-key-2-line" data-meta="38 % of sign-ins fail">Identity API</li>
             <li data-node="basket" data-tone="warn" data-icon="ri-shopping-cart-2-line" data-meta="Guest baskets cannot be read">Basket service</li>
+            <!-- cut: 6 more records like these -->
             <li data-node="web-shop" data-tone="warn" data-icon="ri-store-2-line" data-meta="Sign-in and basket errors">Web shop</li>
             <li data-node="mobile-api" data-tone="warn" data-icon="ri-smartphone-line" data-meta="Sign-in errors">Mobile app API</li>
             <li data-node="checkout-api" data-tone="warn" data-icon="ri-bank-card-line" data-meta="Checkout falls back to guest">Checkout API</li>
             <li data-node="partner-api" data-tone="warn" data-icon="ri-links-line" data-meta="Token refresh fails">Partner API</li>
             <li data-node="admin-console" data-tone="warn" data-icon="ri-settings-3-line" data-meta="Staff cannot sign in">Admin console</li>
             <li data-node="support-desk" data-tone="warn" data-icon="ri-customer-service-2-line" data-meta="Staff cannot sign in">Support desk</li>
+            <!-- /cut -->
             <li data-node="accounts" data-tone="go" data-shape="square" data-icon="ri-database-2-line" data-meta="Healthy">Accounts</li>
+            <!-- cut: 13 more records like these -->
             <li data-node="catalogue-api" data-tone="go" data-icon="ri-server-line" data-meta="Healthy">Catalogue API</li>
             <li data-node="recommendations" data-tone="go" data-icon="ri-lightbulb-flash-line" data-meta="Healthy">Recommendations</li>
             <li data-node="pricing" data-tone="go" data-icon="ri-calculator-line" data-meta="Healthy">Pricing engine</li>
@@ -46,10 +49,12 @@
             <li data-node="warehouse-sync" data-tone="go" data-icon="ri-swap-line" data-meta="Healthy">Warehouse sync</li>
             <li data-node="reporting" data-tone="go" data-icon="ri-bar-chart-box-line" data-meta="Healthy">Reporting</li>
             <li data-node="newsletter" data-tone="go" data-icon="ri-mail-line" data-meta="Healthy">Newsletter</li>
+            <!-- /cut -->
 
             <li data-edge data-source="identity-api" data-target="session-store" data-tone="danger" data-label="stores sessions">The identity API stores sessions in the session store.</li>
             <li data-edge data-source="basket" data-target="session-store" data-tone="danger" data-label="stores guest baskets">The basket service keeps guest baskets in the session store.</li>
             <li data-edge data-source="identity-api" data-target="accounts" data-label="reads users">The identity API reads users from the accounts store.</li>
+            <!-- cut: 29 more links like these -->
             <li data-edge data-source="web-shop" data-target="identity-api" data-tone="warn" data-label="signs in">The web shop signs shoppers in through the identity API.</li>
             <li data-edge data-source="web-shop" data-target="basket" data-tone="warn" data-label="adds to">The web shop adds items to the basket service.</li>
             <li data-edge data-source="web-shop" data-target="catalogue-api" data-label="reads">The web shop reads products from the catalogue API.</li>
@@ -79,12 +84,13 @@
             <li data-edge data-source="reporting" data-target="order-db" data-label="reads">Reporting reads the order database.</li>
             <li data-edge data-source="reporting" data-target="ledger" data-label="reads">Reporting reads the ledger.</li>
             <li data-edge data-source="newsletter" data-target="accounts" data-label="reads">The newsletter reads addresses from the accounts store.</li>
+            <!-- /cut -->
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools" role="toolbar" aria-label="View">
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
         </div>
         <div class="graph-wait skeleton skeleton-block"></div>
         <p class="visually-hidden" data-graph-live aria-live="polite"

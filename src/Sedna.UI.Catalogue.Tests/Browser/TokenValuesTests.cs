@@ -13,10 +13,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class TokenValuesTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_colour_crosses_the_circuit_as_the_colour_it_paints_and_the_page_stays_up()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/tokens");
 
         var values = await page.EvaluateAsync<Dictionary<string, string>>(
@@ -33,10 +32,9 @@ public class TokenValuesTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_branding_page_shows_no_formula()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/branding");
         await page.WaitForFunctionAsync("() => /#[0-9a-f]{6}/.test(document.querySelector('main').innerText)");
         Assert.DoesNotContain("color(", await page.Locator("main").InnerTextAsync(), StringComparison.Ordinal);

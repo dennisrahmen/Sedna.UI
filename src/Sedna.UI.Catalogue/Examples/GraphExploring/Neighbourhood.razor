@@ -1,7 +1,7 @@
 <div class="graph-frame" data-graph-frame>
     <div class="toolbar">
         <div class="toolbar-filters">
-            <div class="segmented segmented--sm" role="group" aria-label="How far to reach">
+            <div class="segmented segmented--sm" role="radiogroup" aria-label="How far to reach">
                 <label class="segmented-option"><input type="radio" name="xp-reach" data-graph-option="depth" value="1" checked /> <span>1 step</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-reach" data-graph-option="depth" value="2" /> <span>2 steps</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-reach" data-graph-option="depth" value="3" /> <span>3 steps</span></label>
@@ -21,10 +21,13 @@
                 <li data-node="catalogue-ui" data-kind="feature" data-tone="3" data-meta="Feature package">catalogue-ui</li>
                 <li data-node="account-ui" data-kind="feature" data-tone="3" data-meta="Feature package">account-ui</li>
                 <li data-node="ui-kit" data-kind="ui" data-tone="5" data-shape="diamond" data-meta="Shared interface">ui-kit</li>
+                <!-- cut: 3 more records like these -->
                 <li data-node="form-kit" data-kind="ui" data-tone="5" data-shape="diamond" data-meta="Shared interface">form-kit</li>
                 <li data-node="charts" data-kind="ui" data-tone="5" data-shape="diamond" data-meta="Shared interface">charts</li>
                 <li data-node="design-tokens" data-kind="ui" data-tone="5" data-shape="diamond" data-meta="Shared interface">design-tokens</li>
+                <!-- /cut -->
                 <li data-node="http-client" data-kind="library" data-tone="6" data-shape="hexagon" data-meta="Library">http-client</li>
+                <!-- cut: 9 more records like these -->
                 <li data-node="auth-client" data-kind="library" data-tone="6" data-shape="hexagon" data-meta="Library">auth-client</li>
                 <li data-node="api-schema" data-kind="library" data-tone="6" data-shape="hexagon" data-meta="Library">api-schema</li>
                 <li data-node="i18n" data-kind="library" data-tone="6" data-shape="hexagon" data-meta="Library">i18n</li>
@@ -34,6 +37,7 @@
                 <li data-node="feature-flags" data-kind="library" data-tone="6" data-shape="hexagon" data-meta="Library">feature-flags</li>
                 <li data-node="logging" data-kind="library" data-tone="6" data-shape="hexagon" data-meta="Library">logging</li>
                 <li data-node="config" data-kind="library" data-tone="6" data-shape="hexagon" data-meta="Library">config</li>
+                <!-- /cut -->
 
                 <li data-edge data-source="web-shop" data-target="checkout-ui" data-label="depends on">web-shop depends on checkout-ui</li>
                 <li data-edge data-source="web-shop" data-target="catalogue-ui" data-label="depends on">web-shop depends on catalogue-ui</li>
@@ -44,6 +48,7 @@
                 <li data-edge data-source="mobile-web" data-target="checkout-ui" data-label="depends on">mobile-web depends on checkout-ui</li>
                 <li data-edge data-source="mobile-web" data-target="catalogue-ui" data-label="depends on">mobile-web depends on catalogue-ui</li>
                 <li data-edge data-source="mobile-web" data-target="ui-kit" data-label="depends on">mobile-web depends on ui-kit</li>
+                <!-- cut: 30 more links like these -->
                 <li data-edge data-source="admin-console" data-target="ui-kit" data-label="depends on">admin-console depends on ui-kit</li>
                 <li data-edge data-source="admin-console" data-target="form-kit" data-label="depends on">admin-console depends on form-kit</li>
                 <li data-edge data-source="admin-console" data-target="charts" data-label="depends on">admin-console depends on charts</li>
@@ -74,10 +79,11 @@
                 <li data-edge data-source="feature-flags" data-target="config" data-label="depends on">feature-flags depends on config</li>
                 <li data-edge data-source="money" data-target="i18n" data-label="depends on">money depends on i18n</li>
                 <li data-edge data-source="date-utils" data-target="i18n" data-label="depends on">date-utils depends on i18n</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
             </div>
             <div class="menu graph-menu" data-graph-menu role="menu" hidden>
                 <span class="menu-label" data-graph-field="label"></span>

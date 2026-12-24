@@ -96,7 +96,7 @@
         <p>
             The endpoint is ordinary ASP.NET Core, so it is authorised like any other; the browser sends the
             page's cookies with the request. Until the records arrive the wait shows, and if they cannot be read
-            the graph shows its <code>.graph-empty--error</code>. Refresh calls <code>ReloadAsync</code>, which fetches
+            the graph shows its <code>.graph-empty--failed</code>. Refresh calls <code>ReloadAsync</code>, which fetches
             the URL again and answers what is on screen afterwards; the records still never cross the circuit.
         </p>
     </CatSnippet>
@@ -198,7 +198,7 @@
 
 <CatGroup Title="API reference">
     <h3 id="service">Service members <CatAnchor Id="service" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="API reference: member, does, answers">
         <table class="table">
             <thead>
                 <tr><th>Member</th><th>Does</th><th>Answers</th></tr>
@@ -215,8 +215,8 @@
                 <tr><td><code>ExportAsync(id, format)</code></td><td>The whole drawing as SVG or PNG, as the file's bytes.</td><td>byte[]</td></tr>
                 <tr><td><code>DownloadAsync(id, format, fileName)</code></td><td>Saves it as a file, in the browser.</td><td>&mdash;</td></tr>
                 <tr><td><code>CollapseAsync(id, groupId)</code>, <code>ExpandAsync(id, groupId)</code></td><td>Folds or unfolds a group, or every group with null.</td><td>stats</td></tr>
-                <tr><td><code>SetDrawingAsync(id, on)</code></td><td>Drawing links by dragging between records.</td><td>&mdash;</td></tr>
-                <tr><td><code>SetHullsAsync(id, on)</code></td><td>The outlines around each <code>Group</code>.</td><td>&mdash;</td></tr>
+                <tr><td><code>SetDrawingAsync(id, enabled)</code></td><td>Drawing links by dragging between records.</td><td>&mdash;</td></tr>
+                <tr><td><code>SetHullsAsync(id, enabled)</code></td><td>The outlines around each <code>Group</code>.</td><td>&mdash;</td></tr>
                 <tr><td><code>ReloadAsync(id)</code></td><td>Fetches <code>data-graph-src</code> again and shows what changed.</td><td>stats</td></tr>
                 <tr><td><code>StatsAsync(id)</code></td><td>What is on screen now.</td><td>stats</td></tr>
             </tbody>
@@ -229,7 +229,7 @@
     </p>
 
     <h3 id="events">Events <CatAnchor Id="events" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="API reference: attribute, arguments, when">
         <table class="table">
             <thead>
                 <tr><th>Attribute</th><th>Arguments</th><th>When</th></tr>

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Marks that colour alone carries are drawn some other way in forced colours: the days between a range's ends, the
@@ -31,10 +31,9 @@ public class ForcedColorsMarksTests : ScriptTestBase
     private static Task<string[]> Outline(IPage page, string id) =>
         page.EvaluateAsync<string[]>("id => { const c = getComputedStyle(document.getElementById(id)); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.outlineOffset]; }", id);
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task The_days_between_a_ranges_ends_do_not_look_like_plain_days()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Fixture, head: StylesheetTag, forcedColors: ForcedColors.Active);
         var plain = await Outline(page, "plain");
         var mid = await Outline(page, "mid");
@@ -44,10 +43,9 @@ public class ForcedColorsMarksTests : ScriptTestBase
                         mid[2]);   // a mark in a colour other than the day's own ground
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_selected_row_with_the_focus_shows_its_ring_and_its_cells_mark_inside_it()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Fixture, head: StylesheetTag, forcedColors: ForcedColors.Active);
         await page.FocusAsync("#row");
         await page.Keyboard.PressAsync(Keys.ShiftTab);
@@ -61,10 +59,9 @@ public class ForcedColorsMarksTests : ScriptTestBase
         Assert.NotEqual(ring[3], cell[3]);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_button_on_a_row_the_pointer_is_over_is_ringed_off_the_rows_fill()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Fixture, head: StylesheetTag, forcedColors: ForcedColors.Active);
         Assert.Equal("none", (await Outline(page, "act"))[0]);
         await page.HoverAsync("#click td:first-child");

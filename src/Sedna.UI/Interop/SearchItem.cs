@@ -8,8 +8,9 @@ namespace Sedna.UI;
 /// The index is registered in the browser and ranked there, so the results appear
 /// with no round trip. That is what makes it suitable for a fixed, known set — an
 /// app's pages, its reports, its settings screens. It is <b>not</b> the shape for
-/// searching a database: an app that needs that renders its own results with the
-/// same <c>.search-*</c> classes and leaves <c>data-search</c> off the input.
+/// searching a database: an app that needs that keeps <c>data-search</c> on the input, which
+/// carries the keyboard, adds <c>data-search-source="server"</c>, and renders its own results
+/// with the same <c>.search-*</c> classes.
 /// </para>
 /// <para>
 /// Choosing a result navigates to <see cref="Href"/>. The JavaScript form also

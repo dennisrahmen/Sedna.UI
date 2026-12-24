@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// AddSednaUi is the one line an app writes in Program.cs.
@@ -26,6 +26,21 @@ public class RegistrationTests
         // Scoped because IJSRuntime is: in Blazor Server one scope is one circuit,
         // and a singleton would call into whichever browser connected first.
         Assert.Equal(ServiceLifetime.Scoped, descriptor.Lifetime);
+    }
+
+    [Fact]
+    public async Task Every_service_can_be_disposed_with_its_scope_either_way()
+    {
+        var services = WithJsRuntime();
+        services.AddSednaUi();
+        await using var provider = services.BuildServiceProvider();
+        var types = services.Where(d => d.ServiceType.Assembly == typeof(ISednaUi).Assembly).Select(d => d.ServiceType).ToList();
+        Assert.Contains(typeof(ISednaSettings), types);
+
+        using (var scope = provider.CreateScope())
+            Assert.All(types, t => Assert.NotNull(scope.ServiceProvider.GetRequiredService(t)));
+        await using (var scope = provider.CreateAsyncScope())
+            Assert.All(types, t => Assert.NotNull(scope.ServiceProvider.GetRequiredService(t)));
     }
 
     [Fact]

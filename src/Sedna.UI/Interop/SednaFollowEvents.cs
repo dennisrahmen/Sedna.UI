@@ -6,7 +6,7 @@ namespace Sedna.UI;
 /// </summary>
 /// <remarks>
 /// It changes when the reader scrolls away from the newest line, message or step, and again when they
-/// come back or press a <c>data-output-follow</c> button — so an app can show "jump to latest"
+/// come back or press a <c>data-follow-resume</c> button — so an app can show "jump to latest"
 /// only while it would do something, or count what arrived while the reader was away.
 /// </remarks>
 public sealed class SednaFollowEventArgs : EventArgs

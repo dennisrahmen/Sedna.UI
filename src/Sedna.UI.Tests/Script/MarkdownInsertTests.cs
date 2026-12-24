@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.md.insert</c> — text the app supplies, typed at the reader's caret in a
@@ -25,10 +25,9 @@ public class MarkdownInsertTests : ScriptTestBase
         <dialog id="picker"><form method="dialog"><button id="choose" value="x">Choose</button></form></dialog>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_selection_is_replaced_and_the_caret_lands_after_the_text()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         // "the order" selected.
@@ -42,10 +41,9 @@ public class MarkdownInsertTests : ScriptTestBase
         Assert.Equal(after, end);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_collapsed_caret_inserts_without_removing_anything()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         await Js.Run(page, "() => { const ta = document.getElementById('ta'); ta.focus(); ta.setSelectionRange(3, 3); }");
@@ -57,10 +55,9 @@ public class MarkdownInsertTests : ScriptTestBase
         Assert.Equal(7, end);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task One_bubbling_input_event_reaches_the_binding_and_the_preview()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         // Listening on the document proves the event bubbles, which is what Blazor's
@@ -79,10 +76,9 @@ public class MarkdownInsertTests : ScriptTestBase
             await page.EvaluateAsync<string>("() => document.querySelector('#preview strong').textContent"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Focus_returns_to_the_textarea()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         await Js.Run(page, "() => document.getElementById('ta').setSelectionRange(3, 3)");
@@ -92,10 +88,9 @@ public class MarkdownInsertTests : ScriptTestBase
         Assert.Equal("ta", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task After_a_dialog_has_had_focus_the_text_lands_where_the_caret_was()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         // The reader puts the caret after "order", then presses the toolbar button, which
@@ -117,10 +112,9 @@ public class MarkdownInsertTests : ScriptTestBase
         Assert.Equal(22, start);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Assigning_the_same_value_while_blurred_keeps_the_caret()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         // What a Blazor re-render does after the input event: it writes the bound value
@@ -139,12 +133,11 @@ public class MarkdownInsertTests : ScriptTestBase
         Assert.Equal("See, the order. Thanks.", (await Read(page)).Value);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("image")]
     [InlineData("video")]
     public async Task The_image_and_video_commands_wrap_the_selection_as_its_description(string cmd)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         await Js.Run(page, "() => { const ta = document.getElementById('ta'); ta.focus(); ta.setSelectionRange(4, 13); }");
@@ -155,10 +148,9 @@ public class MarkdownInsertTests : ScriptTestBase
         Assert.Equal("the order", value[start..end]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_uploaded_picture_inserted_at_the_caret_shows_in_the_preview()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         await Js.Run(page, "() => { const ta = document.getElementById('ta'); ta.focus(); ta.setSelectionRange(14, 14); }");

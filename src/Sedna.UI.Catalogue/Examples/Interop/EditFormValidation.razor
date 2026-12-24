@@ -1,0 +1,132 @@
+@using System.ComponentModel.DataAnnotations
+@inject ISednaUi Ui
+
+@* novalidate leaves the checking to Blazor. Without it the browser stops the submit with a bubble
+   of its own, and neither the messages nor the summary appear. *@
+<h3 id="ef-title" tabindex="-1" @ref="_title">Depot</h3>
+<EditForm aria-labelledby="ef-title" EditContext="_form" OnValidSubmit="Save" OnInvalidSubmit="ShowSummary" novalidate
+          data-close-guard data-dirty="@_form.IsModified()">
+    <DataAnnotationsValidator />
+    <div class="form-section-body">
+        @if (_rejected && Problems.Any())
+        {
+            <div class="alert alert--danger" tabindex="-1" @ref="_summary">
+                <i class="ri-error-warning-line"></i>
+                <div>
+                    <strong>Nothing was saved.</strong>
+                    <ul>
+                        @foreach (var (field, message) in Problems)
+                        {
+                            <li><a href="#@field">@message</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="form-field">
+            <label class="form-label form-label--required" for="ef-name">Depot name</label>
+            <InputText class="form-input" id="ef-name" @bind-Value="_depot.Name" aria-required="true"
+                       aria-describedby="ef-name-hint ef-name-error" />
+            <p class="form-hint" id="ef-name-hint">Shown on every delivery note.</p>
+            <ValidationMessage For="() => _depot.Name" class="form-error" id="ef-name-error" />
+        </div>
+        <div class="form-field">
+            <label class="form-label form-label--required" for="ef-email">Contact e-mail</label>
+            <InputText class="form-input" id="ef-email" type="email" @bind-Value="_depot.Email" aria-required="true"
+                       autocomplete="email" aria-describedby="ef-email-error" />
+            <ValidationMessage For="() => _depot.Email" class="form-error" id="ef-email-error" />
+        </div>
+        <div class="form-field">
+            <label class="form-label form-label--required" for="ef-region">Region</label>
+            <InputSelect class="form-select" id="ef-region" @bind-Value="_depot.Region" aria-required="true"
+                         aria-describedby="ef-region-error">
+                <option value="">Choose a region…</option>
+                <option>EU-West</option>
+                <option>EU-Central</option>
+            </InputSelect>
+            <ValidationMessage For="() => _depot.Region" class="form-error" id="ef-region-error" />
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="ef-docks">Loading docks</label>
+            <InputNumber class="form-input sedna-w sedna-w--sm" id="ef-docks" @bind-Value="_depot.Docks"
+                         aria-describedby="ef-docks-error" />
+            <ValidationMessage For="() => _depot.Docks" class="form-error" id="ef-docks-error" />
+        </div>
+        <label class="form-check"><InputCheckbox @bind-Value="_depot.Saturdays" /> <span>Accepts deliveries on Saturdays</span></label>
+    </div>
+    <div class="form-actions form-actions--save-bar">
+        <p class="form-actions-status" role="status"><i class="ri-error-warning-line"></i><span>Unsaved changes</span></p>
+        <button class="btn" type="button" @onclick="DiscardChanges">Discard</button>
+        <button class="btn btn--brand btn--solid" type="submit">Save</button>
+    </div>
+</EditForm>
+
+@code {
+    private sealed record Depot
+    {
+        [Required(ErrorMessage = "Enter the depot's name.")]
+        public string? Name { get; set; }
+
+        [Required(ErrorMessage = "Enter an e-mail address."),
+         EmailAddress(ErrorMessage = "Enter the whole address, such as alex.fischer@example.com.")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Choose a region. Orders cannot be routed without one.")]
+        public string? Region { get; set; }
+
+        [Range(1, 40, ErrorMessage = "Enter a number of docks from 1 to 40.")]
+        public int Docks { get; set; } = 1;
+
+        public bool Saturdays { get; set; }
+    }
+
+    private Depot _saved = new() { Name = "North depot", Email = "alex.fischer@example.com", Region = "EU-West", Docks = 4 };
+    private Depot _depot = default!;
+    private EditContext _form = default!;
+    private ElementReference _title;
+    private ElementReference _summary;
+    private bool _rejected;
+    private bool _focusSummary;
+
+    // Each field and the id of its control, in the order of the form: the summary links to them.
+    private static readonly (string Property, string Id)[] Fields =
+        [(nameof(Depot.Name), "ef-name"), (nameof(Depot.Email), "ef-email"), (nameof(Depot.Region), "ef-region"), (nameof(Depot.Docks), "ef-docks")];
+
+    private IEnumerable<(string Field, string Message)> Problems =>
+        Fields.SelectMany(f => _form.GetValidationMessages(_form.Field(f.Property)).Select(m => (f.Id, m)));
+
+    protected override void OnInitialized() => Renew();
+
+    // A new context is a form nobody has touched: the messages go, and data-dirty with them.
+    private void Renew()
+    {
+        _depot = _saved with { };
+        _form = new EditContext(_depot);
+        _rejected = false;
+    }
+
+    // Nothing is unsaved any more: the bar goes, and the pressed button with it. The focus moves to
+    // the form's heading, or it is lost and a keyboard starts again at the top of the page.
+    private async Task DiscardChanges()
+    {
+        Renew();
+        await _title.FocusAsync();
+    }
+
+    private async Task Save()
+    {
+        _saved = _depot with { };
+        await DiscardChanges();
+        await Ui.ToastAsync("The depot is saved.", ToastKind.Go);
+    }
+
+    private void ShowSummary() => _rejected = _focusSummary = true;
+
+    // The summary is in the page only after this render, so that is when it takes the focus.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusSummary) return;
+        _focusSummary = false;
+        await _summary.FocusAsync();
+    }
+}

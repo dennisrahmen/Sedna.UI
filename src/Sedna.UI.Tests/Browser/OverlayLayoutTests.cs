@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Where a <c>&lt;dialog&gt;</c> overlay actually lands once the platform has had its
@@ -52,10 +52,9 @@ public class OverlayLayoutTests : ScriptTestBase
         </dialog>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drawer_fills_the_edge_it_is_anchored_to()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Panels);
 
         await page.ClickAsync("button:has-text('Filters')");
@@ -71,10 +70,9 @@ public class OverlayLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_start_edge_drawer_fills_the_other_edge()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Panels);
 
         await page.ClickAsync("button:has-text('Start edge')");
@@ -98,12 +96,11 @@ public class OverlayLayoutTests : ScriptTestBase
     /// which is a sheet cropped to 480px on a phone; a test at phone width alone passes
     /// with the old full-bleed rule.
     /// </remarks>
-    [Theory]
+    [BrowserTheory]
     [InlineData(1280, 480)]
     [InlineData(375, 375)]
     public async Task A_sheet_sits_on_the_bottom_edge_capped_and_centred(int viewport, int expected)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Panels);
         await page.SetViewportSizeAsync(viewport, 800);
 
@@ -138,13 +135,12 @@ public class OverlayLayoutTests : ScriptTestBase
     /// three — top and both sides — and only its block-end edge is off-screen. The
     /// count is per panel for that reason rather than being one number for all three.
     /// </remarks>
-    [Theory]
+    [BrowserTheory]
     [InlineData("side", 1)]
     [InlineData("start", 1)]
     [InlineData("sheet", 3)]
     public async Task A_drawer_draws_only_the_edges_that_face_the_page(string id, int expected)
     {
-        if (NoBrowser) return;
         // The UA gives every <dialog> `border: solid`, which computes to 3px of
         // currentColor. `.drawer` only ever set the inline-start edge, so the other
         // three kept the UA's — a near-white frame along three viewport edges in the
@@ -165,10 +161,9 @@ public class OverlayLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_closed_overlay_leaves_the_document()
     {
-        if (NoBrowser) return;
         // `.drawer`, `.palette` and `.modal` each give a <dialog> a display of their own,
         // which overrides the UA's `display: none` for the closed state as well unless it
         // is gated. The palette is built once and reused, so an ungated rule left a 560px
@@ -203,10 +198,9 @@ public class OverlayLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dialog_overlay_has_no_user_agent_padding()
     {
-        if (NoBrowser) return;
         // `padding: 1em` is the UA's, and it is 16px of nothing inside a panel whose own
         // header and body already carry their spacing.
         var (page, errors) = await OpenStyled(
@@ -228,10 +222,9 @@ public class OverlayLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_modal_dialog_stays_centred()
     {
-        if (NoBrowser) return;
         // The counterpart. `margin: auto` is the UA behaviour the drawer has to undo and
         // the modal has to keep, so undoing it globally would break this instead.
         var (page, errors) = await OpenStyled(
@@ -279,12 +272,11 @@ public class OverlayLayoutTests : ScriptTestBase
     /// and any rule that mirrors it fails one of the two.
     /// </para>
     /// </remarks>
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_closed_sheet_is_translated_down_the_block_axis(string dir)
     {
-        if (NoBrowser) return;
         // The div form, whose closed state is a plain rule. It is `visibility: hidden`
         // rather than `display: none`, so it has a box and the percentage resolves.
         var (page, errors) = await OpenStyled(
@@ -325,12 +317,11 @@ public class OverlayLayoutTests : ScriptTestBase
     /// instead, held at its first frame — the value <c>@starting-style</c> gave it, and
     /// the place a reader sees the sheet come from.
     /// </remarks>
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_dialog_sheet_opens_from_the_bottom_edge(string dir)
     {
-        if (NoBrowser) return;
         // Long enough that the transition is still running however slowly the run gets to
         // it. A four-second one could finish on a loaded machine before it was read.
         var (page, errors) = await OpenStyled(
@@ -375,12 +366,11 @@ public class OverlayLayoutTests : ScriptTestBase
     /// <c>--drawer-width</c> widens a drawer for a picture or a wide table, and the viewport
     /// still caps it, so the knob cannot push a drawer off a phone.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData(1280, 640)]
     [InlineData(375, 375)]
     public async Task A_drawers_width_knob_widens_it_and_the_viewport_still_caps_it(int viewport, int expected)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <dialog class="drawer" id="wide" style="--drawer-width: 640px">
               <div class="drawer-header"><h3>Photo</h3></div>

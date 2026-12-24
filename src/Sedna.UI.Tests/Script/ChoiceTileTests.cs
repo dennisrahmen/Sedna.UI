@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Choice tiles are a real radio group: the arrows move the choice, the chosen tile shows it,
@@ -18,10 +18,9 @@ public class ChoiceTileTests : ScriptTestBase
     private static Task<string> Chosen(Microsoft.Playwright.IPage page) =>
         page.EvaluateAsync<string>("() => document.querySelector('input[name=l]:checked').value");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrows_move_the_choice_and_the_chosen_tile_shows_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Tiles());
         await page.FocusAsync("#a input");
         await page.Keyboard.PressAsync("ArrowRight");
@@ -34,10 +33,9 @@ public class ChoiceTileTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_read_only_group_keeps_its_value()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Tiles("aria-readonly=\"true\""));
         await page.FocusAsync("#a input");
         await page.Keyboard.PressAsync("ArrowRight");

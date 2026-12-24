@@ -98,7 +98,6 @@
 }
 .chat-feedback > .btn { color: var(--muted); }
 .chat-feedback > .btn:hover { color: var(--fg); }
-.chat-feedback > .btn[aria-pressed="true"] { color: var(--brand-text); }
 .chat-feedback-sep { inline-size: 1px; block-size: 16px; margin-inline: var(--space-4); background: var(--border); }
 .chat-versions { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-3); font-variant-numeric: tabular-nums; }
 /* The two arrows are a step under the small control, so the hover fill and the focus ring
@@ -120,11 +119,9 @@
     font: 600 var(--text-1) / 1 var(--font-sans);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: background var(--motion-fast), color var(--motion-fast);
 }
 .citation:hover,
-.citation:focus-visible { background: var(--agent-tint); color: var(--accent-text); outline: none; }
-.citation:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
+.citation:focus-visible { background: var(--agent-tint); color: var(--accent-text); }
 .citation-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr)); gap: var(--space-4); }
 .source-card {
     display: grid;
@@ -139,7 +136,6 @@
     transition: border-color var(--motion-fast), background var(--motion-fast);
 }
 .source-card:hover { border-color: var(--border-hover); background: var(--surface-strong); text-decoration: none; }
-.source-card:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .source-card-host { display: flex; align-items: center; gap: var(--space-3); color: var(--muted); min-inline-size: 0; }
 .source-card-n {
     display: grid;
@@ -165,7 +161,7 @@
     background: var(--surface-raised-2);
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
+.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
 .chat-composer--prompt .chat-composer-row > .form-input,
 .chat-composer--prompt .chat-composer-row > .form-input:focus,
 .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input,

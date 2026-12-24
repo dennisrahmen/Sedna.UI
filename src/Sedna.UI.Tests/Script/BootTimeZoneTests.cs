@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-tz-cookie</c> writes the browser's IANA time zone before first paint, so a
@@ -17,10 +17,9 @@ public class BootTimeZoneTests : ScriptTestBase
     private const string Tag =
         """<script src="/js/Sedna.UI.boot.js" data-tz-cookie="tz"></script>""";
 
-    [Fact]
+    [BrowserFact]
     public async Task No_attribute_writes_no_cookie()
     {
-        if (NoBrowser) return;
         // Opt-in, and silent otherwise. A cookie nobody asked for is a cookie a
         // consent banner has to account for.
         const string plain = """<script src="/js/Sedna.UI.boot.js"></script>""";
@@ -29,10 +28,9 @@ public class BootTimeZoneTests : ScriptTestBase
         Assert.Equal(string.Empty, await page.EvaluateAsync<string>("() => document.cookie"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_attribute_writes_the_browsers_own_zone()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: Tag, withMainScript: false);
 
         // Compared against Intl in the page rather than against a literal: the
@@ -45,10 +43,9 @@ public class BootTimeZoneTests : ScriptTestBase
         Assert.Equal($"tz={expected}", cookie);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_unchanged_value_is_not_rewritten()
     {
-        if (NoBrowser) return;
         // Rewriting an identical value on every load costs a Set-Cookie-sized header
         // on every request and gives an app a value it cannot cache a formatter
         // against. The observable form of "not rewritten" is that a second load leaves
@@ -67,10 +64,9 @@ public class BootTimeZoneTests : ScriptTestBase
         Assert.Equal("/", cookies[0].Path);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stale_value_is_replaced()
     {
-        if (NoBrowser) return;
         // The whole point of writing it on every load: a reader who travels, or whose
         // machine changes zone, must not keep rendering on the old clock. "Only when
         // it differs" has to mean differs, not "only once".
@@ -83,10 +79,9 @@ public class BootTimeZoneTests : ScriptTestBase
         Assert.Equal($"tz={expected}", await page.EvaluateAsync<string>("() => document.cookie"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Blocked_storage_does_not_take_the_cookie_down_with_it()
     {
-        if (NoBrowser) return;
         // The zone comes from Intl, not from localStorage, so the two live in separate
         // try blocks. With one block a browser refusing storage would silently lose the
         // cookie as well — and the theme fallback would hide it.

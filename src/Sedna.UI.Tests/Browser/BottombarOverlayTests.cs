@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The toast stack and a <c>.fab</c> rise above the frame's bottom bar while it shows, and
@@ -26,7 +26,7 @@ public class BottombarOverlayTests : ScriptTestBase
             <nav class="bottombar {barClass}" id="bar" aria-label="Main">
               <div class="bottombar-accessory"><span class="bottombar-accessory-text">Syncing</span></div>
               <div class="bottombar-items" id="items">
-                <a class="bottombar-item active" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
+                <a class="bottombar-item" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
                 <a class="bottombar-item" href="#"><span class="bottombar-icon"><i class="ri-archive-line"></i></span><span class="bottombar-label">Stock</span></a>
               </div>
             </nav>
@@ -57,13 +57,12 @@ public class BottombarOverlayTests : ScriptTestBase
             }
             """);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("layout--bottombar", "bottombar--card")]
     [InlineData("layout--bottombar", "")]
     [InlineData("layout--bottombar layout--flow", "bottombar--card")]
     public async Task On_a_phone_both_sit_above_the_bar(string layoutClass, string barClass)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame(layoutClass, barClass));
         await page.SetViewportSizeAsync(375, 700);
 
@@ -75,10 +74,9 @@ public class BottombarOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scrolled_document_leaves_them_above_the_bar()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame("layout--bottombar layout--flow"));
         await page.SetViewportSizeAsync(375, 700);
 
@@ -91,10 +89,9 @@ public class BottombarOverlayTests : ScriptTestBase
         Assert.Equal(edges.Bar - Gap, edges.Fab, 1.0);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_the_bar_hidden_on_a_wide_screen_both_sit_on_the_corner()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame("layout--bottombar"));
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -107,10 +104,9 @@ public class BottombarOverlayTests : ScriptTestBase
 
     // The catalogue draws bars inside its pages, each in a .content of its own; the last
     // one in the document must not become every toast's floor.
-    [Fact]
+    [BrowserFact]
     public async Task A_bar_drawn_inside_a_page_is_not_the_anchor()
     {
-        if (NoBrowser) return;
         const string demo = """
             <div class="content" style="height:200px"><main class="page">Demo</main>
               <nav class="bottombar" aria-label="Demo"><div class="bottombar-items"><a class="bottombar-item" href="#">A</a></div></nav>

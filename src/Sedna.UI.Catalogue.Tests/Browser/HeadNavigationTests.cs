@@ -16,10 +16,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class HeadNavigationTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task An_in_app_navigation_replaces_the_head()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/badge");
 
         await page.Locator("a[href='/chip']").First.ClickAsync();

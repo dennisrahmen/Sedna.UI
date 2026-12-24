@@ -48,7 +48,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Editor.ReadOnly" Title="Read-only" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Editor.ReadOnly" Title="Read-only editor" Demo="ex-demo--block ex-demo--pad">
         <p>
             <code>readonly</code> or <code>disabled</code> on the textarea stops the editing, dims the toolbar and
             marks the document <code>aria-readonly</code>. The editor follows the attribute when it changes, so a
@@ -88,7 +88,7 @@
 </CatGroup>
 
 <CatGroup Title="Media">
-    <CatExample TExample="Examples.Editor.Media" Title="Images and videos" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Editor.Media" Title="Images and videos in the text" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live &mdash; put the caret on a line and use the image or video button.</strong>
             <code>data-editor-format="image"</code> and <code>"video"</code> open your own form,
@@ -247,7 +247,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Editor.FullScreen" Title="Full screen" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Editor.FullScreen" Title="Editor in full screen" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live &mdash; press the full-screen button.</strong> A <code>data-fullscreen</code> button with
             <code>aria-controls</code> naming the editor does it, as it does for any element; inside the toolbar it is one
@@ -256,7 +256,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Editor.Tables" Title="Tables" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Editor.Tables" Title="Tables in the text" Demo="ex-demo--block ex-demo--pad">
         <p>
             <strong>Live &mdash; insert a table, then add rows and columns.</strong> Any
             <code>data-editor-action="table-insert"</code> or row and column action makes the editor take tables, and a
@@ -317,7 +317,7 @@
 
 <CatGroup Title="Reference">
     <h3 id="controls">Controls <CatAnchor Id="controls" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Reference: control, does">
         <table class="table">
             <thead><tr><th>Control</th><th>Does</th></tr></thead>
             <tbody>
@@ -341,7 +341,7 @@
     </div>
 
     <h3 id="events">Events <CatAnchor Id="events" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Reference: event, detail">
         <table class="table">
             <thead><tr><th>Event</th><th>Detail</th></tr></thead>
             <tbody>
@@ -357,6 +357,6 @@
 
     <p class="cat-lede">
         <code>data-editor-state</code> on the editor is <code>loading</code>, then <code>ready</code>, or
-        <code>error</code> when the markup has no textarea or no body. The reference is <code>docs/editor.md</code>.
+        <code>error</code> when the markup has no textarea or no body. The reference is <CatLink Href="@CatalogueLinks.Docs("editor.md")">docs/editor.md</CatLink>.
     </p>
 </CatGroup>

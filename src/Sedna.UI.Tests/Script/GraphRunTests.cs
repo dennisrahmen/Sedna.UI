@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A run on a graph: <c>data-state</c> on records and links, drawn in its tokens' colours around a
@@ -51,10 +51,9 @@ public class GraphRunTests : GraphTestBase
         foreach (var (id, at) in before) Assert.True(at == after[id], $"{id} moved from {at} to {after[id]}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Data_state_reaches_the_model_and_a_link_takes_its_targets_unless_it_leaves_a_skip_or_has_its_own()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Run, attrs: Flow));
         await Ready(page);
 
@@ -96,10 +95,9 @@ public class GraphRunTests : GraphTestBase
         AssertQuiet(UnknownState);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_state_is_drawn_around_the_record_in_its_tokens_colour_and_never_by_colour_alone()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Run, attrs: Flow));
         await Ready(page);
 
@@ -155,7 +153,7 @@ public class GraphRunTests : GraphTestBase
             const out = {
                 tokens: {
                     go: paintOf('var(--go-mark)'), warn: paintOf('var(--warn-mark)'), danger: paintOf('var(--danger-mark)'),
-                    agent: paintOf('var(--agent-to)'), brand: paintOf('var(--brand-soft)'), line: paintOf('var(--border-strong)'),
+                    agent: paintOf('var(--agent-to)'), brand: paintOf('var(--brand-soft)'), line: paintOf('var(--field-border)'),
                     tone: paintOf('var(--viz-3)'),
                 },
             };
@@ -174,10 +172,9 @@ public class GraphRunTests : GraphTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_runs_colours_follow_the_theme()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Run, attrs: Flow));
         await Ready(page);
         var dark = await Eval<string>(page, "() => flat(cyOf('g').getElementById('parse').style('outline-color'))");
@@ -197,11 +194,9 @@ public class GraphRunTests : GraphTestBase
         AssertQuiet(UnknownState);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_draw_a_run_in_the_readers_system_colours()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await OpenGraph(Graph(inside: Run, attrs: Flow), forcedColors: ForcedColors.Active);
         await Ready(page);
 
@@ -239,10 +234,9 @@ public class GraphRunTests : GraphTestBase
     private static Task SetStates(IPage page, object states) =>
         Js.Run(page, $"states => sednaUi.graph.get('g').then(g => g.set(({Steps})(states)))", states);
 
-    [Fact]
+    [BrowserFact]
     public async Task New_states_restyle_only_the_records_and_links_they_change_and_lay_nothing_out_again()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: "", attrs: Flow + " data-graph-deferred"));
         await Ready(page);
         await SetStates(page, new Dictionary<string, string>
@@ -285,10 +279,9 @@ public class GraphRunTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_state_changed_in_the_markup_is_drawn_where_the_record_stands()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Run, attrs: Flow));
         await Ready(page);
         var before = await Positions(page);
@@ -333,10 +326,9 @@ public class GraphRunTests : GraphTestBase
             """);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_a_run_stands_still_and_still_reads()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Moving, attrs: Flow));
         await Ready(page);
         await CountRestyles(page);
@@ -366,10 +358,9 @@ public class GraphRunTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_run_moves_only_what_is_running_and_stops_for_a_hidden_tab_and_for_reduced_motion()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Moving, attrs: Flow), reduceMotion: false);
         await Ready(page);
         await CountRestyles(page);
@@ -420,10 +411,9 @@ public class GraphRunTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_run_that_finishes_stops_moving()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Moving, attrs: Flow), reduceMotion: false);
         await Ready(page);
         await page.WaitForFunctionAsync("() => cyOf('g').getElementById('classify').data('breath') !== undefined");
@@ -441,10 +431,9 @@ public class GraphRunTests : GraphTestBase
 
     // ── What comes back ──────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_record_in_an_event_carries_its_state()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Run, attrs: Flow));
         await Ready(page);
 
@@ -459,10 +448,9 @@ public class GraphRunTests : GraphTestBase
         AssertQuiet(UnknownState);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_svg_export_keeps_a_runs_rings_and_dashes()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Run, attrs: Flow));
         await Ready(page);
 
@@ -502,12 +490,11 @@ public class GraphRunTests : GraphTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task The_legends_key_for_a_running_link_is_dashed_in_the_agent_colour_and_moves_only_where_motion_is_welcome(bool reduce)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Legend, reduceMotion: reduce);
 
         var key = await page.EvaluateAsync<JsonElement>("""

@@ -19,7 +19,8 @@ namespace Sedna.UI.Catalogue.Tests;
 /// With its input not drawn, the control's edge is the only thing that says it is one — the
 /// label's own edge, or for an option that draws none, the group's around it. WCAG 1.4.11
 /// asks 3:1 of it against what it sits on. A checked or disabled control is not measured:
-/// its state draws its own edge, and a disabled one is exempt. A label that shows a
+/// its state draws its own edge, and a disabled one is exempt. In a segmented group the words
+/// name the options, and the chosen one's edge is measured. A label that shows a
 /// <c>.btn</c> — a file field — is that button, which its words identify. A rating's star is
 /// marked by its own drawn outline, which is measured instead of an edge.
 /// </para>
@@ -98,6 +99,18 @@ public class HiddenInputScanTests(CatalogueAppFixture app)
               if (ink < 3) out.push('rating-star around ' + (label.className || 'label') + ': its outline is ' + ink.toFixed(2) + ':1');
               continue;
             }
+            // The words of an option say what it is, as a button's do. What has to be seen is
+            // which one is chosen: that option's edge is measured, on the group's track.
+            const group = label.closest('.segmented');
+            if (group) {
+              const chosen = [...group.querySelectorAll('input:checked')].map(i => i.closest('label')).find(Boolean);
+              if (!chosen) continue;
+              // The edge is drawn inside the option, as an inset shadow, so it adds no size.
+              const line = getComputedStyle(chosen).boxShadow.match(/^([a-z]+\([^)]*\)).*inset/)?.[1];
+              const drawn = opaque(line) ? ratio(rgb(line), behind(group)) : 0;
+              if (drawn < 3) out.push(group.className + ': the edge of its chosen option is ' + drawn.toFixed(2) + ':1');
+              continue;
+            }
             const control = edged(label) ? label : edged(label.parentElement) ? label.parentElement : null;
             const id = label.className || label.tagName.toLowerCase();
             if (!control) { out.push(id + ': draws no edge, and nor does its group'); continue; }
@@ -112,11 +125,11 @@ public class HiddenInputScanTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task Every_control_that_hides_its_input_holds_it_and_marks_itself_at_3_to_1(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var problems = new List<string>();
         try

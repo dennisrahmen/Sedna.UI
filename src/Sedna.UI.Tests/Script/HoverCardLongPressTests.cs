@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A hover card on touch: a long press on its trigger opens it pinned without following the
@@ -31,10 +31,9 @@ public class HoverCardLongPressTests : ScriptTestBase
             }
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_press_opens_the_card_and_the_link_is_not_followed()
     {
-        if (NoBrowser) return;
         // The page clock is paused, so the press lasts exactly as long as the test runs it for.
         var page = await Open(Body, head: StylesheetTag, clockPausedAt: new DateTime(2030, 1, 1));
 
@@ -62,10 +61,9 @@ public class HoverCardLongPressTests : ScriptTestBase
         Assert.False(refused, "A contextmenu after the press was taken was refused too.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_press_on_a_trigger_with_its_own_click_does_not_run_it()
     {
-        if (NoBrowser) return;
         var page = await Open(Body, head: StylesheetTag, clockPausedAt: new DateTime(2030, 1, 1));
 
         await Touch(page, "costs", "pointerdown");
@@ -94,10 +92,9 @@ public class HoverCardLongPressTests : ScriptTestBase
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.opened || 0"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tap_or_a_finger_that_moves_opens_nothing_by_holding()
     {
-        if (NoBrowser) return;
         var page = await Open(Body, head: StylesheetTag, clockPausedAt: new DateTime(2030, 1, 1));
 
         // A tap on an "only" trigger: too short to be a press, and the hover path ignores a finger.
@@ -117,13 +114,12 @@ public class HoverCardLongPressTests : ScriptTestBase
         await Touch(page, "link", "pointercancel");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("0.9s")]
     [InlineData("900ms")]
     [InlineData("900")]
     public async Task A_delay_may_be_written_in_seconds(string delay)
     {
-        if (NoBrowser) return;
         var page = await Open(Body, head: StylesheetTag + $"<style>#link {{ --hover-delay: {delay} }}</style>", clockPausedAt: new DateTime(2030, 1, 1));
         await page.HoverAsync("#link");
         await page.Clock.RunForAsync(800);

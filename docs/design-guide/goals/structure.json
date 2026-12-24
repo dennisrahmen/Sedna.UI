@@ -7,7 +7,7 @@
       { "page": "/breadcrumbs#breadcrumb-trail", "role": "primary" },
       { "page": "/structure#title-and-actions", "role": "part" }
     ],
-    "how": "A .breadcrumb above the page head, every level a link and the current page a span with aria-current=\"page\".",
+    "how": "A .breadcrumb above the page head, every level a link and the current page the last .breadcrumb-item, plain text with aria-current=\"page\".",
     "avoid": "Adding breadcrumbs where the sidebar already shows the current page: they repeat it and earn nothing."
   },
   {
@@ -28,7 +28,7 @@
     "goal": "Let the user notice a note, a tip or a caveat written into the content",
     "phrases": [ "callout", "admonition", "note box", "tip box", "aside in the text" ],
     "answer": [
-      { "page": "/structure#callouts", "role": "primary" }
+      { "page": "/structure#callouts-in-the-page", "role": "primary" }
     ],
     "how": "A .callout with an icon and a .callout-body, a .callout-title for its first words, and a tone only where the note is a caveat or a hazard. It is permanent and about the content, so it stays where it is written.",
     "avoid": "Using a callout for the state of the page right now, which is an alert, or a page of coloured callouts nobody reads."
@@ -65,7 +65,7 @@
       { "page": "/card#sections-inside-one-body", "role": "part" },
       { "page": "/badge", "role": "part" }
     ],
-    "how": "A .card with the record's name in .card-head and its state in .card-head-right, and a .kv row per field in the body: values that are figures or ids in the monospace column, prose with .kv--text. .card-section divides the body where the fields fall into groups.",
+    "how": "A .card with the record's name in .card-head and its state in .card-head-right, and a .kv row per field in the body: an id or a host with .kv--mono. .card-section divides the body where the fields fall into groups.",
     "avoid": "A table of one row, or a card in a card only to group fields: a card in a card is an object inside an object."
   },
   {
@@ -76,7 +76,7 @@
       { "page": "/card#guarded-card", "role": "primary" },
       { "page": "/card#over-taller-content", "role": "part" }
     ],
-    "how": "A .guard over a card with position: relative, its .guard-card saying why in one sentence and holding the one button that lifts it; the content behind is inert, so it is read but not reached.",
+    "how": "A .guard as a child of the card it covers, its .guard-card saying why in one sentence and holding the one button that lifts it; the content behind is inert, so it is read but not reached.",
     "avoid": "Leaving inert off the guarded content, which keeps every control behind the scrim in the tab order."
   },
   {
@@ -103,7 +103,7 @@
       { "page": "/drag-drop#reorder-a-grid-of-tiles", "role": "part" }
     ],
     "how": "A .drag-grid of .card--resizable panels: a drop arrives as sedna-drop and a resize as sedna-resize, and the app moves the panel in its own list, keeps its height and its fold per reader, and renders them back. Where a panel needs a width and a place of its own, the dashboard is a .panel-grid instead.",
-    "avoid": "Keeping the arrangement only in the page: the next visit starts from the default unless the app stores it per reader."
+    "avoid": "Keeping the arrangement only in the page: the next visit starts from the default unless the app stores it per reader. Panels that need a width and a place on cells are placed freely instead."
   },
   {
     "id": "place-panels-freely",
@@ -116,7 +116,7 @@
       { "page": "/drag-drop#keyboard", "role": "part" }
     ],
     "how": "A .panel-grid places each card on cells from the app's stored SednaPanels; in arrange mode, data-arrange, the reader drags a panel by its grip and resizes it from its side, bottom or corner, the panels in the way move down and the rest float up, and sedna-drop and sedna-resize carry the whole arrangement to store and render back.",
-    "avoid": "Writing collision and compaction rules of the app's own: the preview and the events already settle the arrangement, and SednaPanels.Arrange settles any the app changes itself."
+    "avoid": "Writing collision and compaction rules of the app's own: the preview and the events already settle the arrangement, and SednaPanels.Arrange settles any the app changes itself. Panels that only change their order are a .drag-grid."
   },
   {
     "id": "work-beside-a-side-panel",
@@ -133,14 +133,15 @@
   {
     "id": "open-an-item-from-a-list",
     "goal": "Let the user pick an item from a list and open it",
-    "phrases": [ "list view", "simple list", "item list with subtitles", "clickable list rows", "mobile list" ],
+    "phrases": [ "list view", "simple list", "item list with subtitles", "clickable list rows", "mobile list", "list with hundreds of rows" ],
     "answer": [
       { "page": "/list#rows-that-open-or-act", "role": "primary" },
       { "page": "/list#rows-as-cards", "role": "part" },
+      { "page": "/list#hundreds-of-rows", "role": "part" },
       { "page": "/list#nothing-in-it", "role": "part" },
       { "page": "/badge", "role": "part" }
     ],
-    "how": "A ul.list whose rows are a.list-row to open a record or button.list-row to act, each a .list-title with a .list-sub under it and the state in .list-meta. --cards turns the same markup into separate cards for a work list.",
+    "how": "A ul.list whose rows are a.list-row to open a record or button.list-row to act, each a .list-title with a .list-sub under it and the state in .list-meta. --cards turns the same markup into separate cards for a work list, and --long keeps several hundred rows quick.",
     "avoid": "A click handler on the li: the row is a link or a button, or it has no focus, no keyboard and no announcement."
   },
   {
@@ -160,7 +161,7 @@
     "goal": "Let the user see which step of a process they are on and how many are left",
     "phrases": [ "stepper", "progress steps", "step indicator", "wizard progress", "approval chain" ],
     "answer": [
-      { "page": "/collections#steps", "role": "primary" },
+      { "page": "/collections#step-indicator", "role": "primary" },
       { "page": "/page-recipes#step-in-a-longer-task", "role": "part" },
       { "page": "/form-flow", "role": "part" }
     ],
@@ -204,7 +205,7 @@
   {
     "id": "see-what-happened-to-a-record",
     "goal": "Let the user read what happened to a record and when",
-    "phrases": [ "timeline", "audit trail", "activity feed", "change history", "event history of a record" ],
+    "phrases": [ "timeline", "audit trail", "activity feed", "change history", "event history of a record", "comments on a record" ],
     "answer": [
       { "page": "/timeline#dot-markers", "role": "primary" },
       { "page": "/timeline#entries-with-a-body", "role": "part" },
@@ -217,10 +218,11 @@
   {
     "id": "switch-views-in-place",
     "goal": "Let the user switch between views of the same thing without leaving the page",
-    "phrases": [ "tabs", "tabbed panels", "tab strip", "tablist", "tabbed card" ],
+    "phrases": [ "tabs", "tabbed panels", "tab strip", "tablist", "tabbed card", "vertical tabs", "tabs on the side", "settings tabs" ],
     "answer": [
       { "page": "/tabs#selected-by-the-script", "role": "primary" },
       { "page": "/tabs#in-a-card-head", "role": "part" },
+      { "page": "/tabs#tabs-down-the-side", "role": "part" },
       { "page": "/tabs#strip-of-links", "role": "part" }
     ],
     "how": "A .tabs with role=\"tablist\" and data-tabs, each tab a button with aria-selected and aria-controls naming its tab-panel; the script does the clicks, the arrow keys and the roving tabindex. Where each tab has its own address, the strip is a nav of links instead.",
@@ -272,7 +274,7 @@
       { "page": "/structure#light-panel-on-a-dark-page", "role": "part" },
       { "page": "/structure#with-a-picture", "role": "part" }
     ],
-    "how": "data-variant=\"dark\" on the element: every token that differs by variant is redeclared inside it, so a .btn, a .btn--ghost, a badge, a link and a field read as they do on a dark page, and the colour-blind palette and high contrast still apply.",
+    "how": "data-variant=\"dark\" on the element: every token that differs by variant is redeclared inside it, so a .btn, a .btn--ghost, a badge, a link and a field read as they do on a dark page, and the colour-blind palette and high contrast still apply. It sets the tokens and paints nothing itself, so put it on something with a background, such as a .card.",
     "avoid": "Writing a button of your own for the dark band: the next control you put there is wrong again."
   }
 ]

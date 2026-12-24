@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A classless label in a row of the app's — whatever tag it is and whichever of the library's text utilities its row carries — is drawn
@@ -29,11 +29,10 @@ public class RowLabelCentringTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task A_label_in_a_row_has_its_capitals_in_the_middle_of_the_row(int root, string height, string tag)
     {
-        if (NoBrowser) return;
         var classes = Classes;
         var rows = string.Concat(classes.Select((c, i) =>
             $"<div class=\"sedna-row{(c is null ? "" : " " + c)}\" id=\"r{i}\" style=\"height:{height};width:300px\"><{tag} id=\"c{i}\"{(tag == "a" ? " href=\"#\"" : "")}>HEH HEH</{tag}></div>"));

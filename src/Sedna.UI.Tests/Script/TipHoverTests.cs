@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The hover-hint bubble can be reached with the pointer, describes its trigger while it
@@ -21,10 +21,9 @@ public class TipHoverTests : ScriptTestBase
 
     private static string Visible => "() => !!document.querySelector('.sedna-tip--visible')";
 
-    [Fact]
+    [BrowserFact]
     public async Task The_pointer_can_move_onto_the_bubble_without_it_going()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Body, clockPausedAt: Epoch);
         await page.Locator("#b").HoverAsync();
         await page.Clock.RunForAsync(600);
@@ -41,10 +40,9 @@ public class TipHoverTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_trigger_is_described_by_the_bubble_while_it_shows_and_the_text_goes_with_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Body);
         await page.Keyboard.PressAsync(Keys.Tab);
         await Assertions.Expect(page.Locator(".sedna-tip--visible")).ToBeVisibleAsync();
@@ -59,10 +57,9 @@ public class TipHoverTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_does_not_show_the_hint_it_is_about_to_dismiss()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Body, clockPausedAt: Epoch);
         var box = await page.Locator("#b").BoundingBoxAsync();
         await page.Mouse.MoveAsync(box!.X + 5, box.Y + 5);
@@ -74,10 +71,9 @@ public class TipHoverTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hinted_text_can_be_selected_with_a_mouse()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Body);
         Assert.NotEqual("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('cell')).userSelect"));
     }
@@ -92,12 +88,11 @@ public class TipHoverTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_rail_label_is_the_hint_placed_beside_the_icon_on_the_inline_end(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"<div dir=\"{dir}\">{Rail}</div>");
         await page.Locator("#q").HoverAsync();
         await Assertions.Expect(page.Locator(".sedna-tip--visible")).ToHaveTextAsync("Queue");
@@ -111,10 +106,9 @@ public class TipHoverTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_expanded_rail_shows_no_hint_that_repeats_its_visible_label()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rail.Replace("sidebar collapsed", "sidebar", StringComparison.Ordinal), clockPausedAt: Epoch);
         await page.Locator("#q").HoverAsync();
         await page.Clock.RunForAsync(600);
@@ -122,30 +116,27 @@ public class TipHoverTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_rail_label_is_the_name_so_the_hint_does_not_also_describe_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Rail);
         await page.Locator("#q").HoverAsync();
         await Assertions.Expect(page.Locator(".sedna-tip--visible")).ToHaveTextAsync("Queue");
         Assert.Null(await page.Locator("#q").GetAttributeAsync("aria-describedby"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_rail_label_shows_on_keyboard_focus()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rail);
         await page.Keyboard.PressAsync(Keys.Tab);
         await Assertions.Expect(page.Locator(".sedna-tip--visible")).ToHaveTextAsync("Queue");
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_rail_label_shows_after_the_hold_beside_the_icon_and_lingers_after_release()
     {
-        if (NoBrowser) return;
         // The page clock is paused: the hold (300 ms) and the linger (1500 ms) last exactly as long as the test runs them.
         var page = await Open(Rail, head: StylesheetTag, clockPausedAt: new DateTime(2030, 1, 1));
         var visible = "() => !!document.querySelector('.sedna-tip--visible')";

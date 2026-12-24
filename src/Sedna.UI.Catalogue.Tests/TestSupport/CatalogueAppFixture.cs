@@ -29,19 +29,18 @@ namespace Sedna.UI.Catalogue.Tests.TestSupport;
 /// </remarks>
 public sealed class CatalogueAppFixture : IAsyncLifetime
 {
-    // Shared with the library's own suite. Two suites, one switch.
-    private const string OptOutEnvVar = "SEDNA_UI_BROWSER_TESTS";
-
     // The base factory owns the one WithWebHostBuilder derives from it, and disposes it.
     private WebApplicationFactory<Program>? _baseFactory;
     private WebApplicationFactory<Program>? _factory;
     private IPlaywright? _playwright;
 
-    /// <summary>The launched browser, or null when none could be started.</summary>
-    public IBrowser? Browser { get; private set; }
+    private IBrowser? _browser;
 
     /// <summary>Playwright's first line of complaint, or null when the launch worked.</summary>
-    public string? Unavailable { get; private set; }
+    private string? _unavailable;
+
+    /// <summary>The launched browser; without one, a failure that says why there is none.</summary>
+    public IBrowser Browser => _browser ?? throw new InvalidOperationException(BrowserSkip.NoBrowser(_unavailable));
 
     /// <summary>Where the app is listening. Real HTTP on a real port.</summary>
     public Uri BaseAddress { get; private set; } = new("http://localhost/");
@@ -49,8 +48,11 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     /// <summary>The running app's services.</summary>
     public IServiceProvider Services => _factory!.Services;
 
-    /// <summary>An <see cref="HttpClient"/> against the running app.</summary>
-    public HttpClient Client => _factory!.CreateClient();
+    /// <summary>
+    /// The <see cref="HttpClient"/> against the running app, which keeps no cookies. One for every test: each
+    /// client holds its sockets open, and one per request leaves the process without any.
+    /// </summary>
+    public HttpClient Client { get; private set; } = null!;
 
     /// <summary>A page as the server sends it, by its route; one that does not answer with success fails the test.</summary>
     public async Task<string> Html(string route)
@@ -59,12 +61,6 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
         Assert.True(response.IsSuccessStatusCode, $"{route} returned {(int)response.StatusCode}.");
         return await response.Content.ReadAsStringAsync();
     }
-
-    /// <summary>True when the caller has deliberately opted out of the browser tests.</summary>
-    public static bool OptedOut => Environment.GetEnvironmentVariable(OptOutEnvVar) == "0";
-
-    /// <summary>True when no browser started, so a browser test would assert nothing.</summary>
-    public bool NoBrowser => Unavailable is not null;
 
     public async Task InitializeAsync()
     {
@@ -88,31 +84,33 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
         _factory.UseKestrel(0);
         _factory.StartServer();
         BaseAddress = _factory.ClientOptions.BaseAddress;
+        Client = _factory.CreateClient(new() { BaseAddress = BaseAddress, HandleCookies = false });
 
         // Opted out means no browser at all, not "whichever happens to be installed".
-        if (OptedOut)
+        if (BrowserSkip.OptedOut)
         {
-            Unavailable = $"{OptOutEnvVar}=0";
+            _unavailable = $"{BrowserSkip.OptOutEnvVar}=0";
             return;
         }
 
         try
         {
             _playwright = await Bounded.Within(Playwright.CreateAsync(), Bounded.Start, "Starting the Playwright driver");
-            Browser = await Bounded.Within(BrowserEngine.Of(_playwright).LaunchAsync(new() { Headless = true, Timeout = (float)Bounded.Start.TotalMilliseconds }),
+            _browser = await Bounded.Within(BrowserEngine.Of(_playwright).LaunchAsync(new() { Headless = true, Timeout = (float)Bounded.Start.TotalMilliseconds }),
                 Bounded.Start, $"Launching {BrowserEngine.Name}");
         }
         catch (Exception ex)
         {
             // Almost always "Executable doesn't exist" — the binaries were never
-            // downloaded. Recorded rather than thrown so the source scans still run.
-            Unavailable = ex.Message.Split('\n')[0];
+            // downloaded. Recorded rather than thrown so the tests that need no browser
+            // still run; one that asks for a page fails with the reason.
+            _unavailable = ex.Message.Split('\n')[0];
         }
     }
 
     public async Task DisposeAsync()
     {
-        if (Browser is not null) await Bounded.Within(Browser.DisposeAsync().AsTask(), Bounded.Stop, "Closing the browser");
+        if (_browser is not null) await Bounded.Within(_browser.DisposeAsync().AsTask(), Bounded.Stop, "Closing the browser");
         _playwright?.Dispose();
         if (_factory is not null) await Bounded.Within(_factory.DisposeAsync().AsTask(), Bounded.Stop, "Stopping the catalogue");
         if (_baseFactory is not null) await Bounded.Within(_baseFactory.DisposeAsync().AsTask(), Bounded.Stop, "Stopping the catalogue's base host");
@@ -162,26 +160,12 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     public async Task<IPage> OpenAsync(string route)
     {
         // The driver opens the page and the browser loads it: neither has a limit of its own that a test could see.
-        var page = await Bounded.Within(Browser!.NewPageAsync(), Bounded.Start, $"{route}: opening a page");
+        var page = await Bounded.Within(Browser.NewPageAsync(), Bounded.Start, $"{route}: opening a page");
         var response = await Bounded.Within(page.GotoAsync(Url(route), new() { WaitUntil = WaitUntilState.Load }), Bounded.Start, $"{route}: loading the document");
 
         Assert.NotNull(response);
         Assert.True(response!.Ok, $"{route} returned {response.Status}.");
         return page;
-    }
-
-    /// <summary>
-    /// The gate. Called by one test in this suite; the assertion is what stops a
-    /// missing browser from being a silent pass.
-    /// </summary>
-    public void AssertBrowserAvailable()
-    {
-        if (OptedOut) return;
-
-        Assert.True(Unavailable is null,
-            "No browser could be launched, so every browser test would have asserted nothing. Run "
-            + $"`pwsh src/Sedna.UI.Tests/bin/Debug/net10.0/playwright.ps1 install {BrowserEngine.Name}`, "
-            + $"or set {OptOutEnvVar}=0 to run only the source scans. Playwright said: {Unavailable}");
     }
 }
 

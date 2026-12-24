@@ -20,7 +20,7 @@ namespace Sedna.UI;
 /// <para>
 /// What the reader does comes back as events on the element, bindable with <c>@using Sedna.UI</c>:
 /// <c>@onsedna-graph-select</c>, <c>-open</c>, <c>-hover</c>, <c>-context</c>, <c>-connect</c>,
-/// <c>-expand</c>, <c>-collapse</c>, <c>-change</c> and <c>-ready</c>. Nothing here holds a
+/// <c>-edge</c>, <c>-expand</c>, <c>-collapse</c>, <c>-change</c> and <c>-ready</c>. Nothing here holds a
 /// <c>DotNetObjectReference</c>.
 /// </para>
 /// </remarks>
@@ -43,6 +43,9 @@ public interface ISednaGraphs
     /// Narrows the drawing to what <paramref name="filter"/> allows. Controls in the page with
     /// <c>data-graph-filter</c> apply on top of it, for the fields they name.
     /// </summary>
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="filter">What may be drawn; an empty filter allows everything.</param>
+    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>What is on screen afterwards, or null when there is no such graph.</returns>
     Task<SednaGraphStats?> FilterAsync(string graphId, SednaGraphFilter filter,
         CancellationToken cancellationToken = default);
@@ -51,12 +54,20 @@ public interface ISednaGraphs
     /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
     /// <param name="text">The words; null or empty clears the marks.</param>
     /// <param name="cancellationToken">Stops waiting.</param>
+    /// <returns>What is on screen afterwards, or null when there is no such graph.</returns>
     Task<SednaGraphStats?> SearchAsync(string graphId, string? text, CancellationToken cancellationToken = default);
 
     /// <summary>Selects a record and centres it, or clears the selection. Dispatches <c>sedna-graph-select</c>.</summary>
-    Task SelectAsync(string graphId, string? nodeId, CancellationToken cancellationToken = default);
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="nodeId">The record's id; null clears the selection. An id that is not on screen does nothing.</param>
+    Task SelectAsync(string graphId, string? nodeId);
 
     /// <summary>Shows only a record and its neighbourhood to <paramref name="depth"/> hops, or everything again.</summary>
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="nodeId">The record's id; null shows everything again.</param>
+    /// <param name="depth">How many links away a record may be: 1 to 6. A number outside is taken as the nearer end.</param>
+    /// <param name="cancellationToken">Stops waiting.</param>
+    /// <returns>What is on screen afterwards, or null when there is no such graph.</returns>
     Task<SednaGraphStats?> FocusAsync(string graphId, string? nodeId, int depth = 1,
         CancellationToken cancellationToken = default);
 
@@ -74,13 +85,19 @@ public interface ISednaGraphs
     /// <c>nodes</c> (dot, box), <c>curve</c>, <c>arrows</c>, <c>spacing</c>, <c>direction</c>,
     /// <c>layout</c>, <c>depth</c>, or <c>zoom</c> (a percentage of the drawing's own size).
     /// </summary>
-    Task SetOptionAsync(string graphId, string option, string value, CancellationToken cancellationToken = default);
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="option">The option's name, one of those above.</param>
+    /// <param name="value">Its value, as the matching <c>data-graph-*</c> attribute takes it.</param>
+    Task SetOptionAsync(string graphId, string option, string value);
 
     /// <summary>Fits everything on screen into the frame.</summary>
-    Task FitAsync(string graphId, CancellationToken cancellationToken = default);
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    Task FitAsync(string graphId);
 
     /// <summary>Zooms by <paramref name="factor"/> about the middle — 1.25 in, 0.8 out.</summary>
-    Task ZoomAsync(string graphId, double factor, CancellationToken cancellationToken = default);
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="factor">A positive number: above 1 is nearer.</param>
+    Task ZoomAsync(string graphId, double factor);
 
     /// <summary>The whole drawing as a picture — every record on screen, not only the part in view.</summary>
     /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
@@ -103,10 +120,18 @@ public interface ISednaGraphs
         CancellationToken cancellationToken = default);
 
     /// <summary>Folds a group, or every group when <paramref name="groupId"/> is null.</summary>
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="groupId">The group's id; null for every group.</param>
+    /// <param name="cancellationToken">Stops waiting.</param>
+    /// <returns>What is on screen afterwards, or null when there is no such graph.</returns>
     Task<SednaGraphStats?> CollapseAsync(string graphId, string? groupId = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>Unfolds a group, or every group when <paramref name="groupId"/> is null.</summary>
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="groupId">The group's id; null for every group.</param>
+    /// <param name="cancellationToken">Stops waiting.</param>
+    /// <returns>What is on screen afterwards, or null when there is no such graph.</returns>
     Task<SednaGraphStats?> ExpandAsync(string graphId, string? groupId = null,
         CancellationToken cancellationToken = default);
 
@@ -114,18 +139,26 @@ public interface ISednaGraphs
     /// Switches drawing links by dragging from one record to another. Each one drawn dispatches
     /// <c>sedna-graph-connect</c>; the app adds it to its own data.
     /// </summary>
-    Task SetDrawingAsync(string graphId, bool on, CancellationToken cancellationToken = default);
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="enabled">Whether a drag draws a link.</param>
+    Task SetDrawingAsync(string graphId, bool enabled);
 
     /// <summary>Switches the soft outlines around each <see cref="SednaGraphNode.Group"/>.</summary>
-    Task SetHullsAsync(string graphId, bool on, CancellationToken cancellationToken = default);
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="enabled">Whether the outlines are drawn.</param>
+    Task SetHullsAsync(string graphId, bool enabled);
 
     /// <summary>
     /// Fetches the graph's <c>data-graph-src</c> again and shows what changed, as
     /// <see cref="SetDataAsync"/> does — for a map that follows data the app does not hold.
     /// </summary>
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>What is on screen afterwards, or null when there is no such graph.</returns>
     Task<SednaGraphStats?> ReloadAsync(string graphId, CancellationToken cancellationToken = default);
 
     /// <summary>What is on screen now.</summary>
-    Task<SednaGraphStats?> StatsAsync(string graphId, CancellationToken cancellationToken = default);
+    /// <param name="graphId">The <c>[data-graph]</c> element's id.</param>
+    /// <returns>What is on screen, or null when there is no such graph.</returns>
+    Task<SednaGraphStats?> StatsAsync(string graphId);
 }

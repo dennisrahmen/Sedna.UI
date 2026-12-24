@@ -7,7 +7,7 @@
     <code>aria-describedby</code> on the control makes the message part of the field.
 </CatHead>
 
-<CatExample TExample="Examples.FormValidation.Messages" Title="Error and warning" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormValidation.Messages" Title="Error and warning" Demo="ex-demo--block" Width="card">
     <p>
         <code>.form-error</code> is a rejected value. <code>.form-warning</code> is one that is
         accepted but unwise &mdash; its field carries <code>data-state="warn"</code> and no
@@ -15,7 +15,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormValidation.Unusual" Title="Unusual, not rejected" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormValidation.Unusual" Title="Unusual, not rejected" Demo="ex-demo--block" Width="card">
     <p>
         <code>data-state="warn"</code> is for a value that is saved but worth a second look &mdash;
         outside the usual range, far from the average. Red would tell the reader it was refused.
@@ -26,7 +26,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormValidation.AcrossControls" Title="Across every control" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormValidation.AcrossControls" Title="Across every control" Demo="ex-demo--block" Width="card">
     <p>
         One attribute, the same result on an input, a select, an <code>.input-group</code> and a
         text area &mdash; and on a combo box, a colour field and both editors. In a group, the
@@ -35,7 +35,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormValidation.Required" Title="Marking a field required" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormValidation.Required" Title="Marking a field required" Demo="ex-demo--block" Width="card">
     <p>
         <code>.form-label--required</code> draws the marker and <code>required</code> on the control
         does the enforcing. Write both: the marker is decoration, and a screen reader is told by the
@@ -43,11 +43,40 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormValidation.InAGrid" Title="Inside a two-up row" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormValidation.InAGrid" Title="Inside a two-up row" Demo="ex-demo--block" Width="card">
     <p>
         The message belongs to the field, so it sits under that field's control and not under the
         row; the <a href="/grid"><code>.sedna-grid</code></a> keeps the two columns aligned at the
         top. A form that rejected more than one field also says so once, at the top, in a
         <a href="/alert">validation summary</a> linking to each.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Interop.EditFormValidation" Title="Validation with EditForm" Demo="ex-demo--block" Width="card">
+    <p>
+        <strong>Live &mdash; empty a field and save.</strong> Blazor's own form components take the
+        library's classes as they are: <code>.form-input</code> on <code>InputText</code> and
+        <code>InputNumber</code>, <code>.form-select</code> on <code>InputSelect</code>. A component sets
+        <code>aria-invalid</code> itself when its value is rejected, so the field turns red with no class
+        of yours.
+    </p>
+    <p>
+        Three things are the app's. <code>novalidate</code> on the <code>EditForm</code>, or the browser
+        stops the submit with its own bubble and no message appears. <code>class="form-error"</code> and an
+        <code>id</code> on each <code>ValidationMessage</code>, with <code>aria-describedby</code> on the
+        control naming it. And a summary above the fields that takes the focus after a refused submit, or a
+        reader who cannot see the form is told nothing. It links to each field, which Blazor's own
+        <code>&lt;ValidationSummary&gt;</code> does not: that lists the messages alone. With <code>novalidate</code> a control says
+        <code>aria-required</code> instead of <code>required</code>.
+    </p>
+    <p>
+        <code>EditContext.IsModified()</code> drives <code>data-dirty</code>, which shows the
+        <a href="/form-saving#save-bar">save bar</a>. The bar goes once the form is saved or discarded, and
+        its button with it, so the focus moves to the form's heading.
+    </p>
+    <p>
+        <code>data-close-guard</code> asks when the page is closed or left for another site. <strong>A link
+        inside the app leaves without asking</strong>: add a <code>&lt;NavigationLock&gt;</code>, as in
+        <a href="/form-saving#leaving-from-blazor">Leaving from Blazor</a>.
     </p>
 </CatExample>

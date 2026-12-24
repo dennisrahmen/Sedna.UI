@@ -1,16 +1,15 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The toast stack is a live region that is not atomic, so a toast added to it is read alone.
 /// </summary>
 public class ToastRegionTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_stack_is_not_atomic_and_adding_a_toast_leaves_the_earlier_ones_as_they_were()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
         await Js.Run(page, "() => sednaUi.toast('First', { timeout: 0 })");
         Assert.Equal("false", await page.GetAttributeAsync("[data-sedna-toasts]", "aria-atomic"));

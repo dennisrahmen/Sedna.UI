@@ -1,0 +1,12 @@
+The photographs in this directory are from Unsplash (https://unsplash.com) and are used under the
+Unsplash License (https://unsplash.com/license). They are resized, cropped where the name or the
+square size says so, and stored as WebP. They belong to the website, not to the Sedna.UI package.
+
+File        Photographer          Photograph
+aisle       Ruchindra Gunasekara  https://unsplash.com/photos/large-warhause-GK8x_XCcDZg
+crates      Adrian Sulyok         https://unsplash.com/photos/yellow-and-white-plastic-box-lot-sczNLg6rrhQ
+docks       Hannes Egler          https://unsplash.com/photos/closeup-photo-of-parking-lot-nT4k2JDtwTQ
+hall        Jacques Dillies       https://unsplash.com/photos/warehouse-shelving-with-cardboard-boxes-jcav1COVvOc
+racking     CHUTTERSNAP           https://unsplash.com/photos/brown-cardboard-boxes-on-white-metal-rack-BNBA1h-NgdY
+uprights    Arno Senoner          https://unsplash.com/photos/warehouse-shelving-with-stacked-boxes-yqu6tJkSQ_k
+yard        Marcin Jozwiak        https://unsplash.com/photos/aerial-view-of-vehicles-in-parking-area-oh0DITWoHi4

@@ -9,6 +9,9 @@
    grows from the right. The value axis itself still rises upwards: up is more in every
    script.
 
+   Each axis may carry a name, `data-chart-y-label` and `data-chart-x-label`: the upright one's
+   above its numbers, the other's under its labels at the far end. Neither is turned on its side.
+
    Labels are thinned to every second, third… when they would collide, and cut with an
    ellipsis when a single one has no room; every one is whole in the table.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -65,21 +68,32 @@ function layoutCartesian(c, shown, stacked) {
     if (fixed.max !== null) hi = Math.max(fixed.max, lo);
 
     const pad = 8;
-    const top = Math.ceil(fs * 0.6) + 2;
+    const names = { x: text(c.el.getAttribute('data-chart-x-label')), y: text(c.el.getAttribute('data-chart-y-label')) };
+    const named = { x: names.x ? fs + 6 : 0, y: names.y ? fs + 10 : 0 };
+    const top = Math.ceil(fs * 0.6) + 2 + named.y;
     const catWidths = cats.map(cat => m.width(cat.label));
     const widest = catWidths.length ? Math.max(...catWidths) : 0;
 
     let plot, values, catAt, band, xAxis = null;
     if (across) {
-        const bottom = fs + 12;
+        const bottom = fs + 12 + named.x;
         const plotH = Math.max(10, h - top - bottom);
         const axis = niceAxis(lo, hi, Math.max(2, Math.floor(plotH / (fs * 3.2))), fixed);
         const tickText = c.format.ticksOf(axis);
         const gutter = Math.ceil(Math.max(0, ...tickText.map(m.width))) + 10;
         const startPad = gutter;
-        let endPad = pad;
-        // A scatter's last number, or a line's last category, needs half its width past the plot.
-        if (scatter || c.type === 'line' || c.type === 'area') endPad = Math.max(pad, Math.ceil((scatter ? 0 : Math.min(widest, 120)) / 2));
+        let endPad = pad, xAxisTicks, xAxisText;
+        if (scatter) {
+            // The last number is centred on the plot's end, so half of it needs room past it.
+            const xs = cats.map(cat => cat.x).filter(x => x !== null);
+            xAxisTicks = niceAxis(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1,
+                Math.max(2, Math.floor((w - startPad - pad) / 90)), {});
+            xAxisText = c.format.ticksOf(xAxisTicks);
+            endPad = Math.max(pad, Math.ceil(m.width(xAxisText[xAxisText.length - 1] ?? '') / 2) + 2);
+        } else if (c.type === 'line' || c.type === 'area') {
+            endPad = Math.max(pad, Math.ceil(Math.min(widest, 120) / 2));
+        }
+
         const x0 = c.rtl ? endPad : startPad;
         const x1 = w - (c.rtl ? startPad : endPad);
         plot = { x0, x1, y0: top, y1: top + plotH };
@@ -88,11 +102,8 @@ function layoutCartesian(c, shown, stacked) {
         values.text = tickText;
         const span = x1 - x0;
         if (scatter) {
-            const xs = cats.map(cat => cat.x).filter(x => x !== null);
-            const xAxisTicks = niceAxis(Math.min(...xs, Infinity) === Infinity ? 0 : Math.min(...xs),
-                xs.length ? Math.max(...xs) : 1, Math.max(2, Math.floor(span / 90)), {});
             const sx = c.rtl ? linear(xAxisTicks.lo, xAxisTicks.hi, x1, x0) : linear(xAxisTicks.lo, xAxisTicks.hi, x0, x1);
-            xAxis = { scale: sx, axis: xAxisTicks, text: c.format.ticksOf(xAxisTicks) };
+            xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
         } else if (c.type === 'column') {
@@ -105,7 +116,7 @@ function layoutCartesian(c, shown, stacked) {
             catAt = j => (c.rtl ? x1 - inset - j * step : x0 + inset + j * step);
         }
     } else {
-        const bottom = fs + 12;
+        const bottom = fs + 12 + named.x;
         const labelRoom = Math.min(Math.ceil(widest), Math.floor(w * 0.35)) + 10;
         const x0 = c.rtl ? pad : labelRoom;
         const x1 = w - (c.rtl ? labelRoom : pad);
@@ -113,7 +124,7 @@ function layoutCartesian(c, shown, stacked) {
         const axisGuess = niceAxis(lo, hi, Math.max(2, Math.floor((x1 - x0) / 80)), fixed);
         const tickText = c.format.ticksOf(axisGuess);
         const half = Math.ceil(Math.max(0, ...tickText.map(m.width)) / 2);
-        plot = { x0: c.rtl ? x0 + half : x0, x1: c.rtl ? x1 : x1 - half, y0: pad, y1: h - bottom };
+        plot = { x0: c.rtl ? x0 + half : x0, x1: c.rtl ? x1 : x1 - half, y0: pad + named.y, y1: h - bottom };
         values = c.rtl ? linear(axisGuess.lo, axisGuess.hi, plot.x1, plot.x0) : linear(axisGuess.lo, axisGuess.hi, plot.x0, plot.x1);
         values.axis = axisGuess;
         values.text = tickText;
@@ -121,7 +132,7 @@ function layoutCartesian(c, shown, stacked) {
         band = (plot.y1 - plot.y0) / Math.max(1, n);
         catAt = j => plot.y0 + (j + 0.5) * band;
     }
-    return { plot, values, catAt, band, across, xAxis, catWidths };
+    return { plot, values, catAt, band, across, xAxis, catWidths, names };
 }
 
 function drawAxes(c, g, L) {
@@ -149,6 +160,10 @@ function drawAxes(c, g, L) {
     if (across) axisLine(plot.x0, z, plot.x1, z);
     else axisLine(z, plot.y0, z, plot.y1);
 
+    const edge = c.rtl ? { start: c.size.w, end: plot.x0, anchor: 'end', far: 'start' } : { start: 0, end: plot.x1, anchor: 'start', far: 'end' };
+    if (L.names.y) label(ticks, edge.start, fs, fit(L.names.y, c.size.w, m.width), 'chart-axis-name', edge.anchor);
+    if (L.names.x) label(ticks, edge.end, plot.y1 + 2 * fs + 10, fit(L.names.x, plot.x1 - plot.x0, m.width), 'chart-axis-name', edge.far);
+
     if (xAxis) {
         xAxis.axis.ticks.forEach((t, k) => {
             const p = round(xAxis.scale(t));
@@ -164,7 +179,7 @@ function drawAxes(c, g, L) {
     if (across) {
         const spacing = n > 1 ? Math.abs(L.catAt(1) - L.catAt(0)) : plot.x1 - plot.x0;
         const widest = Math.max(...L.catWidths);
-        const every = Math.max(1, Math.ceil((widest + 12) / Math.max(1, spacing)));
+        const every = Math.max(1, Math.ceil((widest + 12) / Math.max(0.01, spacing)));
         const room = Math.max(24, every * spacing - 8);
         for (let j = 0; j < n; j += every) {
             let anchor = 'middle';
@@ -179,7 +194,7 @@ function drawAxes(c, g, L) {
                 fit(cats[j].label, room, m.width), 'chart-tick chart-category', anchor);
         }
     } else {
-        const every = Math.max(1, Math.ceil((fs + 4) / Math.max(1, L.band)));
+        const every = Math.max(1, Math.ceil((fs + 4) / Math.max(0.01, L.band)));
         const room = values.labelRoom - 10;
         for (let j = 0; j < n; j += every) {
             label(ticks, c.rtl ? plot.x1 + 8 : plot.x0 - 8, L.catAt(j), fit(cats[j].label, room, m.width),

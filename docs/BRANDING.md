@@ -1,11 +1,9 @@
 # Sedna.UI — brand and theming
 
-Sedna.UI is a rebrand, not a redesign. Corner rounding, opacity, spacing, type scale, control
-heights, motion durations and shadow geometry are carried over **unchanged**. What changes is hue:
-the neutral ramp moves from warm grey to navy-tinted slate, and the brand moves from a generic blue
-to Sedna Red.
+Sedna.UI's colours are a navy-tinted slate and one warm brand colour, Sedna Red. Corner rounding, opacity, spacing,
+type, control heights and motion are the same in every theme.
 
-This document is the brand *and* how the library implements it. An app sets eight main colours and
+This document is the brand *and* how the library implements it. An app sets the main colours and
 every shade, text colour, edge, tint and ring is worked out from them with the contrast it needs (§2).
 Sedna's own colours are those main colours; the contrast floors are held by tests, not tabled here (§7.1).
 
@@ -91,7 +89,7 @@ leaving illustration and the mark itself with no documented value.
 
 ### 2.1 How they are worked out
 
-An app sets eight main colours and one categorical hue — `--base`, `--brand`, `--accent`, `--info`,
+An app sets the main colours and one categorical hue — `--base`, `--brand`, `--accent`, `--info`,
 `--go`, `--warn`, `--danger`, `--secret`, `--indigo` — and every ramp is worked out from its main colour
 in the stylesheet (`00-palette.css`), with relative colours. `SednaRamp.FromMain` is the same algorithm in
 C#, and `ColourFormulaTests` holds the two equal in Chromium and WebKit.
@@ -192,20 +190,18 @@ you click is step 600, `--brand-solid`.**
 links visually distinct from primary actions — a reader should never have to guess whether coral text
 is a link or a button — and gives the second brand colour real work.
 
-A side benefit: previously `--brand` and the `--info-*` family were both blue, so a primary button
-and an info banner shared a hue. With the brand coral, information owns blue outright.
+With the brand coral, information owns blue: a primary button and an info banner never share a hue.
 
 ### 3.3 Danger cannot stay red
 
-The only change that is forced rather than chosen. The old `--danger-solid` `#DC2626` sits at hue 27°
-in OKLCH; the brand coral sits at 34°. Seven degrees apart at similar lightness, they are effectively
-the same colour — "Delete" and "Save" would be indistinguishable at a glance.
+A usual danger red such as `#DC2626` sits at hue 27° in OKLCH; the brand coral sits at 34°. Seven degrees
+apart at similar lightness, they are the same colour at a glance, and "Delete" would look like "Save".
 
 Sedna's danger main colour is therefore **crimson** at hue 2°. Its filled step is step 600 at the same luminance as the
 brand's, so the two separate by hue and chroma, not by lightness.
 
 The Theme builder's hue check measures `--brand-solid` against each family's fill for any colours; for
-Sedna, brand and danger sit well over 15° apart and the rejected `#DC2626` sat 7° from the brand.
+Sedna, brand and danger sit well over 15° apart.
 
 **The rule this generalises to:** a theme whose brand hue lands within ~15° of a semantic family must
 move that family. Green brands collide with `go`, blue brands with `info` and `accent`. Even with 32°
@@ -238,39 +234,18 @@ step:
 
 A theme therefore sets **main colours**, not roles. An app that sets a role by hand keeps it.
 
-**Breaks from earlier releases**, all of them:
+Set main colours on `:root` or `<html>`: the ramps are worked out there, so a main colour on a descendant moves
+nothing, and neither does a nested `[data-theme]`. A subtree with its own `data-variant` follows the main colours of
+the page.
 
-- `--brand` is the main colour, and the filled step is `--brand-solid`; `--accent` is the main colour, and the link
-  colour is `--accent-text`. `--info` has a ramp of its own, `--sky-*`, where it shared Orbit's. New main colours
-  `--base`, `--go`, `--warn`, `--danger`, `--secret`, `--indigo`, and helper tokens (`--lum`, `--lift-*`, `--sink-*`, `--spare`,
-  `--vivid-*`, `--ink`) the ramps are worked out with; every ramp has steps 50 to 950.
-- The ramps are formulas, so Sedna's default shades moved slightly (the brand fill `#d73f1a` is now `#d24409`) while
-  Sedna Red, Orbit Blue and Deep Space stay exact. The ramps are registered `<color>` properties.
-- Main colours are set on `:root` (or `<html>`); a main set on a descendant moves nothing, because the ramps are worked
-  out at `:root`. A registered theme is `:root[data-theme="…"]`, so a nested `[data-theme]` no longer works. A subtree
-  that names its own `data-variant` follows the mains set on `:root`.
-- Filled steps: go, warn, danger and info solids are step 600 (they were 700), with hover at 700 and active at 800;
-  danger and info hover and active are steps, not mixes with the text colour.
-- The mark roles — `--selected`, `--tab-indicator`, `--control-on`, `--sidebar-active`, `--viz-1`, `--state-accent`,
-  and the brand's edges, outlines, rings and progress fill — read `--brand-soft`, held to 3:1 on the variant's
-  surfaces, where they read the filled step. The tick on a control and the initials on the first series take
-  `--on-control` and `--on-viz-1`, worked out from the fill.
-- The family marks — a dot, a bar, a ring or a series of go, warn, danger, info and secret — read `--go-mark` and the
-  others (new), held to 3:1 on the surfaces and on a progress track, where they read the filled step; the filled step is
-  drawn only under its label. A main colour outside the sRGB gamut is clamped into it first (`--brand-in` and the
-  others, new). The labels `--on-solid` and its kin are registered colours.
-- `--on-solid` and the family labels are worked out from their fills, no longer white; `--switch-knob-off` and
-  `--on-media` are `--white`.
-- Light variant: `--secret-fg` is step 800 (was 700), `--viz-4` is teal 800, `--viz-5` violet 900, `--viz-6` indigo 700 in
-  Cobalt and 600 elsewhere; dark `--viz-3` is orange 300. The heat scale is mixes of one colour over the card. The pressed
-  tints of go, warn, danger, info and secret, and `--brand-tint-strong`, are weaker in light. Colour-blind go is navy, not
-  Orbit, so an app's accent cannot turn it red beside danger.
-- The Theme builder's output is the main colours, written plain at `:root`; roles an app sets by hand keep the two
-  forced-colours / high-contrast wrappers. The DTCG export holds colours, evaluated from the formulas, with the CSS in
-  `$extensions`.
-- C#: `SednaTheme(name, SednaColours)`; `SednaPalette` is derived and read-only and has `Sky`. Removed:
-  `SednaRamp.FromAnchor`, `WithStep`, `exactAnchor`, `ContrastSolvedStep`, and the twelve-ramp `SednaPalette`
-  constructor. Added: `SednaColours`, `SednaRamp.FromMain`, `SednaRamp.Surface(base)`.
+What reads which step:
+
+- **A filled control** is step 600 of its family, 700 under the pointer and 800 pressed. The filled step is drawn only
+  under its label, and the label (`--on-solid` and its kin) is worked out from the fill.
+- **A mark** (a selected row's bar, a tab's line, a checked box, a ring) reads `--brand-soft`, and a family's dot, bar or
+  series reads `--go-mark` and its kin. Both are held to 3:1 on the variant's surfaces.
+- **A main colour outside the sRGB gamut** is clamped into it first.
+- **Colour-blind go is navy** and not Orbit, so an app's accent cannot bring it near danger.
 
 ### 4.2 Theme and variant
 
@@ -327,6 +302,25 @@ to break that relationship.
 If a theme's brand hue lands near a semantic family, §3.3's rule applies — move the family
 (`--danger`, `--go`, `--info`, `--accent`, `--secret`), and `--indigo` when the sixth series lands on it.
 
+**A teal, cyan or blue-green brand lands on series 2 or 4.** The brand is the first series, series 2 is
+cyan and series 4 is teal, and those two do not follow a main colour: two lines of one chart read as one.
+Give the two series the hue the brand left free, in the app's own stylesheet, once for each variant:
+
+```css
+/* for a teal brand such as #0f8a7e */
+:root,
+:root :where([data-variant="dark"])  { --viz-2: #da6c1e; --viz-4: #2fefbe; }
+:root[data-variant="light"],
+:root [data-variant="light"]         { --viz-2: #da6c1e; --viz-4: #033816; }
+```
+
+A colour of your own has to be 3:1 or more against `--card-bg`, because it draws lines and marks, and
+4.5:1 or more against the ink of an avatar's initials on it, `--on-viz-2` for the second and `--on-viz` for the
+others. Look at the [chart page](https://www.sedna-ui.com/chart) in your theme, in both variants, with all
+six series. The other way is to leave the two tones out, see
+[charts](charts.md#when-the-brand-comes-near-another-series). An orange brand meets series 3 and a
+violet one series 5 in the same way.
+
 ### 4.5 Changing the base
 
 The base — canvas, chrome, cards, borders, muted text — is the `slate` ramp, worked out from `--base`, the
@@ -351,7 +345,7 @@ var graphite = new SednaTheme("graphite", new SednaColours { Base = "#18181b" })
   and Deep Space under Sedna, with no rule changed. `30-cards.css` lifts `--muted` to `--fg-soft` at the
   third level, and `SurfaceTokenTests` measures both variants on every build.
 
-### Roles a ramp cannot express
+### 4.6 Roles a ramp cannot express
 
 A brand whose light variant has tinted surfaces — a pink card on a pink page — needs roles the
 ramps do not give it. `DarkRoles` and `LightRoles` set them per variant, by token name, to a ramp
@@ -375,7 +369,7 @@ hold its own roles, not these.
 
 ---
 
-## 5. Design language, carried over unchanged
+## 5. Design language
 
 ### 5.1 Corner rounding
 
@@ -479,7 +473,7 @@ at these alphas, so a theme that replaces a ramp carries the tint with it.
 | Cell padding | 8px vertical, 12px horizontal |
 | Page cap | 1800px · code clamp 360px (both in rem) |
 
-Body copy is `--text-4` (13px) for content, `--text-5` (14px) for page chrome. Sizes are **not** on
+Body copy is `--text-4` (0.8125rem, 13px at the default size) for content, `--text-5` (0.875rem, 14px) for page chrome. Sizes are **not** on
 the spacing scale — a 28px close button is a dimension, not a gap.
 
 **Typefaces** are the system sans stack for UI and the system mono stack for code and tabular values.
@@ -507,8 +501,8 @@ affordance.
 **Sidebar.** The active item takes a coral left indicator plus `--brand-tint` as a background. On the
 navy field that is the mark's exact relationship.
 
-**Focus.** Every focusable control shows a ring built from the `--brand-ring-*` family. Because those
-are mixed from `--brand-solid`, the ring follows the main colour `--brand` automatically. Never remove it.
+**Focus.** Every focusable control shows a 2px ring in `--focus-ring`. Because that is
+`--brand-soft`, the ring follows the main colour `--brand` automatically. Never remove it.
 
 **Tables.** Header takes `--table-head-bg`. Numeric columns are mono and right-aligned. Status is a
 badge, never a coloured cell background.
@@ -569,7 +563,7 @@ against the dark card, so `.btn--brand.btn--solid` is edged in `--brand-edge`, t
 
 `[data-cvd="1"]` swaps the **go** family to blue, so go-versus-danger reads as blue-versus-red.
 
-The rebrand introduces a second collision the old palette did not have: under deuteranopia and
+There is a second collision: under deuteranopia and
 protanopia, **coral and crimson converge** — brand and danger both desaturate toward a similar warm
 brown. The CVD block therefore also pushes danger colder and darker, so the pair separates on
 lightness when hue is unavailable. Any theme whose brand and danger hues sit close together needs the
@@ -615,20 +609,4 @@ tint, edge and focus-ring pairs a change can break, in both variants.
 
 ## 9. Writing the words
 
-The words on a screen follow these rules, in the library's examples and in an app built with it.
-
-| Rule | Write | Not |
-|---|---|---|
-| Saving is **Save**. | Save | Update, Submit, OK |
-| **Apply** is for a change that is not kept until something else confirms it — a filter, a preview. | Apply filters | Apply (for a saved setting) |
-| A button label is a verb, or a verb and its object. | Delete order | Deletion, Yes |
-| An empty state's headline says what to do. | Create your first order | No data |
-| An error says what went wrong and how to fix it. | The file is over 10 MB. Choose a smaller file. | Invalid input |
-| Status is never colour alone: pair it with an icon or a shape, and with text. | A green badge with a check and "Sent" | A green dot |
-| Sentence case, everywhere — titles, buttons, labels, menu items. | Export all orders | Export All Orders |
-| No "please", no apology. | Choose a date. | Please choose a date. Sorry, … |
-| Numbers as digits. | 3 orders | three orders |
-| Dates that cannot be read two ways: the month as a word, or ISO 8601. | 9 Nov 2026, 2026-11-09 | 09/11/26 |
-
-- A confirmation's buttons repeat the action: **Delete order** and **Cancel**, never **Yes** and **No**.
-- A label names the value, not the control: **Due date**, not **Select a due date**.
+The rules for the words on a screen are in the design guide, under [Words](design-guide/principles.md#words).

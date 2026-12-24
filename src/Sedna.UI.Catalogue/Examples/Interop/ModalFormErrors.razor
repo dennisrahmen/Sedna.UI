@@ -1,0 +1,64 @@
+@inject ISednaUi Ui
+
+<div class="sedna-row-wrap sedna-gap-20">
+    <button class="btn" type="button" @onclick="Open"><i class="ri-add-line"></i> <span>Add carrier</span></button>
+    <span class="badge">@_outcome</span>
+</div>
+
+<dialog id="add-carrier" class="modal modal--sm" aria-labelledby="add-carrier-title">
+    @* No method="dialog": the form is the app's to check, and a wrong answer keeps the dialog open. *@
+    <form novalidate @onsubmit="Save">
+        <div class="modal-header">
+            <h3 id="add-carrier-title">Add a carrier</h3>
+            <button class="modal-close" type="button" command="close" commandfor="add-carrier" aria-label="Close"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-field">
+                <label class="form-label" for="carrier-name">Name</label>
+                <input class="form-input" id="carrier-name" type="text" autofocus @ref="_nameInput" @bind="_name"
+                       aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "carrier-name-error")" />
+                @if (_nameError is not null)
+                {
+                    <p class="form-error" id="carrier-name-error">@_nameError</p>
+                }
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="carrier-email">Dispatch e-mail</label>
+                <input class="form-input" id="carrier-email" type="email" @ref="_emailInput" @bind="_email"
+                       aria-invalid="@(_emailError is null ? null : "true")" aria-describedby="@(_emailError is null ? null : "carrier-email-error")" />
+                @if (_emailError is not null)
+                {
+                    <p class="form-error" id="carrier-email-error">@_emailError</p>
+                }
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" type="button" command="close" commandfor="add-carrier">Cancel</button>
+            <button class="btn btn--brand btn--solid" type="submit">Add carrier</button>
+        </div>
+    </form>
+</dialog>
+
+@code {
+    private string _name = "", _email = "", _outcome = "nothing yet";
+    private string? _nameError, _emailError;
+    private ElementReference _nameInput, _emailInput;
+
+    private async Task Open()
+    {
+        (_name, _email, _nameError, _emailError) = ("", "", null, null);
+        var answer = await Ui.ShowModalAsync("add-carrier");
+        _outcome = answer == "saved" ? $"{_name} added" : "nothing added";
+    }
+
+    private async Task Save()
+    {
+        _nameError = string.IsNullOrWhiteSpace(_name) ? "Enter the carrier's name." : null;
+        _emailError = _email.Contains('@') ? null : "Enter an e-mail address, such as dispatch@example.com.";
+
+        // The focus goes to the first field that is wrong, and its message is read with it.
+        if (_nameError is not null) await _nameInput.FocusAsync();
+        else if (_emailError is not null) await _emailInput.FocusAsync();
+        else await Ui.CloseModalAsync("add-carrier", "saved");
+    }
+}

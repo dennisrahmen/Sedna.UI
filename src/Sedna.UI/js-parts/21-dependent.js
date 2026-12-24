@@ -13,10 +13,9 @@
    A section's body pairs with a `.form-check` or `.switch` in the section's legend:
    a checkable `.form-section--box`.
 
-   It follows the option on every `change` and `reset`, and after a render adds or
-   swaps markup. A value set by script without either — a Blazor binding writing
-   `checked` — is picked up at the next of those; the fade itself never waits, being
-   CSS. An `inert` the app set itself is never touched: only what this part added is
+   It follows the option on every `change` and `reset`, after a render adds or swaps
+   markup, and when a script or a Blazor binding writes `checked` without an event, which
+   the transition of `--sedna-checked` says (ui._.onChecked). An `inert` the app set itself is never touched: only what this part added is
    marked `data-sedna-inert` and taken away again.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
@@ -79,6 +78,7 @@
     function init() {
         syncAll(document);
         document.addEventListener('change', soon, true);
+        ui._.onChecked(soon);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
         new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }

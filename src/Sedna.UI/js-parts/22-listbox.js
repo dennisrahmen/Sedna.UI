@@ -42,7 +42,6 @@
 
     var typed = new WeakMap();
     var anchors = new WeakMap();
-    var counter = 0;
 
     /* Only a `.listbox`: a combo field's list is also `role="listbox"`, and the combo's script owns it. */
     function listboxOf(el) { return el && el.closest ? el.closest('.listbox[role="listbox"]') : null; }
@@ -82,9 +81,8 @@
         var all = optionsOf(box);
         for (var i = 0; i < all.length; i++) if (all[i] !== o) all[i].removeAttribute('data-active');
         if (!o) { box.removeAttribute('aria-activedescendant'); return; }
-        if (!o.id) o.id = 'sedna-listbox-option-' + (++counter);
         o.setAttribute('data-active', '');
-        box.setAttribute('aria-activedescendant', o.id);
+        box.setAttribute('aria-activedescendant', ui._.idOf(o, 'sedna-listbox-option-'));
         if (o.scrollIntoView) o.scrollIntoView({ block: 'nearest' });
     }
 
@@ -203,9 +201,10 @@
     });
 
     ui.listbox = {
-        /* The values chosen in a listbox, in document order — what `sedna-listbox-select` carries,
-           for a caller that was not listening. */
-        values: function (box) {
+        /* The values chosen in a listbox — an element or its id — in document order: what
+           `sedna-listbox-select` carries, for a caller that was not listening. */
+        values: function (target) {
+            var box = ui._.el(target);
             return box ? optionsOf(box).filter(isOn).map(valueOf) : [];
         }
     };

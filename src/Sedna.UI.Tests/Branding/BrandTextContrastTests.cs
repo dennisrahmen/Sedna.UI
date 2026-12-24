@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// Every rule that paints in a brand colour, measured against the surface it actually renders
@@ -63,24 +63,20 @@ public class BrandTextContrastTests
     /// </remarks>
     private static readonly Dictionary<string, (Ink Kind, string[] Tints)> Uses = new(StringComparer.Ordinal)
     {
-        [".markdown-body a"] = (Ink.Text, []),
         [".text-brand"] = (Ink.Text, []),
-        [".nav-link.active"] = (Ink.Text, ["--brand-tint"]),
-        [".nav-link.active i"] = (Ink.Icon, ["--brand-tint"]),
+        [".nav-link[aria-current]:not([aria-current=\"false\"])"] = (Ink.Text, ["--brand-tint"]),
+        [".nav-link[aria-current]:not([aria-current=\"false\"]) i"] = (Ink.Icon, ["--brand-tint"]),
         [".menu-item[aria-current]:not([aria-current=\"false\"])"] = (Ink.Text, ["--brand-tint", "--brand-tint-strong"]),
         [".menu-item[aria-current]:not([aria-current=\"false\"]) i"] = (Ink.Icon, ["--brand-tint", "--brand-tint-strong"]),
         [".nav-area[aria-expanded=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
-        [".nav-area.active"] = (Ink.Text, ["--brand-tint"]),
+        [".nav-area[aria-current]:not([aria-current=\"false\"])"] = (Ink.Text, ["--brand-tint"]),
         // The current bottom-bar item: on the bar's own surface, or on the tint in .bottombar--tint.
-        [".bottombar-item.active i"] = (Ink.Icon, ["--brand-tint"]),
-        [".bottombar-item[aria-current=\"page\"] i"] = (Ink.Icon, ["--brand-tint"]),
-        [".bottombar--tint .bottombar-item.active"] = (Ink.Text, ["--brand-tint"]),
-        [".bottombar--tint .bottombar-item[aria-current=\"page\"]"] = (Ink.Text, ["--brand-tint"]),
+        [".bottombar-item[aria-current]:not([aria-current=\"false\"]) i"] = (Ink.Icon, ["--brand-tint"]),
+        [".bottombar--tint .bottombar-item[aria-current]:not([aria-current=\"false\"])"] = (Ink.Text, ["--brand-tint"]),
         [".bottombar-accessory > i"] = (Ink.Icon, []),
         [".user-avatar"] = (Ink.Text, ["--brand-tint"]),
         [".avatar"] = (Ink.Text, ["--brand-tint"]),
         [".dropzone--over"] = (Ink.Text, ["--brand-tint"]),
-        [".dropzone--over i"] = (Ink.Icon, ["--brand-tint"]),
         [".file-batch-status"] = (Ink.Icon, ["--surface-soft"]),
         ["button.cal-mark[aria-expanded=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
         ["button.cal-more[aria-expanded=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
@@ -94,6 +90,8 @@ public class BrandTextContrastTests
         // A chosen row is tinted, and pointing at it or arrowing onto it deepens the tint — so
         // the label sits on either one.
         [".form-select option:checked"] = (Ink.Text, ["--brand-tint", "--brand-tint-strong"]),
+        [".form-select option:checked .option-hint"] = (Ink.Text, ["--brand-tint", "--brand-tint-strong"]),
+        [".form-combo-option[aria-selected=\"true\"]"] = (Ink.Text, ["--brand-tint", "--brand-tint-strong"]),
         [".form-select option::checkmark"] = (Ink.Icon, ["--brand-tint", "--brand-tint-strong"]),
         // A chosen listbox row is the same tint, and its hint, icon and tick are the same ink on it.
         [".listbox [role=\"option\"][aria-selected=\"true\"]"] = (Ink.Text, ["--brand-tint", "--brand-tint-strong"]),
@@ -104,12 +102,14 @@ public class BrandTextContrastTests
         [".workflow-node.workflow-node--add:hover .workflow-node-title"] = (Ink.Text, ["--brand-tint"]),
         [".workflow-node.workflow-node--add:hover .workflow-node-icon"] = (Ink.Icon, ["--brand-tint"]),
         // The first series' glyph on its tile, which is a tint of the glyph's own colour on the card.
+        [".progress-bar"] = (Ink.Icon, []),
+        [".series-brand"] = (Ink.Icon, []),
         [".workflow-node-icon.series-1"] = (Ink.Icon, []),
-        [".tab--active"] = (Ink.Text, []),
+        [".tab[aria-current]:not([aria-current=\"false\"])"] = (Ink.Text, []),
         [".tab[aria-selected=\"true\"]"] = (Ink.Text, []),
-        [".tab--active:hover"] = (Ink.Text, []),
+        [".tab[aria-current]:not([aria-current=\"false\"]):hover"] = (Ink.Text, []),
         [".tab[aria-selected=\"true\"]:hover"] = (Ink.Text, []),
-        [".tab--active .tab-count"] = (Ink.Text, ["--brand-tint"]),
+        [".tab[aria-current]:not([aria-current=\"false\"]) .tab-count"] = (Ink.Text, ["--brand-tint"]),
         [".tab[aria-selected=\"true\"] .tab-count"] = (Ink.Text, ["--brand-tint"]),
         // The "Clear all" link in a combo panel's head line, on the panel's own ground.
         [".form-combo-head button"] = (Ink.Text, []),
@@ -126,20 +126,9 @@ public class BrandTextContrastTests
         // the playing track's number, on the tint of the current row.
         [".media-transcript-time"] = (Ink.Text, ["--brand-tint"]),
         ["[aria-current=\"true\"] > .media-track-num"] = (Ink.Text, ["--brand-tint"]),
-        [".chip--active"] = (Ink.Text, ["--brand-tint"]),
-        [".chip--active i"] = (Ink.Icon, ["--brand-tint"]),
-        [".chip--active .chip-dismiss"] = (Ink.Icon, ["--brand-tint"]),
-        // A <button> chip is chosen by aria-pressed alone — the graph's filter chips, which the
-        // script toggles.
-        ["button.chip[aria-pressed=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
-        ["button.chip[aria-pressed=\"true\"] i"] = (Ink.Icon, ["--brand-tint"]),
-        // A link chip is the view shown by aria-current="page" alone, on the same tint.
-        ["a.chip[aria-current=\"page\"]"] = (Ink.Text, ["--brand-tint"]),
-        ["a.chip[aria-current=\"page\"] i"] = (Ink.Icon, ["--brand-tint"]),
-        // A graph tool that is switched on — drawing links, outlines, full screen: an icon button.
-        [".graph-tools .btn[aria-pressed=\"true\"]"] = (Ink.Icon, ["--brand-tint"]),
-        // A rating the reader gave an agent's answer: a ghost icon button, on the thread's ground.
-        [".chat-feedback > .btn[aria-pressed=\"true\"]"] = (Ink.Icon, []),
+        // A chosen chip: a <button> by aria-pressed, a link by aria-current.
+        [".chip[aria-pressed=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
+        [".chip[aria-current]:not([aria-current=\"false\"])"] = (Ink.Text, ["--brand-tint"]),
         ["a.stat:hover .stat-value"] = (Ink.Text, []),
         [".page-link[aria-current=\"page\"]"] = (Ink.Text, ["--brand-tint"]),
         // The contents link to the section in view: text on the page's own ground, no tint.
@@ -149,8 +138,8 @@ public class BrandTextContrastTests
         // A filtered column's heading, on the header's ground; its header filter button, a glyph
         // on the tint it fills with.
         [".table th.col-filtered"] = (Ink.Text, ["--table-head-bg"]),
-        [".th-filter--active"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
-        [".th-filter--active:hover"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
+        [".th-filter[data-filtered]"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
+        [".th-filter[data-filtered]:hover"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
         [".steps > li[aria-current=\"step\"]::before"] = (Ink.Text, []),
         // A tree's picked or current row, on the tint it fills with.
         [".tree [aria-selected=\"true\"] > .tree-row"] = (Ink.Text, ["--brand-tint"]),

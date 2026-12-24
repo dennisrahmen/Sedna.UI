@@ -1,8 +1,9 @@
 using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
+using Sedna.UI.Tests.State;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A <c>.panel-grid</c> the reader arranges: a panel dragged by the pointer and the keyboard,
@@ -130,10 +131,9 @@ public class PanelGridTests : ScriptTestBase
 
     // ── The arrangement ─────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_script_settles_every_case_as_SednaPanels_does()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("<p>x</p>");
         var failures = await page.EvaluateAsync<string[]>("""
             json => JSON.parse(json).flatMap(c => {
@@ -147,10 +147,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_cells_are_drawn_where_the_app_put_them()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
         Assert.Equal("dispatch:6,0,6,4 orders:0,0,6,4 returns:0,4,12,3", await Cells(page));
         Assert.Equal(4 * 48 + 3 * 16, (await page.Locator("#orders").BoundingBoxAsync())!.Height, 1.0);
@@ -159,10 +158,9 @@ public class PanelGridTests : ScriptTestBase
 
     // ── Dragging ────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pointer_drag_previews_the_arrangement_and_reports_it_whole()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
 
         // Onto the panel beside it: that one goes down below it, the rest follow.
@@ -192,10 +190,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drop_back_where_it_started_sends_nothing_and_leaves_nothing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
         await Drag(page, "#grip-orders", 20, 10);
         Assert.DoesNotContain(await Events(page), e => e.Name == "sedna-drop");
@@ -204,10 +201,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drop_the_app_ignores_goes_back_to_what_the_app_has()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
         await Js.Run(page, "() => { window.render = false; }");
         await Drag(page, "#grip-returns", 0, -4 * Pitch);
@@ -221,10 +217,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_moves_a_panel_by_a_column_and_by_the_next_row_that_changes_anything()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
         await page.FocusAsync("#grip-returns");
         await page.Keyboard.PressAsync("Space");
@@ -259,10 +254,9 @@ public class PanelGridTests : ScriptTestBase
 
     // ── Resizing ────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_right_edge_the_bottom_edge_and_the_corner_resize_in_whole_cells()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
 
         // Wider by two columns: the panel beside it goes down.
@@ -293,10 +287,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_resizes_from_an_edge_a_cell_at_a_time()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
         await page.FocusAsync("#w-dispatch");
         await page.Keyboard.PressAsync("ArrowLeft");
@@ -310,10 +303,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_stops_at_its_minimum_and_at_the_grid_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
         await Drag(page, "#w-orders", -8 * ColumnPitch, 0);
         Assert.Equal(2, (await Events(page)).Last().Detail.GetProperty("value").GetInt32());   // aria-valuemin
@@ -326,10 +318,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_with_an_aspect_ratio_keeps_it_to_the_nearest_row()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid(Panel("camera", 0, 0, 4, 2, "data-panel-ratio=\"16:9\"")));
 
         foreach (var (selector, dx, dy) in new[] { ("#w-camera", 3 * ColumnPitch, 0.0), ("#c-camera", 2 * ColumnPitch, 0.0), ("#h-camera", 0.0, -3 * Pitch) })
@@ -345,10 +336,9 @@ public class PanelGridTests : ScriptTestBase
 
     // ── Arrange mode ────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Outside_arrange_mode_nothing_drags_or_resizes()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid(
             Panel("orders", 0, 0, 6, 4) + Panel("dispatch", 6, 0, 6, 4), arrange: ""));
 
@@ -381,10 +371,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_narrow_grid_stacks_its_panels_in_reading_order_and_does_not_arrange()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid(
             Panel("dispatch", 6, 0, 6, 4) + Panel("orders", 0, 0, 6, 4) + Panel("returns", 0, 4, 12, 3), width: 400));
         var tops = await page.EvaluateAsync<string>(
@@ -401,10 +390,9 @@ public class PanelGridTests : ScriptTestBase
 
     // ── Right to left ───────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_first_column_is_on_the_right_and_every_input_mirrors()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"<div dir=\"rtl\">{Dashboard}</div>");
         var orders = (await page.Locator("#orders").BoundingBoxAsync())!;
         var dispatch = (await page.Locator("#dispatch").BoundingBoxAsync())!;
@@ -431,10 +419,9 @@ public class PanelGridTests : ScriptTestBase
 
     // ── A card's edges and corner ───────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_card_corner_resizes_both_ways_within_the_bounds_of_its_edges()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="width: 800px">
               <div class="card card--resizable" id="card" style="--card-width: 400px; --card-height: 240px">
@@ -477,10 +464,9 @@ public class PanelGridTests : ScriptTestBase
 
     private const double Pitch24 = (960 - 23 * 16) / 24.0 + 16;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_grid_has_24_columns_and_a_panel_spans_what_a_sedna_span_spans()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="width: 960px; --grid-gap: 16px">
               <div class="panel-grid" id="grid" style="--panel-row: 48px">
@@ -502,10 +488,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drag_and_a_resize_count_in_24ths()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid(Panel("orders", 0, 0, 6, 4), columns: 24));
         Assert.Equal("orders:0,0,6,4", await Cells(page));
         await Drag(page, "#grip-orders", 5 * Pitch24, 0);
@@ -522,10 +507,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grid_narrower_than_its_gaps_does_not_overflow()
     {
-        if (NoBrowser) return;
         // 23 gaps of 16px are 368px: a phone's column is narrower, and the gap gives way.
         var (page, errors) = await OpenStyled("""
             <div style="width: 300px">
@@ -542,10 +526,9 @@ public class PanelGridTests : ScriptTestBase
     }
 
     // The guide: while arranging, a dot at the centre of every cell, first column to last.
-    [Fact]
+    [BrowserFact]
     public async Task Arranging_marks_the_centre_of_every_cell_with_a_dot_and_viewing_marks_none()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="width: 960px; --grid-gap: 16px; padding: 8px">
               <div class="panel-grid" id="grid" data-arrange style="--panel-row: 48px; block-size: 160px"></div>
@@ -582,10 +565,9 @@ public class PanelGridTests : ScriptTestBase
 
     // Where the column gap is capped at a share of the width, the cells are as wide as nothing and
     // the dots stay where the cells are: at each column's start, a column's pitch apart.
-    [Fact]
+    [BrowserFact]
     public async Task Where_the_column_gap_is_capped_the_dots_stay_with_the_columns()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="width: 600px; padding: 8px">
               <div class="panel-grid" id="grid" data-arrange style="--grid-gap: 40px; --panel-row: 48px; block-size: 140px"></div>
@@ -628,10 +610,9 @@ public class PanelGridTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Panels_inside_a_contents_wrapper_are_the_grids_and_drag_as_any_panel()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid(
             "<div class=\"panel-grid-contents\" id=\"top\">" + Panel("orders", 0, 0, 6, 4) + Panel("dispatch", 6, 0, 6, 4) + "</div>"
             + Panel("returns", 0, 4, 12, 3)));
@@ -647,10 +628,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_band_above_the_panels_moves_the_cells_down_and_a_drag_still_lands_under_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid(
             "<div class=\"panel-grid-band\" id=\"band\" style=\"height: 37px\">Test mode</div>" + Panel("orders", 0, 0, 6, 4) + Panel("dispatch", 6, 0, 6, 4) + Panel("returns", 0, 4, 12, 3)));
         var layout = await page.EvaluateAsync<double[]>(@"() => {
@@ -677,10 +657,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_that_is_not_a_card_takes_all_three_handles_on_its_edges()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid(Window("video", 0, 0, 6, 4) + Panel("dispatch", 6, 0, 6, 4)));
         var edges = await page.EvaluateAsync<double[]>(@"() => {
             const p = document.getElementById('video').getBoundingClientRect();
@@ -696,10 +675,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_script_move_arranges_a_panel_grid_like_a_drop_and_moves_no_node()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dashboard);
         // Cell (column 0, row 8), counted in reading order along the grid's 12 columns.
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.drag.move('dispatch', 'dashboard', 8 * 12)"));
@@ -714,10 +692,9 @@ public class PanelGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_a_CSS_zoom_a_panel_moves_and_grows_by_the_cells_the_pointer_crosses()
     {
-        if (NoBrowser) return;
         const double Zoom = 1.5;
         var (page, errors) = await OpenStyled($"""<div style="zoom: 1.5">{Grid(Panel("orders", 0, 0, 4, 4))}</div>""");
         const string Laid = "() => ['x', 'y', 'w', 'h'].map(a => document.getElementById('orders').style.getPropertyValue('--panel-' + a).trim()).join()";

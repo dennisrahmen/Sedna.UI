@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Everything that has to move when the device takes part of the viewport.
@@ -80,13 +80,12 @@ public class SafeAreaTests : ScriptTestBase
     /// pinned to those edges — padding it moves the sidebar, the topbar and the page
     /// at once.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("paddingTop", Top)]
     [InlineData("paddingLeft", Start)]
     [InlineData("paddingRight", End)]
     public async Task The_shell_holds_its_content_off_the_top_and_the_sides(string property, double expected)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame, Notched);
 
         Assert.Equal(expected, await Px(page, "shell", property), 1);
@@ -98,10 +97,9 @@ public class SafeAreaTests : ScriptTestBase
     /// with <c>box-sizing: border-box</c> means the padding eats inwards; anything else
     /// puts a scrollbar on the document and scrolls the whole frame off the top.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task The_shell_still_fits_the_viewport()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame, Notched);
 
         var overflow = await page.EvaluateAsync<double>(
@@ -124,7 +122,7 @@ public class SafeAreaTests : ScriptTestBase
     /// wants its 24px of breathing room below the last row, and a desktop must keep the
     /// whole 24px when the inset is nothing.
     /// </remarks>
-    [Theory]
+    [BrowserTheory]
     [InlineData("page", "paddingBottom", 24 + Bottom)]     // --space-9 + the inset
     [InlineData("bar", "paddingBottom", 10 + Bottom)]      // --space-5 + the inset
     [InlineData("toasts", "bottom", 20 + Bottom)]          // --space-8 + the inset
@@ -134,7 +132,6 @@ public class SafeAreaTests : ScriptTestBase
     public async Task Everything_on_the_bottom_edge_clears_the_home_indicator(
         string id, string property, double expected)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame, Notched);
 
         Assert.Equal(expected, await Px(page, id, property), 1);
@@ -146,12 +143,11 @@ public class SafeAreaTests : ScriptTestBase
     /// axis, a sheet sits on it — and the dialog rule's own <c>padding</c> shorthand
     /// outranks the class that sets the inset, so both are measured.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("sheet")]
     [InlineData("side")]
     public async Task A_panel_pads_its_own_surface_into_the_inset(string id)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame, Notched);
 
         await Js.Run(page, $"() => document.getElementById('{id}').showModal()");
@@ -174,12 +170,11 @@ public class SafeAreaTests : ScriptTestBase
     /// appeared under the notch. Grown rather than offset, so the brand fill still
     /// meets both edges.
     /// </remarks>
-    [Theory]
+    [BrowserTheory]
     [InlineData("paddingTop", 10 + Top)]        // --space-5 + the inset
     [InlineData("paddingLeft", 16 + Start)]     // --space-7 + the inset
     public async Task The_skip_link_clears_the_notch(string property, double expected)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame, Notched);
 
         Assert.Equal(expected, await Px(page, "skip", property), 1);
@@ -196,10 +191,9 @@ public class SafeAreaTests : ScriptTestBase
     /// than as a computed cap, because the cap is only correct if the centring then
     /// leaves the panel clear of both edges.
     /// </remarks>
-    [Fact]
+    [BrowserFact]
     public async Task A_tall_modal_keeps_its_footer_off_both_edges()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame, Notched);
 
         await Js.Run(page, "() => document.getElementById('modal').showModal()");

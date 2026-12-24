@@ -1,10 +1,10 @@
 <div>
     <div class="tabs" role="tablist" data-tabs aria-label="Views">
-        <button class="tab" role="tab" aria-selected="true" aria-controls="js-p1" type="button">Open</button>
-        <button class="tab" role="tab" aria-selected="false" aria-controls="js-p2" type="button" tabindex="-1">Decided</button>
-        <button class="tab" role="tab" aria-selected="false" aria-controls="js-p3" type="button" tabindex="-1">Everything</button>
+        <button class="tab" role="tab" aria-selected="true" id="js-t1" aria-controls="js-p1" type="button">Open</button>
+        <button class="tab" role="tab" aria-selected="false" id="js-t2" aria-controls="js-p2" type="button" tabindex="-1">Decided</button>
+        <button class="tab" role="tab" aria-selected="false" id="js-t3" aria-controls="js-p3" type="button" tabindex="-1">Everything</button>
     </div>
-    <div class="tab-panel" role="tabpanel" id="js-p1">Twelve waiting on a first response.</div>
-    <div class="tab-panel" role="tabpanel" id="js-p2" hidden="until-found">Decided in the last 24 hours.</div>
-    <div class="tab-panel" role="tabpanel" id="js-p3" hidden="until-found">Everything, archived included.</div>
+    <div class="tab-panel" role="tabpanel" id="js-p1" aria-labelledby="js-t1">Twelve waiting on a first response.</div>
+    <div class="tab-panel" role="tabpanel" id="js-p2" aria-labelledby="js-t2" hidden="until-found">Decided in the last 24 hours.</div>
+    <div class="tab-panel" role="tabpanel" id="js-p3" aria-labelledby="js-t3" hidden="until-found">Everything, archived included.</div>
 </div>

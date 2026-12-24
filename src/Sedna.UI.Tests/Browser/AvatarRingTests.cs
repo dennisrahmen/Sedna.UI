@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The avatar ring and the avatar pair: where they actually paint.
@@ -13,10 +13,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class AvatarRingTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_ring_is_concentric_with_the_avatar_at_every_size()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="card" style="display:flex;gap:32px;align-items:center;padding:24px">
                 <span class="avatar avatar--sm avatar--ring-warn" id="sm">AF</span>
@@ -41,10 +40,9 @@ public class AvatarRingTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_gap_inside_the_ring_is_the_surface_it_sits_on()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="card" id="card" style="padding:24px"><span class="avatar avatar--lg avatar--ring-warn" id="on-card">AF</span></div>
             <div style="padding:24px" id="page"><span class="avatar avatar--lg avatar--ring-warn" id="on-page">AF</span></div>
@@ -68,13 +66,12 @@ public class AvatarRingTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("avatar--sm", 22)]
     [InlineData("", 28)]
     [InlineData("avatar--lg", 40)]
     public async Task A_pair_is_one_avatar_square_with_the_front_one_in_the_far_corner(string size, double square)
     {
-        if (NoBrowser) return;
         foreach (var dir in new[] { "ltr", "rtl" })
         {
             var (page, _) = await OpenStyled($"""

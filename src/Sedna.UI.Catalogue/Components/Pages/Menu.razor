@@ -8,7 +8,7 @@
 </CatHead>
 
 <div class="callout callout--warn">
-    <i class="ri-error-warning-line"></i>
+    <i class="ri-alert-line"></i>
     <div class="callout-body">
         <span class="callout-title">Do not add <code>role="menu"</code></span>
         The script moves focus between the items with <kbd>&uarr;</kbd>, <kbd>&darr;</kbd>,
@@ -21,7 +21,7 @@
     </div>
 </div>
 
-<CatExample TExample="Examples.Menu.AnchoredUnderTrigger" Title="Anchored under a trigger" Demo="ex-demo--block">
+<CatExample TExample="Examples.Menu.AnchoredUnderTrigger" Title="Anchored under a trigger" Demo="ex-demo--block" Room="16">
     <p>
         <strong>Open it — the demo is live.</strong> <code>.menu-anchor</code> wraps the trigger and
         the panel and declares the <code>anchor-name</code> the panel positions against, so the
@@ -40,7 +40,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Menu.Placement" Title="Where it opens" Demo="ex-demo--block">
+<CatExample TExample="Examples.Menu.Placement" Title="Where it opens" Demo="ex-demo--block" Room="12" RoomAbove="12">
     <p>
         <strong>Live.</strong> <code>--panel-placement</code> chooses the side of the trigger the
         panel opens on: <code>block-end</code> below, the default; <code>block-start</code> above;
@@ -59,7 +59,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Menu.BarAtTheFoot" Title="Opening up from a footer bar" Demo="ex-demo--block">
+<CatExample TExample="Examples.Menu.BarAtTheFoot" Title="Opening up from a footer bar" Demo="ex-demo--block" Width="wide">
     <p>
         <strong>Live.</strong> A bar pinned to the bottom of a pane &mdash; a viewer's footer, a
         player's controls, a composer &mdash; sets <code>--panel-placement: block-start</code> once,
@@ -69,7 +69,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Menu.AtThePointer" Title="At the pointer, with a submenu" Demo="ex-demo--block">
+<CatExample TExample="Examples.Menu.AtThePointer" Title="At the pointer, with a submenu" Demo="ex-demo--block" Room="16">
     <p>
         <strong>Live — right-click a row, or press its button.</strong> A menu that only a right-click opens has no route for a pointer without a secondary button, so each row also has a visible button with <code>popovertarget</code> naming the same menu, which places it against the button. A finger held on a row opens the menu when it lifts, so touch has the route on iOS as well as Android. <code>data-menu-context="&lt;id&gt;"</code> on
         any element opens the <code>.menu</code> with that id and the <code>popover</code> attribute
@@ -97,7 +97,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.Menu.Filter" Title="Filtering as you type" Demo="ex-demo--block">
+<CatExample TExample="Examples.Menu.Filter" Title="Filtering as you type" Demo="ex-demo--block" Room="20">
     <p>
         <strong>Live &mdash; open it and type.</strong> An <code>&lt;input data-menu-filter&gt;</code>
         with <code>.menu-filter</code> at the top of the panel narrows the items as the reader types,

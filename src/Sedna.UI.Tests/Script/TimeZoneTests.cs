@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.timeZone()</c> — the browser's IANA zone, for the moment a circuit
@@ -18,10 +18,9 @@ public class TimeZoneTests : ScriptTestBase
     // a wrong answer cannot coincidentally look right.
     private const string Zone = "Australia/Adelaide";
 
-    [Fact]
+    [BrowserFact]
     public async Task It_reports_the_browsers_own_zone_as_an_IANA_id()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", timeZone: Zone);
 
         var reported = await page.EvaluateAsync<string?>("() => sednaUi.timeZone()");
@@ -33,10 +32,9 @@ public class TimeZoneTests : ScriptTestBase
         Assert.DoesNotContain(":", reported, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_agrees_with_the_zone_the_boot_script_writes_to_its_cookie()
     {
-        if (NoBrowser) return;
         // Two readers of one value. They are in separate files — the boot script is
         // standalone on purpose — so nothing but this stops one of them changing.
         var page = await Open(

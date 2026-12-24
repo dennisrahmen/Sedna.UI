@@ -30,6 +30,10 @@
          _framework/blazor.web.js and reports no error, so the site serves, the
          healthcheck passes, and nothing on it is interactive. -->
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+
+    <!-- The site runs in one small container, where the server collector keeps a heap for every
+         core of the host and holds on to memory the pages gave back. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>
@@ -80,10 +84,13 @@
     <EmbeddedResource Include="..\..\docs\renames\*.json" LinkBase="Renames" WithCulture="false" />
     <!-- The class history build/class-history.sh writes into the library, which embeds it
          for SednaContract; the MCP server embeds the same file. Never committed. -->
-    <EmbeddedResource Include="..\Sedna.UI\Contract\class-history.json" Link="Data\class-history.json" WithCulture="false" />
+    <EmbeddedResource Include="..\Sedna.UI\Contract\class-history.json" Link="Data\class-history.json" WithCulture="false"
+                      Condition="Exists('..\Sedna.UI\Contract\class-history.json')" />
     <!-- Each class's variants and states, derived from the stylesheet by build/class-states.sh
          and committed; describe_class answers with it. -->
     <EmbeddedResource Include="Data\class-states.json" WithCulture="false" />
+    <!-- What people call a part, beside what the catalogue calls it; the search reads it. -->
+    <EmbeddedResource Include="Data\search-words.txt" WithCulture="false" />
     <!-- The day each page last changed, written by build/page-dates.sh from git history for the
          sitemap and the structured data. Never committed; without it no page carries a date. -->
     <EmbeddedResource Include="Data\page-dates.json" WithCulture="false" Condition="Exists('Data\page-dates.json')" />
@@ -108,5 +115,15 @@
          Static web assets resolve at _content/Sedna.UI/… either way. -->
     <ProjectReference Include="..\Sedna.UI\Sedna.UI.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- What the class check in an app's build reads the rename maps and an app's files with, so the
+         MCP server gives the same answer in the same words. -->
+    <Compile Include="..\Sedna.UI\Tooling\*.cs" LinkBase="Tooling" />
+  </ItemGroup>
+
+  <Target Name="RequireClassHistory" BeforeTargets="PrepareForBuild" Condition="!Exists('..\Sedna.UI\Contract\class-history.json')">
+    <Error Text="src/Sedna.UI/Contract/class-history.json is missing. Run build/class-history.sh, which writes it from the release tags; in a copy without tags, run git fetch --tags first." />
+  </Target>
 
 </Project>

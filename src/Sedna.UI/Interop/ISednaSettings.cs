@@ -99,6 +99,7 @@ public interface ISednaSettings
     Task SetDensityAsync(string density);
 
     /// <summary>Turns the colour-vision-deficiency palette on or off.</summary>
+    /// <param name="colourBlind">Whether the palette is on.</param>
     Task SetColourBlindAsync(bool colourBlind);
 
     /// <summary>Sets the contrast: the system's setting, always high, or never high.</summary>
@@ -115,6 +116,7 @@ public interface ISednaSettings
     /// Also written as a cookie when <see cref="SednaUiOptions.LangCookie"/> is set, which is how
     /// a server-rendered app reads the choice on the next request.
     /// </remarks>
+    /// <param name="language">A language tag, as the <c>lang</c> attribute takes it.</param>
     Task SetLanguageAsync(string language);
 
     /// <summary>Sets the document direction.</summary>

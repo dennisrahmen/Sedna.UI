@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.layout--flow</c>: on a phone the document scrolls and the topbar sticks; on a
@@ -19,10 +19,9 @@ public class FlowLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_the_document_scrolls_and_the_topbar_sticks()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell);
         await page.SetViewportSizeAsync(375, 700);
 
@@ -37,10 +36,9 @@ public class FlowLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(top) < 1, $"The topbar scrolled away: top {top}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_desktop_the_page_is_still_the_scroller()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell);
         await page.SetViewportSizeAsync(1280, 700);
 

@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// <c>--brand</c> resolves to <c>coral-600</c> (<c>01-tokens.css</c>), and that is the background

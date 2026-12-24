@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The state illustrations, rendered: what a <c>&lt;use&gt;</c> of a shipped symbol
@@ -27,14 +27,13 @@ public class StateArtTests : ScriptTestBase
     private static string Sprite =>
         File.ReadAllText(Path.Combine(Assets.ProjectDir, "StateArt", "Sedna.UI.states.svg"));
 
-    [Fact]
+    [BrowserFact]
     public async Task The_knockout_takes_the_colour_of_the_surface_the_art_sits_on()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             {Sprite}
             <div class="card" id="host" style="width:240px;padding:24px">
-                <svg class="state-art state-art--lg" id="art" aria-hidden="true"><use href="#session-expired" /></svg>
+                <svg class="state-art state-art--lg" id="art" aria-hidden="true"><use href="#sedna-state-session-expired" /></svg>
             </div>
             """);
 
@@ -46,15 +45,14 @@ public class StateArtTests : ScriptTestBase
         AssertClose(card, pixel, "the knockout over a card");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_accent_follows_the_state_family()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             {Sprite}
             <div class="card" style="width:240px;padding:24px">
-                <svg class="state-art state-art--lg" id="brand" aria-hidden="true"><use href="#session-expired" /></svg>
-                <svg class="state-art state-art--lg state-art--danger" id="danger" aria-hidden="true"><use href="#session-expired" /></svg>
+                <svg class="state-art state-art--lg" id="brand" aria-hidden="true"><use href="#sedna-state-session-expired" /></svg>
+                <svg class="state-art state-art--lg state-art--danger" id="danger" aria-hidden="true"><use href="#sedna-state-session-expired" /></svg>
             </div>
             <span id="probe-brand" style="color: var(--state-accent)"></span>
             <span id="probe-danger" style="color: var(--danger-fg)"></span>
@@ -68,15 +66,14 @@ public class StateArtTests : ScriptTestBase
         AssertClose(await Rgb(page, "getComputedStyle(document.getElementById('probe-danger')).color"), danger, "the danger accent");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Motion_is_paused_until_the_art_is_live()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             {Sprite}
             <div class="card" style="width:400px;padding:24px;display:flex;gap:24px">
-                <svg class="state-art state-art--lg" id="still" aria-hidden="true"><use href="#offline" /></svg>
-                <svg class="state-art state-art--lg state-art--live" id="live" aria-hidden="true"><use href="#offline" /></svg>
+                <svg class="state-art state-art--lg" id="still" aria-hidden="true"><use href="#sedna-state-offline" /></svg>
+                <svg class="state-art state-art--lg state-art--live" id="live" aria-hidden="true"><use href="#sedna-state-offline" /></svg>
             </div>
             """);
 

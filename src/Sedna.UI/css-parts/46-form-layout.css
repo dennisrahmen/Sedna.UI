@@ -33,6 +33,16 @@
    in the shared shape rule: a select carrying `.form-select` alone is a complete,
    correct class list, and the one control a form most often rejects — an empty
    required dropdown — would otherwise report nothing. */
+/* Under the pointer a field's edge steps up, as a button's does. At the weight of the edge at
+   rest, so a focused, rejected, unusual, read-only or disabled field keeps its own. */
+.form-input:where(:hover),
+.form-select:where(:hover),
+.form-trigger:where(:hover),
+.input-group:where(:hover),
+.listbox:where(:hover),
+.editor:where(:hover),
+.md-editor:where(:hover) { border-color: var(--border-hover); }
+
 :is(.form-input, .form-select, .form-color, .listbox)[data-state="warn"],
 .input-group:has(> :is(.form-input, .form-select)[data-state="warn"]),
 .form-combo-box:has(> .form-combo-input[data-state="warn"]),
@@ -47,7 +57,6 @@
 .editor[data-state="warn"]:focus-within,
 .editor:has(> [data-editor-value][data-state="warn"], > .editor-body [data-state="warn"]):focus-within {
     border-color: var(--field-border-warn);
-    box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 :is(.form-input, .form-select, .form-color, .listbox)[aria-invalid="true"],
@@ -64,14 +73,29 @@
 .editor[aria-invalid="true"]:focus-within,
 .editor:has(> [data-editor-value][aria-invalid="true"], > .editor-body [aria-invalid="true"]):focus-within {
     border-color: var(--field-border-danger);
-    box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 /* A rejected choice — "Choose at least one agent" — edges its box as a rejected field
    is edged, on the box where a screen reader reads it: put `aria-invalid="true"` on
    every checkbox or radio the message is about. Here rather than in 34, so the edge
    holds over a hovered and a ticked box. */
-.form-check input:is([type="checkbox"], [type="radio"])[aria-invalid="true"] { border-color: var(--field-border-danger); }
+.form-check input:is([type="checkbox"], [type="radio"])[aria-invalid="true"],
+.switch input[type="checkbox"][aria-invalid="true"] { border-color: var(--field-border-danger); }
+/* The choices with no box of their own: the edge that marks the control says it, on the group
+   the message is about, or on the tile, the zone or the stars themselves. */
+.segmented[aria-invalid="true"],
+.segmented:has(input[aria-invalid="true"]),
+.choice-tiles[aria-invalid="true"] > .choice-tile,
+.choice-tile:has(> input[aria-invalid="true"]),
+.dropzone:has(input[type="file"][aria-invalid="true"]) { border-color: var(--field-border-danger); }
+.dropzone:has(input[type="file"][aria-invalid="true"]) { --dropzone-icon: var(--danger-fg); }
+.rating[aria-invalid="true"],
+.rating:has(input[aria-invalid="true"]) { --rating-off: var(--field-border-danger); }
+.swatch-grid[aria-invalid="true"] {
+    outline: 1px solid var(--field-border-danger);
+    outline-offset: var(--space-2);
+    border-radius: var(--radius-control);
+}
 
 /* The message itself. Put it after the control and point at it with
    aria-describedby, so it is read as part of the field rather than found by
@@ -129,15 +153,20 @@
    box + the group's two borders comes to 32px and the 28px tier never binds. */
 .input-group--sm { min-height: var(--control-height-sm); }
 .input-group--sm .form-input,
+.input-group--sm .form-select,
 .input-group--sm .btn,
-.input-group--sm .input-affix { padding-block: var(--space-1); font-size: var(--text-3); }
+.input-group--sm .input-affix { padding-block: var(--space-1); padding-inline: var(--space-4); font-size: var(--text-3); }
+.input-group--sm .input-affix i { font-size: var(--text-4); }
 .input-group--lg { min-height: var(--control-height-lg); }
 .input-group--lg .form-input,
+.input-group--lg .form-select,
 .input-group--lg .btn,
-.input-group--lg .input-affix { font-size: var(--text-5); }
+.input-group--lg .input-affix { padding-inline: var(--space-7); font-size: var(--text-5); }
+.input-group--lg .input-affix i { font-size: var(--text-8); }
 .input-group:focus-within {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--field-ring);
+    outline: var(--focus-ring-width) solid var(--field-ring);
+    outline-offset: 0;
 }
 /* `.form-select` is named alongside `.form-input` for the reason 34-forms.css gives
    for naming both in the shared shape rule: `.form-select` alone is a complete class
@@ -195,7 +224,7 @@
 .input-group .btn:hover { background: var(--bg-hover); }
 .input-group .btn:not(:first-child) { border-inline-start: 1px solid var(--border); }
 .input-group .btn:not(:last-child)  { border-inline-end:   1px solid var(--border); }
-.input-group .btn:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.input-group .btn:focus-visible { outline-offset: var(--focus-ring-inset); }
 
 /* ── Clear button ───────────────────────────────────────────────────────────
    A button that empties the field beside it, drawn inside the group rather than as
@@ -250,14 +279,12 @@
 }
 .input-clear:hover,
 .input-reveal:hover { background: var(--bg-hover); color: var(--fg); }
-.input-clear:focus-visible,
-.input-reveal:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
-.input-group:has(> .form-input:placeholder-shown) > .input-clear { display: none; }
-.input-group:has(> .input-clear) > .form-input::-webkit-search-cancel-button { display: none; }
+.input-group > .form-input:placeholder-shown ~ .input-clear { display: none; }
+.input-group > .form-input:has(~ .input-clear)::-webkit-search-cancel-button { display: none; }
 .input-reveal[aria-pressed="true"] { color: var(--fg); }
 .input-reveal:not([aria-pressed="true"]) > i + i,
 .input-reveal[aria-pressed="true"] > i:has(+ i) { display: none; }
-.input-group:has(> .input-reveal) > .form-input::-ms-reveal { display: none; }
+.input-group > .form-input:has(~ .input-reveal)::-ms-reveal { display: none; }
 
 /* ── A value shown masked ───────────────────────────────────────────────────
    `.secret-value` is a value read but not shown until asked — an API key, a connection
@@ -316,17 +343,9 @@
     content: '';
     flex-shrink: 0;
     margin-inline-start: auto;
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.5;
-    transition: transform var(--motion-fast);
 }
-.form-trigger:hover:not(:disabled, [aria-invalid="true"], [data-state="warn"]) { border-color: var(--border-hover); }
-.form-trigger:hover::after { opacity: 1; }
 .form-trigger[aria-expanded="true"]::after,
-.form-trigger:has(+ :popover-open)::after { transform: rotate(180deg); }
+.form-trigger:has(+ :popover-open)::after { rotate: 180deg; }
 
 /* ── Form actions ───────────────────────────────────────────────────────────
    The row a form ends with. Right-aligned, because that is where the button that
@@ -399,8 +418,9 @@
    kept clear of it (16-frame-page-scroll.css). The row's height is measured by
    29-sticky.js and written on the parent as `--form-actions-measured`, which `--form-actions-height` is; without the script
    it is one control and the row's padding. The save bar covers only while it shows. */
-:has(> .form-actions--sticky),
-:is([data-dirty], [data-dirty] *):has(> .form-actions--save-bar) {
+:where(:not(:root)):has(> .form-actions--sticky),
+[data-dirty]:where(:not(:root)):has(> .form-actions--save-bar),
+[data-dirty] :has(> .form-actions--save-bar) {
     --form-actions-measured: calc(var(--control-height) + 2 * var(--space-5) + 1px);
     --form-actions-height: var(--form-actions-measured);
     --sticky-reach-end: calc(var(--page-sticky-bottom, 0px) + var(--form-actions-height));
@@ -415,20 +435,24 @@
     inset-block-end: calc(-1 * (var(--page-pad) + var(--safe-block-end)));
     padding-block-end: calc(var(--space-5) + var(--safe-block-end));
 }
-.content:has(> .bottombar) > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+.content:has(> .bottombar) > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
+.content:has(> .bottombar) > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
     inset-block-end: calc(-1 * var(--space-9));
     padding-block-end: var(--space-5);
 }
 @media (width > 35rem) {
-    .layout--bottombar .content:has(> .bottombar) > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--bottombar .content:has(> .bottombar) > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
+    .layout--bottombar .content:has(> .bottombar) > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(-1 * (var(--space-9) + var(--safe-block-end)));
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));
     }
 }
-/* A flowing page is not a scroller: the viewport is, and it has no padding. */
+/* A flowing page is not a scroller: the viewport is, and it has no padding. A page drawn inside it, a
+   preview of a whole frame, scrolls by itself and keeps the rule above. */
 @media (max-width: 35rem) {
-    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
-    .layout--flow:has(> .content > .bottombar) > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) { inset-block-end: 0; }
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)),
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) {
         inset-block-end: var(--bottombar-reach);
     }
 }
@@ -603,19 +627,13 @@ details.form-section--box {
 details[open].form-section--box > summary { margin-block-end: var(--card-pad-block); }
 .form-section--box > summary:focus-visible { outline: none; }
 .form-section--box > summary:focus-visible > .form-section-legend {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 0;
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-small);
 }
 .form-section--box > summary > .form-section-legend::before {
     content: '';
-    inline-size: 0;
-    block-size: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.6;
     rotate: -90deg;
-    transition: rotate var(--motion-fast) ease;
 }
 .form-section--box > summary > .form-section-legend:dir(rtl)::before { rotate: 90deg; }
 details[open].form-section--box > summary > .form-section-legend::before { rotate: 0deg; }
@@ -674,6 +692,14 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    puts there. Anything else between the two breaks the pairing and the block sits
    flush: put a hint in the control's own `.choice-hint` instead, where it lines up
    with the label anyway. */
+
+/* Whether the box is ticked, as a property a transition runs on: a render that writes `checked`
+   sends no event, and the transition's `transitionrun` is what the script hears instead
+   (js-parts/00-core.js, `onChecked`). Nothing is drawn with it, so it stays under reduced motion. */
+@property --sedna-checked { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.form-check, .switch { transition: --sedna-checked 1ms; }
+.form-check:has(> input:checked), .switch:has(> input:checked) { --sedna-checked: 1; }
+
 .choice-dependent {
     display: flex;
     flex-direction: column;
@@ -686,12 +712,12 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 .switch + :is(.form-error, .form-warning) + .choice-dependent { margin-inline-start: var(--choice-inset-switch); }
 
 /* Inactive while the option is off. Opt-in, because whether an unused setting
-   vanishes, fades or stays put is the page's call. Both follow the control's live
+   vanishes, steps back or stays put is the page's call. Both follow the control's live
    `:checked` state, so they need no round trip and work on a page with no
    interactivity at all; a radio is off while another in its set is chosen.
 
    `--off` turns it round: the block applies while the option is OFF, and is hidden
-   or faded while it is on. For an option that makes the block moot — "Every agent,
+   or steps back while it is on. For an option that makes the block moot — "Every agent,
    including ones added later" above the list of agents, which is a different answer
    from ticking every one of them.
 
@@ -717,20 +743,20 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
     .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
 ).choice-dependent--dim {
-    opacity: 0.45;
+    /* The words stay readable, as a disabled control's do: every ink and edge the block's parts
+       read is the disabled one here, and nothing fades. */
+    --fg: var(--disabled-fg);
+    --fg-soft: var(--disabled-fg);
+    --muted: var(--disabled-fg);
+    --brand-text: var(--disabled-fg);
+    --accent-text: var(--disabled-fg);
+    --field-border: var(--disabled-border);
+    --control-border: var(--disabled-border);
+    --control-on: var(--disabled-fg);
+    --bg: var(--disabled-bg);
+    color: var(--disabled-fg);
     interactivity: inert;
 }
-/* Opacity multiplies, so a faded block inside a faded one would drop to 0.2. The
-   inner one keeps full opacity and is faded once, with its parent. */
-:is(
-    :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:checked) + .choice-dependent--off,
-    :is(.form-check, .switch):has(> input:checked) + :is(.form-error, .form-warning) + .choice-dependent--off,
-    .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
-    .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
-).choice-dependent--dim .choice-dependent--dim { opacity: 1; }
-
 /* ── Transfer ───────────────────────────────────────────────────────────────
    Two list boxes with the buttons that move rows between them: pick on the left,
    the row appears on the right. For choosing a SET out of a long list, where a

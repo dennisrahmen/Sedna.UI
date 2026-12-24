@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A transfer list names the move and the app makes it: the script dispatches <c>sedna-transfer</c> and moves no
@@ -59,12 +59,11 @@ public class TransferTests : ScriptTestBase
         else await page.Locator("#from [role=option]:text('Kilo')").ClickAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task A_press_names_the_rows_and_the_way_and_moves_nothing_unless_the_page_is_managed_markup(bool select)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(select ? Selects("") : Boxes(""));
         await Js.Run(page, Record);
         var from = select ? "sf" : "from";
@@ -94,10 +93,9 @@ public class TransferTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_handler_that_cancels_the_event_keeps_the_move_from_being_said_and_the_same_sentence_is_said_again()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Boxes(""));
         await Js.Run(page, "() => document.addEventListener('sedna-transfer', e => { if (window.__cancel) e.preventDefault(); })");
 
@@ -118,12 +116,11 @@ public class TransferTests : ScriptTestBase
         Assert.Equal(first, second.TrimEnd());
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task A_managed_page_has_its_rows_moved_and_the_whole_destination_posted_without_touching_the_markup(bool select)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(select ? Selects("data-transfer-managed") : Boxes("data-transfer-managed"));
         await Js.Run(page, Record);
         var from = select ? "sf" : "from";
@@ -145,22 +142,20 @@ public class TransferTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_that_is_not_managed_posts_what_the_platform_posts()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Selects(""));
         Assert.Empty(await Posted(page));   // nothing chosen in the destination: a select posts only chosen options
         await page.SelectOptionAsync("#st", "h");
         Assert.Equal(["h"], await Posted(page));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task A_handler_that_cancels_the_event_stops_a_managed_move_and_its_announcement(bool select)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(select ? Selects("data-transfer-managed") : Boxes("data-transfer-managed"));
         await Js.Run(page, "() => document.addEventListener('sedna-transfer', e => e.preventDefault())");
         await ChooseKilo(page, select);
@@ -170,10 +165,9 @@ public class TransferTests : ScriptTestBase
         Assert.Equal("", await Said(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_disabled_select_posts_nothing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Selects("data-transfer-managed"));
         Assert.Equal(["h"], await Posted(page));
         await Js.Run(page, "() => { document.getElementById('st').disabled = true; }");

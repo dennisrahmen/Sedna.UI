@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The <c>hidden</c> attribute hides every element the stylesheet gives a display of its
@@ -113,10 +113,9 @@ public class HiddenAttributeTests : ScriptTestBase
         public int Unbuilt { get; set; }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_element_the_stylesheet_displays_is_hidden_by_the_hidden_attribute()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""<div id="host"></div>""");
 
         var result = await page.EvaluateAsync<Result>(Walk);
@@ -130,13 +129,12 @@ public class HiddenAttributeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Until_found_still_leaves_the_content_findable()
     {
         // hidden="until-found" is the browser's own collapsed-but-searchable state: it is
         // drawn with content-visibility, not display, and a display of none would take the
         // content out of find-in-page.
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""<div class="alert" id="a" hidden="until-found">Order ORD-4211 is on hold.</div>""");
 
         var display = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('a')).display");

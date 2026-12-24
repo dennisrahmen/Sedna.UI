@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.sedna-split--stack-*</c> stacks at its own width and not the viewport's, and
@@ -27,10 +27,9 @@ public class SplitStackTests : ScriptTestBase
             }
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task Below_its_width_it_stacks_with_the_aside_first_and_nothing_sticks()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Split(800));
         var m = await Measure(page);
         Assert.Equal(1, m[0]);
@@ -38,10 +37,9 @@ public class SplitStackTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Above_its_width_the_two_sit_side_by_side_and_the_aside_sticks()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Split(1000));
         var m = await Measure(page);
         Assert.Equal(1, m[1]);

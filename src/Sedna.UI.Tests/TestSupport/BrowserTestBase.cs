@@ -19,9 +19,9 @@ namespace Sedna.UI.Tests.TestSupport;
 /// failure, so a typo cannot quietly fall back to the default engine.
 /// </para>
 /// <para>
-/// <c>SEDNA_UI_BROWSER_TESTS=0</c> opts out, for the rare case of running the source scans
-/// on a machine that genuinely cannot host a browser. It has to be set deliberately,
-/// which is the point: the quiet path is the honest one.
+/// <c>SEDNA_UI_BROWSER_TESTS=0</c> opts out, for running the source scans alone. A browser
+/// test is marked <see cref="BrowserFactAttribute"/> or <see cref="BrowserTheoryAttribute"/>
+/// and is then reported as skipped, with the reason.
 /// </para>
 /// <para>
 /// One browser per test process. xUnit creates one instance of the class per test method
@@ -42,11 +42,12 @@ namespace Sedna.UI.Tests.TestSupport;
 /// </remarks>
 public abstract class BrowserTestBase : IAsyncLifetime
 {
-    private const string OptOutEnvVar = "SEDNA_UI_BROWSER_TESTS";
-
     private readonly List<IBrowserContext> _contexts = new();
     private readonly List<ICDPSession> _coverage = new();
     private IBrowser? _browser;
+
+    /// <summary>Playwright's first line of complaint, or null when the launch worked.</summary>
+    private string? _unavailable;
 
     /// <summary>The engine this run drives: <c>chromium</c> or <c>webkit</c>.</summary>
     protected static string Engine => BrowserEngine.Name;
@@ -68,26 +69,19 @@ public abstract class BrowserTestBase : IAsyncLifetime
     /// </summary>
     protected async Task<IBrowserContext> NewContextAsync(BrowserNewContextOptions? options = null)
     {
-        var context = await _browser!.NewContextAsync(options);
+        if (_browser is null) throw new InvalidOperationException(BrowserSkip.NoBrowser(_unavailable));
+        var context = await _browser.NewContextAsync(options);
         lock (_contexts) _contexts.Add(context);
         return context;
     }
 
-    /// <summary>Playwright's first line of complaint, or null when the launch worked.</summary>
-    protected string? Unavailable { get; private set; }
-
-    /// <summary>True when the caller has deliberately opted out of the browser tests.</summary>
-    protected static bool OptedOut =>
-        Environment.GetEnvironmentVariable(OptOutEnvVar) == "0";
-
     public async Task InitializeAsync()
     {
-        // Opted out means no browser at all, not "whichever happens to be installed":
-        // the smoke pass in CI and a quick local run both rely on it to skip the browser
-        // tests, and they did not skip on a machine that had one.
-        if (OptedOut)
+        // Opted out means no browser at all, not "whichever happens to be installed". Only the
+        // tests of a browser class that need none get here: the others are skipped.
+        if (BrowserSkip.OptedOut)
         {
-            Unavailable = $"{OptOutEnvVar}=0";
+            _unavailable = $"{BrowserSkip.OptOutEnvVar}=0";
             return;
         }
 
@@ -98,8 +92,9 @@ public abstract class BrowserTestBase : IAsyncLifetime
         catch (Exception ex) when (SharedBrowser.IsLaunchFailure(ex))
         {
             // Almost always "Executable doesn't exist" — the binaries were never
-            // downloaded. Recorded rather than thrown so the rest of the suite runs.
-            Unavailable = ex.Message.Split('\n')[0];
+            // downloaded. Recorded rather than thrown, so a test of this class that needs no
+            // browser still runs; one that asks for a context fails with the reason.
+            _unavailable = ex.Message.Split('\n')[0];
         }
     }
 
@@ -130,27 +125,5 @@ public abstract class BrowserTestBase : IAsyncLifetime
                 // The browser died under the test, which has already failed on it.
             }
         }
-    }
-
-    /// <summary>
-    /// True when no browser started. Every browser-dependent test returns early on this,
-    /// and <c>A_browser_is_available</c> is the single test that fails — so a browserless
-    /// machine reports one clear failure instead of dozens of confusing ones, and
-    /// <c>SEDNA_UI_BROWSER_TESTS=0</c> turns even that one into a quiet pass.
-    /// </summary>
-    protected bool NoBrowser => Unavailable is not null;
-
-    /// <summary>
-    /// The gate. Called by one test per browser suite; the assertion is what stops a
-    /// missing browser from being a silent pass.
-    /// </summary>
-    protected void AssertBrowserAvailable()
-    {
-        if (OptedOut) return;
-
-        Assert.True(Unavailable is null,
-            "No browser could be launched, so every browser test would have asserted nothing. Run "
-            + $"`pwsh src/Sedna.UI.Tests/bin/Debug/net10.0/playwright.ps1 install {Engine}`, "
-            + $"or set {OptOutEnvVar}=0 to run only the source scans. Playwright said: {Unavailable}");
     }
 }

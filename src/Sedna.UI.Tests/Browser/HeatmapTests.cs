@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A heatmap measured: its cells fill a column of days and then the next, at the size each
@@ -35,13 +35,12 @@ public class HeatmapTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("heatmap--sm", 9)]
     [InlineData("", 12)]
     [InlineData("heatmap--lg", 16)]
     public async Task Cells_fill_a_column_of_days_and_then_the_next_week(string size, double cell)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture(size));
 
         var boxes = await page.EvaluateAsync<double[][]>("""
@@ -69,11 +68,10 @@ public class HeatmapTests : ScriptTestBase
 
     public static IEnumerable<object[]> Palettes() => ComparisonBarTests.Palettes();
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Palettes))]
     public async Task The_five_steps_are_five_colours_in_every_palette(string name, string flags)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(""));
         await SetPalette(page, flags);
 
@@ -83,11 +81,9 @@ public class HeatmapTests : ScriptTestBase
         Assert.True(colours.Distinct().Count() == 5, $"{name}: the steps paint {string.Join(" / ", colours)}.");
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task In_forced_colours_the_steps_stay_ordered_and_an_empty_cell_is_still_drawn()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled(Fixture(""));
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 

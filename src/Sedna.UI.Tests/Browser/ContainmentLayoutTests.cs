@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Three pieces of geometry that only exist once a browser has laid them out.
@@ -16,10 +16,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class ContainmentLayoutTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_timeline_mark_replaces_the_dot()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <ul class="timeline" style="max-width:400px">
@@ -104,10 +103,9 @@ public class ContainmentLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_timeline_marker_is_opaque_over_its_own_connector()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <ul class="timeline">
@@ -155,10 +153,9 @@ public class ContainmentLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Sticky_group_headers_stack_with_a_one_pixel_overlap()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div id="scroller" style="height:180px; overflow-y:auto">
@@ -197,16 +194,15 @@ public class ContainmentLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wide_table_in_foreign_prose_scrolls_instead_of_squashing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div class="card" id="card" style="width:320px">
               <div class="card-body">
                 <div class="prose prose--foreign">
-                  <p id="url">https://helpdesk.example.gov/ticket/4182/comments?thread=a7f3c1e9b2&amp;expand=attachments</p>
+                  <p id="url">https://helpdesk.example.com/ticket/4182/comments?thread=a7f3c1e9b2&amp;expand=attachments</p>
                   <table id="grid">
                     <tr><th>Host</th><th>Mailbox</th><th>Database</th><th>Quota</th><th>Used</th><th>Last logon</th></tr>
                     <tr><td>EXCH02</td><td>servicedesk</td><td>PRIMARYONE</td><td>50 GB</td><td>49.8 GB</td><td>2026-08-28</td></tr>

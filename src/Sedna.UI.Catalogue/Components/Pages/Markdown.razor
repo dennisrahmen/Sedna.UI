@@ -56,7 +56,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Markdown.MdSplit" Title="Side by side" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Markdown.MdSplit" Title="Editor and preview side by side" Demo="ex-demo--block">
         <p>
             <strong>Live below.</strong> <code>data-md-view="split"</code> shows the text and its preview at once,
             the same height, the preview following the text as it scrolls. A third radio,
@@ -65,7 +65,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Markdown.MdFullscreen" Title="Full screen" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Markdown.MdFullscreen" Title="Full screen editor" Demo="ex-demo--block">
         <p>
             <strong>Live below.</strong> <code>data-md-cmd="fullscreen"</code> on a button, written
             <code>aria-pressed="false"</code>: the editor fills the window, the page behind it becomes
@@ -75,9 +75,9 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Markdown.MdCount" Title="Word and character counts" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Markdown.MdCount" Title="Word and character counts" Demo="ex-demo--block" Width="card">
         <p>
-            <strong>Live below.</strong> An element inside the editor with <code>data-md-count="words"</code>,
+            <strong>Live below.</strong> An element inside the editor, or in the <code>.form-field</code> round it, with <code>data-md-count="words"</code>,
             <code>"characters"</code> or <code>"lines"</code> gets that number as its text, and keeps it current. The
             number is all the script writes &mdash; the words around it are yours, in your language &mdash; and a
             <code>maxlength</code> on the textarea is the platform's own limit. Characters are code points, so an
@@ -85,7 +85,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Markdown.MdMedia" Title="Images and videos" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Markdown.MdMedia" Title="Images and videos in Markdown" Demo="ex-demo--block">
         <p>
             <strong>Live below</strong> &mdash; switch to Preview. <code>![description](address)</code> is an image,
             and the same with the address of a video file &mdash; <code>.mp4</code>, <code>.m4v</code>,
@@ -97,7 +97,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Markdown.EditorField" Title="As a form field" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Markdown.EditorField" Title="As a form field" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live below.</strong> The editor in place: a <code>.form-label</code> pointing at the
             textarea's own id, a <code>.form-hint</code> reached by <code>aria-describedby</code>, and the
@@ -145,7 +145,7 @@
         step of its own undo, and it reaches the textarea as one <code>input</code> event, which
         <code>@@bind:event="oninput"</code> picks up. A read-only or disabled textarea is left alone.
     </p>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Reference: command, does">
         <table class="table">
             <thead><tr><th>Command</th><th>Does</th></tr></thead>
             <tbody>
@@ -168,7 +168,7 @@
         While the textarea has focus. <kbd class="kbd">Ctrl</kbd> is <kbd class="kbd">Cmd</kbd> on a Mac.
         <code>data-md-keys="off"</code> on the editor turns all of this off.
     </p>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Reference: keys, does">
         <table class="table">
             <thead><tr><th>Keys</th><th>Does</th></tr></thead>
             <tbody>
@@ -184,7 +184,7 @@
     </div>
 
     <h3 id="events-and-attributes">Events and attributes <CatAnchor Id="events-and-attributes" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Reference: name, meaning">
         <table class="table">
             <thead><tr><th>Name</th><th>Meaning</th></tr></thead>
             <tbody>
@@ -192,7 +192,7 @@
                 <tr><td><code>data-md-fullscreen</code></td><td>On the root while the editor is full screen.</td></tr>
                 <tr><td><code>data-md-dragging</code></td><td>On the root while a file is dragged over the textarea &mdash; the frame takes the focus ring.</td></tr>
                 <tr><td><code>data-md-keys="off"</code></td><td>On the root: no shortcuts, no list or table keys.</td></tr>
-                <tr><td><code>data-md-count</code></td><td><code>words</code>, <code>characters</code> or <code>lines</code> on an element inside the root: it holds that number.</td></tr>
+                <tr><td><code>data-md-count</code></td><td><code>words</code>, <code>characters</code> or <code>lines</code> on an element inside the root or its <code>.form-field</code>: it holds that number.</td></tr>
                 <tr><td><code>data-md-file-notice</code></td><td>An element inside the root, <code>hidden</code>, shown when a file is not taken.</td></tr>
                 <tr><td><code>sedna-md-file</code></td><td><code>{ files: [{ id, name, type, size }], index }</code>, cancelable, on a file pasted or dropped. <code>@@onsedna-md-file</code>, a <code>SednaMarkdownFileEventArgs</code>.</td></tr>
                 <tr><td>the textarea's <code>input</code></td><td>One per edit, from the toolbar, a key or a paste, as a textarea sends it.</td></tr>
@@ -201,7 +201,7 @@
     </div>
 
     <h3 id="not-read">What it does not read <CatAnchor Id="not-read" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Reference: left out, why">
         <table class="table">
             <thead><tr><th>Left out</th><th>Why</th></tr></thead>
             <tbody>

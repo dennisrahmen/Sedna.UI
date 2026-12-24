@@ -1,7 +1,7 @@
-<div class="sedna-col sedna-gap-12" style="max-width:40rem">
+<div class="sedna-col sedna-gap-12">
 
     <div class="card">
-        <table class="table">
+        <table class="table" aria-label="Invoices">
             <thead>
                 <tr><th scope="col">Reference</th><th scope="col">Customer</th><th scope="col" class="col-num">Value</th></tr>
             </thead>
@@ -9,7 +9,7 @@
                 <tr>
                     <td colspan="3">
                         <div class="empty-state empty-state--bare">
-                            <svg class="state-art state-art--sm" aria-hidden="true"><use href="#filtered-out" /></svg>
+                            <svg class="state-art state-art--sm" aria-hidden="true"><use href="#sedna-state-filtered-out" /></svg>
                             <span class="empty-state-title">Remove a filter to see orders</span>
                             <p>Nothing matches. Removing the date range would show 84 orders.</p>
                         </div>
@@ -21,7 +21,7 @@
 
     <div class="card">
         <div class="empty-state">
-            <svg class="state-art" aria-hidden="true"><use href="#filtered-out" /></svg>
+            <svg class="state-art" aria-hidden="true"><use href="#sedna-state-filtered-out" /></svg>
             <span class="empty-state-title">Remove a filter to see orders</span>
             <p>Nothing matches the 3 filters applied. Removing the date range would show 84 orders.</p>
             <button class="btn btn--sm" type="button"><i class="ri-filter-off-line"></i> <span>Clear filters</span></button>
@@ -30,13 +30,13 @@
 
     <div class="card">
         <div class="empty-state empty-state--page">
-            <svg class="state-art state-art--lg" aria-hidden="true"><use href="#filtered-out" /></svg>
+            <svg class="state-art state-art--lg" aria-hidden="true"><use href="#sedna-state-filtered-out" /></svg>
             <span class="empty-state-code">No results</span>
             <span class="empty-state-title">Remove a filter to see orders</span>
             <p>Nothing matches the 3 filters applied to 1,204 orders. Removing the date range
             would show 84 of them.</p>
             <div class="empty-state-actions">
-                <button class="btn btn--sm btn--brand btn--solid" type="button"><i class="ri-filter-off-line"></i> <span>Clear filters</span></button>
+                <button class="btn btn--brand btn--solid btn--sm" type="button"><i class="ri-filter-off-line"></i> <span>Clear filters</span></button>
                 <button class="btn btn--sm" type="button"><i class="ri-calendar-line"></i> <span>Widen the date range</span></button>
             </div>
         </div>

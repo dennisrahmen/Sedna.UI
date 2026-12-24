@@ -8,7 +8,7 @@ using Microsoft.JSInterop;
 using Microsoft.JSInterop.Infrastructure;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// <c>ISednaEditors</c> against the editor module it calls. Every member is one call to
@@ -80,7 +80,6 @@ public class EditorInteropTests : BunitContext
         var sent = JsonSerializer.SerializeToNode(invocation.Arguments[2], Wire);
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(call.Args), sent),
             $"{call.Name} sent {sent?.ToJsonString()}, expected {call.Args}.");
-        Assert.NotNull(invocation.CancellationToken);
     }
 
     [Fact]

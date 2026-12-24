@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A card's parts, measured in a layout engine: the gutter they share, and how compact
@@ -72,8 +72,10 @@ public class CardLayoutTests : ScriptTestBase
         // The warning strip keeps its own tighter block padding; only its gutter follows.
         ("warning",    "paddingTop",         "8px",  "8px"),
         ("warning",    "paddingInlineStart", "16px", "12px"),
-        // The first tab's label sits on the body's gutter, in both densities.
-        ("tab",        "paddingTop",         "8px",  "8px"),
+        // The first tab's label sits on the body's gutter, in both densities. Its padding is what the
+        // row height leaves round the label's line, which differs by font, so its height is the fixed
+        // number: the row and the indicator's 2px.
+        ("tab",        "height",             "34px", "30px"),
         ("tab",        "paddingInlineStart", "16px", "12px"),
         ("tabs-right", "paddingInlineEnd",   "16px", "12px"),
         // Rows and group heads that meet the card's edges keep their text on its gutter.
@@ -92,10 +94,9 @@ public class CardLayoutTests : ScriptTestBase
             .Select(x => $"#{x.g.Id} {x.g.Property}: expected {expected(x.g)}, measured {measured[x.i]}")
             .ToList();
 
-    [Fact]
+    [BrowserFact]
     public async Task Moving_the_card_padding_onto_tokens_changed_no_default_value()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var off = Mismatches(await Measure(page), g => g.Comfortable);
@@ -107,10 +108,9 @@ public class CardLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Compact_density_tightens_every_card_part_together()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await Js.Run(page, "() => document.documentElement.setAttribute('data-density', 'compact')");
@@ -156,10 +156,9 @@ public class CardLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_card_section_is_divided_from_whatever_precedes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(PartsFixture);
 
         var report = await page.EvaluateAsync<string[]>(@"() => {
@@ -200,10 +199,9 @@ public class CardLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_leading_aligned_foot_moves_only_the_justification()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(PartsFixture);
 
         var report = await page.EvaluateAsync<string[]>(@"() => {

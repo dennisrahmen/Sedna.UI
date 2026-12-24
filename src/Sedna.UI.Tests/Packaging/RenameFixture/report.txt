@@ -1,0 +1,70 @@
+
+To do by hand:
+./Pages/Orders.razor:19:20: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./Pages/Orders.razor:20:20: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./Pages/Orders.razor:21:20: 'btn-' is completed at run time. Sedna.UI 9.1.0 renamed the class 'btn-warn' to 'btn--warn'. Check by hand what it can become.
+./Pages/Orders.razor:23:13: Sedna.UI 9.1.0 removed the class 'old-panel'. Use .card.
+./Pages/Orders.razor:24:17: Sedna.UI 9.1.0 removed the class 'card-grid'. Use .sedna-grid on the element around the cards.
+./Pages/Orders.razor:24:40: Sedna.UI 9.1.0 removed the class 'tree-leaf'. The release notes say what to use instead.
+./Pages/Orders.razor:29:20: Sedna.UI 9.2.0 replaced the class 'tab--active' with the attribute 'aria-selected=true'.
+./Pages/Orders.razor:31:31: Sedna.UI 9.2.0 replaced the class 'tab--active' with the attribute 'aria-selected=true'.
+./Pages/Orders.razor:37:47: Sedna.UI removed the token '--gone-gap'. The release notes say what to use instead.
+./Pages/Orders.razor:41:9: Sedna.UI 9.2.0 changed the attribute 'data-copy-live'. It takes the id of the element, not a selector: write it without the #.
+./Pages/Orders.razor:68:37: 'badge-warn' may be a class. Sedna.UI 9.1.0 renamed the class 'badge-warn' to 'badge--warn'.
+./Pages/Orders.razor:68:52: 'badge-late' may be a class. Sedna.UI 9.1.0 renamed the class 'badge-late' to 'badge--late'.
+./Pages/Orders.razor:78:88: 'btn-go' may be a class. Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
+./Pages/Orders.razor:83:18: Sedna.UI 9.2.0 renamed the C# member 'ISednaUi.RevealAsync' to 'ISednaUi.ScrollToAsync'.
+./Services/OrderTones.cs:7:65: 'btn-warn' may be a class. Sedna.UI 9.1.0 renamed the class 'btn-warn' to 'btn--warn'.
+./Services/OrderTones.cs:7:78: 'btn-go' may be a class. Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
+./Services/OrderTones.cs:8:58: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./Services/OrderTones.cs:9:50: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./Services/OrderTones.cs:15:45: 'badge-warn' may be a class. Sedna.UI 9.1.0 renamed the class 'badge-warn' to 'badge--warn'.
+./Services/OrderTones.cs:25:69: Sedna.UI 9.2.0 removed the C# member 'ISednaSettings.SetCompactAsync'. Call SetDensityAsync("compact").
+./wwwroot/css/app.css:3:37: Sedna.UI removed the token '--gone-gap'. The release notes say what to use instead.
+./wwwroot/css/app.css:6:10: 'btn-go' may be a class. Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
+./wwwroot/css/app.css:7:10: 'btn-' is completed at run time. Old names begin so: 'btn-go' is now 'btn--go btn--solid', 'btn-sm' is now 'btn--sm', 'btn-warn' is now 'btn--warn'. Check by hand what it can become.
+./wwwroot/css/app.css:11:48: Sedna.UI 9.2.0 removed the token '--scrollbar-hover'. Set --scrollbar instead.
+./wwwroot/css/app.css:13:2: Sedna.UI 9.1.0 removed the class 'card-grid'. Use .sedna-grid on the element around the cards.
+./wwwroot/css/site.scss:4:4: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+./wwwroot/css/site.scss:6:24: Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
+./wwwroot/js/app.js:9:26: Sedna.UI 9.2.0 replaced the class 'tab--active' with the attribute 'aria-selected=true'.
+./wwwroot/js/app.js:11:26: Sedna.UI 9.1.0 renamed the class 'btn-go' to 'btn--go btn--solid'.
+./wwwroot/js/app.js:16:77: 'badge-' is completed at run time. Old names begin so: 'badge-late' is now 'badge--late', 'badge-warn' is now 'badge--warn'. Check by hand what it can become.
+
+Left as they are:
+./Pages/Orders.razor:1:15: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:7:9: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:8:13: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:8:30: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:9:16: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:9:35: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:9:50: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:10:17: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:11:43: 'modal-sm' not changed, looks like an id, an address or text
+./Pages/Orders.razor:17:32: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:25:45: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:38:14: '--shadow-flyout' not changed, looks like an id, an address or text
+./Pages/Orders.razor:50:21: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:53:20: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:64:35: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:65:38: 'modal-sm' not changed, looks like an id, an address or text
+./Pages/Orders.razor:66:43: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:70:39: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:76:87: 'btn-go' not changed, looks like an id, an address or text
+./Pages/Orders.razor:82:34: 'modal-sm' not changed, looks like an id, an address or text
+./Pages/Orders.razor:84:29: 'btn-go' not changed, looks like an id, an address or text
+./Services/OrderTones.cs:11:40: 'btn-go' not changed, looks like an id, an address or text
+./Services/OrderTones.cs:16:33: 'btn-go' not changed, looks like an id, an address or text
+./Services/OrderTones.cs:17:50: 'btn-go' not changed, looks like an id, an address or text
+./Services/OrderTones.cs:17:62: 'btn-warn' not changed, looks like an id, an address or text
+./Services/OrderTones.cs:22:40: 'btn-go' not changed, looks like an id, an address or text
+./Services/OrderTones.cs:26:62: 'ISednaUi.RevealAsync' may be meant. Sedna.UI 9.2.0 renamed the C# member 'ISednaUi.RevealAsync' to 'ISednaUi.ScrollToAsync'.
+./wwwroot/index.html:3:14: 'btn-go' not changed, looks like an id, an address or text
+./wwwroot/index.html:5:66: 'btn-go' not changed, looks like an id, an address or text
+./wwwroot/js/app.js:5:39: 'modal-sm' not changed, looks like an id, an address or text
+./wwwroot/js/app.js:14:28: 'btn-go' not changed, looks like an id, an address or text
+./wwwroot/js/app.js:16:96: 'btn-go' not changed, looks like an id, an address or text
+./wwwroot/js/app.js:20:13: 'btn-go' not changed, looks like an id, an address or text
+./wwwroot/js/app.js:21:23: 'btn-go' not changed, looks like an id, an address or text
+./wwwroot/js/app.js:21:33: 'btn-go' not changed, looks like an id, an address or text
+77 names changed in 6 files (releases 9.1.0, 9.2.0); 30 places to do by hand.

@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// What <see cref="SednaUiBrand.ToCss"/> emits: the eight main colours only, one block for the default

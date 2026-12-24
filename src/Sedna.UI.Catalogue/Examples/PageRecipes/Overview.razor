@@ -32,6 +32,7 @@
                     <polyline class="sparkline-line" points="0,22 16,21 33,19 50,20 66,15 83,13 100,10" />
                 </svg>
             </div>
+            <!-- cut: two more figures: Time to dispatch and Returns -->
             <div class="stat">
                 <span class="stat-label">Time to dispatch</span>
                 <span class="stat-value">4.2<span class="stat-unit">h</span></span>
@@ -48,12 +49,13 @@
                     <polyline class="sparkline-line" points="0,16 16,15 33,17 50,16 66,15 83,16 100,15" />
                 </svg>
             </div>
+            <!-- /cut -->
         </div>
     </div>
 </section>
 
 <div class="sedna-grid-24">
-    <section class="card sedna-span-16" data-chart-frame>
+    <section class="card card--fill sedna-span-16" data-chart-frame>
         <div class="card-head"><h2>Orders per day</h2></div>
         <div class="card-body">
             <div class="chart-legend">
@@ -70,11 +72,13 @@
                     <tbody>
                         <tr><th scope="row">Mon</th><td>182</td><td>164</td></tr>
                         <tr><th scope="row">Tue</th><td>204</td><td>171</td></tr>
+                        <!-- cut: five more days, one row each -->
                         <tr><th scope="row">Wed</th><td>196</td><td>188</td></tr>
                         <tr><th scope="row">Thu</th><td>231</td><td>192</td></tr>
                         <tr><th scope="row">Fri</th><td>248</td><td>215</td></tr>
                         <tr><th scope="row">Sat</th><td>143</td><td>131</td></tr>
                         <tr><th scope="row">Sun</th><td></td><td>94</td></tr>
+                        <!-- /cut -->
                     </tbody>
                 </table>
                 <div class="chart-plot"></div>
@@ -83,11 +87,18 @@
             <p class="visually-hidden" data-chart-live aria-live="polite"
                data-chart-announce="{category}, {series}: {value} orders."></p>
         </div>
+        <div class="card-foot card-foot--start"><a href="#">Orders, day by day</a></div>
     </section>
 
-    <section class="card sedna-span-8" data-chart-frame>
+    <section class="card card--fill sedna-span-8" data-chart-frame>
         <div class="card-head"><h2>Open orders, by state</h2></div>
         <div class="card-body">
+            <div class="chart-legend">
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-1"></span><span>Picking</span></span>
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-2"></span><span>Packed</span></span>
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-4"></span><span>With the carrier</span></span>
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-warn"></span><span>On hold</span></span>
+            </div>
             <div class="chart" data-chart="donut" id="ov-states-chart"
                  aria-label="Open orders by state, 412 in all" aria-roledescription="chart">
                 <table class="chart-data" data-chart-data>
@@ -95,8 +106,10 @@
                     <thead><tr><th scope="col">State</th><th scope="col">Orders</th></tr></thead>
                     <tbody>
                         <tr data-tone="1"><th scope="row">Picking</th><td>164</td></tr>
+                        <!-- cut: two more states -->
                         <tr data-tone="2"><th scope="row">Packed</th><td>118</td></tr>
                         <tr data-tone="4"><th scope="row">With the carrier</th><td>96</td></tr>
+                        <!-- /cut -->
                         <tr data-tone="warn"><th scope="row">On hold</th><td>34</td></tr>
                     </tbody>
                 </table>
@@ -110,17 +123,10 @@
             <p class="visually-hidden" data-chart-live aria-live="polite"
                data-chart-announce="{category}: {value} orders, {percent}."></p>
         </div>
-        <div class="card-foot card-foot--start">
-            <div class="chart-legend">
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-1"></span><span>Picking</span></span>
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-2"></span><span>Packed</span></span>
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-4"></span><span>With the carrier</span></span>
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-warn"></span><span>On hold</span></span>
-            </div>
-        </div>
+        <div class="card-foot card-foot--start"><a href="#">All open orders, by state</a></div>
     </section>
 
-    <section class="card sedna-span-14">
+    <section class="card card--fill sedna-span-14">
         <div class="card-head"><h2>Needs attention</h2></div>
         <ul role="list" class="list" style="--list-lines: 2">
             <li>
@@ -132,6 +138,7 @@
                     </span>
                 </a>
             </li>
+            <!-- cut: two more orders -->
             <li>
                 <a class="list-row" href="#">
                     <span class="list-main">
@@ -150,11 +157,12 @@
                     </span>
                 </a>
             </li>
+            <!-- /cut -->
         </ul>
         <div class="card-foot card-foot--start"><a href="#">All open orders</a></div>
     </section>
 
-    <section class="card sedna-span-10">
+    <section class="card card--fill sedna-span-10">
         <div class="card-head"><h2>Recent activity</h2></div>
         <div class="card-body">
             <ul role="list" class="timeline">
@@ -176,5 +184,6 @@
                 </li>
             </ul>
         </div>
+        <div class="card-foot card-foot--start"><a href="#">The whole activity log</a></div>
     </section>
 </div>

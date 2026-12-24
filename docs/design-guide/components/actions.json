@@ -1,7 +1,7 @@
 [
   {
     "page": "/button",
-    "useFor": "Every action the reader takes, chosen by what it does and how loudly it should speak: a tone, an emphasis, three sizes, icon-only, in flight, in a line of text, and the floating button on a phone, in the button's tones and three sizes, and the pill, for a rounded action with an icon at either end where the app's look is round.",
+    "useFor": "Every action the reader takes, chosen by what it does and how loudly it should speak.",
     "combineWith": [
       { "page": "/structure#title-and-actions", "how": "In .page-head-actions for what applies to the whole page, end-aligned with the primary last." },
       { "page": "/card#head-body-and-foot", "how": "In .card-foot for what decides the card's content, the primary last." },
@@ -18,15 +18,15 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "a8b8e97375c17fef"
+    "stamp": "afea18d899d1e31e"
   },
   {
     "page": "/button-group",
     "useFor": "A few actions on the same thing joined into one control, and the split button that runs an action or opens a menu of its variants.",
     "combineWith": [
       { "page": "/menu#anchored-under-a-trigger", "how": "The split button's caret carries data-menu-toggle and opens a .menu in the same .menu-anchor, the destructive variant last." },
-      { "page": "/button#three-sizes", "how": "Every button in the group takes the same size class; the group itself carries none." },
-      { "page": "/form-text#three-sizes", "how": "A field beside the group takes the matching size, so the row lines up." }
+      { "page": "/button#button-sizes", "how": "Every button in the group takes the same size class; the group itself carries none." },
+      { "page": "/form-text#text-field-sizes", "how": "A field beside the group takes the matching size, so the row lines up." }
     ],
     "notFor": [
       { "text": "Picking one of several options", "instead": "/segmented#one-choice-of-a-few" },
@@ -34,7 +34,7 @@
       { "text": "Paging through a list of results", "instead": "/pager#numbered-pages" }
     ],
     "goals": [ "join-related-actions", "offer-variants-of-an-action" ],
-    "stamp": "230099b8829008d0"
+    "stamp": "ba9d58adece45be9"
   },
   {
     "page": "/toolbar",
@@ -55,11 +55,11 @@
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
     "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "4e7ec262fe5d797f"
+    "stamp": "c616285e548d98e3"
   },
   {
     "page": "/menu",
-    "useFor": "A short list of actions opened from a button, from a right-click, or from a value trigger that changes what it shows, with labels, separators, submenus that stay while a pointer heads for them across the rows beside theirs, and let go as soon as it leaves the way, or rests for --menu-sub-close-delay, a filter and its current item marked, opening on the side of the trigger the app chooses. The arrow keys on the button open the menu and enter it, and the focus returns to the button after a choice.",
+    "useFor": "A short list of actions or choices opened from a button, a right-click or a value, with submenus and a filter where the list needs them.",
     "combineWith": [
       { "page": "/button-group#split-button-with-a-menu", "how": "The caret of a split button opens the action's variants." },
       { "page": "/toolbar#with-a-selection", "how": "The selection's further actions at the end of the toolbar, the destructive one last naming how many it acts on." },
@@ -67,7 +67,7 @@
       { "page": "/filtering#saved-views", "how": "The saved views, switched from a menu whose trigger names the view in use." },
       { "page": "/table-columns#choosing-the-columns", "how": "The column chooser is a menu of checkboxes behind a toolbar button." },
       { "page": "/topbar#user-menu", "how": "The user widget's menu is the same .menu; there is no second panel style." },
-      { "page": "/popover#where-it-opens", "how": "A popover in the same bar opens on the side --panel-placement names, as the menu does, so the bar sets it once for both." }
+      { "page": "/popover#where-a-popover-opens", "how": "A popover in the same bar opens on the side --panel-placement names, as the menu does, so the bar sets it once for both." }
     ],
     "notFor": [
       { "text": "Content that explains something", "instead": "/popover#from-a-button" },
@@ -77,11 +77,11 @@
       { "text": "Searching every command in the app", "instead": "/palette" }
     ],
     "goals": [ "save-a-view", "choose-table-columns", "offer-variants-of-an-action", "act-on-a-selection", "fold-actions-into-a-menu", "open-a-menu-of-actions", "open-a-context-menu", "find-an-action-in-a-long-menu", "change-a-value-in-place", "catch-up-on-notifications", "mention-someone", "see-who-is-signed-in", "write-a-prompt", "insert-blocks-with-a-slash", "open-a-panel-upward" ],
-    "stamp": "6d93ac3297e37928"
+    "stamp": "8a84c8e76ba211b2"
   },
   {
     "page": "/popover",
-    "useFor": "A small amount of content anchored to what opened it — why a row is pending, what a figure means, a glance at a record — opened by a click or by resting on it, below its invoker or on the side the app chooses. A trigger that is a button, a link or role=button writes aria-expanded=\"false\"; a row or a hover-only trigger writes none.",
+    "useFor": "A small amount of content anchored to what opened it: why a row is pending, what a figure means, a glance at a record, a small question asked in place.",
     "combineWith": [
       { "page": "/card#key-value-rows", "how": "A record's detail in the panel is .kv rows, whose gap keeps key and value apart in the shrink-to-fit box." },
       { "page": "/table#headers-and-muted-columns", "how": "A small table in .popover--flush reaches the panel's rounded corners." },
@@ -92,18 +92,18 @@
     "notFor": [
       { "text": "A list of actions", "instead": "/menu#anchored-under-a-trigger" },
       { "text": "One line of help on a control", "instead": "/hover-hints#on-any-control" },
-      { "text": "A question the reader must answer before going on", "instead": "/modal#native-dialog" },
+      { "text": "Asking before something that cannot be undone", "instead": "/modal#destructive-confirm" },
       { "text": "A record's whole detail beside the list", "instead": "/drawer#record-detail" }
     ],
-    "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "open-a-panel-upward" ],
-    "stamp": "e21f868c3915e38f"
+    "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "confirm-before-it-happens", "open-a-panel-upward" ],
+    "stamp": "6a37df3e077ccbc0"
   },
   {
     "page": "/drag-drop",
     "useFor": "Rearranging what the app shows — a list's order, cards across lanes, tiles in a grid, panels on cells — by pointer, by a finger held still, by the keyboard and by buttons the app writes that call a move or a resize by step, with each move reported for the app to make.",
     "combineWith": [
       { "page": "/card#head-and-body", "how": "A whole card can be the item, dragged from a handle in its head." },
-      { "page": "/utility-scroll#vertical", "how": "A zone inside a .sedna-scroll scrolls while a row is held near its edge." },
+      { "page": "/utility-scroll#scrolling-down", "how": "A zone inside a .sedna-scroll scrolls while a row is held near its edge." },
       { "page": "/calendar-agenda#move-to-another-day", "how": "data-drag-axis=\"slot\" makes a day or a half hour a place an event is put." },
       { "page": "/tree#reordering-by-drag", "how": "A tree's rows reorder and move between branches with the same attributes." },
       { "page": "/table-columns#moving-a-column", "how": "Moving a column is a zone along the header row." },
@@ -115,6 +115,6 @@
       { "text": "Choosing several rows to act on", "instead": "/toolbar#with-a-selection" }
     ],
     "goals": [ "reschedule-by-dragging", "reorder-by-dragging", "move-cards-between-columns", "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "1beee3638ea0db97"
+    "stamp": "b40e2c357368de03"
   }
 ]

@@ -34,18 +34,18 @@
                 <div class="graph-wait skeleton skeleton-block"></div>
             </div>
         </div>
-        <aside class="card card--fill sedna-split-aside graph-detail" aria-label="Selected service" aria-live="polite">
+        <aside class="card card--fill sedna-split-aside graph-detail" tabindex="-1" @ref="_panel" aria-label="Selected service" aria-live="polite">
             @if (_selected is { } service)
             {
                 <div class="card-head">
-                    <strong>@service.Label</strong>
+                    <h3>@service.Label</h3>
                     <span class="badge">@service.Kind</span>
                 </div>
                 <div class="card-body">
                     <div class="kv"><span class="k">Owner</span><span class="v">@service.Fields.GetValueOrDefault("owner")</span></div>
                     @* data-on-call arrives under the browser's own name for it: onCall. *@
                     <div class="kv"><span class="k">On call</span><span class="v">@service.Fields.GetValueOrDefault("onCall")</span></div>
-                    <div class="kv"><span class="k">Host</span><span class="v">@(service.Meta ?? "—")</span></div>
+                    <div class="kv kv--mono"><span class="k">Host</span><span class="v">@(service.Meta ?? "—")</span></div>
                 </div>
                 <div class="card-foot">
                     <button class="btn btn--sm" type="button" @onclick="Clear">Clear</button>
@@ -55,7 +55,7 @@
             {
                 <div class="card-body">
                     <div class="empty-state empty-state--bare">
-                        <i class="ri-cursor-line state-icon state-icon--sm" aria-hidden="true"></i>
+                        <i class="ri-cursor-line state-icon state-icon--sm"></i>
                         <span class="empty-state-title">Select a service to see who owns it</span>
                         <p>Double-click or right-click a service to open it.</p>
                     </div>
@@ -66,6 +66,7 @@
 </div>
 
 @code {
+    private ElementReference _panel;
     private SednaGraphNodeEventArgs? _selected;
 
     // Id is null when the selection is cleared: Escape, a click on the background, or Clear.
@@ -73,7 +74,12 @@
 
     // The graph clears its own selection and says so through @onsedna-graph-select, so the
     // panel follows the graph rather than being cleared here as well.
-    private Task Clear() => Graphs.SelectAsync("owned-services", null);
+    // The button goes with the details, so the focus moves to the panel first.
+    private async Task Clear()
+    {
+        await _panel.FocusAsync();
+        await Graphs.SelectAsync("owned-services", null);
+    }
 
     // Cancelled by :preventDefault above, so the record's data-href is not followed and the
     // app decides what opening means — its own page, a drawer, or here, a toast.

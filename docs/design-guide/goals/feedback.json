@@ -4,7 +4,7 @@
     "goal": "Let the user see a condition that stays true while the page is open",
     "phrases": [ "inline alert", "alert message", "warning message", "info box", "read-only notice" ],
     "answer": [
-      { "page": "/alert#variants", "role": "primary" },
+      { "page": "/alert#notice-success-warning-error", "role": "primary" },
       { "page": "/alert#with-an-action", "role": "part" },
       { "page": "/alert#read-only-mode", "role": "part" }
     ],
@@ -40,7 +40,7 @@
     "answer": [
       { "page": "/toast#save-from-script", "role": "primary" },
       { "page": "/toast#upload-from-c", "role": "part" },
-      { "page": "/progress#spinner", "role": "part" }
+      { "page": "/progress#spinner-sizes", "role": "part" }
     ],
     "how": "Present a toast from the app's template with a .spinner in the icon's place and no close button, then replace it in place with the outcome when the work settles. A failure is also written on the page, as an alert beside the work that stays until it succeeds, because the reader has to act on it.",
     "avoid": "Two toasts for one piece of work, one when it starts and one when it ends, which stack up and read as two events."
@@ -88,10 +88,10 @@
     "phrases": [ "spinner", "loader", "loading indicator", "busy state", "activity indicator" ],
     "answer": [
       { "page": "/progress#busy-controls-and-surfaces", "role": "primary" },
-      { "page": "/progress#spinner", "role": "part" },
+      { "page": "/progress#spinner-sizes", "role": "part" },
       { "page": "/button#busy-while-its-action-runs", "role": "part" }
     ],
-    "how": "aria-busy on what is busy is the one switch: a control's icon becomes the spinner and it takes no second press, and a surface keeps its content, dimmed, with a bar along its top. A .spinner on its own is for a wait with nothing else to show.",
+    "how": "aria-busy on what is busy is the one switch: a control's icon becomes the spinner and it takes no second press, and a surface keeps its content, out of reach, with a bar along its top. A .spinner on its own is for a wait with nothing else to show.",
     "avoid": "Disabling a button while its action runs, which drops its focus and its announcement; mark it aria-busy instead."
   },
   {
@@ -145,8 +145,8 @@
     "goal": "Let the user see why a view is empty and what to do about it",
     "phrases": [ "empty state", "no data", "nothing to show", "zero state", "blank slate", "nothing found message" ],
     "answer": [
-      { "page": "/empty-state#empty", "role": "primary" },
-      { "page": "/state-art#thirteen-states", "role": "part" },
+      { "page": "/empty-state#kinds-of-empty", "role": "primary" },
+      { "page": "/state-art#state-illustrations", "role": "part" },
       { "page": "/list#nothing-in-it", "role": "part" },
       { "page": "/table#nothing-found-and-refreshing", "role": "part" },
       { "page": "/page-recipes#empty-list-on-first-visit", "role": "part" }
@@ -160,7 +160,8 @@
     "phrases": [ "error state", "failed to load", "retry button", "load error", "offline state" ],
     "answer": [
       { "page": "/empty-state#waiting-and-failed", "role": "primary" },
-      { "page": "/chart#loading-empty-and-failed", "role": "part" }
+      { "page": "/chart#loading-empty-and-failed", "role": "part" },
+      { "page": "/table#rows-that-failed-to-load", "role": "part" }
     ],
     "how": ".empty-state--failed in the place of the part that failed, with what was tried in .empty-state-detail and a Try again button, while the rest of the page shows as usual. Offline has its own drawing, because only a request that never left is worth retrying at once.",
     "avoid": "Replacing the whole page with an error when one panel failed, which takes away everything that did load."
@@ -230,7 +231,7 @@
     "goal": "Let the user read commands and their output the way a shell shows them",
     "phrases": [ "terminal", "shell output", "command line output", "terminal window" ],
     "answer": [
-      { "page": "/logs#terminal", "role": "primary" }
+      { "page": "/logs#terminal-output", "role": "primary" }
     ],
     "how": ".output--terminal with each command an .output-line--prompt holding the prompt, hidden from a screen reader and from a selection, and the command; a copy button per command in its actions and one for the whole session in the head.",
     "avoid": "Writing the prompt into the command's text, so it is copied and read aloud with every command."
@@ -273,11 +274,22 @@
     "goal": "Let the user tell at a glance which state a view is in",
     "phrases": [ "empty state illustration", "spot illustration", "state illustration", "error illustration" ],
     "answer": [
-      { "page": "/state-art#thirteen-states", "role": "primary" },
-      { "page": "/state-art#three-sizes", "role": "part" },
+      { "page": "/state-art#state-illustrations", "role": "primary" },
+      { "page": "/state-art#three-drawing-sizes", "role": "part" },
       { "page": "/empty-state", "role": "part" }
     ],
     "how": "One shipped drawing per state, referenced by id from the sprite SednaStateArt writes into the page, aria-hidden above the title that says the same. Its accent takes the state's family, and only a wait moves.",
     "avoid": "Reusing one drawing for two states, which makes a cleared queue and a failed search look like the same page."
+  },
+  {
+    "id": "undo-an-action",
+    "goal": "Let the user take back something they just did",
+    "phrases": [ "undo a delete", "undo in a toast", "undo toast", "toast with an undo button", "undo an action", "snackbar with an action" ],
+    "answer": [
+      { "page": "/toast#undo-after-archiving", "role": "primary" },
+      { "page": "/modal#destructive-confirm", "role": "part" }
+    ],
+    "how": "The action happens at once and a toast the app writes offers Undo; ResultAsync answers which way it ended, and the row goes back where it was. What cannot be taken back is asked first in a dialog.",
+    "avoid": "An undo that is only in the toast for something the reader may miss."
   }
 ]

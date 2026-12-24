@@ -1,9 +1,9 @@
 /*! Sedna.UI — generated, comments stripped. The commented copy ships in the package as readable/Sedna.UI.graph.js. */
-import cytoscape from '../lib/cytoscape/cytoscape.js';
+const { default: cytoscape } = await import(new URL('../lib/cytoscape/cytoscape.js' + new URL(import.meta.url).search, import.meta.url).href);
 const TONE_TOKENS = {
     '1': '--viz-1', '2': '--viz-2', '3': '--viz-3', '4': '--viz-4', '5': '--viz-5', '6': '--viz-6',
     go: '--go-mark', warn: '--warn-mark', danger: '--danger-mark', info: '--info-mark',
-    muted: '--muted', brand: '--brand-soft', accent: '--accent-text',
+    muted: '--muted', brand: '--brand-soft', secret: '--secret-mark', accent: '--accent-text',
 };
 const SHAPES = {
     circle: 'ellipse', dot: 'ellipse', ellipse: 'ellipse',
@@ -41,7 +41,7 @@ function toneOf(value) {
     if (own(TONE_TOKENS, t)) return t;
     if (/^series-/.test(t) && own(TONE_TOKENS, t.slice(7))) return t.slice(7);
     if (/^--[a-z0-9-]+$/i.test(t)) return t;
-    warnOnce('tone:' + t, `"${t}" is not a tone. Use 1–6, go, warn, danger, info, muted, brand, accent, or a token name.`);
+    warnOnce('tone:' + t, `"${t}" is not a tone. Use 1–6, go, warn, danger, info, muted, brand, secret, accent, or a token name.`);
     return null;
 }
 const tokenOfTone = tone => (tone ? (own(TONE_TOKENS, tone) || tone) : null);
@@ -243,12 +243,16 @@ function valueOf(item, field) {
 function colourReader(host) {
     const probe = document.createElement('span');
     probe.setAttribute('aria-hidden', 'true');
-    probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
+    probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;forced-color-adjust:none';
     host.appendChild(probe);
     const pixel = document.createElement('canvas');
     pixel.width = pixel.height = 1;
     const ctx = pixel.getContext('2d', { willReadFrequently: true });
     const cache = new Map();
+    const forced = matchMedia('(forced-colors: active)');
+    const inkOf = name => forced.matches && /^--viz-\d$/.test(name)
+        ? `color-mix(in oklab, var(${name}) 55%, CanvasText)`
+        : `var(${name})`;
     function rgba(value, fallback) {
         if (!value || value === 'transparent') return fallback;
         if (/^rgba?\(/.test(value) && !/\//.test(value)) return value;
@@ -264,7 +268,7 @@ function colourReader(host) {
             if (!name) return fallback;
             if (!cache.has(name)) {
                 probe.style.color = '';
-                probe.style.color = `var(${name})`;
+                probe.style.color = inkOf(name);
                 cache.set(name, rgba(getComputedStyle(probe).color, null));
             }
             return cache.get(name) ?? fallback;
@@ -310,11 +314,12 @@ function palette(colours) {
         soft: c('--fg-soft', fg),
         muted: c('--muted', fg),
         line: c('--border-strong', fg),
+        link: c('--graph-line', c('--border-strong', fg)),
         border: c('--border', fg),
         brand: c('--brand-soft', fg),
         selected: c('--selected', c('--brand-soft', fg)),
         accent: c('--accent-text', fg),
-        ring: c('--brand-ring', fg),
+        ring: c('--focus-ring', fg),
         raised: c('--surface-raised-2', c('--card-bg')),
         tint: c('--brand-tint', c('--card-bg')),
         ground: colours.ground(c('--card-bg')),
@@ -398,7 +403,11 @@ const MIN_ZOOM = 0.05;
 const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
 const rootScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
 const labelMaxPx = k => 180 * k;
-const minNamePx = k => 6 * k;
+const minNamePx = k => 9 * k;
+const hubStep = (n, k, zoom) => labelPx(n, k) * zoom / (minNamePx(k) * 1.05);
+const MIN_LINE = 0.75;
+const lineWidth = (e, width) => Math.max(width, MIN_LINE / (e.data('thin') || 1));
+const linkStrength = count => (count <= 600 ? 1 : Math.max(0.35, Math.sqrt(600 / count)));
 const labelPx = (n, k) => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * k;
 const labelSize = (n, k) => labelPx(n, k) / zoomOf(n);
 let textCtx = null;
@@ -416,6 +425,7 @@ function textWidth(text, weight, px, family) {
     }
     return w * px / at;
 }
+const boxIcon = k => ({ size: 16 * k, at: 12 * k, shift: 10 * k });
 const sizeOf = weight => Math.min(14 + 5 * Math.sqrt(Math.max(weight, 0)), 46);
 const labelSide = options => (options.nodes !== 'box' && (options.layout === 'tree' || options.layout === 'dagre')
     ? options.direction === 'LR' ? 'right' : options.direction === 'RL' ? 'left' : 'bottom'
@@ -443,8 +453,10 @@ function styleFor(colours, icons, options, extra) {
     const toneColour = n => c(nodeTone(n, options), p.line);
     const box = n => (n.data('display') || options.nodes) === 'box';
     const nameOf = n => (box(n) ? n.data('boxLabel') : n.data('label')) || '';
-    const edgeTone = e => c(tokenOfTone(e.data('tone')), p.line);
-    const edgeWidth = e => (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1);
+    const edgeTone = e => c(tokenOfTone(e.data('tone')), p.link);
+    const edgeWidth = e => lineWidth(e, (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1));
+    const strength = linkStrength(options.links || 0);
+    const icon = boxIcon(k);
     const run = { agent: c('--agent-to', p.brand), go: c('--go-mark', p.line), warn: c('--warn-mark', p.line), danger: c('--danger-mark', p.line) };
     const lineIn = colour => ({ 'line-color': colour, 'target-arrow-color': colour, 'source-arrow-color': colour });
     const arrows = a => ({
@@ -526,9 +538,9 @@ function styleFor(colours, icons, options, extra) {
                 'height': n => n.data('boxH') || 36 * k,
                 'background-color': p.raised,
                 'background-opacity': 1,
-                'background-width': 16,
-                'background-height': 16,
-                'background-position-x': 12,
+                'background-width': icon.size,
+                'background-height': icon.size,
+                'background-position-x': icon.at,
                 'background-position-y': '50%',
                 'border-width': 1.5,
                 'border-color': toneColour,
@@ -538,7 +550,7 @@ function styleFor(colours, icons, options, extra) {
                 'text-valign': 'center',
                 'text-halign': 'center',
                 'text-margin-y': 0,
-                'text-margin-x': n => (n.data('icon') ? 10 : 0),
+                'text-margin-x': n => (n.data('icon') ? icon.shift : 0),
                 'text-wrap': 'wrap',
                 'text-max-width': n => (n.data('boxW') || 120 * k) - (n.data('icon') ? 44 : 20) * k,
                 'line-height': 1.35,
@@ -663,14 +675,14 @@ function styleFor(colours, icons, options, extra) {
                 'curve-style': options.curve,
                 'taxi-direction': options.direction === 'LR' || options.direction === 'RL' ? 'horizontal' : 'vertical',
                 'taxi-turn': '50%',
-                'line-color': p.line,
+                'line-color': p.link,
                 'line-style': 'solid',
                 'line-dash-pattern': [6, 4],
-                'target-arrow-color': p.line,
-                'source-arrow-color': p.line,
+                'target-arrow-color': p.link,
+                'source-arrow-color': p.link,
                 ...arrows(options.arrows),
                 'arrow-scale': options.nodes === 'box' ? 0.9 : 0.7,
-                'line-opacity': options.nodes === 'box' ? 0.8 : 0.4,
+                'line-opacity': strength,
                 'label': '',
                 'font-size': (dots ? 10 : 11) * k,
                 'font-family': p.font,
@@ -691,12 +703,12 @@ function styleFor(colours, icons, options, extra) {
         ...['none', 'target', 'source', 'both'].map(a => ({ selector: `edge[arrow = "${a}"]`, style: arrows(a) })),
         ...(options.edgeLabels === 'always' ? [{ selector: 'edge[?label]', style: { 'label': 'data(label)', ...edgeName } }] : []),
         { selector: 'edge.cy-expand-collapse-meta-edge', style: { 'curve-style': 'straight' } },
-        { selector: 'edge[?muted]', style: { 'line-opacity': 0.2 } },
-        { selector: 'edge[?across]', style: { 'line-opacity': options.nodes === 'box' ? 0.5 : 0.16 } },
+        { selector: 'edge[?muted]', style: { 'line-opacity': 0.6 * strength } },
+        { selector: 'edge[?across]', style: { 'line-opacity': 0.85 * strength } },
         { selector: 'edge[run = "next"]', style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.brand), 'line-opacity': 0.5 } },
         {
             selector: 'edge[run = "skipped"]',
-            style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.line), 'line-opacity': options.nodes === 'box' ? 0.35 : 0.2 },
+            style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.link), 'line-opacity': 0.6 },
         },
         { selector: 'edge[run = "waiting"], edge[run = "done"]', style: { 'line-style': 'solid', ...lineIn(run.go), 'line-opacity': 1 } },
         { selector: 'edge[run = "failed"]', style: { 'line-style': 'solid', ...lineIn(run.danger), 'line-opacity': 1, 'width': e => 1.5 * edgeWidth(e) } },
@@ -717,7 +729,7 @@ function styleFor(colours, icons, options, extra) {
         { selector: 'node.lit', style: { 'color': p.fg, 'label': nameOf, ...raise(10) } },
         {
             selector: 'edge.lit',
-            style: { 'line-opacity': 1, 'width': e => Math.max(2, (e.data('weight') || 1) * 1.6) * held(e), ...raise(10) },
+            style: { 'line-opacity': 1, 'width': e => lineWidth(e, Math.max(2, (e.data('weight') || 1) * 1.6) * held(e)), ...raise(10) },
         },
         ...(options.edgeLabels === 'none' ? [] : [{ selector: 'edge.lit[?label]', style: { 'label': 'data(label)', ...edgeName } }]),
         {
@@ -764,14 +776,18 @@ const PLUGINS = {
     bubblesets: 'cytoscape-bubblesets.js',
 };
 const pluginLoads = new Map();
+const pluginLosses = new Map();
 function plugin(name) {
     if (!pluginLoads.has(name)) {
-        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url).href;
-        pluginLoads.set(name, import(url).then(m => {
+        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url);
+        const lost = pluginLosses.get(name) || 0;
+        if (lost) url.searchParams.set('retry', String(lost));
+        pluginLoads.set(name, import(url.href).then(m => {
             cytoscape.use(m.default);
             return m;
         }).catch(e => {
             pluginLoads.delete(name);
+            pluginLosses.set(name, lost + 1);
             throw e;
         }));
     }
@@ -941,13 +957,20 @@ async function arrangeWith(cy, name, options, frame) {
         case 'dagre':
             await plugin('dagre');
             if (cy.destroyed()) return;
+            const ts = options.textScale || 1;
+            const named = options.edgeLabels === 'always' ? visible.edges('[?label]') : cy.collection();
+            const sideways = direction === 'LR' || direction === 'RL';
+            const font = getComputedStyle(frame || document.body).fontFamily;
+            const nameRoom = named.empty() ? 0
+                : sideways ? most(named, e => textWidth(e.data('label'), 400, (box ? 11 : 10) * ts, font), 0) + 32 * ts
+                    : 2 * 15 * ts + 32 * ts;
             await settled(visible.layout({
                 name: 'dagre',
                 fit: false,
                 animate: false,
                 rankDir: direction,
                 nodeSep: (box ? 28 : 36) * spacing,
-                rankSep: (box ? 56 : 72) * spacing,
+                rankSep: Math.max((box ? 56 : 72) * spacing, nameRoom),
                 edgeSep: 12 * spacing,
                 ranker: 'network-simplex',
                 edgeWeight: e => e.data('weight') || 1,
@@ -1379,14 +1402,15 @@ function nearView(cy) {
 const inBox = (p, b) => p.x >= b.x1 && p.x <= b.x2 && p.y >= b.y1 && p.y <= b.y2;
 function rezoom(g, all) {
     const cy = g.cy;
+    const box = all ? null : nearView(cy);
+    widen(g, box);
     if (g.options.nodes === 'box') return;
     const step = g.step;
-    const box = all ? null : nearView(cy);
     const labelled = g.options.edgeLabels === 'always';
     const stale = [];
     cy.nodes().forEach(n => {
         const z = n.data('zoom');
-        if (z === step || n.hasClass('hidden') || (box && !inBox(n.position(), box))) return;
+        if (z === stepFor(g, n) || n.hasClass('hidden') || (box && !inBox(n.position(), box))) return;
         if (step <= 1 && (z ?? 1) <= 1 && n.hasClass('unlabelled') && !n.hasClass('lit')) return;
         if (!n.isParent() && n.data('display') === 'box') return;
         stale.push(n);
@@ -1396,11 +1420,25 @@ function rezoom(g, all) {
         if (z === step || e.hasClass('hidden') || !(step > 1 || z > 1 || labelled || e.hasClass('lit'))) return;
         if (!box || inBox(e.source().position(), box) || inBox(e.target().position(), box)) stale.push(e);
     });
-    if (stale.length) cy.batch(() => cy.collection(stale).data('zoom', step));
+    if (stale.length) cy.batch(() => stale.forEach(ele => ele.data('zoom', stepFor(g, ele))));
+}
+function stepFor(g, ele) {
+    if (!ele.isNode() || !ele.data('hub') || ele.isParent() || measuresNames(g)) return g.step;
+    return Math.max(MIN_ZOOM, Math.min(g.step, stepOf(hubStep(ele, g.options.textScale, ownZoom(g)))));
+}
+function widen(g, box) {
+    const cy = g.cy;
+    const zoom = ownZoom(g);
+    const thin = zoom >= MIN_LINE ? 1 : Math.pow(0.75, Math.ceil(Math.log(zoom) / Math.log(0.75)));
+    const stale = cy.edges().filter(e => (e.data('thin') ?? 1) !== thin && !e.hasClass('hidden')
+        && (!box || inBox(e.source().position(), box) || inBox(e.target().position(), box)));
+    if (stale.nonempty()) cy.batch(() => stale.data('thin', thin));
 }
 function named(g, nodes) {
-    const stale = nodes.filter(n => n.data('zoom') !== g.step);
-    if (stale.nonempty()) stale.data('zoom', g.step);
+    nodes.forEach(n => {
+        const step = stepFor(g, n);
+        if (n.data('zoom') !== step) n.data('zoom', step);
+    });
     nodes.removeClass('unlabelled');
 }
 function settle(g) {
@@ -1465,14 +1503,18 @@ function placeNames(g, all) {
     const font = g.colours.font();
     const show = [];
     const hide = [];
-    const drawn = zoom / (g.step || 1);
     const ranked = nodes.toArray().map(n => ({ n, rank: labelPriority(n) })).sort((a, b) => b.rank - a.rank);
     for (const { n, rank } of ranked) {
         const at = n.position();
         const x = at.x * zoom + pan.x;
         const y = at.y * zoom + pan.y;
         const r = ((n.data('size') || 20) * held(n) * zoom) / 2;
+        const drawn = zoom / (stepFor(g, n) || 1);
         const px = labelPx(n, g.options.textScale) * drawn;
+        if (px < minNamePx(g.options.textScale) * s) {
+            place({ x1: x - r, x2: x + r, y1: y - r, y2: y + r });
+            continue;
+        }
         const bold = n.data('hub') || n.data('root') || n.hasClass('focus');
         const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx(g.options.textScale) * drawn) + 8 * s;
         const box = side === 'right' ? { x1: x + r + 3 * s, x2: x + r + 3 * s + w, y1: y - px * 0.85, y2: y + px * 0.85 }
@@ -1514,7 +1556,7 @@ function light(g, node) {
                 keep.not(kept).removeClass('dim');
             }
         }
-        if (g.options.nodes !== 'box') near.filter(e => e.data('zoom') !== g.step).data('zoom', g.step);
+        if (g.options.nodes !== 'box') near.forEach(e => { const step = stepFor(g, e); if (e.data('zoom') !== step) e.data('zoom', step); });
     });
     g.lit = near;
     g.kept = near.empty() ? cy.collection() : keep;
@@ -1844,8 +1886,8 @@ function minimap(g, canvas) {
         const p = palette(g.colours);
         const edges = cy.edges().not('.hidden');
         if (edges.length < 6000) {
-            ctx.strokeStyle = p.line;
-            ctx.globalAlpha = 0.35;
+            ctx.strokeStyle = p.link;
+            ctx.globalAlpha = 0.6 * linkStrength(edges.length);
             ctx.lineWidth = Math.max(0.5, dpr * 0.6);
             ctx.beginPath();
             edges.forEach(e => {
@@ -2027,7 +2069,7 @@ function tips(g) {
     function put(r) {
         up.at = whereOf(r);
         if (up.tip) place(up.tip, r);
-        else window.sednaUi.tips.at(r, up.words, 'top');
+        else window.sednaUi.tips.at(r, up.words, 'top', g.el);
     }
     const holdsBubble = () => {
         const bubble = document.getElementById('sedna-tip');
@@ -3000,6 +3042,7 @@ function svgOf(g, ground) {
     const pad = 24;
     const x0 = bb.x1 - pad, y0 = bb.y1 - pad, w = bb.w + pad * 2, h = bb.h + pad * 2;
     const font = palette(g.colours).font;
+    const boxed = boxIcon(g.options.textScale || 1);
     const out = [];
     const title = g.el.getAttribute('aria-label');
     out.push(`<svg xmlns="${SVG_NS}" viewBox="${num(x0)} ${num(y0)} ${num(w)} ${num(h)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img"${title ? ` aria-label="${esc(title)}"` : ''} font-family="${esc(font)}">`);
@@ -3059,8 +3102,8 @@ function svgOf(g, ground) {
         }
         const icon = n.data('icon') ? g.icons.image(n.data('icon'), box ? stroke : ground, 32) : null;
         if (icon) {
-            const size = box ? 16 : Math.min(nw, nh) * 0.56;
-            const ix = box ? p.x - nw / 2 + 12 : p.x - size / 2;
+            const size = box ? boxed.size : Math.min(nw, nh) * 0.56;
+            const ix = box ? p.x - nw / 2 + boxed.at : p.x - size / 2;
             parts.push(`<image href="${icon}" x="${num(ix)}" y="${num(p.y - size / 2)}" width="${num(size)}" height="${num(size)}"/>`);
         }
         const label = n.style('label');
@@ -3073,7 +3116,7 @@ function svgOf(g, ground) {
                 const lines = wrapLines(label, maxW, `${weight} ${size}px ${font}`);
                 const lh = size * 1.35;
                 const top = p.y - ((lines.length - 1) * lh) / 2;
-                const tx = p.x + (n.data('icon') ? 10 : 0);
+                const tx = p.x + (n.data('icon') ? boxed.shift : 0);
                 parts.push(`<text x="${num(tx)}" y="${num(top)}" text-anchor="middle" dominant-baseline="middle" font-size="${num(size)}" font-weight="${weight}" fill="${colour}">`
                     + lines.map((l, i) => `<tspan x="${num(tx)}" y="${num(top + i * lh)}">${esc(l)}</tspan>`).join('') + '</text>');
             } else {
@@ -3452,9 +3495,11 @@ function nodeDetail(ele, extra) {
         keyboard: false,
     }, extra || {});
 }
-const STYLE_OPTIONS = ['nodes', 'layout', 'direction', 'curve', 'curveChosen', 'edgeLabels', 'arrows', 'colourBy', 'veil'];
+const STYLE_OPTIONS = ['nodes', 'layout', 'direction', 'curve', 'curveChosen', 'edgeLabels', 'arrows', 'colourBy', 'veil', 'links'];
+const linksOf = g => (linkStrength(g.model.edges.length) === 1 ? 0 : Math.round(g.model.edges.length / 200) * 200);
 const styleKeyOf = o => STYLE_OPTIONS.map(k => String(o[k])).join('|');
 function restyle(g, force) {
+    if (g.model) g.options.links = linksOf(g);
     const key = styleKeyOf(g.options);
     if (force || key !== g.styleKey) {
         g.styleKey = key;
@@ -3467,6 +3512,7 @@ function colouring(g) {
 }
 function changed(g) {
     if (g.disposed) return null;
+    restyle(g);
     const s = stats(g);
     const empty = g.model.nodes.length === 0;
     if (g.failed) g.el.setAttribute('data-graph-state', 'error');
@@ -3761,6 +3807,12 @@ function repaint(g) {
     }
     g.minimap?.now();
 }
+function paintNow(g) {
+    const r = g.cy.container() ? g.cy.renderer() : null;
+    if (!r?.data?.canvasNeedsRedraw) return;
+    r.data.canvasNeedsRedraw.fill(true);
+    r.render({});
+}
 function wire(g) {
     const cy = g.cy;
     const el = g.el;
@@ -3901,14 +3953,7 @@ function wire(g) {
     g.observers.push(sharp);
     let paint = 0;
     const soon = () => { clearTimeout(paint); paint = setTimeout(() => repaint(g), 16); };
-    const theme = new MutationObserver(soon);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-variant', 'data-cvd', 'data-density', 'class', 'style'] });
-    g.observers.push(theme);
-    for (const q of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
-        const mq = window.matchMedia(q);
-        mq.addEventListener('change', soon);
-        g.listeners.push(() => mq.removeEventListener('change', soon));
-    }
+    g.listeners.push(window.sednaUi._.onTheme(now => { if (now) { repaint(g); paintNow(g); } else soon(); }));
     g.listeners.push(() => clearTimeout(paint));
     on(document, 'visibilitychange', () => flow(g));
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -3992,6 +4037,7 @@ async function start(g) {
     if (g.model.nodes.some(n => n.icon)) await Promise.race([g.icons.ready(), new Promise(r => setTimeout(r, 1500))]);
     if (g.disposed) return;
     const count = g.model.nodes.length + g.model.edges.length;
+    g.options.links = linksOf(g);
     declareEngineStyle();
     g.cy = cytoscape({
         headless: true,

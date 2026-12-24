@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The scrollbar's colour and width are tokens read by the scrollers themselves, and its
@@ -36,10 +36,9 @@ public class ScrollbarTests : ScriptTestBase
         Assert.Empty(Regex.Matches(css, @"scrollbar-width\s*:\s*thin"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_nested_scroller_reads_the_width_token_and_the_colour_tokens()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div id="outer" style="height:80px;overflow:auto"><div style="height:400px">tall</div></div>
             <div class="tabs" id="strip"><button class="tab" type="button">One</button></div>

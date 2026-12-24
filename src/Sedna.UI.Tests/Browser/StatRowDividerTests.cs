@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The rule between tiles of a divided <c>.stat-row</c>, measured when the row wraps.
@@ -78,13 +78,12 @@ public class StatRowDividerTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(360)]
     [InlineData(520)]
     [InlineData(760)]
     public async Task A_card_row_that_wraps_has_a_rule_between_tiles_and_none_at_a_line_start(int width)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(InCard(width, Tiles(4)));
 
         var layout = await Measure(page);
@@ -93,10 +92,9 @@ public class StatRowDividerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_divided_row_on_the_page_wraps_the_same_way()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Divided(400, Tiles(4)));
 
         var layout = await Measure(page);
@@ -105,10 +103,9 @@ public class StatRowDividerTests : ScriptTestBase
         AssertRulesFollowTheLines(layout);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Linked_tiles_put_their_rule_where_a_plain_tile_does()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InCard(360, Tiles(4, "a")));
 
         var layout = await Measure(page);
@@ -118,10 +115,9 @@ public class StatRowDividerTests : ScriptTestBase
 
     // 150px a tile was the plain row's floor and the width of a divided tile, padding and
     // all; the wider gap must not make a row that fitted on one line wrap.
-    [Fact]
+    [BrowserFact]
     public async Task Four_tiles_that_fitted_on_one_line_still_do()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Divided(600, Tiles(4)));
 
         var layout = await Measure(page);

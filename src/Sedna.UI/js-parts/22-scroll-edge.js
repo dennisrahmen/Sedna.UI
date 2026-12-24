@@ -73,8 +73,7 @@
 
     function scrollsInside(target, frame) {
         for (var p = target; p && p !== frame; p = p.parentElement) {
-            var o = getComputedStyle(p).overflowY;
-            if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return true;
+            if (ui._.scrolls(p, 'y')) return true;
         }
         return false;
     }

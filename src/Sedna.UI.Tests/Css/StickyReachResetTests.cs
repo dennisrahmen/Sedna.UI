@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// A scroller of its own and a panel over the page is the edge for what is in it, so the parts that
@@ -76,14 +76,14 @@ public class StickyReachResetTests
     public void Every_box_that_scrolls_is_in_the_rule_that_resets_the_reach()
     {
         var list = ResetList();
-        var missing = new List<string>();
+        var found = new List<string>();
         foreach (var selector in ScrollerSelectors().Distinct())
         {
-            if (NotReset.Contains(selector)) continue;
             var box = Box(selector);
             if (!Regex.IsMatch(list, Regex.Escape(box) + @"(?![\w-])", RegexOptions.None, TimeSpan.FromSeconds(2)))
-                missing.Add(selector);
+                found.Add(selector);
         }
+        var missing = Exemptions.Apply(nameof(NotReset), found, NotReset);
         Assert.True(missing.Count == 0,
             "These scroll but are not in the :where(…) rule that resets --sticky-reach-start and -end in 16-frame-page-scroll.css, so what is in them is kept clear of a part that is not over them: "
             + string.Join(", ", missing));

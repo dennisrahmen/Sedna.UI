@@ -42,6 +42,7 @@
         var toggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!toggle) return;
 
+        // A user widget's panel is absolute in the widget: it moves with its trigger.
         var anchor = toggle.closest('.menu-anchor');
         var panel = anchor ? anchor.querySelector('.menu') : null;
         if (panel && stale(scroller, panel, toggle)) ui.menu.closeAll();
@@ -58,7 +59,7 @@
                anchor position-area places against. So the same test applies, with
                no need for an API that exposes the invoker. */
             var trigger = ui.popover ? ui.popover.triggerOf(panel)
-                : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+                : ui._.targeting(panel);
 
             if (stale(scroller, panel, trigger)) {
                 panel.hidePopover();
@@ -78,9 +79,7 @@
             var origin = ui._.menuOrigin ? ui._.menuOrigin(panel) : undefined;
             var close = origin === null
                 ? !(panel === scroller || panel.contains(scroller))
-                : stale(scroller, panel, origin === undefined
-                    ? (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null)
-                    : origin);
+                : stale(scroller, panel, origin === undefined ? ui._.targeting(panel) : origin);
             if (close) {
                 panel.hidePopover();
             }
@@ -94,9 +93,11 @@
         for (var i = 0; i < open.length; i++) {
             var host = open[i].closest('[data-combo]');
             if (host.classList.contains('form-combo--inline')) continue;
+            // A sheet on the bottom edge hangs off nothing: the page may move behind it.
+            if (ui._.sheetWidth() && !host.hasAttribute('data-combo-anchored')) continue;
             var panel = host.querySelector('.form-combo-panel');
             var box = host.querySelector('.form-combo-box');
-            if (panel && stale(scroller, panel, box)) ui.combo.close(host);
+            if (panel && stale(scroller, panel, box) && !ui._.comboStands(host)) ui.combo.close(host);
         }
     }
 
@@ -126,8 +127,7 @@
     var openedFrom = new WeakMap();
     var watching = new WeakMap();   // an open panel -> stops watching for its trigger leaving
     function invokerOf(panel, source) {
-        return source || (ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+        return source || (ui.popover ? ui.popover.triggerOf(panel) : ui._.targeting(panel));
     }
     document.addEventListener('beforetoggle', function (e) {
         var panel = e.target;

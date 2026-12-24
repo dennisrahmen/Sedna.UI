@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The Blazor initializer registers every event the library dispatches, and an event type the
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class InitializerTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task An_event_the_app_registered_first_is_skipped_and_the_rest_are_registered()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("<p>App</p>");
 
         var registered = await page.EvaluateAsync<string[]>("""
@@ -34,10 +33,9 @@ public class InitializerTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_without_the_library_script_starts_without_a_throw()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("<p>Sign in</p>");
 
         // A layout that does not load Sedna.UI.js, or a script that failed to load, still gets the

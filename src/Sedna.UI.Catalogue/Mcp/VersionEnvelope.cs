@@ -6,14 +6,16 @@ using ModelContextProtocol;
 
 namespace Sedna.UI.Catalogue.Mcp;
 
-/// <summary>The <c>meta</c> block on every MCP response.</summary>
+/// <summary>The <c>meta</c> block on every MCP response. The commit and the time of the build are in
+/// the resource <c>sednaui://version</c>, once and not on every answer.</summary>
 internal sealed record Meta(
     string Source,
-    string Commit,
-    string BuiltUtc,
     string LatestRelease,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? InstalledVersion,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Warning);
+
+/// <summary>One release: its version, its day, and whether its notes list a breaking change.</summary>
+internal sealed record Release(string Version, string Date, bool Breaking);
 
 /// <summary>
 /// One <c>class-history.json</c>, parsed: the release each class, token, public C#
@@ -40,6 +42,9 @@ internal sealed record HistoryMaps(
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, (string Since, string? Removed)>> Removed { get; init; } =
         new Dictionary<string, IReadOnlyDictionary<string, (string Since, string? Removed)>>();
+
+    /// <summary>Every release, oldest first. Empty for a file generated before they were listed.</summary>
+    public IReadOnlyList<Release> Releases { get; init; } = [];
 
     public static HistoryMaps Parse(JsonElement root)
     {
@@ -89,6 +94,10 @@ internal sealed record HistoryMaps(
             byMemberName)
         {
             Removed = removed,
+            Releases = root.TryGetProperty("releases", out var releases)
+                ? [.. releases.EnumerateArray().Select(r => new Release(
+                    r.GetProperty("version").GetString()!, r.GetProperty("date").GetString()!, r.GetProperty("breaking").GetBoolean()))]
+                : [],
         };
     }
 
@@ -174,6 +183,12 @@ internal sealed class VersionEnvelope
                 : _embedded.LatestRelease;
         }
     }
+
+    /// <summary>Every release either copy knows, oldest first.</summary>
+    public IEnumerable<Release> Releases =>
+        _embedded.Releases.Concat(_released.Current?.Releases ?? [])
+            .DistinctBy(r => r.Version, StringComparer.Ordinal)
+            .OrderBy(r => r.Version, Comparer<string>.Create(Compare));
 
     public string Commit { get; }
 
@@ -322,7 +337,11 @@ internal sealed class VersionEnvelope
     /// Builds the envelope, naming anything the caller's installed version does not
     /// have.
     /// </summary>
-    public Meta For(string? installedVersion, IEnumerable<(string Name, string? Since)>? items = null)
+    /// <param name="installedVersion">The caller's version, or null.</param>
+    /// <param name="items">What the answer names, with the release each first shipped in.</param>
+    /// <param name="argument">The tool's name for the version, for the message that refuses it.</param>
+    public Meta For(
+        string? installedVersion, IEnumerable<(string Name, string? Since)>? items = null, string argument = "installedVersion")
     {
         // Rejected rather than ignored. A version this cannot parse compares as
         // 0.0.0, and the caller gets a confident warning built from nonsense —
@@ -330,8 +349,8 @@ internal sealed class VersionEnvelope
         // stop protecting the one thing this envelope exists to protect.
         if (installedVersion is not null && !Versionish.IsMatch(installedVersion))
             throw new McpException(
-                $"installedVersion \"{installedVersion}\" is not a version. Pass the "
-                + "Sedna.UI version your app has pinned, e.g. \"0.3.0\", or omit it.");
+                $"{argument} \"{installedVersion}\" is not a version. Pass a "
+                + "Sedna.UI version such as \"0.3.0\", or omit it.");
 
         string? warning = null;
 
@@ -373,7 +392,7 @@ internal sealed class VersionEnvelope
             if (parts.Count > 0) warning = string.Join(" ", parts);
         }
 
-        return new Meta("main", Commit, BuiltUtc, LatestRelease, installedVersion, warning);
+        return new Meta("main", LatestRelease, installedVersion, warning);
     }
 
     /// <summary>Names the first twelve and says there are more.</summary>

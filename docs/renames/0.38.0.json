@@ -1,0 +1,15 @@
+{
+  "release": "0.38.0",
+  "from": "0.37.0",
+  "about": "One field takes a one-time code, and a colour ramp is made from its anchor by the palette.",
+  "changes": [
+    { "kind": "class", "old": "form-code-sep", "removed": "Write one .form-code-input inside a .form-code, as on /form-code." },
+    { "kind": "token", "old": "--scrollbar-hover", "removed": "Set --scrollbar; the thumb has one colour." },
+    { "kind": "csharp", "old": "ContrastSolvedStep", "removed": "SednaRamp.FromMain solves the contrast itself." },
+    { "kind": "csharp", "old": "ContrastSolvedStep.AgainstHex", "removed": "SednaRamp.FromMain solves the contrast itself." },
+    { "kind": "csharp", "old": "ContrastSolvedStep.MinimumRatio", "removed": "SednaRamp.FromMain solves the contrast itself." },
+    { "kind": "csharp", "old": "ContrastSolvedStep.Step", "removed": "SednaRamp.FromMain solves the contrast itself." },
+    { "kind": "csharp", "old": "SednaRamp.FromAnchor", "removed": "Call SednaRamp.FromMain with the brand colour." },
+    { "kind": "csharp", "old": "SednaRamp.WithStep", "removed": "Construct a SednaRamp from its shades." }
+  ]
+}

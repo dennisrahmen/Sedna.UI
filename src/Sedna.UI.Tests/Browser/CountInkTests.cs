@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The number in a corner count sits in the middle of its badge, measured on the paint and not on
@@ -15,10 +15,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class CountInkTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_number_is_set_in_the_system_stack_whatever_it_sits_in()
     {
-        if (NoBrowser) return;
         // A <button> does not inherit its parent's font, so a count on a bare button took the
         // browser's own button font — Arial in one engine — and its digits were drawn and spaced
         // by that instead.
@@ -67,11 +66,10 @@ public class CountInkTests : ScriptTestBase
     /// </summary>
     private const double Tolerance = 0.55;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Counts))]
     public async Task The_number_stands_in_the_middle_of_the_badge(string name, string dir, string markup)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture.Replace("{0}", markup, StringComparison.Ordinal), deviceScaleFactor: Ink.Scale);
         await Js.Run(page, $"() => {{ document.documentElement.dir = '{dir}'; }}");
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");

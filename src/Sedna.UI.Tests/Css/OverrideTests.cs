@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// What decides whether an app can override a rule: no !important, and a documented z-order.
@@ -46,11 +46,11 @@ public class OverrideTests
         // positioned child of an ordinary cell ties with a z-index: 0 stacking context
         // and wins on tree order, so controls in the columns to the right painted over
         // the pinned column as the table scrolled.
-        int[] documented = [0, 1, 2, 3, 60, 200, 400, 480, 490, 500, 510, 550, 600, 1000];
+        int[] documented = [-1, 0, 1, 2, 3, 60, 200, 400, 480, 490, 500, 510, 550, 600, 1000];
 
         // The catalogue app's own stylesheet is included: it draws on the same scale,
         // and its drawer once sat on the spotlight rung with its scrim on the
-        // modal-backdrop rung, which would have interleaved a drawer with a real
+        // modal rung, which would have interleaved a drawer with a real
         // modal — precisely the mistake a shared scale exists to prevent.
         //
         // It is no longer a stylesheet that ships. It is still held to the scale,

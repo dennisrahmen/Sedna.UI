@@ -28,6 +28,9 @@
        transition delayed by the width's own duration — see the collapsed rail. */
     --sidebar-snap: 0s;
     --snap: var(--sidebar-snap) var(--motion-mid);
+    /* The fade between states (69-states.css), said here because the rail's own rules add the
+       properties that wait for the width to the same `transition`. */
+    --fade: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 /* The columns hold their expanded width while the sidebar narrows over them; the
    collapsed rules release it once the width has arrived. The width is the sidebar's inside,
@@ -52,12 +55,16 @@
     text-decoration: none;
 }
 .brand:hover { text-decoration: none; }
+/* It fills the head of the sidebar, which clips. */
+.brand:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* The tile takes a colour, a mark drawn in CSS, or an <img> — and an app's real logo
    is the third one, which nothing fitted: an image keeps its intrinsic size and its
    square corners, so every consuming app wrote the same four declarations for itself.
    The pair here is the one `.avatar` already uses. An image that is not square is
    cropped rather than squashed, so supply a square asset. */
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
+/* Without a picture the tile is the brand's colour. */
+.brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one
@@ -69,7 +76,7 @@
 .brand-text > strong { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
-    text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--space-1);
+    text-transform: uppercase; letter-spacing: var(--label-tracking); margin-top: var(--space-1);
 }
 
 /* No margin above the nav. It would put the scroll container's top edge below
@@ -103,7 +110,7 @@
     font-size: var(--text-1);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted-here, var(--muted));
     pointer-events: none;
 }
@@ -115,21 +122,26 @@
     padding-inline-start: var(--nav-indent);
     color: var(--sidebar-fg);
     font-size: var(--text-4);
+    transition: var(--fade);
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
 .nav-link:hover { background: var(--sidebar-hover); text-decoration: none; }
 /* Inside the link: the nav scrolls and clips its sides, and a link fills its width. */
-.nav-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.nav-link:focus-visible { outline-offset: var(--focus-ring-inset); }
 .nav-link:hover i { opacity: 1; }
-/* Tinted rather than a solid brand pill, so the count badge on the same row stays
+/* The current page: a bar at the start, as a selected row has, and a tint. Tinted rather than a solid brand pill, so the count badge on the same row stays
    readable and any brand hue works underneath. */
-.nav-link.active { background: var(--brand-tint); color: var(--brand-text); }
-.nav-link.active i { opacity: 1; color: var(--brand-text); }
+.nav-link[aria-current]:not([aria-current="false"]) {
+    background: var(--brand-tint);
+    color: var(--brand-text);
+    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--sidebar-active);
+}
+.nav-link[aria-current]:not([aria-current="false"]) i { opacity: 1; color: var(--brand-text); }
 /* Specificity, not !important: `.nav-link i` (0-1-1) above would otherwise win
    over a bare `.nav-link-ext` (0-1-0). The library uses no !important anywhere —
    inside a cascade layer an !important declaration becomes harder for an app to
    override, not easier, because layer order inverts for important declarations. */
-.nav-link .nav-link-ext { margin-inline-start: auto; font-size: var(--text-2); opacity: 0.35; }
+.nav-link .nav-link-ext { margin-inline-start: auto; font-size: var(--text-2); opacity: 0.75; }
 
 /* Count pill on a nav link (pending items, unread, …). */
 .nav-count {
@@ -161,8 +173,8 @@
 .nav-tools-sep { border: none; border-top: 1px solid var(--sidebar-border); margin: var(--space-3) var(--space-8); }
 
 /* Sidebar status card (a monitored dependency: API reachable, DB connected, …).
-   The --ok / --warn / --fail modifiers are commonly composed dynamically in the nav;
-   --warn is a dependency that answers but is degraded — slow, or one replica down. */
+   How it stands is `data-state` — `done`, `warn`, `failed` — which the nav writes as the check
+   comes back; `warn` is a dependency that answers but is degraded: slow, or one replica down. */
 .nav-status-card {
     display: flex;
     flex-direction: column;
@@ -174,26 +186,26 @@
     border-inline-start-width: 3px;
     border-radius: var(--radius-surface);
     text-decoration: none;
-    transition: background var(--motion-fast), border-color var(--motion-fast);
+    transition: var(--fade);
 }
 .nav-status-card:hover { background: var(--bg-hover); text-decoration: none; }
 .nav-status-label {
     font-size: var(--text-1); font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.08em;
+    text-transform: uppercase; letter-spacing: var(--label-tracking);
     color: var(--sidebar-muted);
 }
 .nav-status-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-3); font-weight: 500; }
-.nav-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--border-hover); }
+.nav-status-dot { width: var(--dot-size); height: var(--dot-size); border-radius: 50%; flex-shrink: 0; background: var(--border-hover); }
 .nav-status-state { flex: 1; }
-.nav-status-card--ok   { border-inline-start-color: var(--go-mark); }
-.nav-status-card--ok   .nav-status-dot   { background: var(--go-mark); box-shadow: 0 0 5px var(--go-ring); }
-.nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
-.nav-status-card--warn { border-inline-start-color: var(--warn-mark); }
-.nav-status-card--warn .nav-status-dot   { background: var(--warn-mark); }
-.nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
-.nav-status-card--fail { border-inline-start-color: var(--danger-mark); }
-.nav-status-card--fail .nav-status-dot   { background: var(--danger-mark); }
-.nav-status-card--fail .nav-status-state { color: var(--danger-fg); }
+.nav-status-card[data-state="done"] { border-inline-start-color: var(--go-mark); }
+.nav-status-card[data-state="done"] .nav-status-dot   { background: var(--go-mark); box-shadow: 0 0 5px var(--go-ring); }
+.nav-status-card[data-state="done"] .nav-status-state { color: var(--go-fg); }
+.nav-status-card[data-state="warn"] { border-inline-start-color: var(--warn-mark); }
+.nav-status-card[data-state="warn"] .nav-status-dot   { background: var(--warn-mark); }
+.nav-status-card[data-state="warn"] .nav-status-state { color: var(--warn-fg); }
+.nav-status-card[data-state="failed"] { border-inline-start-color: var(--danger-mark); }
+.nav-status-card[data-state="failed"] .nav-status-dot   { background: var(--danger-mark); }
+.nav-status-card[data-state="failed"] .nav-status-state { color: var(--danger-fg); }
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its

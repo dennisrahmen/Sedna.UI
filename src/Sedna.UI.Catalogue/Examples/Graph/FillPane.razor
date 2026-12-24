@@ -1,4 +1,4 @@
-<div class="card card--fill" style="height:22rem; max-width:40rem">
+<div class="card card--fill">
     <div class="card-head">
         <h3>Deliveries today</h3>
         <div class="graph-legend">
@@ -25,9 +25,9 @@
                 <li data-edge data-source="harbour" data-target="seafront" data-label="delivers">Harbour depot delivers to Seafront store</li>
                 <li data-edge data-source="airport" data-target="stadium" data-label="delivers">Airport depot delivers to Stadium store</li>
             </ul>
-            <!-- The app's own element for the canvas, named by data-graph-canvas. The style stands in
-                 for the app's own rule: it takes the graph's one grid cell, as .graph-canvas does. -->
-            <div data-graph-canvas style="grid-area: 1 / 1 / -1 / -1; position: relative; z-index: 0; min-width: 0; min-height: 0"></div>
+            <!-- The app's own element for the canvas, named by data-graph-canvas. .graph-canvas
+                 gives it the frame. -->
+            <div class="graph-canvas" data-graph-canvas></div>
             <div class="graph-wait skeleton skeleton-block"></div>
         </div>
     </div>

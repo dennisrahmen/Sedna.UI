@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// aria-busy on a control and a surface, and aria-readonly on choice controls, as a reader
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class BusyReadonlyTests : ScriptTestBase
 {
-    [Fact]
-    public async Task A_busy_control_turns_its_icon_into_the_spinner_and_a_busy_surface_dims_under_a_bar()
+    [BrowserFact]
+    public async Task A_busy_control_turns_its_icon_into_the_spinner_and_a_busy_surface_keeps_its_text_under_a_bar()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="menu" style="position:static"><button class="menu-item" id="item" aria-busy="true"><i class="ri-refresh-line"></i> Refresh</button></div>
             <div class="card" id="card" aria-busy="true"><div class="card-body" id="body">Rows</div></div>
@@ -30,14 +29,13 @@ public class BusyReadonlyTests : ScriptTestBase
             () => [getComputedStyle(document.getElementById('card')).backgroundImage, getComputedStyle(document.getElementById('body')).opacity]
             """);
         Assert.StartsWith("linear-gradient", card[0], StringComparison.Ordinal);
-        Assert.Equal("0.55", card[1]);
+        Assert.Equal("1", card[1]);
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_read_only_check_and_select_keep_their_value_under_the_keyboard()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <label class="form-check"><input type="checkbox" id="c" aria-readonly="true" checked> Notify the customer</label>
             <select class="form-select" id="s" aria-readonly="true"><option>Open</option><option>Shipped</option></select>

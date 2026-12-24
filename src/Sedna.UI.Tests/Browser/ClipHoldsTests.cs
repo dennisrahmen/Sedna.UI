@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A label that ends in an ellipsis, or a clamp to lines, holds in the places the components put it: nested in a flex row of a
@@ -26,11 +26,10 @@ public class ClipHoldsTests : ScriptTestBase
         { "a link preview's summary", $"""<div style="width:360px" id="c"><a class="link-preview" href="#"><span class="link-preview-body"><strong>Title</strong><span id="t">{Text} {Text}</span></span></a></div>""", 2 },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task A_label_that_ends_in_an_ellipsis_or_a_clamp_holds(string name, string markup, int lines)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"<div style=\"padding:60px\">{markup}</div>");
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);

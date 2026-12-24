@@ -46,7 +46,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted);
 }
 .chat-day::before, .chat-day::after,
@@ -74,7 +74,9 @@
     display: flex;
     align-items: flex-end;
     gap: var(--space-4);
-    max-width: min(72%, 40rem);
+    /* Its share of the thread starts only where there is room: on a phone a message takes the width. */
+    --chat-message-max: min(max(72%, 20rem), 40rem, 100%);
+    max-width: var(--chat-message-max);
     position: relative;
 }
 .chat-message--mine { align-self: flex-end; flex-direction: row-reverse; }
@@ -107,6 +109,8 @@
    nearest the avatar sharper, which is what points a bubble at its author. */
 .chat-bubble {
     --surface-here: var(--surface-strong);
+    /* Quiet text on the strong surface and on the tint is a step stronger, for 4.5:1. */
+    --muted: var(--fg-soft);
     --muted-here: var(--muted);
     background: var(--surface-here);
     padding: var(--space-4) var(--space-6);
@@ -131,7 +135,7 @@
 /* Being edited: the bubble holds the field, and Cancel and Send under it. The message
    takes the width it may have, so the field is not as narrow as the words it held.
    Sending it again starts a branch; `.chat-versions` under it pages between them. */
-.chat-message:has(> .chat-body > .chat-bubble--editing) { inline-size: min(72%, 40rem); }
+.chat-message:has(> .chat-body > .chat-bubble--editing) { inline-size: var(--chat-message-max); }
 .chat-message:has(> .chat-body > .chat-bubble--editing) > .chat-body { flex: 1; }
 .chat-bubble--editing { display: grid; gap: var(--space-4); inline-size: 100%; padding: var(--space-4); }
 .chat-bubble--editing > .form-input { inline-size: 100%; }
@@ -164,7 +168,7 @@
     line-height: 1.5;
 }
 .chat-bubble code { font-family: var(--font-mono); font-size: 0.9em; }
-.chat-bubble pre code { font-size: inherit; }
+.chat-bubble pre code { padding: 0; border: none; background: none; color: inherit; font-size: inherit; }
 .chat-bubble ul,
 .chat-bubble ol { margin: var(--space-3) 0 0; padding-inline-start: var(--space-7); }
 .chat-bubble > .markdown-body { color: inherit; font-size: inherit; line-height: inherit; }
@@ -235,7 +239,6 @@
     border-color: var(--selected);
     color: var(--brand-text);
 }
-.chat-reaction:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* The thread under a message: who answered, how many (the `<strong>`, which is the
    link's own colour and underline — the avatars carry neither) and when. */
@@ -249,7 +252,7 @@
 }
 .chat-replies > strong { font-weight: 600; color: var(--brand-text); }
 .chat-replies:hover { text-decoration: none; }
-.chat-replies:hover > strong { text-decoration: underline; }
+.chat-replies:where(:not([aria-disabled="true"], :disabled)):hover > strong { text-decoration: underline; }
 
 /* Answers offered under a message — a bot's, an assistant's — as chips that send
    themselves. The app removes the row once one is taken. */
@@ -274,17 +277,16 @@
     cursor: pointer;
 }
 .chat-emoji:hover { background: var(--bg-hover); }
-.chat-emoji:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* ── Actions on a message ───────────────────────────────────────────────────
    React, reply, more — a row of ghost icon buttons that appears beside the
    bubble on hover and whenever anything in the message has focus, so the keyboard
-   reaches it. Positioned in the gap above the bubble's far corner so it covers
-   nothing.
+   reaches it. Beside the meta line, over the bubble's far corner; a message of mine and
+   a continued one have no such line, and the strip stands above them.
 
    The strip is transparent at rest and never `visibility: hidden`: a hidden button has
    no tab stop, so nothing inside could take the focus that shows the strip. Where there
-   is no hover (a phone) it is always shown, with room for it above the message. */
+   is no hover (a phone) it is always shown, with its own height kept free above the message. */
 .chat-actions {
     position: absolute;
     top: calc(var(--space-6) * -1);
@@ -300,10 +302,11 @@
     transition: opacity var(--motion-fast);
 }
 .chat-message--mine .chat-actions { inset-inline-end: auto; inset-inline-start: 0; }
+:is(.chat-message--mine, .chat-message--continued) .chat-actions { top: auto; inset-block-end: calc(100% - var(--space-1)); }
 .chat-message:hover .chat-actions,
 .chat-message:focus-within .chat-actions { opacity: 1; }
 @media (hover: none) {
-    .chat-message:has(.chat-actions) { margin-block-start: var(--space-8); }
+    .chat-message:has(.chat-actions) { margin-block-start: calc(var(--control-height-sm) + var(--space-3)); }
     .chat-actions { opacity: 1; }
 }
 
@@ -354,6 +357,10 @@
     padding-top: var(--space-4);
     border-top: 1px solid var(--divider);
 }
+/* Straight in a card's foot, or alone in its body, the card has drawn the line and the room already. */
+.card-foot > .chat-composer,
+.card-body > .chat-composer:first-child { padding-top: 0; border-top: none; }
+.card-foot > .chat-composer { flex: 1; min-inline-size: 0; }
 .chat-composer-reply {
     display: flex;
     align-items: center;
@@ -399,14 +406,14 @@
      <div class="chat-pane">
        <div class="chat-pinned">…</div>
        <div class="chat" role="log" tabindex="0" data-follow>…</div>
-       <button class="chat-jump" type="button" data-output-follow>Jump to latest <i class="ri-arrow-down-line"></i></button>
+       <button class="chat-jump" type="button" data-follow-resume>Jump to latest <i class="ri-arrow-down-line"></i></button>
        <form class="chat-composer" data-enter-submit>…</form>
      </div>
 
    `data-follow` on the thread keeps it at its end while messages arrive and while one is
    being written, and lets go when the reader scrolls up (27-output.js, the output pane's
    own mechanism). `.chat-jump` sits over the thread's bottom edge, after it in the source.
-   With `data-output-follow` it is there only while the thread has let go, and leads back;
+   With `data-follow-resume` it is there only while the thread has let go, and leads back;
    without it, when it shows and what it does are the app's. */
 .chat-pane {
     position: relative;
@@ -432,13 +439,13 @@
     anchor-name: --sedna-chat-thread;
 }
 /* A scroller the keyboard can reach carries `tabindex="0"`, and so a focus ring. */
-.chat-pane > .chat:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.chat-pane > .chat:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* Sticks to the top of the thread on its own ground, so it is readable over what
    scrolls under it. */
 /* What it covers, from the scroller's edge: the messages under it are kept clear of it
    (16-frame-page-scroll.css). 29-sticky.js writes its height on its parent as
    `--chat-day-measured`, which `--chat-day-height` is; without the script it is one control. */
-:has(> .chat-day) {
+:where(:not(:root)):has(> .chat-day) {
     --chat-day-measured: var(--control-height);
     --chat-day-height: var(--chat-day-measured);
     --sticky-reach-start: var(--chat-day-height);
@@ -478,8 +485,7 @@
     cursor: pointer;
 }
 .chat-jump:hover { color: var(--fg); border-color: var(--border-hover); }
-.chat-jump:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
-.chat-jump[data-output-follow]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
+.chat-jump[data-follow-resume]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
 /* What is pinned, at the top of the pane. */
 .chat-pinned {
     display: flex;
@@ -519,15 +525,16 @@
 .chat--flat .chat-message--mine .chat-bubble { padding: 0; background: transparent; border-radius: 0; }
 .chat--flat .chat-bubble--failed { box-shadow: none; }
 .chat--flat .chat-actions,
-.chat--flat .chat-message--mine .chat-actions { top: calc(var(--space-4) * -1); inset-inline-end: var(--space-4); inset-inline-start: auto; }
+.chat--flat :is(.chat-message--mine, .chat-message--continued) .chat-actions { top: calc(var(--space-4) * -1); inset-block-end: auto; inset-inline-end: var(--space-4); inset-inline-start: auto; }
 
 /* ── The launcher and the flyover ───────────────────────────────────────────
    The launcher is the chat's one-tap way in: a round brand button in the corner,
    above the home indicator, with the unread count on it. The FAB's corner and the
    FAB's rung — it IS the page's one floating action where a chat is the page's job.
 
-   The flyover is the panel it opens: a `popover`, so it is in the top layer, closes
-   on Escape and light dismiss, and needs no script to show. Fixed in the same
+   The flyover is the panel it opens: a `popover="manual"` with `role="dialog"`, so it is in the
+   top layer, stays open while the reader works on the page, and needs no script to show. The
+   script closes it on Escape from inside and gives the focus back to what opened it. Fixed in the same
    corner, a phone's full width, a desktop's card. Its parts are the thread and the
    composer above, under a head that names the conversation and closes it. */
 /* The launcher's size is stated once: the launcher draws it, and the flyover sits above it and
@@ -555,7 +562,6 @@ html {
     cursor: pointer;
 }
 .chat-launcher:hover { background: var(--brand-hover); }
-.chat-launcher:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
 .chat-launcher-count {
     position: absolute;
     top: -4px;
@@ -627,7 +633,9 @@ html {
 
 /* A label in a row, trimmed to its capitals with its line in its padding: see "The line a
    row is centred on" in 06-base-elements.css. */
-:is(.chat-author, .chat-time, .chat-edited) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.chat-author,
+.chat-time,
+.chat-edited { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 /* A bubble that holds one message and nothing else: its line trimmed to its capitals, its
    leading back in its padding. See "The line a row is centred on" in 06-base-elements.css. */
 .chat-bubble:not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: calc(var(--space-4) + var(--cap-gap)); }
@@ -639,7 +647,7 @@ html {
 
 /* The words of a message's meta line, of a read receipt and of a forwarding note are <span>s of their own and the rows are flex, so each is a
    flex item and a block container: trimmed to its capitals, its leading in its padding, the row centres the capitals in every font. */
-:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

@@ -159,8 +159,12 @@ internal static partial class HtmlMarkdown
         private static bool IsInline(Node n) => n.Name == "#text" || Inline.Contains(n.Name);
 
         /// <summary>A run of nodes as blocks, each run of inline nodes a paragraph.</summary>
-        public string Blocks(IEnumerable<Node> nodes)
+        public string Blocks(IReadOnlyCollection<Node> nodes)
         {
+            // Links with nothing between them are a list: on the page each has a line of its own.
+            var shown = nodes.Where(n => n.Name == "#text" ? !string.IsNullOrWhiteSpace(n.Text) : !IsSkipped(n)).ToList();
+            var links = shown.Count > 1 && shown.TrueForAll(n => n.Name == "a");
+
             var output = new StringBuilder();
             var run = new StringBuilder();
 
@@ -179,7 +183,7 @@ internal static partial class HtmlMarkdown
                     continue;
 
                 // A link that holds blocks is a tile: one item of a list of its neighbours.
-                if (node.Name == "a" && HoldsBlocks(node))
+                if (node.Name == "a" && (links || HoldsBlocks(node)))
                 {
                     Flush();
                     var item = InlineOf(node).Trim();

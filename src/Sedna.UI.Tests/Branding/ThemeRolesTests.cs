@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// A theme's own roles per variant: written for that theme and variant only, never in high
@@ -52,4 +52,19 @@ public class ThemeRolesTests
         {
             DarkRoles = new Dictionary<string, string> { [name] = value },
         });
+
+    [Fact]
+    public void Only_a_length_CSS_reads_as_a_colour_is_taken_and_nothing_after_it()
+    {
+        SednaTheme With(string value) => new("t", SednaColours.Sedna) { DarkRoles = new Dictionary<string, string> { ["--card-bg"] = value } };
+
+        foreach (var digits in Enumerable.Range(1, 9))
+        {
+            var colour = "#" + new string('a', digits);
+            if (digits is 3 or 4 or 6 or 8) Assert.Equal(colour, With(colour).DarkRoles["--card-bg"]);
+            else Assert.Throws<ArgumentException>(() => With(colour));
+            Assert.Throws<ArgumentException>(() => With(colour + "\n"));
+        }
+        Assert.Throws<ArgumentException>(() => With("var(--navy-950)\n"));
+    }
 }

@@ -24,7 +24,7 @@
 </div>
 
 <div class="card">
-    <table class="table table--sticky">
+    <table class="table table--sticky" aria-label="Customers">
         <thead>
             <tr>
                 <th scope="col" aria-sort="ascending"><button class="th-sort" type="button">Customer</button></th>
@@ -48,6 +48,7 @@
                 <td><span class="badge badge--warn">Paused</span></td>
                 <td class="col-num">27</td>
             </tr>
+            <!-- cut: 21 more customers, one row each -->
             <tr>
                 <td><div><a href="#">CUS-2083</a> Alex Fischer</div><div class="text-muted">Bremen</div></td>
                 <td><span class="badge badge--go">Active</span></td>
@@ -153,12 +154,13 @@
                 <td><span class="badge badge--go">Active</span></td>
                 <td class="col-num">13</td>
             </tr>
+            <!-- /cut -->
         </tbody>
     </table>
 </div>
 
 <nav class="pagination" aria-label="Customer pages">
-    <span class="page-link" aria-disabled="true"><i class="ri-arrow-left-s-line"></i> <span>Previous</span></span>
+    <span class="page-link" role="link" aria-disabled="true"><i class="ri-arrow-left-s-line"></i> <span>Previous</span></span>
     <a class="page-link" href="#" aria-current="page" aria-label="Page 1">1</a>
     <a class="page-link" href="#" aria-label="Page 2">2</a>
     <a class="page-link" href="#" aria-label="Page 3">3</a>

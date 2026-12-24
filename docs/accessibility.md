@@ -10,12 +10,15 @@ something, it is listed below and repeated in the class's own comment.
 
 - **Nothing requires JavaScript.** Every class applies with scripting blocked or broken, including the
   whole frame. The collapsed rail keeps each link's name for a screen reader; its hints need the script.
-  The user menu's state is C#. The one surface that
-  cannot exist without a script — a graph's canvas — is replaced by the graph's own list of records and
-  links when scripting is off.
+  The user menu's state is C#. A surface the
+  script draws — a graph, a chart, an editor, a QR code — stands on markup the app writes, which shows when
+  scripting is off; [surfaces](surfaces.md) has each one's reference.
 - **No colour-only signals.** Every state that matters carries a second channel — a leading rule, a
   filled-versus-outlined marker, an arrow, an icon. Deltas are the clearest case: `--good` / `--bad`
   set the colour, and the arrow you put inside carries the direction.
+- **The focus never falls off the page.** A dialog, a menu and a drawer give it back to what opened them.
+  Around your own actions it is yours to keep: see
+  [when an action takes its own button away](#when-an-action-takes-its-own-button-away).
 - **F6 moves between the frame's regions.** F6 and Shift+F6 cycle focus through the landmarks, the
   topbar, sidebar and bottom bar and an open modeless drawer, skipping hidden ones; inside a modal
   dialog the key is left to the browser. The rules are in
@@ -39,7 +42,8 @@ something, it is listed below and repeated in the class's own comment.
     (`forced-color-adjust: none`) and paints its tokens: the brand a Highlight with HighlightText on it,
     every other solid a CanvasText with Canvas on it (`--go-on-solid`, `--warn-on-solid`,
     `--danger-on-solid`, `--info-on-solid`). Over a picture the ink is `--on-media` on a Canvas scrim.
-    A coloured bar of your own writes `forced-color-adjust: none` on the element that sets its tokens.
+    A coloured top bar of your own needs no rule: the browser sets its words in the reader's CanvasText
+    on Canvas.
   - **Every colour role is the reader's palette.** The mapping is complete: a test resolves every
     colour token under forced colours, in both variants, the colour-blind palette and high contrast, and
     fails on one that still ends at a colour of the library's. Data colours — a series, the colour
@@ -81,6 +85,24 @@ something, it is listed below and repeated in the class's own comment.
   true: `isComposing`, or `keyCode` 229 where Safari reports the confirming Enter with `isComposing`
   already false. An app's own keydown handler on a field does the same.
 
+## When an action takes its own button away
+
+Delete removes the row with its button, Save hides the save bar, Next switches itself off on the last page.
+The browser then has nothing focused: the next Tab starts at the top of the page, and a screen reader is
+told nothing. The library cannot know where the reader should go on, so the app does one of these:
+
+- **Move the focus before the button goes**, with `ElementReference.FocusAsync()`, to what shows the result:
+  the heading of the form that was saved, the list the row was in. A heading or a panel needs `tabindex="-1"`
+  for that. Prefer a heading to a text field, which opens the keyboard of a phone.
+- **Switch the button off with `aria-disabled="true"`** and return early in its handler. It looks the same as
+  `disabled`, stays focused, and is still announced. `disabled` drops the focus of the button that was pressed.
+- **Keep one button for two states**, such as Send and Stop, and change its words. Two buttons in an `@if` are two
+  elements, and the pressed one is removed.
+
+An `EditForm` renders its whole content anew when its `EditContext` changes, so the element that takes the focus
+after a save stands outside it. [Validation with EditForm](https://www.sedna-ui.com/form-validation#validation-with-editform)
+and [Selecting rows to act on](https://www.sedna-ui.com/table#selecting-rows-to-act-on) show both.
+
 ## What your markup has to supply
 
 | Class | You must add |
@@ -121,7 +143,7 @@ something, it is listed below and repeated in the class's own comment.
 | `.table[role="treegrid"]` | everything a grid needs; `aria-level` on every body row and `aria-expanded` on every branch, rendered by the app; a `.tree-toggle` in the tree column of every row, a leaf's included; `aria-posinset` and `aria-setsize` on a row whose siblings are not all rendered. The script writes `aria-expanded` as the reader opens and closes, `aria-busy` on a `data-tree-lazy` row, and `hidden` on the rows under a closed branch. |
 | `.table` with `<Virtualize>` | `aria-rowindex` on every row — the header is row 1 — and `aria-rowcount` on the table, so a screen reader announces a row's place in the whole table, not in the rows rendered. |
 | `.stat-delta` | an arrow icon. The colour is not the direction. |
-| `.skip-link` | `href="#main"`, and `tabindex="-1"` on `<main id="main">` so the jump moves focus rather than only scrolling. Under `<base href="/">` the jump needs `Sedna.UI.js` — see [getting started](getting-started.md#base-href) |
+| `.skip-link` | `href="#main"`, and `tabindex="-1"` on `<main class="page" id="main">` so the jump moves focus rather than only scrolling. Under `<base href="/">` the jump needs `Sedna.UI.js` — see [getting started](getting-started.md#base-href) |
 | any icon-only button | `aria-label`, plus `data-tip` when the purpose is not obvious — and `.btn--icon`, which squares it to the shared control height instead of leaving a wide box around one glyph |
 | `data-drag-zone`, `[data-resize]` | Dragging is never the only way. A person who cannot drag — a tap, a switch, a voice command — needs the same change another way, and most apps already have one (an edit button, a menu). An app whose only way to reorder, move or resize something is to drag it writes a second way: a button or a menu item that calls `sednaUi.drag.move(item, zone, index)` or `sednaUi.resize.step(handle, steps)`, in C# `ISednaUi.MoveDragItemAsync` and `ResizeByStepsAsync`, which send the events a drag does. The library builds no handle or move control into a component. The same holds for a graph whose links are drawn by dragging from one record to another: the app also offers a form or a menu that adds a link ([graph](graph.md)). |
 | `data-drag-zone` | `tabindex="0"` on a whole item, or a real `<button>` as its `data-drag-handle`, with an `aria-label` naming what it moves; a `[data-drag-live]` region carrying the sentences a keyboard drag is announced in, and on a zone that takes one thing — a slot, a button — sentences of its own without `{position}`; and `aria-disabled="true"` on an item that cannot move. |
@@ -191,7 +213,7 @@ In a tree select the tree is the combobox's popup: `aria-haspopup="tree"` on the
 
 ## Where the platform does the work
 
-Four things are built on native elements specifically so the behaviour is not hand-rolled:
+These are built on native elements, so the behaviour is not hand-rolled:
 
 | Built on | What comes free |
 |---|---|
@@ -201,15 +223,14 @@ Four things are built on native elements specifically so the behaviour is not ha
 | `<label>` wrapping the input — `.form-check`, `.switch`, `.form-file` | the whole label is the target, and Enter works |
 
 A hand-rolled focus trap is a lot of code that is usually subtly wrong. If you need a modal surface,
-reach for `<dialog>` before reaching for `.modal-backdrop`.
+use a `<dialog>`: `.modal` and `.drawer` are drawn for one.
 
 ## Known gaps
 
-- **Token contrast is verified in parts, not wholesale.** Measured on every build: the near-floor
-  pairs `docs/BRANDING.md` §7.1 names, the muted role on every elevation level, and every rule that
-  paints in a brand colour — the last against each surface it can sit on, in both variants, for the
-  built-in themes and a generated one. The rest of the palette has not been audited pair by pair, and
-  a full audit across all four theme combinations is still planned.
+- **Contrast is held for the library's own pairs.** `ColourFormulaTests` measures every pair in `ColourPairs`, for any
+  main colours, in dark, light, colour-blind and high contrast. A role an app sets by hand, and text an app puts
+  on a surface of its own, are the app's to measure; the [theme builder](https://www.sedna-ui.com/theme-builder) does it
+  for a theme.
 - **`.table--stack` throws away column alignment** by design, so comparing one value across rows stops
   being possible below 40rem. It is opt-in for that reason.
 

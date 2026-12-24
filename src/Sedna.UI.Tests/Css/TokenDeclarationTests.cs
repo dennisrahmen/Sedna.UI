@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Token blocks declare values and nothing else, and every token used is declared.
@@ -48,6 +48,39 @@ public class TokenDeclarationTests
             string.Join(", ", missing));
     }
 
+    /// <summary>Tokens that no rule reads, with who does.</summary>
+    private static readonly Dictionary<string, string> ReadElsewhere = new(StringComparer.Ordinal)
+    {
+        ["--surface-app"] = "a surface by its plain name, for an app's own rules",
+        ["--surface-chrome"] = "a surface by its plain name, for an app's own rules",
+        ["--surface-content"] = "a surface by its plain name, for an app's own rules",
+    };
+
+    [Fact]
+    public void Every_declared_property_is_read()
+    {
+        // A step of a palette ramp is there to be chosen from; everything else is there because something reads it.
+        var css = Assets.StripComments(Assets.Css);
+        var palette = Assets.DeclaredCustomProperties(Assets.StripComments(Assets.CssPart("00-palette.css")));
+        var script = string.Concat(Directory.EnumerateDirectories(Assets.ProjectDir, "*-parts")
+            .SelectMany(d => Directory.EnumerateFiles(d, "*.js")).Select(File.ReadAllText));
+        var read = Assets.ReferencedCustomProperties(css);
+        read.UnionWith(Regex.Matches(css, @"style\(\s*(--[\w-]+)").Select(m => m.Groups[1].Value));
+
+        // A script may put a name together: `var(--orb-${role})`.
+        var families = Regex.Matches(script, @"(--[a-z][\w-]*-)\$\{").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+
+        var unread = Assets.DeclaredCustomProperties(css)
+            .Where(t => !read.Contains(t) && !palette.Contains(t) && !ReadElsewhere.ContainsKey(t))
+            .Where(t => !Regex.IsMatch(script, Regex.Escape(t) + @"(?![\w-])"))
+            .Where(t => !families.Any(f => t.StartsWith(f, StringComparison.Ordinal)))
+            .Order(StringComparer.Ordinal).ToList();
+        Assert.True(unread.Count == 0, "Nothing reads these. Use them or take them out: " + string.Join(", ", unread));
+
+        var stale = ReadElsewhere.Keys.Where(read.Contains).ToList();
+        Assert.True(stale.Count == 0, "A rule reads these now: " + string.Join(", ", stale));
+    }
+
     [Fact]
     public void The_documented_override_tokens_exist()
     {
@@ -55,14 +88,12 @@ public class TokenDeclarationTests
         // rebrand recipe and the consuming-app CLAUDE.md template both name this
         // family; the README carries no token list. Renaming one silently breaks
         // every app's brand file, which makes it a MAJOR version change. This test
-        // is the tripwire. The five --brand-*ring*/tint/glow names stay listed even
-        // though they are now derived from --brand: an app may still pin them, so
-        // removing the name would still be breaking.
+        // is the tripwire. --brand-tint and --brand-glow are listed although they are derived from --brand:
+        // an app may still pin them, so removing the name would be breaking.
         string[] required =
         [
             "--brand", "--brand-hover", "--brand-active", "--brand-soft", "--brand-text",
-            "--brand-tint", "--brand-ring", "--brand-ring-soft", "--brand-ring-check",
-            "--brand-glow", "--accent", "--sidebar-active"
+            "--brand-tint", "--brand-glow", "--accent", "--sidebar-active", "--focus-ring"
         ];
 
         var declared = Assets.DeclaredCustomProperties(Assets.StripComments(Assets.Css));

@@ -30,7 +30,7 @@
 <div class="layout layout--responsive" style="@LayoutStyle">
     <aside class="sidebar collapsed">
         <div class="brand">
-            <div class="brand-logo" style="background:var(--brand-solid)"></div>
+            <div class="brand-logo"></div>
             <div class="brand-text">
                 <strong>Dispatch Console</strong>
                 <span class="brand-sub">Northwind Retail</span>
@@ -40,7 +40,7 @@
             <div class="nav-scroll">
                 @foreach (var (label, icon, count) in Primary)
                 {
-                    <a class="@LinkClass(label)" href="#" aria-current="@Current(label)" data-tip="@label">
+                    <a class="nav-link" href="#" aria-current="@Current(label)" data-tip="@label">
                         <i class="@icon"></i><span>@label</span>
                         @if (count is not null)
                         {
@@ -52,7 +52,7 @@
                     <span class="nav-section-label">Administration</span>
                     @foreach (var (label, icon, _) in Admin)
                     {
-                        <a class="@LinkClass(label)" href="#" aria-current="@Current(label)" data-tip="@label">
+                        <a class="nav-link" href="#" aria-current="@Current(label)" data-tip="@label">
                             <i class="@icon"></i><span>@label</span>
                         </a>
                     }
@@ -122,8 +122,6 @@
         : $"height:{Height}";
 
     private string PageClass => Page is null ? "page" : $"page {Page}";
-
-    private string LinkClass(string label) => label == Active ? "nav-link active" : "nav-link";
 
     private string? Current(string label) => label == Active ? "page" : null;
 }

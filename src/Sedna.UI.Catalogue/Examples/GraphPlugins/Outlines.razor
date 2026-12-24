@@ -6,6 +6,7 @@
                 <li data-node="search" data-group="discovery" data-tone="2" data-meta="Discovery squad">Search</li>
                 <li data-node="recommendations" data-group="discovery" data-tone="2" data-meta="Discovery squad">Recommendations</li>
                 <li data-node="product-pages" data-group="discovery" data-tone="2" data-meta="Discovery squad" data-hub>Product pages</li>
+                <!-- cut: 12 more records like these -->
                 <li data-node="reviews" data-group="discovery" data-tone="2" data-meta="Discovery squad">Reviews</li>
                 <li data-node="wish-lists" data-group="discovery" data-tone="2" data-meta="Discovery squad">Wish lists</li>
                 <li data-node="basket" data-group="conversion" data-tone="3" data-meta="Conversion squad">Basket</li>
@@ -18,6 +19,7 @@
                 <li data-node="shipping" data-group="delivery" data-tone="5" data-meta="Delivery squad">Shipping</li>
                 <li data-node="tracking" data-group="delivery" data-tone="5" data-meta="Delivery squad">Tracking</li>
                 <li data-node="returns" data-group="delivery" data-tone="5" data-meta="Delivery squad">Returns</li>
+                <!-- /cut -->
                 <li data-node="gateway" data-group="platform" data-tone="4" data-shape="hexagon" data-meta="Platform squad" data-hub>Gateway</li>
                 <li data-node="bus" data-group="platform" data-tone="4" data-shape="diamond" data-meta="Platform squad">Message bus</li>
                 <li data-node="flags" data-group="platform" data-tone="4" data-shape="hexagon" data-meta="Platform squad">Feature flags</li>
@@ -30,6 +32,7 @@
                 <li data-edge data-source="product-pages" data-target="search" data-label="calls">The product pages call search</li>
                 <li data-edge data-source="product-pages" data-target="reviews" data-label="shows">The product pages show reviews</li>
                 <li data-edge data-source="product-pages" data-target="recommendations" data-label="shows">The product pages show recommendations</li>
+                <!-- cut: 17 more links like these -->
                 <li data-edge data-source="recommendations" data-target="orders" data-label="reads">Recommendations read past orders</li>
                 <li data-edge data-source="wish-lists" data-target="sign-in" data-label="checks">Wish lists check sign-in</li>
                 <li data-edge data-source="wish-lists" data-target="product-pages" data-label="links to">Wish lists link to the product pages</li>
@@ -47,19 +50,22 @@
                 <li data-edge data-source="returns" data-target="orders" data-label="updates">Returns update orders</li>
                 <li data-edge data-source="returns" data-target="payments" data-label="refunds">Returns refund through payments</li>
                 <li data-edge data-source="flags" data-target="checkout" data-label="configures">Feature flags configure checkout</li>
+                <!-- /cut -->
                 <li data-edge data-source="flags" data-target="search" data-label="configures">Feature flags configure search</li>
+                <!-- cut: 4 more links like these -->
                 <li data-edge data-source="metrics" data-target="gateway" data-label="watches">Metrics watches the gateway</li>
                 <li data-edge data-source="metrics" data-target="bus" data-label="watches">Metrics watches the message bus</li>
                 <li data-edge data-source="gateway" data-target="flags" data-label="reads">The gateway reads feature flags</li>
                 <li data-edge data-source="sign-in" data-target="flags" data-label="reads">Sign-in reads feature flags</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="hulls" aria-pressed="true" aria-label="Outline the squads" data-tip="Outline the squads">
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="hulls" aria-pressed="true" aria-label="Outline the squads" data-tip="Outline the squads">
                     <i class="ri-shape-line"></i>
                 </button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="arrange" aria-label="Arrange again" data-tip="Arrange again"><i class="ri-magic-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="arrange" aria-label="Arrange again" data-tip="Arrange again"><i class="ri-magic-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
             </div>
             <div class="graph-wait skeleton skeleton-block"></div>
         </div>

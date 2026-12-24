@@ -1,0 +1,13 @@
+{
+  "release": "0.10.0",
+  "from": "0.9.0",
+  "about": "The reconnect banner became one mode of the status bar.",
+  "changes": [
+    { "kind": "class", "old": "reconnect-banner", "new": ["status-bar"] },
+    { "kind": "class", "old": "reconnect-attempting", "new": ["status-bar--reconnecting"] },
+    { "kind": "class", "old": "reconnect-paused", "new": ["status-bar--paused"] },
+    { "kind": "class", "old": "reconnect-failed", "new": ["status-bar--failed"] },
+    { "kind": "class", "old": "reconnect-rejected", "new": ["status-bar--expired"] },
+    { "kind": "class", "old": "reconnect-attempt", "new": ["status-bar-attempt"] }
+  ]
+}

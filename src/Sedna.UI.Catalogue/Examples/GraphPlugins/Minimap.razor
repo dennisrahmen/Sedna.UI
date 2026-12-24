@@ -17,6 +17,7 @@
                 <li data-node="storefront" data-group="storefront" data-tone="2" data-icon="ri-store-2-line" data-meta="Domain">Storefront</li>
                 <li data-node="product-pages" data-group="storefront" data-tone="2">Product pages</li>
                 <li data-node="search-pages" data-group="storefront" data-tone="2">Search pages</li>
+                <!-- cut: 12 more records like these -->
                 <li data-node="account-pages" data-group="storefront" data-tone="2">Account pages</li>
                 <li data-node="basket-view" data-group="storefront" data-tone="2">Basket view</li>
                 <li data-node="checkout-pages" data-group="storefront" data-tone="2">Checkout pages</li>
@@ -29,15 +30,19 @@
                 <li data-node="ordering" data-group="ordering" data-tone="3" data-icon="ri-shopping-cart-2-line" data-meta="Domain">Ordering</li>
                 <li data-node="checkout-api" data-group="ordering" data-tone="3">Checkout API</li>
                 <li data-node="basket-service" data-group="ordering" data-tone="3">Basket service</li>
+                <!-- /cut -->
                 <li data-node="pricing" data-group="ordering" data-tone="3">Pricing</li>
+                <!-- cut: 6 more records like these -->
                 <li data-node="vouchers" data-group="ordering" data-tone="3">Vouchers</li>
                 <li data-node="tax-rules" data-group="ordering" data-tone="3">Tax rules</li>
                 <li data-node="orders-api" data-group="ordering" data-tone="3">Orders API</li>
                 <li data-node="order-history" data-group="ordering" data-tone="3">Order history</li>
                 <li data-node="invoices" data-group="ordering" data-tone="3">Invoices</li>
                 <li data-node="returns" data-group="ordering" data-tone="3">Returns</li>
+                <!-- /cut -->
                 <li data-node="order-events" data-group="ordering" data-tone="3" data-shape="diamond">Order events</li>
                 <li data-node="order-database" data-group="ordering" data-tone="3" data-shape="square">Order database</li>
+                <!-- cut: 48 more records like these -->
                 <li data-node="payments" data-group="payments" data-tone="1" data-icon="ri-bank-card-line" data-meta="Domain">Payments</li>
                 <li data-node="payments-api" data-group="payments" data-tone="1">Payments API</li>
                 <li data-node="card-gateway" data-group="payments" data-tone="1">Card gateway</li>
@@ -86,9 +91,11 @@
                 <li data-node="build-pipeline" data-group="platform" data-tone="4">Build pipeline</li>
                 <li data-node="deploy-service" data-group="platform" data-tone="4">Deploy service</li>
                 <li data-node="status-page" data-group="platform" data-tone="4">Status page</li>
+                <!-- /cut -->
 
                 <li data-edge data-source="storefront" data-target="product-pages" data-label="runs" data-weight="light">Storefront runs Product pages</li>
                 <li data-edge data-source="storefront" data-target="search-pages" data-label="runs" data-weight="light">Storefront runs Search pages</li>
+                <!-- cut: 64 more links like these -->
                 <li data-edge data-source="storefront" data-target="account-pages" data-label="runs" data-weight="light">Storefront runs Account pages</li>
                 <li data-edge data-source="storefront" data-target="basket-view" data-label="runs" data-weight="light">Storefront runs Basket view</li>
                 <li data-edge data-source="storefront" data-target="checkout-pages" data-label="runs" data-weight="light">Storefront runs Checkout pages</li>
@@ -153,7 +160,9 @@
                 <li data-edge data-source="platform" data-target="build-pipeline" data-label="runs" data-weight="light">Platform runs Build pipeline</li>
                 <li data-edge data-source="platform" data-target="deploy-service" data-label="runs" data-weight="light">Platform runs Deploy service</li>
                 <li data-edge data-source="platform" data-target="status-page" data-label="runs" data-weight="light">Platform runs Status page</li>
+                <!-- /cut -->
                 <li data-edge data-source="product-pages" data-target="pricing" data-label="shows">Product pages shows Pricing</li>
+                <!-- cut: 60 more links like these -->
                 <li data-edge data-source="search-pages" data-target="stock-levels" data-label="checks">Search pages checks Stock levels</li>
                 <li data-edge data-source="basket-view" data-target="basket-service" data-label="calls">Basket view calls Basket service</li>
                 <li data-edge data-source="checkout-pages" data-target="checkout-api" data-label="calls">Checkout pages calls Checkout API</li>
@@ -214,14 +223,15 @@
                 <li data-edge data-source="consent-banner" data-target="newsletter" data-label="asks for">Consent banner asks for Newsletter</li>
                 <li data-edge data-source="store-locator" data-target="stock-levels" data-label="checks">Store locator checks Stock levels</li>
                 <li data-edge data-source="wish-lists" data-target="customer-database" data-label="writes">Wish lists writes Customer database</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
                 <span class="graph-tools-sep"></span>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fullscreen" aria-pressed="false" aria-label="Full screen" data-tip="Full screen">
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fullscreen" aria-pressed="false" aria-label="Full screen" data-tip="Full screen">
                     <i class="ri-fullscreen-line graph-when-off"></i><i class="ri-fullscreen-exit-line graph-when-on"></i>
                 </button>
             </div>

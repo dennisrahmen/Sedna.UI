@@ -1,11 +1,14 @@
-<!-- In the app's .csproj. Each is optional: with none, every build checks the app's
-     .razor, .cshtml, .html and .css files, skipping bin/, obj/, node_modules/ and wwwroot/lib/. -->
+<!-- In the app's .csproj. Each is optional: with none, every build checks the app's own files,
+     skipping bin/, obj/, node_modules/, wwwroot/lib/ and minified files. -->
 <PropertyGroup>
   <!-- Turn the check off. -->
   <SednaUiClassCheck>false</SednaUiClassCheck>
 
-  <!-- Or silence one kind: SEDNAUI001 is a rename, SEDNAUI002 a removal. -->
-  <NoWarn>$(NoWarn);SEDNAUI002</NoWarn>
+  <!-- Or silence one kind: SEDNAUI001 is a rename, SEDNAUI002 a removal, SEDNAUI003 a place to look at. -->
+  <NoWarn>$(NoWarn);SEDNAUI003</NoWarn>
+
+  <!-- Or leave files out. -->
+  <SednaUiClassCheckExclude>Legacy/**;wwwroot/vendor/**</SednaUiClassCheckExclude>
 </PropertyGroup>
 
 <ItemGroup>

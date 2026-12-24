@@ -9,7 +9,7 @@
 </CatHead>
 
 <CatGroup Title="Lists">
-    <CatExample TExample="Examples.FormCheckList.Agents" Title="Agents, groups, or every agent" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.Agents" Title="Agents, groups, or every agent" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live.</strong> &ldquo;Every agent&rdquo; is a different answer from ticking all four: it also
             covers agents registered later. So it is an option of its own, and the lists after it are a
@@ -26,7 +26,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCheckList.Basic" Title="Items with a second line" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.Basic" Title="Items with a second line" Demo="ex-demo--block" Width="card">
         <p>
             An item is a <code>.form-check</code> whose <code>.choice-text</code> holds the name, then
             <code>.choice-meta</code> &mdash; what tells two items apart, a member count or an address &mdash; and,
@@ -35,7 +35,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCheckList.Cards" Title="Card rows" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.Cards" Title="Card rows" Demo="ex-demo--block" Width="card">
         <p>
             <code>.form-check-list--cards</code> gives each item an edge and makes the whole row the target. A
             ticked row reads as a chosen <a href="/form-choice">choice tile</a> does. Use it where each item needs
@@ -43,7 +43,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCheckList.CompactInline" Title="Sizes and inline rows" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.CompactInline" Title="Sizes and inline rows" Demo="ex-demo--block" Width="card">
         <p>
             <code>.form-check-list--sm</code> is the compact size, for a filter panel or a popover; a
             <code>.form-check-count</code> at an item's end takes the list's width so the counts line up.
@@ -54,7 +54,7 @@
 </CatGroup>
 
 <CatGroup Title="Selection">
-    <CatExample TExample="Examples.FormCheckList.Long" Title="Select all and long lists" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.Long" Title="Select all and long lists" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live.</strong> A <code>.form-check-list-head</code> holds the &ldquo;select all&rdquo; and the
             <code>.form-check-list-count</code>. <code>data-check-all</code> names the items it governs by their
@@ -70,7 +70,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCheckList.Exclusive" Title="Exclusive option" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.Exclusive" Title="Exclusive option" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live.</strong> &ldquo;None of these&rdquo; after a <code>.form-check-or</code> carries the
             items' <code>name</code> and <code>data-check-exclusive</code>: ticking it clears the others, and
@@ -79,7 +79,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCheckList.MessageBetween" Title="Message under an option" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.MessageBetween" Title="Message under an option" Demo="ex-demo--block" Width="card">
         <p>
             A <code>.form-error</code> or <code>.form-warning</code> straight after a <code>.form-check</code> or
             <code>.switch</code> keeps the pair: the <code>.choice-dependent</code> after the message still
@@ -89,7 +89,7 @@
 </CatGroup>
 
 <CatGroup Title="States and reference">
-    <CatExample TExample="Examples.FormCheckList.States" Title="Rejected, read-only, disabled" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.States" Title="Rejected, read-only, disabled" Demo="ex-demo--block" Width="card">
         <p>
             Rejected is <code>aria-invalid="true"</code> on the boxes, which edges each as a rejected field is
             edged; required is <code>.form-label--required</code> on the legend. A read-only box takes
@@ -97,7 +97,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCheckList.LoadingEmpty" Title="Loading and empty" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormCheckList.LoadingEmpty" Title="Loading and empty" Demo="ex-demo--block" Width="card">
         <p>
             <code>.form-check-skeleton</code> is two <code>.skeleton</code>s, the box and the name at
             <code>--skeleton-width</code>. <code>.form-check-list-empty</code> takes the list's place when there
@@ -106,7 +106,7 @@
     </CatExample>
 
     <h3 id="parts">Parts and states <CatAnchor Id="parts" /></h3>
-    <div class="sedna-scroll-x">
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Loading and empty: class or attribute, on, what it is">
         <table class="table">
             <thead>
                 <tr><th>Class or attribute</th><th>On</th><th>What it is</th></tr>

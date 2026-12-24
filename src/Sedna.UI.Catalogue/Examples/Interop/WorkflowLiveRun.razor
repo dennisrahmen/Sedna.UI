@@ -3,7 +3,7 @@
 @* How much of the flow shows: the reader's choice, applied to both diagrams. *@
 <div class="toolbar">
     <div class="toolbar-filters">
-        <div class="segmented segmented--sm" role="group" aria-label="Whether the light runs">
+        <div class="segmented segmented--sm" role="radiogroup" aria-label="Whether the light runs">
             @foreach (var (value, text) in Lights)
             {
                 <label class="segmented-option">
@@ -12,7 +12,8 @@
                 </label>
             }
         </div>
-        <div class="segmented segmented--sm" role="group" aria-label="How fast the light runs">
+        <!-- cut: two more choices in the same form, of Speeds into _speed and of Packets into _packets, disabled while Still -->
+        <div class="segmented segmented--sm" role="radiogroup" aria-label="How fast the light runs">
             @foreach (var (value, text) in Speeds)
             {
                 <label class="segmented-option">
@@ -21,7 +22,7 @@
                 </label>
             }
         </div>
-        <div class="segmented segmented--sm" role="group" aria-label="How close together the streaks of light run">
+        <div class="segmented segmented--sm" role="radiogroup" aria-label="How close together the streaks of light run">
             @foreach (var (value, text) in Packets)
             {
                 <label class="segmented-option">
@@ -30,12 +31,13 @@
                 </label>
             }
         </div>
+        <!-- /cut -->
     </div>
 </div>
 
 <div class="card">
     <div class="card-head">
-        <strong>Card terminals down at store 14</strong>
+        <h3>Card terminals down at store 14</h3>
         <div class="card-head-right">
             <span class="agent-status" role="status">
                 <span class="orb" data-orb="@_orb" role="img" aria-label="@_orb"></span>
@@ -45,105 +47,33 @@
             <button class="btn btn--sm" type="button" @onclick="Toggle">
                 <i class="@(_playing ? "ri-pause-fill" : "ri-play-fill")"></i><span>@PlayLabel</span>
             </button>
-            <button class="btn btn--sm btn--ghost btn--icon" type="button" @onclick="Step" disabled="@(_playing || Finished)"
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" @onclick="Step" aria-disabled="@(_playing || Finished ? "true" : null)"
                     aria-label="Next event" data-tip="Next event"><i class="ri-skip-forward-line"></i></button>
-            <button class="btn btn--sm btn--ghost btn--icon" type="button" @onclick="Reset" disabled="@(_next == 0)"
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" @onclick="Reset" aria-disabled="@(_next == 0 ? "true" : null)"
                     aria-label="Start again" data-tip="Start again"><i class="ri-restart-line"></i></button>
         </div>
     </div>
 
     @* The overview: one node per stage, for the people who will never open a step. *@
     <ol role="list" class="workflow workflow--fill @Flow" style="@FlowKnobs" tabindex="0" aria-label="Where the request is now">
-        <li class="workflow-step" data-state="@S("call")">
-            <article class="workflow-node workflow-node--agent">
-                <header class="workflow-node-head">
-                    <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-customer-service-2-line"></i></span>
-                    <span class="workflow-node-title">Call<span class="visually-hidden">@W("call")</span></span>
-                    <span class="workflow-node-meta">@M("call", "Voice agent")</span>
-                </header>
-            </article>
-        </li>
-        <li class="workflow-step" data-state="@S("ticket")">
-            <article class="workflow-node">
-                <header class="workflow-node-head">
-                    <span class="workflow-node-icon series-2"><i class="ri-coupon-3-line"></i></span>
-                    <span class="workflow-node-title">Ticket<span class="visually-hidden">@W("ticket")</span></span>
-                    <span class="workflow-node-meta">@M("ticket", "Not yet")</span>
-                </header>
-            </article>
-        </li>
-        <li class="workflow-step" data-state="@S("triage")">
-            <article class="workflow-node workflow-node--agent">
-                <header class="workflow-node-head">
-                    <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-scales-3-line"></i></span>
-                    <span class="workflow-node-title">Triage<span class="visually-hidden">@W("triage")</span></span>
-                    <span class="workflow-node-meta">@M("triage", "Agent")</span>
-                </header>
-            </article>
-        </li>
-        <li class="workflow-step" data-state="@S("decision")">
-            <article class="workflow-node workflow-node--agent">
-                <header class="workflow-node-head">
-                    <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-route-line"></i></span>
-                    <span class="workflow-node-title">Decision<span class="visually-hidden">@W("decision")</span></span>
-                    <span class="workflow-node-meta">@M("decision", "Agent")</span>
-                </header>
-            </article>
-        </li>
-        <li class="workflow-step" data-state="@S("oncall")">
-            <article class="workflow-node">
-                <header class="workflow-node-head">
-                    <span class="workflow-node-icon series-danger"><i class="ri-alarm-warning-line"></i></span>
-                    <span class="workflow-node-title">On call<span class="visually-hidden">@W("oncall")</span></span>
-                    <span class="workflow-node-meta">@M("oncall", "Network team")</span>
-                </header>
-            </article>
-        </li>
+        <li class="workflow-step" data-state="@S("call")">@Node("call", "ri-customer-service-2-line", "Call", "Voice agent")</li>
+        <li class="workflow-step" data-state="@S("ticket")">@Node("ticket", "ri-coupon-3-line", "Ticket", "Not yet", "series-2")</li>
+        <!-- cut: three more stages: triage, decision and oncall -->
+        <li class="workflow-step" data-state="@S("triage")">@Node("triage", "ri-scales-3-line", "Triage", "Agent")</li>
+        <li class="workflow-step" data-state="@S("decision")">@Node("decision", "ri-route-line", "Decision", "Agent")</li>
+        <li class="workflow-step" data-state="@S("oncall")">@Node("oncall", "ri-alarm-warning-line", "On call", "Network team", "series-danger")</li>
+        <!-- /cut -->
     </ol>
 
     @* Every step, under the overview. data-follow keeps the one at work in view. *@
     <ol role="list" class="workflow workflow--sm workflow--grid workflow--auto @Flow" style="@FlowKnobs" tabindex="0" data-follow aria-label="Every step of the request">
-        <li class="workflow-step" data-state="@S("in")">
-            <span class="workflow-end"><i class="ri-phone-line"></i><span>Call in</span><span class="visually-hidden">@W("in")</span></span>
-        </li>
-        <li class="workflow-step" data-state="@S("identify")">
-            <article class="workflow-node workflow-node--agent">
-                <header class="workflow-node-head">
-                    <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-user-search-line"></i></span>
-                    <span class="workflow-node-title">Identify the caller<span class="visually-hidden">@W("identify")</span></span>
-                    <span class="workflow-node-meta">@M("identify", "Voice agent")</span>
-                </header>
-            </article>
-        </li>
+        <li class="workflow-step" data-state="@S("in")"><span class="workflow-end"><i class="ri-phone-line"></i><span>Call in</span><span class="visually-hidden">@W("in")</span></span></li>
+        <li class="workflow-step" data-state="@S("identify")">@Node("identify", "ri-user-search-line", "Identify the caller", "Voice agent")</li>
         <li class="workflow-loop" data-state="@S("talk")">
             <ol role="list" class="workflow-path">
-                <li class="workflow-step" data-state="@S("ask")">
-                    <article class="workflow-node workflow-node--agent">
-                        <header class="workflow-node-head">
-                            <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-question-answer-line"></i></span>
-                            <span class="workflow-node-title">Ask<span class="visually-hidden">@W("ask")</span></span>
-                            <span class="workflow-node-meta">Voice agent</span>
-                        </header>
-                    </article>
-                </li>
-                <li class="workflow-step" data-state="@S("listen")">
-                    <article class="workflow-node">
-                        <header class="workflow-node-head">
-                            <span class="workflow-node-icon series-warn"><i class="ri-user-voice-line"></i></span>
-                            <span class="workflow-node-title">Listen<span class="visually-hidden">@W("listen")</span></span>
-                            <span class="workflow-node-meta">@(S("listen") == "waiting" ? "Waiting for the caller" : "The caller")</span>
-                        </header>
-                    </article>
-                </li>
-                <li class="workflow-step" data-state="@S("lookup")">
-                    <article class="workflow-node">
-                        <header class="workflow-node-head">
-                            <span class="workflow-node-icon series-4"><i class="ri-book-2-line"></i></span>
-                            <span class="workflow-node-title">Look it up<span class="visually-hidden">@W("lookup")</span></span>
-                            <span class="workflow-node-meta">@M("lookup", "Runbook, monitoring")</span>
-                        </header>
-                    </article>
-                </li>
+                <li class="workflow-step" data-state="@S("ask")">@Node("ask", "ri-question-answer-line", "Ask", "Voice agent")</li>
+                <li class="workflow-step" data-state="@S("listen")">@Node("listen", "ri-user-voice-line", "Listen", S("listen") == "waiting" ? "Waiting for the caller" : "The caller", "series-warn")</li>
+                <li class="workflow-step" data-state="@S("lookup")">@Node("lookup", "ri-book-2-line", "Look it up", "Runbook, monitoring", "series-4")</li>
             </ol>
             <span class="workflow-loop-count"><i class="ri-repeat-line"></i><span>Turn @_turn</span></span>
         </li>
@@ -151,133 +81,51 @@
             <div class="workflow-branch" data-state="@S("fixed")">
                 <span class="workflow-label">Fixed</span>
                 <ol role="list" class="workflow-path">
-                    <li class="workflow-step">
-                        <span class="workflow-end"><i class="ri-chat-check-line"></i><span>Confirm and close</span></span>
-                    </li>
+                    <li class="workflow-step"><span class="workflow-end"><i class="ri-chat-check-line"></i><span>Confirm and close</span></span></li>
                 </ol>
             </div>
             <div class="workflow-branch" data-state="@S("unfixed")">
                 <span class="workflow-label">Not fixed</span>
                 <ol role="list" class="workflow-path">
-                    <li class="workflow-step" data-state="@S("create")">
-                        <article class="workflow-node">
-                            <header class="workflow-node-head">
-                                <span class="workflow-node-icon series-2"><i class="ri-coupon-3-line"></i></span>
-                                <span class="workflow-node-title">Create a ticket<span class="visually-hidden">@W("create")</span></span>
-                                <span class="workflow-node-meta">@M("create", "Ticketing")</span>
-                            </header>
-                        </article>
-                    </li>
-                    <li class="workflow-step" data-state="@S("readback")">
-                        <article class="workflow-node workflow-node--agent">
-                            <header class="workflow-node-head">
-                                <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-voiceprint-line"></i></span>
-                                <span class="workflow-node-title">Read the number back<span class="visually-hidden">@W("readback")</span></span>
-                                <span class="workflow-node-meta">Voice agent</span>
-                            </header>
-                        </article>
-                    </li>
+                    <li class="workflow-step" data-state="@S("create")">@Node("create", "ri-coupon-3-line", "Create a ticket", "Ticketing", "series-2")</li>
+                    <!-- cut: ten more steps, readback to end, each a Node in a workflow-step; the three checks stand in a workflow-fork, the choice in a workflow-fork--decision whose branches have a state -->
+                    <li class="workflow-step" data-state="@S("readback")">@Node("readback", "ri-voiceprint-line", "Read the number back", "Voice agent")</li>
                     <li class="workflow-fork">
                         <div class="workflow-branch">
                             <ol role="list" class="workflow-path">
-                                <li class="workflow-step" data-state="@S("assess")">
-                                    <article class="workflow-node workflow-node--agent">
-                                        <header class="workflow-node-head">
-                                            <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-scales-3-line"></i></span>
-                                            <span class="workflow-node-title">Assess severity<span class="visually-hidden">@W("assess")</span></span>
-                                            <span class="workflow-node-meta">@M("assess", "Agent")</span>
-                                        </header>
-                                    </article>
-                                </li>
+                                <li class="workflow-step" data-state="@S("assess")">@Node("assess", "ri-scales-3-line", "Assess severity", "Agent")</li>
                             </ol>
                         </div>
                         <div class="workflow-branch">
                             <ol role="list" class="workflow-path">
-                                <li class="workflow-step" data-state="@S("categorise")">
-                                    <article class="workflow-node workflow-node--agent">
-                                        <header class="workflow-node-head">
-                                            <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-price-tag-3-line"></i></span>
-                                            <span class="workflow-node-title">Categorise<span class="visually-hidden">@W("categorise")</span></span>
-                                            <span class="workflow-node-meta">@M("categorise", "Agent")</span>
-                                        </header>
-                                    </article>
-                                </li>
+                                <li class="workflow-step" data-state="@S("categorise")">@Node("categorise", "ri-price-tag-3-line", "Categorise", "Agent")</li>
                             </ol>
                         </div>
                         <div class="workflow-branch">
                             <ol role="list" class="workflow-path">
-                                <li class="workflow-step" data-state="@S("related")">
-                                    <article class="workflow-node">
-                                        <header class="workflow-node-head">
-                                            <span class="workflow-node-icon series-4"><i class="ri-git-merge-line"></i></span>
-                                            <span class="workflow-node-title">Find related<span class="visually-hidden">@W("related")</span></span>
-                                            <span class="workflow-node-meta">@M("related", "Search")</span>
-                                        </header>
-                                    </article>
-                                </li>
-                                <li class="workflow-step" data-state="@S("pattern")">
-                                    <article class="workflow-node workflow-node--agent">
-                                        <header class="workflow-node-head">
-                                            <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-links-line"></i></span>
-                                            <span class="workflow-node-title">Link the pattern<span class="visually-hidden">@W("pattern")</span></span>
-                                            <span class="workflow-node-meta">@M("pattern", "Agent")</span>
-                                        </header>
-                                    </article>
-                                </li>
+                                <li class="workflow-step" data-state="@S("related")">@Node("related", "ri-git-merge-line", "Find related", "Search", "series-4")</li>
+                                <li class="workflow-step" data-state="@S("pattern")">@Node("pattern", "ri-links-line", "Link the pattern", "Agent")</li>
                             </ol>
                         </div>
                     </li>
-                    <li class="workflow-step" data-state="@S("route")">
-                        <article class="workflow-node workflow-node--agent">
-                            <header class="workflow-node-head">
-                                <span class="workflow-node-icon workflow-node-icon--agent"><i class="ri-route-line"></i></span>
-                                <span class="workflow-node-title">Decide where it goes<span class="visually-hidden">@W("route")</span></span>
-                                <span class="workflow-node-meta">@M("route", "Agent")</span>
-                            </header>
-                        </article>
-                    </li>
+                    <li class="workflow-step" data-state="@S("route")">@Node("route", "ri-route-line", "Decide where it goes", "Agent")</li>
                     <li class="workflow-fork workflow-fork--decision">
                         <div class="workflow-branch" data-state="@S("urgent")">
                             <span class="workflow-label">Urgent</span>
                             <ol role="list" class="workflow-path">
-                                <li class="workflow-step" data-state="@S("page")">
-                                    <article class="workflow-node">
-                                        <header class="workflow-node-head">
-                                            <span class="workflow-node-icon series-danger"><i class="ri-alarm-warning-line"></i></span>
-                                            <span class="workflow-node-title">Page on call<span class="visually-hidden">@W("page")</span></span>
-                                            <span class="workflow-node-meta">@M("page", "Push to the rota")</span>
-                                        </header>
-                                    </article>
-                                </li>
+                                <li class="workflow-step" data-state="@S("page")">@Node("page", "ri-alarm-warning-line", "Page on call", "Push to the rota", "series-danger")</li>
                             </ol>
                         </div>
                         <div class="workflow-branch" data-state="@S("later")">
                             <span class="workflow-label">Can wait</span>
                             <ol role="list" class="workflow-path">
-                                <li class="workflow-step">
-                                    <article class="workflow-node">
-                                        <header class="workflow-node-head">
-                                            <span class="workflow-node-icon series-3"><i class="ri-inbox-archive-line"></i></span>
-                                            <span class="workflow-node-title">Queue for the morning</span>
-                                            <span class="workflow-node-meta">Network team</span>
-                                        </header>
-                                    </article>
-                                </li>
+                                <li class="workflow-step">@Node("queue", "ri-inbox-archive-line", "Queue for the morning", "Network team", "series-3")</li>
                             </ol>
                         </div>
                     </li>
-                    <li class="workflow-step" data-state="@S("update")">
-                        <article class="workflow-node">
-                            <header class="workflow-node-head">
-                                <span class="workflow-node-icon series-2"><i class="ri-edit-box-line"></i></span>
-                                <span class="workflow-node-title">Update the ticket<span class="visually-hidden">@W("update")</span></span>
-                                <span class="workflow-node-meta">@M("update", "Priority, category, summary")</span>
-                            </header>
-                        </article>
-                    </li>
-                    <li class="workflow-step" data-state="@S("end")">
-                        <span class="workflow-end"><i class="ri-flag-line"></i><span>Handed over</span><span class="visually-hidden">@W("end")</span></span>
-                    </li>
+                    <li class="workflow-step" data-state="@S("update")">@Node("update", "ri-edit-box-line", "Update the ticket", "Priority, category, summary", "series-2")</li>
+                    <li class="workflow-step" data-state="@S("end")"><span class="workflow-end"><i class="ri-flag-line"></i><span>Handed over</span><span class="visually-hidden">@W("end")</span></span></li>
+                    <!-- /cut -->
                 </ol>
             </div>
         </li>
@@ -286,10 +134,10 @@
     <div class="card-body sedna-grid sedna-grid--lg">
         <section class="card">
             <div class="card-head">
-                <strong>The call</strong>
+                <h3>The call</h3>
                 <span class="health-badge @(OnTheLine ? "health-badge--live" : "health-badge--idle")"><span class="health-dot"></span><span>@(OnTheLine ? "On the line" : _said.Count == 0 ? "No call yet" : "Ended")</span></span>
             </div>
-            <div class="chat chat--flat sedna-scroll" role="log" aria-label="Call transcript" style="--scroll-max: 18.75rem">
+            <div class="chat chat--flat sedna-scroll" role="log" aria-live="polite" aria-label="Call transcript" style="--scroll-max: 18.75rem">
                 @foreach (var line in _said)
                 {
                     <div class="chat-message">
@@ -311,7 +159,7 @@
         </section>
         <section class="card">
             <div class="card-head">
-                <strong>Where the ticket goes</strong>
+                <h3>Where the ticket goes</h3>
                 @if (_options is not null)
                 {
                     <span class="badge badge-ai"><i class="ri-sparkling-2-line"></i><span>@(_decided ? "Decided by the agent" : "Weighing")</span></span>
@@ -355,6 +203,16 @@
 </div>
 
 @code {
+    // One step of either diagram. Without a tone of its own it is a step of an agent.
+    private RenderFragment Node(string step, string icon, string title, string meta, string? tone = null) =>
+        @<article class="workflow-node @(tone is null ? "workflow-node--agent" : null)">
+            <header class="workflow-node-head">
+                <span class="workflow-node-icon @(tone ?? "workflow-node-icon--agent")"><i class="@icon"></i></span>
+                <span class="workflow-node-title">@title<span class="visually-hidden">@W(step)</span></span>
+                <span class="workflow-node-meta">@M(step, meta)</span>
+            </header>
+        </article>;
+
     // What the automation has said so far. Each event it sends — a step's state, a line
     // of the call, a decision — is applied here, and Blazor renders the difference.
     // In an app the events arrive from the automation's HTTP step; here a script plays
@@ -415,6 +273,7 @@
         (2600, () => Say(false, "Alex Fischer, store 14 at Northwind Retail. None of our card terminals work.")),
         (1800, () => { Meta("identify", "Alex Fischer, store 14"); Set("identify", "done"); Set("talk", "running"); Set("ask", "running");
                        Now("Asking what the terminals show", "speaking"); }),
+        // cut: the other 16 events, in the same form
         (1200, () => { Say(true, "I'm sorry to hear that. What do the terminals show on screen?"); Set("ask", "done"); Set("listen", "waiting");
                        Now("Listening to the caller", "listening"); }),
         (2800, () => { Say(false, "“Host unreachable.” All four of them."); Set("listen", "done"); Set("lookup", "running");
@@ -444,6 +303,7 @@
         (3200, () => { Meta("page", "Acknowledged"); Set("page", "done"); Set("update", "running"); Now("Updating the ticket", "writing"); }),
         (1500, () => { Meta("update", "P1, store link, summary"); Set("update", "done"); Set("end", "done"); Meta("oncall", "Rin Nakamura"); Set("oncall", "done");
                        Now("Handed over to Rin Nakamura", "done"); }),
+        // /cut
     ];
     private (int Wait, Action Apply)[]? _script;
 
@@ -511,7 +371,7 @@
 
     private void Step()
     {
-        if (!Finished) Advance();
+        if (!_playing && !Finished) Advance();   // aria-disabled keeps the focus, and stops nothing itself
     }
 
     private void Advance()

@@ -18,8 +18,8 @@
       { "text": "More rows than one page should hold", "instead": "/table-large" },
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
-    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "6861901d3ccab953"
+    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "recover-from-a-failed-load", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
+    "stamp": "2a3fdbb3214a96d7"
   },
   {
     "page": "/table-editing",
@@ -36,7 +36,7 @@
       { "text": "A hierarchy of rows", "instead": "/table-large#tree-grid" }
     ],
     "goals": [ "edit-cells-in-place", "work-in-a-grid" ],
-    "stamp": "7e6866e5a5b94e43"
+    "stamp": "d494a5cb5ce76775"
   },
   {
     "page": "/table-large",
@@ -53,7 +53,7 @@
       { "text": "A table of a few dozen rows", "instead": "/table" }
     ],
     "goals": [ "filter-table-columns", "browse-thousands-of-rows", "expand-a-hierarchy-in-a-table" ],
-    "stamp": "0244b777a34ce323"
+    "stamp": "ec6e8e220a2628aa"
   },
   {
     "page": "/table-columns",
@@ -62,14 +62,14 @@
       { "page": "/menu", "how": "The column chooser is a menu of checkboxes behind a toolbar button." },
       { "page": "/toolbar", "how": "The chooser's button sits with the list's actions at the end of the toolbar." },
       { "page": "/drag-drop", "how": "Moving a column is the drag zone the library already has, along the header row." },
-      { "page": "/utility-scroll#horizontal", "how": "A .sedna-scroll-x around the fixed table, so it scrolls once the columns outgrow the box." }
+      { "page": "/utility-scroll#scrolling-sideways", "how": "A .sedna-scroll-x around the fixed table, so it scrolls once the columns outgrow the box." }
     ],
     "notFor": [
       { "text": "A table whose columns are the same for everyone", "instead": "/table#column-widths" },
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "06299c7df93f2bfd"
+    "stamp": "20a1145c7840c8c9"
   },
   {
     "page": "/filtering",
@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "19421b298d74ac28"
+    "stamp": "cbe09d7e6feefd54"
   },
   {
     "page": "/stat",
@@ -105,7 +105,7 @@
       { "text": "A figure over time", "instead": "/chart" }
     ],
     "goals": [ "show-a-key-figure", "show-usage-against-a-limit", "compare-with-last-period", "show-a-trend", "keep-working-through-an-outage", "see-how-things-stand", "lay-out-a-dashboard", "open-a-page-from-a-card" ],
-    "stamp": "7eb1328b7d9970e8"
+    "stamp": "4d47ff2cd655f592"
   },
   {
     "page": "/bars",
@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "d3da159daa4e0f5f"
+    "stamp": "0dc973777f5dfc69"
   },
   {
     "page": "/sparkline",
@@ -136,16 +136,16 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "show-a-key-figure", "show-a-trend" ],
-    "stamp": "07052e89eefe3ae0"
+    "stamp": "e2df63a780e5451f"
   },
   {
     "page": "/tracker",
     "useFor": "What happened in each slot of a period: a row of blocks in the tone of each day or run, or a grid of cells whose step says how much.",
     "combineWith": [
       { "page": "/hover-hints", "how": "Each block's detail is its data-tip." },
-      { "page": "/bars#three-thicknesses", "how": "A .meter-scale under the row for how far back it goes, and a .stack-bar-legend naming the tones." },
+      { "page": "/bars#value-against-thresholds", "how": "A .meter-scale under the row for how far back it goes, and a .stack-bar-legend naming the tones." },
       { "page": "/list", "how": "A small tracker per row, for a list of hosts or runners." },
-      { "page": "/utility-scroll#horizontal", "how": "A year of heatmap is wider than a phone; put it in a scroller." }
+      { "page": "/utility-scroll#scrolling-sideways", "how": "A year of heatmap is wider than a phone; put it in a scroller." }
     ],
     "notFor": [
       { "text": "A figure that moves continuously", "instead": "/sparkline" },
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "2449f786968dedbc"
+    "stamp": "d71ea24a12f10f61"
   },
   {
     "page": "/calendar",
@@ -172,7 +172,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "a6dd04e980c44e84"
+    "stamp": "f51d6a290fc2f471"
   },
   {
     "page": "/calendar-agenda",
@@ -181,7 +181,7 @@
       { "page": "/calendar", "how": "The month, week and timeline the agenda lists and the drags happen on." },
       { "page": "/drag-drop", "how": "Moving an event is the library's drag and drop: a drop event the app answers by changing the date." },
       { "page": "/popover", "how": "The rest of a busy day, opened from its +N more." },
-      { "page": "/utility-scroll#vertical", "how": "An agenda in a scroller with a height keeps each day's heading pinned." },
+      { "page": "/utility-scroll#scrolling-down", "how": "An agenda in a scroller with a height keeps each day's heading pinned." },
       { "page": "/card", "how": "An agenda straight in a card, or in a scroller in one, takes .cal-agenda--flush, so the card draws the only frame." }
     ],
     "notFor": [
@@ -189,7 +189,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "47691abab3ba55fc"
+    "stamp": "3cbe13dcf7a645e9"
   },
   {
     "page": "/pager",
@@ -206,14 +206,14 @@
       { "text": "Saying where a page sits in a hierarchy", "instead": "/breadcrumbs" }
     ],
     "goals": [ "compare-records", "page-through-results", "find-a-record-on-a-list-page", "search-everything" ],
-    "stamp": "9db4e2bc55c8519d"
+    "stamp": "d37219336363ccdc"
   },
   {
     "page": "/chart",
     "useFor": "Figures over time or across categories — lines, areas, columns, bars, pies, donuts and scatters — drawn from a table the app writes.",
     "combineWith": [
       { "page": "/card#head-body-and-foot", "how": "A chart is the body of a card titled with what it shows; the legend and its toggles sit in the card head or foot." },
-      { "page": "/skeleton#charts", "how": "The chart's own wait covers it until the drawing is there." },
+      { "page": "/skeleton#skeleton-of-a-chart", "how": "The chart's own wait covers it until the drawing is there." },
       { "page": "/empty-state", "how": "No data and a failed load, said in the chart's place in the app's words." },
       { "page": "/hover-hints", "how": "With no tooltip of the app's, the hover-hint bubble says the category, the series and the value." }
     ],
@@ -224,7 +224,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "c0031e736e5a98e4"
+    "stamp": "e0fd29449941391d"
   },
   {
     "page": "/graph",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "46f45c7fcc02831d"
+    "stamp": "b3c3dd0ba628a28b"
   },
   {
     "page": "/graph-layouts",
@@ -250,14 +250,14 @@
     "combineWith": [
       { "page": "/graph", "how": "The records and the frame the layout places." },
       { "page": "/segmented", "how": "A control that switches layouts on one graph." },
-      { "page": "/graph-plugins#hierarchies", "how": "The tree and flow layouts load their plugin the first time they run." }
+      { "page": "/graph-plugins#folding-a-hierarchy", "how": "The tree and flow layouts load their plugin the first time they run." }
     ],
     "notFor": [
       { "text": "A run whose steps follow one another", "instead": "/workflow" },
       { "text": "A strict parent and child hierarchy read in order", "instead": "/tree" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart" ],
-    "stamp": "02ae6d17bb01b7bb"
+    "stamp": "aab900e832ec8745"
   },
   {
     "page": "/graph-exploring",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "24e6848d6422d600"
+    "stamp": "bf9069e8ba91ef4c"
   },
   {
     "page": "/graph-plugins",
@@ -288,7 +288,7 @@
       { "text": "Reordering items in a list by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records" ],
-    "stamp": "2cf93d690b3a4297"
+    "stamp": "b4a5227d3c883557"
   },
   {
     "page": "/graph-gallery",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "8d7d559db6acda89"
+    "stamp": "ae48dd3a35a39eed"
   },
   {
     "page": "/graph-blazor",
@@ -318,7 +318,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "d8d24758408820f4"
+    "stamp": "8c96ab299cdea6b7"
   },
   {
     "page": "/workflow",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "9036a9c1c84bbadc"
+    "stamp": "930849835be384a3"
   },
   {
     "page": "/workflow-run",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "75eec013ce80f0f8"
+    "stamp": "f5f39cbc71772ca9"
   }
 ]

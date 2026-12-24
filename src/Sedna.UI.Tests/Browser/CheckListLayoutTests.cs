@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A field of checkboxes, measured: a fieldset that draws no browser frame and keeps its legend in
@@ -31,10 +31,9 @@ public class CheckListLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_field_fieldset_has_no_browser_frame_and_its_legend_sits_in_the_column_as_a_label_does()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field);
 
         var failures = await page.EvaluateAsync<string[]>("""
@@ -64,10 +63,9 @@ public class CheckListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_keeps_its_box_on_the_names_line_and_a_loading_row_is_as_tall_as_an_item()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field);
 
         var failures = await page.EvaluateAsync<string[]>("""
@@ -110,10 +108,9 @@ public class CheckListLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_message_between_an_option_and_its_block_keeps_the_indent_and_the_state()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dependents);
 
         const string Starts = """
@@ -127,17 +124,16 @@ public class CheckListLayoutTests : ScriptTestBase
         await page.UncheckAsync("#ck");
         var off = await page.EvaluateAsync<string[]>("""
             () => [getComputedStyle(document.getElementById('sw-dep')).display,
-                   getComputedStyle(document.getElementById('ck-dep')).opacity,
+                   (getComputedStyle(document.getElementById('ck-dep')).getPropertyValue('--fg') === getComputedStyle(document.documentElement).getPropertyValue('--disabled-fg') ? 'dimmed' : 'plain') + ' ' + getComputedStyle(document.getElementById('ck-dep')).opacity,
                    String(document.getElementById('ck-dep').inert)]
             """);
-        Assert.Equal(["none", "0.45", "true"], off);
+        Assert.Equal(["none", "dimmed 1", "true"], off);
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_off_dependent_applies_while_its_option_is_off()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dependents);
 
         const string State = """
@@ -146,31 +142,30 @@ public class CheckListLayoutTests : ScriptTestBase
                 input.focus();
                 const focusable = document.activeElement === input;
                 input.blur();
-                return [getComputedStyle(document.getElementById('every-dep')).opacity,
+                return [(getComputedStyle(document.getElementById('every-dep')).getPropertyValue('--fg') === getComputedStyle(document.documentElement).getPropertyValue('--disabled-fg') ? 'dimmed' : 'plain') + ' ' + getComputedStyle(document.getElementById('every-dep')).opacity,
                         String(focusable),
                         getComputedStyle(document.getElementById('every-2-dep')).display];
             }
             """;
-        Assert.Equal(["1", "true", "flex"], await page.EvaluateAsync<string[]>(State));
+        Assert.Equal(["plain 1", "true", "flex"], await page.EvaluateAsync<string[]>(State));
         var start = await page.EvaluateAsync<double[]>(
             "() => ['every-dep', 'every-label'].map(id => document.getElementById(id).getBoundingClientRect().left)");
         Assert.Equal(start[1], start[0], 0.01);
 
         await page.CheckAsync("#every");
         await page.CheckAsync("#every-2");
-        Assert.Equal(["0.45", "false", "none"], await page.EvaluateAsync<string[]>(State));
+        Assert.Equal(["dimmed 1", "false", "none"], await page.EvaluateAsync<string[]>(State));
 
         await page.UncheckAsync("#every");
-        Assert.Equal("1", (await page.EvaluateAsync<string[]>(State))[0]);
+        Assert.Equal("plain 1", (await page.EvaluateAsync<string[]>(State))[0]);
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", 256)]
     [InlineData("style=\"--check-list-max: 10rem\"", 160)]
     public async Task A_long_list_is_held_to_its_height_and_scrolls(string style, double height)
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(1, 30).Select(i =>
             $"""<label class="form-check"><input type="checkbox" name="hosts" value="{i}" /> <span>build-runner-{i:00}</span></label>"""));
         var (page, errors) = await OpenStyled($"""
@@ -207,10 +202,9 @@ public class CheckListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_rejected_box_and_a_ticked_card_take_their_edges()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="padding:20px; width:420px; display:flex; flex-direction:column; gap:12px">
               <label class="form-check"><input type="checkbox" id="bad" aria-invalid="true" /> <span>Operations</span></label>
@@ -292,10 +286,9 @@ public class CheckListLayoutTests : ScriptTestBase
             (All, Mixed, Count, Ticked, Changes) = (all, mixed, count, ticked, changes);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Select_all_follows_its_items_and_the_count_says_how_many()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Behaviour);
         await Js.Run(page, "() => { window.changes = []; document.addEventListener('change', e => window.changes.push(e.target.id)); }");
 
@@ -325,10 +318,9 @@ public class CheckListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_exclusive_option_clears_the_rest_and_is_cleared_by_them()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Behaviour);
         await Js.Run(page, "() => { window.changes = []; document.addEventListener('change', e => window.changes.push(e.target.id)); }");
 
@@ -352,10 +344,9 @@ public class CheckListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_box_the_app_renders_as_mixed_is_indeterminate_to_match()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <label class="form-check"><input type="checkbox" id="m" aria-checked="mixed" /> <span>Every warehouse</span></label>
             <label class="form-check"><input type="checkbox" id="p" /> <span>Every team</span></label>
@@ -371,10 +362,9 @@ public class CheckListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Items_added_by_a_render_are_counted()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Behaviour);
 
         await Js.Run(page, """

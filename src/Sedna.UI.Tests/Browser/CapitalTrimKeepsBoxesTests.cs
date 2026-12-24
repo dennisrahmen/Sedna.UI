@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Centring a word's capitals changes where the word is drawn and never the size of a box.
@@ -32,11 +32,10 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task A_box_an_author_pads_is_the_size_it_is_without_the_rule(string tag, string style)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($$"""
             <div style="padding:24px; width:480px">
               <div id="plain" style="display:flex; align-items:flex-start; gap:8px"><{{tag}} style="{{style}}">Capitals</{{tag}}></div>
@@ -66,11 +65,10 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     /// A label in a library row that wraps is as tall as its lines, as it is without the trim: the trim takes the half-leading from the
     /// first line and the last, and what gives it back is the same whether there is one line or several.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(RowTags))]
     public async Task A_label_in_a_library_row_that_wraps_keeps_its_box(string tag)
     {
-        if (NoBrowser) return;
         const string words = "Capitals set over several lines of a narrow column so that they wrap more than once";
         var (page, errors) = await OpenStyled($$"""
             <div style="padding:24px; width:480px">
@@ -91,7 +89,7 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     /// A component's own box is the size it is whatever utility follows its class: the label rule is for a tag with no class or a
     /// utility first, and a badge, an avatar or a stale note with <c>sedna-shrink-0</c> after its class is the component's.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("span", "badge")]
     [InlineData("span", "badge badge--lg")]
     [InlineData("span", "avatar avatar--sm")]
@@ -101,7 +99,6 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     [InlineData("span", "text-truncate")]
     public async Task A_component_with_a_utility_after_its_class_keeps_the_box_it_has_without_it(string tag, string classes)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($$"""
             <div style="padding:24px; width:600px">
               <div class="sedna-row" id="plain"><{{tag}} id="t" class="{{classes}}">Capitals</{{tag}}></div>
@@ -139,11 +136,10 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     /// after its class: <c>text-mono</c> and <c>code</c> are centred in a row, and neither may take the component's padding or size
     /// with it.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Components))]
     public async Task A_component_has_the_same_box_in_a_row_as_outside_it_whatever_utility_it_carries(string tag, string classes)
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Utilities.Select((u, i) =>
             $"<div class=\"sedna-row\"><{tag} id=\"i{i}\" class=\"{classes} {u}\">Capitals</{tag}></div>" +
             $"<div style=\"display:flex;align-items:center;gap:var(--space-4)\"><{tag} id=\"o{i}\" class=\"{classes} {u}\">Capitals</{tag}></div>"));
@@ -163,11 +159,10 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     }
 
     /// <summary>In a library row, where the trim is given, the box is the size it is without it.</summary>
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(RowTags))]
     public async Task A_label_in_a_library_row_is_trimmed_and_keeps_its_box(string tag)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($$"""
             <div style="padding:24px; width:480px">
               <div class="sedna-row" id="plain"><{{tag}}>Capitals</{{tag}}></div>
@@ -190,7 +185,7 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     /// or its capitals and their half-leading, and a descender or an accent that passes that is ink the box has no right to cut.
     /// The same label with its overflow visible draws the same pixels, at any root size.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("brand", 16)]
     [InlineData("brand", 32)]
     [InlineData("truncate-in-row", 16)]
@@ -200,7 +195,6 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
     [InlineData("topbar-state", 32)]
     public async Task A_label_that_ends_in_an_ellipsis_loses_no_ink_to_its_box(string case_, int root)
     {
-        if (NoBrowser) return;
         const string text = "Dispatch Console gjpqy";
         var markup = case_ switch
         {
@@ -216,7 +210,7 @@ public class CapitalTrimKeepsBoxesTests : ScriptTestBase
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
         // Only the label's own ink is compared: what is drawn round it — a chip's border, a bar's fill — is left out of both pictures.
-        await Js.Run(page, "() => { for (let a = document.getElementById('t').parentElement; a && a !== document.body; a = a.parentElement) { a.style.background = 'none'; a.style.borderStyle = 'hidden'; a.style.boxShadow = 'none'; } }");
+        await Js.Run(page, "() => { for (let a = document.getElementById('t').parentElement; a && a !== document.body; a = a.parentElement) { a.style.transition = 'none'; a.style.background = 'none'; a.style.borderStyle = 'hidden'; a.style.boxShadow = 'none'; } }");
         var box = await page.Locator("#t").BoundingBoxAsync();
         var clip = new Microsoft.Playwright.Clip { X = box!.X - 12, Y = box.Y - 12, Width = box.Width + 24, Height = box.Height + 24 };
         var cut = await page.ScreenshotAsync(new() { Clip = clip });

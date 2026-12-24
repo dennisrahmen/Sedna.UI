@@ -81,7 +81,7 @@
     transition: color var(--motion-fast);
 }
 .reasoning > summary:hover { color: var(--fg); }
-.reasoning > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-small); }
+.reasoning > summary:focus-visible { border-radius: var(--radius-small); }
 .reasoning-chevron { inline-size: 1.25rem; text-align: center; font-size: var(--text-6); transition: rotate var(--motion-fast); }
 .reasoning[open] .reasoning-chevron { rotate: 90deg; }
 .reasoning-body {
@@ -202,7 +202,10 @@
     font-size: var(--text-8);
 }
 .agent-approval-title { display: grid; gap: var(--space-1); min-inline-size: 0; }
-.agent-approval-title > strong { font-size: var(--text-5); }
+.agent-approval-title > strong,
+.agent-approval-title > h2,
+.agent-approval-title > h3,
+.agent-approval-title > h4 { margin: 0; font-size: var(--text-5); }
 .agent-approval-title > span { color: var(--muted); font-size: var(--text-3); }
 /* One change the agent wants to make: what, from, to. */
 .agent-approval-change {
@@ -221,7 +224,7 @@
 .agent-approval-change > s,
 .agent-approval-change > i { color: var(--muted); }
 .agent-approval-change > strong { color: var(--fg); }
-.agent-approval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); inline-size: 100%; }
+.agent-approval-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-4); inline-size: 100%; }
 .agent-approval-result { display: none; align-items: center; gap: var(--space-3); inline-size: 100%; font-size: var(--text-4); font-weight: 600; }
 .agent-approval[data-state] .agent-approval-actions { display: none; }
 .agent-approval[data-state] .agent-approval-result { display: flex; }

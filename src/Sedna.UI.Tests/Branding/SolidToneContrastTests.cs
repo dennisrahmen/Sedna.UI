@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// Every tone's filled emphasis — <c>.btn--solid</c>, <c>.badge--solid</c>, <c>.alert--solid</c> —

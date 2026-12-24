@@ -1,0 +1,10 @@
+{
+  "release": "0.17.0",
+  "from": "0.16.0",
+  "about": "The grids no longer name what goes in them.",
+  "changes": [
+    { "kind": "class", "old": "card-grid", "new": ["sedna-grid"] },
+    { "kind": "class", "old": "card-masonry", "new": ["sedna-grid", "sedna-grid--fit", "sedna-grid--lg", "sedna-start"] },
+    { "kind": "class", "old": "field-grid", "new": ["sedna-grid", "sedna-grid--sm", "sedna-grid--fit"] }
+  ]
+}

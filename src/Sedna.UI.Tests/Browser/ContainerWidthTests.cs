@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A content component follows the width it is given, not the window's: a transfer in a
@@ -18,12 +18,11 @@ public class ContainerWidthTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(400, true)]
     [InlineData(900, false)]
     public async Task A_transfer_stacks_by_its_own_width(int width, bool stacked)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Transfer(width));
         await page.SetViewportSizeAsync(1400, 800);
 

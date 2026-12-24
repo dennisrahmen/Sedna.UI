@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What says a field has the keyboard, a combo's match is found, a tile is chosen and a word changed
@@ -38,7 +38,7 @@ public class FieldStateMarkTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("input", "input")]
     [InlineData("select", "select")]
     [InlineData("group", "group-input")]
@@ -51,15 +51,15 @@ public class FieldStateMarkTests : ScriptTestBase
     [InlineData("palette", "palette")]
     public async Task Every_field_family_rings_in_the_one_field_ring_token(string box, string focus)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fields, extraHead: "<style>*, *::before, *::after { transition: none !important; }</style>");
         await page.EvaluateAsync<object?>("() => document.documentElement.style.setProperty('--field-ring', 'rgb(1, 2, 3)')");
         // A key first, so what the script focuses next is focused the way the keyboard does.
         await page.Keyboard.PressAsync(Keys.Tab);
         await page.EvaluateAsync<object?>("id => document.getElementById(id).focus()", focus);
 
-        var shadow = await page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).boxShadow", box);
-        Assert.Contains("rgb(1, 2, 3)", await ColourReader.Colours(page, shadow));
+        var ring = await page.EvaluateAsync<string[]>("id => { const s = getComputedStyle(document.getElementById(id)); return [s.outlineStyle, s.outlineColor]; }", box);
+        Assert.Equal("solid", ring[0]);
+        Assert.Contains("rgb(1, 2, 3)", await ColourReader.Colours(page, ring[1]));
     }
 
     /// <summary>
@@ -71,7 +71,7 @@ public class FieldStateMarkTests : ScriptTestBase
     private static readonly Dictionary<string, string> Fixtured = new(StringComparer.Ordinal)
     {
         ["form-input"] = "input", ["form-select"] = "select", ["input-group"] = "group", ["form-combo-box"] = "combo",
-        ["listbox"] = "listbox", ["editor"] = "editor", ["form-color"] = "colour", ["form-code"] = "code", ["form-code-input"] = "code",
+        ["listbox"] = "listbox", ["editor"] = "editor", ["form-color"] = "colour", ["form-code-input"] = "code",
         ["search-input"] = "search", ["palette-input"] = "palette",
         // Rung by the box that holds them, which the same fixtures cover.
         ["md-input"] = "", ["nav-filter-input"] = "", ["chat-composer--prompt"] = "",
@@ -102,7 +102,7 @@ public class FieldStateMarkTests : ScriptTestBase
 
         Assert.True(families.Count >= 10, "The scan found too few families to be looking at the field rules.");
         var plain = families.Where(f => !f.Value && f.Key != "cell-editor").Select(f => f.Key).ToList();
-        var unfixtured = families.Keys.Where(k => !Fixtured.ContainsKey(k)).ToList();
+        var unfixtured = Exemptions.Apply(nameof(Fixtured), families.Keys, Fixtured.Keys);
         Assert.True(plain.Count == 0, "These field families do not ring in --field-ring when focused: " + string.Join(", ", plain));
         Assert.True(unfixtured.Count == 0, "These field families have no fixture in Every_field_family_rings_in_the_one_field_ring_token: " + string.Join(", ", unfixtured));
     }
@@ -116,38 +116,46 @@ public class FieldStateMarkTests : ScriptTestBase
         Assert.Matches(@"text-decoration\s*:\s*underline", rule.Groups["body"].Value);
     }
 
-    [Theory]
+    private const string Tiles = """
+        <div class="choice-tiles" role="radiogroup" aria-label="Layout">
+          <label class="choice-tile" id="a"><input type="radio" name="l" checked><span class="choice-tile-title">Stage</span></label>
+          <label class="choice-tile" id="b"><input type="radio" name="l"><span class="choice-tile-title">Grid</span></label>
+        </div>
+        """;
+
+    private const string TileMark = "id => getComputedStyle(document.getElementById(id), '::after').content";
+
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task A_chosen_tile_carries_a_tick_and_a_plain_one_does_not(string variant)
     {
-        if (NoBrowser) return;
-        var (page, _) = await OpenStyled("""
-            <div class="choice-tiles" role="radiogroup" aria-label="Layout">
-              <label class="choice-tile" id="a"><input type="radio" name="l" checked><span class="choice-tile-title">Stage</span></label>
-              <label class="choice-tile" id="b"><input type="radio" name="l"><span class="choice-tile-title">Grid</span></label>
-            </div>
-            """);
+        var (page, _) = await OpenStyled(Tiles);
         await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
 
-        string After(string id) => page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id), '::after').content", id).GetAwaiter().GetResult();
-        Assert.Contains("✓", After("a"), StringComparison.Ordinal);
-        Assert.DoesNotContain("✓", After("b"), StringComparison.Ordinal);
+        Assert.Contains("✓", await page.EvaluateAsync<string>(TileMark, "a"), StringComparison.Ordinal);
+        Assert.DoesNotContain("✓", await page.EvaluateAsync<string>(TileMark, "b"), StringComparison.Ordinal);
+    }
 
-        // Chosen is a mark and not only a colour: it stays in a forced palette, where the tile's edge is one pixel.
-        if (!BrowserEngine.EmulatesForcedColors) return;
+    /// <summary>Chosen is a mark and not only a colour: it stays in a forced palette, where the tile's edge is one pixel.</summary>
+    [BrowserTheory(Needs = Capability.ForcedColors)]
+    [InlineData("dark")]
+    [InlineData("light")]
+    public async Task A_chosen_tile_keeps_its_tick_in_forced_colours(string variant)
+    {
+        var (page, _) = await OpenStyled(Tiles);
+        await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
         await page.EmulateMediaAsync(new() { ForcedColors = Microsoft.Playwright.ForcedColors.Active });
-        Assert.Contains("✓", After("a"), StringComparison.Ordinal);
+        Assert.Contains("✓", await page.EvaluateAsync<string>(TileMark, "a"), StringComparison.Ordinal);
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('a'), '::after').forcedColorAdjust"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark", "more")]
     [InlineData("light", "more")]
     [InlineData("dark", "")]
     public async Task A_changed_word_has_an_edge_in_a_contrast_mode_only(string variant, string contrast)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <table class="table diff"><tr class="diff-add"><td class="diff-code">image: orders:<ins id="ins">1.5</ins></td></tr>
             <tr class="diff-del"><td class="diff-code">image: orders:<del id="del">1.4</del></td></tr></table>

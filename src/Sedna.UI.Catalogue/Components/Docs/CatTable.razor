@@ -1,0 +1,12 @@
+@* A reference table in a page's text: the library's table in a card, whose rows become
+   blocks where it is narrow, each cell under its data-label. *@
+<div class="card sedna-mb-20">
+    <div class="cat-table">
+        <table class="table table--stack">@ChildContent</table>
+    </div>
+</div>
+
+@code {
+    /// <summary>A <c>thead</c> and a <c>tbody</c>, each cell with the <c>data-label</c> of its column.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+}

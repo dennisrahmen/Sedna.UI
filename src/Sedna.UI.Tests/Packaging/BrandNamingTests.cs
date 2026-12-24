@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// No trace of the pre-Sedna brand survives in anything that ships.
@@ -42,12 +42,24 @@ public class BrandNamingTests
         @"\bdr-|DR\\?\.Simple_UI|DrSimpleUi|drSimpleUi|drui\.|@layer\s+dr\.|\bdr\.(tokens|base|frame|paint|utilities|overrides)\b",
         RegexOptions.Compiled);
 
-    private static string[] ShippedAssets() =>
-    [
-        Assets.CssPath, Assets.JsPath, Assets.BootJsPath, Assets.TokensPath,
-        // The commented copies ship in the package too.
-        Assets.Readable("Sedna.UI.css"), Assets.Readable("Sedna.UI.js"),
-    ];
+    /// <summary>
+    /// Every text file the package ships from <c>wwwroot/</c> and <c>readable/</c>, but the
+    /// vendored libraries: their text is other people's.
+    /// </summary>
+    private static List<string> ShippedAssets()
+    {
+        var library = Path.Combine(Assets.WwwrootDir, "lib") + Path.DirectorySeparatorChar;
+        var files = Directory.EnumerateFiles(Assets.WwwrootDir, "*", SearchOption.AllDirectories)
+            .Where(f => !f.StartsWith(library, StringComparison.Ordinal))
+            .Concat(Directory.EnumerateFiles(Path.GetDirectoryName(Assets.Readable("Sedna.UI.js"))!, "*", SearchOption.AllDirectories))
+            .Where(f => Path.GetExtension(f) is ".css" or ".js" or ".json" or ".svg" or ".txt" or ".md" or ".html" or ".webmanifest")
+            .ToList();
+        Assert.Contains(Assets.CssPath, files);
+        Assert.Contains(Assets.BootJsPath, files);
+        Assert.Contains(Assets.TokensPath, files);
+        Assert.Contains(Assets.Readable("Sedna.UI.orb.js"), files);
+        return files;
+    }
 
     [Fact]
     public void No_shipped_asset_carries_the_old_brand() => AssertAllClean(ShippedAssets());
@@ -56,7 +68,7 @@ public class BrandNamingTests
     /// Every <c>.cs</c> file in the library project, build output excluded.
     /// </summary>
     /// <remarks>
-    /// <see cref="ShippedAssets"/> only covers the four generated static files, but
+    /// <see cref="ShippedAssets"/> only covers the static files, but
     /// this source compiles into the shipped <c>Sedna.UI.dll</c>, and
     /// <c>GenerateDocumentationFile</c> packs its XML doc comments into
     /// <c>Sedna.UI.xml</c> inside the .nupkg. A stale <c>&lt;see cref="DrSimpleUiOptions"/&gt;</c>
@@ -74,7 +86,7 @@ public class BrandNamingTests
     public void No_library_source_file_carries_the_old_brand() => AssertAllClean(LibrarySourceFiles());
 
     /// <summary>
-    /// Every build script, minus one permanent exception.
+    /// Every build script.
     /// </summary>
     /// <remarks>
     /// This is where the motivating near-miss for the escaped-dot widening on
@@ -85,35 +97,15 @@ public class BrandNamingTests
     /// files with it.
     /// </remarks>
     private static IEnumerable<string> BuildScripts() =>
-        Directory.EnumerateFiles(Path.Combine(Assets.RepoRoot, "build"), "*.sh")
-            .Where(path => Path.GetFileName(path) != PermanentlyExemptBuildScript);
-
-    /// <summary>
-    /// <c>build/css-path.sh</c> hard-codes
-    /// <c>src/DR.Simple_UI/wwwroot/css/DR.Simple_UI.css</c> as the path the
-    /// stylesheet lived at before the rename (see that file's own header comment) —
-    /// permanently, because an old git tag needs its old path to keep resolving.
-    /// This exception never retires: unlike a scan that catches a leftover and gets
-    /// cleaned up once the rename is complete, this file's job is to keep naming the
-    /// old brand forever, for every future git tag older than the rename.
-    /// </summary>
-    private const string PermanentlyExemptBuildScript = "css-path.sh";
+        Directory.EnumerateFiles(Path.Combine(Assets.RepoRoot, "build"))
+            .Where(path => Path.GetExtension(path) is ".sh" or ".py");
 
     [Fact]
     public void No_build_script_carries_the_old_brand() => AssertAllClean(BuildScripts());
 
-    /// <summary>
-    /// The fix for a match in a generated bundle lives upstream, in its part files —
-    /// never in the bundle itself, which the CLAUDE.md Global Constraint forbids
-    /// hand-editing.
-    /// </summary>
-    private static readonly Dictionary<string, string> BundleFixHints = new(StringComparer.Ordinal)
-    {
-        [Assets.CssPath] = "Fix the source in css-parts/, then rerun build/bundle-css.sh — never edit this generated file directly.",
-        [Assets.JsPath] = "Fix the source in js-parts/, then rerun build/bundle-js.sh — never edit this generated file directly.",
-        [Assets.Readable("Sedna.UI.css")] = "Fix the source in css-parts/, then rerun build/bundle-css.sh — never edit this generated file directly.",
-        [Assets.Readable("Sedna.UI.js")] = "Fix the source in js-parts/, then rerun build/bundle-js.sh — never edit this generated file directly.",
-    };
+    /// <summary>A generated file is corrected in its parts, never by hand.</summary>
+    private static string Hint(string path) =>
+        Bundles.All.FirstOrDefault(b => b.Name == Path.GetFileName(path)) is { } b ? $" Fix the source in {b.Parts}/, then rerun {b.Generator}." : "";
 
     private static bool IsBuildOutput(string path) =>
         path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
@@ -134,8 +126,7 @@ public class BrandNamingTests
                 .ToList();
             if (found.Count == 0) continue;
 
-            var hint = BundleFixHints.TryGetValue(path, out var text) ? " " + text : "";
-            problems.Add($"{Path.GetRelativePath(Assets.RepoRoot, path)} still carries: {string.Join(", ", found)}.{hint}");
+            problems.Add($"{Path.GetRelativePath(Assets.RepoRoot, path)} still carries: {string.Join(", ", found)}.{Hint(path)}");
         }
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));

@@ -27,16 +27,20 @@
                 <li data-node="storefront" data-kind="service" data-tone="2" data-icon="ri-store-2-line" data-hub>Storefront</li>
                 <li data-node="checkout" data-kind="service" data-tone="2" data-icon="ri-shopping-cart-2-line">Checkout API</li>
                 <li data-node="orders" data-kind="service" data-tone="2" data-icon="ri-file-list-3-line">Orders API</li>
+                <!-- cut: 6 more records like these -->
                 <li data-node="payments" data-kind="service" data-tone="2" data-icon="ri-bank-card-line">Payments API</li>
                 <li data-node="catalogue" data-kind="service" data-tone="2" data-icon="ri-book-2-line">Catalogue API</li>
                 <li data-node="search" data-kind="service" data-tone="2" data-icon="ri-search-line">Search API</li>
                 <li data-node="accounts" data-kind="service" data-tone="2" data-icon="ri-user-line">Accounts API</li>
                 <li data-node="shipping" data-kind="service" data-tone="2" data-icon="ri-truck-line">Shipping API</li>
                 <li data-node="notify" data-kind="service" data-tone="2" data-icon="ri-notification-3-line">Notifications</li>
+                <!-- /cut -->
                 <li data-node="orders-db" data-kind="database" data-tone="4" data-shape="square" data-icon="ri-database-2-line">Orders database</li>
+                <!-- cut: 3 more records like these -->
                 <li data-node="catalogue-db" data-kind="database" data-tone="4" data-shape="square" data-icon="ri-database-2-line">Catalogue database</li>
                 <li data-node="accounts-db" data-kind="database" data-tone="4" data-shape="square" data-icon="ri-database-2-line">Accounts database</li>
                 <li data-node="search-index" data-kind="database" data-tone="4" data-shape="square" data-icon="ri-database-2-line">Search index</li>
+                <!-- /cut -->
                 <li data-node="order-events" data-kind="queue" data-tone="5" data-shape="diamond" data-icon="ri-stack-line">Order events</li>
                 <li data-node="mail-queue" data-kind="queue" data-tone="5" data-shape="diamond" data-icon="ri-stack-line">Mail queue</li>
                 <li data-node="price-import" data-kind="job" data-tone="3" data-shape="triangle" data-icon="ri-timer-line">Nightly price import</li>
@@ -46,14 +50,17 @@
                 <li data-node="mail-relay" data-kind="external" data-tone="6" data-shape="hexagon" data-icon="ri-global-line">Mail relay</li>
 
                 <li data-edge data-source="storefront" data-target="checkout" data-label="calls">The storefront calls the checkout API</li>
+                <!-- cut: 3 more links like these -->
                 <li data-edge data-source="storefront" data-target="catalogue" data-label="calls">The storefront calls the catalogue API</li>
                 <li data-edge data-source="storefront" data-target="search" data-label="calls">The storefront calls the search API</li>
                 <li data-edge data-source="storefront" data-target="accounts" data-label="calls">The storefront calls the accounts API</li>
+                <!-- /cut -->
                 <li data-edge data-source="checkout" data-target="orders" data-label="places">The checkout API places orders</li>
                 <li data-edge data-source="checkout" data-target="payments" data-label="charges">The checkout API charges through the payments API</li>
                 <li data-edge data-source="checkout" data-target="shipping" data-label="quotes">The checkout API asks the shipping API for a quote</li>
                 <li data-edge data-source="orders" data-target="orders-db" data-label="writes">The orders API writes the orders database</li>
                 <li data-edge data-source="orders" data-target="order-events" data-label="publishes">The orders API publishes order events</li>
+                <!-- cut: 13 more links like these -->
                 <li data-edge data-source="order-events" data-target="notify" data-label="feeds">Order events feed the notifications service</li>
                 <li data-edge data-source="order-events" data-target="shipping" data-label="feeds">Order events feed the shipping API</li>
                 <li data-edge data-source="notify" data-target="mail-queue" data-label="enqueues">Notifications put mail on the mail queue</li>
@@ -67,16 +74,17 @@
                 <li data-edge data-source="price-import" data-target="search-index" data-label="rebuilds">The nightly price import rebuilds the search index</li>
                 <li data-edge data-source="cart-reminder" data-target="orders-db" data-label="reads">The abandoned-cart reminder reads the orders database</li>
                 <li data-edge data-source="cart-reminder" data-target="mail-queue" data-label="enqueues">The abandoned-cart reminder puts mail on the mail queue</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
             </div>
             <div class="graph-wait skeleton skeleton-block"></div>
             <div class="graph-empty graph-empty--filtered empty-state">
-                <svg class="state-art" aria-hidden="true"><use href="#filtered-out" /></svg>
+                <svg class="state-art" aria-hidden="true"><use href="#sedna-state-filtered-out" /></svg>
                 <span class="empty-state-title">Switch a kind back on to see the graph</span>
                 <p>Every kind is switched off.</p>
                 <button class="btn btn--sm" type="button" data-graph-action="reset"><i class="ri-filter-off-line"></i> <span>Show every kind</span></button>

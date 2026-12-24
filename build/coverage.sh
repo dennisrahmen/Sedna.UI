@@ -31,6 +31,10 @@
 # Runs on bash 3.2.
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "--out= --name= --project= --no-build --results= --gate --gate-only --base= --markdown= --partial" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/artifacts/coverage"
 NAME=""
@@ -58,8 +62,6 @@ while [ $# -gt 0 ]; do
         --markdown) MARKDOWN="$2"; shift 2 ;;
         --partial) PARTIAL=1; shift ;;
         --) shift; EXTRA=("$@"); break ;;
-        -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *) echo "coverage.sh: unknown argument: $1" >&2; exit 2 ;;
     esac
 done
 

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.State;
 
 /// <summary>
 /// The cases both halves of the panel layout are held to: <c>SednaPanels.Arrange</c> here and

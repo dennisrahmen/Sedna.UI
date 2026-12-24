@@ -4,7 +4,7 @@
 <div class="sedna-col sedna-gap-40">
     <div class="sedna-row-wrap">
         <button class="btn" type="button" @onclick="Pile">
-            <i class="ri-stack-line"></i> <span>Dispatch four, piled</span>
+            <i class="ri-send-plane-line"></i> <span>Dispatch four, piled</span>
         </button>
         <button class="btn" type="button" @onclick="Column">
             <span>Show them in a column</span>
@@ -14,8 +14,8 @@
     <!-- What it looks like, for reading before the circuit connects. Rest the pointer on it.
          The box is as tall as the opened pile and holds it at its foot, so it opens upward
          the way it does in a corner of the screen, and nothing under it moves. -->
-    <div class="sedna-row sedna-end" style="min-block-size:13rem">
-        <div class="toast-stack toast-stack--pile" role="status" aria-live="polite" style="position:static; inset:auto;">
+    <div class="sedna-row sedna-end">
+        <div class="toast-stack toast-stack--pile" role="status" aria-live="polite">
             <div class="toast toast--go">
                 <i class="ri-check-line"></i>
                 <span class="toast-body"><strong>Order dispatched</strong>ORD-4182 is on its way to EU-West.</span>

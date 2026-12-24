@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.md.render</c> against a matrix of Markdown and the HTML it must write, and the
@@ -45,10 +45,9 @@ public class MarkdownRenderTests : ScriptTestBase
             .ToArray();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_case_in_the_matrix_renders_as_written()
     {
-        if (NoBrowser) return;
         var cases = Cases();
         Assert.True(cases.Length > 150);
         var page = await Open(Fixture);
@@ -89,10 +88,9 @@ public class MarkdownRenderTests : ScriptTestBase
         string.Concat(Enumerable.Range(0, 80).Select(i => new string(' ', 2 * i) + "- <script>boom()</script>\n")),
     ];
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_the_source_says_becomes_markup_outside_the_fixed_set()
     {
-        if (NoBrowser) return;
         var sources = Cases().Select(c => c.Source).Concat(Hostile).ToArray();
         var page = await Open(Fixture);
 
@@ -134,10 +132,9 @@ public class MarkdownRenderTests : ScriptTestBase
         Assert.True(offences.Length == 0, "Markup the renderer must never write:\n  " + string.Join("\n  ", offences));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Source_nested_far_deeper_than_anything_written_does_not_stop_the_page()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         // Each of these has a call stack as deep as its nesting would be, or time that grows with
@@ -174,10 +171,9 @@ public class MarkdownRenderTests : ScriptTestBase
         foreach (var (name, ms) in timings) Assert.True(ms < 20_000, $"{name} took {ms:0} ms");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_reference_defined_below_the_paragraph_that_uses_it_still_links()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         Assert.Equal("https://example.com/orders",
@@ -188,10 +184,9 @@ public class MarkdownRenderTests : ScriptTestBase
                 """));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_preview_of_a_document_reads_as_one_in_the_page()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         var text = await page.EvaluateAsync<string>("""

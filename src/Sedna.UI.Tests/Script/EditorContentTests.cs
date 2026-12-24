@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What a document may hold beyond text — colours, tables, a pasted file — and a value set
@@ -19,10 +19,9 @@ public class EditorContentTests : EditorTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_set_from_outside_loads_even_when_the_editor_held_it_before()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("", """<button type="button" data-editor-format="bold" aria-label="Bold"></button>"""));
 
         await Js.Run(page, "() => sednaUi.editor.get('note').then(h => h.set('<p>text</p>'))");
@@ -34,10 +33,9 @@ public class EditorContentTests : EditorTestBase
         Assert.Equal("", await Html(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stored_colour_survives_an_edit_where_the_editor_takes_colours()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(
             "&lt;p&gt;&lt;span style=\"color: rgb(204, 0, 0);\"&gt;Overdue&lt;/span&gt; orders&lt;/p&gt;",
             """<input type="color" data-editor-format="color" aria-label="Text colour">"""));
@@ -54,10 +52,9 @@ public class EditorContentTests : EditorTestBase
         Assert.Contains("rgb(0, 85, 170)", html, StringComparison.Ordinal); // colour-literal: the HTML the editor wrote, not a computed colour
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_a_colour_control_a_stored_colour_is_dropped_as_before()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(
             "&lt;p&gt;&lt;span style=\"color: rgb(204, 0, 0);\"&gt;Overdue&lt;/span&gt;&lt;/p&gt;",
             """<button type="button" data-editor-format="bold" aria-label="Bold"></button>"""));
@@ -65,10 +62,9 @@ public class EditorContentTests : EditorTestBase
         Assert.Equal("<p>Overdue</p>", await Html(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stored_table_survives_and_the_app_adds_a_row_to_it()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(
             "&lt;table&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Site&lt;/td&gt;&lt;td&gt;Orders&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;North&lt;/td&gt;&lt;td&gt;12&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;",
             """
@@ -85,10 +81,9 @@ public class EditorContentTests : EditorTestBase
         Assert.Contains("<table", await page.EvaluateAsync<string>("() => document.getElementById('note-value').value"), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_table_in_the_editor_fills_the_column_and_is_drawn_as_a_prose_table()
     {
-        if (NoBrowser) return;
         const string stored = "&lt;table&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Site&lt;/td&gt;&lt;td&gt;Orders&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;";
         var page = await OpenEditor(
             $"""<div id="ref" class="prose" style="width:600px">{System.Net.WebUtility.HtmlDecode(stored)}</div>""" +
@@ -116,10 +111,9 @@ public class EditorContentTests : EditorTestBase
         Assert.True(report.Length == 0, string.Join(Environment.NewLine, report));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_tables_a_stored_table_reads_as_its_text()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(
             "&lt;table&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Site&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;",
             """<button type="button" data-editor-format="bold" aria-label="Bold"></button>"""));
@@ -127,10 +121,9 @@ public class EditorContentTests : EditorTestBase
         Assert.DoesNotContain("<table", await Html(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pasted_file_is_announced_and_can_be_read_by_its_id()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("", """<button type="button" data-editor-format="image" aria-label="Image"></button>"""));
         await Js.Run(page, "() => { window.arrived = null; document.addEventListener('sedna-editor-file', e => window.arrived = e.detail); }");
 
@@ -178,10 +171,9 @@ public class EditorContentTests : EditorTestBase
         }
         """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pasted_picture_nobody_takes_shows_the_apps_notice_until_the_reader_types()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(WithNotice(ImageButton));
         var notice = page.Locator("[data-editor-file-notice]");
         await Assertions.Expect(notice).ToBeHiddenAsync();
@@ -194,10 +186,9 @@ public class EditorContentTests : EditorTestBase
         await Assertions.Expect(notice).ToBeHiddenAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_picture_the_app_takes_shows_no_notice()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(WithNotice(ImageButton));
         await Js.Run(page, "() => { window.arrived = null; document.addEventListener('sedna-editor-file', e => { e.preventDefault(); window.arrived = e.detail; }); }");
 
@@ -208,10 +199,9 @@ public class EditorContentTests : EditorTestBase
         await Assertions.Expect(page.Locator("[data-editor-file-notice]")).ToBeHiddenAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_file_the_editor_cannot_hold_shows_the_notice_and_sends_no_event()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(WithNotice(ImageButton));
         await Js.Run(page, "() => { window.arrived = 0; document.addEventListener('sedna-editor-file', e => { e.preventDefault(); window.arrived++; }); }");
 
@@ -221,10 +211,9 @@ public class EditorContentTests : EditorTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => window.arrived"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dropped_picture_nobody_takes_shows_the_notice()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(WithNotice(ImageButton));
         await Js.Run(page, "() => sednaUi.editor.get('note').then(h => h.set('<p>Delivery note</p>'))");
 

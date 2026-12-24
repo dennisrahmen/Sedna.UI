@@ -14,6 +14,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "--check" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CSS="$ROOT/src/Sedna.UI/wwwroot/css/Sedna.UI.css"
 OUT="$ROOT/src/Sedna.UI.Catalogue/Data/class-states.json"

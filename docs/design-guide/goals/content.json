@@ -63,11 +63,12 @@
     "phrases": [ "file browser", "file manager", "folder view", "document library", "file explorer" ],
     "answer": [
       { "page": "/files#folder-table", "role": "primary" },
+      { "page": "/files#names-cut-in-the-middle", "role": "part" },
       { "page": "/files#tile-grid", "role": "part" },
       { "page": "/files#empty-folder", "role": "part" },
       { "page": "/breadcrumbs#breadcrumb-trail", "role": "part" }
     ],
-    "how": "A table in a card, the path above it as breadcrumbs, folders first, and each name a .file-cell that cuts in the middle so two names that differ at the end stay apart. A folder of pictures is a grid of tiles whose checkbox, open link and menu are three controls.",
+    "how": "A table in a card, the path above it as breadcrumbs, folders first, and each name a .file-cell the app splits into .file-name-start and .file-name-end, which cuts it in the middle so two names that differ at the end stay apart. A folder of pictures is a grid of tiles whose checkbox, open link and menu are three controls.",
     "avoid": "Cutting long file names at the end, where -signed.pdf and -unsigned.pdf both become the same ellipsis."
   },
   {
@@ -80,7 +81,7 @@
       { "page": "/form-file#dropzone-and-file-list", "role": "part" },
       { "page": "/progress#determinate-and-indeterminate", "role": "part" }
     ],
-    "how": "The dropzone above, one .file-item per file under it with a progress bar while it goes, and --done or --error once it lands, the failure's reason in its meta line. A .file-batch over the list counts the whole batch in words and holds the actions on all of it.",
+    "how": "The dropzone above, one .file-item per file under it with a progress bar while it goes, and data-state done or failed once it lands, the failure's reason in its meta line. A .file-batch over the list counts the whole batch in words and holds the actions on all of it.",
     "avoid": "Saying a failure only by its red colour: the status glyph's shape and the meta line say it too, with a retry beside it."
   },
   {
@@ -111,8 +112,8 @@
     "goal": "Let the user play a call recording, a voicemail or a track list",
     "phrases": [ "audio player", "voicemail", "call recording", "podcast player", "playlist", "track list" ],
     "answer": [
-      { "page": "/audio#player", "role": "primary" },
-      { "page": "/audio#waveform", "role": "part" },
+      { "page": "/audio#audio-player", "role": "primary" },
+      { "page": "/audio#waveform-of-a-recording", "role": "part" },
       { "page": "/audio#track-list", "role": "part" }
     ],
     "how": "The native audio element inside a .media-player under its title, with the transcript speaker by speaker; a voice message is an .audio-wave whose play button names the length. A playlist is an ordered list whose rows play, the one playing marked aria-current.",
@@ -136,7 +137,7 @@
     "answer": [
       { "page": "/prose#marked-passages", "role": "primary" }
     ],
-    "how": "A mark element around each match, with no class, and aria-current=\"true\" on the one the reader is at, which RevealAsync scrolls to without moving focus. The tint is said again by the line under it.",
+    "how": "A mark element around each match, with no class, and aria-current=\"true\" on the one the reader is at, which ScrollToAsync scrolls to without moving focus. The tint is said again by the line under it.",
     "avoid": "Marking everything the query touched: a text that is mostly marked points at nothing."
   },
   {
@@ -157,7 +158,7 @@
     "answer": [
       { "page": "/prose#redacted-values", "role": "primary" }
     ],
-    "how": "The server sends a placeholder in place of the value and the class marks it as withheld, so nothing secret reaches the page.",
+    "how": "The server sends a placeholder in place of the value and .redacted marks it as withheld, so nothing secret reaches the page.",
     "avoid": "Sending the real value and hiding it with the class, which leaves it in the HTML for anyone to read."
   },
   {
@@ -179,8 +180,8 @@
     "goal": "Let the user write Markdown with its preview beside it, or full screen",
     "phrases": [ "live markdown preview", "split markdown editor", "side by side markdown", "markdown full screen", "distraction free markdown" ],
     "answer": [
-      { "page": "/markdown#side-by-side", "role": "primary" },
-      { "page": "/markdown#full-screen", "role": "part" },
+      { "page": "/markdown#editor-and-preview-side-by-side", "role": "primary" },
+      { "page": "/markdown#full-screen-editor", "role": "part" },
       { "page": "/markdown#everything-it-reads", "role": "part" }
     ],
     "how": "data-md-view=\"split\" on the .md-editor shows the textarea and the preview at once, the same height and scrolling together, and stacks them on a narrow window; a data-md-cmd=\"fullscreen\" button makes the editor fill the window with the page behind it inert.",
@@ -192,7 +193,7 @@
     "phrases": [ "paste image into markdown", "markdown image upload", "drop a file into markdown", "markdown attachments" ],
     "answer": [
       { "page": "/markdown#uploading-pasted-files", "role": "primary" },
-      { "page": "/markdown#images-and-videos", "role": "part" },
+      { "page": "/markdown#images-and-videos-in-markdown", "role": "part" },
       { "page": "/markdown#inserting-at-the-caret", "role": "part" }
     ],
     "how": "The editor sends a cancelable sedna-md-file event naming each file and inserts nothing; the app cancels it, reads the files with OpenMarkdownFileAsync, uploads them and answers with InsertMarkdownAsync and the Markdown for the address it got.",
@@ -216,7 +217,7 @@
     "phrases": [ "diff viewer", "code diff", "side by side diff", "unified diff", "compare files", "git diff" ],
     "answer": [
       { "page": "/diff#unified-diff", "role": "primary" },
-      { "page": "/diff#side-by-side", "role": "part" },
+      { "page": "/diff#two-versions-side-by-side", "role": "part" },
       { "page": "/prose#what-changed", "role": "part" }
     ],
     "how": "A .diff with the app's head and a .diff-table of old number, new number and text, each changed row marked .diff-add or .diff-del and drawn with a + or a − as well as a tint. --split puts the old beside the new; a .diff-fold row stands for lines left out.",
@@ -241,7 +242,7 @@
     "answer": [
       { "page": "/qr#code-with-its-caption", "role": "primary" },
       { "page": "/qr#error-correction", "role": "part" },
-      { "page": "/qr#sizes", "role": "part" }
+      { "page": "/qr#qr-code-sizes", "role": "part" }
     ],
     "how": "A .qr with the text in data-qr and an aria-label saying what scanning it does, over a .qr-caption with the address written out, and a way to use it without a camera beside it. A printed code that may be scuffed takes a higher error-correction level.",
     "avoid": "A code with nothing beside it, which a reader without a camera or a screen reader cannot use at all."
@@ -267,7 +268,7 @@
       { "page": "/editor#note-editor", "role": "primary" },
       { "page": "/editor#every-control", "role": "part" },
       { "page": "/editor#in-a-form", "role": "part" },
-      { "page": "/form#fields", "role": "part" }
+      { "page": "/form#label-field-and-hint", "role": "part" }
     ],
     "how": "An .editor frame with the app's toolbar and a hidden textarea[data-editor-value] that holds the HTML, so a form posts it and Blazor binds it. The toolbar's formats are the only ones the document can hold; what is pasted is cut down to them.",
     "avoid": "Offering a format in the toolbar the server will not keep, or keeping one the toolbar does not offer: the two lists are the same list."
@@ -297,7 +298,7 @@
     "goal": "Let the user put and edit a table in formatted text",
     "phrases": [ "table in a rich text editor", "insert a table in wysiwyg", "table editing in an editor", "add a row to a table in text" ],
     "answer": [
-      { "page": "/editor#tables", "role": "primary" }
+      { "page": "/editor#tables-in-the-text", "role": "primary" }
     ],
     "how": "Toolbar buttons with data-editor-action table-insert and the row and column actions make the editor take tables; the actions are disabled where they do not apply.",
     "avoid": "Offering the row and column actions without table-insert: the editor takes tables from any of them, but the reader has no way to start one."
@@ -307,7 +308,7 @@
     "goal": "Let the user write formatted text with the editor filling the screen",
     "phrases": [ "full screen editor", "distraction free editor", "expand the editor", "maximise the editor" ],
     "answer": [
-      { "page": "/editor#full-screen", "role": "primary" }
+      { "page": "/editor#editor-in-full-screen", "role": "primary" }
     ],
     "how": "A data-fullscreen button in the toolbar with aria-controls naming the editor; the frame takes the display and the document the height the toolbar leaves.",
     "avoid": "Calling it from a timer or on load: the browser allows full screen only from the reader's own press."
@@ -328,13 +329,14 @@
     "goal": "Let the user put pictures and videos into what they write",
     "phrases": [ "insert image in editor", "video in rich text", "image upload in editor", "paste a screenshot" ],
     "answer": [
-      { "page": "/editor#images-and-videos", "role": "primary" },
+      { "page": "/editor#images-and-videos-in-the-text", "role": "primary" },
       { "page": "/editor#your-own-image-picker", "role": "part" },
       { "page": "/editor#refused-pictures", "role": "part" },
-      { "page": "/markdown#images-and-videos", "role": "part" }
+      { "page": "/editor#pictures-kept-inline", "role": "part" },
+      { "page": "/markdown#images-and-videos-in-markdown", "role": "part" }
     ],
     "how": "A click on a picture chooses it, and an app-written bar above it sets its size and how it sits against the text. The image and video buttons open the app's own media form — address, description and an optional width and height in pixels, so a large picture can be shown smaller — or the app cancels sedna-editor-media and opens its own picker, uploads the file and hands the editor its address. A pasted file the app does not take shows the editor's notice instead of vanishing.",
-    "avoid": "Expecting a pasted picture to be inlined: the editor never inlines a file, so uploading it is the app's job."
+    "avoid": "Expecting a pasted picture to be kept without asking: uploading it is the app's job, and only data-editor-inline-images puts small ones in the text itself."
   },
   {
     "id": "chat-with-people",

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Ghost text: a <c>textarea[data-suggestion]</c> shows the rest of the suggestion after the
@@ -36,10 +36,9 @@ public class GhostTextTests : ScriptTestBase
     private static Task Gone(IPage page) =>
         page.WaitForFunctionAsync("() => !document.getElementById('g').hasAttribute('data-ghost-rest')");
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_the_start_shows_the_rest_after_the_caret()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await page.FocusAsync("#t");
         await page.Keyboard.TypeAsync("rest");
@@ -59,10 +58,9 @@ public class GhostTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_accepts_it_as_input_and_leaves_the_caret_at_the_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await page.FocusAsync("#t");
         await page.Keyboard.TypeAsync("Rest");
@@ -78,10 +76,9 @@ public class GhostTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_a_suggestion_Tab_moves_on()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await page.FocusAsync("#t");
         await page.Keyboard.TypeAsync("Stop");
@@ -94,10 +91,9 @@ public class GhostTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_dismisses_it_until_the_app_writes_another()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await page.FocusAsync("#t");
         await page.Keyboard.TypeAsync("Re");
@@ -114,10 +110,9 @@ public class GhostTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_a_mismatch_dismisses_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await page.FocusAsync("#t");
         await page.Keyboard.TypeAsync("Rex");
@@ -131,10 +126,9 @@ public class GhostTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_shows_only_with_the_focus_and_the_caret_at_the_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await page.FocusAsync("#t");
         await page.Keyboard.TypeAsync("Res");
@@ -150,10 +144,9 @@ public class GhostTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_mirror_takes_the_direction_and_an_empty_field_shows_all_of_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture("rtl"));
         await page.FocusAsync("#t");
         // An empty field with a suggestion shows the whole of it.
@@ -184,10 +177,9 @@ public class GhostTextTests : ScriptTestBase
 
     private static Task<string> Said(IPage page) => page.EvaluateAsync<string>("() => document.getElementById('live').textContent");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_suggestion_is_said_when_it_appears_even_in_an_empty_field_and_once_not_per_character()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(WithLive);
         Assert.Equal("", await Said(page));
 
@@ -223,10 +215,9 @@ public class GhostTextTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_suggestion_with_dollar_signs_in_it_is_said_as_written()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(WithLive.Replace("Restart the sync worker", "Pay $& and $1 and $'", StringComparison.Ordinal));
         await page.FocusAsync("#t");
         await Showing(page, "Pay $& and $1 and $'");

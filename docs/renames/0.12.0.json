@@ -1,0 +1,8 @@
+{
+  "release": "0.12.0",
+  "from": "0.11.0",
+  "about": "The class that takes a whole row works in any grid, not only one of cards.",
+  "changes": [
+    { "kind": "class", "old": "card-span-full", "new": ["sedna-span-full"] }
+  ]
+}

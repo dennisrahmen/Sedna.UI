@@ -51,7 +51,10 @@
    The parts in editor-parts/ are this one module cut into files. They share its
    top-level scope: only 00 imports and only 99 exports. See editor-parts/CLAUDE.md.
    ─────────────────────────────────────────────────────────────────────────── */
-import Quill from '../lib/quill/quill.js';
+// At the address this module itself came from, query included: a browser may answer a second import
+// of an address that failed from memory, so the loader asks for a module that did not arrive at
+// another one, and its engine has to follow.
+const { default: Quill } = await import(new URL('../lib/quill/quill.js' + new URL(import.meta.url).search, import.meta.url).href);
 
 /* ── 10-markup.js ──────────────────────────────────────────────── */
 /* ── The app's markup ─────────────────────────────────────────────────────────
@@ -427,6 +430,9 @@ function watchRequired(e) {
     if (!form) return;
     const onSubmit = event => {
         if (e.disposed || !e.required || htmlOf(e.quill) !== '') return;
+        // What the browser itself does not check: a form or a button that says not to, and a
+        // field that is disabled or read-only.
+        if (form.noValidate || event.submitter?.formNoValidate || ta.matches(':disabled') || ta.readOnly) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         e.el.setAttribute('aria-invalid', 'true');

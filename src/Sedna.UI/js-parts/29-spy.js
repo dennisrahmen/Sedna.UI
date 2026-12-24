@@ -10,8 +10,10 @@
 
    The section in view is the one whose heading has most recently come into the top
    part of what scrolls it — the frame's `.page`, a `.sedna-scroll`, or the document.
-   An IntersectionObserver says which headings are in that band and which have passed
-   above it, so nothing here measures a heading. At the top of the page, before any
+   An IntersectionObserver says which headings are in that band. With none in it, the section is
+   the last one whose heading stands above it, read from where the headings are: a jump past
+   several of them — the End key, a link, a dragged scrollbar — never brings them through the
+   band, and the observer says nothing of what it did not see cross. At the top of the page, before any
    heading has arrived, the first link is current; scrolled to the very end, the last
    one is, though its heading may never reach the band.
 
@@ -31,7 +33,7 @@
    render on these links itself.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
-    // nav → { nav, links, targets, root, io, ro, state, pinned, pinnedAt, marked }
+    // nav → { nav, links, targets, root, io, ro, inside, pinned, pinnedAt, marked }
     var spies = new Map();
 
     function idOf(link) {
@@ -53,9 +55,6 @@
         return { links: links, targets: targets };
     }
 
-    function scrollerOf(el) {
-        return ui._.scrollerOf(el);
-    }
 
     function scrollingElement(spy) {
         return spy.root || document.scrollingElement || document.documentElement;
@@ -72,8 +71,7 @@
     function listScroller(spy, link) {
         for (var el = link.parentElement; el; el = el.parentElement) {
             if (el.scrollHeight > el.clientHeight + 1) {
-                var o = getComputedStyle(el).overflowY;
-                if (o === 'auto' || o === 'scroll' || o === 'hidden') return el;
+                if (ui._.scroller(el, 'y', true)) return el;
             }
             if (el === spy.nav) return null;
         }
@@ -85,6 +83,8 @@
     function follow(spy, always) {
         var link = spy.links[spy.marked];
         if (!link) return;
+        // A reader tabbing through the list is where their focus is, not where the page is.
+        if (!always && spy.nav.contains(document.activeElement)) return;
         var box = listScroller(spy, link);
         if (!box) return;
         var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();
@@ -112,13 +112,12 @@
     function current(spy) {
         if (spy.links.length === 0) return -1;
         if (atEnd(spy)) return spy.links.length - 1;
-        var above = -1;
-        for (var i = 0; i < spy.targets.length; i++) {
-            var s = spy.state.get(spy.targets[i]);
-            if (s === 'in') return i;
-            if (s === 'above') above = i;
+        var edge = spy.root ? spy.root.getBoundingClientRect().top : 0;
+        for (var i = 0; i < spy.targets.length; i++) if (spy.inside.has(spy.targets[i])) return i;
+        for (var j = spy.targets.length - 1; j > 0; j--) {
+            if (spy.targets[j].getBoundingClientRect().top < edge) return j;
         }
-        return above >= 0 ? above : 0;
+        return 0;
     }
 
     function update(spy) {
@@ -140,8 +139,8 @@
             nav: nav,
             links: found.links,
             targets: found.targets,
-            root: found.targets.length ? scrollerOf(found.targets[0]) : null,
-            state: new Map(),
+            root: found.targets.length ? ui._.scrollerOf(found.targets[0]) : null,
+            inside: new Set(),
             pinned: -1,
             pinnedAt: null,
             marked: -1,
@@ -149,12 +148,11 @@
             ro: null
         };
         // The band is the top two fifths of the scroller: a heading that has come that
-        // far is the one being read. Above it is passed; below it, not yet reached.
+        // far is the one being read.
         spy.io = new IntersectionObserver(function (entries) {
             for (var i = 0; i < entries.length; i++) {
-                var e = entries[i];
-                var top = e.rootBounds ? e.rootBounds.top : 0;
-                spy.state.set(e.target, e.isIntersecting ? 'in' : (e.boundingClientRect.top < top ? 'above' : 'below'));
+                if (entries[i].isIntersecting) spy.inside.add(entries[i].target);
+                else spy.inside.delete(entries[i].target);
             }
             update(spy);
         }, { root: spy.root, rootMargin: '0px 0px -60% 0px', threshold: 0 });

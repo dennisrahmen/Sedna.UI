@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Hover hints on touch: press and hold shows one, the press does not also act,
@@ -20,10 +20,9 @@ public class TipTouchTests : ScriptTestBase
                 new PointerEvent('{{type}}', { pointerType: 'touch', bubbles: true, cancelable: true }))
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task Press_and_hold_shows_the_hint_and_swallows_the_click()
     {
-        if (NoBrowser) return;
         // The page clock is paused, so the hold lasts exactly as long as the test runs it for.
         var page = await Open(Body, clockPausedAt: new DateTime(2030, 1, 1));
 
@@ -45,10 +44,9 @@ public class TipTouchTests : ScriptTestBase
         await Assertions.Expect(page.Locator(".sedna-tip")).Not.ToHaveClassAsync(new System.Text.RegularExpressions.Regex("sedna-tip--visible"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hold_the_platform_took_over_does_not_eat_the_next_click()
     {
-        if (NoBrowser) return;
         // A hold that turns into a scroll ends in pointercancel, with no click after it.
         // The flag the hold set must not be left armed for the next real click.
         var page = await Open(Body, clockPausedAt: new DateTime(2030, 1, 1));
@@ -60,10 +58,9 @@ public class TipTouchTests : ScriptTestBase
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks || 0"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_key_after_a_hold_is_not_swallowed()
     {
-        if (NoBrowser) return;
         // A hold that lifted without a click following it (the engine sent none): Enter on
         // the button is a click of its own and runs.
         var page = await Open(Body, clockPausedAt: new DateTime(2030, 1, 1));
@@ -77,10 +74,9 @@ public class TipTouchTests : ScriptTestBase
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks || 0"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tap_acts_and_shows_nothing()
     {
-        if (NoBrowser) return;
         // The hold is 300ms of real time, so on a loaded machine the round trips between
         // the press and the release can outlast it and turn the tap into a hold. The page
         // clock is paused, so the press lasts exactly as long as the test runs it for.
@@ -102,10 +98,9 @@ public class TipTouchTests : ScriptTestBase
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks || 0"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Switched_off_no_hint_shows_and_the_one_showing_goes()
     {
-        if (NoBrowser) return;
         // The C# form of the gate: a boolean, because a predicate does not cross into C#.
         var page = await Open(Body, clockPausedAt: new DateTime(2030, 1, 1));
 

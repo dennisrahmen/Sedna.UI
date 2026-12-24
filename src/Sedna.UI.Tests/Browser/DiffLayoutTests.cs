@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.diff</c> (56-diff.css): the gutters, the + and − markers that say a line's side without its
@@ -62,12 +62,11 @@ public class DiffLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task Each_changed_line_has_a_marker_a_tint_and_an_unselectable_gutter(string variant)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await Js.Run(page, "v => { document.documentElement.dataset.variant = v; }", variant);
 
@@ -116,10 +115,9 @@ public class DiffLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_unified_diff_scrolls_and_a_wrapped_one_wraps()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
 
         var m = await page.EvaluateAsync<double[]>("""
@@ -147,10 +145,9 @@ public class DiffLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Side_by_side_halves_are_equal_and_a_change_stays_level()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
 
         var r = await page.EvaluateAsync<double[]>("""
@@ -178,10 +175,9 @@ public class DiffLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Code_stays_left_to_right_on_a_right_to_left_page()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture("rtl"));
 
         var r = await page.EvaluateAsync<string[]>("""
@@ -201,11 +197,9 @@ public class DiffLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_keep_the_markers_and_box_a_changed_word()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, errors) = await OpenStyled(Fixture());
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 

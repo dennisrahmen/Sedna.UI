@@ -18,14 +18,15 @@
         <code>.series-6</code> are the categorical run &mdash; the brand first, then hues ordered
         so neighbours differ &mdash; for parts that are merely different from each other.
         <code>.series-go</code>, <code>.series-warn</code>, <code>.series-danger</code>,
-        <code>.series-info</code> and <code>.series-muted</code> are the semantic families, for a part that <em>means</em> something. Never colour a
+        <code>.series-info</code>, <code>.series-secret</code>, <code>.series-brand</code> and
+        <code>.series-muted</code> are the semantic families, for a part that <em>means</em> something. Never colour a
         category with a semantic family: a red slice says &ldquo;danger&rdquo; whether or not the
         data does. The brand is the default, so one series needs no modifier.
     </div>
 </div>
 
 <CatGroup Title="Bar lists">
-    <CatExample TExample="Examples.Bars.BarList" Title="Values to compare" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.BarList" Title="Values to compare" Demo="ex-demo--block" Width="card">
         <p>
             <code>.bar-list</code> is rows of label, bar and value, for comparing a few things down a
             column. The fill is <code>--value</code>, a percentage of the widest; the value is text
@@ -35,7 +36,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Bars.BarListStacked" Title="Values in parts" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.BarListStacked" Title="Values in parts" Demo="ex-demo--block" Width="card">
         <p>
             A <code>.bar-list-fill</code> holding <code>.stack-bar-segment</code>s keeps its
             <code>--value</code> as the row's length against the widest, and the segments split that
@@ -45,7 +46,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Bars.BarListSemantic" Title="Values that mean something" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.BarListSemantic" Title="Values that mean something" Demo="ex-demo--block" Width="card">
         <p>
             The same list with the semantic families on the fills. Here the rows are outcomes, so
             the colour is a judgement the reader already makes &mdash; and <code>.series-muted</code>
@@ -55,7 +56,7 @@
 </CatGroup>
 
 <CatGroup Title="Stack bars">
-    <CatExample TExample="Examples.Bars.StackBar" Title="One bar in parts" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.StackBar" Title="One bar in parts" Demo="ex-demo--block" Width="card">
         <p>
             <code>.stack-bar</code> is one bar whose segments add up: the states an order book is in,
             the share each carrier has. Each <code>.stack-bar-segment</code> is <code>--value</code>,
@@ -69,21 +70,29 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Bars.StackBarMarked" Title="Target and totals" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.StackBarMeaning" Title="Private and shared" Demo="ex-demo--block" Width="card">
+        <p>
+            <code>.series-secret</code> is the part others cannot see and <code>.series-brand</code> the
+            app's own, in the same colours as the badges and buttons that say the same.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Bars.StackBarMarked" Title="Target and totals" Demo="ex-demo--block" Width="card">
         <p>
             <code>.stack-bar-figure</code> holds a <code>.stack-bar</code> with the marks and labels a
             bare bar has no room for. A target is the meter's own <code>.meter-mark</code> at
             <code>--at</code>, with its <code>.meter-mark-label</code> over the bar and a
             <code>data-tip</code> that says the whole target on hover. The
-            <code>.stack-bar-labels</code> line under the bar puts a <code>.stack-bar-label</code> on each
+            <code>.stack-bar-labels</code> line under the bar puts a <code>.stack-bar-label</code> on a
             boundary, at the running total's <code>--at</code>, and a <code>.stack-bar-total</code> at the
-            end. The bar's label says every number, so the line of labels is <code>aria-hidden</code>.
+            end; a boundary close to the end &mdash; past about 88% &mdash; goes without one, because on a
+            phone the two would touch. The bar's label says every number, so the line of labels is <code>aria-hidden</code>.
         </p>
     </CatExample>
 </CatGroup>
 
 <CatGroup Title="Meters">
-    <CatExample TExample="Examples.Bars.Meter" Title="Value against thresholds" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.Meter" Title="Value against thresholds" Demo="ex-demo--block" Width="card">
         <p>
             <code>.meter</code> differs from a <a href="/progress">progress bar</a> in what the marks
             say: progress ends at 100% and is done, a meter has a line the reader does not want the
@@ -96,7 +105,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Bars.MeterSizes" Title="Three thicknesses" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.MeterSizes" Title="Three thicknesses" Demo="ex-demo--block" Width="card">
         <p>
             <code>.meter--sm</code> is the track for a dense list of hosts, the bare <code>.meter</code>
             the default, and <code>.meter--lg</code> a single figure that is the point of the card. A
@@ -104,7 +113,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Bars.MeterRow" Title="Meters in a table" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.MeterRow" Title="Meters in a table" Demo="ex-demo--block" Width="card">
         <p>
             Without labels, a meter is a cell: the mark is still the cap, the fill's family says
             how close each queue is, and the figures in the next column are the numbers. Give the
@@ -114,7 +123,7 @@
 </CatGroup>
 
 <CatGroup Title="Against before">
-    <CatExample TExample="Examples.Bars.BarListCompared" Title="This year against last" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.BarListCompared" Title="This year against last" Demo="ex-demo--block" Width="card">
         <p>
             Use a comparison where the question is &ldquo;better or worse than before&rdquo; rather than
             &ldquo;how much&rdquo;: this year against last, this month against the one before. A
@@ -128,7 +137,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Bars.BarListDelta" Title="Change since last month" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.BarListDelta" Title="Change since last month" Demo="ex-demo--block" Width="card">
         <p>
             When the change matters more than the old figure, put a <code>.stat-delta</code> in the value
             column instead of <code>.bar-list-previous</code>. The arrow carries the direction and the
@@ -139,7 +148,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Bars.MeterCompared" Title="Meter against last week" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Bars.MeterCompared" Title="Meter against last week" Demo="ex-demo--block" Width="card">
         <p>
             <code>.bar-previous</code> works the same way as the first child of a <code>.meter</code> or a
             <code>.progress</code>: disk now against a week ago, a sprint against the last one on the

@@ -10,9 +10,10 @@
      .btn--ghost                      no tone: the neutral ghost
 
    Tones: brand go warn danger info secret, and the three categorical hues cyan orange
-   teal on the families that label (badge, chip) and on the two that mark a corner (ribbon,
+   teal on the families that label (badge, chip, cal-event) and on the two that mark a corner (ribbon,
    count-badge), which also take muted. Families: btn badge alert callout toast chip stat,
-   a table row (tr), the frame's page-banner, and the corner marks ribbon and count-badge.
+   a table row (tr), the frame's page-banner, a calendar's events (a pill, a block and an agenda's
+   row all take `.cal-event--*`), and the corner marks ribbon and count-badge.
    ToneMatrixTests holds every family to every tone it takes, so a family cannot lack one by
    accident.
 
@@ -24,11 +25,11 @@
    A solid fill's edge is the tone's ink, as --brand-edge is a step off --brand: a filled
    green or amber is under 3:1 against a dark card on its own, and the edge is what keeps
    the control's boundary visible (ButtonEdgeContrastTests). Where the fill is the tone's
-   own ink — secret and the categorical hues, light in dark and dark in light — the label
+   own ink — the categorical hues, light in dark and dark in light — the label
    on it is --bg, which flips with it (SolidToneContrastTests).
    ─────────────────────────────────────────────────────────────────────────── */
 
-.btn, .fab, .badge, .alert, .callout, .toast, .chip, .stat, tr, .page-banner, .ribbon, .count-badge {
+.btn, .fab, .badge, .alert, .callout, .toast, .chip, .stat, tr, .page-banner, .ribbon, .count-badge, .cal-event, .cal-block, .cal-agenda-event {
     --tone-fg: initial;
     --tone-bg: initial;
     --tone-bg-hover: initial;
@@ -39,28 +40,24 @@
     --tone-solid-hover: initial;
     --tone-solid-active: initial;
     --tone-solid-edge: initial;
-    --tone-ring: initial;
-    --tone-ring-solid: initial;
     --tone-on-solid: initial;
 }
 
-.btn--brand, .fab--brand, .badge--brand, .alert--brand, .callout--brand, .toast--brand, .chip--brand, .stat--brand, .tr--brand, .page-banner--brand, .ribbon--brand, .count-badge--brand {
+.btn--brand, .fab--brand, .badge--brand, .alert--brand, .callout--brand, .toast--brand, .chip--brand, .stat--brand, .tr--brand, .page-banner--brand, .ribbon--brand, .count-badge--brand, .cal-event--brand {
     --tone-fg: var(--brand-text);
     --tone-bg: var(--brand-tint);
     --tone-bg-hover: var(--brand-tint-strong);
-    --tone-bg-active: var(--brand-tint-strong);
+    --tone-bg-active: var(--brand-tint-active);
     --tone-border: var(--brand-soft);
     --tone-border-strong: var(--brand-soft);
     --tone-solid: var(--brand-solid);
     --tone-solid-hover: var(--brand-hover);
     --tone-solid-active: var(--brand-active);
     --tone-solid-edge: var(--brand-edge);
-    --tone-ring: var(--brand-ring-soft);
-    --tone-ring-solid: var(--brand-ring);
     --tone-on-solid: var(--on-solid);
 }
 
-.btn--go, .fab--go, .badge--go, .alert--go, .callout--go, .toast--go, .chip--go, .stat--go, .tr--go, .page-banner--go, .ribbon--go, .count-badge--go {
+.btn--go, .fab--go, .badge--go, .alert--go, .callout--go, .toast--go, .chip--go, .stat--go, .tr--go, .page-banner--go, .ribbon--go, .count-badge--go, .cal-event--go {
     --tone-fg: var(--go-fg);
     --tone-bg: var(--go-bg);
     --tone-bg-hover: var(--go-bg-hover);
@@ -71,12 +68,10 @@
     --tone-solid-hover: var(--go-hover);
     --tone-solid-active: var(--go-active);
     --tone-solid-edge: var(--go-fg);
-    --tone-ring: var(--go-ring);
-    --tone-ring-solid: var(--go-ring);
     --tone-on-solid: var(--go-on-solid);
 }
 
-.btn--warn, .fab--warn, .badge--warn, .alert--warn, .callout--warn, .toast--warn, .chip--warn, .stat--warn, .tr--warn, .page-banner--warn, .ribbon--warn, .count-badge--warn {
+.btn--warn, .fab--warn, .badge--warn, .alert--warn, .callout--warn, .toast--warn, .chip--warn, .stat--warn, .tr--warn, .page-banner--warn, .ribbon--warn, .count-badge--warn, .cal-event--warn {
     --tone-fg: var(--warn-fg);
     --tone-bg: var(--warn-bg);
     --tone-bg-hover: var(--warn-bg-hover);
@@ -87,12 +82,10 @@
     --tone-solid-hover: var(--warn-hover);
     --tone-solid-active: var(--warn-active);
     --tone-solid-edge: var(--warn-fg);
-    --tone-ring: var(--warn-ring);
-    --tone-ring-solid: var(--warn-ring-solid);
     --tone-on-solid: var(--warn-on-solid);
 }
 
-.btn--danger, .fab--danger, .badge--danger, .alert--danger, .callout--danger, .toast--danger, .chip--danger, .stat--danger, .tr--danger, .page-banner--danger, .ribbon--danger, .count-badge--danger {
+.btn--danger, .fab--danger, .badge--danger, .alert--danger, .callout--danger, .toast--danger, .chip--danger, .stat--danger, .tr--danger, .page-banner--danger, .ribbon--danger, .count-badge--danger, .cal-event--danger {
     --tone-fg: var(--danger-fg);
     --tone-bg: var(--danger-bg);
     --tone-bg-hover: var(--danger-bg-hover);
@@ -103,12 +96,10 @@
     --tone-solid-hover: var(--danger-hover);
     --tone-solid-active: var(--danger-active);
     --tone-solid-edge: var(--danger-fg);
-    --tone-ring: var(--danger-ring);
-    --tone-ring-solid: var(--danger-ring);
     --tone-on-solid: var(--danger-on-solid);
 }
 
-.btn--info, .fab--info, .badge--info, .alert--info, .callout--info, .toast--info, .chip--info, .stat--info, .tr--info, .page-banner--info, .ribbon--info, .count-badge--info {
+.btn--info, .fab--info, .badge--info, .alert--info, .callout--info, .toast--info, .chip--info, .stat--info, .tr--info, .page-banner--info, .ribbon--info, .count-badge--info, .cal-event--info {
     --tone-fg: var(--info-fg);
     --tone-bg: var(--info-bg);
     --tone-bg-hover: var(--info-bg-hover);
@@ -119,28 +110,24 @@
     --tone-solid-hover: var(--info-hover);
     --tone-solid-active: var(--info-active);
     --tone-solid-edge: var(--info-fg);
-    --tone-ring: var(--info-ring);
-    --tone-ring-solid: var(--info-ring);
     --tone-on-solid: var(--info-on-solid);
 }
 
-.btn--secret, .fab--secret, .badge--secret, .alert--secret, .callout--secret, .toast--secret, .chip--secret, .stat--secret, .tr--secret, .page-banner--secret, .ribbon--secret, .count-badge--secret {
+.btn--secret, .fab--secret, .badge--secret, .alert--secret, .callout--secret, .toast--secret, .chip--secret, .stat--secret, .tr--secret, .page-banner--secret, .ribbon--secret, .count-badge--secret, .cal-event--secret {
     --tone-fg: var(--secret-fg);
     --tone-bg: var(--secret-bg);
     --tone-bg-hover: var(--secret-bg-hover);
     --tone-bg-active: var(--secret-bg-active);
     --tone-border: var(--secret-border);
     --tone-border-strong: var(--secret-border);
-    --tone-solid: var(--secret-fg);
+    --tone-solid: var(--secret-solid);
     --tone-solid-hover: var(--secret-hover);
     --tone-solid-active: var(--secret-active);
     --tone-solid-edge: var(--secret-fg);
-    --tone-ring: var(--brand-ring-soft);
-    --tone-ring-solid: var(--brand-ring);
-    --tone-on-solid: var(--bg);
+    --tone-on-solid: var(--secret-on-solid);
 }
 
-.badge--cyan, .chip--cyan, .ribbon--cyan, .count-badge--cyan {
+.badge--cyan, .chip--cyan, .ribbon--cyan, .count-badge--cyan, .cal-event--cyan {
     --tone-fg: var(--badge-cyan-fg);
     --tone-bg: var(--badge-cyan-bg);
     --tone-bg-hover: var(--badge-cyan-bg-hover);
@@ -151,12 +138,10 @@
     --tone-solid-hover: var(--badge-cyan-hover);
     --tone-solid-active: var(--badge-cyan-active);
     --tone-solid-edge: var(--badge-cyan-fg);
-    --tone-ring: var(--brand-ring-soft);
-    --tone-ring-solid: var(--brand-ring);
     --tone-on-solid: var(--bg);
 }
 
-.badge--orange, .chip--orange, .ribbon--orange, .count-badge--orange {
+.badge--orange, .chip--orange, .ribbon--orange, .count-badge--orange, .cal-event--orange {
     --tone-fg: var(--badge-orange-fg);
     --tone-bg: var(--badge-orange-bg);
     --tone-bg-hover: var(--badge-orange-bg-hover);
@@ -167,12 +152,10 @@
     --tone-solid-hover: var(--badge-orange-hover);
     --tone-solid-active: var(--badge-orange-active);
     --tone-solid-edge: var(--badge-orange-fg);
-    --tone-ring: var(--brand-ring-soft);
-    --tone-ring-solid: var(--brand-ring);
     --tone-on-solid: var(--bg);
 }
 
-.badge--teal, .chip--teal, .ribbon--teal, .count-badge--teal {
+.badge--teal, .chip--teal, .ribbon--teal, .count-badge--teal, .cal-event--teal {
     --tone-fg: var(--badge-teal-fg);
     --tone-bg: var(--badge-teal-bg);
     --tone-bg-hover: var(--badge-teal-bg-hover);
@@ -183,8 +166,6 @@
     --tone-solid-hover: var(--badge-teal-hover);
     --tone-solid-active: var(--badge-teal-active);
     --tone-solid-edge: var(--badge-teal-fg);
-    --tone-ring: var(--brand-ring-soft);
-    --tone-ring-solid: var(--brand-ring);
     --tone-on-solid: var(--bg);
 }
 
@@ -204,8 +185,6 @@
     --tone-solid-hover: var(--fg-soft);
     --tone-solid-active: var(--fg);
     --tone-solid-edge: var(--muted);
-    --tone-ring: var(--brand-ring-soft);
-    --tone-ring-solid: var(--brand-ring);
     --tone-on-solid: var(--bg);
 }
 
@@ -216,20 +195,17 @@
 .btn:is(.btn--brand, .btn--go, .btn--warn, .btn--danger, .btn--info, .btn--secret) { background: var(--tone-bg); border-color: var(--tone-fg); color: var(--tone-fg); }
 .btn:is(.btn--brand, .btn--go, .btn--warn, .btn--danger, .btn--info, .btn--secret):hover { background: var(--tone-bg-hover); }
 .btn:is(.btn--brand, .btn--go, .btn--warn, .btn--danger, .btn--info, .btn--secret):active { background: var(--tone-bg-active); }
-.btn:is(.btn--brand, .btn--go, .btn--warn, .btn--danger, .btn--info, .btn--secret):focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .btn.btn--solid { background: var(--tone-solid, var(--fg)); border-color: var(--tone-solid-edge, var(--fg)); color: var(--tone-on-solid, var(--bg)); }
 /* The edge stays where it is on hover and press: the fill darkens away from a dark card,
    and the edge is what keeps the boundary at 3:1 there. */
 .btn.btn--solid:hover { background: var(--tone-solid-hover, var(--fg-soft)); }
-.btn.btn--solid:active { background: var(--tone-solid-active, var(--fg-soft)); }
-.btn.btn--solid:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
+.btn.btn--solid:active { background: var(--tone-solid-active, var(--muted)); }
 /* A floating button is always filled, so it reads the solid properties and has no soft or
    ghost form. Untoned it is the brand's (61-buttons-extra.css). */
 .fab:is(.fab--brand, .fab--go, .fab--warn, .fab--danger, .fab--info, .fab--secret) { background: var(--tone-solid); border-color: var(--tone-solid-edge); color: var(--tone-on-solid); }
 .fab:is(.fab--brand, .fab--go, .fab--warn, .fab--danger, .fab--info, .fab--secret):hover { background: var(--tone-solid-hover); }
 .fab:is(.fab--brand, .fab--go, .fab--warn, .fab--danger, .fab--info, .fab--secret):active { background: var(--tone-solid-active); }
-.fab:is(.fab--brand, .fab--go, .fab--warn, .fab--danger, .fab--info, .fab--secret):focus-visible { box-shadow: var(--shadow-float), 0 0 0 3px var(--tone-ring-solid); }
-.btn.btn--ghost { background: none; border-color: transparent; color: var(--tone-fg, var(--muted)); }
+.btn.btn--ghost { background: none; border-color: transparent; color: var(--tone-fg, var(--fg-soft)); }
 .btn.btn--ghost:hover { background: var(--tone-bg, var(--bg-hover)); border-color: transparent; color: var(--tone-fg, var(--fg)); }
 .btn.btn--ghost:active { background: var(--tone-bg-active, var(--btn-active-bg)); }
 /* Outline: no fill and an edge that holds 3:1 on whatever is behind it — a picture under
@@ -238,12 +214,22 @@
    hover is a faint tint, so a photograph still shows through it. */
 .btn.btn--outline { background: transparent; border-color: var(--tone-fg, var(--control-border)); color: var(--tone-fg, var(--fg)); }
 .btn.btn--outline:hover { background: var(--tone-bg-hover, var(--surface-strong)); border-color: var(--tone-fg, var(--border-hover)); color: var(--tone-fg, var(--fg)); }
-.btn.btn--outline:active { background: var(--tone-bg-active, var(--surface-strong)); }
+.btn.btn--outline:active { background: var(--tone-bg-active, var(--btn-active-bg)); }
 
-/* Badges. Ghost is an outline: a label keeps its edge. */
+/* A button that is on — `aria-pressed="true"` — carries the tint of its tone, or the brand's
+   without one, an edge in the ink and the ink for its label. A ghost keeps no edge. A solid
+   button is filled already, so a second line inside its edge says that it is held. */
+.btn[aria-pressed="true"] { background: var(--tone-bg-active, var(--brand-tint)); border-color: var(--tone-fg, var(--brand-soft)); color: var(--tone-fg, var(--brand-text)); }
+.btn[aria-pressed="true"]:hover { background: var(--tone-bg-hover, var(--brand-tint-strong)); }
+.btn.btn--outline[aria-pressed="true"] { background: var(--tone-bg-active, var(--brand-tint)); border-color: var(--tone-fg, var(--brand-soft)); color: var(--tone-fg, var(--brand-text)); }
+.btn.btn--ghost[aria-pressed="true"] { background: var(--tone-bg-active, var(--brand-tint)); color: var(--tone-fg, var(--brand-text)); }
+.btn.btn--ghost[aria-pressed="true"]:hover { background: var(--tone-bg-hover, var(--brand-tint-strong)); }
+.btn.btn--solid[aria-pressed="true"] { background: var(--tone-solid-active, var(--muted)); border-color: var(--tone-solid-edge, var(--fg)); color: var(--tone-on-solid, var(--bg)); box-shadow: inset 0 0 0 2px var(--tone-on-solid, var(--bg)); }
+
+/* Badges. Outline is the quiet one: a label keeps its edge, so it has no ghost. */
 .badge:is(.badge--brand, .badge--go, .badge--warn, .badge--danger, .badge--info, .badge--secret, .badge--cyan, .badge--orange, .badge--teal) { background: var(--tone-bg); border-color: var(--tone-border); color: var(--tone-fg); }
 .badge.badge--solid { background: var(--tone-solid, var(--fg-soft)); border-color: var(--tone-solid, var(--fg-soft)); color: var(--tone-on-solid, var(--bg)); }
-.badge.badge--ghost { background: transparent; border-color: var(--tone-border, var(--border)); color: var(--tone-fg, var(--fg-soft)); }
+.badge.badge--outline { background: transparent; border-color: var(--tone-border, var(--border)); color: var(--tone-fg, var(--fg-soft)); }
 
 /* Alerts and callouts. A link inside one takes the alert's own ink and an underline: the
    accent link colour fell under 4.5:1 on the tinted fills. */
@@ -270,7 +256,7 @@
 .chip:is(.chip--brand, .chip--go, .chip--warn, .chip--danger, .chip--info, .chip--secret, .chip--cyan, .chip--orange, .chip--teal) { background: var(--tone-bg); border-color: var(--tone-fg); color: var(--tone-fg); }
 
 /* A corner ribbon and a corner count are filled by nature, as a toast's edge is its tone's solid:
-   the tone modifier alone gives the fill, and they take no --solid or --ghost. */
+   the tone modifier alone gives the fill, and they take no emphasis modifier. */
 .ribbon:is(.ribbon--brand, .ribbon--go, .ribbon--warn, .ribbon--danger, .ribbon--info, .ribbon--secret, .ribbon--cyan, .ribbon--orange, .ribbon--teal, .ribbon--muted) { --ribbon-bg: var(--tone-solid); color: var(--tone-on-solid); }
 .count-badge:is(.count-badge--brand, .count-badge--go, .count-badge--warn, .count-badge--danger, .count-badge--info, .count-badge--secret, .count-badge--cyan, .count-badge--orange, .count-badge--teal, .count-badge--muted) { background: var(--tone-solid); color: var(--tone-on-solid); }
 
@@ -296,7 +282,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 /* Disabled — after every tone, so one look wins over all of them. The label keeps AA
    contrast: a disabled control is still read, to learn why it cannot be used, and
    opacity took the text under 3:1. Nothing is faded; the control loses its tone and its
-   fill instead. Graphics with no text — a check mark, a range thumb — keep the opacity. */
+   fill instead. Graphics with no text — a check mark, a range thumb — keep the opacity.
+   Every other control is in 69-states.css. */
 :is(.btn, .fab):is(:disabled, [aria-disabled="true"]),
 :is(.btn, .fab):is(:disabled, [aria-disabled="true"]):is(:hover, :active) {
     background: var(--disabled-bg);
@@ -305,15 +292,5 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     cursor: not-allowed;
 }
 .btn.btn--ghost:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active) { background: transparent; border-color: transparent; }
-/* A chip that is a button or a link goes the same way: its fill, its edge and its icon give up
-   their tone, and the pointer no longer lifts it. */
-.chip:is(button, a):is(:disabled, [aria-disabled="true"]),
-.chip:is(button, a):is(:disabled, [aria-disabled="true"]):is(:hover, :active) {
-    background: var(--disabled-bg);
-    border-color: var(--disabled-border);
-    color: var(--disabled-fg);
-    cursor: not-allowed;
-}
-.chip:is(button, a):is(:disabled, [aria-disabled="true"]) > i { color: inherit; }
-:is(.btn-bare, .tab, .menu-item, button.list-row, .page-link):is(:disabled, [aria-disabled="true"]),
+:is(a, button).list-row:is(:disabled, [aria-disabled="true"]) { color: var(--disabled-fg); }
 .segmented-option:has(input:disabled) { color: var(--disabled-fg); }

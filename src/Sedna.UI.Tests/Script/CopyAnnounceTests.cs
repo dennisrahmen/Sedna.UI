@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The outcome of a copy is announced through a region the app writes; <c>copyText</c> uses the
@@ -13,14 +13,13 @@ namespace Sedna.UI.Tests;
 public partial class CopyAnnounceTests : ScriptTestBase
 {
     private const string Body = """
-        <button type="button" id="c" data-copy="orders-console-01" data-copy-live="#say">Copy</button>
+        <button type="button" id="c" data-copy="orders-console-01" data-copy-live="say">Copy</button>
         <span id="say" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_outcome_is_put_in_the_apps_region_and_a_repeat_is_told_apart()
     {
-        if (NoBrowser) return;
         var page = await Open(Body, clockPausedAt: new DateTime(2030, 1, 1));
         await page.Locator("#c").ClickAsync();
         await Assertions.Expect(page.Locator("#say")).ToHaveTextAsync("Copied");
@@ -30,10 +29,19 @@ public partial class CopyAnnounceTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#say")).ToHaveTextAsync("");
     }
 
-    [Fact]
+    [BrowserFact]
+    public async Task A_sentence_with_braces_is_said_and_the_flash_ends()
+    {
+        var page = await Open(Body.Replace("\"Copied\"", "\"Copied {item} now\"", StringComparison.Ordinal), clockPausedAt: new DateTime(2030, 1, 1));
+        await page.Locator("#c").ClickAsync();
+        await Assertions.Expect(page.Locator("#say")).ToHaveTextAsync("Copied  now");
+        await page.Clock.RunForAsync(2000);
+        Assert.Null(await page.GetAttributeAsync("#c", "data-copied"));
+    }
+
+    [BrowserFact]
     public async Task OpenTab_resolves_a_relative_address_against_the_documents_base_and_refuses_an_empty_one()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
         // A base set after the scripts have loaded, as a Blazor app's is set before: openTab reads the document's own.
         await Js.Run(page, "() => { const b = document.createElement('base'); b.href = 'https://app.example.org/orders/'; document.head.appendChild(b); }");
@@ -44,10 +52,9 @@ public partial class CopyAnnounceTests : ScriptTestBase
         Assert.Equal("{\"rel\":true,\"empty\":false,\"blank\":false,\"none\":false,\"seen\":[\"https://app.example.org/orders/files/a.pdf\"]}", result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Copy_reports_failure_where_the_clipboard_api_is_not_available_and_tries_nothing_else()
     {
-        if (NoBrowser) return;
         var page = await Open(Body);
         var result = await page.EvaluateAsync<string>("""
             async () => {
@@ -63,7 +70,7 @@ public partial class CopyAnnounceTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#say")).ToHaveTextAsync("Copy failed");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("https://example.com/report", true)]
     [InlineData("http://example.com/report", true)]
     [InlineData("/files/report.pdf", true)]
@@ -74,7 +81,6 @@ public partial class CopyAnnounceTests : ScriptTestBase
     [InlineData("file:///etc/hosts", false)]
     public async Task OpenTab_allows_web_and_blob_addresses_and_refuses_the_rest(string url, bool allowed)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
         var opened = await page.EvaluateAsync<string>("""
             (url) => { let seen = null; window.open = (u) => { seen = u; return null; };
@@ -99,11 +105,11 @@ public partial class CopyAnnounceTests : ScriptTestBase
             var text = File.ReadAllText(file);
             foreach (Match m in CopyButton().Matches(text))
             {
-                var live = Regex.Match(m.Value, "data-copy-live=\"#([^\"]+)\"");
+                var live = Regex.Match(m.Value, "data-copy-live=\"([^\"]+)\"");
                 if (!live.Success) { bad.Add($"{Path.GetFileName(file)}: no data-copy-live"); continue; }
                 var region = Regex.Match(text, "id=\"" + Regex.Escape(live.Groups[1].Value) + "\"[^>]*>", RegexOptions.Singleline);
                 if (!region.Success || !region.Value.Contains("data-copy-say-ok", StringComparison.Ordinal) || !region.Value.Contains("data-copy-say-failed", StringComparison.Ordinal))
-                    bad.Add($"{Path.GetFileName(file)}: region #{live.Groups[1].Value} is missing or says one outcome");
+                    bad.Add($"{Path.GetFileName(file)}: region {live.Groups[1].Value} is missing or says one outcome");
             }
         }
         Assert.True(bad.Count == 0, string.Join("\n", bad.Distinct()));

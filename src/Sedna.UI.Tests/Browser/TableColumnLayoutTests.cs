@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.table--fixed</c> sizes each column from its header cell's <c>--col-width</c> and is as
@@ -44,10 +44,9 @@ public class TableColumnLayoutTests : ScriptTestBase
         return new Box(r[0], r[1], r[2], r[3], r[4]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_column_is_as_wide_as_its_header_says_and_the_table_is_their_sum()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Table());
 
         Assert.Equal(120, (await BoxOf(page, "h-order")).Width, 0.5);
@@ -69,12 +68,11 @@ public class TableColumnLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_grip_sits_inside_its_cell_on_the_inline_end_edge(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Table(dir));
 
         foreach (var key in new[] { "order", "customer", "ship", "total" })
@@ -97,12 +95,11 @@ public class TableColumnLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_pinned_column_keeps_its_grip_on_top_and_a_sticky_header_keeps_every_grip_in_view(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Table(dir, "table--sticky table--pin-start"));
 
         // Scrolled along and down: the pinned cell and its grip stay at the start of the
@@ -140,12 +137,11 @@ public class TableColumnLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_line_where_a_moved_column_lands_is_drawn_inside_the_cell(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div dir="{dir}">
               <table class="table table--fixed" style="--col-width: 120px">
@@ -173,10 +169,9 @@ public class TableColumnLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_choice_in_a_menu_is_a_row_as_wide_as_the_panel_and_leaves_it_open()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="menu-anchor">
               <button class="btn btn--sm" id="toggle" type="button" data-menu-toggle aria-expanded="false"><span>Columns</span></button>

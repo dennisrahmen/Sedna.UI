@@ -94,18 +94,16 @@
    No extra class for it. The title IS a <strong> — that is what the markup says and
    what sednaUi.toast emits — so its absence is the condition, and a one-line toast
    centres whether an app rendered it or the library did. */
-.toast:not(:has(strong)) { align-items: center; }
+.toast:not(:has(strong)) { --toast-icon-shift: 0px; align-items: center; }
 
 /* The icon stands on the first line's capitals: the body is trimmed to them and given its
    leading back in padding, and the icon sits in the middle of one line's height. */
 .toast          { --row-line: 1lh; }
 .toast i        { font-size: var(--text-7); flex-shrink: 0; color: var(--muted); }
-.toast > i      { margin-block-start: calc((var(--row-line) - 1em) / 2); }
-.toast:not(:has(strong)) > i { margin-block-start: 0; }
+.toast > i      { margin-block-start: var(--toast-icon-shift, calc((var(--row-line) - 1em) / 2)); }
 /* Work still running: a `.spinner` where the icon would be, at the icon's size and on its
    line — the toast toast.replace() turns into the outcome when the work ends. */
-.toast > .spinner { flex-shrink: 0; font-size: var(--text-7); margin-block-start: calc((var(--row-line) - 1em) / 2); }
-.toast:not(:has(strong)) > .spinner { margin-block-start: 0; }
+.toast > .spinner { flex-shrink: 0; font-size: var(--text-7); margin-block-start: var(--toast-icon-shift, calc((var(--row-line) - 1em) / 2)); }
 .toast strong   { display: block; color: var(--fg); font-weight: 600; }
 .toast-body     { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* A message with no title is the row's one line; with a title, the <strong> is the label
@@ -136,7 +134,6 @@
     cursor: pointer;
 }
 :is(a, button).toast-body:hover > strong { text-decoration: underline; }
-:is(a, button).toast-body:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 /* The toast's own buttons, under its text: "Open", "Mark as read". */
 .toast-actions {
     display: flex;

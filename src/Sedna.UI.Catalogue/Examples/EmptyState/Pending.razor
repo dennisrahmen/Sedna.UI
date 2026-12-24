@@ -1,4 +1,4 @@
-<div class="sedna-col sedna-gap-12" style="max-width:32.5rem">
+<div class="sedna-col sedna-gap-12">
     <div class="card">
         <div class="empty-state empty-state--pending">
             <span class="spinner spinner--lg"></span>
@@ -8,7 +8,7 @@
     </div>
     <div class="card">
         <div class="empty-state">
-            <svg class="state-art" aria-hidden="true"><use href="#waiting" /></svg>
+            <svg class="state-art" aria-hidden="true"><use href="#sedna-state-waiting" /></svg>
             <span class="empty-state-title">Queued behind 2 other exports</span>
             <p>This report starts once the exports ahead of it finish, at about 12:20. You can
             leave the page.</p>
@@ -16,7 +16,7 @@
     </div>
     <div class="card">
         <div class="empty-state empty-state--failed">
-            <svg class="state-art" aria-hidden="true"><use href="#failed" /></svg>
+            <svg class="state-art" aria-hidden="true"><use href="#sedna-state-failed" /></svg>
             <span class="empty-state-title">Could not load the orders</span>
             <p>The request did not complete. Nothing has been changed.</p>
             <span class="empty-state-detail">GET /api/orders &middot; 504 &middot; 12:04:31</span>
@@ -25,7 +25,7 @@
     </div>
     <div class="card">
         <div class="empty-state empty-state--failed">
-            <svg class="state-art" aria-hidden="true"><use href="#offline" /></svg>
+            <svg class="state-art" aria-hidden="true"><use href="#sedna-state-offline" /></svg>
             <span class="empty-state-title">You are offline</span>
             <p>The request never left this device. What you have already decided is saved and
             will be sent when the connection is back.</p>

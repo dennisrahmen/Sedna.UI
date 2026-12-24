@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The header search: ranking, the panel, and the keyboard contract behind the
@@ -49,10 +49,9 @@ public class SearchTests : ScriptTestBase
         ])
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task An_unregistered_box_stays_a_plain_input()
     {
-        if (NoBrowser) return;
         // An app rendering its own results uses these classes and does not register
         // an index. Answering "nothing matches" over its results would be a lie.
         var page = await Open(Box);
@@ -62,10 +61,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal(0, await page.Locator(".search-panel:not([hidden])").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_opens_a_panel_of_ranked_results()
     {
-        if (NoBrowser) return;
         var page = await Open(Box);
         await Js.Run(page, Register);
 
@@ -83,10 +81,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal("combobox", await page.GetAttributeAsync(".search-input", "role"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_keyword_hit_ranks_below_the_same_hit_in_a_title()
     {
-        if (NoBrowser) return;
         var page = await Open(Box);
 
         var ranked = await page.EvaluateAsync<string[]>("""
@@ -102,10 +99,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal(["Approval queue", "Autonomy settings"], ranked);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_apps_panel_outside_the_topbar_is_fixed_under_the_box()
     {
-        if (NoBrowser) return;
         // .topbar is z-index 60 and creates a stacking context: a panel nested inside
         // it could never rise above a modal backdrop, whatever its own z-index. So the
         // app puts its panel outside, and the script places it under the box it measured.
@@ -128,10 +124,9 @@ public class SearchTests : ScriptTestBase
             ".search-panel", "el => getComputedStyle(el).zIndex"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_result_is_the_apps_template_and_an_empty_slot_is_removed()
     {
-        if (NoBrowser) return;
         var page = await Open(Box);
         await Js.Run(page, """
             () => sednaUi.search.register([
@@ -158,10 +153,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal(["false", "search-tag search-tag--warn", "false", "false", "/gate"], shape);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_found_uses_the_apps_own_words()
     {
-        if (NoBrowser) return;
         var page = await Open(Box);
         await Js.Run(page, Register);
 
@@ -170,10 +164,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal("Kein Treffer für „xyzzy“", await page.InnerTextAsync(".search-status"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_panel_markup_a_registered_box_stays_a_plain_input()
     {
-        if (NoBrowser) return;
         // The script draws no panel of its own any more; with none in the page it
         // warns once and leaves the box alone.
         var page = await Open("""<div class="search"><input class="search-input" type="search" data-search></div>""");
@@ -185,10 +178,9 @@ public class SearchTests : ScriptTestBase
         Assert.Null(await page.GetAttributeAsync(".search-input", "role"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Arrows_move_the_highlight_and_Enter_follows_it()
     {
-        if (NoBrowser) return;
         var page = await Open(Box);
         await Js.Run(page, Register);
 
@@ -197,7 +189,7 @@ public class SearchTests : ScriptTestBase
         await page.Locator(".search-input").PressAsync("ArrowDown");
 
         Assert.Equal("Approval queue",
-            await page.InnerTextAsync(".search-item--sel .search-item-title"));
+            await page.InnerTextAsync(".search-item[aria-selected='true'] .search-item-title"));
 
         // Focus never leaves the input — that is the whole point of
         // aria-activedescendant, and typing has to keep working.
@@ -216,10 +208,9 @@ public class SearchTests : ScriptTestBase
             "() => location.pathname.endsWith('/queue')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Choosing_a_result_empties_the_box()
     {
-        if (NoBrowser) return;
         // Otherwise the query survives a router navigation but not a full page load,
         // so the box sometimes holds the last search and sometimes does not.
         var page = await Open(Box);
@@ -233,10 +224,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal(0, await page.Locator(".search-panel:not([hidden])").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_closes_the_panel_and_then_clears_the_box()
     {
-        if (NoBrowser) return;
         // The same key always undoes the last thing that happened.
         var page = await Open(Box);
         await Js.Run(page, Register);
@@ -256,10 +246,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal("", await page.InputValueAsync(".search-input"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_clear_button_raises_an_input_event_so_a_binding_sees_it()
     {
-        if (NoBrowser) return;
         // Assigning .value alone is invisible to Blazor's @bind and to every other
         // listener. The event is the part that matters.
         var page = await Open(Box);
@@ -276,10 +265,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal(0, await page.Locator(".search-panel:not([hidden])").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_clear_button_is_hidden_until_there_is_something_to_clear()
     {
-        if (NoBrowser) return;
         // CSS, not script: the button is app markup, so a rendered-and-hidden button
         // is the one form that also works with scripting blocked.
         var page = await Open(Box, head: StylesheetTag);
@@ -289,10 +277,9 @@ public class SearchTests : ScriptTestBase
         Assert.True(await page.Locator(".search-clear").IsVisibleAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Two_words_are_an_AND_over_the_terms()
     {
-        if (NoBrowser) return;
         // Scored as the mean of the terms, so a two-word query and a five-word one
         // are comparable — and an item matching only one of the words is not a
         // result at all.
@@ -314,10 +301,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal(["Badge go", "Semantic"], ranked);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_field_is_matched_by_substring_not_by_subsequence()
     {
-        if (NoBrowser) return;
         // The subsequence matcher over a kilobyte of keywords matches nearly
         // everything, at scores that mean nothing — which is how an unrelated card
         // example came to outrank the page the reader asked for.
@@ -338,10 +324,9 @@ public class SearchTests : ScriptTestBase
         Assert.Empty(ranked);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_comma_separated_keyword_is_ranked_as_a_name_of_its_own()
     {
-        if (NoBrowser) return;
         // An item's names, separated by commas: the last one the reader types matches as
         // well as the first, and outranks another item whose title only holds the words.
         var page = await Open(Box);
@@ -359,10 +344,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal("Say an address does not exist", ranked[0]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_keyword_that_is_the_whole_query_beats_one_that_begins_with_it()
     {
-        if (NoBrowser) return;
         var page = await Open(Box);
 
         var ranked = await page.EvaluateAsync<string[]>("""
@@ -378,10 +362,9 @@ public class SearchTests : ScriptTestBase
         Assert.Equal(["Pick one answer from a short list", "Open a short list of actions"], ranked);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_cut_result_list_says_how_many_it_cut()
     {
-        if (NoBrowser) return;
         // A silently truncated list reads as "that is everything".
         var page = await Open(Box);
         await Js.Run(page, """

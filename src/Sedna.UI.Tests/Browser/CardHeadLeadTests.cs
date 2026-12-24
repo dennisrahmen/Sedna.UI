@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>A title too long for its card's head breaks beside what leads it, never under it.</summary>
 public class CardHeadLeadTests : ScriptTestBase
@@ -9,7 +9,7 @@ public class CardHeadLeadTests : ScriptTestBase
     private const string Button = "<button class='btn btn--ghost btn--icon btn--sm' type='button' aria-label='Fold'><i class='ri-arrow-up-s-line'></i></button>";
     private const string Right = "<div class='card-head-right'><button class='btn btn--sm' type='button'>Refresh</button></div>";
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(Icon, "")]
     [InlineData(Icon, Right)]
     [InlineData(Button, "")]
@@ -17,7 +17,6 @@ public class CardHeadLeadTests : ScriptTestBase
     [InlineData(Icon + Button + Button, "")]
     public async Task A_long_title_breaks_beside_the_lead(string lead, string right)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div class="card" style="width:20rem"><div class="card-head" id="head"><span class="card-head-lead" id="lead">{lead}</span>
               <h3 id="title">Returned orders that wait for an inspection at the northern depot</h3>{right}</div></div>

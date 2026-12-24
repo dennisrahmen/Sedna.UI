@@ -28,10 +28,9 @@ public class CalendarEditTests(CatalogueAppFixture app)
         return (box!.X + box.Width * fx, box.Y + box.Height / 2);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pill_dragged_to_another_day_is_rendered_on_that_day()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         var pill = page.Locator(".cal-month--grow [data-drag-item=e1]");
         Assert.Contains("grid-column: 1 / span 1", await pill.GetAttributeAsync("style") ?? "", StringComparison.Ordinal);
@@ -49,13 +48,12 @@ public class CalendarEditTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_block_stretched_by_its_grip_is_rendered_with_its_new_end()
     {
         // Moving a block by the keyboard is the library's (DragTests, both engines); what only
         // a running app shows is the grip's sedna-resize reaching C# and the render giving
         // the block its new span.
-        if (app.NoBrowser) return;
         var page = await Open();
         var grip = page.Locator("[data-drag-item=b3] .cal-resize");
 

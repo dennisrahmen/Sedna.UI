@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A picker's grid of days, months or years is one tab stop with the arrow keys (23-days.js): the stop is the chosen
@@ -31,10 +31,9 @@ public class DaysTests : ScriptTestBase
     private static Task<string[]> Stops(IPage page) =>
         page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#m .cal-day[tabindex=\"0\"]')].map(b => b.id)");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_grid_is_one_tab_stop_at_the_chosen_day_and_the_arrows_move_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Month());
         Assert.Equal(["d8"], await Stops(page));
 
@@ -66,10 +65,9 @@ public class DaysTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_right_to_left_grid_mirrors_left_and_right_and_home_and_end()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Month("rtl"));
         await page.FocusAsync("#d8");
         await page.Keyboard.PressAsync("ArrowLeft");
@@ -80,10 +78,9 @@ public class DaysTests : ScriptTestBase
         Assert.Equal("d13", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grid_of_months_and_one_of_events_are_handled_as_they_should_be()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="cal-months" id="months" style="width:300px">
               <button class="cal-pick" type="button" id="jan" aria-pressed="false">Jan</button><button class="cal-pick" type="button" id="feb" aria-pressed="true">Feb</button>
@@ -103,20 +100,18 @@ public class DaysTests : ScriptTestBase
         Assert.Null(await page.GetAttributeAsync("#ev", "tabindex"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_stop_follows_what_the_app_marks_chosen_when_the_reader_is_elsewhere()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Month());
         await Js.Run(page, "() => { document.getElementById('d8').setAttribute('aria-pressed', 'false'); document.getElementById('d12').setAttribute('aria-pressed', 'true'); }");
         await page.WaitForFunctionAsync("() => document.getElementById('d12').getAttribute('tabindex') === '0'");
         Assert.Equal(["d12"], await Stops(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_arrow_at_the_edge_goes_on_to_the_page_and_a_day_marked_aria_disabled_is_passed_over()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Month());
         await page.EvaluateAsync<bool>("() => { document.getElementById('d9').setAttribute('aria-disabled', 'true'); return true; }");
         await page.FocusAsync("#d8");

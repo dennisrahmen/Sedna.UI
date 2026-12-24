@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Files, video and audio: a name cut in the middle, a name column that does not widen its
@@ -15,10 +15,9 @@ public class FileLayoutTests : ScriptTestBase
         </span>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_name_is_cut_in_the_middle_and_keeps_its_end()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(LongName);
 
         var name = await page.Locator("#name").BoundingBoxAsync();
@@ -29,13 +28,12 @@ public class FileLayoutTests : ScriptTestBase
             "The start of a name wider than its box should overflow into the ellipsis.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("file-name")]
     [InlineData("file-item-name")]
     [InlineData("form-file-name")]
     public async Task A_name_written_as_plain_text_ends_in_an_ellipsis_inside_its_box(string cls)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($$"""
             <div id="box" style="width:140px;display:flex;flex-direction:column">
                 <a class="file-tile-open" href="#"><span class="{{cls}}" id="name">loading-bay-banner-with-a-much-longer-name.jpg</span></a>
@@ -49,13 +47,12 @@ public class FileLayoutTests : ScriptTestBase
             $".{cls} should hold a name wider than its box and cut it with an ellipsis.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("file-name")]
     [InlineData("file-item-name")]
     [InlineData("form-file-name")]
     public async Task Every_file_name_class_takes_the_split_and_the_wrap_alike(string cls)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($$"""
             <div style="width:160px;display:flex;flex-direction:column;gap:8px">
                 <span class="{{cls}}" id="split"><span class="file-name-start">delivery-note-week-38-carrier-return-</span><span class="file-name-end" id="end">signed.pdf</span></span>
@@ -70,10 +67,9 @@ public class FileLayoutTests : ScriptTestBase
             $".{cls}.file-name--wrap should show the whole name over several lines.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_unsplit_name_with_no_break_in_it_stays_inside_its_tile()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ul class="file-grid" style="width:300px">
                 <li class="file-tile" id="tile"><span class="file-tile-thumb"></span>
@@ -91,10 +87,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.True(m[1] > 0, "The name should be cut with an ellipsis, not fit.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_name_column_does_not_push_its_table_wider_than_its_card()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="card" id="card" style="width:560px">
                 <table class="table" id="table">
@@ -128,10 +123,9 @@ public class FileLayoutTests : ScriptTestBase
         </ul>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_phone_width_grid_holds_two_tiles_a_row()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
 
         var one = await page.Locator("#t1").BoundingBoxAsync();
@@ -139,10 +133,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(one!.Y - two!.Y) < 1, "Two tiles in a 300px grid should share a row.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Checking_a_tile_selects_it_and_shows_every_checkbox()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
 
         async Task<double> Opacity(string id) =>
@@ -168,10 +161,9 @@ public class FileLayoutTests : ScriptTestBase
     private const string Wide = """<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180'/%3E" width="320" height="180" alt="">""";
     private const string Tall = """<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300'/%3E" width="200" height="300" alt="">""";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_contained_thumb_keeps_its_frame_and_a_natural_one_takes_the_pictures_shape()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <ul class="file-grid" style="width:200px;grid-template-columns:1fr">
               <li class="file-tile"><span class="file-tile-thumb file-tile-thumb--contain" id="contain">{Wide}</span></li>
@@ -197,10 +189,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wrapped_name_shows_whole_inside_a_narrow_tile()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <ul class="file-grid" style="width:140px;grid-template-columns:1fr">
               <li class="file-tile" id="tile">
@@ -226,10 +217,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_always_visible_tile_action_needs_no_hover()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ul class="file-grid" style="width:300px">
               <li class="file-tile">
@@ -250,10 +240,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Equal(0, await Opacity("check"));   // and not to the checkbox
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_whole_tile_opens_the_file()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
 
         // The thumbnail's middle is the link's stretched hit area, not the checkbox or the menu.
@@ -263,10 +252,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Equal("o1", hit);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_video_holds_its_ratio_before_it_loads()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <figure class="media-player" style="width:640px"><video id="v" controls preload="none"></video></figure>
             """);
@@ -275,10 +263,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(box!.Height - box.Width * 9 / 16) < 2, $"The video is {box.Width}×{box.Height}, not 16:9.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_waveform_keeps_its_time_on_one_line_when_narrow()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:170px">
                 <div class="audio-wave">
@@ -294,10 +281,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.True(height < line, $"The time wrapped: {height}px tall.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_waveform_is_drawn_the_same_in_a_wide_row_and_in_a_bubble_that_fits_its_content()
     {
-        if (NoBrowser) return;
         const string wave = """
             <button class="btn btn--sm btn--icon" type="button" aria-label="Play">P</button>
             <span class="audio-wave-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -319,10 +305,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Equal(bars[1], bars[3], 0.01);   // and each bar is as thick in both
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_track_number_and_the_playing_glyph_take_the_same_width()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ol class="list" style="width:360px">
                 <li><button class="list-row" type="button"><span class="media-track-num">1</span><span class="list-main" id="a"><span class="list-title">One</span></span></button></li>
@@ -362,7 +347,7 @@ public class FileLayoutTests : ScriptTestBase
               </span>
               <span class="file-item-actions" id="running-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Pause">P</button></span>
             </li>
-            <li class="file-item file-item--paused" id="paused">
+            <li class="file-item" data-state="paused" id="paused">
               <span class="file-item-main">
                 <span class="file-item-name">dock-4.mp4</span>
                 <span class="progress" role="progressbar" aria-label="Paused"><span class="progress-bar" style="width:30%"></span></span>
@@ -370,7 +355,7 @@ public class FileLayoutTests : ScriptTestBase
               </span>
               <i class="ri-pause-circle-line file-item-status" role="img" aria-label="Paused"></i>
             </li>
-            <li class="file-item file-item--error" id="failed">
+            <li class="file-item" data-state="failed" id="failed">
               <span class="file-item-main">
                 <span class="file-item-name">checklist.docx</span>
                 <span class="file-meta" id="failed-meta"><span>The connection dropped at 40%</span></span>
@@ -384,10 +369,9 @@ public class FileLayoutTests : ScriptTestBase
     private static Task<string> Fill(IPage page, string selector) =>
         page.EvaluateAsync<string>($"() => getComputedStyle(document.querySelector('{selector} .progress-bar')).backgroundColor");
 
-    [Fact]
+    [BrowserFact]
     public async Task An_upload_stacks_its_name_its_bar_and_its_speed_and_a_paused_one_greys_its_bar()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Uploads());
 
         var name = (await page.Locator("#running-name").BoundingBoxAsync())!;
@@ -410,10 +394,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_batch_line_has_its_words_and_buttons_on_one_row_and_its_bar_along_its_foot()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Uploads());
 
         var batch = (await page.Locator("#batch").BoundingBoxAsync())!;
@@ -431,15 +414,14 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_batch_modifiers_colour_its_bar()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="file-batch" id="run"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
-            <div class="file-batch file-batch--paused" id="paused"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
-            <div class="file-batch file-batch--done" id="done"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
-            <div class="file-batch file-batch--error" id="error"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
+            <div class="file-batch" data-state="paused" id="paused"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
+            <div class="file-batch" data-state="done" id="done"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
+            <div class="file-batch" data-state="failed" id="error"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
             """);
 
         var colours = new List<string>();
@@ -451,10 +433,9 @@ public class FileLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Uploads_mirror_in_rtl()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Uploads("rtl"));
 
         var main = (await page.Locator("#batch-main").BoundingBoxAsync())!;

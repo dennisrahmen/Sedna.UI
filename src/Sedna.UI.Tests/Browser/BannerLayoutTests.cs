@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.page-banner</c> sits directly under the topbar in every shell, spans the content column,
@@ -75,11 +75,10 @@ public class BannerLayoutTests : ScriptTestBase
                     return {{(rtl ? "Math.max(...line.map(x => x.right))" : "Math.min(...line.map(x => x.left))")}}; }
             """);
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Shells))]
     public async Task The_banner_sits_directly_under_the_topbar_across_the_content_column(string shell)
     {
-        if (NoBrowser) return;
         foreach (var width in new[] { 1280, 400 })
         {
             var (page, errors) = await OpenStyled(Shell(shell));
@@ -100,14 +99,13 @@ public class BannerLayoutTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", 1280)]
     [InlineData("rtl", 1280)]
     [InlineData("ltr", 2400)]
     [InlineData("rtl", 400)]
     public async Task The_banners_words_start_on_the_pages_column(string dir, int width)
     {
-        if (NoBrowser) return;
         // Without the icon, the banner's first word and the page's first word stand on one
         // line, at every width — including past --page-max, where the page centres its column.
         var markup = Shell("layout").Replace("""<i class="ri-information-line" id="icon" aria-hidden="true"></i>""", "", StringComparison.Ordinal);
@@ -123,10 +121,9 @@ public class BannerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_a_sticky_topbar_the_banner_scrolls_away_and_the_header_stays()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $$"""
             <style>body { margin: 0; }</style>
@@ -155,10 +152,9 @@ public class BannerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_layout_flow_on_a_phone_the_banner_scrolls_away_under_the_topbar()
     {
-        if (NoBrowser) return;
         var markup = Shell("flow").Replace("""<p id="first">""", """<p id="first" style="height:3000px">""", StringComparison.Ordinal);
         var (page, errors) = await OpenStyled(markup);
         await page.SetViewportSizeAsync(400, 700);
@@ -172,10 +168,9 @@ public class BannerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_notched_device_the_banner_keeps_clear_of_the_insets_as_the_topbar_does()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shell("bare"),
             """<style>:root { --safe-block-start: 17px; --safe-block-end: 34px; --safe-inline-start: 11px; --safe-inline-end: 13px; } body { margin: 0; }</style>""");
         await page.SetViewportSizeAsync(800, 600);
@@ -188,12 +183,11 @@ public class BannerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_titled_banner_stands_its_icon_and_dismiss_on_the_first_line(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $"""
             <div dir="{dir}" style="width:520px">
@@ -226,10 +220,9 @@ public class BannerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_tone_tints_the_banner_and_inks_its_icon_and_none_leaves_it_neutral()
     {
-        if (NoBrowser) return;
         var tones = new[] { "brand", "go", "warn", "danger", "info", "secret" };
         var markup = string.Concat(tones.Select(t =>
             $"""<div class="page-banner page-banner--{t}" id="b-{t}"><i class="ri-information-line"></i><div class="page-banner-body"><span>x</span></div></div>"""))
@@ -266,10 +259,9 @@ public class BannerLayoutTests : ScriptTestBase
         _ => $"{tone}-{part}",
     };
 
-    [Fact]
+    [BrowserFact]
     public async Task Density_moves_the_banners_padding()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Banner);
         var pads = new Dictionary<string, double>();
         foreach (var density in new[] { "compact", "comfortable", "touch" })
@@ -282,10 +274,9 @@ public class BannerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hidden_banner_is_not_shown_and_a_printed_page_drops_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Banner.Replace("id=\"banner\"", "id=\"banner\" hidden", StringComparison.Ordinal) + Banner.Replace("id=\"banner\"", "id=\"shown\"", StringComparison.Ordinal));
 
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('banner')).display"));
@@ -296,12 +287,11 @@ public class BannerLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task An_app_switcher_opened_from_the_end_of_the_topbar_stays_on_screen(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $$"""
             <style>body { margin: 0; }</style>

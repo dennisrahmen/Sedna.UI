@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A dropzone and a file button whose input is disabled look disabled, at rest and under the
@@ -20,13 +20,16 @@ public class FileInputDisabledTests : ScriptTestBase
     private const string Look = "id => { const c = getComputedStyle(document.getElementById(id)); return [c.backgroundColor, c.borderTopColor, c.color, c.cursor].join(' | '); }";
     private const string Ink = "id => getComputedStyle(document.getElementById(id)).color";
 
-    [Theory]
-    [InlineData("dark", false)]
-    [InlineData("light", false)]
-    [InlineData("dark", true)]
-    public async Task A_disabled_input_shows_on_what_the_reader_sees(string variant, bool forced)
+    [BrowserTheory]
+    [InlineData("dark")]
+    [InlineData("light")]
+    public Task A_disabled_input_shows_on_what_the_reader_sees(string variant) => DisabledShows(variant, forced: false);
+
+    [BrowserFact(Needs = Capability.ForcedColors)]
+    public Task A_disabled_input_shows_on_what_the_reader_sees_in_forced_colours() => DisabledShows("dark", forced: true);
+
+    private async Task DisabledShows(string variant, bool forced)
     {
-        if (NoBrowser || (forced && !BrowserEngine.EmulatesForcedColors)) return;
         var (page, errors) = await OpenStyled(Fixture);
         if (forced) await page.EmulateMediaAsync(new() { ForcedColors = Microsoft.Playwright.ForcedColors.Active });
         await page.AddStyleTagAsync(new() { Content = "* { transition: none !important; }" });

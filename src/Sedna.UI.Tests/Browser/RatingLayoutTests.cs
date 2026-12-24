@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.rating</c>: which stars are lit, whole or half, for a shown score and for a chosen
@@ -42,10 +42,9 @@ public class RatingLayoutTests : ScriptTestBase
             })
             """, row);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_shown_score_lights_whole_and_half_stars()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shown);
 
         Assert.Equal(["full", "full", "full", "half", "off"], await Lit(page, "shown"));
@@ -58,10 +57,9 @@ public class RatingLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chosen_half_lights_every_star_before_it_and_half_of_its_own()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Halves());
 
         Assert.Equal(["off", "off", "off", "off", "off"], await Lit(page, "fit"));
@@ -83,10 +81,9 @@ public class RatingLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Pointing_at_a_half_previews_that_score()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Halves());
 
         await page.ClickAsync("label:has(> #fit-10)");
@@ -97,10 +94,9 @@ public class RatingLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_half_is_half_the_star_and_the_first_is_at_the_inline_start()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Halves());
 
         var ltr = await Geometry(page);
@@ -112,10 +108,9 @@ public class RatingLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_right_to_left_page_mirrors_the_row_and_the_half_lit_star()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shown + Halves());
         await Js.Run(page, "() => document.documentElement.setAttribute('dir', 'rtl')");
 
@@ -132,11 +127,9 @@ public class RatingLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task In_forced_colours_lit_and_empty_stars_stay_painted_and_apart()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, errors) = await OpenStyled(Shown);
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 
@@ -163,13 +156,12 @@ public class RatingLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("rating--sm", "form-input--sm", 28)]
     [InlineData("", "", 36)]
     [InlineData("rating--lg", "form-input--lg", 44)]
     public async Task An_editable_row_is_the_control_height_of_its_tier(string tier, string field, int height)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div class="sedna-row-wrap">
               <div class="rating {tier}" id="row" role="radiogroup" aria-label="Rate">

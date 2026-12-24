@@ -23,7 +23,7 @@
     <table class="table">
         <thead><tr><th>Recipe</th><th>The reader came to</th></tr></thead>
         <tbody>
-            <tr><td><a href="#overview">Overview</a></td><td>See how things stand, and what needs them</td></tr>
+            <tr><td><a href="#overview-page">Overview</a></td><td>See how things stand, and what needs them</td></tr>
             <tr><td><a href="#list-page">List page</a></td><td>Find one record among many</td></tr>
             <tr><td><a href="#list-that-stays-searchable">List that stays searchable</a></td><td>Search and read a long list without scrolling back up</td></tr>
             <tr><td><a href="#list-while-it-loads">List while it loads</a></td><td>The same, before the rows have arrived</td></tr>
@@ -42,12 +42,12 @@
 </div>
 
 <CatGroup Title="Overviews and lists">
-    <CatExample TExample="Examples.PageRecipes.Overview" Title="Overview" Shell="Overview">
+    <CatExample TExample="Examples.PageRecipes.Overview" Title="Overview page" Shell="Overview">
         <p>
             The figures first, in one card so the row of <code>.stat</code> tiles reads as one object; then
             the two charts on a <a href="/grid"><code>.sedna-grid-24</code></a>, and under them the two
-            lists that send the reader somewhere: what needs them, and what just happened. Every panel
-            ends in a link to the page it summarises. The period control is in the page head because it
+            lists that send the reader somewhere: what needs them, and what just happened. Every chart
+            and every list ends in a link to the page it summarises. The period control is in the page head because it
             applies to the whole page &mdash; a control inside one card would read as that card's alone.
         </p>
         <p>
@@ -62,7 +62,8 @@
             child of <code>.page</code>, so the page's own rhythm spaces them and no margin is written by
             hand. The head's actions fold into a menu on a narrow screen and keep the primary one; the
             toolbar keeps the filters on the leading side and the count on the trailing one; the chips say
-            what is applied and take it off in one press. On a phone the table stacks into one card per row.
+            what is applied and take it off in one press. On a phone the table stacks into one card per row, and a
+            &ldquo;Sort by&rdquo; select, a <code>.table-stack-only</code>, stands in for its headings.
         </p>
         <p>
             The count and the pager agree: the toolbar says how many rows match, the pager how many of
@@ -141,7 +142,7 @@
             history in the aside, which drops under the main column when the split runs out of room.
         </p>
         <p>
-            Fields are <code>.kv</code> rows, <code>.kv--text</code> where the value is prose. A badge
+            Fields are <code>.kv</code> rows, <code>.kv--mono</code> where the value is an id. A badge
             inside the <code>&lt;h1&gt;</code> is read as part of the name, so keep it to the state.
         </p>
     </CatExample>
@@ -199,6 +200,28 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Interop.SettingsPanelFromCsharp" Title="Settings panel" Demo="ex-demo--block" Width="card">
+        <p>
+            <strong>Live &mdash; these are this site's settings.</strong> Dark or light, the theme, the density and the
+            language, as a section of the settings page, driven by
+            <a href="/script#appearance-settings"><code>ISednaSettings</code></a>. <code>SetVariantAsync</code> takes <code>dark</code>,
+            <code>light</code> or <code>system</code>; <code>SetThemeAsync</code> takes a theme
+            registered with <code>AddSednaUi</code>; <code>SetDensityAsync</code> takes <code>comfortable</code>,
+            <code>compact</code> or <code>touch</code>; <code>SetColourBlindAsync</code> switches the colour-vision
+            palette; <code>SetContrastAsync</code> takes <code>system</code>, <code>more</code> or <code>off</code>; <code>SetLanguageAsync</code> sets the document's <code>lang</code>, for the app to render its own
+            words in; and <code>SetDirectionAsync</code> takes <code>ltr</code> or <code>rtl</code>. Each stores the
+            choice and lets <code>Changed</code> come back, so the controls are drawn from <code>Current</code> and
+            nothing else.
+        </p>
+        <p>
+            <code>ISednaUi</code> reaches the same settings without listening. <code>LoadSettingsAsync</code> is right
+            for a value taken once, such as what a problem report attaches. <code>SaveSettingAsync</code> stores one
+            key &mdash; <code>theme</code>, <code>variant</code>, <code>cvd</code>, <code>contrast</code>, <code>density</code>,
+            <code>lang</code>, or an app's own name listed in the boot script's <code>data-app-attrs</code> &mdash; and
+            the panel follows it all the same.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.PageRecipes.AccountPage" Title="Account page" Shell="Account">
         <p>
             What the app knows about the reader, as <code>.kv</code> rows with a change link each, and a
@@ -217,7 +240,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.PageRecipes.PageFeedback" Title="Page feedback" Demo="ex-demo--block">
+    <CatExample TExample="Examples.PageRecipes.PageFeedback" Title="Page feedback" Demo="ex-demo--block" Width="card">
         <p>
             Not a page but the end of one, after its content: one question and two answers.
             <strong>Yes</strong> records the answer and replaces the row with the thanks;

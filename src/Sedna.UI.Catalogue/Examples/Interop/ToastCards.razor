@@ -3,28 +3,28 @@
 <!-- The cards, written once as templates. Every element and every word is yours. -->
 <template id="toast-assigned">
     <div class="toast toast--info">
-        <i class="ri-user-received-line" aria-hidden="true"></i>
+        <i class="ri-user-received-line"></i>
         <a class="toast-body" data-href data-toast-value="open">
             <strong data-title></strong><span data-text></span>
         </a>
-        <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+        <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line"></i></button>
     </div>
 </template>
 <template id="toast-review">
     <div class="toast toast--warn">
-        <i class="ri-alert-line" aria-hidden="true"></i>
+        <i class="ri-alert-line"></i>
         <div class="toast-body">
             <strong data-title></strong><span data-text></span>
             <div class="toast-actions">
-                <button class="btn btn--sm btn--brand btn--solid" type="button" data-toast-value="review">Review now</button>
+                <button class="btn btn--brand btn--solid btn--sm" type="button" data-toast-value="review">Review now</button>
                 <button class="btn btn--sm" type="button" data-toast-value="later">Remind me later</button>
             </div>
         </div>
-        <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+        <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line"></i></button>
     </div>
 </template>
 
-<div class="sedna-col sedna-gap-24" style="max-width:26.25rem">
+<div class="sedna-col sedna-gap-24">
     <div class="sedna-row-wrap">
         <button class="btn" type="button"
                 @onclick="Assigned">
@@ -37,22 +37,22 @@
     </div>
 
     <!-- What they look like, for reading before the circuit connects. -->
-    <div class="toast-stack" style="position:static; inset:auto">
+    <div class="toast-stack">
         <div class="toast toast--info">
-            <i class="ri-user-received-line" aria-hidden="true"></i>
+            <i class="ri-user-received-line"></i>
             <a class="toast-body" href="#"><strong>Assigned to you</strong><span>ORD-4182 · Northwind Retail, by Alex Fischer</span></a>
-            <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+            <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line"></i></button>
         </div>
         <div class="toast toast--warn">
-            <i class="ri-alert-line" aria-hidden="true"></i>
+            <i class="ri-alert-line"></i>
             <div class="toast-body">
                 <strong>Retention set to 400 days</strong><span>Saved. Usually it is 30 to 365.</span>
                 <div class="toast-actions">
-                    <button class="btn btn--sm btn--brand btn--solid" type="button">Review now</button>
+                    <button class="btn btn--brand btn--solid btn--sm" type="button">Review now</button>
                     <button class="btn btn--sm" type="button">Remind me later</button>
                 </div>
             </div>
-            <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+            <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line"></i></button>
         </div>
     </div>
 </div>

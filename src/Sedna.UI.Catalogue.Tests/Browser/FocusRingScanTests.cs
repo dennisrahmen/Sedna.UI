@@ -102,11 +102,11 @@ public class FocusRingScanTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task Every_control_rings_and_no_ring_is_cut_by_the_box_it_sits_in(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var problems = new List<string>();
         foreach (var forced in BrowserEngine.EmulatesForcedColors ? new[] { false, true } : [false])
         {

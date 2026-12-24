@@ -3,14 +3,13 @@ using Sedna.UI.Catalogue.Tests.TestSupport;
 namespace Sedna.UI.Catalogue.Tests;
 
 /// <summary>
-/// The single test that fails when no browser is available, so a browserless
-/// machine reports one clear reason instead of a dozen confusing ones.
+/// The two halves of the fixture every browser test here stands on: the browser and the running app.
 /// </summary>
 [Collection(CatalogueAppCollection.Name)]
 public class GateTests(CatalogueAppFixture app)
 {
-    [Fact]
-    public void A_browser_is_available() => app.AssertBrowserAvailable();
+    [BrowserFact]
+    public void A_browser_is_available() => Assert.Equal(BrowserEngine.Name, app.Browser.BrowserType.Name);
 
     [Fact]
     public async Task The_app_is_listening()

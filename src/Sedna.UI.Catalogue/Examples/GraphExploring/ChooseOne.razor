@@ -8,7 +8,7 @@
                 <option value="fulfilment">Fulfilment</option>
                 <option value="platform">Platform</option>
             </select>
-            <div class="segmented segmented--sm" role="group" aria-label="Health">
+            <div class="segmented segmented--sm" role="radiogroup" aria-label="Health">
                 <label class="segmented-option"><input type="radio" name="xp-choose-health" data-graph-filter="status" value="" checked /> <span>All</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-choose-health" data-graph-filter="status" value="healthy" /> <span>Healthy</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-choose-health" data-graph-filter="status" value="degraded down" /> <span>Needs attention</span></label>
@@ -24,6 +24,7 @@
 
                 <li data-node="basket" data-team="checkout" data-tone="2" data-status="healthy" data-meta="Checkout">Basket</li>
                 <li data-node="checkout" data-team="checkout" data-tone="2" data-status="healthy" data-meta="Checkout" data-hub>Checkout API</li>
+                <!-- cut: 7 more records like these -->
                 <li data-node="payments" data-team="checkout" data-tone="2" data-status="healthy" data-meta="Checkout">Payments</li>
                 <li data-node="vouchers" data-team="checkout" data-tone="2" data-status="healthy" data-meta="Checkout">Vouchers</li>
                 <li data-node="fraud" data-team="checkout" data-tone="2" data-status="degraded" data-meta="Checkout · slow to answer">Fraud screening</li>
@@ -32,8 +33,10 @@
                 <li data-node="pricing" data-team="catalogue" data-tone="3" data-status="healthy" data-meta="Catalogue">Pricing</li>
                 <li data-node="search" data-team="catalogue" data-tone="3" data-status="degraded" data-meta="Catalogue · index rebuilding">Search</li>
                 <li data-node="reviews" data-team="catalogue" data-tone="3" data-status="healthy" data-meta="Catalogue">Reviews</li>
+                <!-- /cut -->
                 <li data-node="media" data-team="catalogue" data-tone="3" data-shape="square" data-status="healthy" data-meta="Catalogue">Media store</li>
 
+                <!-- cut: 9 more records like these -->
                 <li data-node="orders" data-team="fulfilment" data-tone="5" data-status="healthy" data-meta="Fulfilment" data-hub>Orders API</li>
                 <li data-node="warehouse" data-team="fulfilment" data-tone="5" data-status="down" data-meta="Fulfilment · not answering">Warehouse sync</li>
                 <li data-node="shipping" data-team="fulfilment" data-tone="5" data-status="healthy" data-meta="Fulfilment">Shipping</li>
@@ -44,14 +47,18 @@
                 <li data-node="flags" data-team="platform" data-tone="4" data-status="healthy" data-meta="Platform">Feature flags</li>
                 <li data-node="metrics" data-team="platform" data-tone="4" data-status="healthy" data-meta="Platform">Metrics</li>
                 <li data-node="logs" data-team="platform" data-tone="4" data-shape="square" data-status="healthy" data-meta="Platform">Log store</li>
+                <!-- /cut -->
 
                 <li data-edge data-source="gateway" data-target="basket" data-label="routes">The gateway routes to the basket</li>
                 <li data-edge data-source="gateway" data-target="checkout" data-label="routes">The gateway routes to the checkout API</li>
+                <!-- cut: 4 more links like these -->
                 <li data-edge data-source="gateway" data-target="products" data-label="routes">The gateway routes to the product API</li>
                 <li data-edge data-source="gateway" data-target="orders" data-label="routes">The gateway routes to the orders API</li>
                 <li data-edge data-source="gateway" data-target="sign-in" data-label="checks">The gateway checks every call with single sign-on</li>
                 <li data-edge data-source="basket" data-target="pricing" data-label="prices">The basket prices its lines with pricing</li>
+                <!-- /cut -->
                 <li data-edge data-source="checkout" data-target="basket" data-label="reads">The checkout API reads the basket</li>
+                <!-- cut: 18 more links like these -->
                 <li data-edge data-source="checkout" data-target="payments" data-label="charges">The checkout API charges through payments</li>
                 <li data-edge data-source="checkout" data-target="vouchers" data-label="redeems">The checkout API redeems vouchers</li>
                 <li data-edge data-source="payments" data-target="fraud" data-label="screens">Payments screens every charge for fraud</li>
@@ -70,11 +77,12 @@
                 <li data-edge data-source="flags" data-target="search" data-label="configures">Feature flags configure search</li>
                 <li data-edge data-source="metrics" data-target="gateway" data-label="watches">Metrics watches the gateway</li>
                 <li data-edge data-source="metrics" data-target="logs" data-label="writes">Metrics writes to the log store</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-wait skeleton skeleton-block"></div>
             <div class="graph-empty graph-empty--filtered empty-state">
-                <svg class="state-art" aria-hidden="true"><use href="#all-done" /></svg>
+                <svg class="state-art" aria-hidden="true"><use href="#sedna-state-all-done" /></svg>
                 <span class="empty-state-title">Nothing needs attention here</span>
                 <p>Every service this team runs is healthy.</p>
             </div>

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A day marker's icon and its count are drawn on one centre line, and that line is the day
@@ -20,10 +20,9 @@ public class CalendarMarkInkTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_icon_the_count_and_the_day_number_share_one_centre_line()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Day, deviceScaleFactor: Ink.Scale);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);

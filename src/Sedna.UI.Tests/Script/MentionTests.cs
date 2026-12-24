@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.mention</c>: "@" in a <c>textarea[data-mention]</c> opens the app's list, typing filters
@@ -51,10 +51,9 @@ public class MentionTests : ScriptTestBase
     private static Task<string?> Active(IPage page) =>
         page.EvaluateAsync<string?>("() => document.querySelector('#people [data-active]')?.id ?? null");
 
-    [Fact]
+    [BrowserFact]
     public async Task At_opens_the_apps_list_under_the_field_and_the_focus_stays_in_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField();
         Assert.False(await IsOpen(page));
 
@@ -77,10 +76,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task At_inside_a_word_opens_nothing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField();
         await page.Keyboard.TypeAsync("alex@example.com");
         await Js.Frames(page);
@@ -88,10 +86,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_filters_by_name_and_by_handle_and_nothing_matching_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField();
         await page.Keyboard.TypeAsync("@pr");
         await Opened(page);
@@ -115,10 +112,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_writes_the_mention_at_the_caret_dispatches_input_and_does_not_send()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField();
         await page.Keyboard.TypeAsync("Ask @pri about it");
         // The caret back after "@pri".
@@ -140,10 +136,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrows_move_and_wrap_and_Tab_chooses()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField();
         await page.Keyboard.TypeAsync("@");
         await Opened(page);
@@ -163,10 +158,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_closes_it_until_the_next_at()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField();
         await page.Keyboard.TypeAsync("@a");
         await Opened(page);
@@ -182,10 +176,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_press_on_an_item_writes_it_and_leaving_the_field_closes_the_list()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField();
         await page.Keyboard.TypeAsync("cc @");
         await Opened(page);
@@ -201,10 +194,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_rtl_the_list_lines_up_with_the_fields_right_edge()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenField("rtl");
         // The page's direction, as an app sets it: the list is placed in the viewport's.
         await Js.Run(page, "() => document.documentElement.dir = 'rtl'");
@@ -222,10 +214,9 @@ public class MentionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_no_room_below_the_list_opens_above_the_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div style="position:fixed; inset-inline:20px; bottom:8px">{Fixture()}</div>
             """);

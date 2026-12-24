@@ -41,7 +41,7 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
 }
 
 /* A panel the script has put in the top layer (22-menu.js, `raise`) keeps the place and the look
@@ -83,10 +83,9 @@
    `anchor-scope` confines each name to its own element's subtree, which is where
    its panel lives.
 
-   `position-visibility: anchors-visible` is the price of being fixed. A fixed
-   panel does not scroll away with its trigger, so without this a menu left open
-   while the reader scrolls a table detaches and floats over unrelated chrome.
-   With it, the panel goes when its trigger goes.
+   A fixed panel does not scroll away with its trigger. `position-visibility` is left
+   at its initial value, which hides the panel when its trigger is out of view, so a
+   menu left open while the reader scrolls a table does not float over other chrome.
 
    `position: relative` stays on the anchor. It is no longer what positions the
    panel, but it is the containing block an app's own absolutely positioned
@@ -123,7 +122,6 @@
        the self-alignment with it, so the gap stays on the side facing the trigger
        and the panel stays flush with one of its edges. */
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     /* At least as wide as the trigger. */
     min-width: anchor-size(inline, 0px);
@@ -344,18 +342,11 @@
        after it — two triggers in a column drew their chevrons at two different
        places, and neither was the edge of the control the hover fill draws. */
     margin-inline-start: auto;
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.5;
 }
 .value-trigger:hover { background: var(--bg-hover); border-color: var(--border); }
-.value-trigger:hover::after { opacity: 1; }
-.value-trigger:focus-visible { outline: none; border-color: var(--brand-soft); box-shadow: 0 0 0 2px var(--focus-ring); }
+.value-trigger:focus-visible { border-color: var(--brand-soft); }
 .value-trigger[aria-expanded="true"] { background: var(--bg-hover); border-color: var(--border); }
-.value-trigger[aria-expanded="true"]::after { transform: rotate(180deg); }
-.value-trigger[aria-disabled="true"] { color: var(--muted); pointer-events: none; }
+.value-trigger[aria-expanded="true"]::after { rotate: 180deg; }
 .value-trigger[aria-disabled="true"]::after { display: none; }
 /* The value itself, so a long one truncates instead of pushing the chevron out. */
 .value-trigger > span {
@@ -371,7 +362,8 @@
     align-items: center;
     gap: var(--space-4);
     width: 100%;
-    padding: var(--space-4) var(--space-5);
+    min-height: var(--row-height);
+    padding: var(--space-3) var(--space-5);
     background: none;
     border: none;
     border-radius: var(--radius-inner);
@@ -387,9 +379,6 @@
 .menu-item { overflow-wrap: anywhere; }
 .menu-item > * { min-width: 0; }
 .menu-item:hover { background: var(--bg-hover); text-decoration: none; }
-.menu-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
-.menu-item:disabled,
-.menu-item[aria-disabled="true"] { cursor: not-allowed; pointer-events: none; }
 .menu-item--danger,
 .menu-item--danger i { color: var(--danger-fg); }
 /* A trailing shortcut hint or count. */
@@ -401,7 +390,7 @@
 
      <button class="menu-item" type="button" aria-current="true">…<span>Maintainer</span></button>
 
-   It is the tint and the brand ink `.nav-link.active` and a `.form-select`'s chosen
+   It is the tint and the brand ink the current `.nav-link` and a `.form-select`'s chosen
    option carry, so the three read alike, and a tick at the trailing edge, where the
    select draws its own, so it does not depend on colour. The tick is the shared
    mask of `34-forms.css`, placed as the combo field's is, and stands in a column of its own: a menu holding a current item
@@ -417,9 +406,9 @@
 .menu-item[aria-current]:not([aria-current="false"])::after {
     inset: auto;
     inset-inline-end: var(--space-5);
-    top: calc(50% - 6.5px);
-    width: 13px;
-    height: 13px;
+    top: calc(50% - var(--tick-size) / 2);
+    width: var(--tick-size);
+    height: var(--tick-size);
     background: var(--brand-text);
 }
 
@@ -434,7 +423,7 @@
     font-weight: 600;
     line-height: round(1.5em, 2px);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted);
     text-box: trim-both cap alphabetic;
 }
@@ -446,7 +435,8 @@
 .menu > .form-check {
     display: flex;
     width: 100%;
-    padding: var(--space-4) var(--space-5);
+    min-height: var(--row-height);
+    padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-inner);
     color: var(--fg);
     line-height: normal;   /* the line an item's label sits on, so the rows match */
@@ -465,7 +455,7 @@
    Holding nothing but its text, it is a block container instead of a flex one, so its
    line can be trimmed to its capitals and stand in the middle of its height — the same
    height, given back in its padding. See "The line a row is centred on" in 06-base-elements.css. */
-.menu-item:not(:has(> *)) { display: block; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-4) + var(--cap-gap)); }
+.menu-item:not(:has(> *)) { display: block; align-content: center; text-box: trim-both cap alphabetic; padding-block: calc(var(--space-3) + var(--cap-gap)); }
 
 /* ── A menu that filters ────────────────────────────────────────────────────
    An `<input class="form-input form-input--sm menu-filter" data-menu-filter>` at the
@@ -519,7 +509,6 @@
     justify-self: start;
     align-self: start;
     position-try-fallbacks: flip-block;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     min-inline-size: 13.75rem;
     max-block-size: 16rem;
@@ -606,15 +595,13 @@
     }
     .menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]) > .menu { box-shadow: var(--shadow-modal), 0 0 0 100vmax var(--backdrop); }
     /* Not beside a `.menu-scrim`, which is already where the app catches that press. */
-    .menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]):not(:has(> .menu-scrim)) > .menu::before {
+    .menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]) > .menu::before {
         content: '';
         position: fixed;
         inset: 0;
-        z-index: 0;
+        z-index: -1;   /* under the rows, which are what a press on the panel reaches */
     }
-    /* Above the catcher, which is the panel's first box: the rows are what a press on
-       the panel reaches. */
-    .menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]):not(:has(> .menu-scrim)) > .menu > * { position: relative; z-index: 1; }
+    .menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]):has(> .menu-scrim) > .menu::before { content: none; }
     .menu[popover]:not([data-menu-raised])::backdrop { background: var(--backdrop); }
 
     :is(.menu-anchor:not(.fab-dial):has(> [aria-expanded="true"], [data-menu-toggle][aria-expanded="true"]) > .menu, .menu[popover]) .menu-item { padding-block: var(--space-5); }

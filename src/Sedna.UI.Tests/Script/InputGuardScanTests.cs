@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Two rules every part that reads the keyboard or a pointer keeps, found by reading the
@@ -10,11 +10,8 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public partial class InputGuardScanTests
 {
-    internal static readonly string[] Directories =
-        ["js-parts", "graph-parts", "chart-parts", "editor-parts", "orb-parts", "signature-parts", "qr-parts"];
-
     private static IEnumerable<(string File, string Text)> Parts() =>
-        Directories.SelectMany(d => Directory.EnumerateFiles(Path.Combine(Assets.ProjectDir, d), "*.js"))
+        Bundles.Scripts.SelectMany(b => Directory.EnumerateFiles(Path.Combine(Assets.ProjectDir, b.Parts), "*.js"))
             .OrderBy(f => f, StringComparer.Ordinal)
             .Select(f => (Path.GetRelativePath(Assets.ProjectDir, f).Replace('\\', '/'), StripJsComments(File.ReadAllText(f))));
 
@@ -41,18 +38,6 @@ public partial class InputGuardScanTests
     [GeneratedRegex(@"\b(?:ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End|PageUp|PageDown)\b")]
     private static partial Regex MovingKey();
 
-    /// <summary>
-    /// Handlers that move with a key and take a chord on purpose, each with the chord: the
-    /// platform's own for that control.
-    /// </summary>
-    private static readonly Dictionary<string, string> Chords = new(StringComparer.Ordinal)
-    {
-        ["js-parts/23-combo.js"] = "Alt+ArrowUp closes the list, as in the combobox pattern; Ctrl and Meta are left alone",
-        ["js-parts/22-grid.js"] = "Ctrl or Meta with Home or End is the grid's first and last cell; arrows leave all three",
-        ["js-parts/22-tree.js"] = "Ctrl or Meta with A selects all; every other chord returns first",
-        ["js-parts/22-listbox.js"] = "Ctrl or Meta with A selects all; every other chord is left alone",
-    };
-
     [Fact]
     public void A_handler_that_moves_with_a_key_leaves_Alt_Ctrl_and_Meta_alone()
     {
@@ -76,14 +61,14 @@ public partial class InputGuardScanTests
                 var guarded = body.Contains("altKey", StringComparison.Ordinal)
                     && body.Contains("ctrlKey", StringComparison.Ordinal)
                     && body.Contains("metaKey", StringComparison.Ordinal);
-                if (!guarded && !Chords.ContainsKey(file))
+                if (!guarded)
                     offenders.Add($"{file}:{text[..m.Index].Count(c => c == '\n') + 1}");
             }
         }
         Assert.True(offenders.Count == 0,
             "These key handlers move with an arrow, Home, End or a page key and do not state altKey, ctrlKey and metaKey; "
             + "a chord with one of them is the browser's, and a handler that takes it breaks Back, a tab switch or a caret jump. "
-            + "Return on a modifier, or name the chord in Chords:\n  " + string.Join("\n  ", offenders));
+            + "Return on a modifier, or take the chord by its name:\n  " + string.Join("\n  ", offenders));
     }
 
     /// <summary>
@@ -98,15 +83,16 @@ public partial class InputGuardScanTests
     [Fact]
     public void A_part_with_a_pointer_gesture_compares_the_pointer_it_follows()
     {
-        var offenders = new List<string>();
+        var found = new List<string>();
         foreach (var (file, text) in Parts())
         {
             var gesture = text.Contains("pointermove", StringComparison.Ordinal)
                 && (text.Contains("pointerup", StringComparison.Ordinal) || text.Contains("pointercancel", StringComparison.Ordinal));
-            if (!gesture || Hovers.ContainsKey(file)) continue;
+            if (!gesture) continue;
             if (!Regex.IsMatch(text, @"pointerId\s*[!=]==|[!=]==\s*[\w.]*pointerId|\.id\s*[!=]==\s*[\w.]*pointerId"))
-                offenders.Add(file);
+                found.Add(file);
         }
+        var offenders = Exemptions.Apply(nameof(Hovers), found, Hovers.Keys);
         Assert.True(offenders.Count == 0,
             "These parts follow a pointer through pointermove and its release without comparing pointerId, so a second finger or "
             + "pen moves or ends the first one's gesture. Keep the id at pointerdown and compare it in move and up, or name the "

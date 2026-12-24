@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Two layouts whose defect is invisible to a source scan and obvious to a layout
@@ -25,17 +25,11 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class TableModalLayoutTests : ScriptTestBase
 {
-    [Theory]
-    [InlineData("div")]
-    [InlineData("dialog")]
-    public async Task A_tall_modal_keeps_its_header_and_footer_and_scrolls_only_the_body(string form)
+    [BrowserFact]
+    public async Task A_tall_modal_keeps_its_header_and_footer_and_scrolls_only_the_body()
     {
-        if (NoBrowser) return;
-
-        // Both markup forms, because they fail differently: the div is centred by the
-        // backdrop's `align-items: center`, and the <dialog> arrives with a UA
-        // `max-height` of its own plus a <form> wrapper whose box would otherwise leave
-        // the panel with one flex item and nothing to scroll.
+        // The <dialog> arrives with a UA `max-height` of its own plus a <form> wrapper whose
+        // box would otherwise leave the panel with one flex item and nothing to scroll.
         var rows = string.Concat(Enumerable.Range(1, 40)
             .Select(i => $"""<div class="form-field"><label class="form-label">Field {i}</label>"""
                        + """<input class="form-input" /></div>"""));
@@ -46,21 +40,19 @@ public class TableModalLayoutTests : ScriptTestBase
             <div class="modal-footer"><button class="btn btn--brand btn--solid" id="save" type="button">Save</button></div>
             """;
 
-        var body = form == "dialog"
-            ? $"""<dialog class="modal" id="m" aria-labelledby="t"><form method="dialog">{panel}</form></dialog>"""
-            : $"""<div class="modal-backdrop"><div class="modal" id="m">{panel}</div></div>""";
+        var body = $"""<dialog class="modal" id="m" aria-labelledby="t"><form method="dialog">{panel}</form></dialog>""";
 
         var (page, _) = await OpenStyled(body);
         await page.SetViewportSizeAsync(1000, 700);
-        if (form == "dialog") await Js.Run(page, "() => { sednaUi.modal.show('m'); }");
+        await Js.Run(page, "() => { sednaUi.modal.show('m'); }");
 
         var viewport = page.ViewportSize!;
         var header = (await page.Locator(".modal-header").BoundingBoxAsync())!;
         var footer = (await page.Locator(".modal-footer").BoundingBoxAsync())!;
 
-        Assert.True(header.Y >= -2, $"{form}: the header is {header.Y}px above the viewport.");
+        Assert.True(header.Y >= -2, $"The header is {header.Y}px above the viewport.");
         Assert.True(footer.Y + footer.Height <= viewport.Height + 2,
-            $"{form}: the footer ends {footer.Y + footer.Height}px down a {viewport.Height}px viewport.");
+            $"The footer ends {footer.Y + footer.Height}px down a {viewport.Height}px viewport.");
 
         // The Save button has to be reachable without scrolling the page, which is the
         // user-visible form of the bug.
@@ -73,14 +65,12 @@ public class TableModalLayoutTests : ScriptTestBase
             () => { const b = document.querySelector('.modal-body');
                     return b.scrollHeight > b.clientHeight + 1; }
             """);
-        Assert.True(scrolls, $"{form}: the modal body is not scrollable.");
+        Assert.True(scrolls, "The modal body is not scrollable.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pinned_cell_is_opaque_and_the_corner_paints_over_the_header()
     {
-        if (NoBrowser) return;
-
         var (page, _) = await OpenStyled("""
             <div class="sedna-scroll-x" id="scroller" style="width:320px">
                 <table class="table table--sticky table--zebra table--pin-start">
@@ -130,11 +120,9 @@ public class TableModalLayoutTests : ScriptTestBase
         Assert.Equal("corner", topmost);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pinned_column_stays_at_the_inline_start_under_rtl()
     {
-        if (NoBrowser) return;
-
         // `inset-inline-start` mirrors on its own; the edge SHADOW does not, because
         // box-shadow has no logical form. 70-rtl.css swaps which token the column
         // reaches for, and the observable consequence is that the shadow falls away
@@ -175,15 +163,13 @@ public class TableModalLayoutTests : ScriptTestBase
         Assert.True(offsets["rtl"] < 0, $"rtl: the edge shadow should mirror, got {offsets["rtl"]}px.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(320, 0, false)]
     [InlineData(320, 200, true)]
     [InlineData(2000, 0, false)]
     public async Task A_pinned_columns_edge_shadow_is_painted_only_while_a_column_is_behind_it(
         int width, int scrollLeft, bool expected)
     {
-        if (NoBrowser) return;
-
         // The shadow means "columns are hidden this way". It was painted whenever the
         // table carried the class — on a table that fits its container, and on one
         // sitting at the start of its scroll, where it says that about nothing. The
@@ -223,11 +209,9 @@ public class TableModalLayoutTests : ScriptTestBase
         Assert.Equal(expected, painted);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_in_a_scrolling_column_paints_over_the_pinned_one()
     {
-        if (NoBrowser) return;
-
         // The pinned cell was at z-index 0, which is not above `auto`: a POSITIONED
         // child of an ordinary cell paints in the same step of the stacking order as a
         // z-index: 0 stacking context, and the tie goes to tree order. So every

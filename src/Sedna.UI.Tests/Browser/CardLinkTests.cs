@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>&lt;a class="card"&gt;</c>: a card that is entirely one link. It keeps the box and the text
@@ -30,12 +30,11 @@ public class CardLinkTests : ScriptTestBase
     private static Task Variant(IPage page, string variant) =>
         Js.Run(page, $"() => document.documentElement.dataset.variant = '{variant}'");
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task It_is_a_card_in_every_respect_but_the_link(string variant)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture, NoEasing);
         await Variant(page, variant);
 
@@ -56,12 +55,11 @@ public class CardLinkTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task Hover_steps_the_frame_and_underlines_nothing(string variant)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture, NoEasing);
         await Variant(page, variant);
 
@@ -79,12 +77,11 @@ public class CardLinkTests : ScriptTestBase
         Assert.All(after.Skip(2), d => Assert.Equal("none", d));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task The_keyboard_gets_the_ring_on_the_frame(string variant)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture, NoEasing);
         await Variant(page, variant);
 
@@ -98,17 +95,16 @@ public class CardLinkTests : ScriptTestBase
             document.body.append(probe);
             const want = getComputedStyle(probe).color;
             probe.remove();
-            return [s.boxShadow, s.outlineStyle, want];
+            return [s.outlineColor, s.outlineStyle, want];
         }");
 
-        Assert.Contains(ring[2], ring[0], StringComparison.Ordinal);
-        Assert.Equal("none", ring[1]);
+        Assert.Equal(ring[2], ring[0]);
+        Assert.Equal("solid", ring[1]);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_paint_an_outline_where_the_ring_cannot_show()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Fixture, head: StylesheetTag, forcedColors: ForcedColors.Active);
 
         await page.Keyboard.PressAsync(Keys.Tab);
@@ -121,10 +117,9 @@ public class CardLinkTests : ScriptTestBase
         Assert.NotEqual("0px", outline[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Reduced_motion_holds_the_frame_still()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
         var duration = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('link')).transitionDuration");
         Assert.All(duration.Split(',', StringSplitOptions.TrimEntries), d => Assert.Equal("0s", d));

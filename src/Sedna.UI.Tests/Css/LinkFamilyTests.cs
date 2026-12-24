@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// A container that is entirely one link — a card, a stat, a list row, a tile — answers the
@@ -15,7 +15,7 @@ public class LinkFamilyTests
     private static readonly string[] Containers =
     [
         "card", "stat", "list-row", "chip", "source-card", "link-preview", "file-item", "file-tile",
-        "app-switcher-item", "cal-event", "workflow-node", "tree-row",
+        "app-switcher-item", "cal-event", "cal-block", "workflow-node", "tree-row", "nav-status-card", "citation",
     ];
 
     /// <summary>
@@ -24,8 +24,8 @@ public class LinkFamilyTests
     /// </summary>
     private static readonly string[] TextLinks =
     [
-        "breadcrumb-item", "file-cell", "topbar-version", "topbar-version--pre", "cal-agenda-title",
-        "inbox-item-title", "toast-body",
+        "file-cell", "topbar-version", "topbar-version--pre", "cal-agenda-title",
+        "inbox-item-title", "toast-body", "chat-mention",
     ];
 
     private static readonly Regex Rule = new(@"(?<selector>[^{}]+)\{(?<body>[^{}]*)\}", RegexOptions.Compiled);
@@ -39,7 +39,7 @@ public class LinkFamilyTests
         Regex.IsMatch(selector, @"\." + Regex.Escape(family) + @"(?![\w-])");
 
     [Fact]
-    public void Every_container_that_can_be_a_link_has_a_hover_and_a_focus_ring()
+    public void Every_container_that_can_be_a_link_has_a_hover_and_keeps_its_focus_ring()
     {
         var rules = Rules();
         var offenders = new List<string>();
@@ -49,10 +49,11 @@ public class LinkFamilyTests
             var own = rules.Where(r => Names(r.Selector, family)).ToList();
             if (!own.Any(r => r.Selector.Contains(":hover", StringComparison.Ordinal)))
                 offenders.Add($".{family} has no :hover state");
-            if (!own.Any(r => Regex.IsMatch(r.Selector, @":focus-visible|:focus-within")
-                              && (r.Body.Contains("--focus-ring", StringComparison.Ordinal)
-                                  || r.Body.Contains("outline", StringComparison.Ordinal))))
-                offenders.Add($".{family} has no :focus-visible ring");
+            // Every element rings from the one `:focus-visible` rule, so a family can only lose it.
+            if (own.Any(r => r.Selector.EndsWith(family + ":focus-visible", StringComparison.Ordinal)
+                             && Regex.IsMatch(r.Body, @"outline(?:-style)?\s*:\s*none")
+                             && !own.Any(o => o.Selector.Contains(":focus-visible", StringComparison.Ordinal) && o.Body.Contains("--focus-ring", StringComparison.Ordinal))))
+                offenders.Add($".{family} takes its :focus-visible ring away");
         }
 
         Assert.True(offenders.Count == 0,
@@ -67,11 +68,10 @@ public class LinkFamilyTests
         // is neither listed above as a container, which then has the two states, nor as a text link,
         // is a new linked family nobody has decided about.
         var css = Assets.StripComments(Assets.Css);
-        var linked = Regex.Matches(css, @"(?<![\w-])a\.(?<n>[a-z][\w-]*)")
+        var linked = Exemptions.Apply(nameof(TextLinks), Regex.Matches(css, @"(?<![\w-])a\.(?<n>[a-z][\w-]*)")
             .Concat(Regex.Matches(css, @":is\(a(?:, button)?\)\.(?<n>[a-z][\w-]*)"))
             .Select(m => m.Groups["n"].Value)
-            .Distinct()
-            .Where(n => !Containers.Contains(n) && !TextLinks.Contains(n))
+            .Where(n => !Containers.Contains(n)), TextLinks)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
 

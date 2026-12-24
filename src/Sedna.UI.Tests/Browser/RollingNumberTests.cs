@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A stat that rolls up to its figure: the count is drawn over the app's own text while it runs,
@@ -34,10 +34,9 @@ public class RollingNumberTests : ScriptTestBase
     private static double Px(string css) =>
         double.Parse(css.Replace("px", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture);
 
-    [Fact]
+    [BrowserFact]
     public async Task While_it_rolls_the_count_is_drawn_over_the_text_and_the_text_is_what_is_read()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.NoPreference);
 
         // At the start and halfway, held still: the animation's own clock, not the test runner's.
@@ -66,10 +65,9 @@ public class RollingNumberTests : ScriptTestBase
         Assert.DoesNotContain(count.ToString(System.Globalization.CultureInfo.InvariantCulture), spoken.Replace("1 240", "", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task When_it_ends_the_text_is_what_is_left()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.NoPreference);
         await Js.Settle(page);
         var end = await page.EvaluateAsync<string[]>(Read);
@@ -79,10 +77,9 @@ public class RollingNumberTests : ScriptTestBase
         Assert.Equal("0", end[5]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_the_figure_is_simply_there()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
         var still = await page.EvaluateAsync<string[]>(Read);
 

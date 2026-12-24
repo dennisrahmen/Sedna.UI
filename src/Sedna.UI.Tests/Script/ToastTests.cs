@@ -2,7 +2,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Toasts: one reused stack, aria-live chosen by kind, a message inserted as text, and an id
@@ -10,10 +10,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ToastTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task Replace_changes_a_toast_in_place_and_keeps_its_position()
     {
-        if (NoBrowser) return;
         // "Uploading…" turning into "Uploaded" must not leave and come back: same element,
         // same place in the stack, new kind and message.
         var page = await Open("<div></div>");
@@ -33,10 +32,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal(["true", "true", "toast toast--go", "Uploaded"], result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_gone_toast_is_not_an_error_and_replacing_it_shows_a_new_one()
     {
-        if (NoBrowser) return;
         // The work can finish after the toast timed out or the reader closed it. Its outcome
         // still has to reach them.
         var page = await Open("<div></div>");
@@ -55,10 +53,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal(["true", "false", "true", "Uploaded"], result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_close_buttons_name_is_configured_once_and_can_be_overridden()
     {
-        if (NoBrowser) return;
         // The one word the library writes itself, so it has to be the app's language.
         var page = await Open("<div></div>");
 
@@ -76,10 +73,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal(["Dismiss", "Schließen", "Ausblenden"], labels);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Toast_creates_and_reuses_one_stack_and_removes_it_when_empty()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         var result = await page.EvaluateAsync<JsonElement>("""
@@ -105,10 +101,9 @@ public class ToastTests : ScriptTestBase
         Assert.False(result.GetProperty("stackGone").GetBoolean());       // one toast left, stack stays
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Toast_cuts_in_for_a_failure_and_waits_its_turn_for_a_success()
     {
-        if (NoBrowser) return;
         // A failure is worth interrupting a screen reader for; a confirmation is not.
         var page = await Open("<div></div>");
 
@@ -123,10 +118,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal("assertive", assertive);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Toast_inserts_its_message_as_text_so_a_server_value_cannot_execute()
     {
-        if (NoBrowser) return;
         // The message routinely carries a value from the server, and this is the one
         // place an app hands the library one.
         var page = await Open("<div></div>");
@@ -146,10 +140,9 @@ public class ToastTests : ScriptTestBase
         Assert.Contains("<img", probe.GetProperty("text").GetString()!, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Toast_leaves_a_stack_the_app_wrote_alone()
     {
-        if (NoBrowser) return;
         // The stack used to be found by `.toast-stack`, which matched anything the app
         // had written for its own reasons — a server-rendered stack, or the markup shown
         // on a documentation page. Toasts then appeared inside it, wherever on the page
@@ -195,10 +188,9 @@ public class ToastTests : ScriptTestBase
             "The library's own stack should go when its last toast does.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_live_region_is_in_the_page_before_its_first_toast_shows()
     {
-        if (NoBrowser) return;
         // A region created with its content already in it is read by many screen readers
         // as nothing, so the first toast of a new stack comes a moment after the stack.
         var page = await Open("<p>Orders</p>");
@@ -221,10 +213,9 @@ public class ToastTests : ScriptTestBase
             """));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toast_waits_while_the_pointer_is_on_it()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>Orders</p>", clockPausedAt: new DateTime(2026, 1, 1, 9, 0, 0, DateTimeKind.Utc));
 
         await Js.Run(page, "() => sednaUi.toast('Saved', { timeout: 4000 })");
@@ -238,10 +229,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal(0, await page.Locator(".toast").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toast_shown_over_an_open_modal_is_visible_reachable_and_goes_home_after()
     {
-        if (NoBrowser) return;
         // showModal() puts the dialog in the top layer, above any z-index, and makes the
         // rest of the page inert. A failed save the dialog itself reports used to paint
         // under its backdrop, where nobody saw it and nothing announced it.
@@ -284,10 +274,9 @@ public class ToastTests : ScriptTestBase
             "() => document.querySelector('[data-sedna-toasts]').matches(':popover-open')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toast_in_a_dialog_the_app_removes_is_kept()
     {
-        if (NoBrowser) return;
         // A framework removes a dialog as readily as it closes one, and removal fires no
         // close event. The toasts the stack carried in with it must not go too.
         var page = await Open("""<dialog class="modal" id="dlg"><p>Editing</p></dialog>""");
@@ -301,10 +290,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal("Saved with warnings", await page.Locator(".toast-body").TextContentAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_modal_opened_after_a_toast_takes_the_stack_with_it()
     {
-        if (NoBrowser) return;
         // The top layer orders by promotion: a dialog opened later covers a stack shown
         // earlier, unless the stack follows it.
         var page = await Open("""<dialog class="modal" id="dlg"><p>Editing</p></dialog>""");
@@ -318,10 +306,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal(0, await page.Locator(".toast").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Toast_with_a_zero_timeout_stays_until_it_is_dismissed()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>", clockPausedAt: new DateTime(2030, 1, 1));
 
         await Js.Run(page, "() => sednaUi.toast('Read me', { timeout: 0 })");
@@ -350,10 +337,9 @@ public class ToastTests : ScriptTestBase
         })
         """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pile_puts_the_newest_in_front_and_opens_under_the_pointer()
     {
-        if (NoBrowser) return;
         var page = await OpenStack();
 
         await Js.Run(page, """
@@ -392,10 +378,9 @@ public class ToastTests : ScriptTestBase
         Assert.True(again[1][0] < again[2][0] && again[1][1] < again[2][1], "The pile did not close again.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_open_pile_holds_every_toast_in_it()
     {
-        if (NoBrowser) return;
         // Opened out, the pile is being read: a toast the pointer is not on must not go from
         // under the reader while they read it.
         var page = await OpenStack(clockPausedAt: new DateTime(2030, 1, 1));
@@ -416,10 +401,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal(0, await page.Locator(".toast").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_limit_shows_the_newest_and_the_rest_wait_their_turn()
     {
-        if (NoBrowser) return;
         var page = await OpenStack(clockPausedAt: new DateTime(2030, 1, 1));
 
         await Js.Run(page, """
@@ -460,12 +444,11 @@ public class ToastTests : ScriptTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", 200)]
     [InlineData("rtl", -200)]
     public async Task A_swipe_toward_the_stacks_edge_dismisses_a_toast(string dir, double toward)
     {
-        if (NoBrowser) return;
         var page = await OpenStack(dir);
 
         await Js.Run(page, """
@@ -491,10 +474,9 @@ public class ToastTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => window.__ended === null");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_swipe_that_springs_back_does_not_follow_the_link_it_started_on()
     {
-        if (NoBrowser) return;
         // A notification card's body is a link. Dragging it sideways and letting go short of
         // dismissing it is not a click on it.
         var page = await Open(
@@ -523,10 +505,9 @@ public class ToastTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => window.__ended === 'open'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toast_that_cannot_be_closed_cannot_be_swiped_away()
     {
-        if (NoBrowser) return;
         // "Uploading…" with no close button is waiting for its outcome; a swipe is a close.
         var page = await OpenStack();
         await Js.Run(page, "() => sednaUi.toast('Uploading…', { timeout: 0, dismissible: false })");
@@ -536,10 +517,9 @@ public class ToastTests : ScriptTestBase
         Assert.Equal(1, await page.Locator(".toast").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_swipe_moves_the_toast_with_the_pointer()
     {
-        if (NoBrowser) return;
         var page = await OpenStack();
         await Js.Run(page, "() => sednaUi.toast('Saved', { timeout: 0 })");
         await ShowAll(page);
@@ -556,12 +536,11 @@ public class ToastTests : ScriptTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task The_pile_and_the_spring_back_move_at_once_with_reduced_motion(bool reduce)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>Orders</p>", head: StylesheetTag,
             reducedMotion: reduce ? ReducedMotion.Reduce : ReducedMotion.NoPreference);
         await Js.Run(page, """
@@ -585,10 +564,9 @@ public class ToastTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_kind_that_is_a_property_of_every_object_is_no_kind()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("");
         await Js.Run(page, "() => { sednaUi.toast('Saved', { kind: 'constructor' }); }");
         await page.WaitForSelectorAsync(".toast");

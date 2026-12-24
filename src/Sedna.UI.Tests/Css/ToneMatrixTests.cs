@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// One tone system (69-tone.css): every family that carries a tone takes every semantic tone,
@@ -16,7 +16,7 @@ public class ToneMatrixTests
 {
     private static readonly string[] Semantic = ["brand", "go", "warn", "danger", "info", "secret"];
     private static readonly string[] Categorical = ["cyan", "orange", "teal"];
-    private static readonly string[] Labels = ["badge", "chip"];
+    private static readonly string[] Labels = ["badge", "chip", "cal-event"];
     private static readonly string[] CornerMarks = ["ribbon", "count-badge"];
     private static readonly string[] Emphasised = ["btn", "badge", "alert"];
 
@@ -106,7 +106,9 @@ public class ToneMatrixTests
         foreach (var family in Emphasised)
         {
             Assert.Matches($@"\.{family}\.{family}--solid\s*\{{", css);
-            if (family != "alert") Assert.Matches($@"\.{family}\.{family}--ghost\s*\{{", css);
+            if (family == "btn") Assert.Matches(@"\.btn\.btn--ghost\s*\{", css);
+            // The same word for the same look: an emphasis with an edge is an outline in every family.
+            if (family != "alert") Assert.Matches($@"\.{family}\.{family}--outline\s*\{{", css);
         }
     }
 

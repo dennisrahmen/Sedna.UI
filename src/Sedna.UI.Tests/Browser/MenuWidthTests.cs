@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A menu is as wide as its content and no narrower than its trigger, a value trigger is as
@@ -35,10 +35,9 @@ public class MenuWidthTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_is_as_wide_as_its_widest_row_and_not_a_fixed_floor()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Footer);
         await page.Locator("#more").ClickAsync();
 
@@ -56,10 +55,9 @@ public class MenuWidthTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_is_never_narrower_than_a_trigger_wider_than_its_items()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="padding:16px">
               <div class="menu-anchor">
@@ -75,16 +73,15 @@ public class MenuWidthTests : ScriptTestBase
         Assert.True(w[0] >= w[1] - 0.5, $"The menu is {w[0]}px under a {w[1]}px trigger.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_trigger_is_as_wide_as_its_value_and_chevron()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Footer);
 
         var m = await page.EvaluateAsync<JsonElement>("""
             () => { const t = document.getElementById('vt'), s = t.querySelector('span');
                     const cs = getComputedStyle(t);
-                    const after = parseFloat(getComputedStyle(t, '::after').borderLeftWidth) * 2;
+                    const after = parseFloat(getComputedStyle(t, '::after').width);
                     const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;
                     return { trigger: t.getBoundingClientRect().width, value: s.getBoundingClientRect().width,
                              cut: s.scrollWidth > s.clientWidth, expected: s.scrollWidth + parseFloat(cs.columnGap) + after + pad }; }
@@ -95,10 +92,9 @@ public class MenuWidthTests : ScriptTestBase
             $"The trigger is {m.GetProperty("trigger").GetDouble()}px; its value and chevron need {m.GetProperty("expected").GetDouble()}px.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_measure_still_reserves_room_for_a_longer_value()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="padding:16px"><div class="menu-anchor">
               <button class="value-trigger" id="a" type="button" style="--value-trigger-measure: 16ch"><span>Viewer</span></button></div>
@@ -110,10 +106,9 @@ public class MenuWidthTests : ScriptTestBase
         Assert.True(w[0] > w[1] + 40, $"A 16ch measure gave {w[0]}px against {w[1]}px without one.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_heading_has_the_same_room_above_it_in_a_table_cell_as_on_a_page()
     {
-        if (NoBrowser) return;
         const string Menu = """
             <div class="menu" style="position:static" id="{0}"><span class="menu-label">Access level</span>
               <button class="menu-item" type="button"><i class="ri-eye-line"></i> <span>Viewer</span></button></div>

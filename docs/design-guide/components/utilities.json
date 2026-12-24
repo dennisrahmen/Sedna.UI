@@ -1,11 +1,11 @@
 [
   {
     "page": "/utility-layout",
-    "useFor": "Arranging the children of one element of the app's own in a row or a stack, aligned, sized and divided, where no component already does; a label with no class attribute that is a direct child of the row is centred on its capitals.",
+    "useFor": "Arranging the children of one element of the app's own in a row or a stack, where no component already does.",
     "combineWith": [
-      { "page": "/utility-spacing#gaps", "how": "A gap step on the row or column replaces its 8px default." },
-      { "page": "/utility-text#overflow", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
-      { "page": "/button#tone-and-emphasis", "how": "Actions at the far end of a row of the app's own, after a .sedna-push, the primary last." },
+      { "page": "/utility-spacing#gaps-between-children", "how": "A gap step on the row or column replaces its 8px default." },
+      { "page": "/utility-text#text-that-does-not-fit", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
+      { "page": "/button#button-tones-and-emphasis", "how": "Actions at the far end of a row of the app's own, after a .sedna-push, the primary last." },
       { "page": "/avatar#sizes-and-fallbacks", "how": ".sedna-shrink-0 on an avatar or a badge that keeps its size beside text that gives way." }
     ],
     "notFor": [
@@ -14,8 +14,8 @@
       { "text": "A list of records with rules between the rows", "instead": "/list#rows-that-open-or-act" },
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
-    "goals": [],
-    "stamp": "0ab1d1164a005dba"
+    "goals": [ "line-up-items-in-a-row" ],
+    "stamp": "0a3cf7c72b3db8f9"
   },
   {
     "page": "/utility-spacing",
@@ -26,17 +26,17 @@
     ],
     "notFor": [
       { "text": "Padding inside a card", "instead": "/card#head-and-body" },
-      { "text": "Space between the fields of a form", "instead": "/form#fields" },
+      { "text": "Space between the fields of a form", "instead": "/form#label-field-and-hint" },
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
-    "goals": [],
-    "stamp": "9f246032b8340f93"
+    "goals": [ "line-up-items-in-a-row", "set-the-space-between-items" ],
+    "stamp": "8b8123709a23ae23"
   },
   {
     "page": "/utility-text",
     "useFor": "How one line reads: where it sits, how loud it is, a small heading outside a card, whether its digits line up, and what happens when it is longer than its box, with a show more for a clamped block.",
     "combineWith": [
-      { "page": "/utility-layout#sizing", "how": "In a row, .sedna-fill around the text gives a truncation room to cut." },
+      { "page": "/utility-layout#width-and-growth", "how": "In a row, .sedna-fill around the text gives a truncation room to cut." },
       { "page": "/button#in-a-line-of-text", "how": "The show more toggle is a .btn-bare--link under the clamped block." }
     ],
     "notFor": [
@@ -46,7 +46,7 @@
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
     "goals": [ "tell-small-parts-apart", "read-long-text-in-part" ],
-    "stamp": "34dec7dc889d1a26"
+    "stamp": "1f79c361b23f17f2"
   },
   {
     "page": "/utility-visibility",
@@ -62,11 +62,11 @@
       { "text": "A link that jumps past the navigation", "instead": "/frame#skip-link" }
     ],
     "goals": [ "print-a-page" ],
-    "stamp": "c002e72f6d524fd1"
+    "stamp": "623fe1c631cac3a2"
   },
   {
     "page": "/utility-scroll",
-    "useFor": "A block that scrolls on its own instead of growing the page, down or sideways, with the cut edge faded, or a frame that scrolls only while its content is wider than it; with data-scroll-page-first a wheel over that frame brings it to the top of the page before it scrolls the rows.",
+    "useFor": "A block that scrolls on its own instead of growing the page, down or sideways, with the cut edge faded.",
     "combineWith": [
       { "page": "/table#sticky-header", "how": "A scroller with a height around a .table--sticky keeps the headings in view while the rows scroll." },
       { "page": "/code-blocks#copyable-block", "how": "A log in a .code-block takes .sedna-scroll and its own --scroll-max." },
@@ -80,7 +80,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "125bd5f598d32896"
+    "stamp": "508b586d8671b6db"
   },
   {
     "page": "/utility-safe-area",
@@ -94,6 +94,6 @@
       { "text": "The app's own frame", "instead": "/frame#full-shell" }
     ],
     "goals": [ "keep-a-bar-clear-of-the-notch" ],
-    "stamp": "d5e0c2134710cc69"
+    "stamp": "ec494094ebc32221"
   }
 ]

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// One <c>.popover</c> shared by many <c>data-popover</c> triggers: it opens at whichever trigger
@@ -30,10 +30,9 @@ public class PopoverSharedTests : ScriptTestBase
                 - document.getElementById(id).getBoundingClientRect().bottom
             """, trigger);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_card_open_at_one_trigger_moves_to_the_next_one_the_pointer_rests_on()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rows, clockPausedAt: new DateTime(2030, 1, 1));
 
         await page.HoverAsync("#a");
@@ -55,10 +54,9 @@ public class PopoverSharedTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_another_trigger_moves_the_card_and_a_click_on_its_own_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="padding:60px 80px">
               <p><span id="a" data-popover="card" role="button" tabindex="0">5</span></p>
@@ -101,10 +99,9 @@ public class PopoverSharedTests : ScriptTestBase
         </script>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_card_filled_per_trigger_asks_first_and_opens_when_the_app_has_filled_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             Rows.Replace("id=\"card\" popover", "id=\"card\" popover data-popover-for=\"\"", StringComparison.Ordinal) + Filler,
             clockPausedAt: new DateTime(2030, 1, 1));
@@ -139,10 +136,9 @@ public class PopoverSharedTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_fill_that_arrives_after_the_pointer_has_left_opens_nothing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             Rows.Replace("id=\"card\" popover", "id=\"card\" popover data-popover-for=\"\"", StringComparison.Ordinal) + Filler,
             clockPausedAt: new DateTime(2030, 1, 1));
@@ -158,10 +154,9 @@ public class PopoverSharedTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hover_card_waits_while_another_popover_is_open_and_opens_from_inside_one()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rows, clockPausedAt: new DateTime(2030, 1, 1));
 
         await page.ClickAsync("#other-open");
@@ -181,10 +176,9 @@ public class PopoverSharedTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pinned_card_holds_off_another_and_stays_where_it_was_pinned()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rows + """
             <p style="position:absolute;top:20px;left:600px"><span id="c" data-popover="other-card" data-popover-hover tabindex="0" role="button">Carrier</span></p>
             <div class="popover" id="other-card" popover><p>Northwind Retail</p></div>
@@ -203,10 +197,9 @@ public class PopoverSharedTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_hide_and_toggle_given_nothing_do_nothing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rows);
         await Js.Run(page, "() => { sednaUi.popover.show(null); sednaUi.popover.hide(null); sednaUi.popover.toggle(null); }");
         Assert.Empty(errors);

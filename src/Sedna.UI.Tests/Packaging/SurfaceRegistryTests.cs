@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// Tier 3 is the one place the library draws, and <c>docs/surfaces.md</c> is its list. These hold the
@@ -18,9 +18,9 @@ public class SurfaceRegistryTests
 
     /// <summary>
     /// Elements a script outside tier 3 may create, because a reader never sees one: an anchor
-    /// clicked and removed at once to navigate, a textarea the clipboard copies from.
+    /// clicked and removed at once to navigate.
     /// </summary>
-    private static readonly string[] InvisibleHelpers = ["a", "textarea"];
+    private static readonly string[] InvisibleHelpers = ["a"];
 
     /// <summary>
     /// An element one part creates that nobody sees or reads, named with its part so the
@@ -239,7 +239,7 @@ public class SurfaceRegistryTests
         // one is shown; only that module imports the engine.
         var mainJs = File.ReadAllText(Assets.JsPath);
         Assert.Matches(@"new URL\(\s*spec\.module,\s*here", mainJs);
-        Assert.Contains("import(url)", mainJs, StringComparison.Ordinal);
+        Assert.Matches(@"\bimport\((?!['""])", mainJs);
         var hostPage = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "getting-started.md"));
         var problems = new List<string>();
         foreach (var s in Surfaces.All.Where(s => s.Engine is not null))

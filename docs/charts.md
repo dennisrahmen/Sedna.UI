@@ -69,16 +69,28 @@ On the `[data-chart]` element:
 |---|---|---|
 | `data-chart` | `line` (default), `area`, `column`, `bar`, `pie`, `donut`, `scatter` | The type. Changing it redraws. |
 | `data-chart-stack` | — | Stack the series of a `column`, `bar` or `area` chart rather than setting them side by side or over each other. In a stacked column or bar only the outer end of the whole stack is rounded — the segments join square and the end on the baseline is square; negative values stack the other way and are rounded at their own outer end. |
-| `data-chart-min`, `data-chart-max` | a number | Fix an end of the value axis. Otherwise it takes in zero: a bar that does not start at zero misstates its value. |
+| `data-chart-min`, `data-chart-max` | a number | Fix an end of the value axis. Otherwise it takes in zero: a bar that does not start at zero misstates its value. A bar and an area past the end are cut there; a chart with nothing inside the ends is empty. |
 | `data-chart-min="auto"` | — | A `line` or a `scatter` starts near its lowest value instead of at zero. |
 | `data-chart-format` | JSON `Intl.NumberFormat` options | How the axis writes its numbers, and a value given as a bare number: `{"notation":"compact"}`, `{"style":"currency","currency":"EUR"}`, `{"style":"percent"}`. In the page's language, from the nearest `lang`. |
+| `data-chart-x-label`, `data-chart-y-label` | words | What the axis across and the axis up measure, with the unit: "Request size (KB)". Drawn at the end of the axis. A scatter needs both; most other charts say it in their heading. |
+| `data-chart-patterns` | — or `none` | Fill bars, areas and slices with a pattern for each tone, for a page printed without colour. A reader who asked for more contrast, or whose browser paints in its own colours, gets them without it; `none` refuses them. The legend's `--block` swatches follow inside the `[data-chart-frame]`. |
 | `data-chart-eager` | — | Start at once instead of when scrolled near. |
 
-On a header cell, a series: `data-tone` — `1`–`6`, `go`, `warn`, `danger`, `info` or `muted`, the colour
-of the `.series-*` class of the same name; by default the series take `1` to `6` in order — and
-`data-shape`, its marker: `circle`, `square`, `diamond`, `triangle`, `triangle-down` or `cross`, in that
-order by default. On a body row, `data-tone` colours that category alone: a pie's slice, or one column
+On a header cell, a series: `data-tone` — `1`–`6`, `go`, `warn`, `danger`, `info`, `muted`, `brand` or
+`secret`, the colour of the `.series-*` class of the same name; by default the series take `1` to `6` in
+order — `data-shape`, its marker: `circle`, `square`, `diamond`, `triangle`, `triangle-down` or `cross`,
+in that order by default — and `data-line`, its line: `solid`, `dashed` or `dotted`. In JSON these are
+`tone`, `shape` and `line` on the series. On a body row, `data-tone` colours that category alone: a pie's slice, or one column
 of a chart with a single series.
+
+### How many series
+
+Six series have a colour each. From the seventh the colours start again, with the next marker and a
+dashed line, and dotted from the thirteenth, so no two are the same — but few readers follow more than
+four or five lines. Show the ones that matter and add the rest up as one series, "Other", with
+`data-tone="muted"`; a pie wants no more than six slices. The console warns above twelve series.
+
+A column is at most 48px wide, so a chart with two categories still draws columns.
 
 ### The types
 
@@ -132,20 +144,23 @@ grows from the right. The value axis still rises upwards.
 | `.chart-data` | The data as a table, visually hidden. |
 | `.chart-tip` | The app's tooltip: `.chart-tip-title`, `.chart-tip-row` with its `.chart-tip-swatch` and `.chart-tip-value`. |
 | `.chart-wait` | Covers the plot until the drawing is there, and while the chart is `aria-busy="true"` — on a `.skeleton`. |
-| `.chart-empty` | Covers the plot when the data holds no value — on an `.empty-state`; `--error` when the app sets `data-chart-error` on the chart. |
+| `.chart-empty` | Covers the plot when the data holds no value — on an `.empty-state`; `--failed` when the app sets `data-chart-error` on the chart, or the drawing did not arrive. |
 | `.chart-total` | A figure over a donut's hole: `.chart-total-value` and `.chart-total-label`. |
 | `.chart-legend`, `.chart-key` | A row of keys, with a gap from a chart just above or below it. A `button.chart-key` with `data-chart-toggle` hides and shows its series. |
-| `.chart-swatch` | A series' key, in its `.series-*` colour and its marker's shape: `--square`, `--diamond`, `--triangle`, `--triangle-down`, `--cross`; `--block` for a filled mark, `--line` for a line. |
+| `.chart-swatch` | A series' key, in its `.series-*` colour and its marker's shape: `--square`, `--diamond`, `--triangle`, `--triangle-down`, `--cross`; `--block` for a filled mark, `--line` for a line, with `--dashed` or `--dotted` for one drawn so. |
 
 The classes on the drawing are the script's — `.chart-svg`, `.chart-grid`, `.chart-axis`,
-`.chart-tick`, `.chart-category`, `.chart-mark`, `.chart-line`, `.chart-area`, `.chart-bar`,
+`.chart-tick`, `.chart-category`, `.chart-axis-name`, `.chart-mark`, `.chart-pattern`, `.chart-line`,
+`.chart-line--dashed`, `.chart-line--dotted`, `.chart-area`, `.chart-bar`,
 `.chart-marker`, `.chart-marker--active`, `.chart-slice`, `.chart-ring`, `.chart-guide` and
 `.chart-band`. An app never writes one, and may restyle one from its own stylesheet like any class.
 
 `data-chart-state` on the element says where it is — `ready`, or `empty` when the data holds no value —
 and the stylesheet shows the app's `.chart-wait` until it is written and `.chart-empty` when it is
 `empty`. Loading and failing are the app's to say, because only the app knows: `aria-busy="true"` while
-it fetches brings the wait back, and `data-chart-error` shows `.chart-empty--error`.
+it fetches brings the wait back, and `data-chart-error` shows `.chart-empty--failed`. When the drawing
+itself does not arrive — a lost connection — the script writes `error`, which shows the same message;
+without one the table is shown instead. See [surfaces.md](surfaces.md#when-a-surface-does-not-arrive).
 
 ### Colour
 
@@ -157,6 +172,22 @@ changes. There are no chart colour tokens: a chart's colours are the series.
 **A series is told apart by its shape as well as its colour.** Each has its own marker, and a legend
 says it with the swatch of the same shape: `.chart-swatch` is series one's circle, `--square` series
 two's, and so on. The closest series colours rely on that second channel under colour-vision deficiency.
+Bars, areas and slices have no marker: `data-chart-patterns` gives them a pattern.
+
+Under forced colours each series keeps its hue, mixed with the reader's own text colour so that it is seen
+on their ground. On paper a chart is drawn with the light variant's colours, its legend with it.
+
+### When the brand comes near another series
+
+Series 1 is the brand. A brand that is teal, cyan or blue-green comes near series 2 (cyan) and 4 (teal), an
+orange one near series 3, a violet one near series 5, and an indigo one near series 6. There are two ways to
+keep them apart:
+
+- **Leave the near tones out.** With no more than four series, give each its tone in the data rather than
+  taking the run 1 to 6: for a teal brand 1, 3, 5 and 6. This changes nothing else.
+- **Move the near series.** `--indigo` moves series 6 with the theme. For the others set `--viz-2` to `--viz-5`
+  in the app's stylesheet, for both variants. That moves the series everywhere, in graphs and avatars too;
+  [branding](BRANDING.md#44-minimum-viable-rebrand) has values for a teal brand and what a colour has to hold.
 
 ### Filling the app's markup
 
@@ -182,7 +213,8 @@ category, the series and the value.
 
 The legend's buttons are delegated from `document`: a `[data-chart-toggle]` drives the chart named by
 `data-chart-for` on it or on a container around it, else the one it is inside, else the one in its
-`[data-chart-frame]`. `aria-pressed="true"` is shown. In a pie, the toggle names a category.
+`[data-chart-frame]`. `aria-pressed="true"` is shown; a key written with `aria-pressed="false"` starts
+its series hidden. In a pie, the toggle names a category.
 
 ## The keyboard, and what a screen reader hears
 

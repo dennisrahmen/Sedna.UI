@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The tree measured in a layout engine: closed branches hidden by their attribute alone, the
@@ -78,12 +78,11 @@ public class TreeLayoutTests : ScriptTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task Every_state_paints_from_its_attribute_in_either_direction(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture(dir));
         var m = await page.EvaluateAsync<JsonElement>(Measure);
 
@@ -126,10 +125,9 @@ public class TreeLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboards_item_is_ringed_on_its_row_and_not_around_its_children()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture("ltr"));
         await page.Locator("#open").FocusAsync();
         // A keyboard focus, so :focus-visible matches.
@@ -140,8 +138,8 @@ public class TreeLayoutTests : ScriptTestBase
             () => ({
                 focused: document.activeElement.id,
                 item: getComputedStyle(document.getElementById('open')).outlineStyle,
-                row: getComputedStyle(document.querySelector('#open > .tree-row')).boxShadow,
-                child: getComputedStyle(document.querySelector('#child > .tree-row')).boxShadow
+                row: getComputedStyle(document.querySelector('#open > .tree-row')).outlineStyle,
+                child: getComputedStyle(document.querySelector('#child > .tree-row')).outlineStyle
             })
             """);
         Assert.Equal("open", m.GetProperty("focused").GetString());
@@ -150,10 +148,9 @@ public class TreeLayoutTests : ScriptTestBase
         Assert.Equal("none", m.GetProperty("child").GetString());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tree_in_a_combo_panel_scrolls_like_the_list_it_replaces()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="form-combo" data-combo="single" style="width:320px">
               <div class="form-combo-box">

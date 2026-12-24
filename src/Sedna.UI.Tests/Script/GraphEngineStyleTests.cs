@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The graph's engine adds no <c>&lt;style&gt;</c> to the page.
@@ -13,10 +13,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class GraphEngineStyleTests : GraphTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_drawn_graph_leaves_a_marker_and_no_style_element_of_the_engines()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager"));
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.set({ nodes: [{ id: 'a', label: 'Orders API' }], edges: [] }))");
         await Ready(page);

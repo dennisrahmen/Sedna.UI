@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-carousel</c>: the app's previous, next and dot buttons move the track a slide at a
@@ -64,10 +64,9 @@ public class CarouselTests : ScriptTestBase
     private static Task<string?> Disabled(IPage page, string id) =>
         page.EvaluateAsync<string?>("id => document.getElementById(id).getAttribute('aria-disabled')", id);
 
-    [Fact]
+    [BrowserFact]
     public async Task The_first_slide_is_current_on_load_and_nothing_is_said()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
 
         await WaitForCurrent(page, 1);
@@ -77,10 +76,9 @@ public class CarouselTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Next_and_previous_move_one_slide_and_mark_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await WaitForCurrent(page, 1);
 
@@ -100,10 +98,9 @@ public class CarouselTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dot_goes_to_its_slide_and_the_last_disables_next()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture());
         await WaitForCurrent(page, 1);
 
@@ -123,10 +120,9 @@ public class CarouselTests : ScriptTestBase
         Assert.Equal("next", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_position_is_said_in_the_apps_words_once_the_track_rests()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture());
         await WaitForCurrent(page, 1);
 
@@ -134,10 +130,9 @@ public class CarouselTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('live').textContent === 'Slide 3 of 4: 3 of 4'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_focused_track_takes_the_arrow_keys_home_and_end()
     {
-        if (NoBrowser) return;
         var page = await OpenReduced();
         await WaitForCurrent(page, 1);
         await page.FocusAsync("#track");
@@ -163,10 +158,9 @@ public class CarouselTests : ScriptTestBase
     private static Task<bool[]> Cancelled(IPage page) =>
         page.EvaluateAsync<bool[]>("() => window.cancelled.splice(0)");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_field_in_a_slide_keeps_its_arrow_keys_and_one_it_cannot_use_scrolls_nothing()
     {
-        if (NoBrowser) return;
         var page = await OpenReduced();
         // Recorded after every handler, so it is the answer the browser acts on.
         await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
@@ -200,10 +194,9 @@ public class CarouselTests : ScriptTestBase
         Assert.Equal(2, await Current(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_slides_run_from_the_right_and_the_arrow_keys_mirror()
     {
-        if (NoBrowser) return;
         var page = await OpenReduced("rtl");
         await WaitForCurrent(page, 1);
 
@@ -230,10 +223,9 @@ public class CarouselTests : ScriptTestBase
         Assert.StartsWith("matrix(-1", flipped, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_the_track_lands_at_once()
     {
-        if (NoBrowser) return;
         var page = await OpenReduced();
         await WaitForCurrent(page, 1);
 
@@ -244,10 +236,9 @@ public class CarouselTests : ScriptTestBase
         await WaitForCurrent(page, 3);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_reduced_motion_the_track_moves_smoothly()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture());
         await WaitForCurrent(page, 1);
 
@@ -258,10 +249,9 @@ public class CarouselTests : ScriptTestBase
         await WaitForCurrent(page, 3);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_swipe_that_lands_on_a_slide_marks_it()
     {
-        if (NoBrowser) return;
         var page = await OpenReduced();
         await WaitForCurrent(page, 1);
 
@@ -271,10 +261,9 @@ public class CarouselTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('live').textContent === 'Slide 2 of 4: 2 of 4'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_script_writes_no_word_of_its_own()
     {
-        if (NoBrowser) return;
         var page = await OpenReduced();
         await WaitForCurrent(page, 1);
         await Js.Run(page, "() => document.getElementById('live').removeAttribute('data-carousel-say')");
@@ -284,10 +273,9 @@ public class CarouselTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('live').textContent === '2 of 4'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_second_press_before_the_track_arrives_goes_on_from_where_the_first_is_heading()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture());
         await WaitForCurrent(page, 1);
 
@@ -298,10 +286,9 @@ public class CarouselTests : ScriptTestBase
         Assert.Equal(2, await Current(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_two_slides_to_a_view_the_last_slide_is_current_at_the_end()
     {
-        if (NoBrowser) return;
         var slides = string.Concat(Enumerable.Range(1, 5).Select(i =>
             $"<div class=\"carousel-slide\" role=\"group\" aria-label=\"{i} of 5\" style=\"flex:0 0 50%;height:60px\">S{i}</div>"));
         var page = await Open($"""
@@ -324,7 +311,7 @@ public class CarouselTests : ScriptTestBase
     private static Task ForcePlatform(IPage page, string platform) =>
         Js.Run(page, "p => { Object.defineProperty(navigator, 'platform', { get: () => p, configurable: true }); }", platform);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(ApplePlatform, "#field", true)]
     [InlineData(ApplePlatform, "#email", true)]
     [InlineData(ApplePlatform, "#num", true)]
@@ -337,7 +324,6 @@ public class CarouselTests : ScriptTestBase
     [InlineData(OtherPlatform, "#range", false)]
     public async Task Home_and_End_in_a_typed_field_scroll_nothing_where_they_are_not_caret_keys(string platform, string selector, bool cancelled)
     {
-        if (NoBrowser) return;
         var page = await OpenReduced();
         await ForcePlatform(page, platform);
         await Js.Run(page, "() => sednaUi.carousel.go('c', 2)");
@@ -358,10 +344,9 @@ public class CarouselTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Home_and_End_in_a_scrollable_textarea_are_the_textareas_own_until_it_is_at_that_end()
     {
-        if (NoBrowser) return;
         var page = await OpenReduced();
         await ForcePlatform(page, ApplePlatform);
         await Js.Run(page, "() => sednaUi.carousel.go('c', 2)");
@@ -392,10 +377,9 @@ public class CarouselTests : ScriptTestBase
         Assert.Equal(2, await Current(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_slide_taken_away_moves_the_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await WaitForCurrent(page, 1);
         Assert.Null(await Disabled(page, "next"));

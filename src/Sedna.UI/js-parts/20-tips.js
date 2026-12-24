@@ -27,6 +27,7 @@
 
     ui.tips = (function () {
         var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
+        var owner = null;       // the element a hint placed with `at` belongs to
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
@@ -86,6 +87,7 @@
             var vis = (el.innerText || '').trim();
             if (vis && vis.indexOf(tip) !== -1 && !clipped(el)) return hide();
 
+            owner = null;
             put(tip, el.getBoundingClientRect(), side(el));
             link(el, tip);
             if (unwatch) unwatch();
@@ -134,9 +136,16 @@
             var pos = preferred || 'top';
             var gap = 8, m = 6, vw = window.innerWidth, vh = window.innerHeight;
 
-            // Vertical auto-flip when the preferred side has no room.
-            if (pos === 'top' && r.top < b.height + gap + m) pos = 'bottom';
-            else if (pos === 'bottom' && r.bottom + b.height + gap + m > vh) pos = 'top';
+            // The preferred side, else the one across from it, else below, else above: the first
+            // with room, so the bubble never covers what it is about. With room on none of them
+            // it is below or above, whichever has more.
+            var room = { top: r.top, bottom: vh - r.bottom, left: r.left, right: vw - r.right };
+            var across = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+            if (!across[pos]) pos = 'top';
+            var fits = function (side) {
+                return room[side] >= (side === 'left' || side === 'right' ? b.width : b.height) + gap + m;
+            };
+            pos = [pos, across[pos], 'bottom', 'top'].filter(fits)[0] || (room.bottom >= room.top ? 'bottom' : 'top');
 
             var x, y;
             if (pos === 'left')        { x = r.left - b.width - gap; y = r.top + r.height / 2 - b.height / 2; }
@@ -162,6 +171,7 @@
 
         function hide() {
             current = null;
+            owner = null;
             clearTimeout(showTimer);
             clearTimeout(leaveTimer);
             if (unwatch) { unwatch(); unwatch = null; }
@@ -215,9 +225,15 @@
             // the hint the press is about to dismiss.
             if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
         });
-        document.addEventListener('focusout', hide);
+        // A hint placed with `at` stays while the focus or the press is its owner's: a tap on a
+        // chart shows the hint first, and the browser sends its mousedown and moves the focus after.
+        function owned(node) { return !!owner && node instanceof Node && owner.contains(node); }
+        document.addEventListener('focusout', function (e) {
+            if (!owned(e.relatedTarget)) hide();
+        });
         document.addEventListener('mousedown', function (e) {
             if (tipEl && e.target instanceof Node && tipEl.contains(e.target)) return;   // selecting the hint's text
+            if (owned(e.target)) return;
             if (!held) hide();   // a click dismisses its own hint; a long press is showing it
         });
 
@@ -279,12 +295,15 @@
                bottom, width, height }, as getBoundingClientRect returns); `pos` is
                top, bottom, left or right, and flips like data-tip-pos. Shows at once:
                the caller has already decided the pointer is resting. `hide()` takes it
-               down, and so does the next hint anywhere on the page. */
-            at: function (rect, text, pos) {
+               down, and so does the next hint anywhere on the page. `of` is the element the
+               hint belongs to: a press or the focus inside it leaves the hint standing. */
+            at: function (rect, text, pos, of) {
                 if (!text || !rect || api.enabled === false) return hide();
                 current = null;
+                owner = of || null;
                 unlink();
                 clearTimeout(showTimer);
+                clearTimeout(leaveTimer);
                 put(String(text), rect, pos);
             },
             // A boolean, where the gate is a function: what an app holds in C#.

@@ -1,7 +1,7 @@
-<div class="sedna-col sedna-gap-20" style="max-width:32.5rem">
-    <div>
-        <label class="dropzone" data-dropzone aria-invalid="true">
-            <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" class="visually-hidden" aria-describedby="lim-hint lim-error" />
+<div class="sedna-col sedna-gap-20">
+    <div class="form-field">
+        <label class="dropzone" data-dropzone>
+            <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-invalid="true" aria-describedby="lim-hint lim-error" />
             <i class="ri-upload-cloud-2-line"></i>
             <span>Drop files here, or click to choose</span>
             <span class="form-hint" id="lim-hint">Up to 5 files &middot; PDF, JPG or PNG &middot; 10 MB each</span>
@@ -21,7 +21,7 @@
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Remove customs-declaration.pdf"><i class="ri-close-line"></i></button>
             </span>
         </li>
-        <li class="file-item file-item--error">
+        <li class="file-item" data-state="failed">
             <span class="file-icon file-icon--sm file-icon--media"><i class="ri-file-video-line"></i></span>
             <span class="file-item-main">
                 <span class="file-item-name">loading-bay-walkthrough.mov</span>
@@ -32,7 +32,7 @@
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Dismiss loading-bay-walkthrough.mov"><i class="ri-close-line"></i></button>
             </span>
         </li>
-        <li class="file-item file-item--error">
+        <li class="file-item" data-state="failed">
             <span class="file-icon file-icon--sm file-icon--image"><i class="ri-image-line"></i></span>
             <span class="file-item-main">
                 <span class="file-item-name">pallet-scan-full-resolution.png</span>

@@ -35,7 +35,7 @@
     overflow: hidden;
     isolation: isolate;
     background: var(--c2);
-    transition: box-shadow 80ms linear, filter var(--motion-mid), opacity var(--motion-mid);
+    transition: box-shadow var(--motion-level), filter var(--motion-mid), opacity var(--motion-mid);
 }
 /* The fluid: three lights turning slowly inside the sphere. */
 .agent-avatar::before {
@@ -49,7 +49,7 @@
     filter: blur(calc(var(--size) * 0.13)) saturate(1.15);
     scale: calc(1 + var(--level, 0) * 0.22);
     animation: agent-avatar-swirl var(--spin) linear infinite, agent-avatar-flow var(--flow) ease-in-out infinite alternate;
-    transition: scale 80ms linear;
+    transition: scale var(--motion-level);
 }
 /* The glass: a highlight up and to the left, the edge falling away. */
 .agent-avatar::after {
