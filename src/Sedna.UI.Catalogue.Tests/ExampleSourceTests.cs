@@ -252,6 +252,7 @@ public class ExampleSourceTests
         // example a value that is a Razor expression — `src="@_picture"` — is whatever the
         // component computes, a data: URL from ExportAsync, and names no file either. A PDF a
         // frame shows (/pdf) is the app's own document, which the reader names, like the endpoint.
+        // The host page names the framework's script through @Assets, as every Blazor app does.
         var problems = new List<string>();
         foreach (var path in AllExamples())
         {
@@ -262,6 +263,7 @@ public class ExampleSourceTests
                             && !v.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
                             && !v.StartsWith("photos/", StringComparison.Ordinal)
                             && !(IsInterop(path) && v.StartsWith('@'))
+                            && !(path == "Index/HostPage.html" && v.StartsWith("@Assets[", StringComparison.Ordinal))
                             && !Regex.IsMatch(v, @"\.pdf(?:#.*)?$", RegexOptions.IgnoreCase))
                 .ToList();
 

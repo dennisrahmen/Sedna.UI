@@ -97,14 +97,38 @@
   {
     "id": "page-through-results",
     "goal": "Let the user page through a long result set",
-    "phrases": [ "pagination", "pager", "next page", "page numbers", "previous and next" ],
+    "phrases": [ "pagination", "pager", "next page", "page numbers", "previous and next", "rows per page", "page size" ],
     "answer": [
       { "page": "/pager#numbered-pages", "role": "primary" },
       { "page": "/pager#page-numbers-from-c", "role": "part" },
+      { "page": "/pager#rows-per-page", "role": "part" },
       { "page": "/table", "role": "part" }
     ],
     "how": "A nav of page links straight after the card it pages, the ends, the pages around the current one and the gaps from SednaPager.Window, and the range of rows at the far end.",
     "avoid": "Showing only the current page between Previous and Next for a list of known length, which says nothing about how far there is to go."
+  },
+  {
+    "id": "act-on-a-selection",
+    "goal": "Let the user act on all the rows they selected at once",
+    "phrases": [ "bulk actions", "batch actions", "act on selected rows", "bulk action bar", "select all across pages", "select all rows", "row selection" ],
+    "answer": [
+      { "page": "/table#selecting-rows-to-act-on", "role": "primary" },
+      { "page": "/toolbar#with-a-selection", "role": "part" },
+      { "page": "/menu#anchored-under-a-trigger", "role": "part" }
+    ],
+    "how": "While rows are selected the toolbar says how many in words, with Select all and Clear on the leading side and the actions on the selection at the trailing end. Anything destructive goes in the overflow menu, naming the count it acts on.",
+    "avoid": "Treating the rows on one page as the whole result set: selecting all of the results is a separate, explicit choice."
+  },
+  {
+    "id": "set-rights-by-role",
+    "goal": "Let the user set what each role may do",
+    "phrases": [ "permission matrix", "roles and permissions", "access rights table", "matrix of checkboxes", "role permissions grid" ],
+    "answer": [
+      { "page": "/table#rights-by-role", "role": "primary" },
+      { "page": "/table#pinned-column", "role": "part" }
+    ],
+    "how": "A table with a role in each column and a right in each row, a named checkbox in every cell, the first column pinned and the rights grouped by what they are about. The changes are saved together, and a role whose rights are fixed shows them disabled.",
+    "avoid": "Saving on every tick, which gives a role half of its new rights while the reader is still deciding."
   },
   {
     "id": "browse-thousands-of-rows",

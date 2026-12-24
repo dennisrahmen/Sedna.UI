@@ -34,6 +34,8 @@ public class CatalogueCssTests
 
         foreach (var selector in TopLevelSelectors(css))
         {
+            if (InPlace(css, selector)) continue;
+
             // Two conditions, and both matter. The selector has to be anchored in
             // chrome at all — a bare `h2 { }` here would restyle every heading in every
             // example. And its SUBJECT, the last compound, is the element the rule
@@ -58,6 +60,17 @@ public class CatalogueCssTests
             + "copies, so an example would look better here than in the app that copied it:"
             + $"{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
     }
+
+    /// <summary>
+    /// Whether the rule only puts something an app pins to the window in its place in a demo:
+    /// under <c>.ex-demo--static</c>, and nothing but where it stands.
+    /// </summary>
+    private static bool InPlace(string css, string selector) =>
+        selector.StartsWith(".ex-demo--static ", StringComparison.Ordinal)
+        && Assets.TopLevelRules(css)
+            .Where(r => r.Selector.Split(',').Select(Assets.Squash).Contains(selector))
+            .SelectMany(r => r.Body.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .All(d => d.Split(':')[0].Trim() is "position" or "inset");
 
     /// <summary>
     /// Inside a container that holds a rendered example, a rule whose subject is a bare

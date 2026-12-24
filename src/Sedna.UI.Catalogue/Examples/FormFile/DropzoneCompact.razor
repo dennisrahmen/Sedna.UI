@@ -1,4 +1,4 @@
-<form method="post" class="sedna-col sedna-gap-12" style="max-width:32.5rem">
+<form method="post" class="sedna-col sedna-gap-12">
     <label class="form-label" for="reply-text">Reply</label>
     <textarea name="text" class="form-input" id="reply-text" rows="3" placeholder="Write a reply">The new label is attached — the old one is void.</textarea>
     <label class="dropzone dropzone--sm" data-dropzone>
@@ -6,17 +6,19 @@
         <i class="ri-attachment-2"></i>
         <span>Attach a file, or drop it here</span>
     </label>
-    <ul role="list" class="file-list">
+    <ul role="list" class="file-list" aria-label="Chosen files">
         <li class="file-item">
-            <i class="ri-file-pdf-2-line"></i>
-            <span class="file-item-name">label-ORD-4209.pdf</span>
-            <span class="file-item-size">84 KB</span>
-            <button class="chip-dismiss" type="button" aria-label="Remove label-ORD-4209.pdf">
-                <i class="ri-close-line"></i>
-            </button>
+            <span class="file-icon file-icon--sm file-icon--pdf"><i class="ri-file-pdf-2-line"></i></span>
+            <span class="file-item-main">
+                <span class="file-item-name">label-ORD-4209.pdf</span>
+                <span class="file-meta"><span>84 KB</span></span>
+            </span>
+            <span class="file-item-actions">
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Remove label-ORD-4209.pdf"><i class="ri-close-line"></i></button>
+            </span>
         </li>
     </ul>
     <div class="form-actions">
-        <button class="btn btn--go btn--solid" type="button"><i class="ri-send-plane-2-line"></i> <span>Send reply</span></button>
+        <button class="btn btn--go btn--solid" type="button"><i class="ri-send-plane-line"></i> <span>Send reply</span></button>
     </div>
 </form>

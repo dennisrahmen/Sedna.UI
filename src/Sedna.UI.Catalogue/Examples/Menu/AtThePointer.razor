@@ -1,25 +1,26 @@
-<div style="padding-bottom:13.125rem">
-    <div class="card">
-        <table class="table" aria-label="Orders">
-            <tbody>
-                <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4182</td><td>Northwind Retail</td><td>Shipped</td><td><button class="btn btn--ghost btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4182"><i class="ri-more-2-line"></i></button></td></tr>
-                <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4183</td><td>Alex Fischer</td><td>Open</td><td><button class="btn btn--ghost btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4183"><i class="ri-more-2-line"></i></button></td></tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="menu" id="order-menu" popover>
-        <button class="menu-item" type="button"><i class="ri-file-copy-line"></i> <span>Copy order number</span></button>
-        <div class="menu-sub-anchor">
-            <button class="menu-item" type="button" data-menu-sub aria-expanded="false">
-                <i class="ri-flag-line"></i> <span>Set status</span> <i class="ri-arrow-right-s-line"></i>
-            </button>
-            <div class="menu menu-sub">
-                <button class="menu-item" type="button">Open</button>
-                <button class="menu-item" type="button">Shipped</button>
-                <button class="menu-item" type="button">On hold</button>
-            </div>
+<div class="card">
+    <table class="table" aria-label="Orders">
+        <thead>
+            <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">State</th><th scope="col" class="col-fit"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4182</td><td>Northwind Retail</td><td>Shipped</td><td class="col-fit"><button class="btn btn--ghost btn--icon btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4182"><i class="ri-more-2-fill"></i></button></td></tr>
+            <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4183</td><td>Alex Fischer</td><td>Open</td><td class="col-fit"><button class="btn btn--ghost btn--icon btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4183"><i class="ri-more-2-fill"></i></button></td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="menu" id="order-menu" popover>
+    <button class="menu-item" type="button"><i class="ri-file-copy-line"></i> <span>Copy order number</span></button>
+    <div class="menu-sub-anchor">
+        <button class="menu-item" type="button" data-menu-sub aria-expanded="false">
+            <i class="ri-flag-line"></i> <span>Set status</span> <i class="ri-arrow-right-s-line"></i>
+        </button>
+        <div class="menu menu-sub">
+            <button class="menu-item" type="button">Open</button>
+            <button class="menu-item" type="button">Shipped</button>
+            <button class="menu-item" type="button">On hold</button>
         </div>
-        <hr class="menu-sep" />
-        <button class="menu-item menu-item--danger" type="button"><i class="ri-delete-bin-line"></i> <span>Cancel order</span></button>
     </div>
+    <hr class="menu-sep" />
+    <button class="menu-item menu-item--danger" type="button"><i class="ri-close-circle-line"></i> <span>Cancel order</span></button>
 </div>

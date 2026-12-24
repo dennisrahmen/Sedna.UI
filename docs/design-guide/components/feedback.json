@@ -12,7 +12,7 @@
       { "text": "A receipt for something the reader just did", "instead": "/toast" },
       { "text": "A notice about the whole app, such as an outage or a maintenance window", "instead": "/banner#under-the-topbar" },
       { "text": "A caveat about one card's own data", "instead": "/card#caveat-about-its-content" },
-      { "text": "A permanent aside inside prose", "instead": "/structure#callouts" },
+      { "text": "A permanent aside inside prose", "instead": "/structure#callouts-in-the-page" },
       { "text": "A question that must be answered before anything else happens", "instead": "/modal" }
     ],
     "goals": [ "explain-a-page-condition", "summarise-form-errors", "show-field-errors", "confirm-before-it-happens" ],
@@ -24,7 +24,7 @@
     "combineWith": [
       { "page": "/alert", "how": "Whatever stays true, or still needs the reader, goes in an alert in the page; the toast only reports that something happened." },
       { "page": "/notifications#arrives", "how": "A notification that arrives is added to the inbox and may also be presented as a toast the app writes, never only as one." },
-      { "page": "/progress#spinner", "how": "A .spinner in the icon's place for a toast that stands for work still running, replaced in place by its outcome." }
+      { "page": "/progress#spinner-sizes", "how": "A .spinner in the icon's place for a toast that stands for work still running, replaced in place by its outcome." }
     ],
     "notFor": [
       { "text": "An error the reader must fix, or anything they need later", "instead": "/alert" },
@@ -70,7 +70,7 @@
       { "text": "A value against a limit with its thresholds marked", "instead": "/bars#value-against-thresholds" },
       { "text": "A wait whose content has a known shape", "instead": "/skeleton" },
       { "text": "A panel with nothing to show yet", "instead": "/empty-state#waiting-and-failed" },
-      { "text": "The steps of a task the reader moves through", "instead": "/collections#steps" }
+      { "text": "The steps of a task the reader moves through", "instead": "/collections#step-indicator" }
     ],
     "goals": [ "show-progress-of-a-job", "show-busy-state", "list-running-jobs", "show-route-progress", "show-app-starting", "show-saving-then-saved", "show-usage-against-a-limit", "follow-an-agents-plan", "follow-uploads" ],
     "stamp": "484936cd849c82da"
@@ -89,7 +89,7 @@
     "notFor": [
       { "text": "A refresh of content already on screen", "instead": "/progress#busy-controls-and-surfaces" },
       { "text": "A wait with a known percentage", "instead": "/progress#determinate-and-indeterminate" },
-      { "text": "A view that has loaded and holds nothing", "instead": "/empty-state#empty" }
+      { "text": "A view that has loaded and holds nothing", "instead": "/empty-state#kinds-of-empty" }
     ],
     "goals": [ "show-content-loading", "show-route-progress", "search-a-server-list" ],
     "stamp": "6830ee8772a2d2fa"
@@ -118,7 +118,7 @@
     "page": "/state-art",
     "useFor": "The drawing that names a view's state before its sentence is read: nothing yet, filtered out, failed, offline, waiting, all done.",
     "combineWith": [
-      { "page": "/empty-state#empty", "how": "Above the empty state's title and aria-hidden, since the title says the same in words." },
+      { "page": "/empty-state#kinds-of-empty", "how": "Above the empty state's title and aria-hidden, since the title says the same in words." },
       { "page": "/table#nothing-found-and-refreshing", "how": "The small size in a table row with nothing in it." },
       { "page": "/list#nothing-in-it", "how": "The small size in a list's place when the list is empty." },
       { "page": "/common-pages#not-found", "how": "The large size on a page that is nothing but the state." }

@@ -103,6 +103,15 @@ window.sednaUiCatalogue = (function () {
         return index;
     }
 
+    /* An example that ranks the index as soon as it is shown: the index is loaded for it, and
+       its field hears its own words again once there is something to rank. */
+    function indexFor(id) {
+        return loadIndex().then(function () {
+            var field = document.getElementById(id);
+            if (field) field.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    }
+
     function openPalette() {
         inPalette = '';
         return loadIndex().then(function () { window.sednaUi.palette.open(); });
@@ -209,6 +218,7 @@ window.sednaUiCatalogue = (function () {
         readTokenValues: readTokenValues,
         nonce: nonce,
         openPalette: openPalette,
+        indexFor: indexFor,
         takeOver: takeOver
     };
 

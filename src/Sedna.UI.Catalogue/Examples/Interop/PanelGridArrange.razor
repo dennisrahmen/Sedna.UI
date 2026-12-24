@@ -22,7 +22,7 @@
             <div class="card-head">
                 <span class="card-head-lead">
                     <button class="drag-handle" type="button" data-drag-handle aria-label="@($"Move {content.Title}")">
-                        <i class="ri-draggable" aria-hidden="true"></i>
+                        <i class="ri-draggable"></i>
                     </button>
                 </span>
                 <h3 id="@($"{panel.Id}-title")">@content.Title</h3>
@@ -39,11 +39,9 @@
             }
             else
             {
-                <div class="card-body card-body--flush">
-                    <div class="media-frame" style="--media-ratio: auto; block-size: 100%; border: 0; border-radius: 0">
-                        <i class="ri-live-line" aria-hidden="true"></i>
+                <div class="card-body sedna-place-center">
+                        <i class="ri-live-line state-icon"></i>
                         <span class="visually-hidden">@content.Note</span>
-                    </div>
                 </div>
             }
             <div class="card-resize card-resize--inline" data-resize="--panel-w" role="separator" aria-orientation="vertical"

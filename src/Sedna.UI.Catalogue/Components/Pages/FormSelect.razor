@@ -17,11 +17,11 @@
 </div>
 
 <CatGroup Title="Drop-downs">
-    <CatExample TExample="Examples.FormSelect.Dropdown" Title="Plain select" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.Dropdown" Title="Plain select" Demo="ex-demo--block" Width="wide">
         <p>A plain <code>&lt;select class="form-select"&gt;</code>. Nothing has to be added to the markup.</p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.Placement" Title="List that opens upward" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.Placement" Title="List that opens upward" Demo="ex-demo--block" Width="card" RoomAbove="8">
         <p>
             <strong>Live.</strong> The drop-down opens below the select. In a bar at the foot of a pane,
             <code>--panel-placement: block-start</code> on the bar opens it above, and
@@ -32,7 +32,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.OptionContent" Title="Options with content" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.OptionContent" Title="Options with content" Demo="ex-demo--block" Width="wide">
         <p>
             An <code>&lt;option&gt;</code> may hold real markup &mdash; an icon, a second line, a trailing
             code. <strong>Add a <code>&lt;button&gt;</code> holding
@@ -51,7 +51,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.Groups" Title="Groups and separators" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.Groups" Title="Groups and separators" Demo="ex-demo--block" Width="card">
         <p>
             Give a group a <code>&lt;legend&gt;</code> as well as its <code>label</code>. The attribute's
             heading is drawn by the browser outside this document and cannot be themed, so the
@@ -66,7 +66,7 @@
 </CatGroup>
 
 <CatGroup Title="List boxes">
-    <CatExample TExample="Examples.FormSelect.LibraryListbox" Title="Listbox" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.LibraryListbox" Title="Listbox" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.listbox</code> is the library's own list box: a <code>role="listbox"</code> box of
             <code>role="option"</code> rows the app writes, drawn the same in every browser.
@@ -84,21 +84,21 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.ListBoxGroups" Title="Sections in a listbox" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.ListBoxGroups" Title="Sections in a listbox" Demo="ex-demo--block" Width="narrow">
         <p>
             Rows in <code>role="group"</code>s, each named by a <code>.listbox-heading</code>. Whole lists are on
             screen, so the headings are what stop forty rows reading as one column.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.ListBoxContent" Title="Rows with content" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.ListBoxContent" Title="Rows with content" Demo="ex-demo--block" Width="card">
         <p>
             <code>.option-text</code> and <code>.option-hint</code>, as in the dropdown above. A listbox keeps the
             second line where a closed select drops it, because nothing is closed.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.Transfer" Title="Moving rows between two lists" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.Transfer" Title="Moving rows between two lists" Demo="ex-demo--block" Width="wide">
         <p>
             <strong>Live &mdash; pick a row and press the arrow.</strong> For choosing a set out of a long list,
             where a column of checkboxes is unreadable and a list alone never answers <em>what have I chosen so
@@ -123,7 +123,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.TransferSelect" Title="Transfer between selects" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.TransferSelect" Title="Transfer between selects" Demo="ex-demo--block" Width="wide">
         <p>
             The same with <code>&lt;select multiple&gt;</code>. A select posts only its chosen options, and a
             move clears the choice, so the destination is posted by the script's <code>formdata</code> listener:
@@ -131,7 +131,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.TransferRows" Title="Transfer from a component" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.TransferRows" Title="Transfer from a component" Demo="ex-demo--block" Width="wide">
         <p>
             Without <code>data-transfer-managed</code> the script moves nothing (with it, it moves the rows after the event unless a handler cancelled it). It dispatches a bubbling,
             cancelable <code>sedna-transfer</code> &mdash; <code>@@onsedna-transfer</code> receives a
@@ -141,7 +141,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.ListBox" Title="Native list box" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.ListBox" Title="Native list box" Demo="ex-demo--block" Width="wide">
         <p>
             A <code>&lt;select multiple&gt;</code> or <code>&lt;select size="4"&gt;</code> with
             <code>.form-select</code>, for when a form must post the choice. Two different controls the CSS treats
@@ -159,7 +159,7 @@
 </CatGroup>
 
 <CatGroup Title="States and sizes">
-    <CatExample TExample="Examples.FormSelect.States" Title="Disabled and required" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.States" Title="Disabled and required" Demo="ex-demo--block" Width="card">
         <p>
             A disabled <code>&lt;option&gt;</code> should say why in its own text, or it reads as a bug. A
             <code>required</code> select needs an empty first option, or the first real one counts as an
@@ -167,14 +167,14 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.Sizes" Title="Three sizes" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.Sizes" Title="Select sizes" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>.form-select--sm</code> and <code>-lg</code> &mdash; the select's own tier, not the
             input's, because a painted caret needs its room back at every size.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormSelect.InAToolbar" Title="Beside a filter field" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormSelect.InAToolbar" Title="Beside a filter field" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.sedna-w-fit</code> is what keeps a filter dropdown the width of its value instead of the
             width of the bar. The heights agree because the tiers do.

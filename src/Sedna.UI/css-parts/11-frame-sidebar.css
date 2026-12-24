@@ -58,6 +58,8 @@
    The pair here is the one `.avatar` already uses. An image that is not square is
    cropped rather than squashed, so supply a square asset. */
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
+/* Without a picture the tile is the brand's colour. */
+.brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one

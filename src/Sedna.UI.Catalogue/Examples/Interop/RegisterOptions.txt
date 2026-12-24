@@ -1,0 +1,13 @@
+// Program.cs, before builder.Build(). Every option has a default: set only what the app needs.
+builder.Services.AddSednaUi(o =>
+{
+    var harbour = new SednaTheme("harbour", new SednaColours { Base = "#0b1a24", Brand = "#1d7fa8" });
+
+    o.Themes = [SednaTheme.Sedna, harbour];   // the palettes <SednaBrandStyle /> writes into the head
+    o.Default = "harbour";                    // the same name goes in data-theme-default on the boot script
+
+    o.ToastDismissLabel = "Schliessen";       // the name of a toast's close button
+    o.ToastPile = true;                       // toasts of a corner stand in a pile
+    o.LangCookie = true;                      // the chosen language, readable while prerendering
+    o.StoragePrefix = "orders.";              // only where two apps share one origin; data-prefix on the boot script too
+});

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace Sedna.UI.Catalogue.Components.Docs;
 
@@ -68,8 +69,25 @@ internal static class ExampleSource
 
         // Normalised here as well as in .gitattributes: the printed snippet must
         // not differ by the machine that built it.
-        return reader.ReadToEnd().Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd();
+        return Print(reader.ReadToEnd().Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd(), name);
     });
+
+    /// <summary>
+    /// The text a page prints and an agent is given: the file, with each part between
+    /// <c>&lt;!-- cut: … --&gt;</c> and <c>&lt;!-- /cut --&gt;</c> shortened to a comment that says
+    /// what stands there. For more of the same, such as the other rows of a year.
+    /// </summary>
+    internal static string Print(string source, string name)
+    {
+        var printed = Cut.Replace(source, "${indent}<!-- ${what} -->\n");
+        return printed.Contains("<!-- cut:", StringComparison.Ordinal) || printed.Contains("<!-- /cut -->", StringComparison.Ordinal)
+            ? throw new InvalidOperationException($"{name}: a cut begins with <!-- cut: what is left out --> and ends with <!-- /cut -->, each on a line of its own.")
+            : printed;
+    }
+
+    private static readonly Regex Cut = new(
+        @"^(?<indent>[ ]*)<!-- cut: (?<what>[^\n]+?) -->\n(?:(?!^[ ]*<!-- cut:).*\n)*?[ ]*<!-- /cut -->(?:\n|\z)",
+        RegexOptions.Compiled | RegexOptions.Multiline);
 
     private static InvalidOperationException Missing(string name) =>
         new($"""

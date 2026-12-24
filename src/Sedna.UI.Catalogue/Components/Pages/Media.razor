@@ -15,7 +15,7 @@
 </div>
 
 <CatGroup Title="Frames">
-    <CatExample TExample="Examples.Media.MediaFrame" Title="Media frame" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.MediaFrame" Title="Media frame" Demo="ex-demo--block" Width="card">
         <p>
             A bounded box for an image whose size you do not control. The <code>aspect-ratio</code> is
             what stops the page reflowing as images arrive — the box has its height before the first
@@ -26,7 +26,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Media.Fit" Title="Contain or cover" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.Fit" Title="Contain or cover" Demo="ex-demo--block" Width="card">
         <p>
             The same photograph in the same square frame, and the whole decision in one pair. The
             default <strong>contains</strong>: the image is letterboxed and all of it is there, which is
@@ -37,7 +37,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Media.Ratio" Title="Any ratio, one token" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.Ratio" Title="Any ratio, one token" Demo="ex-demo--block" Width="wide">
         <p>
             Every frame that holds a picture at a fixed shape reads <code>--media-ratio</code>: the
             <code>.media-frame</code>, the <code>.skeleton-image</code> it replaces, a
@@ -52,7 +52,7 @@
 </CatGroup>
 
 <CatGroup Title="Transparency">
-    <CatExample TExample="Examples.Media.Transparency" Title="Seeing transparency" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.Transparency" Title="Seeing transparency" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.media-frame--transparency</code> paints a checkerboard behind the picture, so a
             transparent background can be told from a white or grey one &mdash; a logo, an icon, a
@@ -62,7 +62,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Media.TransparencyFrames" Title="Transparency in every frame" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.TransparencyFrames" Title="Transparency in every frame" Demo="ex-demo--block" Width="wide">
         <p>
             Every frame that shows a picture takes the same modifier: <code>.file-tile-thumb--transparency</code>
             on a file tile, <code>.file-thumb--transparency</code> on an attachment waiting to upload, and
@@ -80,7 +80,7 @@
 </CatGroup>
 
 <CatGroup Title="Galleries and previews">
-    <CatExample TExample="Examples.Media.Gallery" Title="Gallery of attachments" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.Gallery" Title="Gallery of attachments" Demo="ex-demo--block" Width="card">
         <p>
             <code>.gallery</code> is a breakpoint-free grid of thumbnails. Each tile is a real
             <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code> directly inside it — never a
@@ -94,7 +94,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Media.TightGallery" Title="Pictures sharing one frame" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.TightGallery" Title="Pictures sharing one frame" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>.gallery--tight</code> packs pictures that belong to one thing &mdash; the photos in a
             chat message, the ones on a card &mdash; two across with a hairline between them. The frame
@@ -102,7 +102,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Media.LinkPreview" Title="Link preview" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Media.LinkPreview" Title="Link preview" Demo="ex-demo--block" Width="card">
         <p>
             <code>.link-preview</code> is a link unfurled: the picture, then the title, a line and the
             host in <code>.link-preview-body</code>. The app fetches the preview and decides whether to
@@ -113,7 +113,7 @@
 </CatGroup>
 
 <CatGroup Title="Lightbox">
-    <CatExample TExample="Examples.Interop.LightboxPictures" Title="Looking at one large" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.LightboxPictures" Title="Looking at one large" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; open a picture.</strong> <code>.lightbox</code> is a
             <code>&lt;dialog&gt;</code> opened with <code>showModal()</code> &mdash;

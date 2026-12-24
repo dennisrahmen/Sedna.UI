@@ -9,7 +9,7 @@
 </CatHead>
 
 <CatGroup Title="Native inputs">
-    <CatExample TExample="Examples.FormDatetime.Basics" Title="Four input types" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.Basics" Title="Four input types" Demo="ex-demo--block" Width="card">
         <p>
             <code>date</code>, <code>time</code>, <code>datetime-local</code> and <code>month</code>,
             each a <code>.form-input</code>. Pick the type for the picker and the keyboard the platform
@@ -20,7 +20,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.Range" Title="From and to" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.Range" Title="From and to" Demo="ex-demo--block" Width="card">
         <p>
             Two dates in a <a href="/grid"><code>.sedna-grid</code></a> inside one
             <code>.form-section</code>, so the legend names the pair. <code>min</code> and
@@ -29,7 +29,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.Steps" Title="Slots and weeks" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.Steps" Title="Slots and weeks" Demo="ex-demo--block" Width="card">
         <p>
             <code>step</code> in seconds turns a time input into slots &mdash; 900 is a quarter hour
             &mdash; and <code>min</code>/<code>max</code> bound the day. <code>week</code> is for a
@@ -37,7 +37,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.Sizes" Title="Three sizes" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.Sizes" Title="Date and time field sizes" Demo="ex-demo--block" Width="card">
         <p>
             The input's own tiers, <code>.form-input--sm</code> and <code>-lg</code>, so a date beside
             a button is the button's height. A date is a fixed shape, so it takes a
@@ -45,7 +45,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.States" Title="Read-only, disabled and rejected" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.States" Title="Date fields that cannot be edited" Demo="ex-demo--block" Width="card">
         <p>
             The same three states as a text field: <code>readonly</code> is still submitted,
             <code>disabled</code> is not, and a rejected date carries <code>aria-invalid</code> and a
@@ -64,7 +64,7 @@
 </CatGroup>
 
 <CatGroup Title="Composed pickers">
-    <CatExample TExample="Examples.FormDatetime.DatePicker" Title="Date or range" Demo="ex-demo--pad">
+    <CatExample TExample="Examples.FormDatetime.DatePicker" Title="Date or range" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             <strong>Live — open it.</strong> For a date that has to look the same in every engine, or a range,
             or days that cannot be chosen. <code>.datepicker</code> is a <a href="/popover">popover</a>, so
@@ -83,7 +83,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.DatePickerTime" Title="Date with a time" Demo="ex-demo--pad">
+    <CatExample TExample="Examples.FormDatetime.DatePickerTime" Title="Date with a time" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             <strong>Live — open it.</strong> A <code>.datepicker-time</code> row under the grid holds the
             platform's own <code>&lt;input type="time"&gt;</code> as a <code>.form-input--sm</code> &mdash; one
@@ -105,7 +105,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.Typeable" Title="Typed date with a calendar" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.Typeable" Title="Typed date with a calendar" Demo="ex-demo--block" Width="narrow">
         <p>
             A text field people type into &mdash; <code>3.11.26</code>, <code>03112026</code> &mdash;
             beside a button that opens a <a href="/calendar"><code>.datepicker</code></a>, as one
@@ -118,7 +118,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.TimeRange" Title="Time range with quick select" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormDatetime.TimeRange" Title="Time range with quick select" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <strong>Live &mdash; open both.</strong> A dashboard or a log asks for a span of time, and
             most of the time it is a relative one. There is no range-picker class: an
@@ -136,6 +136,18 @@
             refresh button says what interval is running.
         </p>
     </CatExample>
+
+    <CatExample TExample="Examples.FormDatetime.RepeatRule" Title="Repeat rule for an event" Demo="ex-demo--block" Width="card">
+        <p>
+            How often an event comes back, from fields that exist: a number and a unit in an
+            <code>.input-group</code>, the days as an <a href="/form-check-list#sizes-and-inline-rows">inline list</a>
+            and the end as radio buttons, each with its own field in a <code>.choice-dependent--hide</code>.
+            The sentence under the title says the rule in words; the app writes it after every change.
+            Show the days only while the unit is weeks. A hidden field still posts, so read
+            <code>ends</code> first. The app works out the dates and draws them on the
+            <a href="/calendar">calendar</a>.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <CatGroup Title="Dates the reader already knows">
@@ -147,7 +159,7 @@
         <code>.sedna-w-fit</code> and <code>size</code>, under a legend that names the date.
     </p>
 
-    <CatExample TExample="Examples.FormDatetime.AskDateOfBirth" Title="Date of birth" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.AskDateOfBirth" Title="Date of birth" Demo="ex-demo--block" Width="card">
         <p>
             <code>bday-day</code>, <code>bday-month</code> and <code>bday-year</code> let a phone fill it
             in. The hint gives an example in the order the fields come; accept a month as
@@ -155,7 +167,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormDatetime.AskDateErrors" Title="Incomplete date" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormDatetime.AskDateErrors" Title="Incomplete date" Demo="ex-demo--block" Width="card">
         <p>
             One message for the whole date, under the hint, naming what is missing or wrong: &ldquo;must
             include a year&rdquo;, &ldquo;must be in the past&rdquo;, &ldquo;must be a real

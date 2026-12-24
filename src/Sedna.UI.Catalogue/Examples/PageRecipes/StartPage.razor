@@ -13,27 +13,27 @@
     </div>
 </header>
 
-<div class="sedna-stack" style="--grid-gap: var(--space-9); margin-block: var(--space-9) var(--space-5)">
+<div class="sedna-stack" style="--grid-gap: var(--space-9)">
     <section>
         <h2>What we do</h2>
         <div class="sedna-grid sedna-grid--sm">
             <a class="card" href="#">
                 <div class="card-body">
-                    <i class="ri-inbox-archive-line state-icon state-icon--sm text-brand" aria-hidden="true"></i>
+                    <i class="ri-inbox-archive-line state-icon state-icon--sm text-brand"></i>
                     <h3>Receiving</h3>
                     <p>Every pallet booked in at the dock, with the differences recorded there and then.</p>
                 </div>
             </a>
             <a class="card" href="#">
                 <div class="card-body">
-                    <i class="ri-route-line state-icon state-icon--sm text-brand" aria-hidden="true"></i>
+                    <i class="ri-route-line state-icon state-icon--sm text-brand"></i>
                     <h3>Picking</h3>
                     <p>The shortest walk to every order line, on the device in the picker's hand.</p>
                 </div>
             </a>
             <a class="card" href="#">
                 <div class="card-body">
-                    <i class="ri-truck-line state-icon state-icon--sm text-brand" aria-hidden="true"></i>
+                    <i class="ri-truck-line state-icon state-icon--sm text-brand"></i>
                     <h3>Dispatch</h3>
                     <p>Loaded, labelled and handed over, with the carrier's reference on the order.</p>
                 </div>
@@ -41,13 +41,15 @@
         </div>
     </section>
 
-    <section data-variant="dark" style="background: var(--bg-elevated); padding: var(--space-8); border: 1px solid var(--border); border-radius: var(--radius-surface)">
-        <h2>Talk to someone who has run a warehouse</h2>
-        <p>Twenty minutes, on your own stock figures.</p>
-        <p>
-            <a class="btn btn--brand btn--solid" href="#">Book a walkthrough</a>
-            <a class="btn btn--ghost" href="#">Write to us</a>
-        </p>
+    <section class="card" data-variant="dark">
+        <div class="card-body">
+            <h2>Talk to someone who has run a warehouse</h2>
+            <p>Twenty minutes, on your own stock figures.</p>
+            <div class="sedna-row-wrap">
+                <a class="btn btn--brand btn--solid" href="#">Book a walkthrough</a>
+                <a class="btn btn--ghost" href="#">Write to us</a>
+            </div>
+        </div>
     </section>
 </div>
 <p class="text-sm text-muted">Photo by Adrian Sulyok on Unsplash.</p>

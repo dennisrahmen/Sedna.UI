@@ -1,4 +1,4 @@
-<div class="form-field" style="max-width:28.75rem">
+<div class="form-field">
     <label class="form-label" for="cb-collapse">Stocked in this warehouse</label>
     <div class="form-combo form-combo--collapse" data-combo="multi" data-combo-managed>
         <div class="form-combo-box">
@@ -27,6 +27,7 @@
                 <button class="chip-dismiss" type="button" aria-label="Remove Tofu"><i class="ri-close-line"></i></button>
                 <input type="hidden" name="stocked" value="tofu" />
             </span>
+            <!-- cut: one chip for each other product -->
             <span class="chip" data-value="pavlova">
                 <span class="chip-label">Pavlova</span>
                 <button class="chip-dismiss" type="button" aria-label="Remove Pavlova"><i class="ri-close-line"></i></button>
@@ -42,6 +43,7 @@
                 <button class="chip-dismiss" type="button" aria-label="Remove Scones"><i class="ri-close-line"></i></button>
                 <input type="hidden" name="stocked" value="scones" />
             </span>
+            <!-- /cut -->
             <input class="form-combo-input" id="cb-collapse" type="text" role="combobox" placeholder="Add products…"
                    aria-expanded="false" aria-controls="cb-collapse-list" aria-autocomplete="list" autocomplete="off" />
             <span class="form-combo-actions">
@@ -62,6 +64,7 @@
                 <div class="form-combo-option" role="option" id="cb-collapse-camembert" data-value="camembert" aria-selected="false">Camembert</div>
                 <div class="form-combo-option" role="option" id="cb-collapse-chai" data-value="chai" aria-selected="true">Chai</div>
                 <div class="form-combo-option" role="option" id="cb-collapse-chang" data-value="chang" aria-selected="true">Chang</div>
+                <!-- cut: one option for each other product -->
                 <div class="form-combo-option" role="option" id="cb-collapse-chocolate-biscuits" data-value="chocolate-biscuits" aria-selected="false">Chocolate Biscuits</div>
                 <div class="form-combo-option" role="option" id="cb-collapse-clam-chowder" data-value="clam-chowder" aria-selected="false">Clam Chowder</div>
                 <div class="form-combo-option" role="option" id="cb-collapse-crab-meat" data-value="crab-meat" aria-selected="false">Crab Meat</div>
@@ -81,6 +84,7 @@
                 <div class="form-combo-option" role="option" id="cb-collapse-raclette" data-value="raclette" aria-selected="true">Raclette</div>
                 <div class="form-combo-option" role="option" id="cb-collapse-ravioli" data-value="ravioli" aria-selected="false">Ravioli</div>
                 <div class="form-combo-option" role="option" id="cb-collapse-scones" data-value="scones" aria-selected="true">Scones</div>
+                <!-- /cut -->
                 <div class="form-combo-option" role="option" id="cb-collapse-tofu" data-value="tofu" aria-selected="true">Tofu</div>
             </div>
             <div class="form-combo-empty"><i class="ri-search-line"></i><span>No product matches.</span></div>

@@ -16,7 +16,7 @@
 </div>
 
 <CatGroup Title="Layouts">
-    <CatExample TExample="Examples.Frame.FullShell" Title="Full shell" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Frame.FullShell" Title="Full shell" Demo="ex-demo--block ex-demo--flush" Height="medium">
         <p>
             <code>.layout</code> is the flex row that fills the viewport — shown here at a fixed
             height — <code>.content</code> is the column beside the sidebar, and <code>.page</code> is
@@ -27,7 +27,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.SidebarCollapse" Title="Collapsing the sidebar" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Interop.SidebarCollapse" Title="Collapsing the sidebar" Demo="ex-demo--block ex-demo--flush" Height="short">
         <p>
             The rail is a class the app sets: the button in the topbar flips <code>.collapsed</code> on
             <code>.sidebar</code>, says so with <code>aria-pressed</code>, and keeps the choice in the browser.
@@ -36,7 +36,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Frame.BareShell" Title="Bare shell" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Frame.BareShell" Title="Bare shell" Demo="ex-demo--block ex-demo--flush" Height="short">
         <p>
             <code>.bare-layout</code> — topbar and body, no sidebar, for the page that comes before
             there is a workspace to navigate: choosing one, accepting an invitation, a first-run step.
@@ -45,7 +45,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Frame.AuthLayout" Title="Auth layout" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Frame.AuthLayout" Title="Auth layout" Demo="ex-demo--block ex-demo--flush" Height="page">
         <p>
             Sign-in, sign-out, &ldquo;check your e-mail&rdquo;, an invitation — one centred card and no
             navigation. <code>.auth-card</code> is capped rather than stretched.
@@ -60,7 +60,7 @@
         </p>
     </CatSnippet>
 
-    <CatExample TExample="Examples.Frame.WorkspacePanes" Title="Workspace of panes" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Frame.WorkspacePanes" Title="Workspace of panes" Demo="ex-demo--block ex-demo--flush" Height="tall">
         <p>
             For things read or worked on side by side &mdash; a document beside its source. Add
             <code>.full-layout--panes</code> to <code>.full-layout</code> and it takes the page&rsquo;s padding
@@ -93,7 +93,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Frame.PageFoot" Title="Footer on a short page" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Frame.PageFoot" Title="Footer on a short page" Demo="ex-demo--block ex-demo--flush" Height="short">
         <p>
             <code>.page--fill</code> makes the page a flex column, so a <code>.page-foot</code> &mdash;
             a footer, a build line &mdash; sits at the bottom of a page that is shorter than the

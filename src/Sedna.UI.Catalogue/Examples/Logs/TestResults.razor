@@ -1,4 +1,4 @@
-<div class="card" style="max-width:47.5rem">
+<div class="card">
     <div class="card-head">
         <h3>Orders.Tests</h3>
         <span class="card-head-right text-muted text-sm text-nums">11 tests in 1.97 s</span>
@@ -20,20 +20,20 @@
 
     <details class="test-suite" data-state="failed" open>
         <summary>
-            <i class="ri-close-circle-fill" aria-hidden="true"></i>
+            <i class="ri-close-circle-fill"></i>
             <span class="test-suite-name">Orders.Tests.SyncTests</span>
             <span class="test-suite-count">3 passed, 2 failed</span>
             <span class="test-time">1.84 s</span>
         </summary>
         <ul role="list" class="test-cases">
             <li class="test-case" data-state="done">
-                <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+                <i class="ri-checkbox-circle-fill"></i>
                 <span class="test-case-name">Reconcile_releases_a_hold_with_no_open_pick</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time">41 ms</span>
             </li>
             <li class="test-case" data-state="failed">
-                <i class="ri-close-circle-fill" aria-hidden="true"></i>
+                <i class="ri-close-circle-fill"></i>
                 <span class="test-case-name">Reconcile_throws_on_an_empty_batch</span>
                 <span class="visually-hidden">failed</span>
                 <span class="test-time">12 ms</span>
@@ -42,7 +42,7 @@ Expected: typeof(System.ArgumentException)
    at Orders.Tests.SyncTests.Reconcile_throws_on_an_empty_batch() in SyncTests.cs:line 88</pre>
             </li>
             <li class="test-case" data-state="failed">
-                <i class="ri-close-circle-fill" aria-hidden="true"></i>
+                <i class="ri-close-circle-fill"></i>
                 <span class="test-case-name">Sync_retries_after_a_lock_timeout</span>
                 <span class="visually-hidden">failed</span>
                 <span class="test-time">1.21 s</span>
@@ -51,13 +51,13 @@ Expected: 3
 Actual:   1</pre>
             </li>
             <li class="test-case" data-state="done">
-                <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+                <i class="ri-checkbox-circle-fill"></i>
                 <span class="test-case-name">Sync_skips_an_order_already_on_a_belt</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time">8 ms</span>
             </li>
             <li class="test-case" data-state="done">
-                <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+                <i class="ri-checkbox-circle-fill"></i>
                 <span class="test-case-name">Sync_writes_one_audit_line_per_order</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time">6 ms</span>
@@ -66,20 +66,20 @@ Actual:   1</pre>
     </details>
     <details class="test-suite" data-state="skipped">
         <summary>
-            <i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
+            <i class="ri-indeterminate-circle-line"></i>
             <span class="test-suite-name">Orders.Tests.CarrierTests</span>
             <span class="test-suite-count">2 skipped</span>
             <span class="test-time">0 s</span>
         </summary>
         <ul role="list" class="test-cases">
             <li class="test-case" data-state="skipped">
-                <i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
+                <i class="ri-indeterminate-circle-line"></i>
                 <span class="test-case-name">Label_prints_for_a_new_carrier</span>
                 <span class="visually-hidden">skipped</span>
                 <span class="test-time">0 ms</span>
             </li>
             <li class="test-case" data-state="skipped">
-                <i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
+                <i class="ri-indeterminate-circle-line"></i>
                 <span class="test-case-name">Pickup_is_booked_for_tomorrow</span>
                 <span class="visually-hidden">skipped</span>
                 <span class="test-time">0 ms</span>
@@ -88,20 +88,20 @@ Actual:   1</pre>
     </details>
     <details class="test-suite" data-state="done">
         <summary>
-            <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+            <i class="ri-checkbox-circle-fill"></i>
             <span class="test-suite-name">Orders.Tests.PricingTests</span>
             <span class="test-suite-count">2 passed</span>
             <span class="test-time">0.05 s</span>
         </summary>
         <ul role="list" class="test-cases">
             <li class="test-case" data-state="done">
-                <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+                <i class="ri-checkbox-circle-fill"></i>
                 <span class="test-case-name">Price_uses_the_active_list_for_the_currency</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time">14 ms</span>
             </li>
             <li class="test-case" data-state="done">
-                <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+                <i class="ri-checkbox-circle-fill"></i>
                 <span class="test-case-name">Price_rounds_half_to_even</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time">31 ms</span>
@@ -110,20 +110,20 @@ Actual:   1</pre>
     </details>
     <details class="test-suite" data-state="warn">
         <summary>
-            <i class="ri-alert-fill" aria-hidden="true"></i>
+            <i class="ri-alert-fill"></i>
             <span class="test-suite-name">Orders.Tests.CurrencyTests</span>
             <span class="test-suite-count">1 passed, 1 with a warning</span>
             <span class="test-time">0.08 s</span>
         </summary>
         <ul role="list" class="test-cases">
             <li class="test-case" data-state="done">
-                <i class="ri-checkbox-circle-fill" aria-hidden="true"></i>
+                <i class="ri-checkbox-circle-fill"></i>
                 <span class="test-case-name">Currency_is_read_from_the_order_not_the_customer</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time">36 ms</span>
             </li>
             <li class="test-case" data-state="warn">
-                <i class="ri-alert-fill" aria-hidden="true"></i>
+                <i class="ri-alert-fill"></i>
                 <span class="test-case-name">Price_falls_back_to_the_list_price</span>
                 <span class="visually-hidden">passed with a warning</span>
                 <span class="test-time">44 ms</span>

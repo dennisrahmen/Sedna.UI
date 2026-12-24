@@ -3,14 +3,14 @@
 <div class="card">
     <div class="card-head">
         <div class="toolbar-filters">
-            <select class="form-input form-select form-select--sm sedna-w-fit" aria-label="Layout"
+            <select class="form-select form-select--sm sedna-w-fit" aria-label="Layout"
                     @bind="_layout" @bind:after="Relayout">
                 @foreach (var choice in Layouts)
                 {
                     <option value="@choice.Key">@choice.Value.Label</option>
                 }
             </select>
-            <select class="form-input form-select form-select--sm sedna-w-fit" aria-label="Colour by"
+            <select class="form-select form-select--sm sedna-w-fit" aria-label="Colour by"
                     @bind="_colour" @bind:after="Recolour">
                 <option value="tone">Colour by team</option>
                 <option value="health">Colour by health</option>
@@ -29,9 +29,9 @@
         <button class="btn btn--sm" type="button" @onclick="FoldAll"><i class="ri-checkbox-indeterminate-line"></i> <span>Fold every team</span></button>
         <button class="btn btn--sm" type="button" @onclick="OpenAll"><i class="ri-add-box-line"></i> <span>Open every team</span></button>
         <div class="btn-group sedna-push" role="group" aria-label="Zoom">
-            <button class="btn btn--sm btn--icon" type="button" aria-label="Zoom out" @onclick="() => Graphs.ZoomAsync(Id, 0.8)"><i class="ri-zoom-out-line"></i></button>
-            <button class="btn btn--sm btn--icon" type="button" aria-label="Zoom in" @onclick="() => Graphs.ZoomAsync(Id, 1.25)"><i class="ri-zoom-in-line"></i></button>
-            <button class="btn btn--sm btn--icon" type="button" aria-label="Fit" @onclick="() => Graphs.FitAsync(Id)"><i class="ri-focus-3-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" aria-label="Zoom out" @onclick="() => Graphs.ZoomAsync(Id, 0.8)"><i class="ri-zoom-out-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" aria-label="Zoom in" @onclick="() => Graphs.ZoomAsync(Id, 1.25)"><i class="ri-zoom-in-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" aria-label="Fit" @onclick="() => Graphs.FitAsync(Id)"><i class="ri-focus-3-line"></i></button>
         </div>
     </div>
 </div>

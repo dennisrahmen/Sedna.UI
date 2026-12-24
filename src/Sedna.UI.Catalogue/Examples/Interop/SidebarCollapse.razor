@@ -1,15 +1,15 @@
 @inject ISednaUi Ui
 
-<div class="layout" style="height:16rem; overflow:hidden">
+<div class="layout">
     <aside class="sidebar @(_collapsed ? "collapsed" : null)">
         <div class="brand">
-            <div class="brand-logo" style="background:var(--brand-solid)"></div>
+            <div class="brand-logo"></div>
             <div class="brand-text"><strong>Dispatch Console</strong></div>
         </div>
         <nav class="nav" aria-label="Dispatch console">
             <div class="nav-scroll">
                 <a class="nav-link" href="#" aria-current="page" data-tip="Queue"><i class="ri-inbox-line"></i><span>Queue</span></a>
-                <a class="nav-link" href="#" data-tip="Orders"><i class="ri-shopping-bag-3-line"></i><span>Orders</span></a>
+                <a class="nav-link" href="#" data-tip="Orders"><i class="ri-inbox-line"></i><span>Orders</span></a>
                 <a class="nav-link" href="#" data-tip="Settings"><i class="ri-settings-3-line"></i><span>Settings</span></a>
             </div>
         </nav>
@@ -19,7 +19,7 @@
         <header class="topbar">
             <button type="button" class="topbar-btn topbar-btn--start topbar-btn--rail" aria-label="Collapse the sidebar"
                     aria-pressed="@(_collapsed ? "true" : "false")" @onclick="Toggle">
-                <i class="ri-side-bar-line" aria-hidden="true"></i>
+                <i class="ri-side-bar-line"></i>
             </button>
         </header>
         <div class="page"><p>The next visit starts with the sidebar as it was left.</p></div>

@@ -1,12 +1,12 @@
 <div class="card" data-graph-frame>
     <div class="card-head">
-        <strong>Session store is down</strong>
+        <h3>Session store is down</h3>
         <span class="badge badge--danger">Since 09:12</span>
     </div>
     <div class="card-body">
         <div class="toolbar">
             <div class="toolbar-filters">
-                <div class="segmented segmented--sm" role="group" aria-label="How far to follow the calls">
+                <div class="segmented segmented--sm" role="radiogroup" aria-label="How far to follow the calls">
                     <label class="segmented-option"><input type="radio" name="blast-depth" value="1" data-graph-option="depth" /> <span>1 hop</span></label>
                     <label class="segmented-option"><input type="radio" name="blast-depth" value="2" data-graph-option="depth" checked /> <span>2 hops</span></label>
                     <label class="segmented-option"><input type="radio" name="blast-depth" value="3" data-graph-option="depth" /> <span>3 hops</span></label>
@@ -82,9 +82,9 @@
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools" role="toolbar" aria-label="View">
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
         </div>
         <div class="graph-wait skeleton skeleton-block"></div>
         <p class="visually-hidden" data-graph-live aria-live="polite"

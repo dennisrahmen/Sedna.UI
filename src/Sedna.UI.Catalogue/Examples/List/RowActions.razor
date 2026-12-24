@@ -1,4 +1,4 @@
-<div class="card" style="max-width:32.5rem">
+<div class="card">
     <ul role="list" class="list" aria-label="Saved reports">
         <li class="list-item">
             <a class="list-row" href="#" aria-current="true">
@@ -10,12 +10,12 @@
                 <span class="list-meta"><span class="badge badge--go">Shared</span></span>
             </a>
             <div class="menu-anchor">
-                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-menu-toggle aria-expanded="false" aria-controls="report-menu-1" aria-label="Actions for Orders by warehouse">
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-menu-toggle aria-expanded="false" aria-controls="report-menu-1" aria-label="Actions for Orders by warehouse, last four weeks">
                     <i class="ri-more-2-fill"></i>
                 </button>
-                <div class="menu" role="menu" id="report-menu-1" hidden>
-                    <button class="menu-item" type="button" role="menuitem"><i class="ri-pencil-line"></i> <span>Rename</span></button>
-                    <button class="menu-item" type="button" role="menuitem"><i class="ri-file-copy-line"></i> <span>Duplicate</span></button>
+                <div class="menu" id="report-menu-1" hidden>
+                    <button class="menu-item" type="button"><i class="ri-pencil-line"></i> <span>Rename</span></button>
+                    <button class="menu-item" type="button"><i class="ri-file-copy-line"></i> <span>Duplicate</span></button>
                 </div>
             </div>
         </li>
@@ -27,8 +27,8 @@
                     <span class="list-sub">Alex Fischer &middot; updated yesterday</span>
                 </span>
             </a>
-            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Pin Held orders"><i class="ri-pushpin-line"></i></button>
-            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Remove Held orders"><i class="ri-delete-bin-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Pin Held orders waiting for a carrier"><i class="ri-pushpin-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Remove Held orders waiting for a carrier"><i class="ri-delete-bin-line"></i></button>
         </li>
     </ul>
 </div>

@@ -34,6 +34,13 @@ bytes, so a demo and its snippet cannot drift.
   bytes on disk are the bytes compiled, rendered and printed — nothing is escaped, so the snippet pastes
   into a `.razor` page and an `.html` file alike. `ExampleSourceTests` fails on any `@` that is not part
   of an e-mail address.
+- **A person looks the same everywhere.** Alex Fischer (AF) and Jordan Weiss (JW) have a plain `.avatar`, Priya
+  Nair (PN) `avatar--viz-2`, Tomás Ferreira (TF) `avatar--viz-4` and Rin Nakamura (RN) `avatar--viz-5`.
+  Orders are `ORD-4209`, amounts `1,240.00 EUR`, times `14:00`. `ExampleCopyTests` holds the examples to it.
+- **A long example prints a shortened text.** Around the rows, weeks or pages that only repeat, write
+  `<!-- cut: the other weeks -->` and `<!-- /cut -->`, each on its own line. The demo renders all of the file; the
+  page and `get_example` show the comment "the other weeks" in place of that part. A printed text above 8,000
+  characters fails `ExampleCopyTests`: a reader copies the shape, and an agent pays for every line.
 - **A code-only snippet is a `.html`, `.css` or `.txt` file**, rendered by `<CatSnippet Name="…">`. It
   must **never** be named `.razor`: the Razor SDK's own `<Content Include="**\*.razor">` glob would
   sweep it into a component and the build would fail somewhere confusing. No two-dot filenames either —
@@ -49,6 +56,13 @@ bytes, so a demo and its snippet cannot drift.
 - `Demo="ex-demo--block"` lays the demo out as a block instead of a centred row; add `ex-demo--pad` for
   something that needs room, or `ex-demo--flush` for a demo that brings its own edge, like a whole
   frame. Omit it for small inline things like a badge.
+- **What a demo needs only to be shown is a parameter, never markup.** The code block is copied as it
+  stands, so an example holds no width, no room and no height of the demo's. `CatExample` draws them,
+  with classes of `catalogue.css`: `Width` (`narrow` 22.5rem, `card` 32.5rem, `wide` 45rem, `phone`
+  375px), `Height` for a frame that fills its window (`short` 20rem, `medium` 30rem, `tall` 37.5rem,
+  `page` at least 35rem), `Room` and `RoomAbove` for the panel a demo opens (4, 8, 12, 16, 20 or 24
+  rem), and `Static` for what an app pins to the window — a floating button, a toast, an open menu.
+  An inline `style` in an example holds a custom property, or a value that comes from data.
 - `Shell="Orders"` draws the demo inside the app's frame (`Components/Docs/CatShell.razor`), with the
   example as the content of `.page` and the named sidebar link marked current; `ShellHeight` fixes the
   frame's height for a recipe whose point is something that sticks, and `AuthShell` uses

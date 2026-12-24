@@ -202,7 +202,10 @@
     font-size: var(--text-8);
 }
 .agent-approval-title { display: grid; gap: var(--space-1); min-inline-size: 0; }
-.agent-approval-title > strong { font-size: var(--text-5); }
+.agent-approval-title > strong,
+.agent-approval-title > h2,
+.agent-approval-title > h3,
+.agent-approval-title > h4 { margin: 0; font-size: var(--text-5); }
 .agent-approval-title > span { color: var(--muted); font-size: var(--text-3); }
 /* One change the agent wants to make: what, from, to. */
 .agent-approval-change {

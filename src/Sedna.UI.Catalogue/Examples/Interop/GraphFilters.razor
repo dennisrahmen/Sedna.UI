@@ -12,7 +12,7 @@
             }
             <label class="switch"><input role="switch" type="checkbox" @bind="_retired" @bind:after="Apply" /> <span>Retired</span></label>
         </div>
-        <select class="form-input form-select form-select--sm sedna-w-fit" aria-label="Team"
+        <select class="form-select form-select--sm sedna-w-fit" aria-label="Team"
                 @bind="_team" @bind:after="Apply">
             <option value="">Every team</option>
             <option value="checkout">Checkout</option>
@@ -29,7 +29,7 @@
         </div>
     </div>
     <div class="card-foot card-foot--start">
-        <span class="form-hint">@(_stats is null ? "Loading…" : $"Showing {_stats.Nodes} of {_stats.TotalNodes} services")</span>
+        <span class="form-hint">@(_stats is null ? "Loading…" : $"Showing {_stats.Nodes} of {_stats.TotalNodes} services and {_stats.Edges} of {_stats.TotalEdges} links")</span>
     </div>
 </div>
 

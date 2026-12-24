@@ -1,39 +1,37 @@
-<div style="padding-bottom:18.75rem">
-    <header class="topbar topbar--responsive">
-        <button class="topbar-btn topbar-btn--start topbar-btn--rail" type="button" aria-label="Collapse navigation"
-                data-tip="Collapse the sidebar to an icon rail.">
-            <i class="ri-side-bar-line"></i>
+<header class="topbar topbar--responsive">
+    <button class="topbar-btn topbar-btn--start topbar-btn--rail" type="button" aria-label="Collapse navigation"
+            data-tip="Collapse the sidebar to an icon rail.">
+        <i class="ri-side-bar-line"></i>
+    </button>
+    <search class="search" style="--search-max: 15rem">
+        <i class="ri-search-line search-icon"></i>
+        <input enterkeyhint="search" class="search-input" type="search" placeholder="Search orders…" aria-label="Search orders" />
+    </search>
+    <div class="topbar-spacer"></div>
+    <span class="health-badge health-badge--live"><span class="health-dot"></span> <span>Live</span></span>
+    <button class="topbar-btn" type="button" aria-label="Light theme" data-tip="Switch theme.">
+        <i class="ri-sun-line"></i>
+    </button>
+    <div class="user-widget">
+        <button class="user-trigger" type="button" aria-expanded="true">
+            <span class="user-avatar">AF</span>
+            <span class="user-info">
+                <span class="user-name">Alex Fischer</span>
+                <span class="user-email">alex.fischer@example.com</span>
+            </span>
         </button>
-        <search class="search" style="--search-max: 15rem">
-            <i class="ri-search-line search-icon" aria-hidden="true"></i>
-            <input enterkeyhint="search" class="search-input" type="search" placeholder="Search orders…" aria-label="Search orders" />
-        </search>
-        <div class="topbar-spacer"></div>
-        <span class="health-badge health-badge--live"><span class="health-dot"></span> <span>Live</span></span>
-        <button class="topbar-btn" type="button" aria-label="Light theme" data-tip="Switch theme.">
-            <i class="ri-sun-line"></i>
-        </button>
-        <div class="user-widget">
-            <button class="user-trigger" type="button" aria-expanded="true">
-                <span class="user-avatar">AF</span>
-                <span class="user-info">
-                    <span class="user-name">Alex Fischer</span>
-                    <span class="user-email">alex.fischer@example.com</span>
-                </span>
+        <div class="menu">
+            <span class="menu-label">Signed in as admin</span>
+            <a class="menu-item" href="#"><i class="ri-user-settings-line"></i> <span>Profile</span></a>
+            <a class="menu-item" href="#"><i class="ri-settings-3-line"></i> <span>Preferences</span></a>
+            <hr class="menu-sep" />
+            <span class="menu-label">Warehouse</span>
+            <button class="menu-item" type="button" aria-current="true"><i class="ri-store-2-line"></i> <span>North depot</span></button>
+            <button class="menu-item" type="button"><i class="ri-store-2-line"></i> <span>South depot</span></button>
+            <hr class="menu-sep" />
+            <button class="menu-item" type="button">
+                <i class="ri-logout-box-r-line"></i> <span>Sign out</span>
             </button>
-            <div class="menu">
-                <span class="menu-label">Signed in as admin</span>
-                <a class="menu-item" href="#"><i class="ri-user-settings-line"></i> <span>Profile</span></a>
-                <a class="menu-item" href="#"><i class="ri-settings-3-line"></i> <span>Preferences</span></a>
-                <hr class="menu-sep" />
-                <span class="menu-label">Warehouse</span>
-                <button class="menu-item" type="button" aria-current="true"><i class="ri-store-2-line"></i> <span>North depot</span></button>
-                <button class="menu-item" type="button"><i class="ri-store-2-line"></i> <span>South depot</span></button>
-                <hr class="menu-sep" />
-                <button class="menu-item" type="button">
-                    <i class="ri-logout-box-r-line"></i> <span>Sign out</span>
-                </button>
-            </div>
         </div>
-    </header>
-</div>
+    </div>
+</header>

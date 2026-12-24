@@ -2,7 +2,7 @@
 @implements IAsyncDisposable
 
 <div class="sedna-col">
-    <div id="follow-stage" class="card" style="position:relative; height:26.25rem">
+    <div id="follow-stage" class="card">
         <div class="card-body sedna-col sedna-gap-40">
             <div class="toolbar">
                 <div class="toolbar-filters">
@@ -17,8 +17,7 @@
 
                         @* Step 1 unions the box with the results it produced, so the hole
                            covers both. *@
-                        <div class="menu menu--start" data-live-extra="@Live(0)"
-                             style="display:@(_step == 0 ? "block" : "none")">
+                        <div class="menu menu--start" data-live-extra="@Live(0)" hidden="@(_step != 0)">
                             <span class="menu-item">SHP-4471 — Rotterdam, held</span>
                         </div>
                     </div>
@@ -53,7 +52,7 @@
                 <span class="sedna-row sedna-gap-8">
                     <button class="btn btn--sm" type="button" disabled="@(_step == 0)"
                             @onclick="() => Go(-1)">Back</button>
-                    <button class="btn btn--sm btn--brand btn--solid" type="button" disabled="@(_step == Steps.Length - 1)"
+                    <button class="btn btn--brand btn--solid btn--sm" type="button" disabled="@(_step == Steps.Length - 1)"
                             @onclick="() => Go(1)">Next</button>
                 </span>
             </div>

@@ -9,7 +9,7 @@
         <div class="graph-wait skeleton skeleton-block"></div>
     </div>
     <div class="card-foot card-foot--start">
-        <button class="btn btn--sm btn--brand btn--solid" type="button" @onclick="Run" disabled="@(_run is not null || Finished)">
+        <button class="btn btn--brand btn--solid btn--sm" type="button" @onclick="Run" disabled="@(_run is not null || Finished)">
             <i class="ri-play-line"></i> <span>Run</span>
         </button>
         <button class="btn btn--sm" type="button" @onclick="Step" disabled="@(_run is not null || Finished)">

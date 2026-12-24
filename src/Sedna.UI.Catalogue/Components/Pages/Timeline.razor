@@ -7,7 +7,7 @@
 </CatHead>
 
 <CatGroup Title="Markers">
-    <CatExample TExample="Examples.Timeline.Basic" Title="Dot markers" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.Basic" Title="Dot markers" Demo="ex-demo--block" Width="card">
         <p>
             Two spans per entry: <code>.timeline-when</code> and <code>.timeline-what</code>.
             <code>data-kind</code> — <code>go</code>, <code>warn</code>, <code>danger</code>,
@@ -15,7 +15,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Timeline.IconMarkers" Title="Icon markers" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.IconMarkers" Title="Icon markers" Demo="ex-demo--block" Width="card">
         <p>
             A <code>.timeline-mark</code> child replaces the dot, for a record where the marker
             <strong>is</strong> the information — a robot for &ldquo;the agent worked it&rdquo;, a lock
@@ -24,7 +24,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Timeline.Thread" Title="Avatar markers" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.Thread" Title="Avatar markers" Demo="ex-demo--block" Width="card">
         <p>
             <code>.timeline-mark--bare</code> drops the tile's chrome and hands the avatar the marker's
             diameter, so the two cannot disagree about size. Do not put a <code>data-kind</code> on a
@@ -35,14 +35,14 @@
 </CatGroup>
 
 <CatGroup Title="Entries">
-    <CatExample TExample="Examples.Timeline.Live" Title="Entry in progress" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.Live" Title="Entry in progress" Demo="ex-demo--block" Width="card">
         <p>
             <code>aria-current="step"</code> marks the head of a live record — a job still running, a
             reply still being drafted.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Timeline.Rich" Title="Entries with a body" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.Rich" Title="Entries with a body" Demo="ex-demo--block" Width="card">
         <p>
             <code>.timeline-body</code> is the supporting block under the headline — the error a retry
             returned, the fields that changed, the chips for what it touched. A marker is opaque, and
@@ -52,7 +52,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Timeline.Grouped" Title="Breaks and a foot" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.Grouped" Title="Breaks and a foot" Demo="ex-demo--block" Width="card">
         <p>
             <code>.timeline-group</code> is a day, a release or a shift, and is an
             <code>&lt;li&gt;</code> in the same list rather than a heading between two, so the record
@@ -64,7 +64,7 @@
 </CatGroup>
 
 <CatGroup Title="Layout and size">
-    <CatExample TExample="Examples.Timeline.Aside" Title="Timestamps in a gutter" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.Aside" Title="Timestamps in a gutter" Demo="ex-demo--block" Width="card">
         <p>
             <code>.timeline--aside</code> moves the &ldquo;when&rdquo; into a right-aligned column of
             its own — reach for it when the reader scans <em>by time</em>, because a column of times can
@@ -73,7 +73,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Timeline.Tuning" Title="Sizing variables" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Timeline.Tuning" Title="Sizing variables" Demo="ex-demo--block" Width="card">
         <p>
             Five variables size the component, and every offset is derived from them:
             <code>--timeline-line</code> (the connector's width), <code>--timeline-dot</code> and

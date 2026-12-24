@@ -1,0 +1,29 @@
+<div class="toolbar">
+    <div class="toolbar-filters">
+        <input enterkeyhint="search" class="form-input toolbar-input" type="search" placeholder="Search orders…" aria-label="Search orders" />
+        <select class="form-select" aria-label="Status">
+            <option>Any status</option>
+            <option>Open</option>
+            <option>Shipped</option>
+        </select>
+    </div>
+</div>
+<div class="card">
+    <table class="table" aria-label="Orders">
+        <thead>
+            <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col" class="col-num">Total (EUR)</th></tr>
+        </thead>
+        <tbody>
+            <tr class="tr-empty">
+                <td colspan="999">
+                    <div class="empty-state empty-state--failed empty-state--bare" role="alert">
+                        <i class="ri-error-warning-line state-icon"></i>
+                        <span class="empty-state-title">Could not load the orders</span>
+                        <p>The order service did not answer. Your search and filters are kept.</p>
+                        <button class="btn btn--sm" type="button"><i class="ri-refresh-line"></i> <span>Try again</span></button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -397,7 +397,8 @@
    do — and the reader is better served by seeing the block exactly as it renders
    in their own app. */
 .ex-demo {
-    padding: 20px;
+    --ex-pad: 20px;
+    padding: var(--ex-pad);
     margin-bottom: 8px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -405,17 +406,56 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    align-items: flex-start;
+    align-items: center;
     /* A wide demo scrolls sideways; nothing scrolls it up and down. */
     overflow-x: auto;
     overflow-y: hidden;
 }
 .ex-demo--block { display: block; }
-.ex-demo--pad { padding: 32px; }
+.ex-demo--pad { --ex-pad: 32px; }
 /* A demo that is a whole frame: its own chrome is the edge, so the box's padding
    only doubles the border. Doubled class because the narrow-width rule below
-   sets `.ex-demo` padding again and would otherwise win on order. */
-.ex-demo.ex-demo--flush { padding: 0; }
+   sets the padding again and would otherwise win on order. */
+.ex-demo.ex-demo--flush { --ex-pad: 0px; }
+
+/* CatExample's Width, Height, Room and Static. What a demo needs only to be shown is set
+   here, so that the markup under it is what an app writes. A width is taken from the end
+   edge as padding: nothing in the example is touched, and its own width still counts. */
+.ex-demo--narrow { --ex-width: 22.5rem; }
+.ex-demo--card { --ex-width: 32.5rem; }
+.ex-demo--wide { --ex-width: 45rem; }
+.ex-demo:is(.ex-demo--narrow, .ex-demo--card, .ex-demo--wide) {
+    padding-inline-end: max(var(--ex-pad), 100% - var(--ex-pad) - var(--ex-width) - 2px);
+}
+.ex-demo--phone { max-width: 375px; }
+.ex-demo--phone > * { flex: 1 1 100%; min-width: 0; }
+
+.ex-demo--short > * { height: 20rem; }
+.ex-demo--medium > * { height: 30rem; }
+.ex-demo--tall > * { height: 37.5rem; }
+.ex-demo--page > * { min-height: 35rem; }
+
+.ex-demo--room-4 { padding-block-end: 4rem; }
+.ex-demo--room-8 { padding-block-end: 8rem; }
+.ex-demo--room-12 { padding-block-end: 12rem; }
+.ex-demo--room-16 { padding-block-end: 16rem; }
+.ex-demo--room-20 { padding-block-end: 20rem; }
+.ex-demo--room-24 { padding-block-end: 24rem; }
+.ex-demo--room-above-4 { padding-block-start: 4rem; }
+.ex-demo--room-above-8 { padding-block-start: 8rem; }
+.ex-demo--room-above-12 { padding-block-start: 12rem; }
+.ex-demo--room-above-16 { padding-block-start: 16rem; }
+.ex-demo--room-above-20 { padding-block-start: 20rem; }
+.ex-demo--room-above-24 { padding-block-start: 24rem; }
+
+/* The one rule here that reaches a library class, and it says where it stands, never how it looks. */
+.ex-demo--static .fab,
+.ex-demo--static .fab-dial,
+.ex-demo--static .toast-stack,
+.ex-demo--static :not(.fab-dial) > .menu { position: static; inset: auto; }
+
+/* A spotlight's hole and bubble stand against their positioned ancestor: here the frame. */
+.ex-demo--stage { position: relative; }
 
 /* ── Token swatches ──────────────────────────────────────────────────────── */
 .cat-swatches {
@@ -500,7 +540,7 @@
     .cat-hero-text { min-width: 0; }
     .cat-tiles, .cat-points { grid-template-columns: 1fr; }
     .cat-main { padding-bottom: 48px; }
-    .ex-demo { padding: 14px; }
+    .ex-demo { --ex-pad: 14px; }
 }
 
 /* The page's design-guide entry, at its foot (Components/Docs/CatGuide.razor): a rule, a

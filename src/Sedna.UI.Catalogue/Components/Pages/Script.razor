@@ -75,7 +75,7 @@
         </p>
     </CatSnippet>
 
-    <CatExample TExample="Examples.Script.CopyValue" Title="Copy a value" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Script.CopyValue" Title="Copy a value" Demo="ex-demo--block" Width="card">
         <p>
             A value shown cut short — a checksum, an id, a token — copies whole from an icon button
             beside it, with the clipboard feedback in the button's own icons. Put the full value in
@@ -103,7 +103,7 @@
 </CatGroup>
 
 <CatGroup Title="Delegated wiring">
-    <CatExample TExample="Examples.Script.DelegatedMenu" Title="Menus" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Script.DelegatedMenu" Title="Menus the script opens" Demo="ex-demo--block" Room="12">
         <p>
             <code>data-menu-toggle</code> on the trigger inside a <code>.menu-anchor</code> handles
             opening, one panel at a time, the outside click, <kbd>Escape</kbd>, and returning focus to
@@ -112,7 +112,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Script.DelegatedTabs" Title="Tabs" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Script.DelegatedTabs" Title="Tabs the script switches" Demo="ex-demo--block">
         <p>
             <code>data-tabs</code> on a <code>.tabs</code> container is mostly there for the keyboard:
             arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between tabs, only the selected tab is a
@@ -146,6 +146,14 @@
             exception.
         </div>
     </div>
+
+    <CatSnippet Name="Interop/RegisterOptions.txt" Title="Options in Program.cs">
+        <p>
+            What <code>AddSednaUi</code> takes. The options reach the browser when the layout calls
+            <code>ConfigureAsync</code>; the boot script runs before that, so the default theme and the
+            prefix are written on its tag as well, as under <a href="#default-theme">Default theme</a>.
+        </p>
+    </CatSnippet>
 
     <CatSnippet Name="Interop/AfterFirstRender.txt" Title="Before the circuit is up">
         <p>
@@ -181,7 +189,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.MenuAtPointFromCsharp" Title="Menu at the pointer" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.MenuAtPointFromCsharp" Title="Menu at the pointer" Demo="ex-demo--block" Width="card" Room="12">
         <p>
             <strong>Live &mdash; right-click a tile.</strong> <code>OpenMenuAtAsync</code> opens a
             <code>.menu[popover]</code> you wrote at the pointer, as
@@ -231,7 +239,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.SettingsPanelFromCsharp" Title="Settings panel" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.SettingsPanelFromCsharp" Title="Settings panel" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; these are this site's settings.</strong> <code>SetThemeAsync</code> takes a theme
             registered with <code>AddSednaUi</code>; <code>SetDensityAsync</code> takes <code>comfortable</code>,
@@ -252,7 +260,7 @@
 </CatGroup>
 
 <CatGroup Title="Other members from C#">
-    <CatExample TExample="Examples.Interop.BrowserFromCsharp" Title="Browser calls" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.BrowserFromCsharp" Title="Browser calls" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live.</strong> The small calls a component cannot make by itself. <code>CopyTextAsync</code> copies
             a value the server has only just made, where <a href="#copy-a-value"><code>data-copy</code></a> needs a value
@@ -275,8 +283,8 @@
         <thead><tr><th>Member</th><th>Shown on</th></tr></thead>
         <tbody>
             <tr><td data-label="Member"><code>Nav.AriaCurrent</code>, <code>ActiveLink.IsActive</code></td><td data-label="Shown on"><a href="/nav">Sidebar and nav</a> — which link is the current page, and which group is open</td></tr>
-            <tr><td data-label="Member"><code>ShowModalAsync</code>, <code>CloseModalAsync</code></td><td data-label="Shown on"><a href="/modal#opened-from-c">Modal</a> — awaiting a <code>&lt;dialog&gt;</code> written in the page's own markup, such as a confirmation</td></tr>
-            <tr><td data-label="Member"><code>ISednaOverlays</code>, <code>SednaOverlayHost</code></td><td data-label="Shown on"><a href="/modal#component-of-its-own">Modal</a> and <a href="/drawer#opened-from-c">drawers and sheets</a> — a modal, drawer or sheet that is its own component, with a typed result. A dialog with a <code>.razor</code> file of its own goes this way, not inline in the page</td></tr>
+            <tr><td data-label="Member"><code>ShowModalAsync</code>, <code>CloseModalAsync</code></td><td data-label="Shown on"><a href="/modal#modal-opened-from-c">Modal</a> — awaiting a <code>&lt;dialog&gt;</code> written in the page's own markup, such as a confirmation</td></tr>
+            <tr><td data-label="Member"><code>ISednaOverlays</code>, <code>SednaOverlayHost</code></td><td data-label="Shown on"><a href="/modal#component-of-its-own">Modal</a> and <a href="/drawer#drawer-opened-from-c">drawers and sheets</a> — a modal, drawer or sheet that is its own component, with a typed result. A dialog with a <code>.razor</code> file of its own goes this way, not inline in the page</td></tr>
             <tr><td data-label="Member"><code>SetTipsEnabledAsync</code></td><td data-label="Shown on"><a href="/hover-hints">Hover hints</a> — switching every hint off from a setting</td></tr>
             <tr><td data-label="Member"><code>FollowSpotlightAsync</code></td><td data-label="Shown on"><a href="/spotlight">Spotlight</a> — a tour step that stays attached to its target</td></tr>
             <tr><td data-label="Member"><code>ScrollToAsync</code></td><td data-label="Shown on"><a href="/agent-chat#citations-beside-their-source">Agent chat</a> — scrolling a source to the passage a citation refers to, without moving focus</td></tr>

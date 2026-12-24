@@ -38,7 +38,7 @@
             @if (_selected is { } service)
             {
                 <div class="card-head">
-                    <strong>@service.Label</strong>
+                    <h3>@service.Label</h3>
                     <span class="badge">@service.Kind</span>
                 </div>
                 <div class="card-body">
@@ -55,7 +55,7 @@
             {
                 <div class="card-body">
                     <div class="empty-state empty-state--bare">
-                        <i class="ri-cursor-line state-icon state-icon--sm" aria-hidden="true"></i>
+                        <i class="ri-cursor-line state-icon state-icon--sm"></i>
                         <span class="empty-state-title">Select a service to see who owns it</span>
                         <p>Double-click or right-click a service to open it.</p>
                     </div>

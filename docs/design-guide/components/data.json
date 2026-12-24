@@ -18,7 +18,7 @@
       { "text": "More rows than one page should hold", "instead": "/table-large" },
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
-    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
+    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
     "stamp": "6861901d3ccab953"
   },
   {
@@ -62,7 +62,7 @@
       { "page": "/menu", "how": "The column chooser is a menu of checkboxes behind a toolbar button." },
       { "page": "/toolbar", "how": "The chooser's button sits with the list's actions at the end of the toolbar." },
       { "page": "/drag-drop", "how": "Moving a column is the drag zone the library already has, along the header row." },
-      { "page": "/utility-scroll#horizontal", "how": "A .sedna-scroll-x around the fixed table, so it scrolls once the columns outgrow the box." }
+      { "page": "/utility-scroll#scrolling-sideways", "how": "A .sedna-scroll-x around the fixed table, so it scrolls once the columns outgrow the box." }
     ],
     "notFor": [
       { "text": "A table whose columns are the same for everyone", "instead": "/table#column-widths" },
@@ -145,7 +145,7 @@
       { "page": "/hover-hints", "how": "Each block's detail is its data-tip." },
       { "page": "/bars#three-thicknesses", "how": "A .meter-scale under the row for how far back it goes, and a .stack-bar-legend naming the tones." },
       { "page": "/list", "how": "A small tracker per row, for a list of hosts or runners." },
-      { "page": "/utility-scroll#horizontal", "how": "A year of heatmap is wider than a phone; put it in a scroller." }
+      { "page": "/utility-scroll#scrolling-sideways", "how": "A year of heatmap is wider than a phone; put it in a scroller." }
     ],
     "notFor": [
       { "text": "A figure that moves continuously", "instead": "/sparkline" },
@@ -181,7 +181,7 @@
       { "page": "/calendar", "how": "The month, week and timeline the agenda lists and the drags happen on." },
       { "page": "/drag-drop", "how": "Moving an event is the library's drag and drop: a drop event the app answers by changing the date." },
       { "page": "/popover", "how": "The rest of a busy day, opened from its +N more." },
-      { "page": "/utility-scroll#vertical", "how": "An agenda in a scroller with a height keeps each day's heading pinned." },
+      { "page": "/utility-scroll#scrolling-down", "how": "An agenda in a scroller with a height keeps each day's heading pinned." },
       { "page": "/card", "how": "An agenda straight in a card, or in a scroller in one, takes .cal-agenda--flush, so the card draws the only frame." }
     ],
     "notFor": [
@@ -213,7 +213,7 @@
     "useFor": "Figures over time or across categories — lines, areas, columns, bars, pies, donuts and scatters — drawn from a table the app writes.",
     "combineWith": [
       { "page": "/card#head-body-and-foot", "how": "A chart is the body of a card titled with what it shows; the legend and its toggles sit in the card head or foot." },
-      { "page": "/skeleton#charts", "how": "The chart's own wait covers it until the drawing is there." },
+      { "page": "/skeleton#skeleton-of-a-chart", "how": "The chart's own wait covers it until the drawing is there." },
       { "page": "/empty-state", "how": "No data and a failed load, said in the chart's place in the app's words." },
       { "page": "/hover-hints", "how": "With no tooltip of the app's, the hover-hint bubble says the category, the series and the value." }
     ],
@@ -250,7 +250,7 @@
     "combineWith": [
       { "page": "/graph", "how": "The records and the frame the layout places." },
       { "page": "/segmented", "how": "A control that switches layouts on one graph." },
-      { "page": "/graph-plugins#hierarchies", "how": "The tree and flow layouts load their plugin the first time they run." }
+      { "page": "/graph-plugins#folding-a-hierarchy", "how": "The tree and flow layouts load their plugin the first time they run." }
     ],
     "notFor": [
       { "text": "A run whose steps follow one another", "instead": "/workflow" },
