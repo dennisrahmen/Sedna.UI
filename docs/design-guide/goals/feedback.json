@@ -25,7 +25,7 @@
   {
     "id": "confirm-an-action-done",
     "goal": "Let the user know that what they just did has happened",
-    "phrases": [ "success message", "toast notification", "toast", "snackbar", "growl", "undo a delete", "undo in a toast" ],
+    "phrases": [ "success message", "toast notification", "toast", "snackbar", "growl" ],
     "answer": [
       { "page": "/toast#tones-and-timeout", "role": "primary" },
       { "page": "/toast#several-at-once", "role": "part" }
@@ -279,5 +279,16 @@
     ],
     "how": "One shipped drawing per state, referenced by id from the sprite SednaStateArt writes into the page, aria-hidden above the title that says the same. Its accent takes the state's family, and only a wait moves.",
     "avoid": "Reusing one drawing for two states, which makes a cleared queue and a failed search look like the same page."
+  },
+  {
+    "id": "undo-an-action",
+    "goal": "Let the user take back something they just did",
+    "phrases": [ "undo a delete", "undo in a toast", "undo toast", "toast with an undo button", "undo an action", "snackbar with an action" ],
+    "answer": [
+      { "page": "/toast#notification-card", "role": "primary" },
+      { "page": "/modal#native-dialog", "role": "part" }
+    ],
+    "how": "A toast the app writes, with an Undo button, for what can be taken back; a confirmation before what cannot.",
+    "avoid": "An undo that is only in the toast for something the reader may miss."
   }
 ]

@@ -1,7 +1,7 @@
 [
   {
     "page": "/button",
-    "useFor": "Every action the reader takes, chosen by what it does and how loudly it should speak: a tone, an emphasis, three sizes, icon-only, in flight, in a line of text, and the floating button on a phone, in the button's tones and three sizes, and the pill, for a rounded action with an icon at either end where the app's look is round.",
+    "useFor": "Every action the reader takes, chosen by what it does and how loudly it should speak.",
     "combineWith": [
       { "page": "/structure#title-and-actions", "how": "In .page-head-actions for what applies to the whole page, end-aligned with the primary last." },
       { "page": "/card#head-body-and-foot", "how": "In .card-foot for what decides the card's content, the primary last." },
@@ -59,7 +59,7 @@
   },
   {
     "page": "/menu",
-    "useFor": "A short list of actions opened from a button, from a right-click, or from a value trigger that changes what it shows, with labels, separators, submenus that stay while a pointer heads for them across the rows beside theirs, and let go as soon as it leaves the way, or rests for --menu-sub-close-delay, a filter and its current item marked, opening on the side of the trigger the app chooses. The arrow keys on the button open the menu and enter it, and the focus returns to the button after a choice.",
+    "useFor": "A short list of actions or choices opened from a button, a right-click or a value, with submenus and a filter where the list needs them.",
     "combineWith": [
       { "page": "/button-group#split-button-with-a-menu", "how": "The caret of a split button opens the action's variants." },
       { "page": "/toolbar#with-a-selection", "how": "The selection's further actions at the end of the toolbar, the destructive one last naming how many it acts on." },
@@ -81,7 +81,7 @@
   },
   {
     "page": "/popover",
-    "useFor": "A small amount of content anchored to what opened it — why a row is pending, what a figure means, a glance at a record — opened by a click or by resting on it, below its invoker or on the side the app chooses. A trigger that is a button, a link or role=button writes aria-expanded=\"false\"; a row or a hover-only trigger writes none.",
+    "useFor": "A small amount of content anchored to what opened it: why a row is pending, what a figure means, a glance at a record.",
     "combineWith": [
       { "page": "/card#key-value-rows", "how": "A record's detail in the panel is .kv rows, whose gap keeps key and value apart in the shrink-to-fit box." },
       { "page": "/table#headers-and-muted-columns", "how": "A small table in .popover--flush reaches the panel's rounded corners." },

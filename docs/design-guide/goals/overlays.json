@@ -2,7 +2,7 @@
   {
     "id": "confirm-before-it-happens",
     "goal": "Let the user confirm a destructive action before it happens",
-    "phrases": [ "confirm dialog", "are you sure", "delete confirmation", "confirmation modal", "confirm before deleting", "delete a record", "type the name to confirm" ],
+    "phrases": [ "confirm dialog", "are you sure", "delete confirmation", "confirmation modal", "confirm before deleting", "delete a record", "delete with confirmation", "are you sure dialog", "type the name to confirm" ],
     "answer": [
       { "page": "/modal#destructive-confirm", "role": "primary" },
       { "page": "/modal#confirmation-from-c", "role": "part" },

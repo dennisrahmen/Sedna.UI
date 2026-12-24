@@ -20,7 +20,7 @@
   },
   {
     "page": "/toast",
-    "useFor": "A receipt for something the reader just did, which goes on its own and would change nothing if it were missed. Each toast is read alone, and the focus moves to a neighbour when the one it was in is dismissed.",
+    "useFor": "A receipt for something the reader just did, which goes on its own and would change nothing if it were missed.",
     "combineWith": [
       { "page": "/alert", "how": "Whatever stays true, or still needs the reader, goes in an alert in the page; the toast only reports that something happened." },
       { "page": "/notifications#arrives", "how": "A notification that arrives is added to the inbox and may also be presented as a toast the app writes, never only as one." },
@@ -33,7 +33,7 @@
       { "text": "A message about one field", "instead": "/form-validation" },
       { "text": "An action that ended on another page, after a redirect", "instead": "/banner#after-a-redirect" }
     ],
-    "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect" ],
+    "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect", "undo-an-action" ],
     "stamp": "9eaf161a1bae8b7b"
   },
   {
@@ -53,7 +53,7 @@
       { "text": "Something that must be answered before anything else", "instead": "/modal" },
       { "text": "The history of one record, told as events", "instead": "/timeline" }
     ],
-    "goals": [ "catch-up-on-notifications", "announce-something-that-arrived" ],
+    "goals": [ "catch-up-on-notifications", "announce-something-that-arrived", "show-an-unread-count" ],
     "stamp": "43197866f6de8db2"
   },
   {

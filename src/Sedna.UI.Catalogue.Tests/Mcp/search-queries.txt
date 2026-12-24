@@ -21,7 +21,7 @@ filter a list by status | /filtering, /table
 page through a long list | /pager
 let the user drag cards between columns | /drag-drop
 show the user's profile picture | /avatar
-dark mode toggle | /theme-builder, /tokens, /concepts, /form-choice, /getting-started, /script
+dark mode toggle | change-the-appearance, /theme-builder, /tokens, /concepts, /form-choice, /getting-started, /script
 multi step form | /form-flow
 wizard with steps | /form-flow, /page-recipes
 warn about unsaved changes | /form-saving

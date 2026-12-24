@@ -170,8 +170,7 @@
       { "page": "/button", "how": "The save buttons beside a code are the app's own .btn with data-qr-download, so the reader can put the code on a sign or a label." }
     ],
     "notFor": [
-      { "text": "An address the reader clicks", "instead": "/media#link-preview" },
-      { "text": "A code that has to scan with every reader, in a colour pair of the app's own choosing", "instead": "/qr#contrast-that-scans" }
+      { "text": "An address the reader clicks", "instead": "/media#link-preview" }
     ],
     "goals": [ "show-a-qr-code", "download-a-qr-code" ],
     "stamp": "aba476a0de074f38"

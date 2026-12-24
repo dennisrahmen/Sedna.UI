@@ -84,7 +84,7 @@
       { "text": "A count on a navigation link", "instead": "/nav#nav-items" },
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
-    "goals": [],
+    "goals": [ "show-an-unread-count" ],
     "stamp": "b454bb4294b475c0"
   },
   {
@@ -98,7 +98,7 @@
     "notFor": [
       { "text": "Code or a value the reader copies", "instead": "/badge#identifiers" }
     ],
-    "goals": [],
+    "goals": [ "show-keyboard-shortcuts" ],
     "stamp": "f3b8360594b2dbf9"
   },
   {
@@ -112,7 +112,7 @@
       { "text": "The state of one value on the card", "instead": "/badge#semantic-tones" },
       { "text": "A condition that needs a sentence", "instead": "/alert#every-tone" }
     ],
-    "goals": [],
+    "goals": [ "mark-a-card-as-new" ],
     "stamp": "a7a7277be297259f"
   }
 ]
