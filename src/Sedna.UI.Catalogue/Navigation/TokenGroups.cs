@@ -104,7 +104,7 @@ internal static class TokenGroups
 
         new("Controls and chrome", "Sidebar", [
             "--sidebar-bg", "--sidebar-border", "--sidebar-fg", "--sidebar-muted", "--sidebar-active",
-            "--sidebar-hover",
+            "--sidebar-hover", "--sidebar-rail",
         ]),
 
         // The header's surface and what is drawn straight on it. Aliases of the roles it

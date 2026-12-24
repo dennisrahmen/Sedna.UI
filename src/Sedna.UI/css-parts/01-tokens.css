@@ -331,6 +331,9 @@
        hover resolved to the colour already underneath it and nothing happened.
        Same value as before in this theme, so nothing dark changes. */
     --sidebar-hover:   var(--slate-800);
+    /* The wash that sets an area rail apart from the panel beside it. Over --sidebar-bg, so
+       it fits a sidebar in any colour. */
+    --sidebar-rail:    color-mix(in srgb, var(--black) 32%, transparent);
 
     /* ── Topbar ─────────────────────────────────────────────────────────────
        The header's surface and what is drawn straight on it: the icon buttons, the

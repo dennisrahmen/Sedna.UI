@@ -199,11 +199,14 @@ window.sednaUiCatalogue = (function () {
     /* ── Appearance ───────────────────────────────────────────────────────
        A control names its setting. A checkbox says which of the two values it wants; the theme
        button takes the one that is not showing. C# hears of it through ISednaSettings. */
-    var VALUES = { variant: ['dark', 'light'], cvd: ['0', '1'], density: ['comfortable', 'compact'], dir: ['ltr', 'rtl'] };
+    var VALUES = { variant: ['dark', 'light'], cvd: ['0', '1'], contrast: ['system', 'more'], density: ['comfortable', 'compact'], dir: ['ltr', 'rtl'] };
 
     function save(control, on) {
         var name = control.getAttribute('data-cat-setting');
-        window.sednaUi.settings.save(name, VALUES[name][on ? 1 : 0]);
+        var value = VALUES[name][on ? 1 : 0];
+        // Off has to look off to a reader whose system asks for more contrast, too.
+        if (value === 'system' && window.matchMedia('(prefers-contrast: more)').matches) value = 'off';
+        window.sednaUi.settings.save(name, value);
     }
 
     document.addEventListener('click', function (e) {

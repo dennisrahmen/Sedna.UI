@@ -205,9 +205,8 @@
 .table:not(.table--pin-start) tbody tr[aria-selected="true"] > td:first-child,
 .table:not(.table--pin-start) tbody tr[aria-selected="true"] > th:first-child { position: relative; }
 /* Drawn over the lines above and below the row, as the detail row's rule is, so the bar
-   fills the row from line to line and two selected rows read as one bar. An inset shadow
-   stopped at the cell's padding box, a border short at each end. The stacked layout keeps the
-   shadow: its cells carry their label in the ::before this one would be. */
+   fills the row from line to line and two selected rows read as one bar. The
+   stacked layout has no bar: a row there is a card, and takes a card's ring. */
 .table:not(.table--stack) tbody tr[aria-selected="true"] > td:first-child::before,
 .table:not(.table--stack) tbody tr[aria-selected="true"] > th:first-child::before {
     content: "";
@@ -218,8 +217,19 @@
     background: var(--selected);
     pointer-events: none;
 }
-.table--stack tbody tr[aria-selected="true"] > td:first-child,
-.table--stack tbody tr[aria-selected="true"] > th:first-child { box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected); }
+/* The same bar while a table that can stack has the room not to. */
+@media (width > 40rem) {
+    .table--stack tbody tr[aria-selected="true"] > td:first-child::before,
+    .table--stack tbody tr[aria-selected="true"] > th:first-child::before {
+        content: "";
+        position: absolute;
+        inset-block: -1px;
+        inset-inline-start: 0;
+        inline-size: 3px;
+        background: var(--selected);
+        pointer-events: none;
+    }
+}
 
 /* A cell that holds only a checkbox and its label. An inline-flex box sits on the line's
    baseline with the strut's descent under it, so the box stood a few pixels above the middle
@@ -1135,6 +1145,10 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     .table--stack thead :is(a, button, input, select, textarea, [tabindex]) { visibility: hidden; }
     .table--stack tr::after { content: none; }
     .table--stack tr { display: block; margin-bottom: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }
+    /* Selected as a card in a list is (60-lists.css): its edge, doubled by a line inside it. An
+       outline, because the cells would paint over a shadow; it gives way to the focus ring. */
+    .table--stack tbody tr[aria-selected="true"] { border-color: var(--selected); }
+    .table--stack tbody tr[aria-selected="true"]:not(:focus-visible) { outline: 1px solid var(--selected); outline-offset: -2px; }
     /* A body cell is one block: its label floats at the start, and everything else in
        it — a link, a line under it, an icon beside a word — flows at the end edge as one
        value, laid out the way it is in a wide cell. A flex row made each child a value

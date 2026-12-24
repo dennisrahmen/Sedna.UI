@@ -70,8 +70,6 @@
 .sidebar.collapsed .nav-tools-sep { margin: var(--space-3) var(--space-7); transition: margin var(--snap); }
 /* A rail has no room to type in, so the nav filter goes with the labels. */
 .sidebar.collapsed .nav-filter { display: none; transition: display var(--motion-mid) allow-discrete; }
-/* A collapsed area rail is the rail alone: the panel goes, and the rail's own
-   divider with it, since the sidebar's edge now stands in the same place. */
+/* A collapsed area rail is the rail alone: the panel goes. */
 .sidebar.collapsed.sidebar--areas > .nav { display: none; transition: display var(--motion-mid) allow-discrete, min-width var(--snap); }
-.sidebar.collapsed.sidebar--areas .nav-areas { border-inline-end: none; transition: border-inline-end var(--snap); }
 

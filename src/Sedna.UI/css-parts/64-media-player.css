@@ -143,7 +143,6 @@
 }
 .media-transcript li[aria-current="true"] {
     background: var(--brand-tint);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
     color: var(--fg);
 }
 .media-transcript-time {

@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "f428265163d8e197"
+    "stamp": "1de936b3a61eab08"
   },
   {
     "page": "/carousel",
@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "30e533797bf3763b"
+    "stamp": "eb9835ab56e044ef"
   },
   {
     "page": "/video",
@@ -65,7 +65,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "082b8c86562da599"
+    "stamp": "98024572ed79b3e6"
   },
   {
     "page": "/audio",
@@ -81,7 +81,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "14f42a5e78878401"
+    "stamp": "e90477dc4e419b0a"
   },
   {
     "page": "/prose",
@@ -97,7 +97,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "97837836a21c24e6"
+    "stamp": "caa9404446200862"
   },
   {
     "page": "/markdown",
@@ -114,7 +114,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "fc6e5f87c7b9c61e"
+    "stamp": "6709632dcd891a54"
   },
   {
     "page": "/diff",
@@ -211,6 +211,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "cb5c767c6cb95836"
+    "stamp": "94838fd520294a49"
   }
 ]

@@ -80,7 +80,7 @@
     "src/Sedna.UI.Catalogue/Examples/FormCode/Sizes.razor": "e64463289a08f0cd",
     "src/Sedna.UI/css-parts/34-forms.css": "20c4fa5202cbe174",
     "src/Sedna.UI/css-parts/48-form-code.css": "9abae5c1c724f6ae",
-    "src/Sedna.UI/css-parts/59-table-extensions.css": "3a34e5c8b63d9ec6"
+    "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7"
   },
   "/form-color": {
     "src/Sedna.UI.Catalogue/Components/Pages/FormColor.razor": "2d220b67cec5a28c",
@@ -153,7 +153,7 @@
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
     "src/Sedna.UI/css-parts/48-form-numeric.css": "924b819260d55418",
     "src/Sedna.UI/css-parts/53-chip.css": "f32c2c45a2aea643",
-    "src/Sedna.UI/css-parts/61-buttons-extra.css": "b2954ed151ce732b",
+    "src/Sedna.UI/css-parts/61-buttons-extra.css": "1d366d91bb51c298",
     "src/Sedna.UI/css-parts/66-calendar.css": "3086fdc62504cd21",
     "src/Sedna.UI/css-parts/80-utilities.css": "0c46c9033b43743e",
     "src/Sedna.UI/js-parts/21-dependent.js": "720fe900b43a28ff",
@@ -198,8 +198,8 @@
     "src/Sedna.UI/css-parts/31-badges.css": "b883e0187e52b247",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
     "src/Sedna.UI/css-parts/55-page-structure.css": "c480910b0e55a712",
-    "src/Sedna.UI/css-parts/59-table-extensions.css": "3a34e5c8b63d9ec6",
-    "src/Sedna.UI/css-parts/60-lists.css": "c605474ea47cb35d",
+    "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7",
+    "src/Sedna.UI/css-parts/60-lists.css": "b472c2fd9b34ae75",
     "src/Sedna.UI/js-parts/21-copy.js": "d16e9c7eb14413a7"
   },
   "/form-numeric": {
@@ -243,7 +243,7 @@
     "src/Sedna.UI.Catalogue/Examples/Interop/UnsavedChanges.razor": "814820af21276dba",
     "src/Sedna.UI/css-parts/06-base-elements.css": "d49f63be02a43c28",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "181c21352163cf7e",
-    "src/Sedna.UI/css-parts/19-frame-responsive.css": "7a3ddd2046ec832d",
+    "src/Sedna.UI/css-parts/19-frame-responsive.css": "a243b60c3be76869",
     "src/Sedna.UI/css-parts/30-cards.css": "f20e42e7a8ab6a3a",
     "src/Sedna.UI/css-parts/36-modal.css": "1b85e5610d4f8498",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",

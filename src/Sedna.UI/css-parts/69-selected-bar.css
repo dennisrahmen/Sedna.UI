@@ -1,0 +1,42 @@
+/* ── The bar of a selected row ───────────────────────────────────────────────
+   The bar at the inline start of what is selected or current: a sidebar link, an area in the
+   rail, a list row, the line of a transcript being spoken. Written once; a new row that is
+   marked this way joins the lists.
+
+   A box of its own, never `box-shadow: inset 3px 0 0`. A shadow is painted round all four
+   sides of the box, and where the box ends between two device pixels — on a phone, at any
+   zoom or scroll position that is not whole — a sliver of it shows along the top or the
+   bottom edge. `SelectedBarTests` fails on an inset shadow moved sideways.
+
+   A row with rounded corners is a card and takes a ring instead: a straight bar bends round
+   them. A table's row draws its bar in its first cell (59-table-extensions.css), over the
+   lines above and below it. */
+:where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"]),
+.nav-area[aria-expanded="true"],
+.list-row:is([aria-current="true"], [aria-selected="true"]),
+.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
+.media-transcript li[aria-current="true"] { position: relative; }
+
+:where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
+.nav-area[aria-expanded="true"]::before,
+.list-row:is([aria-current="true"], [aria-selected="true"])::before,
+.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before,
+.media-transcript li[aria-current="true"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 3px;
+    background: var(--selected);
+    pointer-events: none;
+}
+:where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
+.nav-area[aria-expanded="true"]::before { background: var(--sidebar-active); }
+
+/* Beside an area rail the bar is the area's. */
+.sidebar--areas .nav-link[aria-current]:not([aria-current="false"])::before,
+/* The item draws it for the row in it. */
+.list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+/* A card has its ring. */
+.list--cards > li > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+.list--cards > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before { content: none; }

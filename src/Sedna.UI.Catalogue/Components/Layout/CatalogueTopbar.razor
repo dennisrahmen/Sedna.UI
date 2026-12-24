@@ -79,7 +79,7 @@
        names of the checkboxes are the settings. *@
     <div class="menu-anchor cat-display">
         <button class="topbar-btn" type="button" data-menu-toggle aria-expanded="false" aria-label="Display"
-                data-tip="Palette, density and direction.">
+                data-tip="Palette, contrast, density and direction.">
             <i class="ri-equalizer-line"></i>
         </button>
         <div class="menu" hidden>
@@ -87,6 +87,10 @@
             <label class="form-check">
                 <input type="checkbox" data-cat-setting="cvd" checked="@ColourBlind" />
                 <span>Colour-blind palette</span>
+            </label>
+            <label class="form-check">
+                <input type="checkbox" data-cat-setting="contrast" checked="@HighContrast" />
+                <span>High contrast</span>
             </label>
             <label class="form-check">
                 <input type="checkbox" data-cat-setting="density" checked="@Compact" />

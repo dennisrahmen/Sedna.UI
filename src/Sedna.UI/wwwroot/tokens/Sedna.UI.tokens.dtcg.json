@@ -4981,6 +4981,24 @@
     "sidebar-muted": {
       "$type": "color",
       "$value": "{muted.muted}"
+    },
+    "sidebar-rail": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alpha": 0.32,
+        "hex": "#000000"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color-mix(in srgb, var(--black) 32%, transparent)"
+        }
+      }
     }
   },
   "skeleton": {

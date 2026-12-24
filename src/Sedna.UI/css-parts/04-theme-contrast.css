@@ -78,6 +78,8 @@
        in this block is: the sidebar is pure black here, so the hover has further
        to travel before it registers as a hover at all. */
     --sidebar-hover:   var(--slate-700);
+    /* The sidebar is pure black here, so the rail can only go lighter. */
+    --sidebar-rail:    color-mix(in srgb, var(--white) 16%, transparent);
 
     --go-bg:      var(--green-900);
     --go-border:  var(--green-400);
@@ -198,6 +200,7 @@
     --sidebar-border:  var(--slate-600);
     --sidebar-fg:      var(--black);
     --sidebar-hover:   var(--slate-200);
+    --sidebar-rail:    color-mix(in srgb, var(--black) 12%, transparent);
 
     --go-bg:      var(--green-200);
     --go-bg-hover:  var(--green-300);
@@ -321,6 +324,8 @@
         --sidebar-border:  var(--slate-400);
         --sidebar-fg:      var(--white);
         --sidebar-hover:   var(--slate-700);
+        /* The sidebar is pure black here, so the rail can only go lighter. */
+        --sidebar-rail:    color-mix(in srgb, var(--white) 16%, transparent);
         --go-bg:      var(--green-900);
         --go-border:  var(--green-400);
         --go-fg:      var(--green-300);
@@ -423,6 +428,7 @@
         --sidebar-border:  var(--slate-600);
         --sidebar-fg:      var(--black);
         --sidebar-hover:   var(--slate-200);
+        --sidebar-rail:    color-mix(in srgb, var(--black) 12%, transparent);
         --go-bg:      var(--green-200);
         --go-bg-hover:  var(--green-300);
         --go-bg-active: var(--green-300);

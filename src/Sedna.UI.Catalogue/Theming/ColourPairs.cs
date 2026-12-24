@@ -179,6 +179,8 @@ internal static class ColourPairs
             "--state-accent", "--card-bg", Edge, "Move --state-accent or --card-bg further apart in lightness."),
         new("The sidebar's mark of the current page", "The sidebar's mark of the current page: its two colours, one on the other, held to 3:1, the floor for an edge, a ring or a mark.",
             "--sidebar-active", "--sidebar-bg", Edge, "Move --sidebar-active or --sidebar-bg further apart in lightness."),
+        new("Quiet text on the area rail", "The names of the areas on the rail, which is a shade away from the sidebar: 4.5:1.",
+            "--sidebar-muted", "--sidebar-rail", Text, "Take --sidebar-muted a step further from the rail, or make --sidebar-rail weaker.", Under: "--sidebar-bg"),
         new("The edge of a rejected field", "The edge of a rejected field: its two colours, one on the other, held to 3:1, the floor for an edge, a ring or a mark.",
             "--field-border-danger", "--card-bg", Edge, "Move --field-border-danger or --card-bg further apart in lightness."),
         new("The edge of an unusual field", "The edge of an unusual field: its two colours, one on the other, held to 3:1, the floor for an edge, a ring or a mark.",

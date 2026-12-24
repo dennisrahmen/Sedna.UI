@@ -9,7 +9,7 @@
     "src/Sedna.UI.Catalogue/Examples/UtilityLayout/Sizing.razor": "13b0c73d60dbec8c",
     "src/Sedna.UI/css-parts/06-base-elements.css": "d49f63be02a43c28",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "181c21352163cf7e",
-    "src/Sedna.UI/css-parts/60-lists.css": "c605474ea47cb35d",
+    "src/Sedna.UI/css-parts/60-lists.css": "b472c2fd9b34ae75",
     "src/Sedna.UI/css-parts/69-monospace-parts.css": "473b09fd9c2b10f3",
     "src/Sedna.UI/css-parts/80-utilities.css": "0c46c9033b43743e"
   },
@@ -27,7 +27,7 @@
     "src/Sedna.UI.Catalogue/Examples/UtilityScroll/Vertical.razor": "982a2d3bb5c487ab",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "181c21352163cf7e",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
-    "src/Sedna.UI/css-parts/59-table-extensions.css": "3a34e5c8b63d9ec6",
+    "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "0849b58ca978189d",
     "src/Sedna.UI/js-parts/29-sticky.js": "b64f543594945829"
   },
@@ -48,7 +48,7 @@
     "src/Sedna.UI.Catalogue/Examples/UtilityText/Tone.razor": "ffa1259e0dcf24ed",
     "src/Sedna.UI/css-parts/30-cards.css": "f20e42e7a8ab6a3a",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
-    "src/Sedna.UI/css-parts/59-table-extensions.css": "3a34e5c8b63d9ec6",
+    "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7",
     "src/Sedna.UI/css-parts/69-monospace-parts.css": "473b09fd9c2b10f3",
     "src/Sedna.UI/css-parts/80-utilities.css": "0c46c9033b43743e",
     "src/Sedna.UI/js-parts/28-clamp.js": "5a0a1b45b352aae3"
@@ -58,7 +58,7 @@
     "src/Sedna.UI.Catalogue/Examples/UtilityVisibility/Print.razor": "3f90428d37e8e322",
     "src/Sedna.UI.Catalogue/Examples/UtilityVisibility/ScreenReaders.razor": "03435c8de129f5be",
     "src/Sedna.UI.Catalogue/Examples/UtilityVisibility/State.razor": "8b964e4c56aebdc3",
-    "src/Sedna.UI/css-parts/59-table-extensions.css": "3a34e5c8b63d9ec6",
+    "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7",
     "src/Sedna.UI/css-parts/69-busy.css": "5e8acc9ecb4c0418",
     "src/Sedna.UI/css-parts/80-utilities.css": "0c46c9033b43743e",
     "src/Sedna.UI/css-parts/95-reduced-motion.css": "6ecca566b0e9f9e2"

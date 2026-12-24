@@ -92,6 +92,7 @@
         --sidebar-fg:      CanvasText;
         --sidebar-active:  Highlight;
         --sidebar-hover:   Highlight;
+        --sidebar-rail:    transparent;
         --scrollbar:       CanvasText;
         --scrollbar-track: Canvas;
 
@@ -201,6 +202,7 @@
        ring, which is an outline too: `:where()` leaves the selector as strong as it was. */
     .nav-link[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
     .nav-area[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
+    .nav-area[aria-expanded="true"]:where(:not(:focus-visible)),
     .topbar-nav-link[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
     .bottombar-item[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
     .menu-item[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
@@ -235,6 +237,8 @@
     .segmented-option:has(input:checked:where(:not(:focus-visible))),
     .choice-tile:has(> input:checked:where(:not(:focus-visible))),
     .form-check-list--cards > .form-check:has(> input:checked) { outline: 1px solid Highlight; }
+    /* The rail's shade is flattened away, so a line parts it from the panel. */
+    .nav-areas { outline: 1px solid var(--sidebar-border); outline-offset: -1px; }
     /* A row that shares its item with actions is marked round both. */
     .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]):not(:focus-visible) { outline: none; }
     /* A selected table row is a tint and an inset bar, and neither is painted here. Each

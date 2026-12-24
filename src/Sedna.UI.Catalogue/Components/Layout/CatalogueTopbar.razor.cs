@@ -33,6 +33,7 @@ public partial class CatalogueTopbar : ComponentBase, IDisposable
     // reader is actually looking at.
     private bool Light => Settings.Current.Variant == "light";
     private bool ColourBlind => Settings.Current.ColourBlind;
+    private bool HighContrast => Settings.Current.Contrast == "more";
     private bool Compact => Settings.Current.Density == "compact";
     private bool Rtl => Settings.Current.Direction == "rtl";
 
