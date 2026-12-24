@@ -98,7 +98,7 @@
          The library takes no third-party dependency and a test enforces that. This
          is a different project: it is not packaged, so nothing here reaches a
          consuming app. -->
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.0.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
 
   </ItemGroup>
 

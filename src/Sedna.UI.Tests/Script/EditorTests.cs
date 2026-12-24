@@ -330,6 +330,31 @@ public class EditorTests : ScriptTestBase
     private static Task<string> Html(IPage page) =>
         page.EvaluateAsync<string>("() => sednaUi.editor.get('note').then(e => e.html())");
 
+    /// <summary>
+    /// Quill writes the value of its own formula and video into the HTML as it is, unescaped. The editor holds no formula, and its video is
+    /// its own, so markup in either value does not reach the field.
+    /// </summary>
+    [Fact]
+    public async Task Markup_in_the_value_of_a_formula_or_a_video_never_reaches_the_field()
+    {
+        if (NoBrowser) return;
+        var page = await OpenEditor(MediaEditor());
+        await Js.Run(page, """
+            () => { document.getElementById('note-value').value =
+                '<p>kept</p>' +
+                '<p><span class="ql-formula" data-value="&lt;img src=x onerror=alert(1)&gt;">f</span></p>' +
+                '<iframe class="ql-video" src="https://example.com/&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"></iframe>' +
+                '<video src="https://example.com/a.mp4?&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"></video>'; }
+            """);
+        await TypeAtEnd(page, "!");
+        foreach (var html in new[] { await Html(page), await Value(page) })
+        {
+            Assert.Contains("kept", html, StringComparison.Ordinal);
+            // Parsed, as a page that shows the value parses it.
+            Assert.Equal(0, await page.EvaluateAsync<int>("html => new DOMParser().parseFromString(html, 'text/html').querySelectorAll('img, iframe, [onerror]').length", html));
+        }
+    }
+
     [Fact]
     public async Task An_image_and_a_video_in_the_value_survive_the_round_trip()
     {
