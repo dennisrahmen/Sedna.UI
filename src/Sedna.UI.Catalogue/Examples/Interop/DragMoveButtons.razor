@@ -9,17 +9,17 @@
         var at = _steps.IndexOf(step);
         <li class="drag-item" @key="step.Id" data-drag-item="@step.Id" data-drag-label="@step.Title">
             <button class="drag-handle" type="button" data-drag-handle aria-label="Move @step.Title">
-                <i class="ri-draggable" aria-hidden="true"></i>
+                <i class="ri-draggable"></i>
             </button>
             <span>@step.Title</span>
             <span class="btn-group">
-                <button class="btn btn--sm btn--icon" type="button" aria-label="Move @step.Title up"
+                <button class="btn btn--icon btn--sm" type="button" aria-label="Move @step.Title up"
                         disabled="@(at == 0)" @onclick="() => Ui.MoveDragItemAsync(step.Id, Zone, at - 1)">
-                    <i class="ri-arrow-up-s-line" aria-hidden="true"></i>
+                    <i class="ri-arrow-up-s-line"></i>
                 </button>
-                <button class="btn btn--sm btn--icon" type="button" aria-label="Move @step.Title down"
+                <button class="btn btn--icon btn--sm" type="button" aria-label="Move @step.Title down"
                         disabled="@(at == _steps.Count - 1)" @onclick="() => Ui.MoveDragItemAsync(step.Id, Zone, at + 1)">
-                    <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+                    <i class="ri-arrow-down-s-line"></i>
                 </button>
             </span>
         </li>

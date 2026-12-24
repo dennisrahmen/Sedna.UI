@@ -1,12 +1,12 @@
 <div class="graph-frame" data-graph-frame>
     <div class="toolbar">
         <div class="toolbar-filters">
-            <div class="segmented segmented--sm" role="group" aria-label="Station names">
+            <div class="segmented segmented--sm" role="radiogroup" aria-label="Station names">
                 <label class="segmented-option"><input type="radio" name="xp-names" data-graph-option="labels" value="auto" checked /> <span>Where they fit</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-names" data-graph-option="labels" value="all" /> <span>Every one</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-names" data-graph-option="labels" value="none" /> <span>None</span></label>
             </div>
-            <div class="segmented segmented--sm" role="group" aria-label="Line names">
+            <div class="segmented segmented--sm" role="radiogroup" aria-label="Line names">
                 <label class="segmented-option"><input type="radio" name="xp-line-names" data-graph-option="edge-labels" value="hover" checked /> <span>On hover</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-line-names" data-graph-option="edge-labels" value="always" /> <span>Always</span></label>
                 <label class="segmented-option"><input type="radio" name="xp-line-names" data-graph-option="edge-labels" value="none" /> <span>Never</span></label>
@@ -86,9 +86,9 @@
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
             </div>
             <div class="graph-wait skeleton skeleton-block"></div>
         </div>

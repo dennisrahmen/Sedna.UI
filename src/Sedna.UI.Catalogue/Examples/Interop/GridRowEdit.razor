@@ -27,13 +27,13 @@
                     @if (editing)
                     {
                         <div class="sedna-row sedna-gap-0">
-                            <button class="btn btn--sm btn--ghost btn--icon" type="button" data-row-save aria-label="Save" disabled="@bad" @onclick="Save"><i class="ri-check-line"></i></button>
-                            <button class="btn btn--sm btn--ghost btn--icon" type="button" data-row-cancel aria-label="Cancel" @onclick="Cancel"><i class="ri-close-line"></i></button>
+                            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-row-save aria-label="Save" disabled="@bad" @onclick="Save"><i class="ri-check-line"></i></button>
+                            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-row-cancel aria-label="Cancel" @onclick="Cancel"><i class="ri-close-line"></i></button>
                         </div>
                     }
                     else
                     {
-                        <button class="btn btn--sm btn--ghost btn--icon" type="button" aria-label="@($"Edit the address for {address.Recipient}")" @onclick="() => Edit(address)"><i class="ri-pencil-line"></i></button>
+                        <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="@($"Edit the address for {address.Recipient}")" @onclick="() => Edit(address)"><i class="ri-pencil-line"></i></button>
                     }
                 </td>
             </tr>

@@ -1,6 +1,6 @@
 <div class="graph-frame" data-graph-frame>
     <div class="toolbar">
-        <div class="segmented segmented--sm" role="group" aria-label="Colour by">
+        <div class="segmented segmented--sm" role="radiogroup" aria-label="Colour by">
             <label class="segmented-option"><input type="radio" name="lineage-colour" value="tone" data-graph-option="colour" checked /> <span>Layer</span></label>
             <label class="segmented-option"><input type="radio" name="lineage-colour" value="freshness" data-graph-option="colour" /> <span>Freshness</span></label>
         </div>
@@ -51,9 +51,9 @@
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools" role="toolbar" aria-label="View">
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
         </div>
         <div class="graph-wait skeleton skeleton-block"></div>
         <p class="visually-hidden" data-graph-live aria-live="polite"

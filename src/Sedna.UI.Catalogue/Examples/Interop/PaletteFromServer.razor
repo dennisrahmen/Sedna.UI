@@ -4,7 +4,7 @@
 @inject ISednaUi Ui
 
 <div class="sedna-row-wrap sedna-gap-12">
-    <button class="btn" type="button" @onclick="Open"><i class="ri-search-line" aria-hidden="true"></i> <span>Find a record</span></button>
+    <button class="btn" type="button" @onclick="Open"><i class="ri-search-line"></i> <span>Find a record</span></button>
     <span class="form-hint" role="status">@(_opened is null ? "Nothing opened yet." : $"Opened {_opened}.")</span>
 </div>
 
@@ -47,9 +47,9 @@
     <p class="visually-hidden" role="status" data-palette-live data-say-results="Records for {query}: {count}."
        data-say-empty="Nothing matches {query}." data-say-loading="Searching…"></p>
     <div class="palette-footer">
-        <span><span class="kbd">&uarr;</span> <span class="kbd">&darr;</span> to move</span>
-        <span><span class="kbd">Enter</span> to open</span>
-        <span><span class="kbd">Esc</span> to close</span>
+        <span><kbd class="kbd">&uarr;</kbd> <kbd class="kbd">&darr;</kbd> to move</span>
+        <span><kbd class="kbd">Enter</kbd> to open</span>
+        <span><kbd class="kbd">Esc</kbd> to close</span>
     </div>
 </dialog>
 

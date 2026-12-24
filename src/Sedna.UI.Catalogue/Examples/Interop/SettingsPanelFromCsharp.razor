@@ -6,7 +6,7 @@
     <div class="card-body sedna-col sedna-gap-20">
         <div class="form-field">
             <label class="form-label" for="ex-theme">Theme</label>
-            <select class="form-input form-select" id="ex-theme" value="@Settings.Current.Theme"
+            <select class="form-select" id="ex-theme" value="@Settings.Current.Theme"
                     @onchange="@(e => Settings.SetThemeAsync(e.Value?.ToString() ?? "sedna"))">
                 <option value="sedna">Sedna</option>
                 <option value="forest">Forest</option>
@@ -44,7 +44,7 @@
         </label>
 
         <div class="sedna-row-wrap sedna-gap-20">
-            <select class="form-input form-select sedna-w-fit" aria-label="Language" value="@Settings.Current.Language"
+            <select class="form-select sedna-w-fit" aria-label="Language" value="@Settings.Current.Language"
                     @onchange="@(e => Settings.SetLanguageAsync(e.Value?.ToString() ?? "en"))">
                 <option value="en">English</option>
                 <option value="de">Deutsch</option>

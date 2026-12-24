@@ -1,7 +1,7 @@
 <div class="graph-frame" data-graph-frame>
     <div class="toolbar">
         <div class="toolbar-filters">
-            <div class="segmented segmented--sm" role="group" aria-label="Direction">
+            <div class="segmented segmented--sm" role="radiogroup" aria-label="Direction">
                 <label class="segmented-option"><input type="radio" name="packages-direction" value="TB" data-graph-option="direction" checked /><i class="ri-arrow-down-line"></i> <span>Top down</span></label>
                 <label class="segmented-option"><input type="radio" name="packages-direction" value="LR" data-graph-option="direction" /><i class="ri-arrow-right-line"></i> <span>Left to right</span></label>
             </div>
@@ -47,9 +47,9 @@
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools" role="toolbar" aria-label="View">
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
-            <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
         </div>
         <div class="graph-wait skeleton skeleton-block"></div>
         <p class="visually-hidden" data-graph-live aria-live="polite"
