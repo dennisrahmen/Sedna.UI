@@ -67,7 +67,8 @@ jobs:
 
   test:
     needs: plan
-    runs-on: ubuntu-latest
+    # The image's own Ubuntu release, so the Python on the runner's disk runs inside it.
+    runs-on: ubuntu-24.04
     # Microsoft's Playwright image, pinned to the Playwright package the tests use: the
     # browsers and every system library they need are already in it. Installing them per
     # run meant some seventy apt packages from the Ubuntu mirror, and one slow mirror held
@@ -101,11 +102,14 @@ jobs:
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       # The image has no Python, and the app tooling (build/app-tooling.sh,
-      # rename-classes.py) is tested by running it. One package, with a timeout so a slow
-      # mirror fails the slice instead of holding it.
-      - name: Install Python
+      # rename-classes.py) is tested by running it. The runner carries this version on its
+      # disk, so nothing is downloaded: apt fetched the whole package index from a mirror
+      # that is sometimes too slow to finish. With a timeout, so a runner without it fails
+      # the slice instead of holding it.
+      - uses: actions/setup-python@v7
         timeout-minutes: 5
-        run: apt-get update && apt-get install -y --no-install-recommends python3
+        with:
+          python-version: '3.12'
 
       - name: Generate the class history
         run: bash build/class-history.sh
