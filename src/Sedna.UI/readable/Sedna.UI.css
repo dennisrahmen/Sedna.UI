@@ -3568,8 +3568,11 @@ a.topbar-version--pre:hover {
    `--page-reach-start` and `--page-reach-end`, which a part's tokens never replace: what
    is kept clear is the larger of the two.
 
+   `:focus-visible` is there for a scroller with nothing to focus in it: the browser puts it in the
+   Tab order by itself, with no `tabindex` to select it by.
+
    In an app's own sticky part, set the two on its parent in the same way. */
-a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id] {
+a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id], :focus-visible {
     scroll-margin-block:
         max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
         max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
@@ -15587,7 +15590,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
    take a slot and paint nothing.
 
    `--heatmap-rows` is the column's length, seven by default; an hours-by-day grid sets
-   24. `--heatmap-cell` is the cell's side, set by `--sm` and `--lg` or by the app. A
+   24. `--heatmap-cell` is the cell's side, in rem so its labels fit it at any text size, set by `--sm` and `--lg` or by the app. A
    year of cells is wider than a phone, so an app puts a long one in a `.sedna-scroll`.
 
    The days and the months are labels round the grid, in a `.heatmap-plot`: `.heatmap-cols`
@@ -15608,7 +15611,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
    outlined, so an empty one is still a cell — 71-forced-colors.css. */
 .heatmap {
     --heatmap-rows: 7;
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(var(--heatmap-rows), var(--heatmap-cell));
@@ -15616,11 +15619,11 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     gap: var(--space-1);
     inline-size: max-content;
 }
-.heatmap--sm { --heatmap-cell: 9px; }
-.heatmap--lg { --heatmap-cell: 16px; }
+.heatmap--sm { --heatmap-cell: 0.5625rem; }
+.heatmap--lg { --heatmap-cell: 1rem; }
 .heatmap-cell {
-    inline-size: var(--heatmap-cell, 12px);
-    block-size: var(--heatmap-cell, 12px);
+    inline-size: var(--heatmap-cell, 0.75rem);
+    block-size: var(--heatmap-cell, 0.75rem);
     border-radius: var(--radius-small);
     background: var(--heat-0);
     print-color-adjust: exact;
@@ -15634,15 +15637,15 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 
 /* One cell size for the grid and its labels: an app that sets its own sets it here. */
 .heatmap-plot {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-template-columns: auto auto;
     justify-content: start;
     gap: var(--space-2) var(--space-3);
     inline-size: max-content;
 }
-.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 9px; }
-.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 16px; }
+.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 0.5625rem; }
+.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 1rem; }
 .heatmap-cols,
 .heatmap-rows {
     display: grid;
@@ -15660,7 +15663,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 /* "Less ▢▢▢▢▢ More": the steps in order, with the app's words at either end. The cells
    are the same `.heatmap-cell`s, at the size of the heatmap the legend sits under. */
 .heatmap-legend {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: flex;
     align-items: center;
     gap: var(--space-1);

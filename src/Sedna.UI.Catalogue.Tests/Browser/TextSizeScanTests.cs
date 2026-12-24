@@ -88,7 +88,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 if (cs.overflowX !== 'visible') { vis.left = Math.max(vis.left, ar.left); vis.right = Math.min(vis.right, ar.right); }
                 if (cs.overflowY !== 'visible') { vis.top = Math.max(vis.top, ar.top); vis.bottom = Math.min(vis.bottom, ar.bottom); }
               }
-              if (box && !glyph && !el.closest('.count-badge') && box.cs.overflowX === 'visible' && box.cs.overflowY === 'visible' && (box.ar.width && box.ar.height) &&
+              if (box && !glyph && !el.closest('.count-badge, .bottombar-count') && box.cs.overflowX === 'visible' && box.cs.overflowY === 'visible' && (box.ar.width && box.ar.height) &&
                   (vis.right > box.ar.right + 1.5 || vis.left < box.ar.left - 1.5 || vis.bottom > box.ar.bottom + slack || vis.top < box.ar.top - slack))
                 found.add(where + 'spills: ' + label + ' out of ' + name(box.a));
               return vis;

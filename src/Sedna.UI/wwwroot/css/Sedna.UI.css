@@ -1924,7 +1924,7 @@ a.topbar-version--pre:hover {
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
     .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
-a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id] {
+a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id], :focus-visible {
     scroll-margin-block:
         max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
         max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
@@ -8975,7 +8975,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 @layer sedna.paint {
 .heatmap {
     --heatmap-rows: 7;
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(var(--heatmap-rows), var(--heatmap-cell));
@@ -8983,11 +8983,11 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     gap: var(--space-1);
     inline-size: max-content;
 }
-.heatmap--sm { --heatmap-cell: 9px; }
-.heatmap--lg { --heatmap-cell: 16px; }
+.heatmap--sm { --heatmap-cell: 0.5625rem; }
+.heatmap--lg { --heatmap-cell: 1rem; }
 .heatmap-cell {
-    inline-size: var(--heatmap-cell, 12px);
-    block-size: var(--heatmap-cell, 12px);
+    inline-size: var(--heatmap-cell, 0.75rem);
+    block-size: var(--heatmap-cell, 0.75rem);
     border-radius: var(--radius-small);
     background: var(--heat-0);
     print-color-adjust: exact;
@@ -8998,15 +8998,15 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .heatmap-cell--4 { background: var(--heat-4); }
 .heatmap-cell[data-tip]:hover { outline: 1px solid var(--fg-soft); }
 .heatmap-plot {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-template-columns: auto auto;
     justify-content: start;
     gap: var(--space-2) var(--space-3);
     inline-size: max-content;
 }
-.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 9px; }
-.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 16px; }
+.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 0.5625rem; }
+.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 1rem; }
 .heatmap-cols,
 .heatmap-rows {
     display: grid;
@@ -9021,7 +9021,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .heatmap-rows { grid-column: 1; grid-row: 2; grid-auto-rows: var(--heatmap-cell); text-align: end; }
 .heatmap-plot > .heatmap { --heatmap-cell: inherit; grid-column: 2; grid-row: 2; }
 .heatmap-legend {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: flex;
     align-items: center;
     gap: var(--space-1);
