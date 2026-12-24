@@ -2336,6 +2336,7 @@ window.sednaUi = window.sednaUi || {};
         var toggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!toggle) return;
 
+        // A user widget's panel is absolute in the widget: it moves with its trigger.
         var anchor = toggle.closest('.menu-anchor');
         var panel = anchor ? anchor.querySelector('.menu') : null;
         if (panel && stale(scroller, panel, toggle)) ui.menu.closeAll();
@@ -3578,8 +3579,10 @@ window.sednaUi = window.sednaUi || {};
    `display:none` class also achieves but an `opacity:0` one does not.
 
    Delegated from document, so a menu rendered by a later Blazor render works with
-   nothing re-bound. The frame's own user menu does NOT use this: it holds its state
-   in C#, because the frame has to work with scripting blocked.
+   nothing re-bound. A `.user-widget` takes the place of the `.menu-anchor` for the
+   header's user menu: its `.user-trigger` carries `data-menu-toggle`. An app that holds
+   the state of its menu itself, to have it open with scripting blocked, leaves the
+   attribute off, and nothing here touches that menu.
 
    An open panel is raised into the top layer, so a panel it sits in — a popover, a drawer,
    a card that scrolls — cannot clip it or move it, whatever that panel's overflow,
@@ -3587,8 +3590,11 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
+    // What holds a toggle and its panel.
+    var HOLDER = '.menu-anchor, .user-widget';
+
     function panelOf(toggle) {
-        var anchor = toggle.closest('.menu-anchor');
+        var anchor = toggle.closest(HOLDER);
         return anchor ? anchor.querySelector('.menu') : null;
     }
 
@@ -3604,7 +3610,8 @@ window.sednaUi = window.sednaUi || {};
        close it here, and the platform's light dismiss never runs.
 
        A panel that is drawn in the flow — the sheet on a phone — is left where it is: the
-       top layer would take it out of the flow it is drawn in. */
+       top layer would take it out of the flow it is drawn in. So is the user widget's: it is
+       placed against the widget and not against an anchor, and nothing in a header clips it. */
     function raise(panel, open) {
         if (!panel) return;
         try {
@@ -3652,7 +3659,7 @@ window.sednaUi = window.sednaUi || {};
         if (!open) lower(panel);
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        if (open && !toggle.closest('.fab-dial')) raise(panel, true);
+        if (open && !toggle.closest('.fab-dial') && !panel.matches('.user-widget > .menu')) raise(panel, true);
         if (open) startFilter(panel);
         // A render that removes the toggle of an open menu leaves the panel pointing at
         // nothing; it closes, as a hint does when its trigger goes.
@@ -3707,7 +3714,7 @@ window.sednaUi = window.sednaUi || {};
         var item = e.target.closest('.menu-item');
         if (item && item.hasAttribute('data-menu-sub')) return;
         if (item) {
-            var home = item.closest('.menu-anchor');
+            var home = item.closest(HOLDER);
             var back = home ? home.querySelector('[data-menu-toggle]') : null;
             closeAll(null);
             // The panel the focus was in is hidden; it goes back to the control that opened it,
@@ -3755,8 +3762,8 @@ window.sednaUi = window.sednaUi || {};
        Each item is a Tab stop of its own, and the Tab or Shift+Tab that takes the focus out
        of an open menu closes it, as the WAI-ARIA menu pattern does: a dropdown, a menu at the
        pointer and a `.menu[popover]` a popovertarget button opened. The focus goes on where
-       the key sent it — nothing is held back and nothing moved. A menu held by the app — the
-       user widget's — is the app's to close. */
+       the key sent it — nothing is held back and nothing moved. A menu held by the app, with
+       no `data-menu-toggle`, is the app's to close. */
     function outermost(el) {
         var menu = el.closest('.menu');
         for (var up = menu && menu.parentElement ? menu.parentElement.closest('.menu') : null; up;
@@ -3769,7 +3776,7 @@ window.sednaUi = window.sednaUi || {};
             if (menu.matches(':popover-open')) menu.hidePopover();
             return;
         }
-        var anchor = menu.closest('.menu-anchor');
+        var anchor = menu.closest(HOLDER);
         var toggle = anchor ? anchor.querySelector('[data-menu-toggle]') : null;
         if (toggle && panelOf(toggle) === menu && toggle.getAttribute('aria-expanded') === 'true') setOpen(toggle, menu, false);
     }

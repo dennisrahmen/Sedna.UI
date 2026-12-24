@@ -2139,8 +2139,9 @@ window.sednaUi = window.sednaUi || {};
     };
 })(window.sednaUi);
 (function (ui) {
+    var HOLDER = '.menu-anchor, .user-widget';
     function panelOf(toggle) {
-        var anchor = toggle.closest('.menu-anchor');
+        var anchor = toggle.closest(HOLDER);
         return anchor ? anchor.querySelector('.menu') : null;
     }
     function raise(panel, open) {
@@ -2183,7 +2184,7 @@ window.sednaUi = window.sednaUi || {};
         if (!open) lower(panel);
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        if (open && !toggle.closest('.fab-dial')) raise(panel, true);
+        if (open && !toggle.closest('.fab-dial') && !panel.matches('.user-widget > .menu')) raise(panel, true);
         if (open) startFilter(panel);
         if (open && ui._.layer) {
             var toggleStays = ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } });
@@ -2220,7 +2221,7 @@ window.sednaUi = window.sednaUi || {};
         var item = e.target.closest('.menu-item');
         if (item && item.hasAttribute('data-menu-sub')) return;
         if (item) {
-            var home = item.closest('.menu-anchor');
+            var home = item.closest(HOLDER);
             var back = home ? home.querySelector('[data-menu-toggle]') : null;
             closeAll(null);
             if (back) setTimeout(function () {
@@ -2262,7 +2263,7 @@ window.sednaUi = window.sednaUi || {};
             if (menu.matches(':popover-open')) menu.hidePopover();
             return;
         }
-        var anchor = menu.closest('.menu-anchor');
+        var anchor = menu.closest(HOLDER);
         var toggle = anchor ? anchor.querySelector('[data-menu-toggle]') : null;
         if (toggle && panelOf(toggle) === menu && toggle.getAttribute('aria-expanded') === 'true') setOpen(toggle, menu, false);
     }

@@ -820,6 +820,7 @@
     "brand": {
       "family": "brand",
       "pseudoClasses": [
+        ":focus-visible",
         ":hover"
       ]
     },
@@ -8256,6 +8257,7 @@
     "tab-panel": {
       "family": "tab-panel",
       "attributes": [
+        ":not([hidden])",
         "[hidden]"
       ]
     },

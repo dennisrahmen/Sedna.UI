@@ -1506,6 +1506,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-decoration: none;
 }
 .brand:hover { text-decoration: none; }
+.brand:focus-visible { outline-offset: var(--focus-ring-inset); }
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
 .brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -7449,6 +7450,10 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
     text-align: start;
     white-space: normal;
 }
+.tabs[aria-orientation="vertical"] ~ .tab-panel:not([hidden]),
+.tabs[aria-orientation="vertical"] ~ * > .tab-panel:not([hidden]) { padding-top: max(0px, calc((var(--row-height) - 1lh) / 2)); }
+.tabs[aria-orientation="vertical"] ~ .tab-panel > :first-child,
+.tabs[aria-orientation="vertical"] ~ * > .tab-panel > :first-child { margin-top: 0; }
 .tabs[aria-orientation="vertical"] > .tab:hover { border-inline-start-color: var(--control-border); }
 .tabs[aria-orientation="vertical"] > .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) { border-inline-start-color: var(--tab-indicator); }
 .tab:not(:has(> *)) { display: inline-block; text-box: trim-both cap alphabetic; padding-block: calc(var(--tab-pad-block) + var(--cap-gap)); }

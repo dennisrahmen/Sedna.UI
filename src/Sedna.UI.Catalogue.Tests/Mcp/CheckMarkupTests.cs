@@ -57,6 +57,9 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     [InlineData("""<div class="tabs" role="tablist"><button class="tab" role="tab" type="button">All</button></div>""", "missing-name")]
     [InlineData("""<dialog class="modal" id="ask"><h2>Delete?</h2></dialog>""", "missing-name")]
     [InlineData("""<dialog class="modal" aria-label="Delete"><form method="dialog" @onsubmit="Save"><button class="btn">OK</button></form></dialog>""", "dialog-form")]
+    [InlineData("""<div class="toolbar"><button class="btn" type="button" data-menu-toggle>More</button><div class="menu"></div></div>""", "menu-holder")]
+    [InlineData("""<div class="menu-anchor"><button class="btn" type="button" data-menu-toggle>More</button></div>""", "menu-holder")]
+    [InlineData("""<div class="user-widget"><div class="menu-anchor"><button class="user-trigger" type="button" data-menu-toggle>AF</button><div class="menu"></div></div></div>""", "menu-holder")]
     [InlineData("""<div class="card" style="padding: var(--no-such-token)">x</div>""", "unknown-token")]
     [InlineData("""<style>.card { padding: 0 }</style><div class="card">x</div>""", "library-rule")]
     [InlineData("""<div class="card>x</div>""", "unclosed-attribute")]
@@ -88,6 +91,10 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     // A dialog that is named, one whose attributes the app adds, and a form that closes one.
     [InlineData("""<dialog class="modal" aria-labelledby="t"><h2 id="t">Delete?</h2><form method="dialog"><button class="btn">OK</button></form></dialog>""")]
     [InlineData("""<dialog class="modal" @attributes="Rest"><form @onsubmit="Save"><button class="btn">OK</button></form></dialog>""")]
+    // A menu in its anchor, in the user widget, and one a component writes.
+    [InlineData("""<div class="menu-anchor"><button class="btn" type="button" data-menu-toggle>More</button><div class="menu"></div></div>""")]
+    [InlineData("""<div class="user-widget"><button class="user-trigger" type="button" data-menu-toggle>AF</button>@if (_in) { <div class="menu"></div> }</div>""")]
+    [InlineData("""<div class="menu-anchor"><button class="btn" type="button" data-menu-toggle>More</button><RowMenu /></div>""")]
     // Neither a comment nor a string in the code is markup.
     [InlineData("""<!-- <i class="old-thing"></i> -->@* <i class="old-thing"></i> *@<div class="card">x</div>""")]
     [InlineData("""<div class="card">x</div>@code { private string _html = "<b class=\"old-thing\">"; private List<Row> _rows = []; }""")]

@@ -329,6 +329,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
         }
 
         Twice(document, findings);
+        Menus(document, findings);
         foreach (var element in document.Elements)
         {
             if (element.IsComponent) continue;
@@ -365,6 +366,35 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
             var message = $"id=\"{id}\" is on line {other.Line} too. An id names one element: a label, a dialog or a link finds the first.";
             if (other.Block == element.Block && !element.Loose) findings.Problem("duplicate-id", element.Line, element.Describe(), message);
             else findings.Warning("duplicate-id", element.Line, element.Describe(), message + " Right when only one of the two is ever on the page.");
+        }
+    }
+
+    /// <summary>
+    /// A button that opens a menu, and the menu it opens: the script looks for the nearest
+    /// <c>.menu-anchor</c> or <c>.user-widget</c> around the button and for the <c>.menu</c> in it.
+    /// Without either, a press does nothing and says nothing.
+    /// </summary>
+    private static void Menus(MarkupDocument document, Findings findings)
+    {
+        static bool Holds(MarkupElement e) => e.Classes.Contains("menu-anchor") || e.Classes.Contains("user-widget");
+
+        // What stands in a component may be the menu, so its holder has one as far as can be seen.
+        var filled = document.Elements.Where(e => e.Classes.Contains("menu") || e.IsComponent)
+            .Select(e => e.Ancestors().FirstOrDefault(Holds)).OfType<MarkupElement>().ToHashSet();
+
+        foreach (var element in document.Elements.Where(e => !e.IsComponent && e["data-menu-toggle"] is not null))
+        {
+            var holder = element.Ancestors().FirstOrDefault(Holds);
+            if (holder is null)
+            {
+                const string Message = "data-menu-toggle opens the .menu beside it in a .menu-anchor or a .user-widget. Put the button and the menu in one.";
+                if (element.Parent is null || element.BelowUnknown) findings.Warning("menu-holder", element.Line, element.Describe(), Message + " Right when that is in another file.");
+                else findings.Problem("menu-holder", element.Line, element.Describe(), Message);
+            }
+            else if (holder.Classes.Contains("menu-anchor") && (holder.Classes.Contains("user-widget") || holder.Ancestors().Any(a => a.Classes.Contains("user-widget"))))
+                findings.Problem("menu-holder", element.Line, element.Describe(), "The .user-widget places the menu itself. Take the .menu-anchor out.");
+            else if (!filled.Contains(holder))
+                findings.Problem("menu-holder", element.Line, element.Describe(), $"The {(holder.Classes.Contains("menu-anchor") ? ".menu-anchor" : ".user-widget")} around it has no .menu to open.");
         }
     }
 

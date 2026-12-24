@@ -2817,6 +2817,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     text-decoration: none;
 }
 .brand:hover { text-decoration: none; }
+/* It fills the head of the sidebar, which clips. */
+.brand:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* The tile takes a colour, a mark drawn in CSS, or an <img> — and an app's real logo
    is the third one, which nothing fitted: an image keeps its intrinsic size and its
    square corners, so every consuming app wrote the same four declarations for itself.
@@ -13130,6 +13132,12 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
     text-align: start;
     white-space: normal;
 }
+/* Beside the strip a panel starts where the first tab does, its first line level with that tab's
+   word: the room `.tab-panel` keeps is for a strip that stands above it. */
+.tabs[aria-orientation="vertical"] ~ .tab-panel:not([hidden]),
+.tabs[aria-orientation="vertical"] ~ * > .tab-panel:not([hidden]) { padding-top: max(0px, calc((var(--row-height) - 1lh) / 2)); }
+.tabs[aria-orientation="vertical"] ~ .tab-panel > :first-child,
+.tabs[aria-orientation="vertical"] ~ * > .tab-panel > :first-child { margin-top: 0; }
 .tabs[aria-orientation="vertical"] > .tab:hover { border-inline-start-color: var(--control-border); }
 .tabs[aria-orientation="vertical"] > .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) { border-inline-start-color: var(--tab-indicator); }
 

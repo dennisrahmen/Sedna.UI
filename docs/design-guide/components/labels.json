@@ -85,7 +85,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-an-unread-count" ],
-    "stamp": "09f5b3696795c7c4"
+    "stamp": "d21acf4d8600b2f5"
   },
   {
     "page": "/kbd",

@@ -17,7 +17,7 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "work-in-panes-side-by-side", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired", "set-the-space-between-items" ],
-    "stamp": "4906cb8918d643df"
+    "stamp": "b8590e493209c89f"
   },
   {
     "page": "/nav",
@@ -35,7 +35,7 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "2d6dcd06c46ba56d"
+    "stamp": "7d1943afc4a246f6"
   },
   {
     "page": "/nav-layouts",
@@ -52,7 +52,7 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "ef128d8883be14d4"
+    "stamp": "b3275a3d2cc1e0a9"
   },
   {
     "page": "/bottombar",
@@ -71,7 +71,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "7b617d15d0022d71"
+    "stamp": "4a3c5e7a728bb0e9"
   },
   {
     "page": "/topbar",
