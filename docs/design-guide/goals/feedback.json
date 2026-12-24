@@ -194,7 +194,7 @@
     "goal": "Let the user see how long is left before a deadline",
     "phrases": [ "countdown", "countdown timer", "time left", "expires in", "time remaining" ],
     "answer": [
-      { "page": "/live-state#countdown-to-sign-out", "role": "primary" },
+      { "page": "/live-state#countdown", "role": "primary" },
       { "page": "/common-pages#before-the-session-ends", "role": "part" }
     ],
     "how": "data-countdown on a time element counts down to its datetime in the same formats as a relative time, never reads zero early, and dispatches sedna-countdown-end once when it ends.",
