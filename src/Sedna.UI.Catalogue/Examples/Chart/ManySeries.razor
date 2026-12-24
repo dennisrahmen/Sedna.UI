@@ -1,0 +1,55 @@
+<div class="card" data-chart-frame>
+    <div class="card-head">
+        <h3>Orders per day, by warehouse</h3>
+    </div>
+    <div class="card-body">
+        <div class="chart-legend">
+            <button class="chart-key" type="button" data-chart-toggle="Berlin" aria-pressed="true">
+                <span class="chart-swatch series-1"></span><span>Berlin</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Hamburg" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--square series-2"></span><span>Hamburg</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Munich" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--diamond series-3"></span><span>Munich</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Cologne" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--triangle series-4"></span><span>Cologne</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Leipzig" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--triangle-down series-5"></span><span>Leipzig</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Bremen" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--cross series-6"></span><span>Bremen</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Dresden" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--line chart-swatch--dashed series-1"></span><span>Dresden</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Other" aria-pressed="false">
+                <span class="chart-swatch chart-swatch--line series-muted"></span><span>Other</span></button>
+        </div>
+        <div class="chart" data-chart="line" id="chart-warehouses"
+             aria-label="Orders per day, by warehouse" aria-roledescription="chart">
+            <table class="chart-data" data-chart-data>
+                <caption>Orders per day, by warehouse</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Day</th>
+                        <th scope="col">Berlin</th>
+                        <th scope="col">Hamburg</th>
+                        <th scope="col">Munich</th>
+                        <th scope="col">Cologne</th>
+                        <th scope="col">Leipzig</th>
+                        <th scope="col">Bremen</th>
+                        <th scope="col">Dresden</th>
+                        <th scope="col" data-tone="muted" data-line="solid">Other</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Mon</th><td>92</td><td>81</td><td>70</td><td>63</td><td>52</td><td>44</td><td>31</td><td>18</td></tr>
+                    <tr><th scope="row">Tue</th><td>95</td><td>79</td><td>73</td><td>60</td><td>55</td><td>41</td><td>34</td><td>20</td></tr>
+                    <tr><th scope="row">Wed</th><td>97</td><td>84</td><td>71</td><td>66</td><td>51</td><td>43</td><td>30</td><td>17</td></tr>
+                    <tr><th scope="row">Thu</th><td>91</td><td>86</td><td>76</td><td>64</td><td>57</td><td>46</td><td>33</td><td>22</td></tr>
+                    <tr><th scope="row">Fri</th><td>99</td><td>88</td><td>74</td><td>67</td><td>54</td><td>45</td><td>36</td><td>21</td></tr>
+                </tbody>
+            </table>
+            <div class="chart-plot"></div>
+            <div class="chart-wait skeleton skeleton-block"></div>
+        </div>
+        <p class="visually-hidden" data-chart-live aria-live="polite"
+           data-chart-announce="{series}, {category}: {value} orders."></p>
+    </div>
+</div>

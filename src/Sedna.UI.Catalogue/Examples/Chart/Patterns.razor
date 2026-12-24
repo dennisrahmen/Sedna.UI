@@ -1,0 +1,36 @@
+<div class="card" data-chart-frame>
+    <div class="card-head">
+        <h3>Incidents per quarter, by cause</h3>
+    </div>
+    <div class="card-body">
+        <div class="chart-legend">
+            <button class="chart-key" type="button" data-chart-toggle="Hardware" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--block series-1"></span><span>Hardware</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Network" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--block series-2"></span><span>Network</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Deployment" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--block series-3"></span><span>Deployment</span></button>
+            <button class="chart-key" type="button" data-chart-toggle="Supplier" aria-pressed="true">
+                <span class="chart-swatch chart-swatch--block series-4"></span><span>Supplier</span></button>
+        </div>
+        <div class="chart" data-chart="column" data-chart-stack data-chart-patterns id="chart-incident-causes"
+             aria-label="Incidents per quarter by cause" aria-roledescription="chart">
+            <table class="chart-data" data-chart-data>
+                <caption>Incidents per quarter, by cause</caption>
+                <thead>
+                    <tr><th scope="col">Quarter</th><th scope="col">Hardware</th><th scope="col">Network</th><th scope="col">Deployment</th><th scope="col">Supplier</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Q1</th><td>14</td><td>9</td><td>21</td><td>6</td></tr>
+                    <tr><th scope="row">Q2</th><td>11</td><td>12</td><td>17</td><td>8</td></tr>
+                    <tr><th scope="row">Q3</th><td>9</td><td>7</td><td>19</td><td>11</td></tr>
+                    <tr><th scope="row">Q4</th><td>12</td><td>10</td><td>13</td><td>7</td></tr>
+                </tbody>
+            </table>
+            <div class="chart-plot"></div>
+            <div class="chart-wait skeleton skeleton-block"></div>
+        </div>
+        <p class="visually-hidden" data-chart-live aria-live="polite"
+           data-chart-announce="{category}, {series}: {value} incidents, {percent}."></p>
+    </div>
+</div>
