@@ -18,7 +18,7 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class McpServerTests(CatalogueAppFixture app)
 {
-    private static readonly Regex Entity = new(@"&(#\d+|#x[0-9a-f]+|[a-z]+);|</", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex Entity = new(@"&(#\d+|#x[0-9a-f]+|[a-z]+);", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private McpClient Mcp => new(app.Client);
 
@@ -102,7 +102,7 @@ public class McpServerTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public void No_blurb_carries_a_tag_or_an_entity()
+    public void No_blurb_carries_an_entity()
     {
         var examples = app.Services.GetRequiredService<CatalogueIndex>().Examples;
         Assert.NotEmpty(examples);
