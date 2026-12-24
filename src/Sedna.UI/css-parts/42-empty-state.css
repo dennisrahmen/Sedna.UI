@@ -127,7 +127,7 @@
     font-size-adjust: 0.52;
     font-size: var(--text-2);
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--muted);
 }

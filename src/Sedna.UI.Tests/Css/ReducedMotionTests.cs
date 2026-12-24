@@ -4,132 +4,90 @@ using Sedna.UI.Tests.TestSupport;
 namespace Sedna.UI.Tests;
 
 /// <summary>
-/// Every transition and animation in the library has an off switch under
-/// <c>prefers-reduced-motion</c>.
+/// One rule in the last layer switches off every transition and animation under
+/// <c>prefers-reduced-motion</c>, so a new one cannot be missed. What is held here is that the rule is there,
+/// that nothing comes after it, and that a pseudo-element the rule cannot name has a line of its own.
 /// </summary>
-/// <remarks>
-/// <para>
-/// <c>95-reduced-motion.css</c> opens by saying that scattered per-part media queries
-/// are how a new transition ends up with no counterpart, "and nobody notices, because
-/// nobody testing the feature has the setting on". That was true of the block itself:
-/// nine selectors had drifted in without one — the tab strip, the segmented control,
-/// the dropzone, both disclosure carets, the code-block copy button, the skip link and
-/// all three drawer surfaces. This is the guard that comment was describing.
-/// </para>
-/// <para>
-/// Matching is by selector text, which is deliberately strict. A near-miss
-/// (<c>.modal</c> against <c>dialog.modal</c>) reads as a pass to a human and is
-/// exactly the drift worth failing on, since the two do not have to keep the same
-/// specificity relationship as the sheet is edited.
-/// </para>
-/// </remarks>
 public class ReducedMotionTests
 {
     private const string Part = "95-reduced-motion.css";
+    private const string Sweep = ":where(:not(.back-to-top)), ::before, ::after, ::backdrop";
 
-    [Fact]
-    public void Every_transition_and_animation_can_be_switched_off()
-    {
-        var offSwitches = Selectors(Assets.StripComments(Assets.CssPart(Part)));
-
-        var missing = new List<string>();
-
-        foreach (var part in Directory
-                     .EnumerateFiles(Path.Combine(Assets.ProjectDir, "css-parts"), "*.css")
-                     .Where(p => Path.GetFileName(p) != Part)
-                     .OrderBy(p => p, StringComparer.Ordinal))
-        {
-            var css = Assets.StripComments(File.ReadAllText(part));
-
-            foreach (var (selector, body) in Rules(css))
-            {
-                if (!DeclaresMotion(body)) continue;
-
-                foreach (var one in selector.Split(',').Select(Normalise).Where(s => s.Length > 0))
-                {
-                    if (!offSwitches.Contains(one))
-                        missing.Add($"{Path.GetFileName(part)} → {one}");
-                }
-            }
-        }
-
-        Assert.True(missing.Count == 0,
-            $"{missing.Count} selectors declare a transition or an animation with no counterpart in "
-            + $"{Part}. Add one in the same edit, or the motion stays on for a reader who asked for "
-            + $"none:{Environment.NewLine}{string.Join(Environment.NewLine, missing.Distinct())}");
-    }
-
-    [Fact]
-    public void The_reduced_motion_block_switches_something_off()
-    {
-        // The vacuity guard. A selector parser that quietly stopped matching would
-        // make the test above pass by finding nothing on either side.
-        Assert.True(Selectors(Assets.StripComments(Assets.CssPart(Part))).Count >= 20);
-    }
-
-    [Fact]
-    public void Nothing_in_the_reduced_motion_block_is_unnecessary()
-    {
-        // The other direction. A line left behind after its rule was deleted is not
-        // harmful, but it is a claim that something needs switching off — and the next
-        // reader trusts the list to be the inventory it says it is.
-        var declared = new HashSet<string>(StringComparer.Ordinal);
-
-        foreach (var part in Directory.EnumerateFiles(
-                     Path.Combine(Assets.ProjectDir, "css-parts"), "*.css")
-                     .Where(p => Path.GetFileName(p) != Part))
-        {
-            foreach (var (selector, body) in
-                     Rules(Assets.StripComments(File.ReadAllText(part))))
-            {
-                if (!DeclaresMotion(body)) continue;
-                foreach (var one in selector.Split(',').Select(Normalise))
-                    declared.Add(one);
-            }
-        }
-
-        // A rule that only restates tokens switches nothing off and claims nothing: the
-        // workflow's still light is a colour every line fading into it has to agree on.
-        var stale = Selectors(Assets.StripComments(Assets.CssPart(Part)), offSwitchesOnly: true)
-            .Except(declared, StringComparer.Ordinal)
-            .OrderBy(s => s, StringComparer.Ordinal)
-            .ToList();
-
-        Assert.True(stale.Count == 0,
-            $"These switch off motion nothing declares any more: {string.Join(", ", stale)}");
-    }
-
-    private static IEnumerable<(string Selector, string Body)> Rules(string css) =>
-        Assets.TopLevelRules(css);
-
-    /// <remarks>
-    /// The lookahead sits INSIDE the whitespace, not after it. Written as
-    /// <c>:\s*(?!none)</c> the engine backtracks <c>\s*</c> to zero width and asks
-    /// whether a SPACE is "none" — which it is not, so `transition: none` read as
-    /// motion while `transition:none` read as no motion. Nothing hit it until a part
-    /// needed to turn a transition off outside 95-reduced-motion.css, and then the
-    /// guard demanded an off switch for a rule that was itself an off switch.
-    /// </remarks>
-    private static bool DeclaresMotion(string body) =>
-        // A transition of --sedna-checked draws nothing: it is how the script hears that a box changed.
-        Regex.IsMatch(body, @"(?<![\w-])(transition|animation)(-[a-z]+)?\s*:(?!\s*(?:none|--sedna-checked 1ms;))",
-            RegexOptions.IgnoreCase);
-
-    /// <summary>
-    /// Every selector inside the reduced-motion media block, split and normalised.
-    /// </summary>
-    private static HashSet<string> Selectors(string css, bool offSwitchesOnly = false) =>
-        Assets.MediaBlocks(css)
+    private static List<(string Selector, string Body)> Off() =>
+        [.. Assets.MediaBlocks(Assets.StripComments(Assets.CssPart(Part)))
             .Where(m => m.Condition.Contains("prefers-reduced-motion", StringComparison.Ordinal))
             .SelectMany(m => Assets.TopLevelRules(m.Body))
-            .Where(r => !offSwitchesOnly || !OnlyTokens(r.Body))
-            .SelectMany(r => r.Selector.Split(','))
-            .Select(Normalise)
-            .Where(s => s.Length > 0)
-            .ToHashSet(StringComparer.Ordinal);
+            .Select(r => (Assets.Squash(r.Selector), Assets.Squash(r.Body)))];
 
-    private static bool OnlyTokens(string body) =>
-        body.Split(';').Select(d => d.Trim()).Where(d => d.Length > 0).All(d => d.StartsWith("--", StringComparison.Ordinal));
+    private static IEnumerable<(string File, string Selector, string Body)> OtherParts() =>
+        from path in Directory.EnumerateFiles(Path.Combine(Assets.ProjectDir, "css-parts"), "*.css")
+        where Path.GetFileName(path) != Part
+        from rule in AllRules(Assets.StripComments(File.ReadAllText(path)))
+        select (Path.GetFileName(path), rule.Selector, rule.Body);
 
-    private static string Normalise(string selector) => Assets.Squash(selector);
+    private static IEnumerable<(string Selector, string Body)> AllRules(string css) =>
+        Regex.Matches(css, @"(?<s>[^{};]+)\{(?<b>[^{}]*)\}").Select(m => (Assets.Squash(m.Groups["s"].Value), m.Groups["b"].Value));
+
+    private static bool DeclaresMotion(string body) =>
+        Regex.IsMatch(body, @"(?<![\w-])(transition|animation)(-[a-z]+)?\s*:(?!\s*none)", RegexOptions.IgnoreCase);
+
+    [Fact]
+    public void One_rule_switches_off_every_transition_and_animation()
+    {
+        var sweep = Off().Single(r => r.Selector == Sweep);
+        Assert.Contains("animation: none", sweep.Body, StringComparison.Ordinal);
+        Assert.Contains("transition: none", sweep.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_rule_is_in_the_last_part()
+    {
+        // A later layer beats an earlier one whatever the specificity; within the layer the rule has none.
+        var last = Directory.EnumerateFiles(Path.Combine(Assets.ProjectDir, "css-parts"), "*.css")
+            .Select(Path.GetFileName).Order(StringComparer.Ordinal).Last();
+        Assert.Equal(Part, last);
+
+        var sameLayer = OtherParts().Where(r => string.CompareOrdinal(r.File, "90") > 0 && DeclaresMotion(r.Body))
+            .Select(r => $"{r.File} → {r.Selector}").ToList();
+        Assert.True(sameLayer.Count == 0,
+            "Motion declared in the overrides layer beats the rule that switches motion off:\n  " + string.Join("\n  ", sameLayer));
+    }
+
+    [Fact]
+    public void A_pseudo_element_the_rule_cannot_name_has_a_line_of_its_own()
+    {
+        var own = Off().SelectMany(r => Assets.SplitSelectors(r.Selector)).Select(Assets.Squash).ToHashSet(StringComparer.Ordinal);
+        var missing = OtherParts()
+            .Where(r => DeclaresMotion(r.Body))
+            .SelectMany(r => Assets.SplitSelectors(r.Selector).Select(Assets.Squash).Select(s => (r.File, Selector: s)))
+            .Select(r => (r.File, r.Selector, Pseudo: Regex.Match(r.Selector, @"::[a-z-]+(?:\([^)]*\))?$").Value))
+            .Where(r => r.Pseudo.Length > 0 && r.Pseudo is not ("::before" or "::after" or "::backdrop"))
+            .Where(r => !own.Any(o => r.Selector == o || o == r.Pseudo))
+            .Select(r => $"{r.File} → {r.Selector}").Distinct().ToList();
+        Assert.True(missing.Count == 0,
+            $"The rule in {Part} reaches elements, ::before, ::after and ::backdrop. Give these a line there:\n  " + string.Join("\n  ", missing));
+    }
+
+    [Fact]
+    public void No_other_line_only_switches_motion_off()
+    {
+        var idle = Off()
+            .Where(r => r.Selector != Sweep && !Regex.IsMatch(r.Selector, "::(?!before|after|backdrop)"))
+            .Where(r => r.Body.Split(';').Select(d => d.Trim()).Where(d => d.Length > 0)
+                .All(d => Regex.IsMatch(d, @"^(transition|animation)\s*:\s*none$")))
+            .Select(r => r.Selector).ToList();
+        Assert.True(idle.Count == 0, "The one rule already covers these:\n  " + string.Join("\n  ", idle));
+    }
+
+    [Fact]
+    public void Motion_is_switched_off_in_one_part_only()
+    {
+        var elsewhere = Directory.EnumerateFiles(Path.Combine(Assets.ProjectDir, "css-parts"), "*.css")
+            .Where(p => Path.GetFileName(p) != Part)
+            .Where(p => Assets.MediaBlocks(Assets.StripComments(File.ReadAllText(p)))
+                .Any(m => m.Condition.Contains("prefers-reduced-motion: reduce", StringComparison.Ordinal)
+                          && Regex.IsMatch(m.Body, @"(transition|animation)\s*:\s*none")))
+            .Select(Path.GetFileName).ToList();
+        Assert.True(elsewhere.Count == 0, $"{Part} covers this already: " + string.Join(", ", elsewhere));
+    }
 }

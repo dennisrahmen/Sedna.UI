@@ -176,19 +176,13 @@
     list-style: none;
     cursor: pointer;
 }
-.output-details > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .output-details > summary::before {
     content: '';
     position: absolute;
     inset-inline-start: calc(var(--space-7) * -1);
-    inset-block-start: calc(0.5lh - 2px);
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.6;
+    inset-block-start: calc(0.5lh - 3px);
 }
-.output-details[open] > summary::before { transform: rotate(-180deg); }
+.output-details[open] > summary::before { rotate: -180deg; }
 
 /* What the row expands to. Any block: a <pre> for a trace, a `.kv` list for fields. */
 .output-trace {
@@ -282,7 +276,9 @@
    over the foot of the pane. `data-follow-resume` on the button scrolls back down and
    follows again. Without the script there is no following, and no button either. */
 .output-panel { position: relative; }
+.output-panel:has(> .output[data-follow-paused]) { --output-jump: inline-flex; }
 .output-jump {
+    display: var(--output-jump, none);
     position: absolute;
     inset-block-end: var(--space-6);
     inset-inline: 0;
@@ -290,7 +286,6 @@
     margin-inline: auto;
     box-shadow: var(--shadow-float);
 }
-.output-panel:not(:has(> .output[data-follow-paused])) > .output-jump { display: none; }
 
 /* ── Terminal ───────────────────────────────────────────────────────────────
    A command and what it printed, as a shell shows it: `.output--terminal` on the pane,
@@ -372,17 +367,12 @@
 .output-frames-fold > summary::before {
     content: '';
     display: inline-block;
-    width: 0;
-    height: 0;
     margin-inline-end: var(--space-3);
     vertical-align: middle;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.6;
-    transform: rotate(-90deg);
+    rotate: -90deg;
 }
-.output-frames-fold[open] > summary::before { transform: none; }
-.output-frames-fold > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-small); }
+.output-frames-fold[open] > summary::before { rotate: 0deg; }
+.output-frames-fold > summary:focus-visible { border-radius: var(--radius-small); }
 
 /* ── Test results ───────────────────────────────────────────────────────────
    A test run: how it went as a whole, then each suite, then each test with how long
@@ -415,7 +405,6 @@
    test. A failed test's message and trace follow it in an `.output-trace`, under the
    name. Times are tabular, at the row's end, so they line up down the run. */
 .test-suite {
-    --test-caret: 8px;
     border-top: 1px solid var(--divider);
 }
 .test-suite > summary,
@@ -433,16 +422,11 @@
 .test-suite > summary::before {
     content: '';
     flex: none;
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.6;
-    transform: rotate(-90deg);
+    rotate: -90deg;
 }
-.test-suite[open] > summary::before { transform: none; }
+.test-suite[open] > summary::before { rotate: 0deg; }
 .test-suite > summary:hover { background: var(--bg-hover); }
-.test-suite > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.test-suite > summary:focus-visible { outline-offset: var(--focus-ring-inset); }
 .test-suite > summary > i,
 .test-case > i { flex: none; font-size: var(--text-5); }
 .test-suite[data-state="done"] > summary > i,
@@ -465,7 +449,7 @@
 
 .test-cases { margin: 0; padding: 0; list-style: none; }
 /* A test stands under its suite's icon: the caret's width and a gap further in. */
-.test-case { flex-wrap: wrap; padding-inline-start: calc(var(--list-pad-inline) + var(--test-caret) + var(--space-4)); }
+.test-case { flex-wrap: wrap; padding-inline-start: calc(var(--list-pad-inline) + var(--caret-width) + var(--space-4)); }
 .test-case + .test-case { border-top: 1px solid var(--divider); }
 .test-case[data-state="skipped"] > .test-case-name { color: var(--muted); }
 .test-case > .output-trace {

@@ -14,7 +14,7 @@
    platform does only for a modal one. The platform gives the top layer, a focus trap, Escape-to-close
    and inert content behind it — all four, none reachable from Blazor without
    IJSRuntime, which the consuming rules say an app should not inject. An app that
-   followed those rules otherwise fell back to a `.modal-backdrop` div behind an
+   followed those rules otherwise fell back to a panel behind an
    `@if` and lost all four.
 
    A TOGGLE KEPT IN STEP. A control that carries `aria-controls` naming a dialog and an

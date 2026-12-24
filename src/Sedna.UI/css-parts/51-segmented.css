@@ -46,9 +46,9 @@
     min-height: var(--control-height);
     padding: var(--space-1);
     background: var(--surface-strong);
-    /* The options draw no edge of their own and their radios none at all: the track's
-       is what marks the group as a control, so it is the controls' edge, at 3:1. */
-    border: 1px solid var(--control-border);
+    /* A quiet edge round a recessed track: the chosen option carries the controls' own edge, at
+       3:1, and one strong line inside another reads as a box in a box. */
+    border: 1px solid var(--border);
     border-radius: var(--radius-control);
 }
 
@@ -61,17 +61,16 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-6);
+    padding: max(0px, min(var(--space-2), calc((var(--control-height) - 1lh) / 2 - 1px - var(--space-1)))) var(--space-6);
     border-radius: var(--radius-inner);
     color: var(--muted);
-    font-size: var(--text-3);
+    font-size: var(--text-4);
     font-weight: 500;
     line-height: round(1.4em, 2px);
     white-space: nowrap;
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
-    transition: background var(--motion-fast), color var(--motion-fast);
 }
 .segmented-option i { font-size: var(--text-5); line-height: 1; }
 
@@ -137,11 +136,8 @@
     color: var(--fg);
     box-shadow: inset 0 0 0 1px var(--control-border);
 }
-.segmented-option:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--focus-ring); }
-.segmented-option:has(input:checked:focus-visible) {
-    box-shadow: inset 0 0 0 1px var(--control-border), 0 0 0 2px var(--focus-ring);
-}
-.segmented-option:has(input:disabled) { cursor: not-allowed; }
+.segmented-option:has(input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.segmented-option:has(input:disabled) { color: var(--disabled-fg); cursor: not-allowed; }
 
 /* The same three tiers as the button and the text input, off the same tokens, so a
    toolbar row agrees at every size.
@@ -151,10 +147,10 @@
    is 25px, which clears the 28px tier's 22px of room and would leave the small track
    measuring 31px. */
 .segmented--sm { min-height: var(--control-height-sm); }
-.segmented--sm .segmented-option   { padding-block: max(0px, min(var(--space-1), calc((var(--control-height-sm) - 1lh) / 2 - 1px - var(--space-1)))); font-size: var(--text-2); }
+.segmented--sm .segmented-option   { padding-block: max(0px, min(var(--space-1), calc((var(--control-height-sm) - 1lh) / 2 - 1px - var(--space-1)))); font-size: var(--text-3); }
 .segmented--sm .segmented-option i { font-size: var(--text-4); }
 .segmented--lg { min-height: var(--control-height-lg); }
-.segmented--lg .segmented-option   { padding-block: max(0px, min(var(--space-4), calc((var(--control-height-lg) - 1lh) / 2 - 1px - var(--space-1)))); font-size: var(--text-4); }
+.segmented--lg .segmented-option   { padding-block: max(0px, min(var(--space-4), calc((var(--control-height-lg) - 1lh) / 2 - 1px - var(--space-1)))); font-size: var(--text-5); }
 .segmented--lg .segmented-option i { font-size: var(--text-6); }
 
 /* The options' corners follow the track: the parent names its parts, at no specificity (01-tokens.css). */

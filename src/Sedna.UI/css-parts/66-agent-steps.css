@@ -81,7 +81,7 @@
     transition: color var(--motion-fast);
 }
 .reasoning > summary:hover { color: var(--fg); }
-.reasoning > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-small); }
+.reasoning > summary:focus-visible { border-radius: var(--radius-small); }
 .reasoning-chevron { inline-size: 1.25rem; text-align: center; font-size: var(--text-6); transition: rotate var(--motion-fast); }
 .reasoning[open] .reasoning-chevron { rotate: 90deg; }
 .reasoning-body {

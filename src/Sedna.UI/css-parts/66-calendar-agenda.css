@@ -77,7 +77,7 @@
 /* What the pinned heading covers, from the scroller's edge: the events of its day are kept
    clear of it (16-frame-page-scroll.css). 29-sticky.js writes its height on the day as
    `--cal-agenda-head-measured`, which `--cal-agenda-head-height` is; without the script it is one control. */
-:has(> .cal-agenda-head) {
+:where(:not(:root)):has(> .cal-agenda-head) {
     --cal-agenda-head-measured: var(--control-height);
     --cal-agenda-head-height: var(--cal-agenda-head-measured);
     --sticky-reach-start: calc(var(--page-sticky-gap, 0px) + var(--cal-agenda-head-height));
@@ -139,7 +139,7 @@
     text-decoration: none;
 }
 a.cal-agenda-title:hover { text-decoration: underline; }
-a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-small); box-shadow: 0 0 0 2px var(--focus-ring); }
+a.cal-agenda-title:focus-visible { border-radius: var(--radius-small); }
 .cal-agenda-meta {
     min-width: 0;
     margin-block-start: var(--space-1);

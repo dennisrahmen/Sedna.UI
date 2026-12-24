@@ -53,7 +53,7 @@ public class FillModifierTests : ScriptTestBase
 
     public static TheoryData<string, string> RowsWithAMenu() => new()
     {
-        { "tabs tabs--fill", "<a class=\"tab tab--active\" href=\"#\">Live</a><a class=\"tab\" href=\"#\">Ads</a><a class=\"tab\" href=\"#\">Designer</a><div class=\"menu-anchor\"><button class=\"tab\" type=\"button\" aria-haspopup=\"true\" id=\"trigger\"><span>Setup</span> <i class=\"ri-arrow-down-s-line\"></i></button><div class=\"menu\" hidden><button class=\"menu-item\" type=\"button\">Devices</button></div></div>" },
+        { "tabs tabs--fill", "<a class=\"tab\" href=\"#\">Live</a><a class=\"tab\" href=\"#\">Ads</a><a class=\"tab\" href=\"#\">Designer</a><div class=\"menu-anchor\"><button class=\"tab\" type=\"button\" aria-haspopup=\"true\" id=\"trigger\"><span>Setup</span> <i class=\"ri-arrow-down-s-line\"></i></button><div class=\"menu\" hidden><button class=\"menu-item\" type=\"button\">Devices</button></div></div>" },
         { "segmented segmented--fill", "<label class=\"segmented-option\"><input type=\"radio\" name=\"r\" checked> <span>Day</span></label><label class=\"segmented-option\"><input type=\"radio\" name=\"r\"> <span>Week</span></label><div class=\"menu-anchor\"><button class=\"segmented-option\" type=\"button\" aria-haspopup=\"true\" id=\"trigger\"><span>More</span></button><div class=\"menu\" hidden><button class=\"menu-item\" type=\"button\">Year</button></div></div>" },
     };
 

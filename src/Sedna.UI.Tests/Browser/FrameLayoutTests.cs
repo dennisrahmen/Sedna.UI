@@ -419,7 +419,7 @@ public class FrameLayoutTests : ScriptTestBase
             <nav class="bottombar {{treatment}}" id="{{id}}" style="{{radius}}" aria-label="Main">
               <div class="bottombar-accessory"><span class="bottombar-accessory-text">Uploading</span></div>
               <div class="bottombar-items">
-                <a class="bottombar-item active" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
+                <a class="bottombar-item" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
                 <a class="bottombar-item" href="#"><span class="bottombar-icon"><i class="ri-user-line"></i></span><span class="bottombar-label">Account</span></a>
                 <button class="bottombar-item bottombar-item--end" type="button"><span class="bottombar-icon"><i class="ri-search-line"></i></span><span class="bottombar-label">Search</span></button>
               </div>
@@ -445,7 +445,7 @@ public class FrameLayoutTests : ScriptTestBase
                 for (const id of ['card', 'round', 'tint', 'rtl']) {
                     out[id + '.items'] = px(cs(`#${id} .bottombar-items`).borderTopLeftRadius);
                     out[id + '.accessory'] = px(cs(`#${id} .bottombar-accessory`).borderTopLeftRadius);
-                    out[id + '.active'] = px(cs(`#${id} .bottombar-item.active`).borderTopLeftRadius);
+                    out[id + '.active'] = px(cs(`#${id} .bottombar-item[aria-current]`).borderTopLeftRadius);
                     const end = cs(`#${id} .bottombar-item--end`);
                     out[id + '.endLeft'] = px(end.borderTopLeftRadius);
                     out[id + '.endRight'] = px(end.borderBottomRightRadius);

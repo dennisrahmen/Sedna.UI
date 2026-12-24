@@ -21,7 +21,7 @@
       { "page": "/nav#active-link", "role": "part" },
       { "page": "/frame#full-shell", "role": "part" }
     ],
-    "how": "A .nav in the .sidebar, one .nav-link per page with an icon and its label, sections under a .nav-section-label and folding groups as .nav-group. ActiveLink marks the current page with .active and aria-current.",
+    "how": "A .nav in the .sidebar, one .nav-link per page with an icon and its label, sections under a .nav-section-label and folding groups as .nav-group. ActiveLink marks the current page with aria-current.",
     "avoid": "A link without an icon, which the collapsed rail leaves as a blank box."
   },
   {

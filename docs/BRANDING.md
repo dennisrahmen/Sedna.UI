@@ -507,8 +507,8 @@ affordance.
 **Sidebar.** The active item takes a coral left indicator plus `--brand-tint` as a background. On the
 navy field that is the mark's exact relationship.
 
-**Focus.** Every focusable control shows a ring built from the `--brand-ring-*` family. Because those
-are mixed from `--brand-solid`, the ring follows the main colour `--brand` automatically. Never remove it.
+**Focus.** Every focusable control shows a 2px ring in `--focus-ring`. Because that is
+`--brand-soft`, the ring follows the main colour `--brand` automatically. Never remove it.
 
 **Tables.** Header takes `--table-head-bg`. Numeric columns are mono and right-aligned. Status is a
 badge, never a coloured cell background.

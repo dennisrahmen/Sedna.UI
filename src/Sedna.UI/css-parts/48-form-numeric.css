@@ -28,6 +28,7 @@
     --range-track: 4px;
     --range-on: var(--control-on);
     appearance: none;
+    margin: 0;
     inline-size: 100%;
     block-size: calc(var(--range-thumb) + 4px);
     background: none;
@@ -54,8 +55,8 @@
     border-radius: 50%;
 }
 .form-range:focus-visible { outline: none; }
-.form-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--focus-ring); }
-.form-range:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
+.form-range:focus-visible::-webkit-slider-thumb { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.form-range:disabled { --range-on: var(--disabled-fg); cursor: not-allowed; }
 
 /* The value readout beside a range. Tabular and fixed-width, so the track does not
    shift as the number's width changes while dragging. A label in a row, so it is
@@ -125,12 +126,12 @@
 .form-range-box:has(> .form-range[data-state="warn"]) { --range-on: var(--field-border-warn); }
 .form-range-box:has(> .form-range[aria-invalid="true"]) { --range-on: var(--field-border-danger); }
 
-/* The track, with the fill as a hard-stopped gradient from the low thumb's leading edge
-   to the high thumb's trailing edge, so the fill meets each thumb wherever it is. One
+/* The track, with the fill as a hard-stopped gradient from the centre of the low thumb to
+   the centre of the high one, so the fill ends under each thumb wherever it is. One
    input fills from the start of the track. Painted before the inputs, under them. */
 .form-range-box::before {
-    --range-from: calc(var(--range-start) * (100% - var(--range-thumb)));
-    --range-to: calc(var(--range-thumb) + var(--range-end) * (100% - var(--range-thumb)));
+    --range-from: calc(var(--range-thumb) / 2 + var(--range-start) * (100% - var(--range-thumb)));
+    --range-to: calc(var(--range-thumb) / 2 + var(--range-end) * (100% - var(--range-thumb)));
     content: "";
     grid-area: 2 / 1;
     block-size: var(--range-track);
@@ -155,8 +156,7 @@
     z-index: calc(1 + min(1, round(down, var(--range-start) * 2, 1)));
 }
 .form-range-box > .form-range::-webkit-slider-runnable-track { background: none; }
-.form-range-box > .form-range:disabled { opacity: 1; }
-.form-range-box:has(> .form-range:disabled) { opacity: var(--disabled-opacity); }
+.form-range-box:has(> .form-range:disabled) { --range-on: var(--disabled-fg); --range-ink: var(--disabled-fg); }
 
 /* Two inputs lie over each other, so neither may take a press meant for the other:
    only the thumbs take the pointer. A read-only range takes none (69-busy.css). */
@@ -173,7 +173,7 @@
     justify-content: space-between;
     padding-inline: calc(var(--range-thumb) / 2);
     margin-block-start: var(--space-1);
-    color: var(--muted);
+    color: var(--range-ink, var(--muted));
     font-size: var(--text-2);
     line-height: round(1.4em, 2px);
     font-variant-numeric: tabular-nums;
@@ -197,6 +197,19 @@
     border-inline-start: 1px solid var(--border-strong);
 }
 
+/* A label at an end of the track stands inside it rather than half past it; its mark stays
+   on the thumb's centre. */
+.form-range-box:not(.form-range-box--vertical) > .form-range-ticks > option:first-child {
+    align-items: flex-start;
+    text-indent: calc(-1 * var(--range-thumb) / 2);
+}
+.form-range-box:not(.form-range-box--vertical) > .form-range-ticks { padding-inline-end: 0; }
+.form-range-box:not(.form-range-box--vertical) > .form-range-ticks > option:last-child {
+    align-items: flex-end;
+    inline-size: calc(var(--range-thumb) / 2);
+}
+.form-range-box:not(.form-range-box--vertical) > .form-range-ticks > option:last-child::before { align-self: flex-start; }
+
 /* The value over its thumb, in the first row: as far along as its value, less the
    half thumb the track gives up at each end, and centred there. */
 .form-range-bubble {
@@ -214,7 +227,7 @@
     align-content: center;
     text-align: center;
     background: var(--tip-bg);
-    color: var(--tip-fg);
+    color: var(--range-ink, var(--tip-fg));
     border: 1px solid var(--tip-border);
     border-radius: var(--radius-surface);
     font-size: var(--text-3);
@@ -298,16 +311,12 @@
 .stepper .btn:focus-visible { position: relative; z-index: 1; }
 
 /* ── Date and time ──────────────────────────────────────────────────────────
-   `.form-input` already covers the box. What needs naming is the calendar picker
-   icon, which is a UA glyph in its own colour and is invisible on a dark surface
-   until it is inverted. `color-scheme` (set on <html> from --color-scheme) is what
-   makes the picker panel itself dark; this is only the trigger glyph. */
+   `.form-input` already covers the box. `color-scheme` (set on <html> from --color-scheme)
+   makes the picker panel follow the theme, and its icon with it: a light glyph on dark, a
+   dark one on light. */
 .form-input::-webkit-calendar-picker-indicator {
     cursor: pointer;
-    opacity: 0.55;
-    /* Not a colour: a filter on a UA glyph we cannot recolour. It flips with the
-       theme through the token below rather than being hard-coded to one direction. */
-    filter: invert(var(--picker-invert));
+    opacity: 0.7;
 }
 .form-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 
@@ -323,4 +332,28 @@
 .form-input::-webkit-date-and-time-value {
     text-align: start;
     min-height: 1.4em;
+}
+/* WebKit gives the value the height of a line box of its own, which stood the small and the large
+   tier two pixels over their height: the tier is the height, and the value is centred in it. */
+.form-input--sm:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]),
+.form-input--lg:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+    padding-block: 0;
+    align-content: center;
+}
+/* A disabled date is written in the disabled ink. WebKit fades the parts inside it as well. */
+.form-input:disabled::-webkit-datetime-edit,
+.form-input:disabled::-webkit-datetime-edit-fields-wrapper,
+.form-input:disabled::-webkit-datetime-edit-text,
+.form-input:disabled::-webkit-datetime-edit-year-field,
+.form-input:disabled::-webkit-datetime-edit-month-field,
+.form-input:disabled::-webkit-datetime-edit-week-field,
+.form-input:disabled::-webkit-datetime-edit-day-field,
+.form-input:disabled::-webkit-datetime-edit-hour-field,
+.form-input:disabled::-webkit-datetime-edit-minute-field,
+.form-input:disabled::-webkit-datetime-edit-second-field,
+.form-input:disabled::-webkit-datetime-edit-meridiem-field,
+.form-input:disabled::-webkit-date-and-time-value {
+    opacity: 1;
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
 }

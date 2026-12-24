@@ -105,7 +105,7 @@ public class UnitsTests
     private static readonly string[] DrawnMarks =
     [
         // A dot, a tick, a bar or a chevron drawn on a pseudo-element or an empty element. No text sits in it.
-        ".bottombar--icons .bottombar-item.active::after, .bottombar--icons .bottombar-item[aria-current=\"page\"]::after",
+        ".bottombar--icons .bottombar-item[aria-current]:not([aria-current=\"false\"])::after",
         ".btn[aria-busy=\"true\"]::after",
         ".cal-day--marked::after",
         ".cal-now::before",
@@ -113,7 +113,6 @@ public class UnitsTests
         ".choice-tile:has(> input:checked)::after",
         ".count-badge:empty",
         ".form-check input[type=\"radio\"]:checked::after",
-        ".form-combo-option::before",
         ".form-combo-option[aria-selected=\"true\"]::after",
         ".form-select::picker-icon",
         ".inbox-item--unread .inbox-item-time::before",
@@ -141,7 +140,6 @@ public class UnitsTests
         ".chart-tip-swatch",
         ".chat-feedback-sep",
         ".chat-typing > i",
-        ".chip--lg .chip-dot",
         ".chip--sm .chip-dot",
         ".chip-dot",
         ".confidence-bars",
@@ -191,6 +189,12 @@ public class UnitsTests
         ".listbox",
         ".switch input[type=\"checkbox\"]",
         ".tree-check",
+        // A round icon button inside another control: as tall as that control's text tier less a hairline gap,
+        // in rem with it, and there is an icon in it and no text.
+        ".chip--lg .chip-dismiss",
+        ".chip-dismiss",
+        ".search-clear",
+        ".th-filter",
     ];
 
     private static readonly string[] Images =
@@ -259,7 +263,7 @@ public class UnitsTests
         ".avatar-presence:has(> .avatar--lg)|--presence-size",
         ".bare-brand .brand-logo|height",
         ".bare-brand .brand-logo|width",
-        ".bottombar--icons .bottombar-item.active::after, .bottombar--icons .bottombar-item[aria-current=\"page\"]::after|width",
+        ".bottombar--icons .bottombar-item[aria-current]:not([aria-current=\"false\"])::after|width",
         ".bottombar-item|min-width",
         ".bottombar-meter|flex",
         ".brand-logo|height",
@@ -274,7 +278,7 @@ public class UnitsTests
         ".choice-tile:has(> input:checked)::after|inline-size",
         ".confidence-bars > i:nth-child(3)|block-size",
         ".confidence-bars|block-size",
-        ".deck-dot--active, .deck-dot[aria-current]|width",
+        ".deck-dot[aria-current]:not([aria-current=\"false\"])|width",
         ".empty-state--page.empty-state--pending > .spinner, .empty-state--page.empty-state--pending > .spinner--lg|height",
         ".empty-state--page.empty-state--pending > .spinner, .empty-state--page.empty-state--pending > .spinner--lg|width",
         ".empty-state--pending > .spinner, .empty-state--pending > .spinner--lg|height",
@@ -359,6 +363,12 @@ public class UnitsTests
         ".voice-stage|inline-size",
         ".workflow-fork--decision::after|block-size",
         ".workflow-fork--decision::after|inline-size",
+        // Half of what is left of a row beside the switch's track, which is drawn.
+        ".switch:has(> .choice-text)|--choice-shift",
+        // The least a target may be, whatever the text size.
+        ".topbar > .topbar-btn:not(.topbar-btn--start)|min-width",
+        ":root|--choice-size",
+        ":root|--tick-size",
         ":root|--touch-target",
     ];
 

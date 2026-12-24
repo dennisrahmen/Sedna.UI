@@ -121,20 +121,20 @@ public class BoxedSectionTests : ScriptTestBase
         const string State = """
             () => {
                 const b = document.getElementById('body');
-                return [getComputedStyle(b).opacity, String(b.hasAttribute('inert')), getComputedStyle(document.getElementById('list')).display];
+                return [(getComputedStyle(b).getPropertyValue('--fg') === getComputedStyle(document.documentElement).getPropertyValue('--disabled-fg') ? 'dimmed' : 'plain') + ' ' + getComputedStyle(b).opacity, String(b.hasAttribute('inert')), getComputedStyle(document.getElementById('list')).display];
             }
             """;
-        Assert.Equal(["1", "false", "flex"], await page.EvaluateAsync<string[]>(State));
+        Assert.Equal(["plain 1", "false", "flex"], await page.EvaluateAsync<string[]>(State));
 
         await page.Locator("#on").UncheckAsync();
         await page.Locator("#off2").CheckAsync();
         await page.WaitForFunctionAsync("() => document.getElementById('body').hasAttribute('inert')");
-        Assert.Equal(["0.45", "true", "none"], await page.EvaluateAsync<string[]>(State));
+        Assert.Equal(["dimmed 1", "true", "none"], await page.EvaluateAsync<string[]>(State));
 
         // The control in the legend is not in the inert body: it still turns the box back on.
         await page.Locator("#on").CheckAsync();
         await page.WaitForFunctionAsync("() => !document.getElementById('body').hasAttribute('inert')");
-        Assert.Equal("1", (await page.EvaluateAsync<string[]>(State))[0]);
+        Assert.Equal("plain 1", (await page.EvaluateAsync<string[]>(State))[0]);
         Assert.Empty(errors);
     }
 

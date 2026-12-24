@@ -313,7 +313,7 @@ public class GraphScreenTests : GraphTestBase
 
     /// <summary>Whether the graph's focus ring is drawn — the frame's inset shadow.</summary>
     private static Task<bool> Ringed(IPage page) =>
-        Eval<bool>(page, "() => getComputedStyle(document.getElementById('g'), '::after').boxShadow !== 'none'");
+        Eval<bool>(page, "() => getComputedStyle(document.getElementById('g'), '::after').outlineStyle === 'solid'");
 
     [Fact]
     public async Task A_tap_on_the_canvas_focuses_the_graph_without_its_ring_until_a_key_is_pressed()

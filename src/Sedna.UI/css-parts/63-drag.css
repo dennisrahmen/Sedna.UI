@@ -110,7 +110,6 @@
 .drag-item > .btn:last-child,
 .drag-item > .btn-group:last-child { margin-inline-start: auto; }
 .drag-item:has(> .drag-handle) { padding-inline-start: var(--space-2); }
-.drag-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .drag-item[aria-disabled="true"] {
     background: var(--surface-soft);
     color: var(--muted);
@@ -132,7 +131,7 @@
    of its holder's local stacking (3), and the holder isolates it, so a positioned layer
    of the app's beside it at 2 or below lies under the grip, and the grip never paints
    over a pinned column or a sticky header around its row. */
-:where(:has(> .drag-handle)) { isolation: isolate; }
+:where(:not(:root):has(> .drag-handle)) { isolation: isolate; }
 .drag-handle {
     position: relative;
     z-index: 3;
@@ -153,7 +152,6 @@
     line-height: 1;
 }
 .drag-handle:hover { background: var(--bg-hover); color: var(--fg); }
-.drag-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 [aria-disabled="true"] > .drag-handle { color: var(--muted); background: none; }
 
 /* ── A board of lanes ───────────────────────────────────────────────────────

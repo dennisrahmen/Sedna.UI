@@ -25,17 +25,13 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class TableModalLayoutTests : ScriptTestBase
 {
-    [Theory]
-    [InlineData("div")]
-    [InlineData("dialog")]
-    public async Task A_tall_modal_keeps_its_header_and_footer_and_scrolls_only_the_body(string form)
+    [Fact]
+    public async Task A_tall_modal_keeps_its_header_and_footer_and_scrolls_only_the_body()
     {
         if (NoBrowser) return;
 
-        // Both markup forms, because they fail differently: the div is centred by the
-        // backdrop's `align-items: center`, and the <dialog> arrives with a UA
-        // `max-height` of its own plus a <form> wrapper whose box would otherwise leave
-        // the panel with one flex item and nothing to scroll.
+        // The <dialog> arrives with a UA `max-height` of its own plus a <form> wrapper whose
+        // box would otherwise leave the panel with one flex item and nothing to scroll.
         var rows = string.Concat(Enumerable.Range(1, 40)
             .Select(i => $"""<div class="form-field"><label class="form-label">Field {i}</label>"""
                        + """<input class="form-input" /></div>"""));
@@ -46,21 +42,19 @@ public class TableModalLayoutTests : ScriptTestBase
             <div class="modal-footer"><button class="btn btn--brand btn--solid" id="save" type="button">Save</button></div>
             """;
 
-        var body = form == "dialog"
-            ? $"""<dialog class="modal" id="m" aria-labelledby="t"><form method="dialog">{panel}</form></dialog>"""
-            : $"""<div class="modal-backdrop"><div class="modal" id="m">{panel}</div></div>""";
+        var body = $"""<dialog class="modal" id="m" aria-labelledby="t"><form method="dialog">{panel}</form></dialog>""";
 
         var (page, _) = await OpenStyled(body);
         await page.SetViewportSizeAsync(1000, 700);
-        if (form == "dialog") await Js.Run(page, "() => { sednaUi.modal.show('m'); }");
+        await Js.Run(page, "() => { sednaUi.modal.show('m'); }");
 
         var viewport = page.ViewportSize!;
         var header = (await page.Locator(".modal-header").BoundingBoxAsync())!;
         var footer = (await page.Locator(".modal-footer").BoundingBoxAsync())!;
 
-        Assert.True(header.Y >= -2, $"{form}: the header is {header.Y}px above the viewport.");
+        Assert.True(header.Y >= -2, $"The header is {header.Y}px above the viewport.");
         Assert.True(footer.Y + footer.Height <= viewport.Height + 2,
-            $"{form}: the footer ends {footer.Y + footer.Height}px down a {viewport.Height}px viewport.");
+            $"The footer ends {footer.Y + footer.Height}px down a {viewport.Height}px viewport.");
 
         // The Save button has to be reachable without scrolling the page, which is the
         // user-visible form of the bug.
@@ -73,7 +67,7 @@ public class TableModalLayoutTests : ScriptTestBase
             () => { const b = document.querySelector('.modal-body');
                     return b.scrollHeight > b.clientHeight + 1; }
             """);
-        Assert.True(scrolls, $"{form}: the modal body is not scrollable.");
+        Assert.True(scrolls, "The modal body is not scrollable.");
     }
 
     [Fact]

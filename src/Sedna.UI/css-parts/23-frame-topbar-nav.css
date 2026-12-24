@@ -5,7 +5,7 @@
 
      <header class="topbar">
        <nav class="topbar-nav" aria-label="Areas">
-         <a class="topbar-nav-link active" href="/orders" aria-current="page">Orders</a>
+         <a class="topbar-nav-link" href="/orders" aria-current="page">Orders</a>
          <a class="topbar-nav-link" href="/stock">Stock</a>
        </nav>
        <div class="topbar-spacer"></div>
@@ -15,8 +15,7 @@
    Links, never .tabs. An area is a place with an address, and .tabs swap a region
    of one page — a tab that changes the URL is a link wearing a control's clothes.
 
-   The current area is `.active`, which is what ActiveLink.CssClass appends, and
-   `aria-current="page"` is styled the same so either one on its own reads right.
+   The current area is the link with `aria-current="page"`, which ActiveLink.AriaCurrent answers.
    Give the area's link the address the area's pages share as a prefix, and
    ActiveLink's prefix match lights it up on every page inside it.
 
@@ -50,9 +49,8 @@
 }
 .topbar-nav-link i { font-size: var(--text-6); }
 .topbar-nav-link:hover { color: var(--topbar-fg); text-decoration: none; }
-.topbar-nav-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
-.topbar-nav-link.active,
-.topbar-nav-link[aria-current="page"] {
+.topbar-nav-link:focus-visible { outline-offset: var(--focus-ring-inset); }
+.topbar-nav-link[aria-current]:not([aria-current="false"]) {
     border-bottom-color: var(--tab-indicator);
     color: var(--topbar-fg);
 }

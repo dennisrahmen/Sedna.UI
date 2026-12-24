@@ -23,8 +23,7 @@
         to <code>sednaUi.tabs</code> — clicking, arrow keys, <kbd>Home</kbd>/<kbd>End</kbd>, showing
         the matching <code>aria-controls</code> panel, and the roving <code>tabindex</code> that
         makes <kbd>Tab</kbd> step over the whole tablist. Mark the selected tab with
-        <code>aria-selected="true"</code> rather than <code>.tab--active</code>, which is for a
-        strip that is genuinely not a tablist. An app driving its tabs from C# uses
+        <code>aria-selected="true"</code>. An app driving its tabs from C# uses
         <code>data-tabs="managed"</code> instead — below.
     </p>
     <p>
@@ -90,13 +89,22 @@
     </p>
 </CatExample>
 
+<CatExample TExample="Examples.Tabs.Vertical" Title="Tabs down the side" Demo="ex-demo--block">
+    <p>
+        <code>aria-orientation="vertical"</code> on the tablist stands the tabs in a column beside their
+        panel &mdash; the sections of a settings page. The attribute is all there is to it: it lays the
+        strip out, and it turns the arrow keys to <kbd>↑</kbd> and <kbd>↓</kbd>.
+        <a href="/content-layout"><code>.sedna-split</code></a> holds the two side by side, and one above the other where there is no
+        room.
+    </p>
+</CatExample>
+
 <CatExample TExample="Examples.Tabs.LinkStrip" Title="Strip of links" Demo="ex-demo--block">
     <p>
         The same look over a row of <code>&lt;a&gt;</code>s to other addresses &mdash; a record's
         sections, each a page of its own. This is not a tablist: there is no panel to swap and no
         arrow-key contract, so it is a <code>&lt;nav&gt;</code> with an <code>aria-label</code>,
-        <code>.tab--active</code> marks the current page and <code>aria-current="page"</code> is
-        what announces it, as <code>ActiveLink</code> writes both. Leave <code>role</code> and
+        <code>aria-current="page"</code> marks the current page, as <code>ActiveLink</code> writes it. Leave <code>role</code> and
         <code>data-tabs</code> off.
     </p>
 </CatExample>

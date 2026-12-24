@@ -92,7 +92,8 @@
 .form-code--lg { --code-cell: var(--control-height-lg); font-size: var(--text-9); }
 .form-code:has(> .form-code-input:focus) {
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--field-ring);
+    outline: var(--focus-ring-width) solid var(--field-ring);
+    outline-offset: 0;
 }
 .form-code:has(> .form-code-input:disabled) {
     --code-edge: var(--disabled-border);
@@ -102,10 +103,8 @@
     cursor: not-allowed;
 }
 .form-code:has(> .form-code-input[data-state="warn"]) { --code-edge: var(--field-border-warn); border-color: var(--field-border-warn); }
-.form-code:has(> .form-code-input[data-state="warn"]:focus) { box-shadow: 0 0 0 2px var(--focus-ring); }
 /* Rejected after unusual, as the other fields have it: a value both gets the rejected edge. */
 .form-code:has(> .form-code-input[aria-invalid="true"]) { --code-edge: var(--field-border-danger); border-color: var(--field-border-danger); }
-.form-code:has(> .form-code-input[aria-invalid="true"]:focus) { box-shadow: 0 0 0 2px var(--focus-ring); }
 .form-code-input::placeholder { color: var(--placeholder); }
 
 /* ── A code to read out ────────────────────────────────────────────────────

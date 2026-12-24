@@ -99,8 +99,7 @@
 
     <CatSnippet Name="Index/Rebrand.css" Title="Brand stylesheet">
         <p>
-            <code>--brand-tint</code>, <code>--brand-ring</code>, <code>--brand-ring-soft</code>,
-            <code>--brand-ring-check</code> and <code>--brand-glow</code> are mixed from
+            <code>--brand-tint</code> and <code>--brand-glow</code> are mixed from
             <code>--brand-solid</code>, which follows <code>--brand</code> in both variants. Set them only to change the alpha the
             library chose.
         </p>
@@ -130,8 +129,7 @@
 
     <CatExample TExample="Examples.Interop.ActiveNavLink" Title="Current page link" Demo="ex-demo--block">
         <p>
-            The one thing markup cannot express. <code>Nav.CssClass(href)</code> appends
-            <code>active</code> and <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or
+            The one thing markup cannot express. <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or
             null; matching drops the query string and the fragment, ignores a trailing slash, and
             requires a prefix match to end on a path segment, so <strong>the link to the root needs
             <code>NavLinkMatch.All</code></strong> or it is active everywhere.

@@ -140,8 +140,8 @@ public class TreeLayoutTests : ScriptTestBase
             () => ({
                 focused: document.activeElement.id,
                 item: getComputedStyle(document.getElementById('open')).outlineStyle,
-                row: getComputedStyle(document.querySelector('#open > .tree-row')).boxShadow,
-                child: getComputedStyle(document.querySelector('#child > .tree-row')).boxShadow
+                row: getComputedStyle(document.querySelector('#open > .tree-row')).outlineStyle,
+                child: getComputedStyle(document.querySelector('#child > .tree-row')).outlineStyle
             })
             """);
         Assert.Equal("open", m.GetProperty("focused").GetString());

@@ -439,13 +439,13 @@ One thing markup cannot express is which navigation link is the current page. Th
 ```razor
 @using Sedna.UI
 
-<a class="@Nav.CssClass("queue")" aria-current="@Nav.AriaCurrent("queue")" href="queue">
+<a class="nav-link" aria-current="@Nav.AriaCurrent("queue")" href="queue">
     <i class="ri-inbox-line"></i><span>Queue</span>
 </a>
 ```
 
-`CssClass` appends `active`; `AriaCurrent` returns `"page"` or null, which Blazor omits — the class
-colours the item, `aria-current` is what is announced. Matching drops the query string and the fragment,
+`AriaCurrent` returns `"page"` or null, which Blazor omits; the stylesheet paints the attribute, so
+what is announced and what is seen are one thing. Matching drops the query string and the fragment,
 ignores a trailing slash, and requires a prefix match to end on a path segment, so `/queue` does not
 light up on `/queue-archive`. **The link to the app root needs `NavLinkMatch.All`**, or it is active
 everywhere.

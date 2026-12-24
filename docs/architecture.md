@@ -87,7 +87,7 @@ What the package ships that markup cannot express:
 
 | Member | Purpose |
 |---|---|
-| `ActiveLink.IsActive` / `CssClass` / `AriaCurrent` | Which navigation link is the current page |
+| `ActiveLink.IsActive` / `AriaCurrent` | Which navigation link is the current page |
 | `SednaSort` | Which column a table is sorted by: `AriaSort(column)`, `Toggle(column)`, `ToQuery()` / `FromQuery()` |
 | `SednaPager.Window(current, total, edge, around)` | Which page numbers and gaps a `.pagination` shows, with a constant slot count |
 | `SednaTabs.Tab` / `Panel` | A managed tablist's `role`, ids, `aria-selected`, `tabindex` and `hidden` |
@@ -209,9 +209,10 @@ declaration. The library uses none, and a test enforces it.
 
 ## Focus rings
 
-Every focus ring in the library is a `box-shadow` in a brand ring token, never an `outline`.
-`71-forced-colors.css` restates each one as an `outline`, because `box-shadow` is not painted in
-forced colours.
+Every focus ring in the library is one `outline`, `--focus-ring-width` wide in `--focus-ring`. It stands
+`--focus-ring-offset` off the control, or `--focus-ring-inset` inside one whose box is clipped. A field
+that is typed or picked into rings on its own edge in `--field-ring`. Forced colours paint an outline, so
+nothing is restated for them.
 
 Two rules in `06-base-elements.css` decide when a ring appears at all:
 
@@ -229,7 +230,7 @@ A **roving-tabindex** widget is the exception the exclusions carve out: a `.tab`
 listbox option sits at `tabindex="-1"` and *is* reached, by arrow key. Every one of those is a control,
 so an interactive tag or any ARIA role keeps its ring.
 
-A **skip-link target** — `<main id="main" tabindex="-1">` — loses its ring, deliberately: it is a
+A **skip-link target** — `<main class="page" id="main" tabindex="-1">` — loses its ring, deliberately: it is a
 viewport-sized box that says nothing, `<main>` is not keyboard-operable, and the skip link itself keeps
 its ring while it is the focused control. To put it back, write `main:focus-visible { outline: … }` in
 your own stylesheet; it is unlayered and beats the library.
@@ -248,7 +249,7 @@ or a C# helper drives a widget, it writes the attribute itself; everywhere else 
 | Focus inside | `:focus-within`, on a field's or composer's frame | The browser |
 | Pressed (a toggle) | `[aria-pressed="true"]` — toggle buttons, segmented choices, swatches | The app; the script for a `data-reveal` and a `data-fullscreen` button |
 | Selected | `[aria-selected="true"]` — tabs, listbox options, the palette's and the search's rows, grid and tree rows | The script for `data-tabs`, the combo field, the palette, the header search, the grid, the tree and drag selection; the app elsewhere |
-| Current | `[aria-current]` with `page`, `true`, `date` or `location` — nav links, pager, calendar, contents | `ActiveLink` and `SednaPager` in C#; the script for scroll-spy contents (`location`); the app elsewhere |
+| Current | `[aria-current]` with `page`, `true`, `step`, `date` or `location` — nav links, tabs and chips that are links, pager, deck dots, calendar, contents | `ActiveLink` and `SednaPager` in C#; the script for scroll-spy contents (`location`); the app elsewhere |
 | Expanded | `[aria-expanded="true"]` — a menu's, popover's, combo's or area rail's trigger, a tree item, a fold | The script for every panel it opens; the app for one it opens itself |
 | Checked | `:checked`; `[aria-checked="true"]` and `"mixed"` on a tree's checkboxes | The browser; the script for the tree |
 | Invalid | `[aria-invalid="true"]` — fields, code and numeric inputs, table cells | The app, from its validation; the script for an e-mail combo (`data-combo-validate="email"`) holding an address that is not one |
@@ -293,9 +294,9 @@ and everything behind it is inert, so the script does nothing and does not cance
   declarations.
 - An app redefines tokens in its own stylesheet, loaded after the library. Normally the `--brand*` family,
   `--accent` and `--sidebar-active`.
-- Some tokens are derived from others rather than restated. `--brand-tint`, `--brand-ring`,
-  `--brand-ring-soft`, `--brand-ring-check` and `--brand-glow` are `color-mix()` of `--brand-solid`, which
-  follows `--brand`, so redefining `--brand` carries all five. An app may still pin any of them to change the alpha.
+- Some tokens are derived from others rather than restated. `--brand-tint`, `--brand-tint-strong`,
+  `--brand-tint-active` and `--brand-glow` are `color-mix()` of `--brand-solid`, which
+  follows `--brand`, so redefining `--brand` carries all four. An app may still pin any of them to change the alpha.
   A derived token serialises through `getComputedStyle` as `color(srgb …)` rather than `rgba(…)`; the
   painted result is unchanged, but a tool that compares computed-style *strings* will report a difference
   where there is none.
@@ -601,12 +602,10 @@ A panel's primary action is a filled button in its semantic colour.
 
 | Layer | z-index | What sits there |
 |---|---|---|
-| Local stacking inside a component | 0, 1, 2, 3 | **not the overlay scale** — see the note below |
+| Local stacking inside a component | -1, 0, 1, 2, 3 | **not the overlay scale** — see the note below |
 | Topbar | 60 | `.topbar`, `.fab`, `.back-to-top`, a stuck `.page-head--collapse` |
 | User widget | 200 | `.user-widget` |
-| Drawer scrim | 480 | `.drawer-scrim` |
 | Drawer panel | 490 | `.drawer`, `.modal--floating` |
-| Modal backdrop | 500 | `.modal-backdrop` |
 | Spotlight | 510 | `.spotlight-hole`, `.spotlight-tip` |
 | Popover, dropdown menu | 550 | `.menu`, `.search-panel`, `.popover`, `.form-combo-panel`, the user widget's own panel, an opened `.page-toc--rail` |
 | Toast | 600 | `.toast-stack` |
@@ -672,7 +671,7 @@ What the flat list does not say:
   `.spotlight-hole` and `.spotlight-tip` into the top layer after the dialog, as manual popovers, and
   moves the bubble into the dialog — everything outside an open modal dialog is inert, and inertness
   follows the DOM rather than the paint order, so raising alone leaves the bubble visible and dead.
-  Rung 510 is what applies to every other step, including one over a `.modal-backdrop` div at 500.
+  Rung 510 is what applies to every other step.
 - **The library's toast stack leaves the scale too.** `sednaUi.toast` makes its `.toast-stack` a
   manual popover and re-shows it for every toast, so it is promoted above any dialog opened since.
   While a modal `<dialog>` is open the stack is moved into the one on top — for the spotlight's reason:

@@ -167,8 +167,6 @@
     --workflow-axis-y: 0;
     --workflow-dir-x: 1;
     --workflow-dash-angle: calc(90deg * var(--workflow-axis-x) + 180deg * var(--workflow-axis-y));
-    --workflow-start-x: 0%;
-    --workflow-end-x: 100%;
     --workflow-start-side: left;
     --workflow-end-side: right;
     --workflow-mirror: 0;
@@ -239,7 +237,7 @@
     /* The wires' z-index stays inside the diagram. */
     isolation: isolate;
 }
-.workflow:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.workflow:focus-visible { outline-offset: var(--focus-ring-inset); }
 .workflow--grid {
     background-image: radial-gradient(circle, var(--border) 1px, transparent 1.5px);
     background-size: 16px 16px;
@@ -434,14 +432,11 @@
    <button> or an <a>, with spans inside. Pressed is the one on show. */
 :is(a, button).workflow-node { cursor: pointer; }
 :is(a, button).workflow-node:hover { border-color: var(--border-hover); }
-:is(a, button).workflow-node:focus-visible { outline: none; --workflow-ring: 0 0 0 2px var(--focus-ring); }
 .workflow-node[aria-pressed="true"] { --workflow-ring: 0 0 0 2px var(--selected); }
 /* Pressed and focused: the focus ring stands outside the selected one with a gap of the surface
    between, as a swatch's does — where --selected and --focus-ring are one colour, two rings of it
    side by side are one thicker ring and say nothing about focus. */
-:is(a, button).workflow-node[aria-pressed="true"]:focus-visible {
-    --workflow-ring: 0 0 0 2px var(--selected), 0 0 0 4px var(--surface-here), 0 0 0 6px var(--focus-ring);
-}
+:is(a, button).workflow-node[aria-pressed="true"]:focus-visible { outline-offset: calc(2px + var(--focus-ring-offset)); }
 
 .workflow-node-head {
     display: grid;
@@ -1600,7 +1595,7 @@
    block container: its line is trimmed to its capitals, and the row's centring then centres them in every font, where it would
    centre the font's whole line box (which an engine that rounds ascent and descent draws a pixel or more high). Only a span or a
    strong with no class and nothing in it; the box is the line's own, as the padding gives back what the trim took. */
-:where(.workflow-label, .workflow-loop-count) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+:where(.workflow-label, .workflow-loop-count) > :where(span, strong):where(:not([class]), [class=""]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

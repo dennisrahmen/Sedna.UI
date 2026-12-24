@@ -93,19 +93,11 @@ public partial class ScrollerContainmentTests : ScriptTestBase
         Assert.True(r[2] > r[3], "the column does not scroll.");
     }
 
-    private static IEnumerable<string> Split(string selector)
-    {
-        var text = string.Join(' ', selector.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (text.StartsWith(":where(", StringComparison.Ordinal) && text.EndsWith(')')) text = text[7..^1];
-        int depth = 0, from = 0;
-        for (var i = 0; i < text.Length; i++)
-        {
-            if (text[i] is '(' or '[') depth++;
-            else if (text[i] is ')' or ']') depth--;
-            else if (text[i] == ',' && depth == 0) { yield return text[from..i].Trim(); from = i + 1; }
-        }
-        yield return text[from..].Trim();
-    }
+    /// <summary>The selectors of a list, each without the <c>:where()</c> that takes its weight away.</summary>
+    private static IEnumerable<string> Split(string selector) =>
+        Assets.SplitSelectors(Assets.Squash(selector))
+            .SelectMany(s => s.StartsWith(":where(", StringComparison.Ordinal) && s.IndexOf(')', StringComparison.Ordinal) == s.Length - 1
+                ? Assets.SplitSelectors(s[7..^1]) : [s]);
 
     [Theory]
     [InlineData("sedna-scroll-x")]

@@ -70,9 +70,8 @@ public class BeamTests : ScriptTestBase
         var resting = await page.EvaluateAsync<string>(Style("field", "boxShadow"));
         Assert.NotEqual("none", resting);
 
-        // The field eases its shadow in, so the ring is waited for rather than read at once.
         await page.FocusAsync("#field");
-        await page.WaitForFunctionAsync($"() => ({Style("field", "boxShadow")})().includes('0px 0px 0px 2px')");
+        await page.WaitForFunctionAsync($"() => ({Style("field", "outlineStyle")})() === 'solid'");
         Assert.Contains("0px 0px 18px -4px", await page.EvaluateAsync<string>(Style("field", "boxShadow")), StringComparison.Ordinal);
         Assert.Equal("none", await page.EvaluateAsync<string>(Style("field", "animationName")));
     }

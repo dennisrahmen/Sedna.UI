@@ -64,7 +64,7 @@
     color: var(--muted-here, var(--muted));
     font-size: var(--text-2);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     line-height: round(1.4em, 2px);
     text-transform: uppercase;
 }
@@ -295,7 +295,15 @@
 }
 /* A scroller the keyboard can reach rings inside itself: it is clipped by the card or the frame it
    sits in, and its own overflow cuts a ring drawn outside it. */
-:is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .page, .card-body, .code-block pre):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.sedna-scroll:focus-visible,
+.sedna-scroll-x:focus-visible,
+.sedna-scroll-fit[data-scroll-fit]:focus-visible,
+.page:focus-visible,
+.card-body:focus-visible,
+.modal-body:focus-visible,
+.drawer-body:focus-visible,
+.output:focus-visible,
+.code-block pre:focus-visible { outline-offset: var(--focus-ring-inset); }
 
 /* ── State ──────────────────────────────────────────────────────────────────
    The `hidden` attribute hides, whatever class the element carries. The browser hides
@@ -314,8 +322,9 @@
 .sedna-invisible { visibility: hidden; }
 
 /* Marks a block as busy without removing it. Pair it with aria-busy="true", which is
-   what is announced; this only stops the reader interacting with stale content. */
-.sedna-busy { opacity: 0.55; pointer-events: none; }
+   what is announced; this stops the reader interacting with
+   stale content and runs the bar of 69-busy.css along its top. */
+.sedna-busy { pointer-events: none; }
 
 /* For something unavailable that is NOT a <button>, <input> or <a> — those have the
    `disabled` attribute, which is announced and removes them from the tab order, and

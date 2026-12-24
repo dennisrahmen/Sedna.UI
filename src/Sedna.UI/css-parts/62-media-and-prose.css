@@ -76,7 +76,7 @@
 .gallery > *:focus-visible { outline: none; }
 /* An outline inside the frame, over the picture: the button round it clips what is drawn past its
    edge, and a shadow inside would be painted under the picture. */
-.gallery > *:focus-visible .media-frame { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.gallery > *:focus-visible .media-frame { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
 /* Pictures that share one frame — the photos in a message, the ones on a card — two
    across with a hairline between them. The frame they sit in has the corners, so the
    pictures have none of their own. */
@@ -113,7 +113,6 @@
     overflow: hidden;
 }
 .link-preview:hover { border-color: var(--border-strong); text-decoration: none; }
-.link-preview:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .link-preview > img { width: 88px; height: 100%; object-fit: cover; }
 .link-preview-body {
     display: flex;
@@ -228,8 +227,7 @@
    its own content sets its minimum size. */
 .prose table { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
-.prose th:not(:has(*)),
-.prose td:not(:has(*)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
+.prose :is(th, td):not(:has(> *)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
 .prose th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 
 /* ── Redacted ───────────────────────────────────────────────────────────────
@@ -257,7 +255,7 @@
 }
 .redacted i { font-size: var(--text-4); }
 /* Centred on its capitals beside the icon: a monospace line sits high in its box (06-base-elements.css). */
-.redacted > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.redacted > span:not([class]):not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* ── Prose that arrived from somewhere else ─────────────────────────────────
    `.prose` sets the typography. This adds the CONTAINMENT, and the two are a

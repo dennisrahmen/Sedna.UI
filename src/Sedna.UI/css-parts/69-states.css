@@ -1,0 +1,241 @@
+/* ── The state layer ─────────────────────────────────────────────────────────
+   What hover, pressed, selected and disabled look like, once, for every control that has no
+   tones of its own. A component says what it looks like at rest, under the pointer and
+   chosen; this part gives it the other two, so no control can lack them:
+
+     pressed    a wash of its own ink over whatever fill it has — `--state-pressed` as a
+                background image, so a tint, a tone or a chosen row keeps its colour
+     disabled   --disabled-fg, no fill lifted under the pointer, and the `not-allowed` cursor,
+                for `disabled` and for `aria-disabled="true"` alike
+
+   Buttons and floating buttons have a pressed step per tone, in 69-tone.css; a list row's is
+   in 60-lists.css. The controls fade between their states in one time; a row of a list, a menu
+   or a table does not fade, because a fade lags behind a pointer that travels over many.
+
+   A new control is added to each list. StateLayerTests presses, disables and points at every
+   family in a browser, and fails on a class with a `:hover` that no list names.
+
+   The lists are written out: a list inside `:is()` as the target is tried on every element of
+   the page. */
+
+/* ── Pressed ─────────────────────────────────────────────────────────────── */
+.nav-link:active,
+.nav-area:active,
+:is(a, button).nav-status-card:active,
+.nav-link-tool:active,
+.user-signout:active,
+.sticky-group-toggle:active,
+.topbar-btn:active,
+.topbar-nav-link:active,
+:is(a, button, summary).user-trigger:active,
+.bottombar-item:active,
+.app-switcher-item:active,
+.modal-close:active,
+.toast-close:active,
+.page-banner-dismiss:active,
+.status-bar-action:active,
+.status-bar-dismiss:active,
+.search-clear:active,
+.input-clear:active,
+.input-reveal:active,
+.chip-dismiss:active,
+.search-item:active,
+.palette-item:active,
+.menu-item:active,
+.form-combo-btn:active,
+.form-combo-more:active,
+.form-combo-group-action:active,
+.md-tool:active,
+.value-trigger:active,
+.th-sort:active,
+.th-filter:active,
+.tab:active,
+.segmented-option:active,
+.page-link:active,
+.page-toc-link:active,
+.btn-bare:active,
+button.badge-more:active,
+.badge-copy:active,
+button.chart-key:active,
+.code-block-copy:active,
+.code-block-expand:active,
+.cal-pick:active,
+button.cal-mark:active,
+.cal-more:active,
+button.cal-weeknum:active,
+.datepicker-title:active,
+button.chat-reaction:active,
+.chat-replies:active,
+:is(a, button).chat-mention:active,
+:is(a, button).citation:active,
+.media-transcript-time:active,
+.spotlight-tip-exit:active,
+:is(a, button).file-cell:active,
+.drag-handle:active,
+:is(a, button).chip:active,
+.swatch:active,
+.choice-tile:active,
+.form-trigger:active,
+button.cal-day:active,
+:is(a, button).cal-event:active,
+:is(a, button).cal-block:active,
+:is(a, button).workflow-node:active,
+:is(a, button).source-card:active,
+a.link-preview:active,
+.chat-jump:active,
+.back-to-top:active,
+.lightbox-prev:active,
+.lightbox-next:active,
+button.chat-emoji:active,
+a.card:active,
+a.stat:active,
+.nav-group > summary:active,
+.accordion summary:active,
+.file-tile:has(> .file-tile-open:active),
+.inbox-item:has(.inbox-item-title:active),
+.dropzone:active {
+    background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
+}
+/* Not while it is disabled: nothing happens then. */
+.lightbox-prev:is(:disabled, [aria-disabled="true"]),
+.lightbox-next:is(:disabled, [aria-disabled="true"]),
+.swatch:is(:disabled, [aria-disabled="true"]) { background-image: none; }
+
+/* ── Disabled ────────────────────────────────────────────────────────────── */
+.nav-link:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.nav-area:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).nav-status-card:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.nav-link-tool:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.user-signout:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.sticky-group-toggle:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.topbar-btn:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.topbar-nav-link:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button, summary).user-trigger:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.bottombar-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.app-switcher-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.modal-close:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.toast-close:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.page-banner-dismiss:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.status-bar-action:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.status-bar-dismiss:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.search-clear:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.input-clear:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.input-reveal:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.chip-dismiss:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.search-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.palette-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.menu-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.form-combo-btn:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.form-combo-more:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.form-combo-group-action:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.md-tool:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.value-trigger:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.th-sort:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.th-filter:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.tab:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.page-link:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.page-toc-link:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.btn-bare:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+button.badge-more:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.badge-copy:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+button.chart-key:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.code-block-copy:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.code-block-expand:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.cal-pick:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+button.cal-mark:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.cal-more:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+button.cal-weeknum:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.datepicker-title:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+button.chat-reaction:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.chat-replies:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).chat-mention:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).citation:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.media-transcript-time:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.spotlight-tip-exit:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).file-cell:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.drag-handle:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active) {
+    background: none;
+    border-color: transparent;
+    color: var(--disabled-fg);
+    text-decoration: none;
+    cursor: not-allowed;
+}
+/* A control with a box of its own keeps the box, flat. */
+:is(a, button).chip:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.form-trigger:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+button.cal-day:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).cal-event:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).cal-block:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).workflow-node:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+:is(a, button).source-card:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+a.link-preview:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.chat-jump:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.back-to-top:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+button.chat-emoji:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+a.card[aria-disabled="true"]:is(*, :hover, :active),
+a.stat[aria-disabled="true"]:is(*, :hover, :active) {
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    color: var(--disabled-fg);
+    cursor: not-allowed;
+}
+/* An icon of its own colour goes with its control. */
+.menu-item:is(:disabled, [aria-disabled="true"]) > i,
+.nav-link:is(:disabled, [aria-disabled="true"]) > i,
+.nav-area:is(:disabled, [aria-disabled="true"]) > i,
+.form-trigger:is(:disabled, [aria-disabled="true"]) > i,
+.tab:is(:disabled, [aria-disabled="true"]) > i { color: inherit; }
+.btn-bare:is(:disabled, [aria-disabled="true"]) > i { color: var(--disabled-fg); opacity: 1; }
+/* Graphics with no words fade instead (01-tokens.css, --disabled-opacity). */
+.lightbox-prev:is(:disabled, [aria-disabled="true"]),
+.lightbox-next:is(:disabled, [aria-disabled="true"]),
+.swatch:is(:disabled, [aria-disabled="true"]) { opacity: var(--disabled-opacity); cursor: not-allowed; }
+
+/* ── The fade between states ─────────────────────────────────────────────── */
+.btn,
+.fab,
+.chip,
+.swatch,
+.choice-tile,
+.form-trigger,
+.topbar-btn,
+.topbar-nav-link,
+.nav-link,
+.nav-area,
+.nav-status-card,
+.bottombar-item,
+.user-trigger,
+.modal-close,
+.toast-close,
+.page-banner-dismiss,
+.status-bar-action,
+.status-bar-dismiss,
+.search-clear,
+.input-clear,
+.input-reveal,
+.chip-dismiss,
+.form-combo-btn,
+.md-tool,
+.value-trigger,
+.th-sort,
+.th-filter,
+.tab,
+.segmented-option,
+.page-link,
+.page-toc-link,
+.badge-more,
+.badge-copy,
+.chart-key,
+.code-block-expand,
+.chat-reaction,
+.chat-jump,
+.chat-launcher,
+.citation,
+.back-to-top,
+.drag-handle {
+    transition:
+        background-color var(--motion-fast),
+        color var(--motion-fast),
+        border-color var(--motion-fast),
+        box-shadow var(--motion-fast);
+}

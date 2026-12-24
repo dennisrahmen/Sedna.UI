@@ -9,8 +9,8 @@
    which would drop the focus — and the app ignores a second activation while it works.
 
    A SURFACE whose content is being replaced — a card refreshing, a list reloading, a
-   dialog saving — keeps its content in place, dimmed and out of reach, with a 2px bar
-   running along its top edge. The bar is a background layer rather than a
+   dialog saving — keeps its content in place and out of reach, with a 2px bar
+   running along its top edge. The content does not fade: it is still read. The bar is a background layer rather than a
    pseudo-element, so no component's own ::before or ::after is taken; under reduced
    motion it stands still, full width, and still says "busy".
 
@@ -37,14 +37,16 @@
     inline-size: round(1em, 2px);
     block-size: round(1em, 2px);
     margin: auto;
-    border: 2px solid var(--muted);
+    border: 2px solid var(--busy-ink, var(--muted));
     border-inline-end-color: transparent;
     border-radius: 50%;
     box-sizing: border-box;
     animation: sedna-spin var(--spin-duration) linear infinite;
 }
 
-:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] {
+:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section,
+    .form-combo-list)[aria-busy="true"],
+.sedna-busy {
     cursor: progress;
     background-image: linear-gradient(var(--brand-soft), var(--brand-soft));
     background-size: 30% 2px;
@@ -52,12 +54,10 @@
     background-position: -42.8572% 0;
     animation: sedna-busy-bar var(--progress-duration) ease-in-out infinite;
 }
-:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] > * {
-    opacity: var(--busy-opacity, 0.55);
+:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section,
+    .form-combo-list)[aria-busy="true"] > * {
     pointer-events: none;
 }
-/* A table's heading and caption are not what is being replaced: they stay readable over the rows that are. */
-.table[aria-busy="true"] > :is(thead, caption) { opacity: 1; }
 /* A percentage `background-position` is measured against the track less the bar, so the
    bar's own width decides where "outside" is: for a bar 30% wide, -30 / 70 puts its far
    edge on the track's near edge, and 100 / 70 puts its near edge on the track's far edge.
@@ -70,15 +70,26 @@
     to   { background-position: 142.8572% 0; }
 }
 
-:is(.form-select, .form-combo-box, .form-color)[aria-readonly="true"],
+/* A filled control turns in the colour of its label. */
+.fab { --busy-ink: var(--tone-on-solid, var(--on-solid)); }
+
+:is(.form-select, .form-combo-box, .form-color, .listbox)[aria-readonly="true"],
 .form-combo:has(.form-combo-input[aria-readonly="true"]) .form-combo-box {
+    pointer-events: none;
     background-color: var(--disabled-bg);
     border-color: var(--disabled-border);
     color: var(--fg);
-    pointer-events: none;
 }
-:is(.segmented, .form-range, .choice-tiles, .form-color-area)[aria-readonly="true"],
-:is(.form-check, .switch):has(input[aria-readonly="true"]) {
-    pointer-events: none;
+:is(.segmented, .form-range, .choice-tiles, .form-color-area, .rating, .swatch-grid)[aria-readonly="true"],
+:is(.form-check, .switch):has(input[aria-readonly="true"]) { pointer-events: none; }
+/* A box that is on keeps its tick, in the text colour on the quiet surface: the value reads at
+   full strength and the control no longer looks like one to press. */
+:is(.form-check, .switch) input[aria-readonly="true"] {
+    --control-on: var(--disabled-bg);
+    --on-control: var(--fg);
+    --control-border: var(--disabled-border);
+    --switch-knob-off: var(--fg);
+    border-color: var(--disabled-border);
+    opacity: 1;
 }
-:is(.form-check, .switch):has(input[aria-readonly="true"]) input { opacity: 1; }
+.form-check input[type="radio"][aria-readonly="true"] { --control-on: var(--fg); }

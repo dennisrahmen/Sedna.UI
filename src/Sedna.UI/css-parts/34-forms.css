@@ -5,7 +5,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted);
 }
 
@@ -39,11 +39,11 @@
 }
 .form-input:focus,
 .form-select:focus {
-    outline: none;
     border-color: var(--field-border-focus);
-    box-shadow: 0 0 0 2px var(--field-ring);
+    outline: var(--focus-ring-width) solid var(--field-ring);
+    outline-offset: 0;
 }
-.form-input::placeholder { color: var(--placeholder); }
+.form-input::placeholder { color: var(--field-placeholder, var(--placeholder)); }
 /* A field the browser has filled keeps the tint the browser gives it, which is a colour and
    no more than that; the bar under the text is a second cue that is not one, so a reader who
    cannot tell the tint sees which fields were filled for them. Focus has its own ring. */
@@ -118,13 +118,27 @@ textarea.form-input--grow.form-input--lg {
     min-height: var(--control-height);
     padding: var(--space-3) var(--space-5);
     padding-block: max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px)));
-    background: var(--surface-soft);
-    border: 1px solid var(--field-border);
+    background: var(--disabled-bg);
+    border: 1px solid var(--disabled-border);
     border-radius: var(--radius-control);
     font-size: var(--text-4);
+    line-height: round(1.4em, 2px);
+}
+.form-value-display--sm {
+    min-height: var(--control-height-sm);
+    padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px)));
+    padding-inline: var(--space-4);
+    font-size: var(--text-3);
+}
+.form-value-display--lg {
+    min-height: var(--control-height-lg);
+    padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px)));
+    padding-inline: var(--space-7);
+    font-size: var(--text-5);
 }
 
 .form-check {
+    --choice-shift: 0px;
     display: inline-flex;
     align-items: center;
     gap: var(--space-4);
@@ -133,6 +147,13 @@ textarea.form-input--grow.form-input--lg {
     -webkit-user-select: none;
     user-select: none;
 }
+/* A choice of more than one line keeps its box on the first, the name's: that is the line the
+   reader matches the box against, not the middle of a name, a hostname and a hint. */
+.form-check:has(> .choice-text) {
+    --row-line: 1lh;
+    --choice-shift: calc((var(--row-line) - var(--choice-size)) / 2);
+    align-items: flex-start;
+}
 /* `margin: 0` on every choice control: `appearance: none` keeps the browser's own
    margin — 3px and 4px on a checkbox, 5px on a radio — which pushed the label out past
    `--choice-inset-check` and set the box a pixel off centre. The library owns the
@@ -140,8 +161,9 @@ textarea.form-input--grow.form-input--lg {
 .form-check input[type="checkbox"] {
     appearance: none;
     margin: 0;
-    width: 15px;
-    height: 15px;
+    margin-block-start: var(--choice-shift);
+    width: var(--choice-size);
+    height: var(--choice-size);
     flex-shrink: 0;
     cursor: pointer;
     background: var(--bg);
@@ -150,7 +172,7 @@ textarea.form-input--grow.form-input--lg {
     position: relative;
     transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.form-check input[type="checkbox"]:hover { border-color: var(--border-hover); }
+.form-check input[type="checkbox"]:where(:not(:disabled, [aria-readonly="true"])):hover { border-color: var(--border-hover); }
 .form-check input[type="checkbox"]:is(:checked, :indeterminate, [aria-checked="mixed"]) {
     background: var(--control-on);
     border-color: var(--control-on);
@@ -221,13 +243,9 @@ textarea.form-input--grow.form-input--lg {
     mask-repeat: no-repeat;
     mask-composite: add;
 }
-.form-check input[type="checkbox"]:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--focus-ring);
-}
 
 /* Disabled reads as disabled. It applies to the whole label, not just the box:
-   dimming the 15px control and leaving its sentence at full contrast makes the row
+   dimming the box and leaving its sentence at full contrast makes the row
    look enabled with a faint tick, which is worse than either state.
 
    The `:has()` is what lets one rule cover the checkbox and the radio without either
@@ -249,8 +267,8 @@ textarea.form-input--grow.form-input--lg {
     padding-block: var(--cap-gap);
 }
 
-.form-input:disabled,
-.form-select:disabled,
+.form-input:is(:disabled, [aria-disabled="true"]),
+.form-select:is(:disabled, [aria-disabled="true"]),
 .form-input[readonly] { cursor: not-allowed; background: var(--disabled-bg); border-color: var(--disabled-border); color: var(--disabled-fg); }
 /* readonly is not disabled: the value is still selectable and copyable, and still
    submitted, so it keeps the normal cursor and a full-contrast value. Only the

@@ -106,7 +106,7 @@ public class UnitsLayoutTests : GraphTestBase
                 <main class="page"><p>Page</p></main>
                 <nav class="bottombar {variant}" id="bar" aria-label="Main">
                   <div class="bottombar-items">
-                    <a class="bottombar-item active" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a>
+                    <a class="bottombar-item" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-home-line"></i></span><span class="bottombar-label">Home</span></a>
                     <a class="bottombar-item" href="#"><span class="bottombar-icon"><i class="ri-search-line"></i></span><span class="bottombar-label">Search</span></a>
                   </div>
                 </nav>

@@ -31,13 +31,15 @@
 .chip--lg { min-height: var(--control-height); font-size: var(--text-4); padding-inline-start: var(--space-6); padding-block: max(0px, min(var(--space-1), calc((var(--control-height) - 1lh) / 2 - 1px))); }
 /* A step under the default, for a chip inside a dense row or a table cell. */
 .chip--sm { min-height: calc(var(--control-height-sm) - 6px); font-size: var(--text-2); padding-block: 0; padding-inline-start: var(--space-4); }
-.chip--lg .chip-dismiss { width: 1.375rem; height: 1.375rem; }
+.chip--lg .chip-dismiss { width: calc(var(--control-height-sm) - 6px); height: calc(var(--control-height-sm) - 6px); }
 /* A chip with no dismiss button does not need the trailing room for one. */
 .chip:not(:has(.chip-dismiss)) { padding-inline-end: var(--space-5); }
 /* Child, not descendant. `.chip i` weighs the same as `.avatar i` in 52-avatar.css
    and is the later file, so an icon avatar inside a chip silently took the chip's
-   14px and --muted instead of its own 15px — and .chip--active then recoloured it. */
-.chip > i { font-size: var(--text-5); color: var(--muted); }
+   14px and --muted instead of its own 15px. */
+.chip > i { font-size: var(--text-5); color: var(--chip-icon, var(--muted)); }
+.chip--sm > i { font-size: var(--text-4); }
+.chip--lg > i { font-size: var(--text-7); }
 .chip-label { overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 /* A 22px .avatar--sm in a 28px chip leaves EXACTLY 3px of clearance — the chip's
@@ -55,14 +57,13 @@
    own tone, or a colour from a semantic token in the markup; with neither it says nothing.
    It steps with the chip's size, as the text beside it does. */
 .chip-dot {
-    width: 7px;
-    height: 7px;
+    width: var(--dot-size);
+    height: var(--dot-size);
     border-radius: 50%;
     flex-shrink: 0;
     background: var(--tone-solid, var(--border-hover));
 }
-.chip--sm .chip-dot { width: 6px; height: 6px; }
-.chip--lg .chip-dot { width: 8px; height: 8px; }
+.chip--sm .chip-dot { width: var(--dot-size-sm); height: var(--dot-size-sm); }
 
 /* The remove button. A real <button> with an accessible name — "×" alone is
    announced as "times" and gives no clue what it removes, so write
@@ -72,8 +73,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: calc(var(--control-height-sm) - 10px);
+    height: calc(var(--control-height-sm) - 10px);
     padding: 0;
     background: none;
     border: none;
@@ -84,22 +85,18 @@
     cursor: pointer;
 }
 .chip-dismiss:hover { background: var(--bg-hover); color: var(--fg); }
-.chip-dismiss:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.chip-dismiss:focus-visible { outline-offset: var(--focus-ring-inset); }
 
-/* Chosen — a filter that is on, rather than one offered. A <button> chip whose
-   aria-pressed is "true" is chosen by that alone, so a script that toggles the state —
-   the graph's filter chips — changes the look with it. */
-.chip--active,
-button.chip[aria-pressed="true"],
-a.chip[aria-current="page"] {
+/* Chosen — a filter that is on, rather than one offered. The attribute that tells a screen
+   reader is the look: `aria-pressed` on a chip that is a button, `aria-current` on a link. A
+   chip that is neither is not chosen or unchosen; `.chip--brand` gives it the same tint. */
+.chip[aria-pressed="true"],
+.chip[aria-current]:not([aria-current="false"]) {
+    --chip-icon: var(--brand-text);
     background: var(--brand-tint);
     border-color: var(--brand-soft);
     color: var(--brand-text);
 }
-.chip--active i,
-.chip--active .chip-dismiss,
-button.chip[aria-pressed="true"] i,
-a.chip[aria-current="page"] i { color: var(--brand-text); }
 
 /* Not accepted — an address that is not one, a value the app rejected. Kept as a
    chip rather than thrown away, so the reader can see the typo and fix it. Pair it
@@ -121,23 +118,19 @@ a.chip[aria-current="page"] i { color: var(--brand-text); }
 }
 
 /* A chip that is a <button>: a filter offered and toggled in place, such as a log
-   level. `aria-pressed` carries the state for a screen reader and, on a button, the
-   look as well; `.chip--active` is the look for a chip that is not a button. A button
-   does not inherit the page's font. */
+   level, with `aria-pressed` for its state. A button does not inherit the page's font. */
 button.chip { font-family: inherit; cursor: pointer; }
 button.chip:hover { border-color: var(--border-hover); }
 /* A chip the reader can press or follow lifts its fill and its text under the pointer, as a
    row or a tab does; one already chosen keeps its tint. */
-button.chip:not([aria-pressed="true"], .chip--active):hover,
-a.chip:not([aria-current="page"], .chip--active):hover { background: var(--bg-hover); color: var(--fg); }
-button.chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+button.chip:not([aria-pressed="true"]):hover,
+a.chip:not([aria-current="page"]):hover { background-color: var(--bg-hover); color: var(--fg); }
 
 /* A chip that is a link: one of a few views at addresses of their own, such as the areas a
    long list is split into. `aria-current="page"` marks the one shown, for a screen reader
    and for the eye; a link is never underlined as a chip. */
 a.chip { text-decoration: none; }
 a.chip:hover { border-color: var(--border-hover); text-decoration: none; }
-a.chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* A whole row of them, wrapping. */
 .chip-set { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }

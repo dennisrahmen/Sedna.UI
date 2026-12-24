@@ -77,7 +77,7 @@
 }
 /* What the folded head covers, from the scroller's edge: its title row and the padding
    it takes (16-frame-page-scroll.css). Folded, because that is where it stays. */
-:has(> .page-head--collapse) {
+:where(:not(:root)):has(> .page-head--collapse) {
     --sticky-reach-start: calc(var(--page-sticky-top, 0px) + var(--page-sticky-gap, 0px) + var(--control-height) + 2 * var(--space-4));
 }
 /* The title is at least as tall as the actions beside it, so folding the line under
@@ -197,7 +197,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
 }
 .divider-labelled::before,
 .divider-labelled::after {

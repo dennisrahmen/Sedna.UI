@@ -30,8 +30,7 @@
 <CatExample TExample="Examples.Interop.ActiveNavLink" Title="Active link" Demo="ex-demo--block">
     <p>
         Which link is the current page is the one thing this markup cannot express, so the package
-        ships <code>ActiveLink</code>: <code>Nav.CssClass(href)</code> appends <code>active</code>
-        and <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or null, which Blazor
+        ships <code>ActiveLink</code>: <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or null, which Blazor
         omits. <strong>The link to the root needs <code>NavLinkMatch.All</code></strong> or it is
         active everywhere, and a sidebar that survives navigation subscribes to
         <code>LocationChanged</code> <strong>in the component that renders the links</strong>, not

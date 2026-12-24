@@ -199,7 +199,7 @@ internal static class CataloguePages
             Section: Lists),
         new("/tabs", Structure, "Tabs", "ri-folder-2-line",
             "Swap a region of content in place, and a strip of links that only looks like one.",
-            "tab tablist panel tab-count tab--active data-tabs managed SednaTabs strip links"),
+            "tab tablist panel tab-count data-tabs managed SednaTabs strip links"),
 
         new("/button", Actions, "Buttons", "ri-cursor-line",
             "Six variants chosen by meaning, three sizes, plus icon-only, ghost and the FAB.",
@@ -291,7 +291,7 @@ internal static class CataloguePages
 
         new("/table", Data, "Tables", "ri-table-line",
             "One class on the table, plus sticky headers, sorting, pinned columns and a stacked layout.",
-            "sticky sortable aria-sort zebra selected expandable tfoot totals numeric stacked col-num pinned frozen pin-start pin-end column width min-width shrink fit prose control actions group grouped rowgroup tr-group SednaSort AriaSort Toggle tr-filter filter row per column filtered col-filtered th-filter th-filter--active form-trigger input-clear multi-select checkboxes selected range date boolean yes no any reset all admin grid tr-empty tr-busy empty nothing found no results refreshing colspan",
+            "sticky sortable aria-sort zebra selected expandable tfoot totals numeric stacked col-num pinned frozen pin-start pin-end column width min-width shrink fit prose control actions group grouped rowgroup tr-group SednaSort AriaSort Toggle tr-filter filter row per column filtered col-filtered th-filter form-trigger input-clear multi-select checkboxes selected range date boolean yes no any reset all admin grid tr-empty tr-busy empty nothing found no results refreshing colspan",
             Section: Tables),
         new("/table-editing", Data, "Editing tables", "ri-edit-2-line",
             "A table as a keyboard grid, its cells and rows edited in place.",

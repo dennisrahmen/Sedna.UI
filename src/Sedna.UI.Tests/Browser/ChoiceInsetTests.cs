@@ -166,14 +166,16 @@ public class ChoiceInsetTests : ScriptTestBase
             """
             () => {
               const s = id => getComputedStyle(document.getElementById(id));
+              const quiet = getComputedStyle(document.documentElement).getPropertyValue('--disabled-fg');
+              const look = id => (s(id).getPropertyValue('--fg') === quiet ? 'dimmed ' : 'plain ') + s(id).opacity;
               const input = document.getElementById('dim-input');
               input.focus();
               const focusable = document.activeElement === input;
               input.blur();
               return {
                 hide: s('hide').display,
-                dimOpacity: s('dim').opacity,
-                nestedOpacity: s('nested').opacity,
+                dim: look('dim'),
+                nested: look('nested'),
                 focusable,
                 radio: s('radio-dep').display,
                 plain: s('plain').display,
@@ -183,8 +185,8 @@ public class ChoiceInsetTests : ScriptTestBase
 
         var off = await page.EvaluateAsync<InactiveState>(State);
         Assert.Equal("none", off.Hide);
-        Assert.Equal("0.45", off.DimOpacity);
-        Assert.Equal("1", off.NestedOpacity);
+        Assert.Equal("dimmed 1", off.Dim);
+        Assert.Equal("dimmed 1", off.Nested);
         Assert.False(off.Focusable, "A dimmed dependent block still takes focus.");
         Assert.Equal("none", off.Radio);
         Assert.Equal("none", off.Plain);
@@ -195,8 +197,8 @@ public class ChoiceInsetTests : ScriptTestBase
 
         var on = await page.EvaluateAsync<InactiveState>(State);
         Assert.Equal("flex", on.Hide);
-        Assert.Equal("1", on.DimOpacity);
-        Assert.Equal("0.45", on.NestedOpacity);
+        Assert.Equal("plain 1", on.Dim);
+        Assert.Equal("dimmed 1", on.Nested);
         Assert.True(on.Focusable, "A dependent block stays inert after its control is switched on.");
         Assert.Equal("flex", on.Radio);
         Assert.Equal("none", on.Plain);
@@ -207,8 +209,8 @@ public class ChoiceInsetTests : ScriptTestBase
     private sealed class InactiveState
     {
         public string Hide { get; set; } = "";
-        public string DimOpacity { get; set; } = "";
-        public string NestedOpacity { get; set; } = "";
+        public string Dim { get; set; } = "";
+        public string Nested { get; set; } = "";
         public bool Focusable { get; set; }
         public string Radio { get; set; } = "";
         public string Plain { get; set; } = "";

@@ -40,7 +40,7 @@ namespace Sedna.UI;
 /// </remarks>
 /// <example>
 /// <code>
-/// &lt;a class="@Nav.CssClass("queue")" aria-current="@Nav.AriaCurrent("queue")" href="queue"&gt;
+/// &lt;a class="nav-link" aria-current="@Nav.AriaCurrent("queue")" href="queue"&gt;
 ///     &lt;i class="ri-inbox-line"&gt;&lt;/i&gt;&lt;span&gt;Queue&lt;/span&gt;
 /// &lt;/a&gt;
 /// </code>
@@ -104,26 +104,6 @@ public static class ActiveLink
     }
 
     /// <summary>
-    /// Builds the link's class attribute, appending <c>active</c> when it is the
-    /// current page.
-    /// </summary>
-    /// <param name="navigation">The app's navigation manager.</param>
-    /// <param name="href">The link's address. See <see cref="IsActive"/>.</param>
-    /// <param name="baseClass">
-    /// The classes that are always present. Defaults to <c>nav-link</c>; pass
-    /// <c>"nav-link nav-link-tool"</c> for a pinned tool link.
-    /// </param>
-    /// <param name="match">How the address is compared.</param>
-    /// <returns>The class attribute value.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="navigation"/> is null.</exception>
-    public static string CssClass(
-        this NavigationManager navigation,
-        string? href,
-        string baseClass = "nav-link",
-        NavLinkMatch match = NavLinkMatch.Prefix)
-        => navigation.IsActive(href, match) ? baseClass + " active" : baseClass;
-
-    /// <summary>
     /// Returns <c>"page"</c> when the link is the current page, otherwise
     /// <see langword="null"/>.
     /// </summary>
@@ -134,7 +114,7 @@ public static class ActiveLink
     /// <remarks>
     /// Blazor does not render an attribute whose value is null, so binding this to
     /// <c>aria-current</c> omits the attribute when the link is not current. The
-    /// <c>active</c> class only colours the item; this is what is announced.
+    /// stylesheet paints the attribute, so what is announced and what is seen are one thing.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="navigation"/> is null.</exception>
     public static string? AriaCurrent(

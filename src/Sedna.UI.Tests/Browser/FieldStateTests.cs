@@ -97,8 +97,8 @@ public class FieldStateTests : ScriptTestBase
                         if (!focus.matches(':focus')) { out.push(`${name}: could not be focused`); continue; }
                         const style = getComputedStyle(edge);
                         if (style.borderTopColor !== expected) out.push(`${name}, ${state}, focused: the edge is ${style.borderTopColor}, not ${expected}`);
-                        if (!fx.querySelector('[data-no-ring]') && !style.boxShadow.includes(want.ring))
-                            out.push(`${name}, ${state}, focused: no focus ring (${style.boxShadow})`);
+                        if (!fx.querySelector('[data-no-ring]') && (style.outlineStyle !== 'solid' || style.outlineColor !== want.ring))
+                            out.push(`${name}, ${state}, focused: no focus ring (${style.outline})`);
                     }
                     control.removeAttribute('aria-invalid');
                     control.removeAttribute('data-state');

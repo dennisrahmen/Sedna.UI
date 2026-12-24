@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Sedna.UI.Tests;
 
 /// <summary>
-/// The three extension methods a page actually writes, over a real
+/// The two extension methods a page actually writes, over a real
 /// NavigationManager.
 /// </summary>
 public class ActiveLinkExtensionTests : BunitContext
@@ -15,22 +15,10 @@ public class ActiveLinkExtensionTests : BunitContext
         Services.GetRequiredService<BunitNavigationManager>();
 
     [Fact]
-    public void CssClass_appends_active_and_leaves_the_base_class_alone()
-    {
-        Nav.NavigateTo("http://localhost/queue");
-
-        Assert.Equal("nav-link active", Nav.CssClass("queue"));
-        Assert.Equal("nav-link", Nav.CssClass("topics"));
-        // A tool link keeps both of its classes: the helper appends, never replaces.
-        Assert.Equal("nav-link nav-link-tool active", Nav.CssClass("queue", "nav-link nav-link-tool"));
-    }
-
-    [Fact]
     public void AriaCurrent_is_page_or_absent()
     {
         Nav.NavigateTo("http://localhost/queue");
 
-        // The class alone only colours the item; aria-current is what is announced.
         // Null, not empty: Blazor omits an attribute whose value is null.
         Assert.Equal("page", Nav.AriaCurrent("queue"));
         Assert.Null(Nav.AriaCurrent("topics"));
@@ -42,7 +30,6 @@ public class ActiveLinkExtensionTests : BunitContext
         Nav.NavigateTo("http://localhost/queue");
 
         Assert.False(Nav.IsActive(null));
-        Assert.Equal("nav-link", Nav.CssClass(null));
         Assert.Null(Nav.AriaCurrent(null));
     }
 
@@ -59,7 +46,6 @@ public class ActiveLinkExtensionTests : BunitContext
     public void The_helpers_reject_a_null_navigation_manager()
     {
         Assert.Throws<ArgumentNullException>(() => ActiveLink.IsActive(null!, "x"));
-        Assert.Throws<ArgumentNullException>(() => ActiveLink.CssClass(null!, "x"));
         Assert.Throws<ArgumentNullException>(() => ActiveLink.AriaCurrent(null!, "x"));
     }
 }

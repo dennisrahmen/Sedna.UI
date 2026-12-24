@@ -139,7 +139,7 @@ These helpers compute from the app's own state — never a component:
 
 - **Filters on a table:** a `.toolbar` above it by default; a `.tr-filter` row for filtering column
   by column, each control matching its column's type; a `.th-filter` popover where the table is too
-  narrow. Mark a set filter with `.col-filtered`, repeat it as a removable `.chip--active`, and show the
+  narrow. Mark a set filter with `.col-filtered`, repeat it as a removable `.chip.chip--brand`, and show the
   count of rows left.
 - **Resizable columns:** `.table--fixed` inside a `.sedna-scroll-x`, with each width as the heading's
   `--col-width` kept from `sedna-resize`. The table fills its box and scrolls once the columns outgrow it;
@@ -192,7 +192,7 @@ A `data-copy` button carries its own feedback: `data-copied-hide` on what shows 
 
 Put an app's own modal in a `<dialog class="modal">` with an `id`, and open it with
 `ISednaUi.ShowModalAsync(id)`. That is the whole reason the member exists: the top layer, a focus trap,
-Escape-to-close and inert content behind come from the browser, and a `.modal-backdrop` div behind an
+Escape-to-close and inert content behind come from the browser, and a panel behind an
 `@if` has none of the four. The same call opens a `<dialog class="drawer">` or a `.sheet`. Neither this
 nor anything below needs `IJSRuntime`.
 

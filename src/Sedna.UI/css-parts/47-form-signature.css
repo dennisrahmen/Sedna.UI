@@ -98,7 +98,9 @@
 }
 /* A locked pad takes no stroke, so a finger on it scrolls the page again. */
 .form-signature:has([data-signature-value]:disabled, [data-signature-value][readonly]) { --signature-touch: auto; }
-.form-signature:has([data-signature-value]:disabled) .form-signature-pad { opacity: var(--disabled-opacity); }
+/* The drawing fades, as a graphic does; the words take the disabled ink. */
+.form-signature:has([data-signature-value]:disabled) .form-signature-pad > canvas { opacity: var(--disabled-opacity); }
+.form-signature:has([data-signature-value]:disabled) .form-signature-hint { color: var(--disabled-fg); }
 /* Read-only keeps the ink at full strength: the signature is still the record. */
 .form-signature:has([data-signature-value][readonly]) .form-signature-pad { cursor: default; }
 /* Unusual, then rejected — the later wins when the field carries both, as on every control. */

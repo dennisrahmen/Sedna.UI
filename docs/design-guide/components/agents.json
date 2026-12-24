@@ -110,7 +110,7 @@
     "page": "/assistant-panels",
     "useFor": "An assistant docked at the edge of the frame so the page narrows rather than being covered, and what it generated kept open beside the conversation.",
     "combineWith": [
-      { "page": "/drawer#drawer-scrim", "how": ".drawer--dock on a modeless drawer that is a direct child of .layout, opened from a toggle in the topbar." },
+      { "page": "/drawer#modeless-drawer", "how": ".drawer--dock on a modeless drawer that is a direct child of .layout, opened from a toggle in the topbar." },
       { "page": "/chat#full-page-chat", "how": "A .chat-pane straight after the drawer header takes the height that is left, with the composer at its foot." },
       { "page": "/grid#main-column-and-aside", "how": "The generated file is the aside of a split beside the conversation, and moves under it when the split is narrow." },
       { "page": "/code-blocks#copyable-block", "how": "Generated code fills a flush artifact body as a flush code block." }

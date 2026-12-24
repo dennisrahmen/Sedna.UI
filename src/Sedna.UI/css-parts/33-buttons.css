@@ -41,12 +41,10 @@
     line-height: round(1.4em, 2px);
     white-space: nowrap;
     text-decoration: none;
-    transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .btn i { font-size: var(--text-6); line-height: 1; }
 .btn:hover         { background: var(--bg-hover); border-color: var(--border-hover); text-decoration: none; }
 .btn:active        { background: var(--btn-active-bg); }
-.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 /* A disabled button still takes the pointer, so a hint on it says why it cannot be
    used; the browser never activates it. */
 .btn:disabled      { cursor: not-allowed; }

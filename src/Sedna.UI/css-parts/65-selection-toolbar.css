@@ -28,7 +28,7 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
     color: var(--fg);
 }
 .selection-toolbar:popover-open { display: flex; }

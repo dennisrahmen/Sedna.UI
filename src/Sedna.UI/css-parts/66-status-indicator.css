@@ -91,7 +91,7 @@
    block container: its line is trimmed to its capitals, and the row's centring then centres them in every font, where it would
    centre the font's whole line box (which an engine that rounds ascent and descent draws a pixel or more high). Only a span or a
    strong with no class and nothing in it; the box is the line's own, as the padding gives back what the trim took. */
-:where(.stale) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+:where(.stale) > :where(span, strong):where(:not([class]), [class=""]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

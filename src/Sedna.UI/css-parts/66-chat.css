@@ -46,7 +46,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted);
 }
 .chat-day::before, .chat-day::after,
@@ -239,7 +239,6 @@
     border-color: var(--selected);
     color: var(--brand-text);
 }
-.chat-reaction:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* The thread under a message: who answered, how many (the `<strong>`, which is the
    link's own colour and underline — the avatars carry neither) and when. */
@@ -253,7 +252,7 @@
 }
 .chat-replies > strong { font-weight: 600; color: var(--brand-text); }
 .chat-replies:hover { text-decoration: none; }
-.chat-replies:hover > strong { text-decoration: underline; }
+.chat-replies:where(:not([aria-disabled="true"], :disabled)):hover > strong { text-decoration: underline; }
 
 /* Answers offered under a message — a bot's, an assistant's — as chips that send
    themselves. The app removes the row once one is taken. */
@@ -278,7 +277,6 @@
     cursor: pointer;
 }
 .chat-emoji:hover { background: var(--bg-hover); }
-.chat-emoji:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* ── Actions on a message ───────────────────────────────────────────────────
    React, reply, more — a row of ghost icon buttons that appears beside the
@@ -441,13 +439,13 @@
     anchor-name: --sedna-chat-thread;
 }
 /* A scroller the keyboard can reach carries `tabindex="0"`, and so a focus ring. */
-.chat-pane > .chat:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.chat-pane > .chat:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* Sticks to the top of the thread on its own ground, so it is readable over what
    scrolls under it. */
 /* What it covers, from the scroller's edge: the messages under it are kept clear of it
    (16-frame-page-scroll.css). 29-sticky.js writes its height on its parent as
    `--chat-day-measured`, which `--chat-day-height` is; without the script it is one control. */
-:has(> .chat-day) {
+:where(:not(:root)):has(> .chat-day) {
     --chat-day-measured: var(--control-height);
     --chat-day-height: var(--chat-day-measured);
     --sticky-reach-start: var(--chat-day-height);
@@ -487,7 +485,6 @@
     cursor: pointer;
 }
 .chat-jump:hover { color: var(--fg); border-color: var(--border-hover); }
-.chat-jump:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
 .chat-jump[data-follow-resume]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
 /* What is pinned, at the top of the pane. */
 .chat-pinned {
@@ -565,7 +562,6 @@ html {
     cursor: pointer;
 }
 .chat-launcher:hover { background: var(--brand-hover); }
-.chat-launcher:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
 .chat-launcher-count {
     position: absolute;
     top: -4px;
@@ -651,7 +647,7 @@ html {
 
 /* The words of a message's meta line, of a read receipt and of a forwarding note are <span>s of their own and the rows are flex, so each is a
    flex item and a block container: trimmed to its capitals, its leading in its padding, the row centres the capitals in every font. */
-:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

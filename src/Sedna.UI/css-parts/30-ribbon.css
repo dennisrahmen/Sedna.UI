@@ -46,7 +46,7 @@
     color: var(--on-solid);
     font-size: var(--text-1);
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     white-space: nowrap;
     line-height: round(1.4em, 2px);
@@ -66,7 +66,7 @@
     box-shadow: none;
     min-width: 0;
     border-end-start-radius: var(--radius-small);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--label-tracking);
 }
 .ribbon--tab.ribbon--sm { --ribbon-pad-inline: var(--space-3); }
 .ribbon--tab.ribbon--lg { --ribbon-pad-inline: var(--space-5); }

@@ -436,7 +436,12 @@ public class WorkflowLayoutTests : ScriptTestBase
         await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal("wf", await page.EvaluateAsync<string>("() => document.activeElement.id"));
         // The ring is drawn inside the diagram, which clips anything outside it.
-        Assert.Contains("inset", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('wf')).boxShadow"), StringComparison.Ordinal);
+        Assert.Equal("solid -2px", await page.EvaluateAsync<string>("() => { const s = getComputedStyle(document.getElementById('wf')); return s.outlineStyle + ' ' + s.outlineOffset; }"));
+
+        // Scrolling it is the browser's own default for a focused scroll container.
+        if (!BrowserEngine.ScrollsWithArrowKeys) return;
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.WaitForFunctionAsync("() => document.getElementById('wf').scrollLeft > 0");
     }
 
     private const string AddNode = """

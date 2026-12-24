@@ -155,9 +155,9 @@ public class OneTimeCodeTests : ScriptTestBase
         Assert.Equal(roles, edges);
 
         // The ring is the box's, and it hugs the cells: the box is no wider than they are while it shows.
-        Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('md-box')).boxShadow"));
+        Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('md-box')).outlineStyle"));
         await page.FocusAsync("#md");
-        await page.WaitForFunctionAsync("() => getComputedStyle(document.getElementById('md-box')).boxShadow !== 'none'");
+        await page.WaitForFunctionAsync("() => getComputedStyle(document.getElementById('md-box')).outlineStyle !== 'none'");
         var w = await page.Locator("#md-box").BoundingBoxAsync();
         Assert.Equal(6 * 36, w!.Width, 1.5);
         Assert.Empty(errors);

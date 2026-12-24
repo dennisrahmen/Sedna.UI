@@ -84,7 +84,7 @@ public class MenuWidthTests : ScriptTestBase
         var m = await page.EvaluateAsync<JsonElement>("""
             () => { const t = document.getElementById('vt'), s = t.querySelector('span');
                     const cs = getComputedStyle(t);
-                    const after = parseFloat(getComputedStyle(t, '::after').borderLeftWidth) * 2;
+                    const after = parseFloat(getComputedStyle(t, '::after').width);
                     const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;
                     return { trigger: t.getBoundingClientRect().width, value: s.getBoundingClientRect().width,
                              cut: s.scrollWidth > s.clientWidth, expected: s.scrollWidth + parseFloat(cs.columnGap) + after + pad }; }

@@ -25,7 +25,7 @@ public class SearchEntryTests : ScriptTestBase
             <main class="page">Orders</main>
             <nav class="bottombar" id="bar" aria-label="Main">
               <div class="bottombar-items">
-                <a class="bottombar-item active" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
+                <a class="bottombar-item" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
                 <button class="bottombar-item bottombar-item--end" type="button"><span class="bottombar-icon"><i class="ri-search-line"></i></span><span class="bottombar-label">Search</span></button>
               </div>
             </nav>

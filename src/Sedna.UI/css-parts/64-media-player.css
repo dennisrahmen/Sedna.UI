@@ -118,18 +118,12 @@
     list-style: none;
 }
 .media-transcript > summary:hover { background: var(--bg-hover); }
-.media-transcript > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.media-transcript > summary:focus-visible { outline-offset: var(--focus-ring-inset); }
 .media-transcript > summary::after {
     content: '';
     margin-inline-start: auto;
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.5;
-    transition: transform var(--motion-fast) ease;
 }
-.media-transcript[open] > summary::after { transform: rotate(-180deg); }
+.media-transcript[open] > summary::after { rotate: -180deg; }
 .media-transcript > ol {
     margin: 0;
     padding: 0 0 var(--space-4);
@@ -164,7 +158,7 @@
     cursor: pointer;
 }
 .media-transcript-time:hover { text-decoration: underline; }
-.media-transcript-time:focus-visible { outline: none; border-radius: var(--radius-small); box-shadow: 0 0 0 2px var(--focus-ring); }
+.media-transcript-time:focus-visible { border-radius: var(--radius-small); }
 
 /* ── A track in a list ──────────────────────────────────────────────────────
    A playlist is a `.list`: the row is a button that plays, the length is the

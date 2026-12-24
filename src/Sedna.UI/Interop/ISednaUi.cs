@@ -109,7 +109,7 @@ public interface ISednaUi
     /// <para>
     /// This is what makes a dialog a dialog: the top layer, a focus trap,
     /// Escape-to-close and inert content behind it, all four from the browser. A
-    /// <c>.modal-backdrop</c> div behind an <c>@if</c> has none of them.
+    /// panel behind an <c>@if</c> has none of them.
     /// </para>
     /// <para>
     /// The markup, the classes, the wording and the styling are the app's; this only

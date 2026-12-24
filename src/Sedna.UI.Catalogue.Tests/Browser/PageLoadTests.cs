@@ -135,10 +135,10 @@ public class PageLoadTests(CatalogueAppFixture app)
             if (areas != CataloguePages.Groups.Count)
                 problems.Add($"{route}: {areas} areas rendered, expected {CataloguePages.Groups.Count}");
 
-            var activeAreas = await RouteWait.Of(route, sidebar.Locator(".nav-area.active").CountAsync(), "counting the active areas");
+            var activeAreas = await RouteWait.Of(route, sidebar.Locator(".nav-area[aria-current]").CountAsync(), "counting the active areas");
             if (activeAreas != 1) problems.Add($"{route}: {activeAreas} areas are active, expected 1");
 
-            var active = await RouteWait.Of(route, sidebar.Locator(".nav-link.active").CountAsync(), "counting the active links");
+            var active = await RouteWait.Of(route, sidebar.Locator(".nav-link[aria-current]").CountAsync(), "counting the active links");
             if (active != 1) problems.Add($"{route}: {active} nav links are active, expected 1");
 
             // Server-rendered, so this holds before the circuit connects.
@@ -320,7 +320,7 @@ public class PageLoadTests(CatalogueAppFixture app)
             if (await sidebar.Locator($".nav-link[href='{route}']").CountAsync() == 0)
             {
                 await sidebar.Locator($".nav-area[href='{areaHref}']").ClickAsync();
-                await sidebar.Locator($".nav-area.active[href='{areaHref}']")
+                await sidebar.Locator($".nav-area[aria-current][href='{areaHref}']")
                     .WaitForAsync();
             }
 
@@ -328,10 +328,10 @@ public class PageLoadTests(CatalogueAppFixture app)
 
             // A Playwright timeout here names the selector, which is the whole
             // diagnosis: the link for the page we are on never became active.
-            await sidebar.Locator($".nav-link.active[href='{route}']")
+            await sidebar.Locator($".nav-link[aria-current][href='{route}']")
                 .WaitForAsync();
 
-            var active = await sidebar.Locator(".nav-link.active").AllAsync();
+            var active = await sidebar.Locator(".nav-link[aria-current]").AllAsync();
             var hrefs = await Task.WhenAll(active.Select(a => a.GetAttributeAsync("href")));
 
             Assert.Equal([route], hrefs.Select(h => h ?? "«no href»").ToList());

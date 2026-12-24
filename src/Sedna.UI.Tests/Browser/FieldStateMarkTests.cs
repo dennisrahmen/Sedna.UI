@@ -58,8 +58,9 @@ public class FieldStateMarkTests : ScriptTestBase
         await page.Keyboard.PressAsync(Keys.Tab);
         await page.EvaluateAsync<object?>("id => document.getElementById(id).focus()", focus);
 
-        var shadow = await page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).boxShadow", box);
-        Assert.Contains("rgb(1, 2, 3)", await ColourReader.Colours(page, shadow));
+        var ring = await page.EvaluateAsync<string[]>("id => { const s = getComputedStyle(document.getElementById(id)); return [s.outlineStyle, s.outlineColor]; }", box);
+        Assert.Equal("solid", ring[0]);
+        Assert.Contains("rgb(1, 2, 3)", await ColourReader.Colours(page, ring[1]));
     }
 
     /// <summary>

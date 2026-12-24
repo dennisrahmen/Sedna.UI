@@ -138,12 +138,14 @@
    it lit, every one after it out, whatever is chosen. A row whose radios are all
    disabled previews nothing. */
 .rating:has(input:enabled):has(> .rating-star:hover) .rating-star::after { visibility: hidden; clip-path: var(--rating-shape); }
-.rating:has(input:enabled):has(> .rating-star:hover) :is(.rating-star:hover, .rating-star:has(~ .rating-star:hover))::after { visibility: visible; }
+.rating:has(input:enabled):has(> .rating-star:hover) .rating-star:hover::after,
+.rating:has(input:enabled):has(> .rating-star:hover) .rating-star:has(~ .rating-star:hover)::after { visibility: visible; }
 .rating:has(input:enabled):has(> .rating-star:hover) .rating-star:has(> .rating-half:first-child:hover)::after { clip-path: var(--rating-shape-half); }
 
 .rating-star:has(> input:focus-visible),
-.rating-half:has(> input:focus-visible) { box-shadow: 0 0 0 2px var(--focus-ring); }
+.rating-half:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
 /* Disabled: the stars fade as a check's box does, and take no pointer. */
 .rating:has(input:disabled) .rating-star { opacity: var(--disabled-opacity); }
-.rating:has(input:disabled) :is(.rating-star, .rating-half) { cursor: not-allowed; }
+.rating:has(input:disabled) .rating-star,
+.rating:has(input:disabled) .rating-half { cursor: not-allowed; }

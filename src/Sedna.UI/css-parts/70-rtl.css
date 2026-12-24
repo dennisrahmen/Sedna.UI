@@ -28,20 +28,20 @@
    inline-end corner, which is the bottom left right to left. */
 [dir="rtl"] .card-resize--corner { cursor: nesw-resize; }
 
-/* The bar at the inline start of a selected row is an inset shadow, whose offset is physical. */
+/* The bar at the inline start of a selected row and of the current sidebar link is an inset shadow, whose offset is physical. */
 [dir="rtl"] { --selected-bar-x: -3px; }
 [dir="ltr"] { --selected-bar-x: 3px; }
 
 /* The switch knob travels from the inline start to the inline end. Its resting
    position is already logical; only the journey needs mirroring. */
-[dir="rtl"] .switch input[type="checkbox"]:checked::after { transform: translateX(-15px); }
+[dir="rtl"] .switch input[type="checkbox"]:checked::after { transform: translateX(calc(-1 * var(--choice-size))); }
 
 /* The drawer slides in from an inline edge; `inset-inline-end` already puts it on
    the correct side, so only the direction of travel is wrong. */
 [dir="rtl"] .drawer { transform: translateX(-100%); }
 /* 67 — a closed fold's caret points along the line, toward the inline end. */
 [dir="rtl"] .output-frames-fold:not([open]) > summary::before,
-[dir="rtl"] .test-suite:not([open]) > summary::before { transform: rotate(90deg); }
+[dir="rtl"] .test-suite:not([open]) > summary::before { rotate: 90deg; }
 /* 54 — a meter's mark label is centred on its mark by a translate. */
 [dir="rtl"] .meter-mark-label { transform: translateX(50%); }
 /* 54 — a stack bar's boundary label is centred on its boundary the same way. */
@@ -65,13 +65,8 @@
    silently stops covering the next class that composes with `.drawer`, and this way
    each rule says what it is for.
 
-   THE THREE LINES ARE ORDER-DEPENDENT and all three are (0,2,0), so the cascade is
-   settled by source position alone. `.sheet` has to sit after `.drawer` to beat it,
-   and before `.drawer--open` to lose to it — an open sheet takes `transform: none`
-   like every other panel. Move this line below the next one and an RTL sheet opens
-   to a position 100% below the viewport, which is a panel that never appears. */
+   Both rules are (0,2,0), so `.sheet` has to sit after `.drawer` to beat it. */
 [dir="rtl"] .sheet { transform: translateY(100%); }
-[dir="rtl"] .drawer--open { transform: none; }
 /* The <dialog> form's closed state lives in a @starting-style block, where the same
    two selectors are (0,3,1) apiece and source order decides again — this file is
    later than 63-drawer.css, which is the whole reason its rules land. */
@@ -128,8 +123,6 @@
    light runs at all swap. */
 [dir="rtl"] .workflow {
     --workflow-dir-x: -1;
-    --workflow-start-x: 100%;
-    --workflow-end-x: 0%;
     --workflow-start-side: right;
     --workflow-end-side: left;
     --workflow-mirror: 1;
@@ -183,7 +176,8 @@
 
 /* The busy bar (69-busy.css) is a background, and a background position is physical: the
    sweep runs from the inline start, which is the right edge, to the left. */
-[dir="rtl"] :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] {
+[dir="rtl"] :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section, .form-combo-list)[aria-busy="true"],
+[dir="rtl"] .sedna-busy {
     animation-direction: reverse;
     background-position: 142.8572% 0;
 }

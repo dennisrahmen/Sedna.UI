@@ -22,8 +22,7 @@
 /* A cell that holds only its words has its line trimmed to its capitals, and its padding
    takes the rest, so the row is as tall as before and the words sit in its middle. A cell
    with a control or a badge in it is laid out around that, and is left as it is. */
-.table th:not(:has(*)),
-.table td:not(:has(*)) {
+.table :is(th, td):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(var(--cell-pad-y) + var(--cap-gap));
 }
@@ -33,7 +32,7 @@
     color: var(--muted);
     font-size: var(--text-3);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--label-tracking);
 }
 /* A row header — `<th scope="row">` in the body, the cell that names its record — is a
    body cell: it looks like the cells beside it, and every rule for a body cell names it
@@ -53,7 +52,7 @@
 .tr-clickable { cursor: pointer; }
 /* A row the keyboard can reach — a context menu's target, a row that opens — rings inside itself: the
    table's frame clips what is drawn past the first and last cell. */
-.table tbody tr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.table tbody tr:focus-visible { outline-offset: var(--focus-ring-inset); }
 .tr-clickable:hover > td,
 .tr-clickable:hover > th,
 .tr-clickable:hover::after { background: var(--bg-hover); }

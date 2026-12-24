@@ -159,7 +159,7 @@
 }
 .status-bar-action i { font-size: var(--text-4); }
 .status-bar-action:hover { border-color: currentColor; text-decoration: none; }
-.status-bar-action:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
+.status-bar-action:focus-visible { outline-color: currentColor; }
 .status-bar--reconnecting .status-bar-action,
 .status-bar--paused .status-bar-action { background: var(--warn-solid); color: var(--warn-on-solid); }
 .status-bar--failed .status-bar-action,
@@ -191,8 +191,8 @@
     cursor: pointer;
 }
 .status-bar-action ~ .status-bar-dismiss { margin-inline-start: var(--space-3); }
-.status-bar-dismiss:hover { opacity: 1; }
-.status-bar-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
+.status-bar-dismiss:where(:not(:disabled, [aria-disabled="true"])):hover { opacity: 1; }
+.status-bar-dismiss:focus-visible { outline-color: currentColor; }
 
 /* Inside the reconnect modal, one row at a time. The id carries the specificity,
    so there is no !important here and nothing for an app to fight. */
@@ -206,9 +206,9 @@
 #components-reconnect-modal.components-reconnect-rejected .status-bar--expired      { display: flex; }
 #components-reconnect-modal.components-reconnect-resume-failed .status-bar--resume-failed { display: flex; }
 /* A failed resume with no row of its own reads as a failed reconnect. */
-#components-reconnect-modal.components-reconnect-resume-failed:not(:has(.status-bar--resume-failed))
-    .status-bar--failed { display: flex; }
+#components-reconnect-modal.components-reconnect-resume-failed .status-bar--failed { display: flex; }
+#components-reconnect-modal.components-reconnect-resume-failed:has(.status-bar--resume-failed) .status-bar--failed { display: none; }
 /* Paused with no row of its own falls back to reconnecting, rather than to an
    empty bar. */
-#components-reconnect-modal.components-reconnect-paused:not(:has(.status-bar--paused))
-    .status-bar--reconnecting { display: flex; }
+#components-reconnect-modal.components-reconnect-paused .status-bar--reconnecting { display: flex; }
+#components-reconnect-modal.components-reconnect-paused:has(.status-bar--paused) .status-bar--reconnecting { display: none; }

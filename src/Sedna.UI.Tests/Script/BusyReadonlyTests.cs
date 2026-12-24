@@ -9,7 +9,7 @@ namespace Sedna.UI.Tests;
 public class BusyReadonlyTests : ScriptTestBase
 {
     [Fact]
-    public async Task A_busy_control_turns_its_icon_into_the_spinner_and_a_busy_surface_dims_under_a_bar()
+    public async Task A_busy_control_turns_its_icon_into_the_spinner_and_a_busy_surface_keeps_its_text_under_a_bar()
     {
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
@@ -30,7 +30,7 @@ public class BusyReadonlyTests : ScriptTestBase
             () => [getComputedStyle(document.getElementById('card')).backgroundImage, getComputedStyle(document.getElementById('body')).opacity]
             """);
         Assert.StartsWith("linear-gradient", card[0], StringComparison.Ordinal);
-        Assert.Equal("0.55", card[1]);
+        Assert.Equal("1", card[1]);
         Assert.Empty(errors);
     }
 

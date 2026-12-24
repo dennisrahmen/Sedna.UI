@@ -53,7 +53,7 @@
       { "page": "/chip#filter-sets", "role": "part" },
       { "page": "/toolbar#filters-and-a-count", "role": "part" }
     ],
-    "how": "A .chip-set under the toolbar with one .chip--active per filter in force, each with a .chip-dismiss button named after the value it removes, then Clear all. The toolbar changes the filters; the chips say what is applied.",
+    "how": "A .chip-set under the toolbar with one .chip.chip--brand per filter in force, each with a .chip-dismiss button named after the value it removes, then Clear all. The toolbar changes the filters; the chips say what is applied.",
     "avoid": "A bare × with no name on the remove button: a screen reader hears only \"button\"."
   },
   {

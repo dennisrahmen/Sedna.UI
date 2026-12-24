@@ -217,10 +217,11 @@
   {
     "id": "switch-views-in-place",
     "goal": "Let the user switch between views of the same thing without leaving the page",
-    "phrases": [ "tabs", "tabbed panels", "tab strip", "tablist", "tabbed card" ],
+    "phrases": [ "tabs", "tabbed panels", "tab strip", "tablist", "tabbed card", "vertical tabs", "tabs on the side", "settings tabs" ],
     "answer": [
       { "page": "/tabs#selected-by-the-script", "role": "primary" },
       { "page": "/tabs#in-a-card-head", "role": "part" },
+      { "page": "/tabs#tabs-down-the-side", "role": "part" },
       { "page": "/tabs#strip-of-links", "role": "part" }
     ],
     "how": "A .tabs with role=\"tablist\" and data-tabs, each tab a button with aria-selected and aria-controls naming its tab-panel; the script does the clicks, the arrow keys and the roving tabindex. Where each tab has its own address, the strip is a nav of links instead.",

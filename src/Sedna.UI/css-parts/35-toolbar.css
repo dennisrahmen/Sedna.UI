@@ -42,6 +42,10 @@
    `.toolbar-input` lost its width silently and the group filled the bar. Stated as
    the collision it resolves, so it is order-independent. */
 .input-group.toolbar-input { width: var(--toolbar-input-width); }
+/* On a phone the filters share their row: two short ones stand side by side and one alone fills it. */
+@media (max-width: 40rem) {
+    .toolbar-filters > .toolbar-input { flex: 1 1 var(--toolbar-input-width); min-width: 0; }
+}
 .toolbar-count { font-size: var(--text-3); color: var(--muted); white-space: nowrap; }
 
 /* ── A toolbar that stays in view ───────────────────────────────────────────
@@ -82,9 +86,10 @@
 }
 /* A scroller inside the parent is the edge for a head inside it, and no part of the
    toolbar is in that scroller. */
-:where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
+:where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.modal-body), :where(.drawer-body),
+:where(.card--fill > .card-body), :where(.card--resizable > .card-body) { --toolbar-sticky-reach: 0px; }
 /* Outweighs the reset, so a toolbar whose own parent is a scroller still counts in it. */
-:has(> .toolbar--sticky) {
+:where(:not(:root)):has(> .toolbar--sticky) {
     --toolbar-sticky-pad: var(--space-4);
     --toolbar-sticky-measured: var(--control-height);
     --toolbar-sticky-height: var(--toolbar-sticky-measured);
@@ -122,6 +127,10 @@
     }
     .toolbar--compact[data-stuck] :is(.toolbar-filters, .toolbar-actions) { flex-wrap: nowrap; min-width: 0; }
     .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
-    :has(> .toolbar--compact[data-stuck]) { --toolbar-sticky-reach: calc(var(--control-height) + 2 * var(--toolbar-sticky-pad)); }
+    :where(:not(:root)):has(> .toolbar--compact[data-stuck]) { --toolbar-sticky-reach: calc(var(--control-height) + 2 * var(--toolbar-sticky-pad)); }
 }
 
+/* ── A toolbar that stands ──────────────────────────────────────────────────
+   `role="toolbar"` with `aria-orientation="vertical"` moves with Up and Down (22-toolbar.js),
+   so its controls stand under each other, whichever family draws the bar. */
+[role="toolbar"][aria-orientation="vertical"] { flex-flow: column nowrap; align-items: stretch; }

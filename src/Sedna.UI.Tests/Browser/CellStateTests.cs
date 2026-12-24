@@ -184,8 +184,9 @@ public class CellStateTests : ScriptTestBase
                 const probe = document.createElement('i');
                 document.body.append(probe);
                 const resolve = t => { probe.style.color = `var(${t})`; return getComputedStyle(probe).color; };
-                const s = getComputedStyle(document.getElementById('bad-editor')).boxShadow;
-                return s.includes(resolve('--field-border-danger')) && s.includes(resolve('--focus-ring'));
+                const s = getComputedStyle(document.getElementById('bad-editor'));
+                return s.boxShadow.includes(resolve('--field-border-danger')) && s.outlineStyle === 'solid'
+                    && s.outlineColor === resolve('--focus-ring') && s.outlineOffset === '-3px';
             }
             """);
         Assert.True(focused, $"{Engine}: a focused rejected editor lost its edge or its ring.");

@@ -30,7 +30,7 @@
     text-align: center;
 }
 .voice-stage { display: grid; place-items: center; inline-size: 220px; block-size: 220px; max-inline-size: 100%; }
-.voice-who { font-size: var(--text-2); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.voice-who { font-size: var(--text-2); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--muted); }
 .voice-caption {
     max-inline-size: 30ch;
     min-block-size: calc(2 * 1.45em);
@@ -52,7 +52,7 @@
     block-size: min(100%, calc(4px + var(--level, 0) * var(--bar) * 130%));
     border-radius: var(--radius-pill);
     background: var(--agent-to);
-    transition: block-size 80ms linear;
+    transition: block-size var(--motion-level);
 }
 /* A fixed shape across the bars, so one level reads as a voice and not a meter. */
 .voice-bars > i:nth-child(7n+1) { --bar: 0.42; }
@@ -64,7 +64,7 @@
 .voice-bars > i:nth-child(7n+7) { --bar: 0.3; }
 .voice-bars--mine > i { background: var(--brand-soft); }
 
-.btn-mic { border-radius: 50%; transition: box-shadow 80ms linear, background var(--motion-fast), color var(--motion-fast); }
+.btn-mic { border-radius: 50%; transition: box-shadow var(--motion-level), background var(--motion-fast), color var(--motion-fast); }
 .btn-mic[data-state="listening"],
 .btn-mic[data-state="listening"]:hover {
     background: var(--brand-solid);

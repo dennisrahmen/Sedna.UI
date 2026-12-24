@@ -31,11 +31,6 @@
        no longer one of them — base appearance puts it in reach of the stylesheet,
        and 49-form-select-base.css styles it. */
     --color-scheme: dark;
-    /* The UA's date-picker glyph is drawn in a fixed dark colour we cannot reach.
-       Inverting it is the only way to see it on a dark surface, so the amount of
-       inversion moves with the theme: 1 on dark, 0 on light. A number, not a
-       colour — there is nothing here to recolour. */
-    --picker-invert: 1;
 
     /* ── Surfaces, text, lines ──────────────────────────────────────────────
        Dark is the library's default and the identity is strongest here: Deep
@@ -56,7 +51,8 @@
     --placeholder:     var(--muted);
     --border:          var(--slate-700);
     --border-strong:   var(--slate-600);
-    --border-hover:    var(--slate-500);
+    /* Under the pointer, one step past a control's edge at rest (--control-border). */
+    --border-hover:    var(--slate-400);
     --divider:         color-mix(in srgb, var(--white) 6%, transparent);
     --card-bg:         var(--slate-800);
     --surface-soft:    color-mix(in srgb, var(--white) 3%, transparent);
@@ -155,10 +151,10 @@
     --info-bg-active: color-mix(in srgb, var(--info-bg), var(--info-solid) 20%);
     --info-bg-hover: color-mix(in srgb, var(--info-bg), var(--info-solid) 12%);
     --info-hover: var(--sky-700);
-    --secret-active: color-mix(in srgb, var(--secret-fg), var(--secret-bg) 25%);
+    --secret-active: var(--violet-800);
     --secret-bg-active: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 18%);
     --secret-bg-hover: color-mix(in srgb, var(--secret-bg), var(--secret-fg) 10%);
-    --secret-hover: color-mix(in srgb, var(--secret-fg), var(--secret-bg) 15%);
+    --secret-hover: var(--violet-700);
     /* Text on a series fill. The dark theme's series are light steps (cyan-400,
        teal-400), where white fails AA; the light theme's are 600 steps, and the
        light block swaps this to white. */
@@ -249,13 +245,11 @@
        that erases the state under the pointer. Both move together — a tint remapped
        without its pair jumps between two unrelated strengths. */
     --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 24%, transparent);
+    --brand-tint-active: color-mix(in srgb, var(--brand-solid) 32%, transparent);
     /* THE focus indicator, on every control: opaque, so it clears 3:1 against every
-       surface in every theme (FocusRingContrastTests). The translucent rings below were
-       the indicator once and measured 1.4–2.1:1; they are kept for glows and halos. */
+       surface in every theme (StateContrastTests). Its width and its distance from the
+       control are --focus-ring-width, --focus-ring-offset and --focus-ring-inset, below. */
     --focus-ring:       var(--brand-soft);
-    --brand-ring:       color-mix(in srgb, var(--brand-solid) 50%, transparent);  /* filled primary focus ring */
-    --brand-ring-soft:  color-mix(in srgb, var(--brand-solid) 40%, transparent);  /* neutral button / card focus */
-    --brand-ring-check: color-mix(in srgb, var(--brand-solid) 35%, transparent);  /* checkbox focus */
     --brand-glow:       color-mix(in srgb, var(--brand-solid) 18%, transparent);  /* text-input focus glow */
     /* The edge of a brand-filled control — .btn--brand.btn--solid's border. --brand-solid carries
        white text and can sit under 3:1 against the dark card, the floor a
@@ -292,8 +286,8 @@
        also tints spinners and icons, and an app with a neutral focus ring wants a
        neutral focused field without them. */
     --field-border-focus: var(--brand-soft);
-    /* The ring round a field that has the keyboard, at 2px outside its edge: the focus ring, which
-       is 6:1 against the page; a brand glow is 1.15:1 and leaves the edge to say it. An app that wants a quieter field ring sets this one token. */
+    /* The ring round a field that has the keyboard, drawn against its edge. An app that wants
+       another ring on its fields sets this one token; it is held to 3:1 as the focus ring is. */
     --field-ring:         var(--focus-ring);
     /* The edge round a word that changed inside a diff's line. A tint over the row's own tint is under
        1.5:1, and a contrast mode makes the row opaque and leaves under 1.2:1; the mode gives the word
@@ -330,6 +324,7 @@
        a tool link. An alias of --muted, so nothing moves until an app gives the sidebar a
        colour of its own and sets this beside --sidebar-fg. */
     --sidebar-muted:   var(--muted);
+    /* The bar at the start of the current link and the current area. */
     --sidebar-active:  var(--brand-soft);
     /* The nav's hover surface has to be its own token rather than --bg-elevated,
        which is what it used to be. Elevation runs the other way in the light
@@ -399,7 +394,6 @@
     --danger-border:        color-mix(in srgb, var(--crimson-800) 60%, transparent);
     --danger-border-strong: var(--crimson-800);
     --danger-fg:            var(--crimson-400);
-    --danger-ring:          color-mix(in srgb, var(--crimson-500) 40%, transparent);   /* focus ring on a danger control */
     --info-bg:      color-mix(in srgb, var(--sky-400) 12%, transparent);
     --info-border:  var(--sky-800);
     --info-fg:      var(--sky-300);
@@ -416,6 +410,8 @@
     --secret-bg:     color-mix(in srgb, var(--violet-600) 12%, transparent);
     --secret-border: var(--violet-800);
     --secret-fg:     var(--violet-300);
+    --secret-solid:  var(--violet-600);
+    --secret-on-solid: color(from var(--secret-solid) srgb-linear var(--ink) var(--ink) var(--ink));
     /* The out-of-office presence mark. Not a semantic family: every other presence
        state borrows go, warn or danger, and this one means none of them. Violet-600
        clears 3:1 as a graphic against both the dark and the light page, so no theme
@@ -515,16 +511,8 @@
     --shadow-nav-tools: 0 -6px 12px 0 color-mix(in srgb, var(--black) 18%, transparent);
     --shadow-modal:     0 24px 64px color-mix(in srgb, var(--black) 50%, transparent);
     --shadow-tip:       0 8px 22px color-mix(in srgb, var(--black) 42%, transparent);
-    --shadow-flyout:    0 6px 18px color-mix(in srgb, var(--black) 38%, transparent);
-    --shadow-dropdown:  0 10px 30px color-mix(in srgb, var(--black) 30%, transparent);
     --shadow-float:     0 10px 30px color-mix(in srgb, var(--black) 34%, transparent);
     --shadow-pop:       0 14px 40px color-mix(in srgb, var(--black) 45%, transparent);
-    /* A hairline ring plus a long drop, for a SMALL element that should read as
-       lifted clean off the page — a logo tile, an icon plate over a hero. Every
-       other shadow here is panel-sized: a 32px tile under --shadow-float shows a
-       soft smudge and no edge, because the edge is what sells the lift at that
-       size. The ring is inside the token so it cannot be forgotten. */
-    --shadow-tile:      0 0 0 1px var(--border), 0 12px 32px color-mix(in srgb, var(--black) 38%, transparent);
     /* The edge of a horizontally scrolled region — a pinned table column, a
        sticky first cell. Every shadow above casts downwards; this pair casts
        sideways, which is the axis a sideways scroller needs and the only one the
@@ -554,7 +542,6 @@
     --agent-skeleton-cool: color-mix(in srgb, var(--agent-to) 24%, var(--skeleton-bg));
     --agent-skeleton-warm: color-mix(in srgb, var(--agent-from) 24%, var(--skeleton-bg));
     --agent-sphere-ring:  color-mix(in srgb, var(--agent-to) 30%, transparent);
-    --agent-sphere-halo:  color-mix(in srgb, var(--agent-to) 70%, transparent);
 
     /* The line between two cells of a one-time code, in the field's own edge colour; forced colours
        gives it a system colour of its own, because the cells are background gradients. */
@@ -569,8 +556,6 @@
     --warn-active:     var(--amber-800);
     --warn-bg-hover:   color-mix(in srgb, var(--amber-500) 20%, transparent);
     --warn-bg-active:  color-mix(in srgb, var(--amber-500) 24%, transparent);
-    --warn-ring:       color-mix(in srgb, var(--amber-500) 40%, transparent);
-    --warn-ring-solid: color-mix(in srgb, var(--amber-500) 50%, transparent);
     --reconnect-warn-bg:     color-mix(in srgb, var(--amber-900) 72%, var(--slate-950));
     --reconnect-warn-border: var(--amber-600);
     --reconnect-warn-fg:     var(--amber-200);
@@ -586,50 +571,21 @@
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: "SF Mono", Menlo, Consolas, monospace;
 
-    /* ── Brand — worked out from the main colour --brand ────────────────────
-       An app sets --brand (00-palette.css) and every role below follows; it sets a role here only
-       when the one worked out is not wanted. The four ring tokens are separate because the alphas
-       differ per control.
-
-       --brand is the colour the brand is seen in, Sedna Red by default, and is a display colour:
-       white on it can be under the 4.5:1 a .btn label needs. --brand-solid is the filled step,
-       ramp step 600, held to a luminance that carries white at 4.6:1 for any hue
-       (docs/BRANDING.md §2.1, §3.1). The mark roles (--brand-soft, --selected, --control-on,
-       --sidebar-active, --viz-1, --state-accent) read a step solved for 3:1 against the surface. */
     /* Whether a drawing's moving part moves. `paused` here, `running` from
        .state-art--live or .empty-state--pending; the sprite's motion classes read it as
        their play state, and the reduced-motion block removes the animations outright. */
     --state-motion:     paused;
 
-    /* ── Selection ──────────────────────────────────────────────────────────
-       The mark on the one that is chosen or on show: a selected row's leading bar, a
-       chosen card's ring, the step a workflow is showing, the spotlight's ring, the
-       graph's selected record. A line or a ring, never a fill carrying text — those stay
-       --brand, because --on-solid is measured against it.
-
-       Its own role because the brand is not always the right colour for it: on a
-       status display whose brand is red, a red ring round the one on show reads as
-       "failed". Redefine this alone to move every selection mark at once.
-
-       --tab-indicator is the line under the current tab, the current area in the
-       topbar and the current item in the bottom bar — where you are, rather than what
-       you picked. It follows --selected unless an app separates the two. */
     /* The strip at the start of a clickable row under the pointer; none until an app sets it. */
     --row-hover-accent: transparent;
 
-    /* ── Fields ─────────────────────────────────────────────────────────────
-       The edge of every box a reader types or picks into — .form-input, .form-select,
-       .input-group, .form-combo-box, .form-color, the Markdown editor, the search and
-       nav-filter boxes — at rest and focused. --border is also the line between cards,
-       rows and panels, and a calm line colour leaves a field's edge under the 3:1 a
-       control's boundary needs; this lets an app firm up fields without firming up
-       every divider. The focused edge is its own role for the same reason: --brand-soft
-       also tints spinners and icons, and an app with a neutral focus ring wants a
-       neutral focused field without them. */
-    /* A field's and a choice control's edge is the only thing that says it is a control:
-       a step past --border-strong, for 3:1 against a card (StateContrastTests).
-       --control-on is what a checked checkbox, a checked radio, an on switch and a
-       slider's filled track and thumb are painted in. */
+    /* ── The focus ring's geometry ──────────────────────────────────────────
+       One ring on every control: this wide, this far outside the control's edge. A control whose
+       ring a scroller or a rounded box would clip draws it inside its edge instead, at
+       --focus-ring-inset. The colour is --focus-ring, above. */
+    --focus-ring-width:  2px;
+    --focus-ring-offset: 2px;
+    --focus-ring-inset:  calc(-1 * var(--focus-ring-width));
 
     /* ── Disabled ───────────────────────────────────────────────────────────
        How far a disabled control's graphic fades — the check, the radio dot, the
@@ -641,20 +597,7 @@
        target size asks for the normal width, which is why `auto` is the default. */
     --scrollbar-width: auto;
 
-    /* ── Topbar ─────────────────────────────────────────────────────────────
-       The header's surface and what is drawn straight on it: the icon buttons, the
-       area links, the user widget's name and sign-out, the version tag. Aliases of the
-       roles the header has always used, so nothing moves until an app points them
-       elsewhere — a brand-coloured header with white text in the light variant is
-       --topbar-bg, --topbar-fg and --topbar-muted together, --topbar-hover for what
-       the pointer is on and --topbar-border for its dividers — all five, or a divider
-       stays the page's colour on the new one. Panels that open from the header (the user menu, the search
-       results) are surfaces of their own and keep the page's roles.
-
-       Each frame region with a surface of its own — the topbar, the sidebar, the bottom
-       bar — says what quiet text on it is painted in, as --muted-here, the way it says
-       what its surface is as --surface-here; .text-muted, .eyebrow and
-       .nav-section-label read it, and every surface resets it to --muted. */
+    /* ── Topbar ───────────────────────────────────────────────────────────── */
     /* The header's height, and the sidebar's brand and area title, which line up with it. */
     --topbar-height:   2.75rem;
     /* The gap between the header and a panel that opens from it — the user menu, the app
@@ -668,14 +611,6 @@
     --modal-head-bg:   transparent;
     --modal-foot-bg:   transparent;
     --card-head-bg:    transparent;
-
-    /* ── Semantic status families ───────────────────────────────────────────
-       "go"     — the action that sends something outward (approve, apply, send)
-       "warn"   — the action that changes who is in control (take over)
-       "danger" — destructive / failed
-       "info", "secret" — informational and sensitive-value surfaces
-       [data-cvd="1"] swaps ONLY the go family to blue, so go-vs-danger reads as
-       blue-vs-red for deuteranopia/protanopia. Amber and brand keep their roles. */
 
     /* ── Component surfaces ─────────────────────────────────────────────── */
     /* A video's letterbox, and the scrim under a label or a play glyph on a picture.
@@ -693,20 +628,6 @@
     /* One square of the checkerboard behind a picture in a `--transparency` frame
        (62-media-and-prose.css). */
     --checker-size:  8px;
-
-    /* ── Blazor reconnect banner (deliberately dark in both themes) ───────
-       Not covered by docs/BRANDING.md's per-token tables. The border and the
-       text are the nearest available step in the amber/crimson ramps at the
-       relative position (mid border, light fg) the old literals held.
-
-       The FIELD is a mix rather than a step, because the bar spans the whole
-       viewport at the top of the z scale and the darkest step in either ramp
-       still read as a hot band across the page. The semantic ramps stop at 900
-       by design (docs/BRANDING.md section 2), so a darker field cannot be a
-       step without extending eight ramps and re-measuring every theme. Mixing
-       the last step toward the base ramp's floor gets a darker field of the
-       same hue out of tokens the theme already defines, so it follows a
-       rebrand for free. Both pairs stay well clear of AA: 6.1:1 and 9.9:1. */
 
     /* ── Spacing scale ──────────────────────────────────────────────────────
        Every padding, margin and gap in the library resolves through one of these.
@@ -741,12 +662,35 @@
     --control-height-sm: 1.75rem;
     --control-height:    2.25rem;
     --control-height-lg: max(44px, 2.75rem);   /* the WCAG AAA target size, a floor in pixels */
+    /* The least height of a tab and of a menu's row: a line of text with room round it, which
+       density moves with the control heights. */
+    --row-height:        2rem;
     /* The hit area a small control grows to on a coarse pointer (69-touch.css). */
     --touch-target:      32px;
+
+    /* What a pressed control lays over its own fill, whatever that is (69-states.css): a wash of
+       the control's own ink, so a tint, a tone or a chosen look keeps its colour under it. */
+    --state-pressed: color-mix(in srgb, currentColor 12%, transparent);
+    --state-hover:   color-mix(in srgb, currentColor 7%, transparent);
 
     /* The room between an icon and the label beside it in a button and in a floating
        button, one value at every size (33-buttons.css, 61-buttons-extra.css). */
     --btn-gap: var(--space-4);
+
+    /* ── Drawn parts ────────────────────────────────────────────────────────
+       Sizes of the small graphics that several controls draw. The choice box is the square of a
+       checkbox, a radio and a switch's knob, wherever one stands; the tick is the mark at the end
+       of a chosen row; the dots are the two sizes a status dot comes in. */
+    --choice-size: 15px;
+    --tick-size:   13px;
+    --dot-size:    8px;
+    --dot-size-sm: 6px;
+    /* The mark on a control that opens something: a 10 by 6 chevron, in the control's own ink
+       (06-base-elements.css, "The caret"). */
+    --caret-width:   10px;
+    --caret-height:  6px;
+    --caret-opacity: 0.6;
+    --caret-shape:   polygon(0 17.5%, 10.6% 0, 50% 65%, 89.4% 0, 100% 17.5%, 50% 100%);
 
     /* ── Choice inset ───────────────────────────────────────────────────────
        Where a choice control's label starts, measured from the control's inline
@@ -755,7 +699,7 @@
        the controls' own fixed sizes and the gaps ride the spacing scale, so a
        redefined scale moves both. `ChoiceInsetTests` measures each against the
        rendered control. */
-    --choice-inset-check:  calc(15px + var(--space-4));   /* checkbox and radio */
+    --choice-inset-check:  calc(var(--choice-size) + var(--space-4));   /* checkbox and radio */
     --choice-inset-switch: calc(34px + var(--space-5));
     /* How tall a clamped code block is before it scrolls. Raise it for docs, lower it
        for a dense admin page. */
@@ -780,6 +724,10 @@
     --text-9:  1.375rem;
     --text-10: 1.625rem;
     --text-11: 2.5rem;   /* display only — the empty-state glyph, .state-icon */
+    /* The glyph that stands in for the picture of a hero. */
+    --icon-hero: 2.25rem;
+    /* The spacing of a small label set in capitals: a table head, a group heading, an eyebrow. */
+    --label-tracking: 0.06em;
     /* A text field on a coarse pointer. Not a step of the scale: 16px is the size under
        which Safari on iOS and iPadOS zooms the page when a field takes focus, so it is
        a floor and not a choice. The max() keeps it at 16 CSS pixels or above whatever the
@@ -801,9 +749,10 @@
     --caret-duration:    1s;     /* the caret on a streaming answer */
     --flow-duration:     1.6s;   /* a .workflow streak, one spacing along its way */
     --roll-duration:     1.2s;   /* a .stat-value--roll counting up to its figure */
-    --stagger-step:      30ms;
+    --stagger-step:      30ms;   /* between two rows arriving in .table--stagger, .list--stagger */
+    --motion-level:      80ms linear;   /* a part that follows the voice level, --level */
     --menu-sub-close-delay: 50ms;   /* how long a pointer may rest, without coming nearer, before a held submenu is let go; 0s closes at once */
-    --hover-delay:       400ms;  /* before a hover card opens under a resting pointer */   /* between two rows arriving in .table--stagger, .list--stagger */
+    --hover-delay:       400ms;  /* before a hover card opens under a resting pointer */
 
     /* ── Corner rounding ────────────────────────────────────────────────────
        Named by role rather than by size, because "square off the controls" is the
@@ -890,10 +839,7 @@
        pinned to the foot of a pane sets it once and every panel in it opens upward. */
     --panel-placement: block-end;
 
-    /* ── Agents ─────────────────────────────────────────────────────────────
-       The two bodies of the Sedna mark: Sedna Red is the focal body, Orbit Blue the
-       orbit. The orb, the beam, the shimmer and the reasoning all draw with these two,
-       so a theme that re-points them re-colours every agent part at once. */
+    /* ── Agents ───────────────────────────────────────────────────────────── */
     /* The voice level, 0 to 1, that the app's audio code writes on any element: the
        orb, the avatar, the bars, the mic button and Mochi below it all follow it.
        Unset here, on purpose — with no level an orb moves on its own and every other

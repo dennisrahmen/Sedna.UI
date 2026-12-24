@@ -37,7 +37,7 @@ public class SaveBarTests : ScriptTestBase
         <nav class="bottombar {barClass}" id="bar" aria-label="Main">
           {(accessory ? """<div class="bottombar-accessory"><span class="bottombar-accessory-text">Syncing</span></div>""" : "")}
           <div class="bottombar-items">
-            <a class="bottombar-item active" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
+            <a class="bottombar-item" href="#" aria-current="page"><span class="bottombar-icon"><i class="ri-inbox-line"></i></span><span class="bottombar-label">Orders</span></a>
             <a class="bottombar-item" href="#"><span class="bottombar-icon"><i class="ri-archive-line"></i></span><span class="bottombar-label">Stock</span></a>
           </div>
         </nav>

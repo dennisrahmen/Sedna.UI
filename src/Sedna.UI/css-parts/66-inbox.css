@@ -125,7 +125,7 @@
     padding-inline: var(--space-6) var(--space-4);
 }
 .inbox-item:hover { background: var(--bg-hover); }
-.inbox-item:has(.inbox-item-title:focus-visible) { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.inbox-item:has(.inbox-item-title:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
 /* With no avatar the text takes the first column. */
 .inbox-item:not(:has(> .avatar, > .avatar-presence)) { grid-template-columns: minmax(0, 1fr) auto; }
 

@@ -126,6 +126,37 @@ Two consequences to keep in mind while writing a rule:
   `NestedCorner` in `src/Sedna.UI.Tests/TestSupport/NestedCorners.cs` lists every reader, one fixture
   each, and `ConcentricCornerTests` measures them in both engines, with and without a wrapper; add the
   row in the same edit.
+- **What every control shares is written once.** A new control joins the lists; it does not write its own.
+  - *Focus.* One outline, `--focus-ring-width` at `--focus-ring-offset`, from the rule in `06-base-elements.css`.
+    A control in a clipped or gapless place moves it inside with `outline-offset: var(--focus-ring-inset)`.
+    Never a `box-shadow` ring: forced colours drop it (`FocusRingTests`).
+  - *Hover, pressed, chosen, disabled.* The part says how the control looks at rest, under the pointer (`background-color`,
+    not the shorthand, which would wipe the pressed wash) and chosen. Pressed, disabled and the fade come from
+    `69-states.css`; buttons have theirs per tone in `69-tone.css`. Add the control to the lists there and to
+    `ControlFamilies.cs`; `StateLayerTests` points at, presses, focuses and disables each one.
+  - *A state is an attribute*: `aria-selected`, `aria-current`, `aria-pressed`, `disabled`, or `data-state` and a `data-`
+    word where ARIA has none. Never a `--active` class (`StateIsAnAttributeTests`). Match
+    `[aria-current]:not([aria-current="false"])`.
+  - *Size.* A control's height is a `--control-height*` token, a row's `--row-height`, a mark's `--choice-size`,
+    `--tick-size` or `--dot-size`, so density reaches it. `--sm` and `--lg` come together (`SizeScaleTests`,
+    `ControlHeightEveryDensityTests`).
+  - *Touch.* What is drawn smaller than `--touch-target` grows a hit area in `69-touch.css`; `HitAreaScanTests` measures
+    every page and fails under 24 pixels.
+  - *The caret* of a control that opens something is the shared one in `06-base-elements.css` (`CaretTests`).
+  - *Motion.* A duration is a `--motion-*` token. `95-reduced-motion.css` stops every transition and animation with one
+    rule; a part that must still move says so there.
+- **No text is faded with `opacity`.** Quiet text has a colour that was measured; opacity is for graphics.
+- **A selector says what it is about in its last part.** Engines sort rules by the class, attribute or tag of the last
+  part, and keep for every `:has()` what to look at again when something under it changes. `SelectorCostTests` holds the
+  whole stylesheet to this:
+  - `:has()` belongs in the last part. Where the answer is needed further down, the element with the `:has()` sets a
+    custom property and the target reads it in its own rule. Never `.x:has(…) td` or `.x:has(…) *`.
+  - Nothing stands below a `:not(:has(…))`: in WebKit one such rule doubles the cost of moving a table's rows. The
+    default is the state without the thing.
+  - `:has(> *)`, never `:has(*)`, for a box that holds an element: the children answer it, not everything below.
+  - No `:empty` inside `:has()`, and no `:has()` that can match `<html>`: `:where(:not(:root)):has(…)`.
+  - A long list as the target is written out, one selector each, not put into `:is()` or `:where()`.
+- **A token somebody declares is read by somebody** (`TokenDeclarationTests`).
 - **`z-index` comes from the documented scale** in `docs/architecture.md`. A test fails on any other
   value.
 - **Nothing is loaded or inlined.** No `url(`, no `data:` URI. Need a glyph? Use the bundled Remix Icon
