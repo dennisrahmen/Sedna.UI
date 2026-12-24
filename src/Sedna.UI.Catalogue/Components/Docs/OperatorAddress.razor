@@ -1,0 +1,12 @@
+@inject SiteOperator Operator
+
+<address>
+    @Operator.Name<br />
+    @Operator.Street<br />
+    @Operator.City
+    @if (!string.IsNullOrWhiteSpace(Operator.Country))
+    {
+        <br />
+        @Operator.Country
+    }
+</address>

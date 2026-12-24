@@ -193,6 +193,7 @@ not in the repository. They are:
 | Restart policy | on failure, 5 retries |
 | Replicas | 1 |
 | Overlap | 20 s |
+| Variables | `Operator__Name`, `Operator__Street`, `Operator__City`, `Operator__Email`, optionally `Operator__Country` and `Operator__TaxNote`: who runs the site, for `/impressum` and `/privacy`. Without them the two pages do not exist. |
 
 A change to a path the build reads outside those four watch paths does not deploy until the next change
 inside them; add it to the watch paths on the service.
