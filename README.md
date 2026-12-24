@@ -84,6 +84,10 @@ SemVer, driven by the git tag.
 - **Minor** — adding a token, class or variant.
 - **Patch** — a fix that changes no contract.
 
+Before 1.0, a change of the first kind ships in a minor version. Its notes list it under "Breaking", and the
+package carries what an app needs to follow: a build warning for each old name and a script that replaces
+them. See [Upgrading and tooling](https://www.sedna-ui.com/tooling).
+
 Judged by what a consuming app sees, not by the size of the diff. When it is arguable, the higher level
 wins.
 
@@ -91,7 +95,7 @@ wins.
 
 ## Icons
 
-[Remix Icon](https://remixicon.com) is bundled — 3,245 icons, no CDN. Link
+[Remix Icon](https://remixicon.com) is bundled, with no CDN. Link
 `_content/Sedna.UI/lib/remixicon/remixicon.css` and use `ri-*` classes.
 
 ## Contributing

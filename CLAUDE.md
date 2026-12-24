@@ -113,8 +113,8 @@ The package is the stylesheet, the script, the icons, the token export, the engi
 surfaces that ship one, and the C# surface above: `ActiveLink`, `SednaSort`, `SednaPager`, `SednaTabs`, `SednaPanels`, `SednaQrPayload`, `ISednaUi`, `ISednaSettings`,
 `ISednaOverlays`, `ISednaGraphs`, `ISednaEditors`, `SednaContract` and `AddSednaUi()` — plus the app's
 tooling: the class check the app's build imports, the rename maps and `rename-classes.py`, the Stylelint
-config and the agent skill. The class check is MSBuild and an inline task, never a package or an
-analyzer. Most of this library is CSS.
+config and the agent skill. The class check is MSBuild and a task the package carries under `tasks/`, never a
+second package or an analyzer. Most of this library is CSS.
 
 ## The stylesheet and the script are generated
 
@@ -354,6 +354,8 @@ src/
     State/                            SednaSort, SednaPager, SednaTabs, SednaPanels, SednaQrPayload — the state helpers
     Interop/                          ISednaUi, ISednaSettings, ISednaOverlays, ISednaGraphs and ISednaEditors — typed access to the browser API
     Tooling/Sedna.UI.targets          the class check, packed as build/ and buildTransitive/Sedna.UI.targets into every app's build
+    Tooling/*.cs                      the rename-map reader and the scanner; compiled by Sedna.UI.Tooling and the catalogue, not by the library
+  Sedna.UI.Tooling/               the class check's MSBuild task, netstandard2.0; packed under tasks/, never on its own
   Sedna.UI.Tests/                 xUnit + bUnit + Playwright, over the shipped assets
   Sedna.UI.Catalogue/             the hosted catalogue and the MCP server
     Components/Pages/                 one .razor page per class family
@@ -701,8 +703,8 @@ version first.
    additions let a consuming app grep its own stylesheets for a collision before bumping — a class the
    app already styles changes its appearance silently otherwise. The removals are the breaking part of
    the release, and `build/release-inventory.sh` prints them first for that reason; list them just as
-   plainly. A release that renames classes also commits `docs/renames/<version>.json`, each old name
-   with the class or classes that look the same. Confirm the notes too.
+   plainly. A release that renames or removes a name an app writes also commits `docs/renames/<version>.json`,
+   one line for each with what to write now, in the format of `docs/renames/README.md`. Confirm the notes too.
 6. Once the version and the notes are confirmed, tag `main` — no release PR, nothing to stamp:
 
    ```bash

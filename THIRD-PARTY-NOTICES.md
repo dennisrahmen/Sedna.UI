@@ -1,6 +1,6 @@
 # Third-party notices
 
-`Sedna.UI` is licensed under [Apache-2.0](LICENSE). It redistributes the following third-party
+`Sedna.UI` is licensed under [Apache-2.0](https://github.com/dennisrahmen/Sedna.UI/blob/main/LICENSE). It redistributes the following third-party
 components, which remain under their own licences.
 
 Only some of them ship inside the package. The distinction matters for anyone auditing what a
@@ -24,11 +24,12 @@ License v1.0.
 | Version | 4.9.1 |
 | Copyright | Copyright (c) 2017–2026 Remix Design |
 | Licence | Remix Icon License v1.0 |
-| Licence text | [`src/Sedna.UI/wwwroot/lib/remixicon/LICENSE`](src/Sedna.UI/wwwroot/lib/remixicon/LICENSE) |
+| Licence text in the package | `staticwebassets/lib/remixicon/LICENSE` |
+| Licence text | [`src/Sedna.UI/wwwroot/lib/remixicon/LICENSE`](https://github.com/dennisrahmen/Sedna.UI/blob/main/src/Sedna.UI/wwwroot/lib/remixicon/LICENSE) |
 | Upstream | <https://github.com/Remix-Design/RemixIcon> |
 
 Shipped in the package at `_content/Sedna.UI/lib/remixicon/` as `remixicon.css` and
-`remixicon.woff2`. Vendored by [`build/vendor-remixicon.sh`](build/vendor-remixicon.sh), unmodified
+`remixicon.woff2`. Vendored by [`build/vendor-remixicon.sh`](https://github.com/dennisrahmen/Sedna.UI/blob/main/build/vendor-remixicon.sh), unmodified
 except for three changes to the stylesheet, stated in its header: the `@font-face` `src` list is reduced
 to `woff2`, its `font-display` is `block`, and every glyph's `content` carries an empty alternative text
 (`content: "\ea01" / ""`) so assistive technology does not read the private-use character as part of an
@@ -49,7 +50,7 @@ The restrictions that do carry through, in short:
 - Brand icons (GitHub, etc.) may be used only to represent or link to that brand, and grant no
   trademark rights.
 
-Read [the licence](src/Sedna.UI/wwwroot/lib/remixicon/LICENSE) if you are doing anything beyond
+Read [the licence](https://github.com/dennisrahmen/Sedna.UI/blob/main/src/Sedna.UI/wwwroot/lib/remixicon/LICENSE) if you are doing anything beyond
 displaying icons in a UI.
 
 ### Why redistribution here is permitted
@@ -70,10 +71,10 @@ ships with the artifact governs, and it is the one vendored here.
 
 ## The graph engine
 
-The graph (`[data-graph]`, see [`docs/graph.md`](docs/graph.md)) is drawn by cytoscape.js and the
+The graph (`[data-graph]`, see [`docs/graph.md`](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/graph.md)) is drawn by cytoscape.js and the
 plugins below. Every one is under the MIT licence, and its licence text ships beside it in
-[`src/Sedna.UI/wwwroot/lib/cytoscape/licenses/`](src/Sedna.UI/wwwroot/lib/cytoscape/licenses/).
-They are vendored by [`build/vendor-cytoscape.sh`](build/vendor-cytoscape.sh) from the npm registry,
+[`src/Sedna.UI/wwwroot/lib/cytoscape/licenses/`](https://github.com/dennisrahmen/Sedna.UI/blob/main/src/Sedna.UI/wwwroot/lib/cytoscape/licenses/).
+They are vendored by [`build/vendor-cytoscape.sh`](https://github.com/dennisrahmen/Sedna.UI/blob/main/build/vendor-cytoscape.sh) from the npm registry,
 each pinned to a version and to the sha512 of its tarball, and shipped as upstream wrote them under a
 provenance header — a UMD or CommonJS build is wrapped in a module scope so it can be imported, and
 nothing inside it is changed. The versions below are held against `VENDORED.txt` by a test.
@@ -109,10 +110,10 @@ terms on to every app that installs it. The graph's SVG export is Sedna.UI's own
 
 ## The rich-text editor's engine
 
-The rich-text editor (`[data-editor]`, see [`docs/editor.md`](docs/editor.md)) edits its document with
+The rich-text editor (`[data-editor]`, see [`docs/editor.md`](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/editor.md)) edits its document with
 Quill. Quill's browser build bundles the packages below it; each one's licence text ships in
-[`src/Sedna.UI/wwwroot/lib/quill/licenses/`](src/Sedna.UI/wwwroot/lib/quill/licenses/). They are vendored
-by [`build/vendor-quill.sh`](build/vendor-quill.sh) the same way as the graph engine — pinned to a version
+[`src/Sedna.UI/wwwroot/lib/quill/licenses/`](https://github.com/dennisrahmen/Sedna.UI/blob/main/src/Sedna.UI/wwwroot/lib/quill/licenses/). They are vendored
+by [`build/vendor-quill.sh`](https://github.com/dennisrahmen/Sedna.UI/blob/main/build/vendor-quill.sh) the same way as the graph engine — pinned to a version
 and the sha512 of its tarball, Quill's build shipped unchanged under a provenance header, wrapped in a
 module scope — and the versions below are held against `VENDORED.txt` by a test.
 
@@ -159,7 +160,7 @@ SIL Open Font License 1.1.
 | Version | 1.100 |
 | Copyright | Copyright 2021 The Outfit Project Authors |
 | Licence | SIL Open Font License 1.1 (OFL-1.1) |
-| Licence text | [`assets/brand/font/OFL.txt`](assets/brand/font/OFL.txt) |
+| Licence text | [`assets/brand/font/OFL.txt`](https://github.com/dennisrahmen/Sedna.UI/blob/main/assets/brand/font/OFL.txt) |
 | Upstream | <https://github.com/Outfitio/Outfit-Fonts> |
 
 Vendored unmodified as the variable font, in both formats upstream publishes:

@@ -14,13 +14,14 @@ Release notes come from the annotated tag message. There is no `CHANGELOG.md` â€
 2. Write the notes to a file outside the repo. List every CSS class the release adds, and every one it
    removes: a consuming app that already styles an added name sees its appearance change on upgrade with
    no error, so the list is what lets it grep first â€” and a removal is the breaking part of the release,
-   which `build/release-inventory.sh` prints first for that reason. A release that renames classes also
-   commits `docs/renames/<version>.json` before the tag: each old name with the class or classes that
-   look the same, so an app converts by the map and not by a prefix. `release.yml` attaches it to the
-   release, and `RenameMapTests` holds it to the stylesheet. The package carries every map under
-   `tooling/renames/`: the class check in each app's build warns by it, and `rename-classes.py` converts
-   by it. A class removed with nothing alike is no entry in a map; the class history names it, and the
-   class check warns on it from there.
+   which `build/release-inventory.sh` prints first for that reason, classes, tokens and public C# members.
+   Put what breaks or changes on its own under a `## Breaking` heading: `get_changes` marks the release by it.
+   A release that renames or removes a name an app writes also commits `docs/renames/<version>.json` before
+   the tag, in the format of [`docs/renames/README.md`](renames/README.md): one line for every class, token,
+   attribute, id, C# member and script member, with what to write now or what to use instead. `release.yml`
+   attaches it to the release, and `RenameMapTests` holds it to the library and fails for a name that went
+   without a line. The package carries every map under `tooling/renames/`, where the class check in each app's
+   build and `rename-classes.py` read it.
 3. Tag `main` and push. There is no release PR and nothing to prepare in the tree:
 
    ```bash

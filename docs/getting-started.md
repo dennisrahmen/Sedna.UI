@@ -37,7 +37,7 @@ library stylesheet, and the `<base>` must come before all of them.
 ```
 
 `SednaStateArt` writes the state illustrations into the page once, so a
-`<svg class="state-art"><use href="#no-access" /></svg>` anywhere in the app is a same-document
+`<svg class="state-art"><use href="#sedna-state-no-access" /></svg>` anywhere in the app is a same-document
 reference — the only kind every engine colours from the page. See
 [State art](https://www.sedna-ui.com/state-art).
 
@@ -137,8 +137,8 @@ does not call `configure()` by hand.
 
 ### Storage keys
 
-Settings are stored under `sedna.theme`, `sedna.variant`, `sedna.cvd`, `sedna.density`, `sedna.dir`
-and `sedna.lang`. `localStorage` is scoped per origin, so apps on different domains never share state
+Settings are stored under `sedna.theme`, `sedna.variant`, `sedna.cvd`, `sedna.density`, `sedna.contrast`,
+`sedna.dir` and `sedna.lang`. `localStorage` is scoped per origin, so apps on different domains never share state
 and the default prefix is fine.
 
 `sedna.theme` and `sedna.variant` are two orthogonal choices, both always applied:
@@ -564,9 +564,9 @@ The catalogue has an MCP server. Add one URL:
 | `describe_class` | What a class does: its rules from the shipped stylesheet, its layer, its variants, and the attributes and pseudo-classes that put it in a state. |
 | `get_page` | Everything on one page, or the list of pages. |
 | `get_tokens` | The design tokens, for writing `brand.css`. |
-| `check_markup` | Which classes in markup you wrote the stylesheet does not declare, or a release renamed. |
+| `check_markup` | Which classes in markup you wrote the stylesheet does not declare, and which names a release renamed or removed. |
 | `describe_api` | A C# or `sednaUi` member: its signatures, its documentation and the examples that use it. |
-| `get_changes` | What changed between two releases, for an upgrade. |
+| `get_changes` | What an upgrade asks of an app: the releases with a breaking change, the names renamed or removed, and what to write now. |
 | `get_integration_guide` | This document, the branding recipe, the JavaScript surface, the rules, the graph's or the editor's reference, or — when upgrading — every class each release renamed. |
 
 Pass `installedVersion` and the response names anything your version does not have.
@@ -579,17 +579,23 @@ The package carries the tooling an app runs against its own files, matched to th
 restored package they sit under `~/.nuget/packages/sedna.ui/<version>/`; the catalogue's
 [Upgrading and tooling](https://www.sedna-ui.com/tooling) page has every snippet.
 
-- **The class check** runs in the app's build with no setup. After each build it reads the app's
-  `.razor`, `.cshtml`, `.html` and `.css` files and warns once per use of a class a release renamed
-  (`SEDNAUI001`, with the classes that replace it) or removed (`SEDNAUI002`), naming the file and the
-  line. `<SednaUiClassCheck>false</SednaUiClassCheck>` turns it off, `<NoWarn>` silences one code, and
-  `SednaUiClassCheckFile` items replace the files it reads.
+- **The class check** runs in the app's build with no setup. Each build reads the app's markup,
+  stylesheets, C# and scripts for the names a release renamed or removed (classes, tokens, attributes,
+  the ids of the state illustrations, C# and script members) and warns with the file and the line:
+  `SEDNAUI001` with what to write now, `SEDNAUI002` with what to use instead, and `SEDNAUI003` for a place
+  to look at, such as a class completed at run time.
+  `<SednaUiClassCheck>false</SednaUiClassCheck>` turns it off, `<NoWarn>` silences one code,
+  `SednaUiClassCheckExclude` leaves files out, and `SednaUiClassCheckFile` items replace the files it reads.
+  The codes stay warnings under `TreatWarningsAsErrors`; a build with `-warnaserror` also takes
+  `-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003` until the upgrade is done.
 - **The rename script**, `tooling/rename-classes.py`, applies the renames between two versions to the
   app's files: `python3 -I <package>/tooling/rename-classes.py --from 0.27.0 --dry-run .` prints the diff,
-  and the same line without `--dry-run` writes it. It replaces whole classes only, and writes a class
-  that became two as two.
+  and the same line without `--dry-run` writes it. It changes a name only where it can tell that it is one,
+  lists the places to do by hand, and never touches an id, an address or a sentence. A second run changes
+  nothing.
 - **The Stylelint config**, `tooling/stylelint/sedna-ui.stylelintrc.json`, reports a selector that names
-  a class the library owns and a colour literal anywhere but as a token's value in `brand.css`. Copy it
+  a class the library owns, a class or token a release renamed or removed, and a colour literal anywhere but
+  as a token's value in `brand.css`. Copy it
   beside the app's own Stylelint config, extend it from there, and copy it again after each upgrade.
 - **The agent skill**, `tooling/skills/sedna-ui/`, is the block in
   [`CLAUDE.consuming-app.md`](CLAUDE.consuming-app.md) as a skill. Copy the folder to
