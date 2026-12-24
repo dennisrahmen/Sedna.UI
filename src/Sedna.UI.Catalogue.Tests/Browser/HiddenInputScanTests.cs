@@ -105,7 +105,9 @@ public class HiddenInputScanTests(CatalogueAppFixture app)
             if (group) {
               const chosen = [...group.querySelectorAll('input:checked')].map(i => i.closest('label')).find(Boolean);
               if (!chosen) continue;
-              const drawn = edged(chosen) ? ratio(rgb(getComputedStyle(chosen).borderTopColor), behind(group)) : 0;
+              // The edge is drawn inside the option, as an inset shadow, so it adds no size.
+              const line = getComputedStyle(chosen).boxShadow.match(/^([a-z]+\([^)]*\)).*inset/)?.[1];
+              const drawn = opaque(line) ? ratio(rgb(line), behind(group)) : 0;
               if (drawn < 3) out.push(group.className + ': the edge of its chosen option is ' + drawn.toFixed(2) + ':1');
               continue;
             }

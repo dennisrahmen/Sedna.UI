@@ -68,7 +68,7 @@ function drawCartesian(c, g) {
                     to = from + value;
                     if (value >= 0) up = to; else down = to;
                 } else {
-                    from = Math.max(v.axis.lo, Math.min(0, v.axis.hi));
+                    from = baseline(v.axis.lo, v.axis.hi);
                     to = value;
                 }
                 const a = v(from), b = v(to);
@@ -103,7 +103,7 @@ function drawCartesian(c, g) {
     }
 
     // Lines, areas, scatter: a point per value.
-    const lowest = v(Math.max(v.axis.lo, Math.min(0, v.axis.hi)));
+    const lowest = v(baseline(v.axis.lo, v.axis.hi));
     const running = new Array(n).fill(0);
     const areas = node('g', { class: 'chart-areas' }, marks);
     const lines = node('g', { class: 'chart-lines' }, marks);

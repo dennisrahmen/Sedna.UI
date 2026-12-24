@@ -101,7 +101,7 @@
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -140,8 +140,11 @@
    `--page-reach-start` and `--page-reach-end`, which a part's tokens never replace: what
    is kept clear is the larger of the two.
 
+   `:focus-visible` is there for a scroller with nothing to focus in it: the browser puts it in the
+   Tab order by itself, with no `tabindex` to select it by.
+
    In an app's own sticky part, set the two on its parent in the same way. */
-a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id] {
+a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id], :focus-visible {
     scroll-margin-block:
         max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
         max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));

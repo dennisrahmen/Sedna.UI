@@ -30,6 +30,16 @@ public partial class CopyAnnounceTests : ScriptTestBase
     }
 
     [BrowserFact]
+    public async Task A_sentence_with_braces_is_said_and_the_flash_ends()
+    {
+        var page = await Open(Body.Replace("\"Copied\"", "\"Copied {item} now\"", StringComparison.Ordinal), clockPausedAt: new DateTime(2030, 1, 1));
+        await page.Locator("#c").ClickAsync();
+        await Assertions.Expect(page.Locator("#say")).ToHaveTextAsync("Copied  now");
+        await page.Clock.RunForAsync(2000);
+        Assert.Null(await page.GetAttributeAsync("#c", "data-copied"));
+    }
+
+    [BrowserFact]
     public async Task OpenTab_resolves_a_relative_address_against_the_documents_base_and_refuses_an_empty_one()
     {
         var page = await Open("<p>x</p>");

@@ -22,9 +22,7 @@ public class GraphEngineTests
         // The module is loaded by relative URL from wherever an app serves the package, so every
         // import has to be relative too — and to a file that ships, or the graph never starts.
         var js = File.ReadAllText(GraphJsPath);
-        var statics = Regex.Matches(js, @"^\s*import\s+[^'""]*['""]([^'""]+)['""]", RegexOptions.Multiline)
-            .Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(["../lib/cytoscape/cytoscape.js"], statics);
+        Assert.Equal(["../lib/cytoscape/cytoscape.js"], EditorEngineTests.EngineImports(js));
 
         // Plugins by name, resolved against the same folder when a graph first needs one.
         var plugins = Regex.Matches(js, @"^\s*(\w+):\s*'(cytoscape-[a-z-]+\.js)',", RegexOptions.Multiline)

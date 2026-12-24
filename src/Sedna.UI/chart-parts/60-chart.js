@@ -36,7 +36,8 @@ function hasValues(data) {
 }
 
 /* Whether anything has a place on the axes: a scatter's points stand at their category's number,
-   and a value outside both fixed ends stands nowhere. */
+   and a value past a fixed end stands nowhere. What is drawn from one value to another is cut at
+   the end instead: a bar from the baseline, a line to the next value, an area by both. */
 function hasPlace(c) {
     if (c.type === 'pie' || c.type === 'donut' || c.el.hasAttribute('data-chart-stack')) return true;
     const scatter = c.type === 'scatter';
@@ -45,8 +46,17 @@ function hasPlace(c) {
         warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
         return false;
     }
-    const placed = c.data.series.some(s => s.values.some((p, j) => p.v !== null && p.v >= min && p.v <= max
-        && (!scatter || c.data.categories[j].x !== null)));
+    const bars = c.type === 'column' || c.type === 'bar';
+    const base = baseline(min, max);
+    const crosses = (a, b) => Math.min(a, b) < max && Math.max(a, b) > min;
+    const placed = c.data.series.some(s => s.values.some((p, j) => {
+        if (p.v === null) return false;
+        if (p.v >= min && p.v <= max) return !scatter || c.data.categories[j].x !== null;
+        if (scatter) return false;
+        if (bars) return crosses(base, p.v);
+        const next = s.values[j + 1] ? s.values[j + 1].v : null;
+        return next !== null && (crosses(p.v, next) || (c.type === 'area' && crosses(base, p.v)));
+    }));
     if (!placed) warnOnce('range', 'no value lies between data-chart-min and data-chart-max, so there is nothing to draw.');
     return placed;
 }

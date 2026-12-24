@@ -114,6 +114,8 @@
     opacity: 0;
     cursor: inherit;
 }
+/* A link or a button of the app's in the zone stands over the input, so it is pressed itself. */
+.dropzone > :not(input) :is(a, button), .dropzone > :is(a, button) { position: relative; z-index: 1; }
 .dropzone i { font-size: var(--text-10); color: var(--dropzone-icon, var(--border-hover)); }
 .dropzone .form-hint { color: var(--dropzone-hint, var(--muted)); }
 .dropzone:hover { border-color: var(--border-hover); }

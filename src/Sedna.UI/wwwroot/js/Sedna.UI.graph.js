@@ -1,5 +1,5 @@
 /*! Sedna.UI — generated, comments stripped. The commented copy ships in the package as readable/Sedna.UI.graph.js. */
-import cytoscape from '../lib/cytoscape/cytoscape.js';
+const { default: cytoscape } = await import(new URL('../lib/cytoscape/cytoscape.js' + new URL(import.meta.url).search, import.meta.url).href);
 const TONE_TOKENS = {
     '1': '--viz-1', '2': '--viz-2', '3': '--viz-3', '4': '--viz-4', '5': '--viz-5', '6': '--viz-6',
     go: '--go-mark', warn: '--warn-mark', danger: '--danger-mark', info: '--info-mark',
@@ -776,14 +776,18 @@ const PLUGINS = {
     bubblesets: 'cytoscape-bubblesets.js',
 };
 const pluginLoads = new Map();
+const pluginLosses = new Map();
 function plugin(name) {
     if (!pluginLoads.has(name)) {
-        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url).href;
-        pluginLoads.set(name, import(url).then(m => {
+        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url);
+        const lost = pluginLosses.get(name) || 0;
+        if (lost) url.searchParams.set('retry', String(lost));
+        pluginLoads.set(name, import(url.href).then(m => {
             cytoscape.use(m.default);
             return m;
         }).catch(e => {
             pluginLoads.delete(name);
+            pluginLosses.set(name, lost + 1);
             throw e;
         }));
     }

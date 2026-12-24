@@ -98,7 +98,7 @@
     </div>
     <fieldset class="form-field">
         <legend class="form-label">Preview in</legend>
-        <div class="segmented">
+        <div class="segmented segmented--fill-narrow">
             <label class="segmented-option">
                 <input type="radio" name="theme-variant" checked="@IsDark" @onchange="SelectDark" />
                 <i class="ri-moon-line"></i> <span>Dark</span>
@@ -412,7 +412,7 @@
 <div style="display:flex; gap:24px; flex-wrap:wrap; margin:20px 0 34px">
     <fieldset class="form-section" style="margin:0">
         <legend>Theme</legend>
-        <div class="segmented">
+        <div class="segmented segmented--fill-narrow">
             <label class="segmented-option">
                 <input type="radio" name="branding-theme" checked="@IsSedna" @onchange="SelectSedna" /> Sedna
             </label>
@@ -429,7 +429,7 @@
     </fieldset>
     <fieldset class="form-section" style="margin:0">
         <legend>Variant</legend>
-        <div class="segmented">
+        <div class="segmented segmented--fill-narrow">
             <label class="segmented-option">
                 <input type="radio" name="branding-variant" checked="@IsDark" @onchange="SelectDark" />
                 <i class="ri-moon-line"></i> <span>Dark</span>
@@ -445,7 +445,7 @@
        moves the header's own toggle and the reverse, and neither has to know about the other. *@
     <fieldset class="form-section" style="margin:0">
         <legend>Palette</legend>
-        <div class="segmented">
+        <div class="segmented segmented--fill-narrow">
             <label class="segmented-option">
                 <input type="radio" name="branding-palette" checked="@(!IsColourBlind)" @onchange="SelectFullColour" />
                 <i class="ri-palette-line"></i> <span>Full colour</span>
@@ -458,7 +458,7 @@
     </fieldset>
     <fieldset class="form-section" style="margin:0">
         <legend>Density</legend>
-        <div class="segmented">
+        <div class="segmented segmented--fill-narrow">
             <label class="segmented-option">
                 <input type="radio" name="branding-density" checked="@(Settings.Current.Density == "comfortable")" @onchange="SelectComfortable" />
                 <i class="ri-menu-line"></i> <span>Comfortable</span>
@@ -475,7 +475,7 @@
     </fieldset>
     <fieldset class="form-section" style="margin:0">
         <legend>Direction</legend>
-        <div class="segmented">
+        <div class="segmented segmented--fill-narrow">
             <label class="segmented-option">
                 <input type="radio" name="branding-direction" checked="@(!IsRtl)" @onchange="SelectLtr" />
                 <i class="ri-text-direction-r"></i> <span>Left to right</span>

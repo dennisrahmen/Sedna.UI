@@ -50,13 +50,15 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable, IDisposa
         // either returns. A component calling this from OnAfterRenderAsync and a layout doing
         // the same is the ordinary case, not a misuse. A start that failed is tried again.
         if (_watcher != 0) return Task.CompletedTask;
-        if (_starting is { IsCompleted: false } running) return running;
+        if (_starting is { IsCompleted: false } or { IsCompletedSuccessfully: true }) return _starting;
         return _starting = StartOnceAsync();
     }
 
     private async Task StartOnceAsync()
     {
-        Current = await _ui.LoadSettingsAsync();
+        // An app's component test answers a call it was not told about with null: the start goes
+        // through all the same, with the settings there were.
+        Current = await _ui.LoadSettingsAsync() ?? Current;
         IsLive = true;
         if (_disposed) return;
 
@@ -64,9 +66,9 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable, IDisposa
         try
         {
             // The settings come with the number, so a change made since the read above is not missed.
-            var watch = await _js.InvokeAsync<SettingsWatch>("sednaUi.watchSettings", self);
-            _watcher = watch.Id;
-            Current = watch.Settings ?? Current;
+            var watch = await _js.InvokeAsync<SettingsWatch?>("sednaUi.watchSettings", self);
+            _watcher = watch?.Id ?? 0;
+            Current = watch?.Settings ?? Current;
         }
         catch
         {

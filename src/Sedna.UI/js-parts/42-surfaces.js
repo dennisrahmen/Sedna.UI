@@ -8,7 +8,8 @@
      var graphs = ui._.surface({
          name: 'graph',                     names its attributes: data-graph-state, data-graph-frame
          selector: '[data-graph]',          what the app writes
-         module: 'Sedna.UI.graph.js',       the ES module beside this file; it exports attach and sweep
+         module: 'Sedna.UI.graph.js',       the ES module beside this file; it exports attach and sweep,
+                                            and imports its engine with its own address's query
          eager: 'data-graph-eager',         start at once rather than when scrolled near
          found: function (el) { … }         runs as soon as an element is seen, even while held
      });
@@ -183,7 +184,8 @@
 
         function fetchModule(again) {
             var url = new URL(spec.module, here || document.baseURI);
-            // Safari answers a second import of an address that failed from memory.
+            // Safari answers a second import of an address that failed from memory. A surface's
+            // engine is imported with the query of its module, so it is asked for again as well.
             if (tries++) url.searchParams.set('retry', String(tries - 1));
             return import(url.href).catch(function (e) {
                 if (again >= AGAIN.length) throw e;

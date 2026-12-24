@@ -63,7 +63,7 @@ public class FocusRingTests
         [".chart:focus"] = ".chart:focus-visible:not([data-chart-pointer])::after",
         [".graph:focus"] = ".graph:focus-visible:not([data-graph-pointer])::after",
         [".tree [role=\"treeitem\"]"] = ".tree [role=\"treeitem\"]:focus-visible > .tree-row",
-        [".gallery > *:focus-visible"] = ".gallery > *:focus-visible .media-frame",
+        [".gallery > *:has(.media-frame):focus-visible"] = ".gallery > *:focus-visible .media-frame",
         [".file-tile-open:focus-visible"] = ".file-tile:has(.file-tile-open:focus-visible), .file-tile:focus-visible",
         [":is(a, button).inbox-item-title:focus-visible"] = ".inbox-item:has(.inbox-item-title:focus-visible)",
         // Not a focus outline: the outline that marks a drop target, and a selected row's in forced colours.

@@ -131,8 +131,8 @@ public class OutputLayoutTests : ScriptTestBase
 
         await page.ClickAsync("#fold-summary");
         await Assertions.Expect(page.Locator("#ext")).ToBeVisibleAsync();
-        var open = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').rotate");
-        Assert.NotEqual(closed, open);
+        // The caret turns over a moment.
+        await page.WaitForFunctionAsync("closed => getComputedStyle(document.getElementById('fold-summary'), '::before').rotate !== closed", closed);
 
         var colours = await page.EvaluateAsync<string[]>("""
             () => [getComputedStyle(document.getElementById('own')).color, getComputedStyle(document.getElementById('ext')).color]

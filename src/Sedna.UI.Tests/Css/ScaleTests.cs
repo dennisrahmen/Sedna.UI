@@ -67,8 +67,8 @@ public class ScaleTests
             var selector = css[(css.LastIndexOfAny(['}', '{', ';'], Math.Max(0, open - 1)) + 1)..open];
             if (Regex.IsMatch(selector, @"\.sedna-(?:art|mochi)-|\.mochi")) continue;
             // The transition of --sedna-checked draws nothing: it is how the script hears that a box changed.
-            if (m.Groups["value"].Value.Trim() == "--sedna-checked 1ms") continue;
-            foreach (var _ in Regex.Matches(m.Groups["value"].Value, @"(?<![\w.])\d*\.?\d+m?s(?![\w])").Where(d => !Regex.IsMatch(d.Value, @"^0m?s$")))
+            var drawn = m.Groups["value"].Value.Replace("--sedna-checked 1ms", "", StringComparison.Ordinal);
+            foreach (var _ in Regex.Matches(drawn, @"(?<![\w.])\d*\.?\d+m?s(?![\w])").Where(d => !Regex.IsMatch(d.Value, @"^0m?s$")))
             {
                 var line = css.Take(m.Index).Count(c => c == '\n') + 1;
                 offenders.Add($"line {line}: motion — {Assets.Squash(m.Value)}");

@@ -1062,7 +1062,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 
    The inset rule on the left is the only thing saying it belongs to the row above;
    a plain indent reads as an unrelated row that happens to start further in. */
-.table .tr-detail > td {
+.table tr.tr-detail > td {
     position: relative;
     padding: 0;
     background: var(--surface-soft);

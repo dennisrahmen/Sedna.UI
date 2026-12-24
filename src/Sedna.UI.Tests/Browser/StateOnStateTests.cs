@@ -59,7 +59,7 @@ public class StateOnStateTests : ScriptTestBase
     [InlineData("disabled")]
     public async Task A_form_trigger_keeps_its_edge_under_the_pointer(string state)
     {
-        var (page, _) = await OpenStyled($"""<button class="form-trigger" type="button" id="t" {state}>Choose a team</button>""");
+        var (page, _) = await OpenStyled($"""<button class="form-input form-trigger" type="button" id="t" {state}>Choose a team</button>""");
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
         const string Edge = "() => getComputedStyle(document.getElementById('t')).borderTopColor";
         var rest = await page.EvaluateAsync<string>(Edge);

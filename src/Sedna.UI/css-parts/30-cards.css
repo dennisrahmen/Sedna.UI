@@ -31,24 +31,26 @@
    scroll one way and stick the other, so a card with a part that sticks to the page keeps clipping
    while the table fits. 29-sticky.js marks the card `data-table-wide` when it does not, and the card
    scrolls: a column out of reach is the worse loss.
+   It scrolls sideways only, so the bars round the card still cover what is in it, and their reach
+   stays (16-frame-page-scroll.css); a head that cannot stick in it covers nothing.
    `--card-part-position` hands the answer to the parts; a card in the card resets it. */
 .card { --card-part-position: initial; }
 @media screen {
-    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
+    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar), > .tab-panel > :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card[data-table-wide] {
         --card-part-position: sticky;
         --page-sticky-top: 0px;
         --page-sticky-gap: 0px;
         --page-sticky-bottom: 0px;
         --toolbar-sticky-reach: 0px;
-        --sticky-reach-start: 0px;
-        --sticky-reach-end: 0px;
         position: relative;
         overflow-x: auto;
         overflow-y: hidden;
     }
+    .card[data-table-wide] :is(.table--sticky, .table--sticky thead, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
+    .card[data-table-wide] :is(.table--sticky-foot, .table--sticky tfoot) { --sticky-reach-end: inherit; }
     /* A table in the padded body scrolls inside the padding. */
-    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)),
+    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card-body[data-table-wide] { position: relative; overflow-x: auto; overflow-y: hidden; }
 }
 :where(.card > .card-head, .card > .card-body, .card > .card-foot, .card > .card-warning, .card > .toolbar, .card > .pagination, .card > .tab-panel > .toolbar) {

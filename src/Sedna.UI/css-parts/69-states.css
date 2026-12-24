@@ -186,13 +186,18 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger:is(:disabled, [aria-disabled="true"]) > i,
 .tab:is(:disabled, [aria-disabled="true"]) > i { color: inherit; }
 .btn-bare:is(:disabled, [aria-disabled="true"]) > i { color: var(--disabled-fg); opacity: 1; }
+/* A link has no `disabled`: with the attribute alone a click still follows it. */
+:is(.menu-item, .page-link, .value-trigger)[aria-disabled="true"] { pointer-events: none; }
 /* Graphics with no words fade instead (01-tokens.css, --disabled-opacity). */
 .lightbox-prev:is(:disabled, [aria-disabled="true"]),
 .lightbox-next:is(:disabled, [aria-disabled="true"]),
 .swatch:is(:disabled, [aria-disabled="true"]) { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
-/* ── The fade between states ─────────────────────────────────────────────── */
-.btn,
+/* ── The fade between states ───────────────────────────────────────────────
+   A part with a `transition` of its own states the whole of it there and is not in this list: this
+   layer would replace it. They are `.nav-link`, `.nav-area` and `.nav-status-card` (`--fade`,
+   11-frame-sidebar.css), `.btn-mic`, `.file-tile-menu` and `.form-check-list--cards`' rows. */
+.btn:where(:not(.btn-mic, .file-tile-menu)),
 .fab,
 .chip,
 .swatch,
@@ -200,11 +205,10 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger,
 .topbar-btn,
 .topbar-nav-link,
-.nav-link,
-.nav-area,
-.nav-status-card,
 .bottombar-item,
 .user-trigger,
+.user-signout,
+button.cal-mark,
 .modal-close,
 .toast-close,
 .page-banner-dismiss,

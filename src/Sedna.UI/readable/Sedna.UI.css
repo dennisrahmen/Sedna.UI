@@ -2790,6 +2790,9 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
        transition delayed by the width's own duration — see the collapsed rail. */
     --sidebar-snap: 0s;
     --snap: var(--sidebar-snap) var(--motion-mid);
+    /* The fade between states (69-states.css), said here because the rail's own rules add the
+       properties that wait for the width to the same `transition`. */
+    --fade: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 /* The columns hold their expanded width while the sidebar narrows over them; the
    collapsed rules release it once the width has arrived. The width is the sidebar's inside,
@@ -2820,6 +2823,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    The pair here is the one `.avatar` already uses. An image that is not square is
    cropped rather than squashed, so supply a square asset. */
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
+/* Without a picture the tile is the brand's colour. */
+.brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one
@@ -2877,6 +2882,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     padding-inline-start: var(--nav-indent);
     color: var(--sidebar-fg);
     font-size: var(--text-4);
+    transition: var(--fade);
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
 .nav-link:hover { background: var(--sidebar-hover); text-decoration: none; }
@@ -2940,6 +2946,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     border-inline-start-width: 3px;
     border-radius: var(--radius-surface);
     text-decoration: none;
+    transition: var(--fade);
 }
 .nav-status-card:hover { background: var(--bg-hover); text-decoration: none; }
 .nav-status-label {
@@ -3010,7 +3017,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .sidebar.collapsed .nav-section { margin-bottom: var(--space-4); transition: margin-bottom var(--snap); }
 .sidebar.collapsed .nav-link {
     justify-content: center; padding: var(--space-4) 0; gap: 0; position: relative;
-    transition: justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
+    transition: var(--fade), justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
 }
 .sidebar.collapsed .nav-link > span:not(.nav-count) {
     position: absolute;
@@ -3031,7 +3038,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 .sidebar.collapsed .nav-status-card {
     align-items: center; padding: var(--space-4) 0; position: relative;
-    transition: background var(--motion-fast), border-color var(--motion-fast), align-items var(--snap) allow-discrete, padding var(--snap);
+    transition: var(--fade), align-items var(--snap) allow-discrete, padding var(--snap);
 }
 .sidebar.collapsed .nav-status-label,
 .sidebar.collapsed .nav-status-state {
@@ -3198,7 +3205,7 @@ a.topbar-version--pre:hover {
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; min-width: 0; }
-.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 24px; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: max(24px, 1em + 2px); }
 
 /* ── One line of words ─────────────────────────────────────────────────────
    The bar is one row of --topbar-height, so a word in a section stays on one line and a
@@ -3527,7 +3534,7 @@ a.topbar-version--pre:hover {
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -3566,8 +3573,11 @@ a.topbar-version--pre:hover {
    `--page-reach-start` and `--page-reach-end`, which a part's tokens never replace: what
    is kept clear is the larger of the two.
 
+   `:focus-visible` is there for a scroller with nothing to focus in it: the browser puts it in the
+   Tab order by itself, with no `tabindex` to select it by.
+
    In an app's own sticky part, set the two on its parent in the same way. */
-a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id] {
+a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id], :focus-visible {
     scroll-margin-block:
         max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
         max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
@@ -4886,6 +4896,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 }
 
 .nav-area {
+    transition: var(--fade);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -5401,24 +5412,26 @@ html {
    scroll one way and stick the other, so a card with a part that sticks to the page keeps clipping
    while the table fits. 29-sticky.js marks the card `data-table-wide` when it does not, and the card
    scrolls: a column out of reach is the worse loss.
+   It scrolls sideways only, so the bars round the card still cover what is in it, and their reach
+   stays (16-frame-page-scroll.css); a head that cannot stick in it covers nothing.
    `--card-part-position` hands the answer to the parts; a card in the card resets it. */
 .card { --card-part-position: initial; }
 @media screen {
-    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
+    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar), > .tab-panel > :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card[data-table-wide] {
         --card-part-position: sticky;
         --page-sticky-top: 0px;
         --page-sticky-gap: 0px;
         --page-sticky-bottom: 0px;
         --toolbar-sticky-reach: 0px;
-        --sticky-reach-start: 0px;
-        --sticky-reach-end: 0px;
         position: relative;
         overflow-x: auto;
         overflow-y: hidden;
     }
+    .card[data-table-wide] :is(.table--sticky, .table--sticky thead, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
+    .card[data-table-wide] :is(.table--sticky-foot, .table--sticky tfoot) { --sticky-reach-end: inherit; }
     /* A table in the padded body scrolls inside the padding. */
-    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)),
+    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card-body[data-table-wide] { position: relative; overflow-x: auto; overflow-y: hidden; }
 }
 :where(.card > .card-head, .card > .card-body, .card > .card-foot, .card > .card-warning, .card > .toolbar, .card > .pagination, .card > .tab-panel > .toolbar) {
@@ -9990,6 +10003,8 @@ fieldset.form-field > legend {
     background: var(--card-bg);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-surface);
+    /* `--sedna-checked` is how the script hears a tick (46-form-layout.css). */
+    transition: --sedna-checked 1ms, background-color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .form-check-list--cards > .form-check:hover { border-color: var(--border-hover); }
 .form-check-list--cards > .form-check:has(> input:checked) {
@@ -10528,11 +10543,12 @@ fieldset.form-field > legend {
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));
     }
 }
-/* A flowing page is not a scroller: the viewport is, and it has no padding. */
+/* A flowing page is not a scroller: the viewport is, and it has no padding. A page drawn inside it, a
+   preview of a whole frame, scrolls by itself and keeps the rule above. */
 @media (max-width: 35rem) {
-    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) { inset-block-end: 0; }
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)),
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) {
         inset-block-end: var(--bottombar-reach);
     }
 }
@@ -11075,6 +11091,8 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     opacity: 0;
     cursor: inherit;
 }
+/* A link or a button of the app's in the zone stands over the input, so it is pressed itself. */
+.dropzone > :not(input) :is(a, button), .dropzone > :is(a, button) { position: relative; z-index: 1; }
 .dropzone i { font-size: var(--text-10); color: var(--dropzone-icon, var(--border-hover)); }
 .dropzone .form-hint { color: var(--dropzone-hint, var(--muted)); }
 .dropzone:hover { border-color: var(--border-hover); }
@@ -13935,6 +13953,7 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
    and that is the pairing it has to line up with. `.chip--lg` is the normal tier, for
    a chip beside a full-size button. */
 .chip {
+    --series-color: initial; /* a coloured part around it is not its dot's colour */
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -13975,14 +13994,14 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
 .chip:not(.chip--lg) > .avatar { --avatar-size: 1.25rem; }
 
 /* A status dot inside a chip, for a filter whose value carries a state. It takes the chip's
-   own tone, or a colour from a semantic token in the markup; with neither it says nothing.
+   own tone, or a `.series-*` class of its own; with neither it says nothing.
    It steps with the chip's size, as the text beside it does. */
 .chip-dot {
     width: var(--dot-size);
     height: var(--dot-size);
     border-radius: 50%;
     flex-shrink: 0;
-    background: var(--tone-solid, var(--border-hover));
+    background: var(--series-color, var(--tone-solid, var(--border-hover)));
 }
 .chip--sm .chip-dot { width: var(--dot-size-sm); height: var(--dot-size-sm); }
 
@@ -15042,9 +15061,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .series-secret { --series-color: var(--secret-mark); color: var(--secret-mark); }
 .series-muted  { --series-color: var(--muted); color: var(--muted); }
 .progress-ring { color: var(--muted); }
-/* The app's own colour, where `1` is a theme's first series, and what is under an NDA or a lock. */
-.series-brand  { color: var(--brand-soft); }
-.series-secret { color: var(--secret-mark); }
 }
 
 /* ── 54-graph.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -15582,7 +15598,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
    take a slot and paint nothing.
 
    `--heatmap-rows` is the column's length, seven by default; an hours-by-day grid sets
-   24. `--heatmap-cell` is the cell's side, set by `--sm` and `--lg` or by the app. A
+   24. `--heatmap-cell` is the cell's side, in rem so its labels fit it at any text size, set by `--sm` and `--lg` or by the app. A
    year of cells is wider than a phone, so an app puts a long one in a `.sedna-scroll`.
 
    The days and the months are labels round the grid, in a `.heatmap-plot`: `.heatmap-cols`
@@ -15603,7 +15619,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
    outlined, so an empty one is still a cell — 71-forced-colors.css. */
 .heatmap {
     --heatmap-rows: 7;
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(var(--heatmap-rows), var(--heatmap-cell));
@@ -15611,11 +15627,11 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     gap: var(--space-1);
     inline-size: max-content;
 }
-.heatmap--sm { --heatmap-cell: 9px; }
-.heatmap--lg { --heatmap-cell: 16px; }
+.heatmap--sm { --heatmap-cell: 0.5625rem; }
+.heatmap--lg { --heatmap-cell: 1rem; }
 .heatmap-cell {
-    inline-size: var(--heatmap-cell, 12px);
-    block-size: var(--heatmap-cell, 12px);
+    inline-size: var(--heatmap-cell, 0.75rem);
+    block-size: var(--heatmap-cell, 0.75rem);
     border-radius: var(--radius-small);
     background: var(--heat-0);
     print-color-adjust: exact;
@@ -15629,15 +15645,15 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 
 /* One cell size for the grid and its labels: an app that sets its own sets it here. */
 .heatmap-plot {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-template-columns: auto auto;
     justify-content: start;
     gap: var(--space-2) var(--space-3);
     inline-size: max-content;
 }
-.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 9px; }
-.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 16px; }
+.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 0.5625rem; }
+.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 1rem; }
 .heatmap-cols,
 .heatmap-rows {
     display: grid;
@@ -15647,7 +15663,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     line-height: var(--heatmap-cell);
     white-space: nowrap;
 }
-.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; }
+.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; line-height: 1rem; }
 .heatmap-cols > span { grid-row: 1; inline-size: 0; }
 .heatmap-rows { grid-column: 1; grid-row: 2; grid-auto-rows: var(--heatmap-cell); text-align: end; }
 .heatmap-plot > .heatmap { --heatmap-cell: inherit; grid-column: 2; grid-row: 2; }
@@ -15655,7 +15671,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 /* "Less ▢▢▢▢▢ More": the steps in order, with the app's words at either end. The cells
    are the same `.heatmap-cell`s, at the size of the heatmap the legend sits under. */
 .heatmap-legend {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -19027,7 +19043,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 
    The inset rule on the left is the only thing saying it belongs to the row above;
    a plain indent reads as an unrelated row that happens to start further in. */
-.table .tr-detail > td {
+.table tr.tr-detail > td {
     position: relative;
     padding: 0;
     background: var(--surface-soft);
@@ -20508,7 +20524,7 @@ html { --group-head-h: 2rem; }
 .gallery { --media-ratio: 1; }
 .gallery > a:hover .media-frame,
 .gallery > button:hover .media-frame { border-color: var(--border-hover); }
-.gallery > *:focus-visible { outline: none; }
+.gallery > *:has(.media-frame):focus-visible { outline: none; }
 /* An outline inside the frame, over the picture: the button round it clips what is drawn past its
    edge, and a shadow inside would be painted under the picture. */
 .gallery > *:focus-visible .media-frame { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
@@ -21992,7 +22008,10 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
 }
 .file-tile-check { inset-inline-start: var(--space-5); }
 .file-tile-menu { inset-inline-end: var(--space-5); }
-.file-tile-menu.btn { background: var(--bg-elevated); }
+.file-tile-menu.btn {
+    background: var(--bg-elevated);
+    transition: opacity var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
 .file-tile:hover .file-tile-check,
 .file-tile:hover .file-tile-menu,
 .file-tile:focus-within .file-tile-check,
@@ -23629,7 +23648,10 @@ button.badge-ai:hover { background: var(--info-bg-hover); border-color: var(--in
     font-size: var(--text-8);
 }
 .agent-approval-title { display: grid; gap: var(--space-1); min-inline-size: 0; }
-.agent-approval-title > strong { font-size: var(--text-5); }
+.agent-approval-title > strong,
+.agent-approval-title > h2,
+.agent-approval-title > h3,
+.agent-approval-title > h4 { margin: 0; font-size: var(--text-5); }
 .agent-approval-title > span { color: var(--muted); font-size: var(--text-3); }
 /* One change the agent wants to make: what, from, to. */
 .agent-approval-change {
@@ -24280,7 +24302,8 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
    and the people's names in the link's own text or label. */
 /* The title gives way to what stands beside it, but never below the room for its ellipsis: a title cut to nothing says that the
    event has no name. Past that floor the pill's own clip takes the tail — the avatars — and the title stays. */
-:is(.cal-event-title, .cal-event > span:not([class])) { min-width: 1.25em; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+.cal-event-title,
+:where(.cal-event) > span:not([class]) { min-width: 1.25em; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .cal-block .cal-event-title { white-space: normal; }
 .cal-event-icon {
     flex-shrink: 0;
@@ -24315,6 +24338,8 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
 .cal-event-avatars > .avatar { --avatar-size: 1.125rem; --avatar-gap: 1px; font-size: var(--text-1); letter-spacing: -0.04em; }
 .cal-event-avatars > .avatar-more { padding-inline: var(--space-1) 0; font-size: var(--text-1); color: inherit; }
 .cal-block .cal-event-avatars { float: inline-end; margin-block-start: var(--space-1); margin-inline-start: var(--space-2); line-height: 1; }
+/* The people stand in the block's first line, so a time that does not fit beside them wraps rather than running under them. */
+.cal-block .cal-event-avatars ~ .cal-event-time { white-space: normal; }
 
 .cal-more {
     grid-row: -2 / -1;
@@ -24883,9 +24908,11 @@ button.cal-day:hover { background: var(--bg-hover); }
      </div>
      <div class="popover" id="due-6" popover>…the three tasks…</div>
 
-   Several markers wrap inside the cell rather than widening it. The label says what the
-   number counts, because the icon alone does not. */
+   Several markers wrap inside the cell rather than widening it. In a very narrow cell, a month
+   on a phone, a marker keeps its icon and gives up its number, which would lie over the day's.
+   The label says what the number counts, because the icon alone does not. */
 .cal-day:has(> .cal-marks) {
+    container: cal-cell / inline-size;
     display: flex;
     align-items: flex-start;
     gap: var(--space-2);
@@ -24929,6 +24956,11 @@ button.cal-day:hover { background: var(--bg-hover); }
 /* The count is a label of the marker's own row, so its capitals sit on the row's middle: the trim, and the
    half-leading it removes given back as padding, so the marker is as tall as it was. */
 .cal-mark > span:not([class]):not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+@container cal-cell (max-width: 4.5rem) {
+    .cal-day > .cal-marks { margin-inline-end: -2px; }
+    .cal-day > .cal-marks > .cal-mark { padding: 0; background: none; }
+    .cal-day > .cal-marks > .cal-mark > i + span { display: none; }
+}
 button.cal-mark { cursor: pointer; }
 button.cal-mark:hover { background: var(--bg-hover); color: var(--fg); }
 button.cal-mark[aria-expanded="true"] { background: var(--brand-tint); color: var(--brand-text); }
@@ -25119,7 +25151,8 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
      </div>
 
    The pills keep their hues, fills and slots; in the list each takes the whole width
-   and a line of its own. */button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: var(--brand-text); }
+   and a line of its own. */
+button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: var(--brand-text); }
 
 .cal-event-list {
     --cal-event-height: 1.5rem;
@@ -25143,12 +25176,13 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
    positioned exactly as its kind is — a pill's `grid-column` in a month or a timeline,
    a block's `--cal-start` and `--cal-span` in a week — and written before the events
    it sits under. It takes a hue modifier like any event. Its title is short: in a month
-   it sits in the day's head beside the number, in a week at the top of the band, in a
+   it sits in the day's head beside the number, and at the foot of the days where they are too narrow
+   for both — written in a `<span>`, which is what moves, in a week at the top of the band, in a
    timeline in the row `.cal-more` uses. Say what it means in that title; a tint is not
    a word.
 
      <div class="cal-row-events">
-       <span class="cal-event cal-event--background cal-event--warn" style="grid-column: 3 / span 2">Stock freeze</span>
+       <span class="cal-event cal-event--background cal-event--warn" style="grid-column: 3 / span 2"><span>Stock freeze</span></span>
        <a class="cal-event" href="…" style="grid-column: 3; grid-row: 1">Stand-up</a>
      </div>
 
@@ -25191,6 +25225,14 @@ button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
        head's height, which a number's pill is no wider than. */
     padding-inline: calc(var(--space-3) + var(--cal-day-head) + var(--space-1)) var(--space-3);
     line-height: 1.5rem;
+}
+@container cal-pill (max-width: 7rem) {
+    .cal-row-events > .cal-event--background > span {
+        position: absolute;
+        inset-inline: var(--space-2);
+        inset-block-end: var(--space-1);
+        line-height: 1.25;
+    }
 }
 .cal-row-events > .cal-event--background ~ :not(.cal-event--background) { position: relative; z-index: 1; }
 .cal-timeline-row > .cal-row-events > .cal-event--background {
@@ -30137,13 +30179,18 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger:is(:disabled, [aria-disabled="true"]) > i,
 .tab:is(:disabled, [aria-disabled="true"]) > i { color: inherit; }
 .btn-bare:is(:disabled, [aria-disabled="true"]) > i { color: var(--disabled-fg); opacity: 1; }
+/* A link has no `disabled`: with the attribute alone a click still follows it. */
+:is(.menu-item, .page-link, .value-trigger)[aria-disabled="true"] { pointer-events: none; }
 /* Graphics with no words fade instead (01-tokens.css, --disabled-opacity). */
 .lightbox-prev:is(:disabled, [aria-disabled="true"]),
 .lightbox-next:is(:disabled, [aria-disabled="true"]),
 .swatch:is(:disabled, [aria-disabled="true"]) { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
-/* ── The fade between states ─────────────────────────────────────────────── */
-.btn,
+/* ── The fade between states ───────────────────────────────────────────────
+   A part with a `transition` of its own states the whole of it there and is not in this list: this
+   layer would replace it. They are `.nav-link`, `.nav-area` and `.nav-status-card` (`--fade`,
+   11-frame-sidebar.css), `.btn-mic`, `.file-tile-menu` and `.form-check-list--cards`' rows. */
+.btn:where(:not(.btn-mic, .file-tile-menu)),
 .fab,
 .chip,
 .swatch,
@@ -30151,11 +30198,10 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger,
 .topbar-btn,
 .topbar-nav-link,
-.nav-link,
-.nav-area,
-.nav-status-card,
 .bottombar-item,
 .user-trigger,
+.user-signout,
+button.cal-mark,
 .modal-close,
 .toast-close,
 .page-banner-dismiss,
@@ -30843,7 +30889,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
     :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
     :where(.md-editor .segmented-option),
-    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention) { position: relative; }
+    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
+    :where(.breadcrumb-item > a) { position: relative; }
 
     :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
     :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
@@ -30870,6 +30917,17 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         position: absolute;
         inset: min(0px, calc((24px - 100%) / -2));
     }
+
+    /* A trail's links stand in one row, and each clips what runs past its ends: they grow up and down only. */
+    :where(.breadcrumb-item > a)::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block: min(0px, calc((24px - 100%) / -2));
+    }
+
+    /* A box without words beside it, as in a table's cell, is narrower than a target. */
+    :where(.form-check)::before { inset-inline: min(0px, calc((24px - 100%) / -2)); }
 
     /* The box on a tile's corner has free room on both sides. */
     :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }

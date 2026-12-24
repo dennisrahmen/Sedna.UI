@@ -1489,6 +1489,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     transition: width var(--motion-mid) ease-out;
     --sidebar-snap: 0s;
     --snap: var(--sidebar-snap) var(--motion-mid);
+    --fade: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .sidebar > .brand,
 .sidebar > .nav,
@@ -1506,6 +1507,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 .brand:hover { text-decoration: none; }
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
+.brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 .brand-text > * { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
@@ -1536,6 +1538,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     padding-inline-start: var(--nav-indent);
     color: var(--sidebar-fg);
     font-size: var(--text-4);
+    transition: var(--fade);
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
 .nav-link:hover { background: var(--sidebar-hover); text-decoration: none; }
@@ -1578,6 +1581,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     border-inline-start-width: 3px;
     border-radius: var(--radius-surface);
     text-decoration: none;
+    transition: var(--fade);
 }
 .nav-status-card:hover { background: var(--bg-hover); text-decoration: none; }
 .nav-status-label {
@@ -1621,7 +1625,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .sidebar.collapsed .nav-section { margin-bottom: var(--space-4); transition: margin-bottom var(--snap); }
 .sidebar.collapsed .nav-link {
     justify-content: center; padding: var(--space-4) 0; gap: 0; position: relative;
-    transition: justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
+    transition: var(--fade), justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
 }
 .sidebar.collapsed .nav-link > span:not(.nav-count) {
     position: absolute;
@@ -1640,7 +1644,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 .sidebar.collapsed .nav-status-card {
     align-items: center; padding: var(--space-4) 0; position: relative;
-    transition: background var(--motion-fast), border-color var(--motion-fast), align-items var(--snap) allow-discrete, padding var(--snap);
+    transition: var(--fade), align-items var(--snap) allow-discrete, padding var(--snap);
 }
 .sidebar.collapsed .nav-status-label,
 .sidebar.collapsed .nav-status-state {
@@ -1734,7 +1738,7 @@ a.topbar-version--pre:hover {
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; min-width: 0; }
-.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 24px; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: max(24px, 1em + 2px); }
 .topbar-section { white-space: nowrap; }
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
 .topbar-section :where(span):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
@@ -1921,9 +1925,9 @@ a.topbar-version--pre:hover {
 :where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
-a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id] {
+a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id], :focus-visible {
     scroll-margin-block:
         max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
         max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
@@ -2638,6 +2642,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     padding: var(--space-4) var(--space-1);
 }
 .nav-area {
+    transition: var(--fade);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2964,20 +2969,20 @@ html {
 }
 .card { --card-part-position: initial; }
 @media screen {
-    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
+    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar), > .tab-panel > :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card[data-table-wide] {
         --card-part-position: sticky;
         --page-sticky-top: 0px;
         --page-sticky-gap: 0px;
         --page-sticky-bottom: 0px;
         --toolbar-sticky-reach: 0px;
-        --sticky-reach-start: 0px;
-        --sticky-reach-end: 0px;
         position: relative;
         overflow-x: auto;
         overflow-y: hidden;
     }
-    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)),
+    .card[data-table-wide] :is(.table--sticky, .table--sticky thead, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
+    .card[data-table-wide] :is(.table--sticky-foot, .table--sticky tfoot) { --sticky-reach-end: inherit; }
+    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card-body[data-table-wide] { position: relative; overflow-x: auto; overflow-y: hidden; }
 }
 :where(.card > .card-head, .card > .card-body, .card > .card-foot, .card > .card-warning, .card > .toolbar, .card > .pagination, .card > .tab-panel > .toolbar) {
@@ -5575,6 +5580,7 @@ fieldset.form-field > legend {
     background: var(--card-bg);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-surface);
+    transition: --sedna-checked 1ms, background-color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .form-check-list--cards > .form-check:hover { border-color: var(--border-hover); }
 .form-check-list--cards > .form-check:has(> input:checked) {
@@ -5883,9 +5889,9 @@ fieldset.form-field > legend {
     }
 }
 @media (max-width: 35rem) {
-    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) { inset-block-end: 0; }
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)),
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) {
         inset-block-end: var(--bottombar-reach);
     }
 }
@@ -6219,6 +6225,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     opacity: 0;
     cursor: inherit;
 }
+.dropzone > :not(input) :is(a, button), .dropzone > :is(a, button) { position: relative; z-index: 1; }
 .dropzone i { font-size: var(--text-10); color: var(--dropzone-icon, var(--border-hover)); }
 .dropzone .form-hint { color: var(--dropzone-hint, var(--muted)); }
 .dropzone:hover { border-color: var(--border-hover); }
@@ -7881,6 +7888,7 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
 }
 @layer sedna.paint {
 .chip {
+    --series-color: initial;
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -7909,7 +7917,7 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
     height: var(--dot-size);
     border-radius: 50%;
     flex-shrink: 0;
-    background: var(--tone-solid, var(--border-hover));
+    background: var(--series-color, var(--tone-solid, var(--border-hover)));
 }
 .chip--sm .chip-dot { width: var(--dot-size-sm); height: var(--dot-size-sm); }
 .chip-dismiss {
@@ -8621,8 +8629,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .series-secret { --series-color: var(--secret-mark); color: var(--secret-mark); }
 .series-muted  { --series-color: var(--muted); color: var(--muted); }
 .progress-ring { color: var(--muted); }
-.series-brand  { color: var(--brand-soft); }
-.series-secret { color: var(--secret-mark); }
 }
 @layer sedna.paint {
 .graph {
@@ -8974,7 +8980,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 @layer sedna.paint {
 .heatmap {
     --heatmap-rows: 7;
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(var(--heatmap-rows), var(--heatmap-cell));
@@ -8982,11 +8988,11 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     gap: var(--space-1);
     inline-size: max-content;
 }
-.heatmap--sm { --heatmap-cell: 9px; }
-.heatmap--lg { --heatmap-cell: 16px; }
+.heatmap--sm { --heatmap-cell: 0.5625rem; }
+.heatmap--lg { --heatmap-cell: 1rem; }
 .heatmap-cell {
-    inline-size: var(--heatmap-cell, 12px);
-    block-size: var(--heatmap-cell, 12px);
+    inline-size: var(--heatmap-cell, 0.75rem);
+    block-size: var(--heatmap-cell, 0.75rem);
     border-radius: var(--radius-small);
     background: var(--heat-0);
     print-color-adjust: exact;
@@ -8997,15 +9003,15 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .heatmap-cell--4 { background: var(--heat-4); }
 .heatmap-cell[data-tip]:hover { outline: 1px solid var(--fg-soft); }
 .heatmap-plot {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: grid;
     grid-template-columns: auto auto;
     justify-content: start;
     gap: var(--space-2) var(--space-3);
     inline-size: max-content;
 }
-.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 9px; }
-.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 16px; }
+.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 0.5625rem; }
+.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 1rem; }
 .heatmap-cols,
 .heatmap-rows {
     display: grid;
@@ -9015,12 +9021,12 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     line-height: var(--heatmap-cell);
     white-space: nowrap;
 }
-.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; }
+.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; line-height: 1rem; }
 .heatmap-cols > span { grid-row: 1; inline-size: 0; }
 .heatmap-rows { grid-column: 1; grid-row: 2; grid-auto-rows: var(--heatmap-cell); text-align: end; }
 .heatmap-plot > .heatmap { --heatmap-cell: inherit; grid-column: 2; grid-row: 2; }
 .heatmap-legend {
-    --heatmap-cell: 12px;
+    --heatmap-cell: 0.75rem;
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -10894,7 +10900,7 @@ tr[data-drag-zone] > [data-drop-edge]::before {
 }
 tr[data-drag-zone] > [data-drop-edge="before"]::before { inset-inline-start: 0; }
 tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
-.table .tr-detail > td {
+.table tr.tr-detail > td {
     position: relative;
     padding: 0;
     background: var(--surface-soft);
@@ -11736,7 +11742,7 @@ html { --group-head-h: 2rem; }
 .gallery { --media-ratio: 1; }
 .gallery > a:hover .media-frame,
 .gallery > button:hover .media-frame { border-color: var(--border-hover); }
-.gallery > *:focus-visible { outline: none; }
+.gallery > *:has(.media-frame):focus-visible { outline: none; }
 .gallery > *:focus-visible .media-frame { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
 .gallery--tight {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -12633,7 +12639,10 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
 }
 .file-tile-check { inset-inline-start: var(--space-5); }
 .file-tile-menu { inset-inline-end: var(--space-5); }
-.file-tile-menu.btn { background: var(--bg-elevated); }
+.file-tile-menu.btn {
+    background: var(--bg-elevated);
+    transition: opacity var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
 .file-tile:hover .file-tile-check,
 .file-tile:hover .file-tile-menu,
 .file-tile:focus-within .file-tile-check,
@@ -13695,7 +13704,10 @@ button.badge-ai:hover { background: var(--info-bg-hover); border-color: var(--in
     font-size: var(--text-8);
 }
 .agent-approval-title { display: grid; gap: var(--space-1); min-inline-size: 0; }
-.agent-approval-title > strong { font-size: var(--text-5); }
+.agent-approval-title > strong,
+.agent-approval-title > h2,
+.agent-approval-title > h3,
+.agent-approval-title > h4 { margin: 0; font-size: var(--text-5); }
 .agent-approval-title > span { color: var(--muted); font-size: var(--text-3); }
 .agent-approval-change {
     display: grid;
@@ -14102,7 +14114,8 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
     border-style: dashed;
 }
 .cal-event:is(.cal-event--outline, .cal-event--tentative) { line-height: calc(var(--cal-event-height) - 2 * var(--cal-edge)); }
-:is(.cal-event-title, .cal-event > span:not([class])) { min-width: 1.25em; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+.cal-event-title,
+:where(.cal-event) > span:not([class]) { min-width: 1.25em; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .cal-block .cal-event-title { white-space: normal; }
 .cal-event-icon {
     flex-shrink: 0;
@@ -14136,6 +14149,7 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
 .cal-event-avatars > .avatar { --avatar-size: 1.125rem; --avatar-gap: 1px; font-size: var(--text-1); letter-spacing: -0.04em; }
 .cal-event-avatars > .avatar-more { padding-inline: var(--space-1) 0; font-size: var(--text-1); color: inherit; }
 .cal-block .cal-event-avatars { float: inline-end; margin-block-start: var(--space-1); margin-inline-start: var(--space-2); line-height: 1; }
+.cal-block .cal-event-avatars ~ .cal-event-time { white-space: normal; }
 .cal-more {
     grid-row: -2 / -1;
     margin-inline: var(--space-2);
@@ -14513,6 +14527,7 @@ button.cal-day:hover { background: var(--bg-hover); }
     .cal-holiday-name { display: none; }
 }
 .cal-day:has(> .cal-marks) {
+    container: cal-cell / inline-size;
     display: flex;
     align-items: flex-start;
     gap: var(--space-2);
@@ -14552,6 +14567,11 @@ button.cal-day:hover { background: var(--bg-hover); }
 }
 .cal-mark > i { color: var(--muted); font-size: var(--text-3); }
 .cal-mark > span:not([class]):not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+@container cal-cell (max-width: 4.5rem) {
+    .cal-day > .cal-marks { margin-inline-end: -2px; }
+    .cal-day > .cal-marks > .cal-mark { padding: 0; background: none; }
+    .cal-day > .cal-marks > .cal-mark > i + span { display: none; }
+}
 button.cal-mark { cursor: pointer; }
 button.cal-mark:hover { background: var(--bg-hover); color: var(--fg); }
 button.cal-mark[aria-expanded="true"] { background: var(--brand-tint); color: var(--brand-text); }
@@ -14688,6 +14708,14 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     padding-block-start: var(--space-2);
     padding-inline: calc(var(--space-3) + var(--cal-day-head) + var(--space-1)) var(--space-3);
     line-height: 1.5rem;
+}
+@container cal-pill (max-width: 7rem) {
+    .cal-row-events > .cal-event--background > span {
+        position: absolute;
+        inset-inline: var(--space-2);
+        inset-block-end: var(--space-1);
+        line-height: 1.25;
+    }
 }
 .cal-row-events > .cal-event--background ~ :not(.cal-event--background) { position: relative; z-index: 1; }
 .cal-timeline-row > .cal-row-events > .cal-event--background {
@@ -17991,10 +18019,11 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger:is(:disabled, [aria-disabled="true"]) > i,
 .tab:is(:disabled, [aria-disabled="true"]) > i { color: inherit; }
 .btn-bare:is(:disabled, [aria-disabled="true"]) > i { color: var(--disabled-fg); opacity: 1; }
+:is(.menu-item, .page-link, .value-trigger)[aria-disabled="true"] { pointer-events: none; }
 .lightbox-prev:is(:disabled, [aria-disabled="true"]),
 .lightbox-next:is(:disabled, [aria-disabled="true"]),
 .swatch:is(:disabled, [aria-disabled="true"]) { opacity: var(--disabled-opacity); cursor: not-allowed; }
-.btn,
+.btn:where(:not(.btn-mic, .file-tile-menu)),
 .fab,
 .chip,
 .swatch,
@@ -18002,11 +18031,10 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger,
 .topbar-btn,
 .topbar-nav-link,
-.nav-link,
-.nav-area,
-.nav-status-card,
 .bottombar-item,
 .user-trigger,
+.user-signout,
+button.cal-mark,
 .modal-close,
 .toast-close,
 .page-banner-dismiss,
@@ -18414,7 +18442,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
     :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
     :where(.md-editor .segmented-option),
-    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention) { position: relative; }
+    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
+    :where(.breadcrumb-item > a) { position: relative; }
     :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
     :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
     :where(button.cal-mark)::before, :where(.status-bar-dismiss)::before, :where(.badge-copy)::before, :where(.code-block-copy)::before,
@@ -18440,6 +18469,13 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         position: absolute;
         inset: min(0px, calc((24px - 100%) / -2));
     }
+    :where(.breadcrumb-item > a)::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block: min(0px, calc((24px - 100%) / -2));
+    }
+    :where(.form-check)::before { inset-inline: min(0px, calc((24px - 100%) / -2)); }
     :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }
     .form-range { block-size: var(--touch-target); }
     .cal-month,

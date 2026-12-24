@@ -459,4 +459,38 @@ public class ChartTests : ScriptTestBase
         await Js.Run(page, "() => { document.getElementById('slot').innerHTML = ''; }");
         await page.WaitForFunctionAsync("() => !document.querySelector('.sedna-tip--visible')");
     }
+
+    /// <summary>A bar reaches from the baseline to its value and an area hangs under its line, so either is seen
+    /// past a fixed end; a point is not.</summary>
+    [BrowserTheory]
+    [InlineData("column", "data-chart-max=\"100\"", "120", "ready")]
+    [InlineData("bar", "data-chart-max=\"100\"", "120", "ready")]
+    [InlineData("column", "data-chart-min=\"-100\"", "-120", "ready")]
+    [InlineData("column", "data-chart-min=\"50\" data-chart-max=\"100\"", "120", "ready")]
+    [InlineData("column", "data-chart-min=\"50\"", "20", "empty")]
+    [InlineData("column", "data-chart-min=\"0\"", "-20", "empty")]
+    [InlineData("area", "data-chart-max=\"100\"", "120,130", "ready")]
+    [InlineData("area", "data-chart-max=\"100\"", "120", "empty")]
+    [InlineData("line", "data-chart-max=\"100\"", "120,130", "empty")]
+    [InlineData("line", "data-chart-min=\"0\" data-chart-max=\"100\"", "-20,130", "ready")]
+    [InlineData("scatter", "data-chart-max=\"100\"", "120,130", "empty")]
+    public async Task Values_past_a_fixed_end_are_drawn_where_their_mark_reaches_the_plot(string type, string ends, string values, string state)
+    {
+        var rows = string.Concat(values.Split(',').Select((v, i) => $"<tr><th>{i + 1}</th><td>{v}</td></tr>"));
+        var page = await OpenChart(Chart(type, ends, table: $"<table class=\"chart-data\" data-chart-data><thead><tr><th>Host</th><th>Load</th></tr></thead><tbody>{rows}</tbody></table>"));
+        await page.WaitForFunctionAsync("() => ['ready', 'empty'].includes(document.getElementById('c').dataset.chartState)");
+        Assert.Equal(state, await page.GetAttributeAsync("#c", "data-chart-state"));
+        if (state == "empty") return;
+
+        // And what is drawn lies over the plot.
+        Assert.True(await page.EvaluateAsync<bool>("""
+            () => {
+                const svg = document.querySelector('#c .chart-svg').getBoundingClientRect();
+                return [...document.querySelectorAll('#c .chart-mark')].some(m => {
+                    const b = m.getBoundingClientRect();
+                    return Math.min(b.bottom, svg.bottom) - Math.max(b.top, svg.top) > 10 && Math.min(b.right, svg.right) - Math.max(b.left, svg.left) > 10;
+                });
+            }
+            """));
+    }
 }

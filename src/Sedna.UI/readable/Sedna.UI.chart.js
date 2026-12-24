@@ -329,6 +329,9 @@ function attrNumber(el, name) {
     return raw === null || raw === 'auto' ? null : plainNumber(raw);
 }
 
+/* Where a bar and an area stand: zero, or the end of the axis nearest to it. */
+const baseline = (lo, hi) => Math.max(lo, Math.min(0, hi));
+
 /* A linear scale from data to pixels. */
 function linear(lo, hi, from, to) {
     const span = hi - lo || 1;
@@ -547,9 +550,18 @@ function layoutCartesian(c, shown, stacked) {
         const tickText = c.format.ticksOf(axis);
         const gutter = Math.ceil(Math.max(0, ...tickText.map(m.width))) + 10;
         const startPad = gutter;
-        let endPad = pad;
-        // A scatter's last number, or a line's last category, needs half its width past the plot.
-        if (scatter || c.type === 'line' || c.type === 'area') endPad = Math.max(pad, Math.ceil((scatter ? 0 : Math.min(widest, 120)) / 2));
+        let endPad = pad, xAxisTicks, xAxisText;
+        if (scatter) {
+            // The last number is centred on the plot's end, so half of it needs room past it.
+            const xs = cats.map(cat => cat.x).filter(x => x !== null);
+            xAxisTicks = niceAxis(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1,
+                Math.max(2, Math.floor((w - startPad - pad) / 90)), {});
+            xAxisText = c.format.ticksOf(xAxisTicks);
+            endPad = Math.max(pad, Math.ceil(m.width(xAxisText[xAxisText.length - 1] ?? '') / 2) + 2);
+        } else if (c.type === 'line' || c.type === 'area') {
+            endPad = Math.max(pad, Math.ceil(Math.min(widest, 120) / 2));
+        }
+
         const x0 = c.rtl ? endPad : startPad;
         const x1 = w - (c.rtl ? startPad : endPad);
         plot = { x0, x1, y0: top, y1: top + plotH };
@@ -558,11 +570,8 @@ function layoutCartesian(c, shown, stacked) {
         values.text = tickText;
         const span = x1 - x0;
         if (scatter) {
-            const xs = cats.map(cat => cat.x).filter(x => x !== null);
-            const xAxisTicks = niceAxis(Math.min(...xs, Infinity) === Infinity ? 0 : Math.min(...xs),
-                xs.length ? Math.max(...xs) : 1, Math.max(2, Math.floor(span / 90)), {});
             const sx = c.rtl ? linear(xAxisTicks.lo, xAxisTicks.hi, x1, x0) : linear(xAxisTicks.lo, xAxisTicks.hi, x0, x1);
-            xAxis = { scale: sx, axis: xAxisTicks, text: c.format.ticksOf(xAxisTicks) };
+            xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
         } else if (c.type === 'column') {
@@ -733,7 +742,7 @@ function drawCartesian(c, g) {
                     to = from + value;
                     if (value >= 0) up = to; else down = to;
                 } else {
-                    from = Math.max(v.axis.lo, Math.min(0, v.axis.hi));
+                    from = baseline(v.axis.lo, v.axis.hi);
                     to = value;
                 }
                 const a = v(from), b = v(to);
@@ -768,7 +777,7 @@ function drawCartesian(c, g) {
     }
 
     // Lines, areas, scatter: a point per value.
-    const lowest = v(Math.max(v.axis.lo, Math.min(0, v.axis.hi)));
+    const lowest = v(baseline(v.axis.lo, v.axis.hi));
     const running = new Array(n).fill(0);
     const areas = node('g', { class: 'chart-areas' }, marks);
     const lines = node('g', { class: 'chart-lines' }, marks);
@@ -1326,7 +1335,8 @@ function hasValues(data) {
 }
 
 /* Whether anything has a place on the axes: a scatter's points stand at their category's number,
-   and a value outside both fixed ends stands nowhere. */
+   and a value past a fixed end stands nowhere. What is drawn from one value to another is cut at
+   the end instead: a bar from the baseline, a line to the next value, an area by both. */
 function hasPlace(c) {
     if (c.type === 'pie' || c.type === 'donut' || c.el.hasAttribute('data-chart-stack')) return true;
     const scatter = c.type === 'scatter';
@@ -1335,8 +1345,17 @@ function hasPlace(c) {
         warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
         return false;
     }
-    const placed = c.data.series.some(s => s.values.some((p, j) => p.v !== null && p.v >= min && p.v <= max
-        && (!scatter || c.data.categories[j].x !== null)));
+    const bars = c.type === 'column' || c.type === 'bar';
+    const base = baseline(min, max);
+    const crosses = (a, b) => Math.min(a, b) < max && Math.max(a, b) > min;
+    const placed = c.data.series.some(s => s.values.some((p, j) => {
+        if (p.v === null) return false;
+        if (p.v >= min && p.v <= max) return !scatter || c.data.categories[j].x !== null;
+        if (scatter) return false;
+        if (bars) return crosses(base, p.v);
+        const next = s.values[j + 1] ? s.values[j + 1].v : null;
+        return next !== null && (crosses(p.v, next) || (c.type === 'area' && crosses(base, p.v)));
+    }));
     if (!placed) warnOnce('range', 'no value lies between data-chart-min and data-chart-max, so there is nothing to draw.');
     return placed;
 }
