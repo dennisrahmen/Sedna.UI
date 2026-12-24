@@ -58,8 +58,9 @@
     position: absolute;
     inset-block-start: var(--qr-gap);
     inset-inline-start: var(--qr-gap);
-    inline-size: calc(100% - 2 * var(--qr-gap));
-    block-size: calc(100% - 2 * var(--qr-gap));
+    /* The script writes the side and the gap once it knows the screen's pixels. */
+    inline-size: var(--qr-side, calc(100% - 2 * var(--qr-gap)));
+    block-size: var(--qr-side, calc(100% - 2 * var(--qr-gap)));
     fill: var(--qr-ink);
 }
 .qr[data-qr-contrast="fallback"] { background: var(--qr-paper-safe); }
@@ -91,8 +92,8 @@
     inset: 0;
     margin: auto;
     display: block;
-    inline-size: calc(var(--qr-logo-modules) / (var(--qr-modules) + 2 * var(--qr-quiet)) * 100%);
-    block-size: calc(var(--qr-logo-modules) / (var(--qr-modules) + 2 * var(--qr-quiet)) * 100%);
+    inline-size: var(--qr-logo-side, calc(var(--qr-logo-modules) / (var(--qr-modules) + 2 * var(--qr-quiet)) * 100%));
+    block-size: var(--qr-logo-side, calc(var(--qr-logo-modules) / (var(--qr-modules) + 2 * var(--qr-quiet)) * 100%));
     object-fit: contain;
 }
 .qr-logo > :is(img, svg) {

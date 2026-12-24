@@ -405,6 +405,27 @@ public class QrTests : ScriptTestBase
         Assert.Equal("", (await page.InnerTextAsync("#q")).Trim());
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public async Task Every_module_is_a_whole_number_of_the_screens_pixels(double ratio)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Code("q", "https://example.com/pair/7Q4K"), deviceScaleFactor: (float)ratio);
+        await Ready(page, "q");
+        const string module = "() => document.querySelector('#q > svg').getBoundingClientRect().width / +document.getElementById('q').dataset.qrModules * devicePixelRatio";
+        var before = await page.EvaluateAsync<double>(module);
+        Assert.Equal(Math.Round(before), before, 0.02);
+
+        // And again at a new size.
+        await Js.Run(page, "() => document.getElementById('q').style.setProperty('--qr-size', '260px')");
+        await page.WaitForFunctionAsync($"m => ({module})() > m + 0.5", before);
+        var after = await page.EvaluateAsync<double>(module);
+        Assert.Equal(Math.Round(after), after, 0.02);
+    }
+
     [Fact]
     public async Task A_code_is_square_at_every_size_with_dark_ink_on_light_paper_in_both_variants()
     {
@@ -428,10 +449,11 @@ public class QrTests : ScriptTestBase
         {
             Assert.Equal(expected[i], sizes[i][0], 1);
             Assert.Equal(expected[i], sizes[i][1], 1);
-            // The drawing is the symbol, set inside the paper by a quiet zone of four modules.
-            var symbol = sizes[i][0] * sizes[i][4] / (sizes[i][4] + 8);
-            Assert.Equal(symbol, sizes[i][2], 1);
-            Assert.Equal(symbol, sizes[i][3], 1);
+            // The drawing is the symbol, set inside the paper by a quiet zone of at least four modules.
+            var room = sizes[i][0] / (sizes[i][4] + 8);
+            var module = Math.Floor(room) >= room * 0.8 ? Math.Floor(room) : room;
+            Assert.Equal(module * sizes[i][4], sizes[i][2], 1);
+            Assert.Equal(module * sizes[i][4], sizes[i][3], 1);
         }
 
         foreach (var variant in new[] { "dark", "light" })

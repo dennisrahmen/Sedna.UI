@@ -30,7 +30,8 @@ The app writes the span and its name; the library adds a canvas inside it and dr
 | `.orb--hero` | 220px |
 | `.orb--inline` | the text's size, centred on its x-height |
 
-`--orb-size` sets any other size.
+`--orb-size` sets any other size. The names are the orb's own: `.orb` alone is 32px, one size below
+`--md`, unlike a control, whose plain class is its medium size.
 
 ## Three drawings by size
 
@@ -57,6 +58,9 @@ orb repaints when any of them changes. They default to `--agent-from`, `--agent-
 relative to the main script the first time a page shows one, starts each orb as it comes within a
 screen of the viewport, and disposes one whose element has gone. On a prerendered Blazor page orbs wait
 for the interactive render, as every surface does.
+
+The canvas holds three device pixels to one where the screen has them, and two for an orb of 72px or more
+while it moves.
 
 An orb draws one still frame the moment it starts. After that a single clock draws every orb on screen
 while the tab is visible, within a frame budget: below 72px at most thirty times a second, where a dot

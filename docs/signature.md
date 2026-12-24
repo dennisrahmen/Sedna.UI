@@ -94,7 +94,7 @@ The pad follows `disabled` and `readonly` when they change.
 The pad fills its frame's width, up to `36rem` for `.form-signature`. A new size redraws the strokes
 scaled to the width, so a signature drawn on a phone and shown on a desktop is the same signature. The
 canvas is drawn at the device's pixel ratio, up to 3. The ink repaints when the theme, the variant,
-colour vision, contrast or forced colours change.
+colour vision, contrast or forced colours change, and is dark on paper.
 
 ## Pointer input
 
