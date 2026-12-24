@@ -22,7 +22,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
     /// </summary>
     private static readonly string[] Data =
     [
-        "--viz-", "--spectrum-", "--agent-", "--mochi-", "--qr-", "--picker-",
+        "--viz-", "--series-ink", "--spectrum-", "--agent-", "--mochi-", "--qr-", "--picker-",
         "--hero-scrim", "--spotlight-dim", "--scroll-shade", "--media-bg", "--shadow-", "--sedna-",
     ];
 

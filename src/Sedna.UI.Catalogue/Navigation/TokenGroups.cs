@@ -234,7 +234,7 @@ internal static class TokenGroups
         // The six series colours the charts read through .series-1 … .series-6: the
         // brand, then hues ordered so neighbours differ. Remapped two steps darker in
         // the light theme, where a 400 is a pastel.
-        new("Data", "Data visualisation", ["--viz-1", "--viz-2", "--viz-3", "--viz-4", "--viz-5", "--viz-6", "--viz-previous"]),
+        new("Data", "Data visualisation", ["--viz-1", "--viz-2", "--viz-3", "--viz-4", "--viz-5", "--viz-6", "--viz-previous", "--series-ink", "--series-gap"]),
 
         // A heatmap's intensity: step 0 is the empty track, 1–4 rise in strength.
         new("Data", "Heatmap steps", ["--heat-0", "--heat-1", "--heat-2", "--heat-3", "--heat-4"]),
