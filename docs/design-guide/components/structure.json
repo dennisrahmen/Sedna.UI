@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "2cc84e217e6f8b3b"
+    "stamp": "3aad8e601c87b4f9"
   },
   {
     "page": "/breadcrumbs",
@@ -73,7 +73,7 @@
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
     "goals": [ "tell-small-parts-apart", "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers", "work-in-panes-side-by-side" ],
-    "stamp": "d73eb26c67491495"
+    "stamp": "d18904acfec4924c"
   },
   {
     "page": "/grid",
@@ -93,7 +93,7 @@
       { "text": "The app's frame: sidebar, topbar and page", "instead": "/frame" }
     ],
     "goals": [ "lay-out-a-dashboard", "work-beside-a-side-panel", "show-a-key-figure", "jump-to-a-section", "fill-in-a-form", "see-how-things-stand", "read-a-record", "work-through-records", "keep-generated-work-open", "open-a-page-from-a-card" ],
-    "stamp": "dc0121428fb6ae12"
+    "stamp": "74d2c406d3142d0f"
   },
   {
     "page": "/panel-grid",
@@ -132,7 +132,7 @@
       { "text": "A list of files", "instead": "/files#file-list" }
     ],
     "goals": [ "open-an-item-from-a-list", "group-a-list-under-headings", "choose-from-an-action-sheet", "list-running-jobs", "explain-an-empty-view", "finish-parts-in-any-order", "show-a-score", "work-through-records", "list-people", "pick-a-conversation" ],
-    "stamp": "377db8ec1fa15154"
+    "stamp": "0fc04dd12c3e4a87"
   },
   {
     "page": "/collections",
@@ -150,7 +150,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
-    "stamp": "5b92279c2ce6424c"
+    "stamp": "2c518dbeb9c0ee8d"
   },
   {
     "page": "/tree",
@@ -186,7 +186,7 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "see-what-happened-to-a-record", "open-a-record-beside-the-list" ],
-    "stamp": "7ccdef4cf4187359"
+    "stamp": "980a08b0102c49de"
   },
   {
     "page": "/tabs",

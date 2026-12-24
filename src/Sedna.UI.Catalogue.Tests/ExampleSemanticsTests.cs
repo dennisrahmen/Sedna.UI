@@ -102,6 +102,24 @@ public class ExampleSemanticsTests
     }
 
     [Fact]
+    public void A_side_area_beside_the_content_has_a_name()
+    {
+        // The sidebar is the one that needs none: with a second landmark of the kind on the page, that one is told
+        // apart by its name.
+        var found = 0;
+        var problems = new List<string>();
+        foreach (var (path, source) in ExampleFiles.Markup())
+            foreach (Match m in Regex.Matches(source, @"<aside\b[^>]*>"))
+            {
+                found++;
+                if (!Regex.IsMatch(m.Value, @"\bclass=""sidebar\b") && !Regex.IsMatch(m.Value, @"\saria-label(ledby)?="))
+                    problems.Add($"{path}: {m.Value}");
+            }
+        Assert.True(found > 5, "The examples have no side areas any more.");
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    [Fact]
     public void A_switch_says_it_is_one()
     {
         var problems = new List<string>();
