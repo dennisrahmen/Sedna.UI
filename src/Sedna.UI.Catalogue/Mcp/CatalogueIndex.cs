@@ -25,8 +25,12 @@ internal sealed record IndexedExample(
     /// switched on by them, and an agent asks for one by its attribute.</summary>
     public IReadOnlyList<string> Attributes { get; init; } = [];
 
+    /// <summary>The heading the example stands under. A companion file adds its name to the title and
+    /// has no heading of its own: it stands under that of the example that presents it.</summary>
+    public string Heading { get; init; } = Title;
+
     /// <summary>The example's section on its page, as a goal names a place: <c>/table#sorting</c>.</summary>
-    public string Place => $"{Route}#{Slug.From(Title)}";
+    public string Place => $"{Route}#{Slug.From(Heading)}";
 }
 
 /// <summary>One CSS class, with what the stylesheet actually says about it.</summary>
@@ -200,7 +204,9 @@ internal sealed class CatalogueIndex
 
     /// <summary>The example at a place on a page, <c>/table#sorting</c>, as a goal names it.</summary>
     public IndexedExample? At(string place) =>
-        Examples.FirstOrDefault(e => string.Equals(e.Place, place, StringComparison.OrdinalIgnoreCase));
+        Examples.Where(e => string.Equals(e.Place, place, StringComparison.OrdinalIgnoreCase))
+            // The example itself before its companion file.
+            .MinBy(e => e.Title.Length);
 
     /// <summary>
     /// Whether the stylesheet declares exactly this class, spelled as a <c>class</c> attribute
@@ -271,6 +277,7 @@ internal sealed class CatalogueIndex
                 Ids: IdsIn(markup),
                 Members: MembersIn(markup, api, members))
             {
+                Heading = meta?.Heading ?? Humanise(name),
                 Attributes = DataAttributes.Matches(markup).Select(m => m.Value)
                     .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
             });
@@ -279,7 +286,7 @@ internal sealed class CatalogueIndex
         return examples.OrderBy(e => e.Id, StringComparer.Ordinal).ToList();
     }
 
-    private sealed record ExampleMeta(string Page, string Route, string Title, string Blurb);
+    private sealed record ExampleMeta(string Page, string Route, string Title, string Blurb, string Heading);
 
     private static readonly Regex PageDirective = new(
         @"^@page\s+""(?<route>[^""]+)""", RegexOptions.Compiled | RegexOptions.Multiline);
@@ -344,7 +351,7 @@ internal sealed class CatalogueIndex
                 if (id is null || !attrs.TryGetValue("Title", out var title)) continue;
 
                 var blurb = Blurb(source, tag.Index + tag.Length);
-                all.Add((id, new ExampleMeta(PageId(page), page.Route, CatTitle.Plain(title), blurb)));
+                all.Add((id, new ExampleMeta(PageId(page), page.Route, CatTitle.Plain(title), blurb, CatTitle.Plain(title))));
 
                 // A companion file is printed by the same example, so it is found under
                 // that example's page and title rather than as an untitled orphan.
@@ -355,7 +362,8 @@ internal sealed class CatalogueIndex
                         PageId(page),
                         page.Route,
                         $"{CatTitle.Plain(title)} — {Path.GetFileName(companion)}",
-                        blurb)));
+                        blurb,
+                        CatTitle.Plain(title))));
                 }
             }
         }

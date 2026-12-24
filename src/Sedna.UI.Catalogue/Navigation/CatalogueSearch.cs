@@ -79,7 +79,7 @@ internal sealed class CatalogueSearch
             Title = example.Title,
             // The anchor CatExample renders, so a result opens at the section
             // rather than at the top of a page holding a dozen of them.
-            Href = $"{example.Route}#{Slug.From(example.Title)}",
+            Href = example.Place,
             Meta = labels.GetValueOrDefault(example.Route, example.Page),
             Tag = "example",
             Keywords = words.OtherNames.TryGetValue(example.Id, out var names)

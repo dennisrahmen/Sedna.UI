@@ -195,6 +195,24 @@ public class McpToolTests(CatalogueAppFixture app)
     }
 
     [Fact]
+    public async Task The_place_of_an_example_is_a_section_of_its_page()
+    {
+        var index = app.Services.GetRequiredService<CatalogueIndex>();
+        var missing = new List<string>();
+        foreach (var page in index.Examples.GroupBy(e => e.Route))
+        {
+            var html = await RouteWait.Text(app.Client, page.Key);
+            missing.AddRange(page.Where(e => !html.Contains($"id=\"{e.Place[(e.Place.IndexOf('#', StringComparison.Ordinal) + 1)..]}\"", StringComparison.Ordinal))
+                .Select(e => $"{e.Id}: {e.Place}"));
+        }
+
+        Assert.True(missing.Count == 0, string.Join(Environment.NewLine, missing));
+
+        // A companion file shares its section with the example that presents it, which answers for the place.
+        Assert.Equal("Interop/ModalFromComponent", index.At("/modal#component-of-its-own")?.Id);
+    }
+
+    [Fact]
     public void Markup_that_no_longer_fits_an_answer_is_cut_at_a_tag_and_says_so()
     {
         var markup = string.Concat(Enumerable.Repeat("<p>One row</p>\n", 1000));
