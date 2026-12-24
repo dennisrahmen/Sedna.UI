@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using Sedna.UI.Catalogue.Navigation;
+using Sedna.UI.Tooling;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
@@ -18,12 +19,18 @@ namespace Sedna.UI.Catalogue.Mcp;
 /// prompting. <b>There must never be a tool that writes.</b>
 /// </remarks>
 [McpServerToolType]
-internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versions, ApiReference api)
+internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelope versions, ApiReference api)
 {
     private const int MaxApiNames = 10;
-    private const int MaxListed = 400;
 
-    private static readonly string[] Kinds = ["classes", "tokens", "csharp"];
+    /// <summary>The kinds <c>get_changes</c> takes, and what the rename maps call each.</summary>
+    private static readonly Dictionary<string, string> ChangeKinds = new(StringComparer.Ordinal)
+    {
+        ["classes"] = "class", ["tokens"] = "token", ["attributes"] = "attribute", ["ids"] = "id", ["csharp"] = "csharp", ["script"] = "script",
+    };
+
+    /// <summary>The kinds the class history knows every name of, and so what was added.</summary>
+    private static readonly string[] TrackedKinds = ["classes", "tokens", "csharp"];
 
     // ── check_markup ────────────────────────────────────────────────────────
 
@@ -31,9 +38,10 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
         OpenWorld = false)]
     [Description("""
         Check markup you wrote against the library: every class it uses that the stylesheet does
-        not declare (with the nearest library class, in case it is a typo), every class a release
-        renamed (with what replaced it), and every class newer than your installed version. Call
-        before you hand over a page. Classes only — it does not judge structure.
+        not declare (with the nearest library class, in case it is a typo), every class, token,
+        attribute, id or member a release renamed or removed (with what to write now), every class
+        newer than your installed version, and a state illustration that does not exist. Call
+        before you hand over a page. It does not judge structure.
         """)]
     public object CheckMarkup(
         [Description("The HTML or Razor markup to check, up to 64 KB.")]
@@ -67,14 +75,10 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
 
         // Validated before anything is compared against it.
         versions.For(installedVersion);
-        bool InstalledHas(string release) =>
-            installedVersion is not null && VersionEnvelope.Compare(installedVersion, release) < 0;
-        var gone = versions.Gone("classes").ToDictionary(g => g.Name, StringComparer.Ordinal);
+        var old = Renames.In(markup, installedVersion, versions);
 
         var unknown = new List<object>();
         var suggested = 0;
-        var renamed = new List<object>();
-        var later = new List<object>();
         var icons = new List<string>();
         var known = new List<(string Name, string? Since)>();
 
@@ -92,37 +96,12 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
                 continue;
             }
 
-            var rename = Renames.Of(name);
-            var removal = gone.TryGetValue(name, out var g) ? g : default;
-
-            // The installed version still has it, so it is right for this app today; it
-            // only has to change on the upgrade that renamed or removed it.
-            var stillThere = rename is not null ? InstalledHas(rename.Release)
-                : removal.Name is not null && removal.Removed is { } removedIn
-                  && VersionEnvelope.Compare(installedVersion ?? "0.0.0", removal.Since) >= 0 && InstalledHas(removedIn);
-            if (stillThere)
-            {
-                later.Add(new
-                {
-                    name = "." + name,
-                    changesIn = rename?.Release ?? removal.Removed,
-                    use = rename?.New.Select(n => "." + n) ?? Enumerable.Empty<string>(),
-                    count,
-                });
-                continue;
-            }
-
-            if (rename is not null)
-            {
-                renamed.Add(new { name = "." + name, use = rename.New.Select(n => "." + n), since = rename.Release, count });
-                continue;
-            }
+            if (old.Classes.Contains(name)) continue;
 
             unknown.Add(new
             {
                 name = "." + name,
                 count,
-                removedIn = removal.Name is null ? null : removal.Removed ?? "unreleased",
                 // A nearest name costs a comparison against every class, so only the first
                 // few unknown ones get one; the rest are listed as they are.
                 nearest = suggested++ < McpLimits.MarkupSuggestions
@@ -136,23 +115,44 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
             : known.Where(k => k.Since is null || VersionEnvelope.Compare(k.Since, installedVersion) > 0)
                 .Select(k => (object)new { name = k.Name, since = k.Since ?? "unreleased" }).ToList();
 
+        var drawings = Renames.MissingStateArt(markup);
+
         return new
         {
             meta = versions.For(installedVersion, known),
             checkedClasses = used.Count,
             libraryClasses = known.Count,
             unknown,
-            renamed,
+            old.Renamed,
             notInInstalledVersion = tooNew,
-            changesOnUpgrade = later,
+            changesOnUpgrade = old.Later,
+            toCheck = old.Check,
+            unknownStateArt = drawings.Count == 0 ? null : new
+            {
+                ids = drawings.Select(id => new { name = "#" + id, nearest = NearestDrawing(id) }),
+                shipped = SednaStateArt.Ids.Select(id => "#" + id),
+                note = "A <use> of an id that is not on the page draws nothing. One of your app's own drawings is right "
+                       + "when the page holds its <symbol>; it is not in the markup passed here.",
+            },
             unknownIcons = icons,
             dynamicClasses = dynamic,
-            ok = unknown.Count == 0 && renamed.Count == 0 && tooNew.Count == 0 && icons.Count == 0,
+            ok = unknown.Count == 0 && old.Renamed.Count == 0 && drawings.Count == 0 && tooNew.Count == 0 && icons.Count == 0,
             note = "An unknown class is either a typo of a library class or your app's own — an app's own "
                    + "class is prefixed with the app's name, and the library never declares it. Replace a "
-                   + "renamed class with every class it lists, never by its prefix. changesOnUpgrade is "
-                   + "right for your installed version and changes in the release it names.",
+                   + "renamed name with everything under use, never by its prefix; one without use was removed, and "
+                   + "its note says what to write. changesOnUpgrade is right for your installed version and changes "
+                   + "in the release it names. toCheck is for you to look at.",
         };
+    }
+
+    /// <summary>The shipped drawing an id most likely means: the one it is part of, or else the nearest by letters.</summary>
+    private static string? NearestDrawing(string id)
+    {
+        const string Prefix = "sedna-state-";
+        var word = id.StartsWith(Prefix, StringComparison.Ordinal) ? id[Prefix.Length..] : id;
+        var near = SednaStateArt.Ids.FirstOrDefault(s => s[Prefix.Length..].Split('-').Intersect(word.Split('-')).Any())
+                   ?? Nearest(word, SednaStateArt.Ids.Select(s => s[Prefix.Length..])).Select(n => Prefix + n).FirstOrDefault();
+        return near is null ? null : "#" + near;
     }
 
     /// <summary>The three library names closest to an unknown one, or none worth suggesting.</summary>
@@ -191,10 +191,10 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
     [McpServerTool(Name = "get_changes", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
-        What changed between two releases — the upgrade diff: every class, token and public C#
-        member added and removed, every class renamed (old name to the classes that look the
-        same), and the releases in between with a link to each one's notes, where the breaking
-        changes are listed first. Call before upgrading an app from one version to another.
+        What an upgrade from one release to another asks of an app: the releases in between, with
+        the ones whose notes list a breaking change marked, every class, token, attribute, id, C# or
+        script member renamed (with what to write now, through every release in the range), every one
+        removed (with what to use instead), and how much was added. Call before upgrading an app.
         """)]
     public object GetChanges(
         [Description("The version the app has now, e.g. \"0.22.0\".")]
@@ -202,13 +202,19 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
         [Description("The version to upgrade to, e.g. \"0.30.0\". Omit for the latest release; "
                      + "\"main\" includes what is merged and in no release yet.")]
         [MaxLength(McpLimits.Short)] string? to = null,
-        [Description("Restrict to one of: classes, tokens, csharp. Omit for all three.")]
-        [MaxLength(McpLimits.Short)] string? kind = null)
+        [Description("Restrict to one of: classes, tokens, attributes, ids, csharp, script. For classes, tokens and "
+                     + "csharp the answer then names everything added, by release.")]
+        [MaxLength(McpLimits.Short)] string? kind = null,
+        [Description("Your app's own class and token names, separated by spaces, or the text of its stylesheet, up to "
+                     + "64 KB. The answer then names each addition your app already uses the name of.")]
+        [MaxLength(McpLimits.Markup)] string? usedNames = null)
     {
         if (string.IsNullOrWhiteSpace(from))
             throw new McpException("from is required: the version the app has now, e.g. \"0.22.0\".");
-        if (kind is not null && !Kinds.Contains(kind, StringComparer.OrdinalIgnoreCase))
-            throw new McpException($"Unknown kind \"{kind}\". Use one of: {string.Join(", ", Kinds)} — or omit it for all three.");
+        if (kind is not null && !ChangeKinds.ContainsKey(kind.ToLowerInvariant()))
+            throw new McpException($"Unknown kind \"{kind}\". Use one of: {string.Join(", ", ChangeKinds.Keys)} — or omit it for all.");
+        if (usedNames?.Length > McpLimits.Markup)
+            throw new McpException($"usedNames is {usedNames.Length / 1024} KB; the limit is {McpLimits.Markup / 1024} KB. Pass one stylesheet at a time.");
 
         // For the version check only: an unparseable version is rejected there.
         versions.For(from);
@@ -219,65 +225,67 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
         if (VersionEnvelope.Compare(from, target) > 0)
             throw new McpException($"from ({from}) is newer than to ({target}). Pass the older version as from.");
 
-        bool InRange(string? version) =>
-            version is null ? main : VersionEnvelope.Compare(version, from) > 0 && VersionEnvelope.Compare(version, target) <= 0;
+        // A map can be written before its release is tagged: until then it is main's.
+        bool InRange(string? version) => string.IsNullOrEmpty(version) || VersionEnvelope.Compare(version, versions.LatestRelease) > 0
+            ? main
+            : VersionEnvelope.Compare(version, from) > 0 && VersionEnvelope.Compare(version, target) <= 0;
 
-        string[] kinds = kind is null ? Kinds : [kind.ToLowerInvariant()];
-        var added = new Dictionary<string, object>(StringComparer.Ordinal);
-        var removed = new Dictionary<string, object>(StringComparer.Ordinal);
+        string[] kinds = kind is null ? [.. ChangeKinds.Keys] : [kind.ToLowerInvariant()];
+        var tracked = kinds.Intersect(TrackedKinds, StringComparer.Ordinal).ToList();
 
-        foreach (var k in kinds)
-        {
-            var prefix = k == "classes" ? "." : "";
-            var newNames = versions.Current(k).Where(n => InRange(n.Since))
-                .OrderBy(n => n.Name, StringComparer.Ordinal)
-                .Select(n => new { name = prefix + n.Name, since = n.Since ?? "unreleased" })
-                .ToList();
-            // Gone by the target, and there in the version the app has.
-            var goneNames = versions.Gone(k)
-                .Where(n => VersionEnvelope.Compare(n.Since, from) <= 0 && InRange(n.Removed))
-                .OrderBy(n => n.Name, StringComparer.Ordinal)
-                .Select(n => new { name = prefix + n.Name, removed = n.Removed ?? "unreleased" })
-                .ToList();
+        // A name that came and went inside the range was never in the app.
+        var tooNew = tracked.SelectMany(k => versions.Gone(k).Where(n => VersionEnvelope.Compare(n.Since, from) > 0)
+            .Select(n => (Kind: ChangeKinds[k], n.Name))).ToHashSet();
+        var changes = Renames.Between(InRange).All
+            .Where(n => kinds.Any(k => ChangeKinds[k] == n.Kind) && !tooNew.Contains((n.Kind, n.Old)))
+            .OrderBy(n => Array.IndexOf(RenamedNames.Kinds, n.Kind)).ThenBy(n => n.Old, StringComparer.Ordinal)
+            .ToLookup(n => n.Changed ? "changed" : n.Removed ? "removed" : "renamed", n => Renames.Describe(n, versions));
 
-            added[k] = new { count = newNames.Count, names = newNames.Take(MaxListed), truncated = newNames.Count > MaxListed };
-            removed[k] = new { count = goneNames.Count, names = goneNames.Take(MaxListed), truncated = goneNames.Count > MaxListed };
-        }
-
-        List<object> renames = kinds.Contains("classes")
-            ? Renames.All.Where(m => InRange(m.Release)).SelectMany(m => m.Renames)
-                .Select(r => (object)new { name = "." + r.Old, use = r.New.Select(n => "." + n), since = r.Release })
-                .ToList()
-            : [];
-
-        var releases = Released()
-            .Where(v => VersionEnvelope.Compare(v, from) > 0 && VersionEnvelope.Compare(v, target) <= 0)
-            .Select(v => new { version = v, notes = $"{CatalogueLinks.Releases}/tag/v{v}" })
-            .ToList();
+        var additions = tracked.ToDictionary(k => k, k => versions.Current(k).Where(n => InRange(n.Since)).ToList(), StringComparer.Ordinal);
+        var used = usedNames is null ? null : Used(usedNames);
 
         return new
         {
             meta = versions.For(null),
             from,
             to = main ? "main" : target,
-            releases,
-            added,
-            removed,
-            renamed = renames,
-            note = "A removed class is the breaking part of an upgrade: grep the app for each one. A renamed "
-                   + "class becomes every class it lists. Each release's notes list its other breaking changes "
-                   + "first — a rule whose values moved — and only the notes say those.",
+            releases = versions.Releases
+                .Where(r => VersionEnvelope.Compare(r.Version, from) > 0 && VersionEnvelope.Compare(r.Version, target) <= 0)
+                .Select(r => new { r.Version, r.Date, r.Breaking, notes = $"{CatalogueLinks.Releases}/tag/v{r.Version}" })
+                .ToList(),
+            renamed = changes["renamed"],
+            removed = changes["removed"],
+            changed = changes["changed"],
+            added = additions.ToDictionary(a => a.Key, a => new
+            {
+                count = a.Value.Count,
+                names = kind is null ? null : a.Value
+                    .GroupBy(n => n.Since ?? "unreleased", StringComparer.Ordinal)
+                    .OrderBy(g => g.Key == "unreleased" ? 1 : 0).ThenBy(g => g.Key, Comparer<string>.Create(VersionEnvelope.Compare))
+                    .ToDictionary(g => g.Key, g => g.Select(n => Dotted(a.Key, n.Name)).Order(StringComparer.Ordinal), StringComparer.Ordinal),
+            }, StringComparer.Ordinal),
+            collisions = used is null ? null : additions.SelectMany(a => a.Value
+                .Where(n => a.Key != "csharp" && used.Contains(n.Name))
+                .Select(n => new { name = Dotted(a.Key, n.Name), since = n.Since ?? "unreleased" })).ToList(),
+            note = "Read the notes of each release marked breaking: a rule whose values moved is named there only. A renamed "
+                   + "name becomes everything under use. tooling/rename-classes.py in the package converts an app's files, "
+                   + "and get_integration_guide with section \"upgrade\" has the steps. Pass kind for the names added, and "
+                   + "usedNames for those your app already styles.",
         };
     }
 
-    /// <summary>Every release the history knows of, oldest first.</summary>
-    private IEnumerable<string> Released() =>
-        Kinds.SelectMany(k => versions.Current(k).Select(n => n.Since)
-                .Concat(versions.Gone(k).SelectMany(g => new[] { g.Since, g.Removed })))
-            .Append(versions.LatestRelease)
-            .OfType<string>()
-            .Distinct(StringComparer.Ordinal)
-            .Order(Comparer<string>.Create(VersionEnvelope.Compare));
+    private static string Dotted(string kind, string name) => kind == "classes" ? "." + name : name;
+
+    /// <summary>The class and token names in a list or a stylesheet, without the dot.</summary>
+    private static HashSet<string> Used(string text) => new(
+        (text.Contains('{', StringComparison.Ordinal) ? StyledNames().Matches(text) : ListedNames().Matches(text)).Select(m => m.Value.TrimStart('.')),
+        StringComparer.Ordinal);
+
+    [GeneratedRegex(@"\.-?[A-Za-z_][\w-]*|--[\w-]+")]
+    private static partial Regex StyledNames();
+
+    [GeneratedRegex(@"[\w-]+")]
+    private static partial Regex ListedNames();
 
     // ── describe_api ────────────────────────────────────────────────────────
 
@@ -327,11 +335,12 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
             IReadOnlyList<ApiMember> members = isScript ? [] : api.Csharp(name);
             if (members.Count == 0)
             {
+                var gone = OldMember(name, isScript);
                 missing.Add(new
                 {
                     name,
-                    nearest = Nearest(name, api.AllNames()),
-                    note = isScript
+                    nearest = gone is null ? Nearest(name, api.AllNames()) : [],
+                    note = gone is not null ? gone.Describe() : isScript
                         ? "No member of the sednaUi global by that name. docs/architecture.md lists them all."
                         : "The library exports no type or member by that name.",
                 });
@@ -368,4 +377,10 @@ internal sealed class ReferenceTools(CatalogueIndex index, VersionEnvelope versi
             notFound = missing,
         };
     }
+
+    /// <summary>What became of a member no longer there, by its full name or by its own.</summary>
+    private static RenamedName? OldMember(string name, bool isScript) =>
+        isScript
+            ? Renames.Of("script", name.StartsWith("sednaUi.", StringComparison.Ordinal) ? name : "sednaUi." + name)
+            : Renames.Of("csharp", name) ?? Renames.Between(_ => true).Members.GetValueOrDefault(name)?.Select(m => m.Name).FirstOrDefault(n => !n.Changed);
 }

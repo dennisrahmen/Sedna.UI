@@ -99,26 +99,28 @@
                     <td>
                         The host page and its load order, the branding recipe, the JavaScript and C#
                         surface, the rules a consuming app follows, the graph's or the rich-text
-                        editor's reference, or &mdash; with <code>"upgrade"</code> &mdash; every class
-                        each release renamed, old name to the classes that look the same.
+                        editor's reference, or &mdash; with <code>"upgrade"</code> &mdash; the
+                        steps of an upgrade and every name each release renamed or removed.
                     </td>
                 </tr>
                 <tr>
                     <td><code>check_markup</code></td>
                     <td>
                         For markup the agent wrote: every class the stylesheet does not declare, with the
-                        nearest library class in case it is a typo; every class a release renamed or
-                        removed, judged against the installed version; every class newer than it; and
-                        every icon the font does not have. Classes only &mdash; it does not judge structure.
+                        nearest library class in case it is a typo; every class, token, attribute, id or
+                        member a release renamed or removed, judged against the installed version; every
+                        class newer than it; and every icon or state illustration that does not exist. It
+                        does not judge structure.
                     </td>
                 </tr>
                 <tr>
                     <td><code>get_changes</code></td>
                     <td>
-                        What two releases differ by: every class, token and public C# member added and
-                        removed, every rename, and each release in between with a link to its notes,
-                        where the breaking changes are listed first. <code>to: "main"</code> includes
-                        what is merged and in no release yet.
+                        What an upgrade asks of an app: each release in between, those with a breaking
+                        change marked; every name renamed or removed, with what to write now; and how
+                        many were added. <code>usedNames</code> takes the app's own class names or
+                        stylesheet and names those a new class would restyle. <code>to: "main"</code>
+                        includes what is merged and in no release yet.
                     </td>
                 </tr>
                 <tr>
