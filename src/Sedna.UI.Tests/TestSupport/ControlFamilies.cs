@@ -47,7 +47,7 @@ internal sealed record ControlFamily(string Class, string Html, bool Disables = 
         // Fields: a field is typed into, not pressed. FieldStateTests has their states.
         ["form-input"] = "a field", ["form-select"] = "a field", ["search-input"] = "a field", ["input-group"] = "a field",
         ["form-combo-box"] = "a field", ["listbox"] = "a field", ["editor"] = "a field", ["md-editor"] = "a field",
-        ["form-signature-pad"] = "a field", ["dropzone"] = "a field", ["form-color"] = "a field", ["btn-mic"] = "a .btn", ["badge-ai"] = "a badge that opens its explanation",
+        ["form-signature-pad"] = "a field", ["dropzone"] = "a field", ["form-color"] = "a field", ["btn-mic"] = "a .btn", ["file-tile-menu"] = "a .btn", ["badge-ai"] = "a badge that opens its explanation",
         ["chat-launcher"] = "a .fab", ["file-tile-open"] = "the link over a tile", ["inbox-item-title"] = "the link over a row", ["form-code"] = "a field",
         ["form-check"] = "a box and its label", ["switch"] = "a track and its label", ["rating-star"] = "a radio", ["rating-half"] = "a radio",
         // Rows: many under one pointer, tinted and not faded; the row tests of tables, lists and trees have them.

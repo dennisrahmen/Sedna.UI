@@ -34,7 +34,7 @@
 .sidebar.collapsed .nav-section { margin-bottom: var(--space-4); transition: margin-bottom var(--snap); }
 .sidebar.collapsed .nav-link {
     justify-content: center; padding: var(--space-4) 0; gap: 0; position: relative;
-    transition: justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
+    transition: var(--fade), justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
 }
 .sidebar.collapsed .nav-link > span:not(.nav-count) {
     position: absolute;
@@ -55,7 +55,7 @@
 }
 .sidebar.collapsed .nav-status-card {
     align-items: center; padding: var(--space-4) 0; position: relative;
-    transition: background var(--motion-fast), border-color var(--motion-fast), align-items var(--snap) allow-discrete, padding var(--snap);
+    transition: var(--fade), align-items var(--snap) allow-discrete, padding var(--snap);
 }
 .sidebar.collapsed .nav-status-label,
 .sidebar.collapsed .nav-status-state {

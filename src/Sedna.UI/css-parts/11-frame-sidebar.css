@@ -28,6 +28,9 @@
        transition delayed by the width's own duration — see the collapsed rail. */
     --sidebar-snap: 0s;
     --snap: var(--sidebar-snap) var(--motion-mid);
+    /* The fade between states (69-states.css), said here because the rail's own rules add the
+       properties that wait for the width to the same `transition`. */
+    --fade: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 /* The columns hold their expanded width while the sidebar narrows over them; the
    collapsed rules release it once the width has arrived. The width is the sidebar's inside,
@@ -117,6 +120,7 @@
     padding-inline-start: var(--nav-indent);
     color: var(--sidebar-fg);
     font-size: var(--text-4);
+    transition: var(--fade);
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
 .nav-link:hover { background: var(--sidebar-hover); text-decoration: none; }
@@ -180,6 +184,7 @@
     border-inline-start-width: 3px;
     border-radius: var(--radius-surface);
     text-decoration: none;
+    transition: var(--fade);
 }
 .nav-status-card:hover { background: var(--bg-hover); text-decoration: none; }
 .nav-status-label {

@@ -73,7 +73,7 @@
 .gallery { --media-ratio: 1; }
 .gallery > a:hover .media-frame,
 .gallery > button:hover .media-frame { border-color: var(--border-hover); }
-.gallery > *:focus-visible { outline: none; }
+.gallery > *:has(.media-frame):focus-visible { outline: none; }
 /* An outline inside the frame, over the picture: the button round it clips what is drawn past its
    edge, and a shadow inside would be painted under the picture. */
 .gallery > *:focus-visible .media-frame { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }

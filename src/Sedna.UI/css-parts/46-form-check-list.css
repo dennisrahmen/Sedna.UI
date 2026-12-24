@@ -116,6 +116,8 @@ fieldset.form-field > legend {
     background: var(--card-bg);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-surface);
+    /* `--sedna-checked` is how the script hears a tick (46-form-layout.css). */
+    transition: --sedna-checked 1ms, background-color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .form-check-list--cards > .form-check:hover { border-color: var(--border-hover); }
 .form-check-list--cards > .form-check:has(> input:checked) {

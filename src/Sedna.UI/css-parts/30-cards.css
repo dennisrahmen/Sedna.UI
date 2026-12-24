@@ -36,7 +36,7 @@
    `--card-part-position` hands the answer to the parts; a card in the card resets it. */
 .card { --card-part-position: initial; }
 @media screen {
-    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
+    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar), > .tab-panel > :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card[data-table-wide] {
         --card-part-position: sticky;
         --page-sticky-top: 0px;
@@ -47,10 +47,10 @@
         overflow-x: auto;
         overflow-y: hidden;
     }
-    .card[data-table-wide] :is(.table--sticky, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
-    .card[data-table-wide] .table--sticky-foot { --sticky-reach-end: inherit; }
+    .card[data-table-wide] :is(.table--sticky, .table--sticky thead, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
+    .card[data-table-wide] :is(.table--sticky-foot, .table--sticky tfoot) { --sticky-reach-end: inherit; }
     /* A table in the padded body scrolls inside the padding. */
-    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)),
+    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card-body[data-table-wide] { position: relative; overflow-x: auto; overflow-y: hidden; }
 }
 :where(.card > .card-head, .card > .card-body, .card > .card-foot, .card > .card-warning, .card > .toolbar, .card > .pagination, .card > .tab-panel > .toolbar) {

@@ -1489,6 +1489,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     transition: width var(--motion-mid) ease-out;
     --sidebar-snap: 0s;
     --snap: var(--sidebar-snap) var(--motion-mid);
+    --fade: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .sidebar > .brand,
 .sidebar > .nav,
@@ -1537,6 +1538,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     padding-inline-start: var(--nav-indent);
     color: var(--sidebar-fg);
     font-size: var(--text-4);
+    transition: var(--fade);
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
 .nav-link:hover { background: var(--sidebar-hover); text-decoration: none; }
@@ -1579,6 +1581,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
     border-inline-start-width: 3px;
     border-radius: var(--radius-surface);
     text-decoration: none;
+    transition: var(--fade);
 }
 .nav-status-card:hover { background: var(--bg-hover); text-decoration: none; }
 .nav-status-label {
@@ -1622,7 +1625,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .sidebar.collapsed .nav-section { margin-bottom: var(--space-4); transition: margin-bottom var(--snap); }
 .sidebar.collapsed .nav-link {
     justify-content: center; padding: var(--space-4) 0; gap: 0; position: relative;
-    transition: justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
+    transition: var(--fade), justify-content var(--snap) allow-discrete, padding var(--snap), gap var(--snap);
 }
 .sidebar.collapsed .nav-link > span:not(.nav-count) {
     position: absolute;
@@ -1641,7 +1644,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 .sidebar.collapsed .nav-status-card {
     align-items: center; padding: var(--space-4) 0; position: relative;
-    transition: background var(--motion-fast), border-color var(--motion-fast), align-items var(--snap) allow-discrete, padding var(--snap);
+    transition: var(--fade), align-items var(--snap) allow-discrete, padding var(--snap);
 }
 .sidebar.collapsed .nav-status-label,
 .sidebar.collapsed .nav-status-state {
@@ -2639,6 +2642,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     padding: var(--space-4) var(--space-1);
 }
 .nav-area {
+    transition: var(--fade);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2965,7 +2969,7 @@ html {
 }
 .card { --card-part-position: initial; }
 @media screen {
-    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
+    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar), > .tab-panel > :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card[data-table-wide] {
         --card-part-position: sticky;
         --page-sticky-top: 0px;
@@ -2976,9 +2980,9 @@ html {
         overflow-x: auto;
         overflow-y: hidden;
     }
-    .card[data-table-wide] :is(.table--sticky, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
-    .card[data-table-wide] .table--sticky-foot { --sticky-reach-end: inherit; }
-    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)),
+    .card[data-table-wide] :is(.table--sticky, .table--sticky thead, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
+    .card[data-table-wide] :is(.table--sticky-foot, .table--sticky tfoot) { --sticky-reach-end: inherit; }
+    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
     .card-body[data-table-wide] { position: relative; overflow-x: auto; overflow-y: hidden; }
 }
 :where(.card > .card-head, .card > .card-body, .card > .card-foot, .card > .card-warning, .card > .toolbar, .card > .pagination, .card > .tab-panel > .toolbar) {
@@ -5576,6 +5580,7 @@ fieldset.form-field > legend {
     background: var(--card-bg);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-surface);
+    transition: --sedna-checked 1ms, background-color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .form-check-list--cards > .form-check:hover { border-color: var(--border-hover); }
 .form-check-list--cards > .form-check:has(> input:checked) {
@@ -6220,6 +6225,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     opacity: 0;
     cursor: inherit;
 }
+.dropzone > :not(input) :is(a, button), .dropzone > :is(a, button) { position: relative; z-index: 1; }
 .dropzone i { font-size: var(--text-10); color: var(--dropzone-icon, var(--border-hover)); }
 .dropzone .form-hint { color: var(--dropzone-hint, var(--muted)); }
 .dropzone:hover { border-color: var(--border-hover); }
@@ -7882,6 +7888,7 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
 }
 @layer sedna.paint {
 .chip {
+    --series-color: initial;
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -8622,8 +8629,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .series-secret { --series-color: var(--secret-mark); color: var(--secret-mark); }
 .series-muted  { --series-color: var(--muted); color: var(--muted); }
 .progress-ring { color: var(--muted); }
-.series-brand  { color: var(--brand-soft); }
-.series-secret { color: var(--secret-mark); }
 }
 @layer sedna.paint {
 .graph {
@@ -10895,7 +10900,7 @@ tr[data-drag-zone] > [data-drop-edge]::before {
 }
 tr[data-drag-zone] > [data-drop-edge="before"]::before { inset-inline-start: 0; }
 tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
-.table .tr-detail > td {
+.table tr.tr-detail > td {
     position: relative;
     padding: 0;
     background: var(--surface-soft);
@@ -11737,7 +11742,7 @@ html { --group-head-h: 2rem; }
 .gallery { --media-ratio: 1; }
 .gallery > a:hover .media-frame,
 .gallery > button:hover .media-frame { border-color: var(--border-hover); }
-.gallery > *:focus-visible { outline: none; }
+.gallery > *:has(.media-frame):focus-visible { outline: none; }
 .gallery > *:focus-visible .media-frame { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
 .gallery--tight {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -12634,7 +12639,10 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
 }
 .file-tile-check { inset-inline-start: var(--space-5); }
 .file-tile-menu { inset-inline-end: var(--space-5); }
-.file-tile-menu.btn { background: var(--bg-elevated); }
+.file-tile-menu.btn {
+    background: var(--bg-elevated);
+    transition: opacity var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
 .file-tile:hover .file-tile-check,
 .file-tile:hover .file-tile-menu,
 .file-tile:focus-within .file-tile-check,
@@ -18011,10 +18019,11 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger:is(:disabled, [aria-disabled="true"]) > i,
 .tab:is(:disabled, [aria-disabled="true"]) > i { color: inherit; }
 .btn-bare:is(:disabled, [aria-disabled="true"]) > i { color: var(--disabled-fg); opacity: 1; }
+:is(.menu-item, .page-link, .value-trigger)[aria-disabled="true"] { pointer-events: none; }
 .lightbox-prev:is(:disabled, [aria-disabled="true"]),
 .lightbox-next:is(:disabled, [aria-disabled="true"]),
 .swatch:is(:disabled, [aria-disabled="true"]) { opacity: var(--disabled-opacity); cursor: not-allowed; }
-.btn,
+.btn:where(:not(.btn-mic, .file-tile-menu)),
 .fab,
 .chip,
 .swatch,
@@ -18022,11 +18031,10 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .form-trigger,
 .topbar-btn,
 .topbar-nav-link,
-.nav-link,
-.nav-area,
-.nav-status-card,
 .bottombar-item,
 .user-trigger,
+.user-signout,
+button.cal-mark,
 .modal-close,
 .toast-close,
 .page-banner-dismiss,

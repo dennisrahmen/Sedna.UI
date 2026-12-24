@@ -249,7 +249,10 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
 }
 .file-tile-check { inset-inline-start: var(--space-5); }
 .file-tile-menu { inset-inline-end: var(--space-5); }
-.file-tile-menu.btn { background: var(--bg-elevated); }
+.file-tile-menu.btn {
+    background: var(--bg-elevated);
+    transition: opacity var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
 .file-tile:hover .file-tile-check,
 .file-tile:hover .file-tile-menu,
 .file-tile:focus-within .file-tile-check,

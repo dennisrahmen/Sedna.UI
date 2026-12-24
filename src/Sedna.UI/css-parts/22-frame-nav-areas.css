@@ -73,6 +73,7 @@
 }
 
 .nav-area {
+    transition: var(--fade);
     display: flex;
     flex-direction: column;
     align-items: center;
