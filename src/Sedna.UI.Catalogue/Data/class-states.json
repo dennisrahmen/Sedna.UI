@@ -3771,6 +3771,7 @@
     "form-combo-more": {
       "family": "form-combo-more",
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
@@ -8138,6 +8139,7 @@
     "status-bar-action": {
       "family": "status-bar-action",
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [

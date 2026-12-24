@@ -655,8 +655,7 @@
     /* ── Surfaces, text, lines ──────────────────────────────────────────────
        Dark is the library's default and the identity is strongest here: Deep
        Space canvas, Navy Slate elevated surface, Ice White text, Dust Gray
-       muted — the four guide colours used exactly as named. See
-       docs/BRANDING.md §6. */
+       muted — the four guide colours used exactly as named. */
     --bg:              var(--slate-900);   /* Deep Space */
     --bg-elevated:     var(--slate-800);   /* Navy Slate */
     --bg-hover:        var(--slate-750);
@@ -1594,9 +1593,9 @@
 /* ═══ Light theme ═══════════════════════════════════════════════════════════
    Pure token remapping — no selector overrides. `data-variant` rides on <html>,
    orthogonal to `data-theme` (which theme; this is which variant of it); apply it
-   before first paint (see README) so no dark flash occurs.
+   before first paint (see docs/getting-started.md) so no dark flash occurs.
 
-   Canvas is Ice White with white cards (docs/BRANDING.md §5). The canvas-to-card
+   Canvas is Ice White with white cards (docs/BRANDING.md §1.4). The canvas-to-card
    separation is deliberately quieter than the default theme's, because the guide
    specifies Ice White as *the* light surface — cards must therefore keep their
    border in light theme; it is doing the separation work that lightness alone no
@@ -1809,11 +1808,11 @@
    swap is retuned to Orbit Blue, so go-vs-danger reads as blue-vs-red for
    deuteranopia/protanopia.
 
-   The rebrand adds a second collision the default palette did not have: under
+   A second collision: under
    deuteranopia and protanopia, coral and crimson converge — brand and danger
    both desaturate toward a similar warm brown. Danger therefore also moves
    colder and darker here, so the pair separates on lightness when hue is
-   unavailable (docs/BRANDING.md §9.2). */
+   unavailable (docs/BRANDING.md §7.2). */
 :root[data-cvd="1"] :where([data-variant]),
 :root[data-cvd="1"] {
     --go-mark:   var(--navy-400);
@@ -1903,13 +1902,8 @@
        go/warn/danger distinction, which is information. Forced colours does that,
        and it has to; this mode does not.
 
-   docs/BRANDING.md §9.3 gives the brand-specific intent (brand text to step 300 dark /
-   800 light, --brand-tint opaque) but no per-token table for this file the way §5 and
-   §6 do for the two themes — the neutral, status and badge values below are the
-   nearest available palette step at the same relative position the pre-rebrand
-   literals held (grey → slate, blue → coral/orbit by role, red → crimson). Several
-   support ramps have no step this dark or this light, which is what forces a
-   "nearest available" choice here.
+   docs/BRANDING.md §7.3 gives the intent. The neutral, status and badge values below are the
+   nearest palette step that reaches it; several ramps have no step darker or lighter.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Dark, high contrast. */
@@ -3952,11 +3946,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
      --expired        the session is gone from the server
      --error          an unhandled error reached the browser
 
-   This was two mechanisms: `.reconnect-*` rows for Blazor's connection UI, and a
-   separate block of rules on `#blazor-error-ui` for the framework's error bar.
-   Same strip, same position, same two severities, two vocabularies — and a reader
-   had to know both to style one bar. There is one family now.
-
    WHERE IT MOUNTS. Two framework-owned ids carry it. Neither is a library class:
    the app writes the id because the framework looks for that id.
 
@@ -4078,7 +4067,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
    `.topbar-btn` and `.user-signout` already are.
 
    The fill is the semantic solid, which carries its family's own ink at AA in every
-   theme (white on warn 5.31, on danger 4.61 — docs/BRANDING.md §6). Hover is a
+   theme (docs/BRANDING.md §2.1). Hover is a
    ring in `currentColor` rather than a darker fill: the token set has no
    `--danger-hover`, because `.btn--danger` hovers on its tint, and a ring works
    on both palettes and in every theme without one. */
@@ -29683,17 +29672,17 @@ button.inbox-item-title {
    stops the keyboard changing it. BusyStateTests holds every family named here to
    being one the sheet declares, and the lists to each other. */
 :is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option,
-    .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy="true"] {
+    .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy="true"] {
     cursor: progress;
     pointer-events: none;
 }
 :is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option,
-    .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy="true"] > i:first-of-type {
+    .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy="true"] > i:first-of-type {
     position: relative;
     color: transparent;
 }
 :is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option,
-    .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy="true"] > i:first-of-type::after {
+    .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy="true"] > i:first-of-type::after {
     content: "";
     position: absolute;
     inset: 0;

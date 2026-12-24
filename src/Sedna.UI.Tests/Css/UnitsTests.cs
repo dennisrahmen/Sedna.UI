@@ -124,7 +124,7 @@ public class UnitsTests
         ".tree [aria-busy=\"true\"] > .tree-row > .tree-toggle::before, .table[role=\"treegrid\"] tr[aria-busy=\"true\"] > * > .tree-toggle::before",
         ".tree [aria-checked=\"mixed\"] > .tree-row > .tree-check::after",
         ".workflow-fork--decision::after",
-        ":is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option, .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy=\"true\"] > i:first-of-type::after",
+        ":is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option, .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy=\"true\"] > i:first-of-type::after",
     ];
 
     private static readonly string[] DrawnGraphics =

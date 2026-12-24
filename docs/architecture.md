@@ -583,7 +583,7 @@ A panel's primary action is a filled button in its semantic colour.
 | Topbar | 60 | `.topbar`, `.fab`, `.back-to-top`, a stuck `.page-head--collapse` |
 | User widget | 200 | `.user-widget` |
 | Drawer panel | 490 | `.drawer`, `.modal--floating` |
-| Full-window layer | 500 | a `dialog.modal` while it closes, `.dropzone--page`, 0a full-screen `.editor` |
+| Full-window layer | 500 | a `dialog.modal` while it closes, `.dropzone--page`, a full-screen `.md-editor` |
 | Spotlight | 510 | `.spotlight-hole`, `.spotlight-tip` |
 | Popover, dropdown menu | 550 | `.menu`, `.search-panel`, `.popover`, `.form-combo-panel`, the user widget's own panel, an opened `.page-toc--rail` |
 | Toast | 600 | `.toast-stack` |

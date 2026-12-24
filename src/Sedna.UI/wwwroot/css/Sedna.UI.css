@@ -17645,17 +17645,17 @@ button.inbox-item-title {
 }
 @layer sedna.paint {
 :is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option,
-    .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy="true"] {
+    .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy="true"] {
     cursor: progress;
     pointer-events: none;
 }
 :is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option,
-    .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy="true"] > i:first-of-type {
+    .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy="true"] > i:first-of-type {
     position: relative;
     color: transparent;
 }
 :is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option,
-    .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy="true"] > i:first-of-type::after {
+    .topbar-btn, .bottombar-item, .nav-link, .fab, .form-combo-more, .status-bar-action)[aria-busy="true"] > i:first-of-type::after {
     content: "";
     position: absolute;
     inset: 0;
