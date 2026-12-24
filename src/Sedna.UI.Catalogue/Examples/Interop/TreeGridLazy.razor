@@ -1,31 +1,33 @@
-<table class="table" role="treegrid" aria-label="Orders by year and month"
-       @onsedna-tree-expand="Expand" @onsedna-tree-collapse="Collapse">
-    <thead>
-        <tr><th scope="col">Period</th><th scope="col" class="col-num">Orders</th><th scope="col" class="col-num">Revenue (EUR)</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var year in _years)
-        {
-            <tr @key="year.Id" aria-level="1" aria-expanded="@(year.Open ? "true" : "false")" data-value="@year.Id"
-                data-tree-lazy="@(year.Months is null ? "" : null)">
-                <td><span class="tree-toggle"></span>@year.Id</td>
-                <td class="col-num">@year.Orders.ToString("N0")</td>
-                <td class="col-num">@year.Revenue.ToString("N0")</td>
-            </tr>
-            @if (year.Open && year.Months is not null)
+<div class="card">
+    <table class="table" role="treegrid" aria-label="Orders by year and month"
+           @onsedna-tree-expand="Expand" @onsedna-tree-collapse="Collapse">
+        <thead>
+            <tr><th scope="col">Period</th><th scope="col" class="col-num">Orders</th><th scope="col" class="col-num">Revenue (EUR)</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var year in _years)
             {
-                foreach (var month in year.Months)
+                <tr @key="year.Id" aria-level="1" aria-expanded="@(year.Open ? "true" : "false")" data-value="@year.Id"
+                    data-tree-lazy="@(year.Months is null ? "" : null)">
+                    <td><span class="tree-toggle"></span>@year.Id</td>
+                    <td class="col-num">@year.Orders.ToString("N0")</td>
+                    <td class="col-num">@year.Revenue.ToString("N0")</td>
+                </tr>
+                @if (year.Open && year.Months is not null)
                 {
-                    <tr @key="@($"{year.Id}-{month.Name}")" aria-level="2" data-value="@($"{year.Id}-{month.Name}")">
-                        <td><span class="tree-toggle"></span>@month.Name</td>
-                        <td class="col-num">@month.Orders.ToString("N0")</td>
-                        <td class="col-num">@month.Revenue.ToString("N0")</td>
-                    </tr>
+                    foreach (var month in year.Months)
+                    {
+                        <tr @key="@($"{year.Id}-{month.Name}")" aria-level="2" data-value="@($"{year.Id}-{month.Name}")">
+                            <td><span class="tree-toggle"></span>@month.Name</td>
+                            <td class="col-num">@month.Orders.ToString("N0")</td>
+                            <td class="col-num">@month.Revenue.ToString("N0")</td>
+                        </tr>
+                    }
                 }
             }
-        }
-    </tbody>
-</table>
+        </tbody>
+    </table>
+</div>
 <p class="text-muted sedna-mt-20">Open: @(_years.Any(y => y.Open) ? string.Join(", ", _years.Where(y => y.Open).Select(y => y.Id)) : "none")</p>
 
 @code {

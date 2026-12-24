@@ -5,7 +5,7 @@
 </CatHead>
 
 <CatGroup Title="Guided tours">
-    <CatExample TExample="Examples.Interop.SpotlightFollow" Title="Three-step tour" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Interop.SpotlightFollow" Height="medium" Title="Three-step tour" Demo="ex-demo--block ex-demo--flush ex-demo--stage">
         <p>
             <strong>Live — step through it.</strong>
             <code>ISednaUi.FollowSpotlightAsync(hole, target, options)</code> — in JavaScript,
@@ -13,8 +13,8 @@
             page moves under them: scroll, resize, and the case neither of those covers, a re-render
             shifting the DOM with no event at all. It returns a <code>SednaSpotlight</code> the
             component owns and disposes. The hole, the bubble and the steps are your markup and your
-            state; this only positions them. The hole is placed against its offset parent, so give the
-            stage <code>position: relative</code>, and call <code>UpdateAsync()</code> after every
+            state; this only positions them. The hole is placed against its offset parent: the page, or the nearest positioned
+            box around it, as the frame of this demo is. Call <code>UpdateAsync()</code> after every
             render rather than only on a step change: the bubble's own size decides which side it
             fits on. <code>Scroll = SpotlightScroll.Nearest</code> brings a step's target into view
             when it starts, once, and <code>SpotlightScroll.Center</code> centres it; a tour inside a
@@ -31,7 +31,7 @@
         </p>
     </CatSnippet>
 
-    <CatExample TExample="Examples.Spotlight.TourBubble" Title="Bubble in sections" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Spotlight.TourBubble" Height="short" Title="Bubble in sections" Demo="ex-demo--block ex-demo--flush ex-demo--stage">
         <p>
             A step in a real tour needs more than a hint does: a way out that is not
             &ldquo;Next&rdquo;, a body that can run to a paragraph, and a footer that reads as one. Add
@@ -71,7 +71,7 @@
 </CatGroup>
 
 <CatGroup Title="Single hints">
-    <CatExample TExample="Examples.Spotlight.FirstRunHint" Title="First-run hint" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Spotlight.FirstRunHint" Height="short" Title="First-run hint" Demo="ex-demo--block ex-demo--flush ex-demo--stage">
         <p>
             One element, one bubble, no step counter — the case a tour is too much for. Everything here
             is static markup with the hole placed by hand, so it renders without scripting; an app that
@@ -80,7 +80,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Spotlight.Spotlight" Title="Hole, ring and bubble" Demo="ex-demo--block ex-demo--flush">
+    <CatExample TExample="Examples.Spotlight.Spotlight" Height="short" Title="Hole, ring and bubble" Demo="ex-demo--block ex-demo--flush ex-demo--stage">
         <p>
             <code>.spotlight-hole</code> is the dim with the un-shadowed box in it, and it carries
             <code>pointer-events: none</code> so the highlighted control stays operable;

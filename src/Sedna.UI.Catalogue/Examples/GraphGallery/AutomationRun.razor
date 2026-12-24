@@ -12,7 +12,7 @@
             <li data-node="parse" data-kind="data" data-tone="2" data-icon="ri-code-s-slash-line" data-state="done" data-meta="Done in 12 ms">Parse payload</li>
             <li data-node="lookup" data-kind="data" data-tone="2" data-icon="ri-user-search-line" data-state="done" data-meta="Done · Northwind Retail">Find the caller</li>
             <li data-node="channel" data-kind="logic" data-tone="6" data-icon="ri-git-branch-line" data-state="done" data-meta="Done · email">Which channel?</li>
-            <li data-node="email" data-kind="data" data-tone="2" data-icon="ri-mail-line" data-state="done" data-meta="Done in 40 ms">Clean the email</li>
+            <li data-node="email" data-kind="data" data-tone="2" data-icon="ri-mail-line" data-state="done" data-meta="Done in 40 ms">Clean the e-mail</li>
             <li data-node="chat" data-kind="data" data-tone="2" data-icon="ri-chat-3-line" data-state="skipped" data-meta="Skipped">Chat transcript</li>
             <li data-node="phone" data-kind="data" data-tone="2" data-icon="ri-phone-line" data-state="skipped" data-meta="Skipped">Transcribe call</li>
             <li data-node="order" data-kind="action" data-tone="3" data-icon="ri-question-answer-line" data-state="waiting" data-meta="Waiting for a reply">Ask for the order</li>
@@ -28,12 +28,12 @@
             <li data-edge data-source="webhook" data-target="parse">The webhook's payload is parsed.</li>
             <li data-edge data-source="parse" data-target="lookup">The parsed payload names the caller, who is looked up.</li>
             <li data-edge data-source="lookup" data-target="channel">The run branches on the channel the request came in by.</li>
-            <li data-edge data-source="channel" data-target="email">An email is cleaned of signatures and quoted replies.</li>
+            <li data-edge data-source="channel" data-target="email">An e-mail is cleaned of signatures and quoted replies.</li>
             <li data-edge data-source="channel" data-target="chat">A chat has its transcript joined.</li>
             <li data-edge data-source="channel" data-target="phone">A call is transcribed.</li>
             <li data-edge data-source="lookup" data-target="order">A caller with no order number is asked for one.</li>
-            <li data-edge data-source="email" data-target="classify">The cleaned email is classified by urgency and topic.</li>
-            <li data-edge data-source="email" data-target="summarise">The cleaned email is summarised.</li>
+            <li data-edge data-source="email" data-target="classify">The cleaned e-mail is classified by urgency and topic.</li>
+            <li data-edge data-source="email" data-target="summarise">The cleaned e-mail is summarised.</li>
             <li data-edge data-source="chat" data-target="classify">A chat transcript would be classified.</li>
             <li data-edge data-source="phone" data-target="classify">A call transcript would be classified.</li>
             <li data-edge data-source="classify" data-target="merge">The classification is merged with the rest.</li>

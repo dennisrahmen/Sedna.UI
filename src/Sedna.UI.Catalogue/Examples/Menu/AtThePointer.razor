@@ -1,8 +1,11 @@
 <div class="card">
     <table class="table" aria-label="Orders">
+        <thead>
+            <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">State</th><th scope="col" class="col-fit"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
         <tbody>
-            <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4182</td><td>Northwind Retail</td><td>Shipped</td><td><button class="btn btn--ghost btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4182"><i class="ri-more-2-fill"></i></button></td></tr>
-            <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4183</td><td>Alex Fischer</td><td>Open</td><td><button class="btn btn--ghost btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4183"><i class="ri-more-2-fill"></i></button></td></tr>
+            <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4182</td><td>Northwind Retail</td><td>Shipped</td><td class="col-fit"><button class="btn btn--ghost btn--icon btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4182"><i class="ri-more-2-fill"></i></button></td></tr>
+            <tr data-menu-context="order-menu" tabindex="0"><td class="text-nowrap">ORD-4183</td><td>Alex Fischer</td><td>Open</td><td class="col-fit"><button class="btn btn--ghost btn--icon btn--sm" type="button" popovertarget="order-menu" aria-label="Actions for ORD-4183"><i class="ri-more-2-fill"></i></button></td></tr>
         </tbody>
     </table>
 </div>
@@ -19,5 +22,5 @@
         </div>
     </div>
     <hr class="menu-sep" />
-    <button class="menu-item menu-item--danger" type="button"><i class="ri-delete-bin-line"></i> <span>Cancel order</span></button>
+    <button class="menu-item menu-item--danger" type="button"><i class="ri-close-circle-line"></i> <span>Cancel order</span></button>
 </div>

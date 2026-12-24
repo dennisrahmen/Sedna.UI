@@ -35,7 +35,7 @@
 
 <div class="card">
     <div class="card-head">
-        <strong>Card terminals down at store 14</strong>
+        <h3>Card terminals down at store 14</h3>
         <div class="card-head-right">
             <span class="agent-status" role="status">
                 <span class="orb" data-orb="@_orb" role="img" aria-label="@_orb"></span>
@@ -286,7 +286,7 @@
     <div class="card-body sedna-grid sedna-grid--lg">
         <section class="card">
             <div class="card-head">
-                <strong>The call</strong>
+                <h3>The call</h3>
                 <span class="health-badge @(OnTheLine ? "health-badge--live" : "health-badge--idle")"><span class="health-dot"></span><span>@(OnTheLine ? "On the line" : _said.Count == 0 ? "No call yet" : "Ended")</span></span>
             </div>
             <div class="chat chat--flat sedna-scroll" role="log" aria-live="polite" aria-label="Call transcript" style="--scroll-max: 18.75rem">
@@ -299,7 +299,7 @@
                         }
                         else
                         {
-                            <span class="avatar avatar--sm">AF</span>
+                            <span class="avatar avatar--sm avatar--viz-1">AF</span>
                         }
                         <div class="chat-body">
                             <div class="chat-meta"><span class="chat-author">@(line.Agent ? "Voice agent" : "Alex Fischer")</span><time class="chat-time">@line.At</time></div>
@@ -311,7 +311,7 @@
         </section>
         <section class="card">
             <div class="card-head">
-                <strong>Where the ticket goes</strong>
+                <h3>Where the ticket goes</h3>
                 @if (_options is not null)
                 {
                     <span class="badge badge-ai"><i class="ri-sparkling-2-line"></i><span>@(_decided ? "Decided by the agent" : "Weighing")</span></span>

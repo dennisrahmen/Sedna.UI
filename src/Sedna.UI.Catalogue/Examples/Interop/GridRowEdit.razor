@@ -1,45 +1,47 @@
-<table class="table" role="grid" aria-label="Delivery addresses">
-    <thead>
-        <tr>
-            <th scope="col">Recipient</th>
-            <th scope="col">City</th>
-            <th scope="col" class="col-fit"><span class="visually-hidden">Actions</span></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var address in _addresses)
-        {
-            var editing = ReferenceEquals(_editing, address);
-            var bad = editing && string.IsNullOrWhiteSpace(_city);
-            <tr @key="address" data-editing="@editing">
-                <td>
-                    @address.Recipient
-                    @if (editing) { <input class="cell-editor" @bind="_recipient" aria-label="Recipient" /> }
-                </td>
-                <td aria-invalid="@(bad ? "true" : null)">
-                    @address.City
-                    @if (editing)
-                    {
-                        <input class="cell-editor" @bind="_city" @bind:event="oninput" aria-invalid="@(bad ? "true" : null)" aria-label="City" />
-                    }
-                </td>
-                <td class="col-fit">
-                    @if (editing)
-                    {
-                        <div class="sedna-row sedna-gap-0">
-                            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-row-save aria-label="Save" disabled="@bad" @onclick="Save"><i class="ri-check-line"></i></button>
-                            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-row-cancel aria-label="Cancel" @onclick="Cancel"><i class="ri-close-line"></i></button>
-                        </div>
-                    }
-                    else
-                    {
-                        <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="@($"Edit the address for {address.Recipient}")" @onclick="() => Edit(address)"><i class="ri-pencil-line"></i></button>
-                    }
-                </td>
+<div class="card">
+    <table class="table" role="grid" aria-label="Delivery addresses">
+        <thead>
+            <tr>
+                <th scope="col">Recipient</th>
+                <th scope="col">City</th>
+                <th scope="col" class="col-fit"><span class="visually-hidden">Actions</span></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var address in _addresses)
+            {
+                var editing = ReferenceEquals(_editing, address);
+                var bad = editing && string.IsNullOrWhiteSpace(_city);
+                <tr @key="address" data-editing="@editing">
+                    <td>
+                        @address.Recipient
+                        @if (editing) { <input class="cell-editor" @bind="_recipient" aria-label="Recipient" /> }
+                    </td>
+                    <td aria-invalid="@(bad ? "true" : null)">
+                        @address.City
+                        @if (editing)
+                        {
+                            <input class="cell-editor" @bind="_city" @bind:event="oninput" aria-invalid="@(bad ? "true" : null)" aria-label="City" />
+                        }
+                    </td>
+                    <td class="col-fit">
+                        @if (editing)
+                        {
+                            <div class="sedna-row sedna-gap-0">
+                                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-row-save aria-label="Save" disabled="@bad" @onclick="Save"><i class="ri-check-line"></i></button>
+                                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-row-cancel aria-label="Cancel" @onclick="Cancel"><i class="ri-close-line"></i></button>
+                            </div>
+                        }
+                        else
+                        {
+                            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="@($"Edit the address for {address.Recipient}")" @onclick="() => Edit(address)"><i class="ri-pencil-line"></i></button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 @code {
     private sealed class Address(string recipient, string city)

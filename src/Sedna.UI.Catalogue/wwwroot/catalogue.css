@@ -454,6 +454,9 @@
 .ex-demo--static .toast-stack,
 .ex-demo--static :not(.fab-dial) > .menu { position: static; inset: auto; }
 
+/* A spotlight's hole and bubble stand against their positioned ancestor: here the frame. */
+.ex-demo--stage { position: relative; }
+
 /* ── Token swatches ──────────────────────────────────────────────────────── */
 .cat-swatches {
     display: grid;

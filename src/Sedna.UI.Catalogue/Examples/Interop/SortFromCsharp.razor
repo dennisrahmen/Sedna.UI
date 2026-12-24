@@ -1,24 +1,26 @@
-<table class="table" aria-label="Orders">
-    <thead>
-        <tr>
-            <th scope="col" aria-sort="@_sort.AriaSort("order")">
-                <button class="th-sort" type="button" @onclick="@(() => Sort("order"))">Order</button>
-            </th>
-            <th scope="col" aria-sort="@_sort.AriaSort("age")">
-                <button class="th-sort" type="button" @onclick="@(() => Sort("age"))">Age</button>
-            </th>
-            <th scope="col" class="col-num" aria-sort="@_sort.AriaSort("items")">
-                <button class="th-sort" type="button" @onclick="@(() => Sort("items"))">Items</button>
-            </th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var row in Rows())
-        {
-            <tr><td>@row.Order</td><td class="col-muted">@row.Age min</td><td class="col-num">@row.Items</td></tr>
-        }
-    </tbody>
-</table>
+<div class="card">
+    <table class="table" aria-label="Orders">
+        <thead>
+            <tr>
+                <th scope="col" aria-sort="@_sort.AriaSort("order")">
+                    <button class="th-sort" type="button" @onclick="@(() => Sort("order"))">Order</button>
+                </th>
+                <th scope="col" aria-sort="@_sort.AriaSort("age")">
+                    <button class="th-sort" type="button" @onclick="@(() => Sort("age"))">Age</button>
+                </th>
+                <th scope="col" class="col-num" aria-sort="@_sort.AriaSort("items")">
+                    <button class="th-sort" type="button" @onclick="@(() => Sort("items"))">Items</button>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Rows())
+            {
+                <tr><td>@row.Order</td><td class="col-muted">@row.Age min</td><td class="col-num">@row.Items</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 @code {
     private sealed record Row(string Order, int Age, int Items);
