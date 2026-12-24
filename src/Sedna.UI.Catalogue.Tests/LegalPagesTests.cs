@@ -39,10 +39,15 @@ public class LegalPagesTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public async Task The_privacy_notice_names_the_host_the_photographs_come_from_in_both_languages()
+    public async Task The_privacy_notice_names_the_same_recipients_in_both_languages()
     {
         var source = await File.ReadAllTextAsync(Path.Combine(CatalogueAssets.PagesDir, "Privacy.razor"));
-        Assert.Equal(2, source.Split("@CatalogueLinks.PhotoHost").Length - 1);
+        var languages = source.Split("<article ").Skip(1)
+            .Select(text => System.Text.RegularExpressions.Regex.Matches(text, @"<li>\s*<strong>([^<]+)</strong>").Select(m => m.Groups[1].Value).ToList())
+            .ToList();
+        Assert.Equal(2, languages.Count);
+        Assert.NotEmpty(languages[0]);
+        Assert.Equal(languages[0], languages[1]);
     }
 
     [Fact]

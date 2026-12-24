@@ -3,8 +3,8 @@
 @inject NavigationManager Nav
 
 @* Every statement here is what the site does: the host, its region and how long it keeps its request
-   log, the host the photographs come from (CatalogueLinks.PhotoHost), and what Sedna.UI.js writes in
-   the browser. Whoever changes one of those changes both languages here. *@
+   log, and what Sedna.UI.js writes in the browser. A page loads nothing from another host, so no other
+   recipient sees a visitor. Whoever changes one of those changes both languages here. *@
 <PageTitle>Privacy — Sedna.UI</PageTitle>
 
 @if (Operator.IsKnown)
@@ -44,12 +44,6 @@
                 the server, which is in Amsterdam, Netherlands. Access from the USA is possible. Railway states that it is
                 certified under the EU-US Data Privacy Framework (Decision (EU) 2023/1795, Art. 45 GDPR); see its
                 <CatLink Href="https://railway.com/legal/dpa">data processing agreement</CatLink>.
-            </li>
-            <li>
-                <strong>Unsplash</strong> delivers the photographs in some examples. Your browser loads them from
-                @CatalogueLinks.PhotoHost, which receives your IP address and the name of your browser, and may process
-                them outside the EU. Our legitimate interest is showing the examples with real pictures (Art. 6(1)(f)
-                GDPR). See its <CatLink Href="https://unsplash.com/privacy">privacy policy</CatLink>.
             </li>
         </ul>
 
@@ -115,13 +109,6 @@
                 betreibt den Server. Er steht in Amsterdam, Niederlande. Ein Zugriff aus den USA ist möglich. Railway ist nach
                 eigenen Angaben im EU-US Data Privacy Framework zertifiziert (Beschluss (EU) 2023/1795, Art. 45 DSGVO), siehe
                 <CatLink Href="https://railway.com/legal/dpa">Vertrag zur Auftragsverarbeitung</CatLink>.
-            </li>
-            <li>
-                <strong>Unsplash</strong> liefert die Fotos in einigen Beispielen. Der Browser lädt sie von
-                @CatalogueLinks.PhotoHost. Dabei erhält Unsplash die IP-Adresse und die Kennung des Browsers und kann sie
-                außerhalb der EU verarbeiten. Unser berechtigtes Interesse ist, die Beispiele mit echten Bildern zu zeigen
-                (Art. 6 Abs. 1 lit. f DSGVO). Siehe die
-                <CatLink Href="https://unsplash.com/privacy">Datenschutzerklärung von Unsplash</CatLink>.
             </li>
         </ul>
 

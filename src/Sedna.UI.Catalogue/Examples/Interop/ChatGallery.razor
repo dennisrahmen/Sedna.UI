@@ -11,13 +11,13 @@
                         <div class="gallery gallery--tight">
                             <button class="media-open" type="button" aria-label="Open the photo of the racking bay" command="show-modal" commandfor="lb-chat-1">
                                 <span class="media-frame media-frame--square media-frame--cover">
-                                    <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=280&amp;h=280&amp;fit=crop&amp;q=70&amp;auto=format"
+                                    <img src="photos/racking-280.webp"
                                          width="280" height="280" loading="lazy" alt="A warehouse aisle of tall pallet racking" />
                                 </span>
                             </button>
                             <button class="media-open" type="button" aria-label="Open the photo of the crates" command="show-modal" commandfor="lb-chat-2">
                                 <span class="media-frame media-frame--square media-frame--cover">
-                                    <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=280&amp;h=280&amp;fit=crop&amp;q=70&amp;auto=format"
+                                    <img src="photos/crates-280.webp"
                                          width="280" height="280" loading="lazy" alt="A warehouse floor stacked with yellow crates" />
                                 </span>
                             </button>
@@ -38,7 +38,7 @@
         <form class="chat-composer" data-enter-submit>
             <div class="chat-composer-files">
                 <span class="file-thumb">
-                    <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=96&amp;h=96&amp;fit=crop&amp;q=70&amp;auto=format" width="48" height="48" alt="The crates on the floor, attached" />
+                    <img src="photos/crates-280.webp" width="48" height="48" alt="The crates on the floor, attached" />
                     <button class="chip-dismiss" type="button" aria-label="Remove the photo"><i class="ri-close-line"></i></button>
                 </span>
                 <span class="chip"><i class="ri-file-excel-2-line"></i> <span>stock-check.xlsx</span> <button class="chip-dismiss" type="button" aria-label="Remove stock-check.xlsx"><i class="ri-close-line"></i></button></span>
@@ -61,7 +61,7 @@
         </div>
     </div>
     <div class="lightbox-stage">
-        <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=1600&amp;q=80&amp;auto=format" width="1600" height="1067" loading="lazy" alt="A warehouse aisle of tall pallet racking" />
+        <img src="photos/racking-1600.webp" width="1600" height="1067" loading="lazy" alt="A warehouse aisle of tall pallet racking" />
     </div>
     <button class="lightbox-prev" type="button" aria-label="Previous picture" disabled><i class="ri-arrow-left-s-line"></i></button>
     <button class="lightbox-next" type="button" aria-label="Next picture"
@@ -77,7 +77,7 @@
         </div>
     </div>
     <div class="lightbox-stage">
-        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&amp;q=80&amp;auto=format" width="1600" height="1067" loading="lazy" alt="A warehouse floor stacked with yellow crates" />
+        <img src="photos/crates-1600.webp" width="1600" height="1067" loading="lazy" alt="A warehouse floor stacked with yellow crates" />
     </div>
     <button class="lightbox-prev" type="button" aria-label="Previous picture"
             @onclick='() => Swap("lb-chat-2", "lb-chat-1")'><i class="ri-arrow-left-s-line"></i></button>

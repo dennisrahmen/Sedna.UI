@@ -52,17 +52,16 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         foreach (var _ in new[] { 1, 2 })
         {
             using var response = await client.GetAsync("/");
-            // Blazor adds its own frame-ancestors header beside it; the policy is the one that holds a nonce.
-            policies.Add(response.Headers.GetValues("Content-Security-Policy").Single(h => h.Contains("nonce-", StringComparison.Ordinal)));
+            // One header: Blazor's own, which says frame-ancestors, is switched off because the policy says it.
+            policies.Add(response.Headers.GetValues("Content-Security-Policy").Single());
         }
 
         var nonces = policies.Select(p => Regex.Match(p, @"'nonce-([^']+)'").Groups[1].Value).ToList();
         Assert.All(nonces, n => Assert.True(n.Length >= 22));
         Assert.NotEqual(nonces[0], nonces[1]);
 
-        // The documented block, as a site: its nonce filled in and its one difference — the photograph host.
-        var expected = Documented.Replace("{nonce}", nonces[0], StringComparison.Ordinal)
-            .Replace("img-src 'self' data: blob:", $"img-src 'self' data: blob: https://{CatalogueAssets.PhotoHost}", StringComparison.Ordinal);
+        // The documented block, as a site: its nonce filled in.
+        var expected = Documented.Replace("{nonce}", nonces[0], StringComparison.Ordinal);
         Assert.Equal(expected, policies[0]);
         Assert.Contains("script-src 'self' 'nonce-", policies[0], StringComparison.Ordinal);
         Assert.DoesNotContain("unsafe-inline'", policies[0].Replace("style-src-attr 'unsafe-inline'", "", StringComparison.Ordinal), StringComparison.Ordinal);

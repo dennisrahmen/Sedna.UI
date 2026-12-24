@@ -526,8 +526,8 @@ frame-ancestors 'none'
   `<dialog>` is `command="show-modal" commandfor="id"` and `command="close" commandfor="id"` — the
   browser's own, with nothing to wire — and the reconnect and error bars use `data-status-action`. Any
   other call into `sednaUi` is made from the app's own script file or, in Blazor, from an `@onclick`.
-- The catalogue serves exactly this policy, with a nonce of its own for each response and its one
-  photograph host added to `img-src`, and a test fails on any violation of it on any page.
+- The catalogue serves exactly this policy, with a nonce of its own for each response, and a test fails on
+  any violation of it on any page.
 - `object-src 'self'` is for a PDF drawn in an `<object>`, as the PDF frame does. An app that shows none sets it to `'none'`.
 - `wss:` is the interactive server circuit; name the host instead of the scheme where it is known.
 - `img-src data: blob:` is for an image pasted into the rich-text editor before the app has stored it.
