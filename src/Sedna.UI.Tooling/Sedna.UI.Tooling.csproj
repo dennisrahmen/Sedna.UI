@@ -27,7 +27,7 @@
 
   <ItemGroup>
     <!-- MSBuild brings its own copy when it loads the task. -->
-    <PackageReference Include="Microsoft.Build.Framework" Version="17.14.28" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Build.Framework" Version="18.13.1" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
 
 </Project>
