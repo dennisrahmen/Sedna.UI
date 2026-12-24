@@ -29,7 +29,7 @@
 
    Today is `aria-current="date"` on its day: a bar at the start of its heading, in the
    brand colour, and the heading's words in it too. A row takes the event hues —
-   `.cal-event--go` to `--teal` — for its dot, and `.cal-agenda-event--past` fades an event
+   `.cal-event--brand` to `--teal` — for its dot, and `.cal-agenda-event--past` fades an event
    that is over without making it unreadable. The headings stay at the top of a
    scrolling agenda while their day is in view.
 
@@ -38,9 +38,6 @@
    the title and the column goes. */
 .cal-agenda {
     --cal-agenda-time: 8.5rem;
-    --cal-fill: var(--brand-tint);
-    --cal-accent: var(--brand-soft);
-    --cal-solid: var(--brand-text);
     container: cal-agenda / inline-size;
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
@@ -152,7 +149,8 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
 }
 
 /* An event that is over: the words stay readable, at the muted step and no fainter. */
-.cal-agenda-event--past > :is(.cal-agenda-time, .cal-agenda-title) { color: var(--muted); }
+.cal-agenda-event--past > .cal-agenda-time,
+.cal-agenda-event--past > .cal-agenda-title { color: var(--muted); }
 .cal-agenda-event--past > .cal-event-dot { opacity: 0.55; }
 
 .cal-agenda-empty {
@@ -176,7 +174,9 @@ a.cal-agenda-title:focus-visible { outline: none; border-radius: var(--radius-sm
 
 /* Each label holds only its words, so its line is trimmed to its capitals and given back
    — see "The line a row is centred on" in 06-base-elements.css. */
-:is(.cal-agenda-weekday, .cal-agenda-date, .cal-agenda-time):not(:has(> *)) {
+.cal-agenda-weekday:not(:has(> *)),
+.cal-agenda-date:not(:has(> *)),
+.cal-agenda-time:not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
