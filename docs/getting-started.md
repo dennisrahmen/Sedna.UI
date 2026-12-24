@@ -672,14 +672,14 @@ by default — is written to `<html data-app-<name>="<value>">`:
 It is for a page no circuit reaches — a statically rendered error page behind `UseExceptionHandler`, say —
 which would otherwise paint the app's default and never correct it.
 
-- **Nothing stored, no attribute.** Style the default without the attribute and the stored choice
+- **Nothing stored, nothing written.** Style the default without the attribute and the stored choice
   with it.
 - **A name is a lowercase token**, `^[a-z][a-z0-9-]*$`. Any other name is ignored. The value is
   written as an attribute value and nothing else.
 - **Store it through the library**: `sednaUi.settings.save('mochi', 'off')` or
   `Ui.SaveSettingAsync("mochi", "off")`. Both write `<prefix>mochi` and apply it, and `apply()` keeps
-  every listed attribute in step with storage — it removes the attribute when the key is gone. An app
-  writing the key some other way sets the attribute itself.
+  every listed attribute in step with storage — when the key is gone, what the host page wrote for itself
+  comes back, or no attribute. An app writing the key some other way sets the attribute itself.
 - The prefix is `data-prefix`, the same as for the library's own settings.
 
 ### The browser's time zone
