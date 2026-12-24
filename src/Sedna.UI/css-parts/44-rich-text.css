@@ -28,6 +28,21 @@
     }
 }
 
+/* The editor's script did not arrive: the same field, which the form posts all the same. */
+.editor[data-editor-state="error"] :is(.editor-toolbar, .editor-body, [data-editor-link], [data-editor-media], [data-editor-media-bar], [data-editor-slash], [data-editor-mention]) { display: none; }
+.editor[data-editor-state="error"] textarea[data-editor-value] {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 10rem;
+    padding: var(--space-5) var(--space-6);
+    border: none;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    resize: vertical;
+}
+
 /* ── Full screen ────────────────────────────────────────────────────────────
    A `data-fullscreen` button with `aria-controls` naming the editor puts the frame on the whole
    display. The document takes the height the toolbar leaves and scrolls inside it, and the
