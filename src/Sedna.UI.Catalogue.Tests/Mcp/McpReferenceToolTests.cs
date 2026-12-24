@@ -250,12 +250,31 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
 
         foreach (var release in result.GetProperty("added").GetProperty("classes").GetProperty("names").EnumerateObject())
             Assert.Equal("unreleased", release.Name);
+    }
 
-        // A map written before its release is tagged is main's, and no release's.
-        var main = await Mcp.Tool("get_changes", new { from = latest, to = "main", kind = "ids" });
-        Assert.Contains("#no-access", Names(main.GetProperty("renamed")));
-        var released = await Mcp.Tool("get_changes", new { from = "0.40.0", to = "0.40.1", kind = "ids" });
-        Assert.Empty(released.GetProperty("renamed").EnumerateArray());
+    /// <remarks>
+    /// The latest release is given, not read from the repository's tags: the answer changes
+    /// the moment a release is tagged, and both sides of it have to hold on every commit.
+    /// </remarks>
+    [Fact]
+    public void A_rename_map_is_mains_until_its_release_is_tagged_and_the_releases_after()
+    {
+        Assert.Contains("#no-access", RenamedIds(latest: "0.40.1", from: "0.40.1", to: "main"));
+        Assert.Empty(RenamedIds(latest: "0.40.1", from: "0.40.0", to: "0.40.1"));
+
+        Assert.Contains("#no-access", RenamedIds(latest: "0.41.0", from: "0.40.1", to: "0.41.0"));
+        Assert.Empty(RenamedIds(latest: "0.41.0", from: "0.41.0", to: "main"));
+    }
+
+    /// <summary>The ids <c>get_changes</c> calls renamed on a site whose latest release is <paramref name="latest"/>.</summary>
+    private static string[] RenamedIds(string latest, string from, string to)
+    {
+        var history = new HistoryMaps(latest, [], [], [], [], []);
+        var versions = new VersionEnvelope(history, new ReleasedHistory(), "test");
+        var tools = new ReferenceTools(index: null!, versions, api: null!); // get_changes reads neither
+
+        var result = JsonSerializer.SerializeToElement(tools.GetChanges(from, to, "ids"), JsonSerializerOptions.Web);
+        return [.. Names(result.GetProperty("renamed"))];
     }
 
     [Fact]
