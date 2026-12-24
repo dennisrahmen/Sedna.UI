@@ -14,6 +14,7 @@
                 <li data-node="storefront" data-tone="1" data-icon="ri-store-2-line" data-meta="Commerce">Storefront</li>
                 <li data-node="catalogue" data-tone="1" data-icon="ri-book-shelf-line" data-meta="Commerce">Catalogue</li>
                 <li data-node="search" data-tone="1" data-icon="ri-search-line" data-meta="Commerce">Search</li>
+                <!-- cut: 15 more records like these -->
                 <li data-node="cart" data-tone="1" data-icon="ri-shopping-cart-2-line" data-meta="Commerce">Cart</li>
                 <li data-node="checkout" data-tone="1" data-icon="ri-secure-payment-line" data-meta="Commerce">Checkout</li>
                 <li data-node="payments" data-tone="2" data-icon="ri-bank-card-line" data-meta="Payments">Payments</li>
@@ -29,9 +30,11 @@
                 <li data-node="notify" data-tone="4" data-icon="ri-notification-3-line" data-meta="Platform">Notifications</li>
                 <li data-node="audit" data-tone="4" data-icon="ri-file-shield-2-line" data-meta="Platform">Audit log</li>
                 <li data-node="flags" data-tone="4" data-icon="ri-toggle-line" data-meta="Platform">Feature flags</li>
+                <!-- /cut -->
                 <li data-edge data-source="storefront" data-target="catalogue" data-label="lists">The storefront lists products from the catalogue</li>
                 <li data-edge data-source="storefront" data-target="search" data-label="searches">The storefront searches with search</li>
                 <li data-edge data-source="search" data-target="catalogue" data-label="indexes" data-line="dashed">Search indexes the catalogue</li>
+                <!-- cut: 21 more links like these -->
                 <li data-edge data-source="storefront" data-target="cart" data-label="fills">The storefront fills the cart</li>
                 <li data-edge data-source="cart" data-target="checkout" data-label="hands over">The cart hands over to checkout</li>
                 <li data-edge data-source="checkout" data-target="payments" data-label="charges">Checkout charges through payments</li>
@@ -53,6 +56,7 @@
                 <li data-edge data-source="identity" data-target="audit" data-label="records" data-line="dashed">Identity records every sign-in in the audit log</li>
                 <li data-edge data-source="checkout" data-target="flags" data-label="reads">Checkout reads its feature flags</li>
                 <li data-edge data-source="storefront" data-target="flags" data-label="reads">The storefront reads its feature flags</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">

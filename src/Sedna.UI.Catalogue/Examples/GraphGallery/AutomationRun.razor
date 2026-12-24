@@ -21,15 +21,18 @@
             <li data-node="merge" data-kind="logic" data-tone="6" data-icon="ri-git-merge-line" data-state="next" data-meta="Up next">Merge</li>
             <li data-node="ticket" data-kind="action" data-tone="3" data-icon="ri-ticket-2-line" data-meta="Not reached">Create ticket</li>
             <li data-node="urgent" data-kind="logic" data-tone="6" data-icon="ri-git-branch-line" data-meta="Not reached">Urgent?</li>
+            <!-- cut: 3 more records like these -->
             <li data-node="page" data-kind="action" data-tone="3" data-icon="ri-alarm-warning-line" data-meta="Not reached">Page on-call</li>
             <li data-node="queue" data-kind="action" data-tone="3" data-icon="ri-inbox-line" data-meta="Not reached">Queue it</li>
             <li data-node="reply" data-kind="action" data-tone="3" data-icon="ri-reply-line" data-meta="Not reached">Reply to caller</li>
+            <!-- /cut -->
 
             <li data-edge data-source="webhook" data-target="parse">The webhook's payload is parsed.</li>
             <li data-edge data-source="parse" data-target="lookup">The parsed payload names the caller, who is looked up.</li>
             <li data-edge data-source="lookup" data-target="channel">The run branches on the channel the request came in by.</li>
             <li data-edge data-source="channel" data-target="email">An e-mail is cleaned of signatures and quoted replies.</li>
             <li data-edge data-source="channel" data-target="chat">A chat has its transcript joined.</li>
+            <!-- cut: 14 more links like these -->
             <li data-edge data-source="channel" data-target="phone">A call is transcribed.</li>
             <li data-edge data-source="lookup" data-target="order">A caller with no order number is asked for one.</li>
             <li data-edge data-source="email" data-target="classify">The cleaned e-mail is classified by urgency and topic.</li>
@@ -44,6 +47,7 @@
             <li data-edge data-source="urgent" data-target="page">An urgent ticket pages the on-call engineer.</li>
             <li data-edge data-source="urgent" data-target="queue">Any other ticket joins the support queue.</li>
             <li data-edge data-source="ticket" data-target="reply">The caller is told the ticket's number.</li>
+            <!-- /cut -->
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools" role="toolbar" aria-label="View">

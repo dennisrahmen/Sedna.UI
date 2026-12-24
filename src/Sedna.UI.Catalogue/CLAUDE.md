@@ -38,7 +38,8 @@ bytes, so a demo and its snippet cannot drift.
   Nair (PN) `avatar--viz-2`, Tomás Ferreira (TF) `avatar--viz-4` and Rin Nakamura (RN) `avatar--viz-5`.
   Orders are `ORD-4209`, amounts `1,240.00 EUR`, times `14:00`. `ExampleCopyTests` holds the examples to it.
 - **A long example prints a shortened text.** Around the rows, weeks or pages that only repeat, write
-  `<!-- cut: the other weeks -->` and `<!-- /cut -->`, each on its own line. The demo renders all of the file; the
+  `<!-- cut: the other weeks -->` and `<!-- /cut -->`, each on its own line, and in the C# of an interop example `// cut: …` and
+  `// /cut`. The demo renders all of the file; the
   page and `get_example` show the comment "the other weeks" in place of that part. A printed text above 8,000
   characters fails `ExampleCopyTests`: a reader copies the shape, and an agent pays for every line.
 - **A code-only snippet is a `.html`, `.css` or `.txt` file**, rendered by `<CatSnippet Name="…">`. It

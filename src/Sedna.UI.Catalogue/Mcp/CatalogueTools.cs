@@ -687,7 +687,7 @@ internal sealed class CatalogueTools(
     /// complete, so an example is cut only when the ones before it in the same call used the
     /// room up, and the cut says to ask for it alone.
     /// </summary>
-    private static string Fit(string markup, ref int left, out bool truncated)
+    internal static string Fit(string markup, ref int left, out bool truncated)
     {
         truncated = markup.Length > left;
         if (!truncated)

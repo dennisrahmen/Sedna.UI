@@ -6,6 +6,7 @@
             <li data-node="core-01" data-shape="square" data-tone="1" data-icon="ri-router-line" data-hub data-meta="Core switch">core-01</li>
             <li data-node="core-02" data-shape="square" data-tone="1" data-icon="ri-router-line" data-hub data-meta="Core switch">core-02</li>
             <li data-node="dist-01" data-shape="rounded" data-tone="2" data-meta="Distribution switch">dist-01</li>
+            <!-- cut: 11 more records like these -->
             <li data-node="dist-02" data-shape="rounded" data-tone="2" data-meta="Distribution switch">dist-02</li>
             <li data-node="dist-03" data-shape="rounded" data-tone="2" data-meta="Distribution switch">dist-03</li>
             <li data-node="dist-04" data-shape="rounded" data-tone="2" data-meta="Distribution switch">dist-04</li>
@@ -17,7 +18,9 @@
             <li data-node="access-06" data-shape="rounded" data-tone="3" data-meta="Access switch · server room">access-06</li>
             <li data-node="access-07" data-shape="rounded" data-tone="3" data-meta="Access switch · floor 2">access-07</li>
             <li data-node="access-08" data-shape="rounded" data-tone="3" data-meta="Access switch · warehouse">access-08</li>
+            <!-- /cut -->
             <li data-node="orders-console-01" data-tone="4" data-meta="198.51.100.31">orders-console-01</li>
+            <!-- cut: 18 more records like these -->
             <li data-node="orders-console-02" data-tone="4" data-meta="198.51.100.32">orders-console-02</li>
             <li data-node="build-runner-01" data-tone="5" data-meta="198.51.100.41">build-runner-01</li>
             <li data-node="build-runner-02" data-tone="5" data-meta="198.51.100.42">build-runner-02</li>
@@ -36,6 +39,7 @@
             <li data-node="log-01" data-tone="6" data-meta="198.51.100.82">log-01</li>
             <li data-node="scanner-hub-01" data-tone="4" data-meta="198.51.100.91">scanner-hub-01</li>
             <li data-node="label-printer-02" data-tone="4" data-meta="198.51.100.92">label-printer-02</li>
+            <!-- /cut -->
 
             <li data-edge data-source="internet" data-target="fw-01" data-weight="heavy">The internet uplink enters through fw-01</li>
             <li data-edge data-source="fw-01" data-target="core-01" data-weight="heavy">fw-01 connects to core-01</li>
@@ -43,6 +47,7 @@
             <li data-edge data-source="core-01" data-target="core-02" data-weight="heavy">core-01 and core-02 are linked to each other</li>
             <li data-edge data-source="core-01" data-target="dist-01">core-01 connects to dist-01</li>
             <li data-edge data-source="core-02" data-target="dist-01" data-line="dashed">core-02 is the standby path to dist-01</li>
+            <!-- cut: 33 more links like these -->
             <li data-edge data-source="core-01" data-target="dist-02">core-01 connects to dist-02</li>
             <li data-edge data-source="core-02" data-target="dist-02" data-line="dashed">core-02 is the standby path to dist-02</li>
             <li data-edge data-source="core-02" data-target="dist-03">core-02 connects to dist-03</li>
@@ -76,6 +81,7 @@
             <li data-edge data-source="access-07" data-target="log-01">log-01 is on access-07</li>
             <li data-edge data-source="access-08" data-target="scanner-hub-01">scanner-hub-01 is on access-08</li>
             <li data-edge data-source="access-08" data-target="label-printer-02">label-printer-02 is on access-08</li>
+            <!-- /cut -->
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-tools graph-tools--start graph-tools--stack" role="toolbar" aria-label="Zoom">

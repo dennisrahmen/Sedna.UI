@@ -187,16 +187,27 @@ public class McpToolTests(CatalogueAppFixture app)
         var examples = app.Services.GetRequiredService<CatalogueIndex>().Examples;
         Assert.All(examples, e => Assert.True(e.Markup.Length <= CatalogueTools.MarkupBudget, $"{e.Id} is {e.Markup.Length} characters."));
 
-        var longest = examples.OrderByDescending(e => e.Markup.Length).Take(3).ToList();
-        var alone = (await Tool("get_example", new { ids = new[] { longest[0].Id } })).GetProperty("examples")[0];
+        var longest = examples.MaxBy(e => e.Markup.Length)!;
+        var alone = (await Tool("get_example", new { ids = new[] { longest.Id } })).GetProperty("examples")[0];
         Assert.False(alone.TryGetProperty("truncated", out _));
-        Assert.Equal(longest[0].Markup, alone.GetProperty("markup").GetString());
+        Assert.Equal(longest.Markup, alone.GetProperty("markup").GetString());
 
-        // Together they are over the room one answer has, and the one cut says how to get it whole.
-        var together = (await Tool("get_example", new { ids = longest.Select(e => e.Id) })).GetProperty("examples").EnumerateArray().ToList();
-        Assert.False(together[0].TryGetProperty("truncated", out _));
-        var cut = together.First(e => e.TryGetProperty("truncated", out _));
-        Assert.Contains("this id alone", cut.GetProperty("markup").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Markup_that_no_longer_fits_an_answer_is_cut_at_a_tag_and_says_so()
+    {
+        var markup = string.Concat(Enumerable.Repeat("<p>One row</p>\n", 1000));
+        var left = markup.Length + 100;
+
+        Assert.Equal(markup, CatalogueTools.Fit(markup, ref left, out var truncated));
+        Assert.False(truncated);
+
+        var cut = CatalogueTools.Fit(markup, ref left, out truncated);
+        Assert.True(truncated);
+        Assert.StartsWith(cut[..cut.IndexOf("\n<!-- truncated", StringComparison.Ordinal)], markup, StringComparison.Ordinal);
+        Assert.Contains("this id alone", cut, StringComparison.Ordinal);
+        Assert.Equal(100, left);
     }
 
     [Fact]

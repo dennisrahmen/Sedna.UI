@@ -11,9 +11,11 @@
     </div>
     <div class="chip-set" role="group" aria-label="Show kinds">
         <button class="chip" type="button" data-graph-filter="kind" value="note" aria-pressed="true"><span class="graph-swatch graph-swatch--rounded series-2"></span> <span>Notes</span></button>
+        <!-- cut: the same chip for tasks, people and tags -->
         <button class="chip" type="button" data-graph-filter="kind" value="task" aria-pressed="true"><span class="graph-swatch graph-swatch--diamond series-3"></span> <span>Tasks</span></button>
         <button class="chip" type="button" data-graph-filter="kind" value="person" aria-pressed="true"><span class="graph-swatch series-5"></span> <span>People</span></button>
         <button class="chip" type="button" data-graph-filter="kind" value="tag" aria-pressed="true"><span class="graph-swatch graph-swatch--tag series-6"></span> <span>Tags</span></button>
+        <!-- /cut -->
     </div>
     <div class="sedna-split">
         <div class="graph card" data-graph id="knowledge" data-graph-layout="islands"
@@ -22,11 +24,14 @@
                 <li data-node="catalogue" data-group="catalogue" data-kind="project" data-shape="hexagon" data-icon="ri-folder-3-line" data-tone="1" data-meta="Project · due 1 April">Spring catalogue</li>
                 <li data-node="kickoff" data-group="catalogue" data-kind="note" data-shape="rounded" data-tone="2" data-meta="Note · 12 January" data-tags="print budget">Kick-off notes</li>
                 <li data-node="shoot-brief" data-group="catalogue" data-kind="note" data-shape="rounded" data-tone="2" data-meta="Note · 3 February">Photo shoot brief</li>
+                <!-- cut: one more note -->
                 <li data-node="print-schedule" data-group="catalogue" data-kind="note" data-shape="rounded" data-tone="2" data-meta="Note · 9 February" data-tags="print">Print schedule</li>
+                <!-- /cut -->
                 <li data-node="book-photographer" data-group="catalogue" data-kind="task" data-shape="diamond" data-tone="3" data-meta="Task · done 5 February" data-muted>Book the photographer</li>
                 <li data-node="approve-layout" data-group="catalogue" data-kind="task" data-shape="diamond" data-tone="3" data-meta="Task · due 6 March">Approve the layout</li>
-                <li data-node="send-to-printer" data-group="catalogue" data-kind="task" data-shape="diamond" data-tone="3" data-meta="Task · due 14 March" data-tags="print">Send files to the printer</li>
 
+                <!-- cut: 14 more records like these -->
+                <li data-node="send-to-printer" data-group="catalogue" data-kind="task" data-shape="diamond" data-tone="3" data-meta="Task · due 14 March" data-tags="print">Send files to the printer</li>
                 <li data-node="warehouse" data-group="warehouse" data-kind="project" data-shape="hexagon" data-icon="ri-folder-3-line" data-tone="1" data-meta="Project · due 30 May">Warehouse move</li>
                 <li data-node="floor-plan" data-group="warehouse" data-kind="note" data-shape="rounded" data-tone="2" data-meta="Note · 20 February">Floor plan, second draft</li>
                 <li data-node="forklift-quotes" data-group="warehouse" data-kind="note" data-shape="rounded" data-tone="2" data-meta="Note · 24 February" data-tags="budget">Forklift rental quotes</li>
@@ -41,18 +46,24 @@
                 <li data-node="sign-contract" data-group="suppliers" data-kind="task" data-shape="diamond" data-tone="3" data-meta="Task · due 28 February" data-tags="legal">Sign the framework contract</li>
                 <li data-node="supplier-accounts" data-group="suppliers" data-kind="task" data-shape="diamond" data-tone="3" data-meta="Task · due 7 March">Set up supplier accounts</li>
                 <li data-node="collect-certificates" data-group="suppliers" data-kind="task" data-shape="diamond" data-tone="3" data-meta="Task · done 2 February" data-muted>Collect safety certificates</li>
+                <!-- /cut -->
 
                 <li data-node="alex" data-kind="person" data-tone="5" data-icon="ri-user-line" data-meta="Person · Managing director">Alex Fischer</li>
+                <!-- cut: 3 more records like these -->
                 <li data-node="priya" data-kind="person" data-tone="5" data-icon="ri-user-line" data-meta="Person · Engineering">Priya Nair</li>
                 <li data-node="jordan" data-kind="person" data-tone="5" data-icon="ri-user-line" data-meta="Person · Operations">Jordan Weiss</li>
                 <li data-node="rin" data-kind="person" data-tone="5" data-icon="ri-user-line" data-meta="Person · Design">Rin Nakamura</li>
+                <!-- /cut -->
 
                 <li data-node="tag-print" data-kind="tag" data-shape="tag" data-tone="6" data-meta="Tag">print</li>
+                <!-- cut: 3 more records like these -->
                 <li data-node="tag-budget" data-kind="tag" data-shape="tag" data-tone="6" data-meta="Tag">budget</li>
                 <li data-node="tag-logistics" data-kind="tag" data-shape="tag" data-tone="6" data-meta="Tag">logistics</li>
                 <li data-node="tag-legal" data-kind="tag" data-shape="tag" data-tone="6" data-meta="Tag">legal</li>
+                <!-- /cut -->
 
                 <li data-edge data-source="kickoff" data-target="catalogue" data-kind="filed" data-label="filed under">The kick-off notes are filed under the spring catalogue.</li>
+                <!-- cut: 18 more links like these -->
                 <li data-edge data-source="shoot-brief" data-target="catalogue" data-kind="filed" data-label="filed under">The photo shoot brief is filed under the spring catalogue.</li>
                 <li data-edge data-source="print-schedule" data-target="catalogue" data-kind="filed" data-label="filed under">The print schedule is filed under the spring catalogue.</li>
                 <li data-edge data-source="book-photographer" data-target="catalogue" data-kind="filed" data-label="filed under">Booking the photographer is filed under the spring catalogue.</li>
@@ -72,18 +83,24 @@
 
                 <li data-edge data-source="approve-layout" data-target="print-schedule" data-kind="mentions" data-label="described in">Approving the layout is described in the print schedule.</li>
                 <li data-edge data-source="send-to-printer" data-target="print-schedule" data-kind="mentions" data-label="described in">Sending files to the printer is described in the print schedule.</li>
+                <!-- /cut -->
                 <li data-edge data-source="book-photographer" data-target="shoot-brief" data-kind="mentions" data-label="described in">Booking the photographer is described in the photo shoot brief.</li>
+                <!-- cut: 5 more links like these -->
                 <li data-edge data-source="order-racking" data-target="floor-plan" data-kind="mentions" data-label="described in">Ordering new racking is described in the floor plan.</li>
                 <li data-edge data-source="label-bays" data-target="moving-checklist" data-kind="mentions" data-label="described in">Labelling the bays is described in the moving weekend checklist.</li>
                 <li data-edge data-source="sign-contract" data-target="contract-template" data-kind="mentions" data-label="described in">Signing the framework contract is described in the contract template.</li>
                 <li data-edge data-source="supplier-accounts" data-target="supplier-checklist" data-kind="mentions" data-label="described in">Setting up supplier accounts is described in the supplier checklist.</li>
                 <li data-edge data-source="kickoff" data-target="floor-plan" data-kind="mentions" data-label="links to">The kick-off notes link to the floor plan, because the catalogue shoot uses the new warehouse.</li>
+                <!-- /cut -->
 
                 <li data-edge data-source="kickoff" data-target="alex" data-kind="author" data-label="written by">Alex Fischer wrote the kick-off notes.</li>
+                <!-- cut: 3 more links like these -->
                 <li data-edge data-source="shoot-brief" data-target="rin" data-kind="author" data-label="written by">Rin Nakamura wrote the photo shoot brief.</li>
                 <li data-edge data-source="floor-plan" data-target="rin" data-kind="author" data-label="written by">Rin Nakamura wrote the floor plan.</li>
                 <li data-edge data-source="supplier-checklist" data-target="jordan" data-kind="author" data-label="written by">Jordan Weiss wrote the supplier checklist.</li>
+                <!-- /cut -->
                 <li data-edge data-source="approve-layout" data-target="alex" data-kind="assigned" data-label="assigned to">Approving the layout is assigned to Alex Fischer.</li>
+                <!-- cut: 8 more links like these -->
                 <li data-edge data-source="send-to-printer" data-target="rin" data-kind="assigned" data-label="assigned to">Sending files to the printer is assigned to Rin Nakamura.</li>
                 <li data-edge data-source="book-photographer" data-target="rin" data-kind="assigned" data-label="assigned to">Booking the photographer was assigned to Rin Nakamura.</li>
                 <li data-edge data-source="order-racking" data-target="jordan" data-kind="assigned" data-label="assigned to">Ordering new racking is assigned to Jordan Weiss.</li>
@@ -92,8 +109,10 @@
                 <li data-edge data-source="sign-contract" data-target="alex" data-kind="assigned" data-label="assigned to">Signing the framework contract is assigned to Alex Fischer.</li>
                 <li data-edge data-source="supplier-accounts" data-target="priya" data-kind="assigned" data-label="assigned to">Setting up supplier accounts is assigned to Priya Nair.</li>
                 <li data-edge data-source="collect-certificates" data-target="jordan" data-kind="assigned" data-label="assigned to">Collecting safety certificates was assigned to Jordan Weiss.</li>
+                <!-- /cut -->
 
                 <li data-edge data-source="kickoff" data-target="tag-print" data-kind="tagged" data-label="tagged" data-line="dotted">The kick-off notes are tagged print.</li>
+                <!-- cut: 9 more links like these -->
                 <li data-edge data-source="kickoff" data-target="tag-budget" data-kind="tagged" data-label="tagged" data-line="dotted">The kick-off notes are tagged budget.</li>
                 <li data-edge data-source="print-schedule" data-target="tag-print" data-kind="tagged" data-label="tagged" data-line="dotted">The print schedule is tagged print.</li>
                 <li data-edge data-source="send-to-printer" data-target="tag-print" data-kind="tagged" data-label="tagged" data-line="dotted">Sending files to the printer is tagged print.</li>
@@ -103,12 +122,15 @@
                 <li data-edge data-source="label-bays" data-target="tag-logistics" data-kind="tagged" data-label="tagged" data-line="dotted">Labelling the bays is tagged logistics.</li>
                 <li data-edge data-source="contract-template" data-target="tag-legal" data-kind="tagged" data-label="tagged" data-line="dotted">The contract template is tagged legal.</li>
                 <li data-edge data-source="sign-contract" data-target="tag-legal" data-kind="tagged" data-label="tagged" data-line="dotted">Signing the framework contract is tagged legal.</li>
+                <!-- /cut -->
             </ul>
             <div class="graph-canvas"></div>
             <div class="graph-tools" role="toolbar" aria-label="View">
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in"><i class="ri-zoom-in-line"></i></button>
+                <!-- cut: the same for zoom-out and fit -->
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out"><i class="ri-zoom-out-line"></i></button>
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="fit" aria-label="Fit to the frame" data-tip="Fit to the frame"><i class="ri-focus-3-line"></i></button>
+                <!-- /cut -->
                 <span class="graph-tools-sep"></span>
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" data-graph-action="reset" aria-label="Reset the view and the filters" data-tip="Reset"><i class="ri-restart-line"></i></button>
             </div>
@@ -147,8 +169,10 @@
                 </ul>
             </div>
             <div class="card-foot card-foot--start">
+                <!-- cut: a button for focus and one for unfocus, as in the menu -->
                 <button class="btn btn--sm" type="button" data-graph-action="focus"><i class="ri-focus-3-line"></i> <span>Show its neighbourhood</span></button>
                 <button class="btn btn--ghost btn--sm" type="button" data-graph-action="unfocus">Show everything</button>
+                <!-- /cut -->
             </div>
         </aside>
     </div>

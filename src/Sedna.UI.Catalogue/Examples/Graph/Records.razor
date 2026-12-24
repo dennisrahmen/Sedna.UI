@@ -25,6 +25,7 @@
             <li data-edge data-source="alex" data-target="rebuild" data-label="leads">Alex Fischer leads the checkout rebuild</li>
             <li data-edge data-source="jordan" data-target="rebuild" data-label="owns">Jordan Weiss owns the checkout rebuild</li>
             <li data-edge data-source="web-team" data-target="rebuild" data-label="builds">The web team builds the checkout rebuild</li>
+            <!-- cut: 14 more links like these -->
             <li data-edge data-source="payments-team" data-target="rebuild" data-label="builds">The payments team builds the checkout rebuild</li>
             <li data-edge data-source="alex" data-target="web-team" data-label="member of">Alex Fischer is in the web team</li>
             <li data-edge data-source="rin" data-target="web-team" data-label="member of">Rin Nakamura is in the web team</li>
@@ -39,16 +40,21 @@
             <li data-edge data-source="beta" data-target="release" data-label="then">The general release follows the staff beta</li>
             <li data-edge data-source="jordan" data-target="one-page" data-label="proposed">Jordan Weiss proposed one checkout page</li>
             <li data-edge data-source="one-page" data-target="rebuild" data-label="decided for">One checkout page was decided for the rebuild</li>
+            <!-- /cut -->
             <li data-edge data-source="one-page" data-target="three-step" data-label="supersedes" data-line="dashed">One checkout page supersedes the three-step checkout</li>
+            <!-- cut: 3 more links like these -->
             <li data-edge data-source="priya" data-target="tokenise" data-label="proposed">Priya Nair proposed tokenising cards at the edge</li>
             <li data-edge data-source="tokenise" data-target="rebuild" data-label="decided for">Tokenising cards at the edge was decided for the rebuild</li>
             <li data-edge data-source="tokenise" data-target="cut-over" data-label="mitigates">Tokenising cards at the edge mitigates the card provider cut-over</li>
+            <!-- /cut -->
             <li data-edge data-source="cut-over" data-target="release" data-label="blocks" data-tone="danger">The card provider cut-over blocks the general release</li>
+            <!-- cut: 5 more links like these -->
             <li data-edge data-source="freeze" data-target="release" data-label="threatens" data-tone="warn">The holiday change freeze threatens the general release</li>
             <li data-edge data-source="rebuild" data-target="pci" data-label="tagged">The checkout rebuild is tagged pci</li>
             <li data-edge data-source="tokenise" data-target="pci" data-label="tagged">Tokenising cards at the edge is tagged pci</li>
             <li data-edge data-source="beta" data-target="q4" data-label="tagged">The staff beta is tagged q4</li>
             <li data-edge data-source="release" data-target="q4" data-label="tagged">The general release is tagged q4</li>
+            <!-- /cut -->
         </ul>
         <div class="graph-canvas"></div>
         <div class="graph-wait skeleton skeleton-block"></div>
