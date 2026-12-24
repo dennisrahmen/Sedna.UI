@@ -136,8 +136,8 @@ dialog.lightbox::before {
 }
 .lightbox-prev { inset-inline-start: calc(var(--space-4) + var(--safe-inline-start)); }
 .lightbox-next { inset-inline-end: calc(var(--space-4) + var(--safe-inline-end)); }
-.lightbox-prev:hover, .lightbox-next:hover { background: var(--bg-elevated); color: var(--fg); }
-.lightbox-prev:disabled, .lightbox-next:disabled { opacity: 0.35; cursor: not-allowed; }
+.lightbox-prev:where(:not(:disabled, [aria-disabled="true"])):hover,
+.lightbox-next:where(:not(:disabled, [aria-disabled="true"])):hover { background: var(--bg-elevated); color: var(--fg); }
 
 .lightbox-caption {
     position: absolute;

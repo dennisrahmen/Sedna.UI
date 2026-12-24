@@ -37,6 +37,7 @@
    rest, so a focused, rejected, unusual, read-only or disabled field keeps its own. */
 .form-input:where(:hover),
 .form-select:where(:hover),
+.form-trigger:where(:hover),
 .input-group:where(:hover),
 .listbox:where(:hover),
 .editor:where(:hover),
@@ -434,12 +435,14 @@
     inset-block-end: calc(-1 * (var(--page-pad) + var(--safe-block-end)));
     padding-block-end: calc(var(--space-5) + var(--safe-block-end));
 }
-.content:has(> .bottombar) > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+.content:has(> .bottombar) > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
+.content:has(> .bottombar) > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
     inset-block-end: calc(-1 * var(--space-9));
     padding-block-end: var(--space-5);
 }
 @media (width > 35rem) {
-    .layout--bottombar .content:has(> .bottombar) > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--bottombar .content:has(> .bottombar) > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
+    .layout--bottombar .content:has(> .bottombar) > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(-1 * (var(--space-9) + var(--safe-block-end)));
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));
     }
@@ -447,7 +450,8 @@
 /* A flowing page is not a scroller: the viewport is, and it has no padding. */
 @media (max-width: 35rem) {
     .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
-    .layout--flow:has(> .content > .bottombar) > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: var(--bottombar-reach);
     }
 }

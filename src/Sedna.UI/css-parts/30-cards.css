@@ -470,7 +470,7 @@ a.card.card--fill { display: flex; }
 :where(:not(:root)):has(> .kv > .kv-action) > .kv > .v { flex: 1 1 0; }
 .kv-action { flex-shrink: 0; margin-inline-start: auto; text-align: end; white-space: nowrap; }
 @container sedna-kv (width < 30rem) {
-    :has(> .kv > .kv-action) > .kv > .k { flex-basis: 100%; }
+    :where(:not(:root)):has(> .kv > .kv-action) > .kv > .k { flex-basis: 100%; }
 }
 
 

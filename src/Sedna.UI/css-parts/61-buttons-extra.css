@@ -89,6 +89,11 @@
    because that is where a reader looks for the affordance an <a> would have. */
 .btn-bare--link { color: var(--accent-text); }
 .btn-bare--link:hover { text-decoration: underline; }
+/* A wash a little wider than the words, which have no box to fill. */
+.btn-bare:not(.btn-bare--link):where(:not(:disabled, [aria-disabled="true"])):hover {
+    background-color: var(--state-hover);
+    box-shadow: 0 0 0 var(--space-1) var(--state-hover);
+}
 
 /* ── Floating action button ─────────────────────────────────────────────────
    One page-level action, pinned to a corner on a screen too small to show a toolbar.

@@ -192,8 +192,10 @@ button.cal-weeknum:focus-visible { outline-offset: var(--focus-ring-inset); }
     text-overflow: ellipsis;
     text-decoration: none;
 }
-a.cal-event:hover,
-button.cal-event:hover { filter: brightness(1.15); text-decoration: none; }
+a.cal-event:where(:not([aria-disabled="true"])):hover,
+button.cal-event:where(:not(:disabled, [aria-disabled="true"])):hover,
+a.cal-block:where(:not([aria-disabled="true"])):hover,
+button.cal-block:where(:not(:disabled, [aria-disabled="true"])):hover { filter: brightness(1.15); text-decoration: none; }
 button.cal-event { border-block: none; border-inline-end: none; font-family: inherit; text-align: start; cursor: pointer; }
 .cal-event:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* --fg-soft, not --muted: the pill is a tinted surface, and muted text on a tint falls
@@ -315,7 +317,7 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
     white-space: nowrap;
 }
 button.cal-more { background: none; border: none; font-family: inherit; text-align: start; cursor: pointer; border-radius: var(--radius-small); }
-button.cal-more:hover { background: var(--bg-hover); color: var(--fg); }
+button.cal-more:hover { background-color: var(--bg-hover); color: var(--fg); }
 
 /* ── Growing rows ──────────────────────────────────────────────────────────
    The lanes join the row's own grid instead of floating over it, so a row is as
@@ -987,7 +989,7 @@ button.datepicker-title {
     font-family: inherit;
     cursor: pointer;
 }
-button.datepicker-title:hover { background: var(--bg-hover); }
+button.datepicker-title:hover { background-color: var(--bg-hover); }
 button.datepicker-title > i { color: var(--muted); font-size: var(--text-5); }
 
 .cal-months,

@@ -7,7 +7,7 @@
    Two rules govern every edit here:
 
    1. NO HARD-CODED COLOURS outside the token blocks below. Every colour,
-      shadow and tint is a `var(--…)`. A test (CssTokenContractTests) fails the
+      shadow and tint is a `var(--…)`. A test (ColourTests) fails the
       build if a hex or rgb() literal appears past the `:root` blocks — that is
       what makes an app able to rebrand by redefining a handful of tokens.
    2. Content UI is a CLASS, never a component. There is no `<DataTable>`, no

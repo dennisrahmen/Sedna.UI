@@ -16,6 +16,8 @@
     padding: var(--space-9);
     background: var(--bg);
 }
+/* In a short window the page scrolls; its parts do not run over each other. */
+.auth-layout > * { flex-shrink: 0; }
 .auth-brand { display: flex; align-items: center; gap: var(--space-5); font-size: var(--text-7); font-weight: 600; }
 .auth-brand img { width: 32px; height: 32px; border-radius: var(--radius-surface); }
 /* Capped rather than stretched: a sign-in form the width of a desktop screen has

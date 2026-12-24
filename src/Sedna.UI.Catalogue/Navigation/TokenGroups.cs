@@ -91,10 +91,13 @@ internal static class TokenGroups
         new("Controls and chrome", "Disabled", ["--disabled-fg", "--disabled-bg", "--disabled-border"]),
 
         // What a pressed control lays over its own fill, and how far the content of a busy surface steps back.
-        new("Controls and chrome", "Pressed and busy", ["--state-pressed", "--busy-opacity"], Swatch: false),
+        new("Controls and chrome", "Hover and pressed", ["--state-hover", "--state-pressed"], Swatch: false),
 
         // The one focus ring: how wide it is, and how far off the control it stands or how far inside.
         new("Controls and chrome", "Focus ring geometry", ["--focus-ring-width", "--focus-ring-offset", "--focus-ring-inset"], Swatch: false),
+
+        // The caret that opens and closes: its shape, how large it is drawn and how strongly.
+        new("Controls and chrome", "Caret", ["--caret-shape", "--caret-width", "--caret-height", "--caret-opacity"], Swatch: false),
 
         // How far a disabled control's graphic fades — the check, the switch, the range. A number.
         new("Controls and chrome", "Disabled graphics", ["--disabled-opacity"], Swatch: false),
@@ -107,7 +110,7 @@ internal static class TokenGroups
         // The header's surface and what is drawn straight on it. Aliases of the roles it
         // always used, so a brand-coloured header is four tokens and no rule.
         new("Controls and chrome", "Topbar", ["--topbar-bg", "--topbar-fg", "--topbar-muted", "--topbar-hover", "--topbar-border"]),
-        new("Type, space and shape", "Sizes", ["--topbar-height", "--topbar-panel-gap", "--touch-target", "--checker-size"], Swatch: false),
+        new("Type, space and shape", "Sizes", ["--topbar-height", "--topbar-panel-gap", "--touch-target", "--checker-size", "--row-height", "--choice-size", "--tick-size", "--dot-size", "--dot-size-sm", "--icon-hero"], Swatch: false),
 
         // A modal's header and footer and a card's head as bars of their own.
         new("Controls and chrome", "Panel bars", ["--modal-head-bg", "--modal-foot-bg", "--card-head-bg"]),
@@ -180,7 +183,7 @@ internal static class TokenGroups
 
         new("Type, space and shape", "Type scale", [
             "--text-1", "--text-2", "--text-3", "--text-4", "--text-5", "--text-6",
-            "--text-7", "--text-8", "--text-9", "--text-10", "--text-11", "--text-field-touch",
+            "--text-7", "--text-8", "--text-9", "--text-10", "--text-11", "--text-field-touch", "--label-tracking",
         ], Swatch: false),
 
         new("Type, space and shape", "Control height", [
@@ -199,7 +202,7 @@ internal static class TokenGroups
         new("Type, space and shape", "Motion", [
             "--motion-fast", "--motion-mid", "--motion-slow",
             "--spin-duration", "--progress-duration", "--skeleton-duration", "--pulse-duration",
-            "--shimmer-duration", "--caret-duration", "--flow-duration", "--stagger-step", "--strip-fade-on", "--hover-delay", "--menu-sub-close-delay", "--roll-duration",
+            "--shimmer-duration", "--caret-duration", "--flow-duration", "--stagger-step", "--strip-fade-on", "--hover-delay", "--menu-sub-close-delay", "--roll-duration", "--motion-level",
         ], Swatch: false),
 
         new("Type, space and shape", "Density and metrics", [

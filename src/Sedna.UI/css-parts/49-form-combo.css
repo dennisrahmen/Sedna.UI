@@ -125,7 +125,8 @@
 /* A leading icon takes a column of its own before the value. */
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) { grid-template-columns: auto minmax(0, 1fr) auto; }
 .form-combo-box:has(> .form-combo-value) > .form-combo-icon { grid-row: 1; grid-column: 1; }
-.form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > :is(.form-combo-value, .form-combo-input) { grid-column: 2; }
+.form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-value,
+.form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-input { grid-column: 2; }
 .form-combo-box:has(> .form-combo-value):has(> .form-combo-icon) > .form-combo-actions { grid-column: 3; }
 .form-combo-value {
     overflow-x: clip;
@@ -203,6 +204,9 @@
 }
 .form-combo--collapse:not(:focus-within) > .form-combo-box > .chip { flex-shrink: 1; min-width: 0; }
 .form-combo--collapse:not(:focus-within) > .form-combo-box > .form-combo-input { flex-basis: 0; }
+/* The chips say what is chosen; in a narrow field they need the room the prompt would take. */
+.form-combo--collapse:not(:focus-within) > .form-combo-box > .chip ~ .form-combo-input { min-width: 1rem; }
+.form-combo--collapse:not(:focus-within) > .form-combo-box > .chip ~ .form-combo-input::placeholder { color: transparent; }
 .form-combo--collapse:not(:focus-within) > .form-combo-box > .chip:nth-child(n + 4 of .chip) {
     position: absolute;
     visibility: hidden;
@@ -381,9 +385,8 @@
     overscroll-behavior: contain;
 }
 
-/* Busy keeps the rows that are there, dimmed, until the new ones land: a list
-   that empties on every keystroke flickers, and reads as "no results" between. */
-.form-combo-list[aria-busy="true"] > .form-combo-option { opacity: var(--busy-opacity); }
+/* Busy keeps the rows that are there, under the running bar of 69-busy.css, until the new ones
+   land: a list that empties on every keystroke flickers, and reads as "no results" between. */
 
 .form-combo-head {
     display: flex;

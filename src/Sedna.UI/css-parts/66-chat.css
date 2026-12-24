@@ -248,7 +248,7 @@
 }
 .chat-replies > strong { font-weight: 600; color: var(--brand-text); }
 .chat-replies:hover { text-decoration: none; }
-.chat-replies:hover > strong { text-decoration: underline; }
+.chat-replies:where(:not([aria-disabled="true"], :disabled)):hover > strong { text-decoration: underline; }
 
 /* Answers offered under a message — a bot's, an assistant's — as chips that send
    themselves. The app removes the row once one is taken. */

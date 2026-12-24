@@ -26,11 +26,8 @@
     --muted:          var(--slate-600);
     --border:         var(--slate-300);
     --border-strong:  var(--slate-400);
-    /* The ladder's top step. Declared here even though the dark value happens to be
-       the right one in this direction too — slate-500 is darker than light's
-       --border-strong, so the three still ascend — because inheriting it was an
-       accident, not a decision, and the next ramp edit would not know that. */
-    --border-hover:   var(--slate-500);
+    /* The ladder's top step, one past --control-border. */
+    --border-hover:   var(--slate-600);
     --divider:        color-mix(in srgb, var(--slate-900) 7%, transparent);
     --card-bg:        var(--white);
     --surface-soft:   color-mix(in srgb, var(--slate-900) 3%, transparent);
@@ -147,7 +144,7 @@
        at higher alphas because a tint has less room to read against white.
        Step 1 takes crimson-700, darker than --danger-solid, so its white label has room. Each step's text is one step darker than its
        solid, because it is read on its own tint, not on the canvas —
-       BadgeContrastTests measures it there. */
+       TintedTextContrastTests measures it there. */
     --sev-1-solid:  var(--crimson-700);
     --sev-1-bg:     var(--crimson-700);
     --sev-1-border: var(--crimson-700);

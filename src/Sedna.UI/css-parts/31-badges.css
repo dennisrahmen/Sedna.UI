@@ -116,7 +116,7 @@
     font: inherit;
     line-height: 1;
 }
-.badge-copy:hover { opacity: 1; }
+.badge-copy:where(:not(:disabled, [aria-disabled="true"])):hover { opacity: 1; }
 .badge-copy:focus-visible { opacity: 1; }
 
 /* ── A label in a group ────────────────────────────────────────────────────

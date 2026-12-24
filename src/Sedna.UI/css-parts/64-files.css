@@ -113,7 +113,7 @@
     min-width: 0;
 }
 a.file-cell { color: inherit; text-decoration: none; }
-a.file-cell:hover .file-name { text-decoration: underline; }
+a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decoration: underline; }
 .table td:has(> .file-cell) { width: 100%; max-width: 0; min-width: 10rem; }
 
 /* ── A picture waiting to go ────────────────────────────────────────────────

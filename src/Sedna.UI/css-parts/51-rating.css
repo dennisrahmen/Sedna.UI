@@ -147,4 +147,5 @@
 
 /* Disabled: the stars fade as a check's box does, and take no pointer. */
 .rating:has(input:disabled) .rating-star { opacity: var(--disabled-opacity); }
-.rating:has(input:disabled) :is(.rating-star, .rating-half) { cursor: not-allowed; }
+.rating:has(input:disabled) .rating-star,
+.rating:has(input:disabled) .rating-half { cursor: not-allowed; }

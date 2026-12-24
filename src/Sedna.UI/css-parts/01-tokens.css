@@ -51,7 +51,8 @@
     --placeholder:     var(--muted);
     --border:          var(--slate-700);
     --border-strong:   var(--slate-600);
-    --border-hover:    var(--slate-500);
+    /* Under the pointer, one step past a control's edge at rest (--control-border). */
+    --border-hover:    var(--slate-400);
     --divider:         color-mix(in srgb, var(--white) 6%, transparent);
     --card-bg:         var(--slate-800);
     --surface-soft:    color-mix(in srgb, var(--white) 3%, transparent);
@@ -243,7 +244,7 @@
     --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 24%, transparent);
     --brand-tint-active: color-mix(in srgb, var(--brand-solid) 32%, transparent);
     /* THE focus indicator, on every control: opaque, so it clears 3:1 against every
-       surface in every theme (FocusRingContrastTests). Its width and its distance from the
+       surface in every theme (StateContrastTests). Its width and its distance from the
        control are --focus-ring-width, --focus-ring-offset and --focus-ring-inset, below. */
     --focus-ring:       var(--brand-soft);
     --brand-glow:       color-mix(in srgb, var(--brand-solid) 18%, transparent);  /* text-input focus glow */
@@ -475,9 +476,6 @@
     --skeleton-sheen: color-mix(in srgb, var(--white) 11%, transparent);
     --progress-track: color-mix(in srgb, var(--white) 8%, transparent);
     --btn-active-bg: var(--slate-850);
-    /* How far the content of a busy surface steps back while it is replaced (69-busy.css). It is
-       still read, so its text keeps 4.5:1; high contrast sets it to 1. */
-    --busy-opacity: 0.8;
     --code-fg:       var(--indigo-300);
     --code-bg:       color-mix(in srgb, var(--indigo-500) 10%, transparent);
     /* The three scrims. Each is a ramp step at an alpha, written as a color-mix
@@ -670,6 +668,7 @@
     /* What a pressed control lays over its own fill, whatever that is (69-states.css): a wash of
        the control's own ink, so a tint, a tone or a chosen look keeps its colour under it. */
     --state-pressed: color-mix(in srgb, currentColor 12%, transparent);
+    --state-hover:   color-mix(in srgb, currentColor 7%, transparent);
 
     /* The room between an icon and the label beside it in a button and in a floating
        button, one value at every size (33-buttons.css, 61-buttons-extra.css). */

@@ -191,7 +191,7 @@
     cursor: pointer;
 }
 .status-bar-action ~ .status-bar-dismiss { margin-inline-start: var(--space-3); }
-.status-bar-dismiss:hover { opacity: 1; }
+.status-bar-dismiss:where(:not(:disabled, [aria-disabled="true"])):hover { opacity: 1; }
 .status-bar-dismiss:focus-visible { outline-color: currentColor; }
 
 /* Inside the reconnect modal, one row at a time. The id carries the specificity,

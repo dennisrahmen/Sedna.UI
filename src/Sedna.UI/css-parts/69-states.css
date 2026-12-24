@@ -73,6 +73,7 @@ button.chat-reaction:active,
 :is(a, button).file-cell:active,
 .drag-handle:active,
 :is(a, button).chip:active,
+.swatch:active,
 .choice-tile:active,
 .form-trigger:active,
 button.cal-day:active,
@@ -95,6 +96,10 @@ a.stat:active,
 .dropzone:active {
     background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
 }
+/* Not while it is disabled: nothing happens then. */
+.lightbox-prev:is(:disabled, [aria-disabled="true"]),
+.lightbox-next:is(:disabled, [aria-disabled="true"]),
+.swatch:is(:disabled, [aria-disabled="true"]) { background-image: none; }
 
 /* ── Disabled ────────────────────────────────────────────────────────────── */
 .nav-link:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
@@ -182,8 +187,8 @@ a.stat[aria-disabled="true"]:is(*, :hover, :active) {
 .tab:is(:disabled, [aria-disabled="true"]) > i { color: inherit; }
 .btn-bare:is(:disabled, [aria-disabled="true"]) > i { color: var(--disabled-fg); opacity: 1; }
 /* Graphics with no words fade instead (01-tokens.css, --disabled-opacity). */
-.lightbox-prev:disabled,
-.lightbox-next:disabled,
+.lightbox-prev:is(:disabled, [aria-disabled="true"]),
+.lightbox-next:is(:disabled, [aria-disabled="true"]),
 .swatch:is(:disabled, [aria-disabled="true"]) { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
 /* ── The fade between states ─────────────────────────────────────────────── */

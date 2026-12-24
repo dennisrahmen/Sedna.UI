@@ -69,10 +69,12 @@
         --page-reach-start: var(--page-sticky-top);
         --page-reach-end: var(--page-sticky-bottom);
     }
-    .layout--flow:has(> .content > .topbar) > .content > :is(.page, .full-layout--panes) {
+    .layout--flow:has(> .content > .topbar) > .content > .page,
+    .layout--flow:has(> .content > .topbar) > .content > .full-layout--panes {
         --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height));
     }
-    .layout--flow:has(> .content > .bottombar) > .content > :is(.page, .full-layout--panes) { --page-sticky-bottom: var(--bottombar-reach); }
+    .layout--flow:has(> .content > .bottombar) > .content > .page,
+    .layout--flow:has(> .content > .bottombar) > .content > .full-layout--panes { --page-sticky-bottom: var(--bottombar-reach); }
 }
 
 /* Every other scroller holds what is positioned inside it, for the reason `.page` does: a

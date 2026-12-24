@@ -124,7 +124,7 @@ button.chip:hover { border-color: var(--border-hover); }
 /* A chip the reader can press or follow lifts its fill and its text under the pointer, as a
    row or a tab does; one already chosen keeps its tint. */
 button.chip:not([aria-pressed="true"]):hover,
-a.chip:not([aria-current="page"]):hover { background: var(--bg-hover); color: var(--fg); }
+a.chip:not([aria-current="page"]):hover { background-color: var(--bg-hover); color: var(--fg); }
 
 /* A chip that is a link: one of a few views at addresses of their own, such as the areas a
    long list is split into. `aria-current="page"` marks the one shown, for a screen reader
