@@ -32,9 +32,6 @@ public class ResizeTests : ScriptTestBase
         </div>
         """;
 
-    private static Task<double> Height(IPage page, string id) =>
-        page.EvaluateAsync<double>("id => document.getElementById(id).getBoundingClientRect().height", id);
-
     private static Task<double> Width(IPage page, string id) =>
         page.EvaluateAsync<double>("id => document.getElementById(id).getBoundingClientRect().width", id);
 

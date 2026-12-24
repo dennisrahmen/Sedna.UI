@@ -28,11 +28,6 @@ public class GridBlazorTests(CatalogueAppFixture app)
         return page;
     }
 
-    private static ILocator Example(IPage page, string title) =>
-        page.Locator("section[data-example]")
-            .Filter(new() { Has = page.Locator("h2, h3", new() { HasTextString = title }) })
-            .Locator(".ex-demo");
-
     private static Task<string> Focused(IPage page) =>
         page.EvaluateAsync<string>("() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim()");
 
@@ -42,7 +37,7 @@ public class GridBlazorTests(CatalogueAppFixture app)
         if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
-        var demo = Example(page, "Editing cells from Blazor");
+        var demo = ExampleFiles.Demo(page, "Editing cells from Blazor");
         var cell = demo.Locator("td.col-num").First;
 
         await cell.ClickAsync();
@@ -74,7 +69,7 @@ public class GridBlazorTests(CatalogueAppFixture app)
         if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
-        var demo = Example(page, "Row edit mode from Blazor");
+        var demo = ExampleFiles.Demo(page, "Row edit mode from Blazor");
 
         await demo.GetByRole(AriaRole.Gridcell, new() { Name = "Bern", Exact = true }).ClickAsync();
         await page.Keyboard.PressAsync("End");

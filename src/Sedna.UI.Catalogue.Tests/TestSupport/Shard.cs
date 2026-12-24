@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Sedna.UI.Catalogue.Tests.TestSupport;
 
 /// <summary>
@@ -20,10 +18,10 @@ public static class ScanKind
 /// </summary>
 /// <remarks>
 /// <para>
-/// A route belongs to the shard its own text says: an FNV-1a hash of its UTF-8 bytes,
-/// finished with a bit mixer, modulo <c>n</c>. Not <c>string.GetHashCode</c>, which differs in
-/// every process, and not a route's position in the list, which moves every later route when
-/// a page is added. Adding a page changes one route's shard and no other.
+/// The routes are dealt out by how long their scans take (<see cref="ScanSeconds"/>), the longest
+/// first, each to the shard with the least so far: a run is as slow as its slowest shard, and a few
+/// pages take many times what most do. The result depends on the list of routes and those seconds
+/// alone, so every job of a run works out the same shares.
 /// </para>
 /// <para>
 /// Unset means every route. A malformed value, a <c>k</c> outside <c>1..n</c> or an <c>n</c>
@@ -59,17 +57,18 @@ internal readonly record struct Shard(int K, int N)
         return new(k, n);
     }
 
-    /// <summary>The shard, 1-based, that <paramref name="route"/> belongs to among <paramref name="n"/>.</summary>
-    public static int Of(string route, int n)
+    /// <summary>The routes of this shard, in the order they were given.</summary>
+    public IReadOnlyList<string> Select(IEnumerable<string> routes)
     {
-        var h = 2166136261u;
-        foreach (var b in Encoding.UTF8.GetBytes(route)) h = (h ^ b) * 16777619u;
-        // FNV-1a's low bits are weak for a short string: finish it with murmur3's mixer.
-        h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16;
-        return (int)(h % (uint)n) + 1;
+        var all = routes.ToList();
+        var seconds = new int[N];
+        var mine = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var route in all.OrderByDescending(ScanSeconds.Of).ThenBy(r => r, StringComparer.Ordinal))
+        {
+            var least = Array.IndexOf(seconds, seconds.Min());
+            seconds[least] += ScanSeconds.Of(route);
+            if (least == K - 1) mine.Add(route);
+        }
+        return all.Where(mine.Contains).ToList();
     }
-
-    public bool Holds(string route) => Of(route, N) == K;
-
-    public IReadOnlyList<string> Select(IEnumerable<string> routes) => routes.Where(Holds).ToList();
 }

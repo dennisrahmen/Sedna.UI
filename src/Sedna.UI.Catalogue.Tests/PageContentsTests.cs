@@ -30,7 +30,7 @@ public partial class PageContentsTests(CatalogueAppFixture app)
         var problems = new List<string>();
         foreach (var page in CataloguePages.All)
         {
-            var html = await Get(page.Route);
+            var html = await app.Html(page.Route);
             var sections = SectionHeading().Matches(html).Select(m => WebUtility.HtmlDecode(m.Groups["id"].Value)).ToList();
             var toc = Contents().Match(html);
 
@@ -52,12 +52,5 @@ public partial class PageContentsTests(CatalogueAppFixture app)
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
-    }
-
-    private async Task<string> Get(string route)
-    {
-        var response = await app.Client.GetAsync(new Uri(route, UriKind.Relative));
-        Assert.True(response.IsSuccessStatusCode, $"{route} returned {(int)response.StatusCode}.");
-        return await response.Content.ReadAsStringAsync();
     }
 }

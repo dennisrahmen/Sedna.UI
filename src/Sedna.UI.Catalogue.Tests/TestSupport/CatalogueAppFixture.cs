@@ -52,6 +52,14 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     /// <summary>An <see cref="HttpClient"/> against the running app.</summary>
     public HttpClient Client => _factory!.CreateClient();
 
+    /// <summary>A page as the server sends it, by its route; one that does not answer with success fails the test.</summary>
+    public async Task<string> Html(string route)
+    {
+        var response = await Client.GetAsync(new Uri(route, UriKind.Relative));
+        Assert.True(response.IsSuccessStatusCode, $"{route} returned {(int)response.StatusCode}.");
+        return await response.Content.ReadAsStringAsync();
+    }
+
     /// <summary>True when the caller has deliberately opted out of the browser tests.</summary>
     public static bool OptedOut => Environment.GetEnvironmentVariable(OptOutEnvVar) == "0";
 

@@ -24,18 +24,13 @@ public class LargeTableBlazorTests(CatalogueAppFixture app)
         return page;
     }
 
-    private static ILocator Example(IPage page, string title) =>
-        page.Locator("section[data-example]")
-            .Filter(new() { Has = page.Locator("h2, h3", new() { HasTextString = title }) })
-            .Locator(".ex-demo");
-
     [Fact]
     public async Task A_lazy_branch_is_rendered_by_the_component_and_its_state_kept_by_the_events()
     {
         if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
-        var demo = Example(page, "Tree grid from Blazor");
+        var demo = ExampleFiles.Demo(page, "Tree grid from Blazor");
         var year = demo.Locator("tr[data-value='2024']");
         var cell = year.Locator("td").First;
 
@@ -68,7 +63,7 @@ public class LargeTableBlazorTests(CatalogueAppFixture app)
         if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
-        var scroller = Example(page, "Virtualized rows").Locator(".sedna-scroll");
+        var scroller = ExampleFiles.Demo(page, "Virtualized rows").Locator(".sedna-scroll");
 
         // Far down the list, with the window Blazor renders moved along.
         await scroller.EvaluateAsync<int>("s => s.scrollTop = 120000");

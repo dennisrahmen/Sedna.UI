@@ -28,6 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="Sedna.UI.Tests.TestSupport" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Linked, not duplicated. Assets is the one implementation of "where do the
          shipped files live and how is this stylesheet parsed", and two copies of
          that is exactly the drift its own comments warn about.
@@ -48,6 +52,11 @@
     <Compile Include="..\Sedna.UI.Tests\TestSupport\ClipboardCollection.cs" Link="TestSupport\ClipboardCollection.cs" />
     <!-- Every wait a fixture does on another process has a limit and a name. -->
     <Compile Include="..\Sedna.UI.Tests\TestSupport\Bounded.cs" Link="TestSupport\Bounded.cs" />
+    <!-- How a script is run, a key pressed, an expectation waited for, and which engine it is. -->
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\Js.cs" Link="TestSupport\Js.cs" />
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\Keys.cs" Link="TestSupport\Keys.cs" />
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\Expectations.cs" Link="TestSupport\Expectations.cs" />
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\BrowserEngine.cs" Link="TestSupport\BrowserEngine.cs" />
   </ItemGroup>
 
 </Project>

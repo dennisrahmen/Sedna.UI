@@ -47,7 +47,7 @@ public class FragmentLinkTests : ScriptTestBase
         await Js.Run(page, "() => { window.__stay = true; }");
 
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("skip", await ActiveId(page));
+        Assert.Equal("skip", await FocusedId(page));
 
         await page.Keyboard.PressAsync("Enter");
         await page.WaitForLoadStateAsync();
@@ -55,7 +55,7 @@ public class FragmentLinkTests : ScriptTestBase
         Assert.Equal("/fixture.html", await page.EvaluateAsync<string>("() => location.pathname"));
         Assert.True(await page.EvaluateAsync<bool>("() => window.__stay === true"),
             "The skip link reloaded the page: a bare #main resolved against <base href=\"/\">.");
-        Assert.Equal("main", await ActiveId(page));
+        Assert.Equal("main", await FocusedId(page));
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class FragmentLinkTests : ScriptTestBase
         await page.WaitForLoadStateAsync();
 
         Assert.True(await page.EvaluateAsync<bool>("() => window.__stay === true"));
-        Assert.Equal("email", await ActiveId(page));
+        Assert.Equal("email", await FocusedId(page));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class FragmentLinkTests : ScriptTestBase
         var page = await Open(Fixture, head: BaseTag);
 
         await page.Locator("#to-section").ClickAsync();
-        Assert.Equal("section", await ActiveId(page));
+        Assert.Equal("section", await FocusedId(page));
         Assert.Equal("-1", await page.Locator("#section").GetAttributeAsync("tabindex"));
 
         await page.Locator("#skip").FocusAsync();
@@ -97,7 +97,7 @@ public class FragmentLinkTests : ScriptTestBase
 
         await page.Locator("#to-email").ClickAsync();
 
-        Assert.NotEqual("email", await ActiveId(page));
+        Assert.NotEqual("email", await FocusedId(page));
     }
 
     [Fact]
@@ -116,7 +116,4 @@ public class FragmentLinkTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => window.__prevented"),
             "A fragment naming no element was cancelled, so it did nothing at all.");
     }
-
-    private static Task<string> ActiveId(IPage page) =>
-        page.EvaluateAsync<string>("() => document.activeElement.id");
 }

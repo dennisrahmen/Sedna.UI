@@ -34,9 +34,6 @@ public class ClampTests : ScriptTestBase
         </div>
         """;
 
-    private static Task<double> Height(Microsoft.Playwright.IPage page, string id) =>
-        page.EvaluateAsync<double>("id => document.getElementById(id).getBoundingClientRect().height", id);
-
     private static Task<string> Display(Microsoft.Playwright.IPage page, string id) =>
         page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).display", id);
 

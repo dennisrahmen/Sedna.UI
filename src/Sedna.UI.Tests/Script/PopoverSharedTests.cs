@@ -23,9 +23,6 @@ public class PopoverSharedTests : ScriptTestBase
         </div>
         """;
 
-    private static Task<bool> IsOpen(IPage page, string id) =>
-        page.EvaluateAsync<bool>("id => document.getElementById(id).matches(':popover-open')", id);
-
     // How far the card's top sits below the trigger's bottom: small when it is anchored there.
     private static Task<double> GapUnder(IPage page, string trigger) =>
         page.EvaluateAsync<double>("""
@@ -41,12 +38,12 @@ public class PopoverSharedTests : ScriptTestBase
 
         await page.HoverAsync("#a");
         await page.Clock.RunForAsync(400);
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.InRange(await GapUnder(page, "a"), 0, 16);
 
         await page.HoverAsync("#b");
         await page.Clock.RunForAsync(400);
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.InRange(await GapUnder(page, "b"), 0, 16);
         await Assertions.Expect(page.Locator("#b")).ToHaveAttributeAsync("aria-expanded", "true");
         await Assertions.Expect(page.Locator("#a")).ToHaveAttributeAsync("aria-expanded", "false");
@@ -54,7 +51,7 @@ public class PopoverSharedTests : ScriptTestBase
         // The trigger it left can go: the card is no longer about it.
         await Js.Run(page, "() => document.getElementById('a').remove()");
         await page.Clock.RunForAsync(50);   // frames run on the paused clock
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.Empty(errors);
     }
 
@@ -73,17 +70,17 @@ public class PopoverSharedTests : ScriptTestBase
         await page.ClickAsync("#a");
         Assert.InRange(await GapUnder(page, "a"), 0, 16);
         await page.ClickAsync("#b");
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.InRange(await GapUnder(page, "b"), 0, 16);
         await page.ClickAsync("#b");
-        Assert.False(await IsOpen(page, "card"));
+        Assert.False(await PopoverIsOpen(page, "card"));
 
         await page.FocusAsync("#a");
         await page.Keyboard.PressAsync("Enter");
         Assert.InRange(await GapUnder(page, "a"), 0, 16);
         await page.FocusAsync("#b");
         await page.Keyboard.PressAsync("Enter");
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.InRange(await GapUnder(page, "b"), 0, 16);
         Assert.Empty(errors);
     }
@@ -115,11 +112,11 @@ public class PopoverSharedTests : ScriptTestBase
         await page.HoverAsync("#a");
         await page.Clock.RunForAsync(400);
         Assert.Equal(["a:a:card"], await page.EvaluateAsync<string[]>("() => window.asked"));
-        Assert.False(await IsOpen(page, "card"));                          // not before it is filled
+        Assert.False(await PopoverIsOpen(page, "card"));                          // not before it is filled
 
         await Js.Run(page, "() => window.answer()");
         await page.Clock.RunForAsync(50);   // frames run on the paused clock
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.Equal("Detail of a", await page.TextContentAsync("#card-text"));
         Assert.InRange(await GapUnder(page, "a"), 0, 16);
 
@@ -135,10 +132,10 @@ public class PopoverSharedTests : ScriptTestBase
         // Back to one it holds already: no wait.
         await page.Mouse.MoveAsync(5, 5);
         await page.Clock.RunForAsync(400);
-        Assert.False(await IsOpen(page, "card"));
+        Assert.False(await PopoverIsOpen(page, "card"));
         await page.HoverAsync("#b");
         await page.Clock.RunForAsync(400);
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.Empty(errors);
     }
 
@@ -157,7 +154,7 @@ public class PopoverSharedTests : ScriptTestBase
 
         await Js.Run(page, "() => window.answer()");
         await page.Clock.RunForAsync(50);   // frames run on the paused clock
-        Assert.False(await IsOpen(page, "card"));
+        Assert.False(await PopoverIsOpen(page, "card"));
         Assert.Empty(errors);
     }
 
@@ -168,19 +165,19 @@ public class PopoverSharedTests : ScriptTestBase
         var (page, errors) = await OpenStyled(Rows, clockPausedAt: new DateTime(2030, 1, 1));
 
         await page.ClickAsync("#other-open");
-        Assert.True(await IsOpen(page, "picker"));
+        Assert.True(await PopoverIsOpen(page, "picker"));
 
         // Resting on a trigger outside it would close it: nothing opens.
         await Js.Run(page, "() => document.getElementById('a').focus()");
         await page.Clock.RunForAsync(400);
-        Assert.False(await IsOpen(page, "card"));
-        Assert.True(await IsOpen(page, "picker"));
+        Assert.False(await PopoverIsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "picker"));
 
         // A trigger inside it opens the card as its child, and it stays open.
         await Js.Run(page, "() => document.getElementById('inner').focus()");
         await page.Clock.RunForAsync(400);
-        Assert.True(await IsOpen(page, "card"));
-        Assert.True(await IsOpen(page, "picker"));
+        Assert.True(await PopoverIsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "picker"));
         Assert.Empty(errors);
     }
 
@@ -194,15 +191,15 @@ public class PopoverSharedTests : ScriptTestBase
             """, clockPausedAt: new DateTime(2030, 1, 1));
 
         await page.ClickAsync("#a");                                       // pins it at a
-        Assert.True(await IsOpen(page, "card"));
+        Assert.True(await PopoverIsOpen(page, "card"));
         await page.HoverAsync("#b");
         await page.Clock.RunForAsync(400);
         Assert.InRange(await GapUnder(page, "a"), 0, 16);                  // pinned: it does not follow
 
         await page.HoverAsync("#c");
         await page.Clock.RunForAsync(400);
-        Assert.False(await IsOpen(page, "other-card"));                    // and nothing closes it
-        Assert.True(await IsOpen(page, "card"));
+        Assert.False(await PopoverIsOpen(page, "other-card"));                    // and nothing closes it
+        Assert.True(await PopoverIsOpen(page, "card"));
         Assert.Empty(errors);
     }
 

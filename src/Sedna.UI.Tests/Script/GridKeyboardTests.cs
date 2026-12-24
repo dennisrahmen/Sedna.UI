@@ -24,9 +24,6 @@ public class GridKeyboardTests : ScriptTestBase
         <button id="after">After</button>
         """;
 
-    private static Task<string> Active(Microsoft.Playwright.IPage page) =>
-        page.EvaluateAsync<string>("() => document.activeElement.id");
-
     [Fact]
     public async Task The_grid_is_one_tab_stop_and_its_controls_are_out_of_the_tab_order()
     {
@@ -35,11 +32,11 @@ public class GridKeyboardTests : ScriptTestBase
 
         await page.Locator("#before").FocusAsync();
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("c00", await Active(page));
+        Assert.Equal("c00", await FocusedId(page));
 
         // The button and the checkbox in the cells are skipped: Tab leaves the grid.
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("after", await Active(page));
+        Assert.Equal("after", await FocusedId(page));
 
         var stops = await page.EvaluateAsync<string[]>("""
             () => [...document.querySelectorAll('#g [tabindex="0"]')].map(e => e.id)
@@ -53,7 +50,7 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Keyboard.PressAsync("ArrowDown");
         await page.Keyboard.PressAsync(Keys.Tab);
         await page.Keyboard.PressAsync(Keys.ShiftTab);
-        Assert.Equal("c10", await Active(page));
+        Assert.Equal("c10", await FocusedId(page));
         Assert.Empty(errors);
     }
 
@@ -65,27 +62,27 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Locator("#c00").FocusAsync();
 
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("c01", await Active(page));
+        Assert.Equal("c01", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("c11", await Active(page));
+        Assert.Equal("c11", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("c10", await Active(page));
+        Assert.Equal("c10", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowUp");
         await page.Keyboard.PressAsync("ArrowUp");
-        Assert.Equal("h0", await Active(page));
+        Assert.Equal("h0", await FocusedId(page));
         // At an edge an arrow stays put rather than wrapping.
         await page.Keyboard.PressAsync("ArrowUp");
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("h0", await Active(page));
+        Assert.Equal("h0", await FocusedId(page));
 
         await page.Keyboard.PressAsync("End");
-        Assert.Equal("h2", await Active(page));
+        Assert.Equal("h2", await FocusedId(page));
         await page.Keyboard.PressAsync("Home");
-        Assert.Equal("h0", await Active(page));
+        Assert.Equal("h0", await FocusedId(page));
         await page.Keyboard.PressAsync(Keys.Primary("End"));
-        Assert.Equal("c22", await Active(page));
+        Assert.Equal("c22", await FocusedId(page));
         await page.Keyboard.PressAsync(Keys.Primary("Home"));
-        Assert.Equal("h0", await Active(page));
+        Assert.Equal("h0", await FocusedId(page));
 
         // The tab stop moves with the focus.
         Assert.Equal("0", await page.GetAttributeAsync("#h0", "tabindex"));
@@ -100,9 +97,9 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Locator("#c00").FocusAsync();
 
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("c01", await Active(page));
+        Assert.Equal("c01", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("c00", await Active(page));
+        Assert.Equal("c00", await FocusedId(page));
     }
 
     [Fact]
@@ -131,7 +128,7 @@ public class GridKeyboardTests : ScriptTestBase
 
         await page.Locator("#r0").FocusAsync();
         await page.Keyboard.PressAsync("PageDown");
-        Assert.Equal($"r{page1}", await Active(page));
+        Assert.Equal($"r{page1}", await FocusedId(page));
 
         // The cell the page key reached is in view, below the sticky header.
         var clear = await page.EvaluateAsync<bool>("""
@@ -145,9 +142,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.True(clear, "The cell a page key reached is hidden under the header or below the scroller.");
 
         await page.Keyboard.PressAsync("PageUp");
-        Assert.Equal("r0", await Active(page));
+        Assert.Equal("r0", await FocusedId(page));
         for (var i = 0; i < 20; i++) await page.Keyboard.PressAsync("PageDown");
-        Assert.Equal("r39", await Active(page));
+        Assert.Equal("r39", await FocusedId(page));
     }
 
     [Fact]
@@ -159,7 +156,7 @@ public class GridKeyboardTests : ScriptTestBase
 
         await page.Keyboard.PressAsync("Shift+ArrowRight");
         await page.Keyboard.PressAsync("Shift+ArrowDown");
-        Assert.Equal("c11", await Active(page));
+        Assert.Equal("c11", await FocusedId(page));
 
         const string Selected = "() => [...document.querySelectorAll('#g [aria-selected=\"true\"]')].map(e => e.id)";
         Assert.Equal(["c00", "c01", "c10", "c11"], await page.EvaluateAsync<string[]>(Selected));
@@ -201,7 +198,7 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Locator("#c00").FocusAsync();
 
         await page.Keyboard.PressAsync("Shift+ArrowRight");
-        Assert.Equal("c01", await Active(page));
+        Assert.Equal("c01", await FocusedId(page));
         Assert.Equal(0, await page.Locator("#g [aria-selected]").CountAsync());
     }
 
@@ -221,14 +218,14 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Locator("#c02").FocusAsync();
 
         await page.Keyboard.PressAsync("Enter");
-        Assert.Equal("e02", await Active(page));
+        Assert.Equal("e02", await FocusedId(page));
         Assert.Equal("", await page.GetAttributeAsync("#c02", "data-editing"));
         Assert.True(await page.Locator("#e02").IsVisibleAsync());
 
         // Enter selects the whole value, so typing replaces it.
         await page.Keyboard.TypeAsync("15");
         await page.Keyboard.PressAsync("Enter");
-        Assert.Equal("c02", await Active(page));
+        Assert.Equal("c02", await FocusedId(page));
         Assert.Null(await page.GetAttributeAsync("#c02", "data-editing"));
         Assert.False(await page.Locator("#e02").IsVisibleAsync());
         Assert.Equal("15", await page.InputValueAsync("#e02"));
@@ -241,7 +238,7 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Keyboard.TypeAsync("0");
         Assert.Equal("150", await page.InputValueAsync("#e02"));
         await page.Keyboard.PressAsync("Escape");
-        Assert.Equal("c02", await Active(page));
+        Assert.Equal("c02", await FocusedId(page));
         Assert.Equal("15", await page.InputValueAsync("#e02"));
         Assert.Null(await page.GetAttributeAsync("#c02", "data-editing"));
         var events = await page.EvaluateAsync<string[]>("() => window.events");
@@ -250,7 +247,7 @@ public class GridKeyboardTests : ScriptTestBase
 
         // A double-click edits too, and a click elsewhere commits.
         await page.Locator("#c12").DblClickAsync();
-        Assert.Equal("e12", await Active(page));
+        Assert.Equal("e12", await FocusedId(page));
         await page.Keyboard.PressAsync(Keys.SelectAll);
         await page.Keyboard.TypeAsync("6");
         await page.Locator("#c00").ClickAsync();
@@ -272,7 +269,7 @@ public class GridKeyboardTests : ScriptTestBase
         // The next cell in reading order is the first of the next row, which has no editor:
         // it takes the focus, and the edit before it is committed.
         await page.Keyboard.PressAsync(Keys.PageTab);
-        Assert.Equal("c10", await Active(page));
+        Assert.Equal("c10", await FocusedId(page));
         Assert.Null(await page.GetAttributeAsync("#c02", "data-editing"));
         Assert.Equal("20", await page.InputValueAsync("#e02"));
 
@@ -280,11 +277,11 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Locator("#c12").FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.PressAsync(Keys.PageShiftTab);
-        Assert.Equal("c11", await Active(page));
+        Assert.Equal("c11", await FocusedId(page));
         await page.Locator("#c02").FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await page.Keyboard.PressAsync("Enter");
-        Assert.Equal("e12", await Active(page));
+        Assert.Equal("e12", await FocusedId(page));
     }
 
     [Fact]
@@ -295,16 +292,16 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Locator("#c21").FocusAsync();
 
         await page.Keyboard.PressAsync("Enter");
-        Assert.Equal("x21", await Active(page));
+        Assert.Equal("x21", await FocusedId(page));
         await page.Keyboard.PressAsync("Space");
         Assert.True(await page.IsCheckedAsync("#x21"));
 
         await page.Keyboard.PressAsync("Escape");
-        Assert.Equal("c21", await Active(page));
+        Assert.Equal("c21", await FocusedId(page));
 
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.PressAsync("ArrowUp");
-        Assert.Equal("c11", await Active(page));
+        Assert.Equal("c11", await FocusedId(page));
     }
 
     [Fact]
@@ -315,7 +312,7 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Locator("#c00").FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("c11", await Active(page));
+        Assert.Equal("c11", await FocusedId(page));
 
         // A render that replaces every row with new nodes, as a list re-rendered without
         // @key does: the focused cell is gone and focus falls to the page.
@@ -351,7 +348,7 @@ public class GridKeyboardTests : ScriptTestBase
 
         await Js.Run(page, "() => document.getElementById('c10').parentElement.remove()");
         await page.WaitForFunctionAsync("() => document.getElementById('c20').getAttribute('tabindex') === '0'");
-        Assert.Equal("after", await Active(page));
+        Assert.Equal("after", await FocusedId(page));
     }
 
     [Fact]
@@ -386,13 +383,13 @@ public class GridKeyboardTests : ScriptTestBase
 
         await page.Locator("#act").FocusAsync();
         await page.Keyboard.PressAsync("Enter");
-        Assert.Equal("edit", await Active(page));
+        Assert.Equal("edit", await FocusedId(page));
         await page.Keyboard.PressAsync("Enter");
         await page.WaitForFunctionAsync("() => document.activeElement.id === 'en'");
         Assert.True(await page.Locator("#eq").IsVisibleAsync());
         // In edit mode the row's controls are walked with Tab like a form's.
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("eq", await Active(page));
+        Assert.Equal("eq", await FocusedId(page));
         Assert.Null(await page.GetAttributeAsync("#save", "tabindex"));
 
         // Escape presses Cancel; the editor it was in is hidden, and its cell has the focus.
@@ -429,7 +426,7 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Keyboard.PressAsync("ArrowLeft");
         var cancelled = await page.EvaluateAsync<bool[]>("() => window.cancelled");
         Assert.Equal(new[] { true, true, false }, cancelled[1..]);
-        Assert.Equal("e02", await Active(page));
+        Assert.Equal("e02", await FocusedId(page));
         Assert.Equal(1, await page.EvaluateAsync<int>("() => document.getElementById('e02').selectionStart"));
     }
 
@@ -456,7 +453,7 @@ public class GridKeyboardTests : ScriptTestBase
         await page.Keyboard.PressAsync("Enter");
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('c02').hasAttribute('data-editing')"));
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("c12", await Active(page));
+        Assert.Equal("c12", await FocusedId(page));
         Assert.Empty(errors);
     }
 }

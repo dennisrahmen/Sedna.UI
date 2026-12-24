@@ -736,8 +736,6 @@ public class DragTests : ScriptTestBase
         <script>window.sorts = []; document.addEventListener('click', e => { const b = e.target.closest('.th-sort'); if (b) sorts.push(b.id); });</script>
         """;
 
-    private static Task<string> Focused(IPage page) => page.EvaluateAsync<string>("() => document.activeElement.id");
-
     [Theory]
     [InlineData("ltr")]
     [InlineData("rtl")]
@@ -827,7 +825,7 @@ public class DragTests : ScriptTestBase
         await page.Keyboard.PressAsync("Space");
 
         AssertDrop((await Log(page)).Single(l => l.Name == "sedna-drop"), "customer", "cols", "cols", index: 2, fromIndex: 0, keyboard: true);
-        Assert.Equal("h-customer", await Focused(page));
+        Assert.Equal("h-customer", await FocusedId(page));
         await AssertNothingLeftBehind(page);
     }
 
@@ -842,21 +840,21 @@ public class DragTests : ScriptTestBase
 
         // Enter is the grid's: it moves into the cell's sort button and picks nothing up.
         await page.Keyboard.PressAsync("Enter");
-        Assert.Equal("sort-state", await Focused(page));
+        Assert.Equal("sort-state", await FocusedId(page));
         Assert.Empty(await Log(page));
         await page.Keyboard.PressAsync("Escape");
-        Assert.Equal("h-state", await Focused(page));
+        Assert.Equal("h-state", await FocusedId(page));
 
         await page.Keyboard.PressAsync("Space");
         await Assertions.Expect(page.Locator("#h-state")).ToHaveAttributeAsync("data-dragging", "keyboard");
         // Back towards the start of the row, which is to the right in RTL; the focus stays.
         await page.Keyboard.PressAsync(dir == "rtl" ? "ArrowRight" : "ArrowLeft");
         await Assertions.Expect(page.Locator("#h-customer")).ToHaveAttributeAsync("data-drop-edge", "before");
-        Assert.Equal("h-state", await Focused(page));
+        Assert.Equal("h-state", await FocusedId(page));
         await page.Keyboard.PressAsync("Space");
 
         AssertDrop((await Log(page)).Single(l => l.Name == "sedna-drop"), "state", "cols", "cols", index: 0, fromIndex: 1, keyboard: true);
-        Assert.Equal("h-state", await Focused(page));
+        Assert.Equal("h-state", await FocusedId(page));
         // The grid is still the grid: the arrows move between cells again.
         await page.Keyboard.PressAsync("ArrowDown");
         Assert.Equal("TD", await page.EvaluateAsync<string>("() => document.activeElement.tagName"));

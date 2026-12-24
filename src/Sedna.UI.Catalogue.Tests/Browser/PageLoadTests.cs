@@ -13,10 +13,10 @@ namespace Sedna.UI.Catalogue.Tests;
 /// listener attached afterwards misses everything the parse produced.
 /// </remarks>
 [Collection(CatalogueAppCollection.Name)]
-[Trait(ScanKind.Name, ScanKind.Scan)]
 public class PageLoadTests(CatalogueAppFixture app)
 {
     [Fact]
+    [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task Every_page_loads_without_a_console_error()
     {
         if (app.NoBrowser) return;
@@ -81,7 +81,7 @@ public class PageLoadTests(CatalogueAppFixture app)
     {
         if (app.NoBrowser) return;
 
-        var route = RoutedPages.Scanned.FirstOrDefault(r => r != "/");
+        var route = RoutedPages.All.First(r => r != "/");
         if (route is null) return;
         var page = await app.Browser!.NewPageAsync();
         var failures = new List<string>();
@@ -113,6 +113,7 @@ public class PageLoadTests(CatalogueAppFixture app)
     }
 
     [Fact]
+    [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task Every_page_renders_its_examples_and_its_navigation()
     {
         if (app.NoBrowser) return;
@@ -167,6 +168,7 @@ public class PageLoadTests(CatalogueAppFixture app)
 
     [Theory]
     [MemberData(nameof(Viewports))]
+    [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task No_demo_spills_out_of_its_box(int width, string dir)
     {
         if (app.NoBrowser) return;

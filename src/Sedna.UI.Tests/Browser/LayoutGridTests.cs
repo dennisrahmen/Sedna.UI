@@ -297,9 +297,6 @@ public class LayoutGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    private static Task<double> Height(Microsoft.Playwright.IPage page, string id) =>
-        page.EvaluateAsync<double>("id => document.getElementById(id).getBoundingClientRect().height", id);
-
     [Theory]
     [InlineData("", false)]
     [InlineData("sedna-grid-24--dense", true)]

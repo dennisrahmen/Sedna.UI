@@ -9,7 +9,7 @@ namespace Sedna.UI.Tests;
 /// the length limit — each on a real page, with real keys and presses.
 /// </summary>
 [Collection(ClipboardCollection.Name)]
-public class EditorFeatureTests : ScriptTestBase
+public class EditorFeatureTests : EditorTestBase
 {
     private const string Bar = """
         <div class="editor-media-bar" data-editor-media-bar role="toolbar" aria-label="Media" hidden id="bar">
@@ -78,15 +78,6 @@ public class EditorFeatureTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('note')?.dataset.editorState === 'ready'");
         if (light) await Js.Run(page, "() => document.documentElement.setAttribute('data-variant', 'light')");
         return page;
-    }
-
-    private static Task<string> Html(IPage page) =>
-        page.EvaluateAsync<string>("() => sednaUi.editor.get('note').then(e => e.html())");
-
-    private static async Task<string> Value(IPage page)
-    {
-        await Js.Frames(page);
-        return await page.EvaluateAsync<string>("() => document.getElementById('note-value').value");
     }
 
     private const string Picture = """<p>Before <img src="https://example.com/chart.png" alt="Orders" width="480" height="300"> after, with enough words to wrap around a floated picture and show that the text goes on beside it.</p>""";

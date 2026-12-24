@@ -207,6 +207,29 @@ internal static class Assets
             .Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);
 
+    /// <summary>One part of the stylesheet as it is written, comments included.</summary>
+    public static string CssPart(string name) => File.ReadAllText(Path.Combine(ProjectDir, "css-parts", name));
+
+    /// <summary>The selectors of a selector list, split at the commas outside any bracket.</summary>
+    public static IEnumerable<string> SplitSelectors(string list)
+    {
+        var depth = 0;
+        var current = new System.Text.StringBuilder();
+        foreach (var c in list)
+        {
+            if (c == '(') depth++;
+            if (c == ')') depth--;
+            if (c == ',' && depth == 0)
+            {
+                if (current.ToString().Trim() is { Length: > 0 } s) yield return s;
+                current.Clear();
+                continue;
+            }
+            current.Append(c);
+        }
+        if (current.ToString().Trim() is { Length: > 0 } last) yield return last;
+    }
+
     /// <summary>Every custom property referenced through var().</summary>
     public static ISet<string> ReferencedCustomProperties(string css) =>
         Regex.Matches(css, @"var\(\s*(--[a-z0-9-]+)", RegexOptions.IgnoreCase)

@@ -116,8 +116,8 @@ public class ResponsiveTests
         // to the responsive arm means the narrow-screen rail is subtly broken, on a
         // width nobody develops at.
         // The rail of a collapsible group stands beside the group, in 20-frame-layouts.css.
-        var rail = Assets.StripComments(ReadPart("12-frame-collapsed-rail.css") + ReadPart("20-frame-layouts.css"));
-        var responsive = Assets.StripComments(ReadPart("19-frame-responsive.css"));
+        var rail = Assets.StripComments(Assets.CssPart("12-frame-collapsed-rail.css") + Assets.CssPart("20-frame-layouts.css"));
+        var responsive = Assets.StripComments(Assets.CssPart("19-frame-responsive.css"));
 
         // The rail part has no wrapper; the responsive part's rail is the one
         // @container style(--sedna-rail: forced) block, so its rules are read out of it.
@@ -137,9 +137,6 @@ public class ResponsiveTests
             + (missing.Count > 0 ? $"{Environment.NewLine}Only in the rail: {string.Join(", ", missing)}" : "")
             + (extra.Count > 0 ? $"{Environment.NewLine}Only in the responsive arm: {string.Join(", ", extra)}" : ""));
     }
-
-    private static string ReadPart(string name) =>
-        File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", name));
 
     /// <summary>
     /// Every individual selector in a block, with <paramref name="trigger"/> replaced

@@ -43,9 +43,6 @@ public class TreeGridTests : ScriptTestBase
         }
         """;
 
-    private static Task<string> Active(IPage page) =>
-        page.EvaluateAsync<string>("() => document.activeElement.id");
-
     private static Task<string[]> Shown(IPage page) =>
         page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#g tbody tr')].filter(r => !r.hidden).map(r => r.dataset.value)");
 
@@ -77,9 +74,9 @@ public class TreeGridTests : ScriptTestBase
         // One tab stop, as in any grid.
         await page.Locator("#before").FocusAsync();
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("t-ops", await Active(page));
+        Assert.Equal("t-ops", await FocusedId(page));
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("after", await Active(page));
+        Assert.Equal("after", await FocusedId(page));
         Assert.Empty(errors);
     }
 
@@ -94,32 +91,32 @@ public class TreeGridTests : ScriptTestBase
         await page.Keyboard.PressAsync("ArrowRight");
         Assert.Equal("true", await Attr(page, "network", "aria-expanded"));
         Assert.Equal(["ops", "network", "core", "edge", "support", "finance"], await Shown(page));
-        Assert.Equal("t-network", await Active(page));
+        Assert.Equal("t-network", await FocusedId(page));
 
         // On an open branch → is the grid's: it moves to the next cell.
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("n-network", await Active(page));
+        Assert.Equal("n-network", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("t-network", await Active(page));
+        Assert.Equal("t-network", await FocusedId(page));
 
         // ↓ is the grid's too, into the branch.
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("t-core", await Active(page));
+        Assert.Equal("t-core", await FocusedId(page));
 
         // ← on a leaf goes up to its parent; on the open parent it closes it.
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("t-network", await Active(page));
+        Assert.Equal("t-network", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowLeft");
         Assert.Equal("false", await Attr(page, "network", "aria-expanded"));
         Assert.Equal(["ops", "network", "support", "finance"], await Shown(page));
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("t-ops", await Active(page));
+        Assert.Equal("t-ops", await FocusedId(page));
 
         // At the top, with no parent, ← is the grid's and stays put on the first column.
         await page.Keyboard.PressAsync("ArrowLeft");
         Assert.Equal("false", await Attr(page, "ops", "aria-expanded"));
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("t-ops", await Active(page));
+        Assert.Equal("t-ops", await FocusedId(page));
 
         var names = (await Log(page)).EnumerateArray()
             .Select(e => $"{e.GetProperty("name").GetString()}:{e.GetProperty("on").GetString()}:{e.GetProperty("detail").GetProperty("item").GetString()}")
@@ -140,9 +137,9 @@ public class TreeGridTests : ScriptTestBase
         await page.Keyboard.PressAsync("ArrowLeft");
         Assert.Equal("true", await Attr(page, "network", "aria-expanded"));
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("t-core", await Active(page));
+        Assert.Equal("t-core", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("t-network", await Active(page));
+        Assert.Equal("t-network", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowRight");
         Assert.Equal("false", await Attr(page, "network", "aria-expanded"));
 
@@ -168,7 +165,7 @@ public class TreeGridTests : ScriptTestBase
         await page.Locator("#n-edge").FocusAsync();
         await page.Locator("tr[data-value='network'] .tree-toggle").ClickAsync();
         Assert.Equal("false", await Attr(page, "network", "aria-expanded"));
-        Assert.Equal("t-network", await Active(page));
+        Assert.Equal("t-network", await FocusedId(page));
 
         // A leaf has no branch to toggle: Enter does nothing to it.
         await page.Locator("#t-support").FocusAsync();
