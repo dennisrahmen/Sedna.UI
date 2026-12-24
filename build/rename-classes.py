@@ -1626,7 +1626,7 @@ def main(argv):
             for f in findings:
                 line = bisect.bisect_right(starts, f.start)
                 print(json.dumps({"file": path, "line": line, "column": f.start - starts[line - 1] + 1,
-                                  "kind": f.kind, "name": f.old, "state": f.state, "says": message(f) if f.state in (BUILT, MAYBE) else f.name.describe()}, ensure_ascii=False))
+                                  "kind": f.kind, "name": f.old, "state": f.state, "likely": f.state == BUILT and bool(f.extra), "says": message(f) if f.state in (BUILT, MAYBE) else f.name.describe()}, ensure_ascii=False))
             continue
         new_text, remaining, count = rewrite(text, findings)
         for f in remaining:

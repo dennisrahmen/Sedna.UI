@@ -258,7 +258,7 @@ public class RenameFixtureTests
             var text = File.ReadAllText(file);
             foreach (var f in NameScanner.Scan(text, file, names))
                 found.Add($"{path}:{text.AsSpan(0, f.Start).Count('\n') + 1}:{f.Start - (f.Start == 0 ? -1 : text.LastIndexOf('\n', f.Start - 1))} "
-                    + $"{f.Kind} {f.Written} {f.State.ToString().ToLowerInvariant()} {(f.State is NameState.Built or NameState.Maybe ? f.Says : f.Name.Describe())}");
+                    + $"{f.Kind} {f.Written} {f.State.ToString().ToLowerInvariant()} {f.State == NameState.Built && f.Most} {(f.State is NameState.Built or NameState.Maybe ? f.Says : f.Name.Describe())}");
         }
         return [.. found.Order(StringComparer.Ordinal)];
     }
@@ -269,7 +269,7 @@ public class RenameFixtureTests
         {
             using var doc = JsonDocument.Parse(line);
             string Of(string name) => doc.RootElement.GetProperty(name).ToString();
-            return $"{Of("file")[2..]}:{Of("line")}:{Of("column")} {Of("kind")} {Of("name")} {Of("state")} {Of("says")}";
+            return $"{Of("file")[2..]}:{Of("line")}:{Of("column")} {Of("kind")} {Of("name")} {Of("state")} {Of("likely")} {Of("says")}";
         }).Order(StringComparer.Ordinal),
     ];
 
