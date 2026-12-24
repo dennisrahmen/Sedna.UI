@@ -22,15 +22,17 @@ What is rewritten, and nothing else:
   * a token in a stylesheet, a style attribute or a string that is the token;
   * an attribute on an element, in an attribute selector or in a string that is its name;
   * the id a <use href="#..."> of a state illustration points at;
+  * a value an attribute takes in another form, such as an id written with its #;
   * a member of the sednaUi global.
 
 A class is replaced whole, never as a prefix. One old class can become two: two words in a class
 list, one compound selector in a stylesheet. A class already there is not written twice. A class
-that became an attribute is taken out of the class list and the attribute is written on the element.
+that became an attribute is taken out of the class list and the attribute is written on the element;
+in a selector the class of the component is written with it, so the rule matches nothing else.
 
 What the script cannot decide it leaves alone and names with its file and line: a name a release
-removed (with what to use instead), a class completed at run time (badge-@tone), a string that may
-be a class, a C# member, and every place where the name stands as an id, an address or text.
+removed (with what to use instead), a class or an id completed at run time (badge-@tone), a string
+that may be a class, two values for one attribute, a C# member, and every place where the name stands as an id, an address or text.
 Running it twice changes nothing.
 
 --dry-run writes nothing and prints a unified diff of what would change. A file that is not UTF-8
@@ -76,6 +78,8 @@ class Name:
         self.kind, self.old, self.release, self.on = kind, old, release, frozenset(on)
         self.new, self.attributes, self.advice = [], [], []
         self.removed = self.changed = False
+        # The component a modifier belonged to, where what replaced it does not name the component.
+        self.base = None
 
     @property
     def renamed(self):
@@ -147,8 +151,15 @@ class Names:
                 + list(self.by_kind["attribute"].values()):
             attribute, _, value = name.old.partition("=")
             self.attributes.setdefault(attribute, []).append((value or None, name))
+        for changes in self.attributes.values():
+            changes.sort(key=lambda c: c[0] is None)       # a line for one value says more than the bare one
         self._words = {old for kind in ("class", "token", "id") for old in self.by_kind[kind]}
-        self._words.update(old for kind, old in self.beside if kind == "class")
+        # The classes that are the library's beside certain others only: word -> its names.
+        self.paired = {old: names for (kind, old), names in self.beside.items() if kind == "class"}
+        self._words.update(self.paired)
+        self._words.update(on for names in self.paired.values() for n in names for on in n.on)
+        if self.by_kind["id"]:
+            self._words.add("state-art")
         for attribute in self.attributes:
             self._words.update((attribute, camel(attribute)))
         # "ISednaUi.RevealAsync" is looked for as RevealAsync in a file that names the type.
@@ -171,6 +182,9 @@ class Names:
         if change.get("note"):
             name.advice.append(change["note"])
         siblings = change.get("new", [])
+        base, modifier, _ = change["old"].partition("--")
+        if change["kind"] == "class" and modifier and base and not any(n.startswith(base + "--") for n in siblings):
+            name.base = base
         steps = [(change["kind"], n) for n in siblings]
         if "attribute" in change:
             steps.append(("attribute", change["attribute"]))
@@ -204,6 +218,10 @@ class Names:
         return (not self._words.isdisjoint(words) or any(path <= words for path in self._paths)
                 or any(w.endswith("-") and self.starting(w)[0] for w in words))
 
+    def beside_one_of(self, word, others):
+        """What became of a class that is the library's beside certain others, when one of them is there."""
+        return next((n for n in self.paired.get(word, ()) if n.on & others), None)
+
     def starting(self, prefix):
         """The old classes a class completed at run time can be, and whether most of them are old."""
         if len(prefix) < 2 or not prefix.endswith("-"):
@@ -218,6 +236,12 @@ class Names:
 def camel(attribute):
     """"data-follow-resume" as a script reads it from dataset: followResume."""
     return re.sub(r"-([a-z])", lambda m: m.group(1).upper(), re.sub(r"^data-", "", attribute))
+
+
+def takes(old, value):
+    """Whether an attribute's value is the old one: any for None, and one that begins with # for "#*"."""
+    return old is None or old == value \
+        or (old.endswith("*") and value is not None and len(value) >= len(old) and value.startswith(old[:-1]))
 
 
 def valued(change, new):
@@ -256,9 +280,11 @@ SELECTOR = re.compile(r"""\s*[.\[][\w\s.#>+~,:()\[\]="'*^$|\\\x01-]+$""")
 SCRIPT_PATH = re.compile(r"\bsednaUi(?:\.[\w$]+)+")
 DATASET = re.compile(r"\.([A-Za-z]\w*)")
 BRACKET = re.compile(r"""\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*(?:\\?"([^"\]\\]*)\\?"|\\?'([^'\]\\]*)\\?'|([\w-]+))\s*)?[iIsS]?\s*\]""")
-BEFORE = re.compile(r"(?:[\w-]*(?:\.[\w-]+|\[[^\]\n]*\]|::?[\w-]+)*)$")
-AFTER = re.compile(r"(?:\.[\w-]+|\[[^\]\n]*\]|::?[\w-]+)*")
-CLASS_IN_COMPOUND = re.compile(r"\.([\w-]+)")
+CLASS_IN_SELECTOR = re.compile(r"\.([\w-]+)")
+SAME_ELEMENT = re.compile(r":(?:is|not|where|matches|-webkit-any|-moz-any)$", re.I)
+NEXT_STATEMENT = re.compile(r"[;{}]|,[^,]*=>")
+CALLED_LAST = re.compile(r"[\s@({$!]*(?:[\w$]+[?!]?\.)*([\w$]+)")
+SYMBOL = re.compile(r"""<symbol\b[^<>]*\bid\s*=\s*["']([^"']+)["']""")
 
 # What a string is, by the name it is assigned to or the call it is handed to.
 CLASS_NAME = re.compile(r"(?:class|classes|classname|classnames|classlist|css)$", re.I)
@@ -297,9 +323,28 @@ class Literal:
         self.content = self.where = ""
 
 
+class Group:
+    """What the strings of one class attribute, or of one statement, say together about an element's classes."""
+
+    def __init__(self):
+        self.words, self.near = set(), set()   # certainly on the element; named beside it
+        self.pending = []                       # a class that is the library's beside certain others only
+        self.holes, self.literals = [], []      # words only an expression knows; where class lists are written
+
+
+class Compound:
+    """The classes and attributes a selector asks of one element."""
+
+    def __init__(self):
+        self.classes, self.attributes = set(), []
+        self.outer, self.nested = None, False   # the compound its :is() or :not() stands in; whether it holds an &
+
+
 class Scanner:
     def __init__(self, text, path, names):
         self.text, self.names, self.found, self.shift = text, names, {}, 0
+        self.group, self.lone, self.loose, self.open = None, set(), [], []
+        self.art, self.drawn, self.computed, self._symbols = False, 0, None, None
         if not names.wanted(text):
             return
         lower = path.lower()
@@ -309,13 +354,16 @@ class Scanner:
             self.styles(text, 0, len(text), not lower.endswith(".css"))
         else:
             self.code(text, 0, len(text), lower.endswith(".cs"), False)
+        self.finish()
 
     def results(self):
         return [self.found[k] for k in sorted(self.found)]
 
     def add(self, start, end, kind, state, name, form="", extra=None, old=None):
         """The first answer for a place stands: the outer reading knows more than the inner one."""
-        start, end = start + self.shift, end + self.shift
+        self.put(start + self.shift, end + self.shift, kind, state, name, form, extra, old)
+
+    def put(self, start, end, kind, state, name, form="", extra=None, old=None):
         self.found.setdefault((start, kind), Finding(start, end, kind, old or name.old, state, name, form, extra))
 
     def inside(self, offset, scan, content, *arguments):
@@ -328,11 +376,14 @@ class Scanner:
 
     # ── A list of classes ──
 
-    def class_list(self, t, a, b, state, form="list", extra=None, joined=(False, False)):
+    def class_list(self, t, a, b, state, form="list", extra=None, joined=(False, False), elsewhere=False):
         """Every old class among the words of t[a:b]; a word that touches a hole is built."""
         words = [(m.start(), m.group(0)) for m in WORD.finditer(t, a, b)]
         extra = extra or [a]           # one object for the list, which groups its words
         whole = {w for _, w in words if HOLE not in w}
+        group = self.group
+        (group.words if state == USE else group.near).update(whole)
+        group.literals.append(a + self.shift)
         for at, word in words:
             name = self.names.old_class(word, whole)
             if joined[0] and at == a:
@@ -340,9 +391,50 @@ class Scanner:
             if joined[1] and at + len(word) == b:
                 self.built(at, word)
             elif HOLE in word:
-                self.built(at, word[:word.index(HOLE)])
+                if word.strip(HOLE):
+                    self.built(at, word[:word.index(HOLE)])
+                else:
+                    group.holes.append((at + self.shift, at + len(word) + self.shift))
             elif name:
                 self.add(at, at + len(word), "class", state, name, form, extra)
+            elif word in self.names.paired:
+                group.pending.append((at + self.shift, word, state, elsewhere))
+
+    def settle(self, group, written=None, tag=""):
+        """Every string of a class attribute or a statement is read: decides what one of them alone does not."""
+        for start, word, state, elsewhere in group.pending:
+            name = self.names.beside_one_of(word, group.words)
+            if not name:
+                name, state = self.names.beside_one_of(word, group.near), MAYBE
+            if name:
+                self.put(start, start + len(word), "class", state, name, "list", [start])
+            else:
+                self.lone.add(word)
+                if elsewhere:
+                    self.loose.append((start, word))
+        literals = sorted(group.literals)
+        for start, end in group.holes:
+            inside = bisect.bisect_left(literals, start)
+            if tag == "NavLink" or (inside < len(literals) and literals[inside] < end):
+                continue       # Blazor's own link marks itself; a string in the expression was judged by itself
+            for word in self.names.paired:
+                name = self.names.beside_one_of(word, group.words)
+                if name and not any(a.partition("=")[0] in (written or ()) for a in name.attributes):
+                    self.open.append((start, end, word, name))
+
+    def finish(self):
+        """What only the whole file can answer."""
+        if self.loose:
+            present = set(IDENT.findall(self.text))
+            for start, word in self.loose:
+                name = self.names.beside_one_of(word, present)
+                if name:
+                    self.put(start, start + len(word), "class", MAYBE, name, "list", [start])
+        for start, end, word, name in self.open:
+            shown = self.text[start:end].splitlines()[0][:60]
+            called_last = CALLED_LAST.match(shown)
+            likely = word in self.lone or (called_last is not None and word in called_last.group(1).lower())
+            self.put(start, start + len(shown), "class", BUILT, name, "", likely, shown)
 
     def built(self, at, prefix):
         old, most = self.names.starting(prefix)
@@ -363,7 +455,8 @@ class Scanner:
     # ── Styles ──
 
     def styles(self, t, a, b, nested, quoted=False):
-        i = a
+        i, rule, filled, places = a, a, 0, None
+        above = [frozenset()]          # the classes of the element each open rule is about
         while i < b:
             c = t[i]
             if t.startswith("/*", i):
@@ -372,17 +465,35 @@ class Scanner:
                 i = past(t, "\n", i, b)
             elif c in "\"'":
                 i = past_quote(t, i, b)
+            elif c in "{};":
+                if c == "{" and i > a and t[i - 1] in "#@":
+                    filled += 1        # #{$name} and @{name} stand in a rule and open none
+                elif c == "}" and filled:
+                    filled -= 1
+                else:
+                    if c == "{":
+                        if t[rule:i].lstrip().startswith("@"):
+                            above.append(above[-1])
+                        else:
+                            places = places or self.compounds(t, rule, b, nested, above[-1])
+                            above.append(places[1])
+                    elif c == "}" and len(above) > 1:
+                        above.pop()
+                    rule, places = i + 1, None
+                i += 1
             elif c == "[":
                 m = BRACKET.match(t, i, b)
                 if m:
-                    self.bracket(t, a, b, m, quoted)
+                    places = places or self.compounds(t, rule, b, nested, above[-1])
+                    self.bracket(m, places[0].get(i) or Compound(), quoted)
                 i = m.end() if m else i + 1
             elif c == ".":
                 m = IDENT.match(t, i + 1, b)
                 if not m or m.group(0)[0].isdigit():
                     i += 1
                     continue
-                self.selector(t, a, b, i, m, nested, quoted)
+                places = places or self.compounds(t, rule, b, nested, above[-1])
+                self.selector(t, a, b, i, m, places[0].get(i) or Compound(), nested, quoted)
                 i = m.end()
             else:
                 m = IDENT.match(t, i, b)
@@ -396,39 +507,101 @@ class Scanner:
                 if m.group(0).lower() == "url" and t.startswith("(", i):
                     i = past(t, ")", i, b)
 
-    def selector(self, t, a, b, dot, m, nested, quoted):
+    @staticmethod
+    def compounds(t, i, b, nested, above):
+        """The selector that starts at i: the compound at each "." and "[", and the classes of what it is about.
+
+        :is() and :not() ask of the same element, and so does & in a nested rule.
+        """
+        places, made, subjects = {}, [], []
+        frames = []                    # an open bracket: the compound it stands in, and whether it is about the same element
+        current, gap = Compound(), False
+        made.append(current)
+
+        def subject():
+            if frames and frames[-1][1]:
+                current.outer = frames[-1][0]
+            elif not frames:
+                subjects.append(current)
+
+        while i < b:
+            c = t[i]
+            if c in "\"'":
+                i = past_quote(t, i, b)
+            elif t.startswith("/*", i):
+                i = past(t, "*/", i + 2, b)
+            elif nested and t.startswith("//", i):
+                i = past(t, "\n", i, b)
+            elif t.startswith("#{", i) or t.startswith("@{", i):
+                i = past(t, "}", i, b)
+            elif c in "{};":
+                break
+            elif c.isspace() or c in ">+~":
+                i, gap = i + 1, True
+            elif c == "(":
+                frames.append((current, SAME_ELEMENT.search(t[max(0, i - 12):i]) is not None))
+                current, gap, i = Compound(), False, i + 1
+                made.append(current)
+            elif c == ")":
+                subject()
+                if frames:
+                    current = frames.pop()[0]
+                gap, i = False, i + 1
+            elif c == ",":
+                subject()
+                current, gap, i = Compound(), False, i + 1
+                made.append(current)
+            else:
+                if gap:
+                    current, gap = Compound(), False
+                    made.append(current)
+                if c == "&":
+                    current.nested = True
+                m = BRACKET.match(t, i, b) if c == "[" else IDENT.match(t, i + 1, b) if c == "." else IDENT.match(t, i, b)
+                if c in ".[" and m:
+                    places[i] = current
+                    if c == ".":
+                        current.classes.add(m.group(0))
+                    else:
+                        current.attributes.append((m.group(1), next((m.group(g) for g in (3, 4, 5) if m.group(g) is not None), None)))
+                i = m.end() if m else i + 1
+        subject()
+        # A compound is made after the one it stands in, so one pass hands the classes down.
+        for compound in made:
+            if compound.nested:
+                compound.classes |= above
+            if compound.outer:
+                compound.classes |= compound.outer.classes
+        return places, frozenset().union(*(s.classes for s in subjects))
+
+    def selector(self, t, a, b, dot, m, compound, nested, quoted):
         word, end = m.group(0), m.end()
         if end < b and (t.startswith("#{", end) or t.startswith("@{", end) or t[end] == HOLE):
             self.built(m.start(), word)
             return
-        compound = compound_around(t, a, b, dot, end)
-        beside = frozenset(CLASS_IN_COMPOUND.findall(compound))
-        name = self.names.old_class(word, beside)
+        name = self.names.old_class(word, compound.classes)
         if not name:
             return
         line = t[max(a, t.rfind("\n", a, dot) + 1):dot]
         form = "extend" if nested and "@extend" in line else "selector"
-        self.add(m.start(), end, "class", USE, name, form, (beside, compound, quoted))
+        self.add(m.start(), end, "class", USE, name, form, (compound, quoted))
 
-    def bracket(self, t, a, b, m, quoted):
+    def bracket(self, m, compound, quoted):
         attribute, operator = m.group(1), m.group(2)
         group = next((g for g in (3, 4, 5) if m.group(g) is not None), 0)
         value = m.group(group) if group else None
         if attribute == "class":
             word = (value or "").strip()
             at = m.start(group) + (value or "").find(word)
-            name = self.names.by_kind["class"].get(word)
+            name = self.names.old_class(word, compound.classes)
             if name:
                 self.add(at, at + len(word), "class", USE if operator == "~=" else MAYBE, name, "bracket",
-                         (m.start() + self.shift, m.end() + self.shift, quoted))
+                         (m.start() + self.shift, m.end() + self.shift, compound, quoted))
             elif operator in ("*=", "^="):
                 self.built(at, word)
             return
-        beside = None
         for old_value, name in self.names.attributes.get(attribute, ()):
-            if name.on and beside is None:
-                beside = set(CLASS_IN_COMPOUND.findall(compound_around(t, a, b, m.start(), m.end())))
-            if (not name.on or name.on & beside) and (old_value is None or old_value == value):
+            if (not name.on or name.on & compound.classes) and takes(old_value, value):
                 span = (m.start(group) + self.shift, m.end(group) + self.shift) if group else None
                 self.add(m.start(1), m.end(1), "attribute", USE, name, "attribute", (span, False))
 
@@ -519,6 +692,7 @@ class Scanner:
         """One start tag from its "<": its name, where it ends, and whether it closes itself."""
         m = TAG.match(t, start + 1, b)
         tag, i, closed, attributes = m.group(0), m.end(), False, []
+        outer = self.group
         while True:
             i = past_space(t, i, b)
             if i >= b:
@@ -547,10 +721,18 @@ class Scanner:
             i = past_space(t, equals + 1, b)
             quote = escape if escape and t.startswith(escape, i) else t[i] if i < b and t[i] in "\"'" else ""
             first = i + len(quote)
+            self.group = Group() if is_class_attribute(name) else None
+            self.drawn, self.computed = 0, None
             value, end = self.value(t, first, b, quote, razor, name, tag)
             i = min(b, end + len(quote))
-            attributes.append((name, at, (first, end, value, i)))
-        self.attributes(t, tag, start, attributes, bool(escape))
+            attributes.append((name, at, (first, end, value, i, self.group)))
+            if is_use(tag, name):
+                self.drawing(t, first, end, value)
+        self.group = None
+        self.attributes(t, tag, attributes, bool(escape))
+        self.group = outer
+        if tag.lower() == "svg":
+            self.art = "state-art" in t[start:i]
         return tag, i, closed
 
     def value(self, t, i, b, quote, razor, name, tag):
@@ -565,7 +747,7 @@ class Scanner:
             self.code(t, i, end, True, True)
             return HOLE * (end - i), end
         in_class = is_class_attribute(name)
-        in_use = tag.lower() == "use" and name.lower() in ("href", "xlink:href")
+        in_use = is_use(tag, name)
         read = []
         while i < b and not (quote and t.startswith(quote, i)):
             if razor and t[i] == "@" and not t.startswith("@@", i):
@@ -580,7 +762,7 @@ class Scanner:
                 i += step
         return "".join(read), i
 
-    def attributes(self, t, tag, start, attributes, in_string):
+    def attributes(self, t, tag, attributes, in_string):
         on, written = set(), {}
         for name, _, value in attributes:
             written[name.lower()] = value[2] if value else None
@@ -591,36 +773,59 @@ class Scanner:
             for old_value, change in self.names.attributes.get(name, ()):
                 if change.on and not change.on & on:
                     continue
-                if old_value is not None and (value is None or value[2] != old_value):
+                if not takes(old_value, value[2] if value else None):
                     continue
                 span = (value[0] + self.shift, value[1] + self.shift) if value else None
                 self.add(at, at + len(name), "attribute", USE, change, "attribute", (span, True))
             if value is None:
                 continue
-            first, _, content, past_value = value
+            first, _, content, past_value, group = value
             if is_class_attribute(name):
                 form = "attribute" if lower == "class" and not in_string else "list"
-                self.inside(first, self.class_list, content, USE, form, [written, past_value + self.shift])
+                self.group = group
+                self.inside(first, self.class_list, content, USE, form, [written, past_value + self.shift, tag])
+                self.settle(group, written if lower == "class" else None, tag)
+                self.group = None
             elif lower.endswith("style") and "-" not in name:
                 self.inside(first, self.styles, content, False)
-            elif tag.lower() == "use" and lower in ("href", "xlink:href"):
-                if content.startswith("#"):
-                    self.symbol(t, start, first + 1, content[1:])
+            elif is_use(tag, name):
+                pass           # read as its value was
             elif lower.startswith("on") and name == lower and HOLE not in content:
                 self.inside(first, self.code, content, False, False)      # an event attribute of HTML
             else:
                 self.inside(first, self.plain_text, content)
 
-    def symbol(self, t, start, at, symbol):
-        """The id a <use> points at, inside a state illustration whose symbol the library writes."""
+    def drawing(self, t, first, end, content):
+        """The id a <use> points at, or that an expression completes it at run time."""
+        if content.startswith("#") and HOLE not in content:
+            self.symbol(first + 1, content[1:])
+            return
+        if HOLE not in content or content[0] not in "#" + HOLE or not self.art:
+            return
+        prefix = content[1:content.index(HOLE)] if content[0] == "#" else self.computed
+        if prefix is None and self.drawn:
+            return             # every drawing the expression names is written out
+        old = sorted(o for o in self.names.by_kind["id"] if o.startswith(prefix or ""))
+        if not old:
+            return
+        # A file that writes the ids of today, and no old one, was converted.
+        words = set(IDENT.findall(self.text))
+        ids = self.names.by_kind["id"]
+        if any(n in words for name in ids.values() for n in name.new) \
+                and not any(quote + o + quote in self.text for o in ids for quote in "\"'"):
+            return
+        shown = t[first:end].splitlines()[0][:60]
+        self.add(first, first + len(shown), "id", BUILT, ids[old[0]], "", True, shown)
+
+    def symbol(self, at, symbol):
+        """An id written out, inside a state illustration whose symbol the library writes."""
         name = self.names.by_kind["id"].get(symbol)
-        if not name:
+        if not name or not self.art:
             return
-        svg = t.rfind("<svg", 0, start)
-        if svg < 0 or "state-art" not in t[svg:past(t, ">", svg, len(t))]:
-            return
+        if self._symbols is None:
+            self._symbols = set(SYMBOL.findall(self.text))
         # A page that declares a symbol of that id points at its own.
-        if not re.search(r"""<symbol\b[^>]*\bid\s*=\s*["']""" + re.escape(symbol) + r"""["']""", self.text):
+        if symbol not in self._symbols:
             self.add(at, at + len(symbol), "id", USE, name, "plain")
 
     # ── C# and JavaScript ──
@@ -687,8 +892,13 @@ class Scanner:
         for first, end, char in blanks:
             mask[first - a:end - a] = char * (end - first)
         mask = "".join(mask)
-        previous = None
+        previous, shared = None, self.group
+        group = shared or Group()
         for literal in literals:
+            if shared is None and previous is not None and NEXT_STATEMENT.search(mask, previous.close - a, literal.open - a):
+                self.settle(group)
+                group = Group()
+            self.group = group
             content = t[literal.start:literal.end]
             for first, end, _ in literal.holes:
                 content = content[:first - literal.start] + HOLE * (end - first) + content[end - literal.start:]
@@ -698,6 +908,9 @@ class Scanner:
             for first, end, inner in literal.holes:
                 self.code(t, inner, max(inner, end - 1), cs, razor, "", classy)
             previous = literal
+        self.group = shared
+        if shared is None:
+            self.settle(group)
         return after
 
     def judge(self, t, literal, joined, in_use):
@@ -708,15 +921,21 @@ class Scanner:
             self.inside(at, self.markup, content, False, False, literal.escape)
             return False
         if in_use and content.startswith("#"):
-            self.symbol(t, literal.open, at + 1, content[1:])
+            if HOLE in content or joined[1]:
+                self.computed = content[1:].partition(HOLE)[0]
+            else:
+                self.drawn += 1
+                self.symbol(at + 1, content[1:])
             return False
         if where == "selector" or (where in ("", "name") and SELECTOR.match(content)):
             self.inside(at, self.styles, content, False, True)
+            self.group.near.update(CLASS_IN_SELECTOR.findall(content))
             return False
         self.other_names(content, at, word, where)
-        if where in ("class", "tokens", "token"):
+        if where in ("class", "classes", "tokens", "token"):
             # classList takes one class to an argument, and only add and remove take several.
-            self.inside(at, self.class_list, content, USE, "list" if where == "class" else where, None, joined)
+            self.inside(at, self.class_list, content, USE, where if where.startswith("token") else "list", None, joined,
+                        where != "class")
             return True
         words = content.split()
         classes = self.names.by_kind["class"]
@@ -731,6 +950,9 @@ class Scanner:
             if any("-" in w for w in words) and (len(words) == 1 or any("-" in w and w not in classes for w in words)):
                 self.inside(at, self.class_list, content, MAYBE, "list", None, joined)
                 return False
+            for m in WORD.finditer(content):
+                if m.group(0) in self.names.paired:
+                    self.group.pending.append((at + m.start() + self.shift, m.group(0), MAYBE, False))
         self.inside(at, self.plain_text, content)
         return False
 
@@ -784,8 +1006,9 @@ class Scanner:
 def context(mask, start, end, previous, offset, in_class, call):
     """What the string at mask[start:end] is, and whether it is joined to what stands before and after.
 
-    "class", "tokens" and "token" (arguments of a classList call), "selector", "name" (of an attribute), "other" (an id, an address, a key, text), or ""
-    where the code does not say.
+    "class"; "classes" (of an addClass call), "tokens" and "token" (arguments of a classList call), where
+    the element is not in the string; "selector"; "name" (of an attribute); "other" (an id, an address, a
+    key, text); or "" where the code does not say.
     """
     last, after = start, past_space(mask, end, len(mask))
     while last > 0 and mask[last - 1].isspace():
@@ -887,7 +1110,9 @@ def called(path, previous, paren, offset):
         return "name" if first else "other"
     if SELECTOR_CALL.search(name):
         return "selector"
-    if CLASS_NAME.search(name) or re.match(r"(?:add|remove|has|toggle|set)class", name, re.I):
+    if re.match(r"(?:add|remove|has|toggle|set)class", name, re.I):
+        return "classes"
+    if CLASS_NAME.search(name):
         return "class"
     if OTHER_CALL.search(name):
         return "other"
@@ -995,17 +1220,16 @@ def past_quote(t, i, b):
     return i + 1
 
 
-def compound_around(t, a, b, start, end):
-    """The compound selector around t[start:end], without that part."""
-    return BEFORE.search(t[max(a, start - 300):start]).group(0) + " " + AFTER.match(t, end, b).group(0)
-
-
 def is_word(c):
     return c.isalnum() or c == "_"
 
 
 def is_class_attribute(name):
     return name.lower().endswith("class") and "-" not in name and ":" not in name
+
+
+def is_use(tag, name):
+    return tag.lower() == "use" and name.lower() in ("href", "xlink:href")
 
 
 # ── The rewrite ──────────────────────────────────────────────────────────────────────
@@ -1034,13 +1258,10 @@ def rewrite(text, findings):
                 edits += edit
                 done += 1
     for group in lists.values():
-        for f in group:
-            edit = replace_word(f, group, text)
-            if edit is None:
-                left.append(f)
-            else:
-                edits += edit
-                done += 1
+        changed, by_hand = replace_list(group, text)
+        edits += changed
+        left += by_hand
+        done += len(group) - len(by_hand)
     for start, end, new in sorted(edits, key=lambda e: (e[0], e[1]), reverse=True):
         text = text[:start] + new + text[end:]
     return text, sorted(left, key=lambda f: f.start), done
@@ -1050,17 +1271,16 @@ def replace_one(f, text):
     name = f.name
     if f.kind == "class":
         if f.form == "selector":
-            beside, brackets, quoted = f.extra
-            new = "".join("." + n for n in name.new if n not in beside)
-            for attribute in name.attributes:
-                if "[" + attribute.partition("=")[0] not in brackets:
-                    new += selector_of(attribute, quoted)
-            return [(f.start - 1, f.end, new)] if new or beside else None
+            compound, quoted = f.extra
+            new = "".join("." + n for n in name.new if n not in compound.classes)
+            stated = state_in(name, compound, quoted)
+            return None if stated is None else [(f.start - 1, f.end, stated[0] + new + stated[1])]
         if f.form == "bracket":
-            start, end, quoted = f.extra
+            start, end, compound, quoted = f.extra
             mark = "" if quoted else '"'
             new = "".join(f"[class~={mark}{n}{mark}]" for n in name.new)
-            return [(start, end, new + "".join(selector_of(a, quoted) for a in name.attributes))]
+            stated = state_in(name, compound, quoted)
+            return None if stated is None else [(start, end, stated[0] + new + stated[1])]
         if len(name.new) == 1 and not name.attributes:      # @extend takes one class
             return [(f.start, f.end, name.new[0])]
         return None
@@ -1072,7 +1292,14 @@ def replace_one(f, text):
             return [(f.start, f.end, camel(new))]
         span, on_element = f.extra
         edits = [(f.start, f.end, new)]
-        if value and span:
+        old_value = name.old.partition("=")[2]
+        if old_value.endswith("*") and value.endswith("*"):
+            # What stands before the name changes, and the name stays. More than a name is left to a person.
+            rest = text[span[0] + len(old_value) - 1:span[1]]
+            if not (IDENT.fullmatch(rest) or rest.startswith("@")):
+                return None
+            edits.append((span[0], span[0] + len(old_value) - 1, value[:-1]))
+        elif value and span:
             edits.append((span[0], span[1], value))
         elif value:
             return None
@@ -1082,43 +1309,84 @@ def replace_one(f, text):
     return None
 
 
-def replace_word(f, group, text):
-    """One word of a class list. What the class became is not written twice."""
-    name = f.name
-    edits = []
-    if name.attributes:
+def state_in(name, compound, quoted):
+    """What a selector says in place of the class: the component, and the attributes. None when it is not certain."""
+    if name.attributes and not (name.base or name.on or name.new):
+        return None            # the attribute alone would match every component that has it
+    base = "." + name.base if name.base and name.base not in compound.classes else ""
+    attributes = ""
+    for attribute in name.attributes:
+        key, _, value = attribute.partition("=")
+        there = [v for k, v in compound.attributes if k == key and v is not None]
+        if value and there and value not in there:
+            return None
+        if value not in there and (value or not any(k == key for k, _ in compound.attributes)):
+            attributes += selector_of(attribute, quoted)
+    return base, attributes
+
+
+LINKS = {"a", "area", "navlink"}
+
+
+def replace_list(group, text):
+    """The old words of one class list. What a class became is not written twice, nor is an attribute."""
+    left = []
+    in_attribute = group[0].form == "attribute"
+    for f in group:
+        attributes = f.name.attributes
+        if not attributes:
+            continue
         # Only an element's own class attribute has a place to write an attribute.
-        if f.form != "attribute" or len(name.attributes) > 1:
-            return None
-        attribute, _, value = name.attributes[0].partition("=")
-        written, end = f.extra
-        if attribute.lower() not in written:
-            edits.append((end, end, f' {attribute}="{value}"' if value else f" {attribute}"))
-        elif value and written[attribute.lower()] != value:
-            return None
-    first = max((text.rfind(c, 0, f.start) for c in "\"'`"), default=-1) + 1
-    last = min((n for n in (text.find(c, f.end) for c in "\"'`") if n >= 0), default=len(text))
-    # Every other word of the same list, each with what it becomes.
-    beside = set(text[first:f.start].split() + text[f.end:last].split())
-    beside -= {g.old for g in group}
-    for g in group:
-        if g.start < f.start:
-            beside.update(g.name.new)
-    words = [n for n in name.new if n not in beside]
-    new = " ".join(words)
-    if len(words) > 1 and f.form in ("tokens", "token"):
-        quote = text[f.start - 1]
-        if f.form == "token" or text[f.end:f.end + 1] != quote:
-            return None
-        new = f"{quote}, {quote}".join(words)
-    start, end = f.start, f.end
-    if not new:
-        # The word goes, and one space with it.
+        if not in_attribute or len(attributes) > 1:
+            left.append(f)
+            continue
+        written, _, tag = f.extra
+        key, _, value = attributes[0].partition("=")
+        others = {a for g in group for a in g.name.attributes if a.partition("=")[0] == key}
+        # Two values for one attribute, one that says something else already, and a current page that is no link.
+        if len(others) > 1 or (value and written.get(key, value) != value) \
+                or (attributes[0] == "aria-current=page" and tag.lower() not in LINKS):
+            left.append(f)
+
+    edits, gone, attributes, beside = [], [], [], set()
+    olds = {g.old for g in group}
+    for f in group:
+        if f in left:
+            continue
+        first = max((text.rfind(c, 0, f.start) for c in "\"'`"), default=-1) + 1
+        last = min((n for n in (text.find(c, f.end) for c in "\"'`") if n >= 0), default=len(text))
+        there = set(text[first:f.start].split() + text[f.end:last].split()) - olds
+        words = [n for n in f.name.new if n not in there and n not in beside]
+        new = " ".join(words)
+        if len(words) > 1 and f.form in ("tokens", "token"):
+            quote = text[f.start - 1]
+            if f.form == "token" or text[f.end:f.end + 1] != quote:
+                left.append(f)
+                continue
+            new = f"{quote}, {quote}".join(words)
+        beside.update(f.name.new)
+        attributes += [a for a in f.name.attributes if a not in attributes]
+        if new:
+            edits.append((f.start, f.end, new))
+        elif gone and text[gone[-1][1]:f.start].isspace():
+            gone[-1] = (gone[-1][0], f.end)
+        else:
+            gone.append((f.start, f.end))
+    for start, end in gone:
+        # The words go, and one space beside them.
+        new = ""
         if text[end:end + 1].isspace():
             end += 1
         elif text[start - 1:start].isspace():
             start -= 1
-    return edits + [(start, end, new)]
+        elif text[start - 1:start] == "=":
+            new = '""'         # a value without quotes cannot be empty
+        edits.append((start, end, new))
+    if attributes:
+        written, end, _ = group[0].extra
+        pairs = [a.partition("=") for a in attributes if a.partition("=")[0] not in written]
+        edits.append((end, end, "".join(f' {key}="{value}"' if value else f" {key}" for key, _, value in pairs)))
+    return edits, left
 
 
 # ── The run ──────────────────────────────────────────────────────────────────────────
@@ -1225,7 +1493,11 @@ def main(argv):
             print(f"{path}: not UTF-8, so it was left alone. Save it as UTF-8 and run this again.", file=sys.stderr)
             unread += 1
             continue
-        findings = Scanner(text, path, names).results()
+        try:
+            findings = Scanner(text, path, names).results()
+        except RecursionError:
+            left.append((USE, f"{path}:1:1: nested too deep to be read, so nothing in it was changed. Check it by hand."))
+            continue
         starts = [0] + [m.end() for m in re.finditer("\n", text)]
         if args.findings:
             for f in findings:

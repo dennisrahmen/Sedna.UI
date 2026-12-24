@@ -143,6 +143,9 @@ internal sealed class AgentText(IHttpClientFactory clients, ILogger<AgentText> l
             .Append(CatalogueLinks.Mcp).Append(" answers the same content by search.\n");
         foreach (var page in pages.Where(p => p is not null))
             text.Append("\n\n").Append(page);
+        var missing = CataloguePages.All.Where((_, i) => pages[i] is null).Select(p => MarkdownUrl(p.Route)).ToList();
+        if (missing.Count > 0)
+            text.Append("\n\n> Not in this file, because the page could not be read just now: ").AppendJoin(", ", missing).Append(".\n");
 
         var full = text.ToString();
         // A page that failed is not kept, so the next request tries it again.

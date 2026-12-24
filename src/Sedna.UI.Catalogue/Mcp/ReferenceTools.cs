@@ -67,6 +67,9 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
         var target = main || to is null ? versions.LatestRelease : to;
         versions.For(target);
 
+        if (VersionEnvelope.Compare(target, versions.LatestRelease) > 0)
+            throw new McpException(
+                $"{target} is no release: the latest is {versions.LatestRelease}. Omit to for that one, or pass \"main\" for what is merged and in no release yet.");
         if (VersionEnvelope.Compare(from, target) > 0)
             throw new McpException($"from ({from}) is newer than to ({target}). Pass the older version as from.");
 
@@ -162,7 +165,8 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
             var name = raw.Trim();
             var isScript = name.StartsWith("sednaUi.", StringComparison.Ordinal) || (name.Length > 0 && char.IsLower(name[0]));
 
-            if (isScript && api.ScriptRow(name) is { } row)
+            // A function of a member that stays may be gone: its row says nothing about it.
+            if (isScript && Renames.Member(name) is null && api.ScriptRow(name) is { } row)
             {
                 script.Add(new
                 {
@@ -179,11 +183,11 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
             IReadOnlyList<ApiMember> members = isScript ? [] : api.Csharp(name);
             if (members.Count == 0)
             {
-                var gone = OldMember(name, isScript);
+                var gone = Renames.Member(name);
                 missing.Add(new
                 {
                     name,
-                    nearest = gone is null ? SearchText.Nearest(name, api.AllNames()) : [],
+                    nearest = gone is null ? NearNames(name) : [],
                     note = gone is not null ? gone.Describe() : isScript
                         ? "No member of the sednaUi global by that name. docs/architecture.md lists them all."
                         : "The library exports no type or member by that name.",
@@ -205,6 +209,7 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
                     parameters = member.Parameters,
                     returns = member.Returns,
                     since = since ?? "unreleased",
+                    changed = Renames.ChangedSince("csharp", member.Name, installedVersion, versions),
                     usedByExamples = index.Examples
                         .Where(e => e.Members.Contains(member.Name, StringComparer.Ordinal)
                                     || e.Members.Contains(bare, StringComparer.Ordinal))
@@ -222,9 +227,12 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
         };
     }
 
-    /// <summary>What became of a member no longer there, by its full name or by its own.</summary>
-    private static RenamedName? OldMember(string name, bool isScript) =>
-        isScript
-            ? Renames.Of("script", name.StartsWith("sednaUi.", StringComparison.Ordinal) ? name : "sednaUi." + name)
-            : Renames.Of("csharp", name) ?? Renames.Between(_ => true).Members.GetValueOrDefault(name)?.Select(m => m.Name).FirstOrDefault(n => !n.Changed);
+    /// <summary>The names a wrong one may have meant: the nearest whole, and the members whose own name is near.</summary>
+    private List<string> NearNames(string name)
+    {
+        static string Own(string full) => full[(full.LastIndexOf('.') + 1)..];
+        var all = api.AllNames().ToList();
+        var members = SearchText.Nearest(Own(name), all.Select(Own).Distinct(StringComparer.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        return SearchText.Nearest(name, all).Concat(all.Where(n => members.Contains(Own(n)))).Distinct(StringComparer.Ordinal).Take(5).ToList();
+    }
 }

@@ -41,7 +41,7 @@ The package carries the maps under `tooling/renames/`, and `release.yml` attache
 |---|---|
 | `class` | without its dot |
 | `token` | with its dashes |
-| `attribute` | `name`, or `name=value` when one value alone changed |
+| `attribute` | `name`, or `name=value` when one value alone changed; `name=#*` is every value that begins with a `#`, and `name=*` in `new` the same without it |
 | `id` | an id the library writes into the page, without `#`: the symbols of the state illustrations |
 | `csharp` | `Type.Member`, or `Type` for a whole type |
 | `script` | the path from the global: `sednaUi.graph.release` |
@@ -51,7 +51,7 @@ Each line has one answer:
 | Key | Says | The script | The build |
 |---|---|---|---|
 | `new` | The names to write now. A class may become several, which together look the same; anything else becomes one. | changes it, C# members apart | `SEDNAUI001` |
-| `attribute` | The attribute that replaces a class, `name` or `name=value`. It may stand beside `new`. | changes it in a class attribute and a selector, reports it in code | `SEDNAUI001` |
+| `attribute` | The attribute that replaces a class, `name` or `name=value`. It may stand beside `new`. | changes it in a class attribute and a selector, where it writes the component with it, and reports it in code | `SEDNAUI001` |
 | `removed` | Nothing replaces it by name. One sentence on what to use. | reports it | `SEDNAUI002` |
 | `changed` | The name stays and means something else. One sentence on what to write. | reports it | nothing: a build cannot tell a changed use from an old one |
 
@@ -69,7 +69,8 @@ which the same element has to carry. A word an app also uses for itself, such as
 
 `RenameMapTests` holds the maps to the format, to the library as it is and to the class history.
 `RenameFixtureTests` runs the script and the check over `src/Sedna.UI.Tests/Packaging/RenameFixture/`, a small app with every
-place a name can stand.
+place a name can stand. `cases.txt` beside it says what an old name means case by case, and holds the script, the check and
+`check_markup` to one answer: a new reading of a name is a case there first.
 
 ## Where a name is written
 
@@ -82,5 +83,11 @@ and skip `bin`, `obj`, `node_modules`, `.git`, `wwwroot/lib`, minified and gener
   or holds several words of which another is a class of the library;
 - a token, an attribute, a `sednaUi` path, and a state illustration's `<use href="#…">`.
 
-A class completed at run time (`badge-@tone`) and a lone string that may be a class are reported and left alone. An id, an
+`on` is judged by everything that is known of the element: all words of its `class` attribute, those inside an expression
+with them; the other strings of the statement; the whole compound of a selector, with what is around an `:is()` or a `:not()`
+and the rule an `&` stands for. An expression beside such a class that shows nothing (`class="nav-link @Active()"`) is reported:
+by the script always, by the build and `check_markup` where its name or the file says that it writes the old class.
+
+A class or an illustration's id completed at run time (`badge-@tone`, `#@art`), a lone string that may be a class and two values
+for one attribute are reported and left alone. An id, an
 address, a key, a comparison, a comment and a sentence are never changed. A class put together by SCSS nesting (`&-go`) is not seen.

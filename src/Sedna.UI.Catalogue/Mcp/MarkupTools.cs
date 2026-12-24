@@ -32,10 +32,12 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
     private const int MaxPossible = 12;
 
     private static readonly Regex VariableUse = new(@"var\(\s*(--[a-zA-Z][\w-]*)", RegexOptions.Compiled);
-    private static readonly Regex VariableDeclaration = new(@"(--[a-zA-Z][\w-]*)\s*:", RegexOptions.Compiled);
-    private static readonly Regex StyleRule = new(@"([^{}]+)\{", RegexOptions.Compiled);
+    private static readonly Regex VariableDeclaration = new(@"(--[a-zA-Z][\w-]*)\s*:", RegexOptions.NonBacktracking);
     private static readonly Regex StyleClass = new(@"\.(-?[a-zA-Z][\w-]*)", RegexOptions.Compiled);
     private static readonly Regex LiteralColor = new(@"(?:^|;)\s*[a-z][a-z-]*\s*:[^;]*?(#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch)a?\()", RegexOptions.Compiled);
+    private static readonly Regex NamedColor = new(
+        @"(?:^|;)\s*(?:color|background|background-color|border(?:-[a-z]+)*|outline|outline-color|fill|stroke)\s*:(?:[^;(]*\s)?(?<name>white|black|red|green|blue|yellow|orange|purple|pink|brown|gray|grey|silver|navy|teal|maroon|olive|lime|aqua|cyan|magenta|gold|crimson|tomato)\s*(?:;|$|\s)",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     // Component libraries' tags, and the names an agent invents for a class-only library.
     private static readonly Regex OtherLibrary = new(@"^(?:Mud|Radzen|Sf|Fluent|Telerik|Matx?|Bit|Blazorise|Ant)[A-Z]\w*$", RegexOptions.Compiled);
@@ -53,8 +55,8 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
         Check HTML or Razor you wrote before you hand it over. Lists classes, icons and tokens the
         library does not have, with the nearest real one; old names of every kind (class, token,
         attribute, id, member) with what to write now; classes newer than installedVersion; a part outside its parent, a variant without its base
-        class, a class or role on the wrong element, a control without a name. ok is true only when
-        something was checked and nothing is wrong.
+        class, a class or role on the wrong element, a control without a name, an element that is never
+        closed, an id used twice. ok is true only when something was checked and nothing is wrong.
         """)]
     public object CheckMarkup(
         [Description("The HTML or Razor markup of one page or component, up to 64 KB.")]
@@ -77,8 +79,13 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
         // Every kind of old name, read as the class check of an app's build reads it.
         var old = Renames.In(markup, installedVersion, versions);
         var names = Classes(document, findings, installedVersion, old.Classes, IsApps);
-        var drawings = Renames.MissingStateArt(markup);
-        foreach (var fault in document.Faults) findings.Problem(fault.Rule, fault.Line, null, fault.Message);
+        var drawings = Renames.MissingStateArt(document);
+        foreach (var fault in document.Faults)
+        {
+            if (fault.Certain) findings.Problem(fault.Rule, fault.Line, null, fault.Message);
+            else findings.Warning(fault.Rule, fault.Line, null, fault.Message);
+        }
+
         Structure(document, findings);
         Styles(document, findings, IsApps);
 
@@ -105,7 +112,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
             unknownIcons = Some(names.UnknownIcons),
             unknownStateArt = drawings.Count == 0 ? null : new
             {
-                ids = drawings.Select(id => new { name = "#" + id, nearest = NearestDrawing(id) }),
+                ids = drawings.Take(Described).Select(id => new { name = "#" + id, nearest = NearestDrawing(id) }),
                 shipped = SednaStateArt.Ids.Select(id => "#" + id),
                 note = "A <use> of an id that is not on the page draws nothing. One of your app's own drawings is right "
                        + "when the page holds its <symbol>; it is not in the markup passed here.",
@@ -184,6 +191,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
                 if (word.Dynamic)
                 {
                     dynamic.Add(word.Text);
+                    Bounded(dynamic.Count);
                     continue;
                 }
 
@@ -194,10 +202,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
                 used[word.Text] = used.TryGetValue(word.Text, out var seen)
                     ? (seen.Count + 1, seen.Line, seen.InExpression && word.InExpression)
                     : (1, element.Line, word.InExpression);
-                if (used.Count > McpLimits.MarkupClasses)
-                    throw new McpException(
-                        $"markup uses more than {McpLimits.MarkupClasses} distinct classes, which is more than one page or component holds. "
-                        + "Check one component at a time.");
+                Bounded(used.Count);
             }
         }
 
@@ -209,7 +214,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
             {
                 names.Checked++;
                 if (!index.Icons.Contains(name))
-                    names.UnknownIcons.Add(new { name, line, nearest = IconNames.Nearest(name, index), inExpression = within });
+                    names.UnknownIcons.Add(new { name, line, nearest = names.UnknownIcons.Count < Described ? IconNames.Nearest(name, index) : null, inExpression = within });
                 continue;
             }
 
@@ -248,6 +253,14 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
 
         foreach (var expression in dynamic) Expression(expression, names);
         return names;
+
+        static void Bounded(int distinct)
+        {
+            if (distinct > McpLimits.MarkupClasses)
+                throw new McpException(
+                    $"markup uses more than {McpLimits.MarkupClasses} distinct classes, which is more than one page or component holds. "
+                    + "Check one component at a time.");
+        }
     }
 
     /// <summary>The shipped drawing an id most likely means: the one it shares a word with, or else the nearest by letters.</summary>
@@ -315,6 +328,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
             if (element["for"] is { Length: > 0 } label) labelled.Add(label);
         }
 
+        Twice(document, findings);
         foreach (var element in document.Elements)
         {
             if (element.IsComponent) continue;
@@ -339,13 +353,28 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
         }
     }
 
+    /// <summary>An id two elements have. In two blocks of Razor, only one of them may ever be on the page.</summary>
+    private static void Twice(MarkupDocument document, Findings findings)
+    {
+        var first = new Dictionary<string, MarkupElement>(StringComparer.Ordinal);
+        foreach (var element in document.Elements)
+        {
+            if (element.IsComponent || element.InTemplate || element["id"] is not { Length: > 0 } id || id.AsSpan().ContainsAny('@', '{')) continue;
+            if (first.TryAdd(id, element)) continue;
+            var other = first[id];
+            var message = $"id=\"{id}\" is on line {other.Line} too. An id names one element: a label, a dialog or a link finds the first.";
+            if (other.Block == element.Block && !element.Loose) findings.Problem("duplicate-id", element.Line, element.Describe(), message);
+            else findings.Warning("duplicate-id", element.Line, element.Describe(), message + " Right when only one of the two is ever on the page.");
+        }
+    }
+
     private void Family(MarkupElement element, Findings findings)
     {
         foreach (var name in element.Classes.Where(index.Declares))
         {
             if (rules.MissingBase(name, element) is { } block)
             {
-                if (element.HasDynamicClasses && element.Words.Exists(w => w.Dynamic && w.Text[0] == '@'))
+                if (element.HasDynamicClasses && element.Words.Any(w => w.Dynamic && w.Text[0] == '@'))
                     findings.Warning("missing-base", element.Line, element.Describe(), $".{name} is a variant of .{block}, which has to be there too, unless the expression writes it.");
                 else
                     findings.Problem("missing-base", element.Line, element.Describe(), $".{name} is a variant of .{block} and does nothing alone: write class=\"{block} {name}\".");
@@ -358,7 +387,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
                     ? $".{name} belongs inside {inside}."
                     : $".{name} is inside .{actual}; the examples have it inside {inside}.";
                 // At the edge of the markup, or below a component, the parent may be in another file.
-                var known = element.Parent is not null && !element.Ancestors().Any(a => a.IsComponent || a.HasDynamicClasses);
+                var known = element.Parent is not null && !element.BelowUnknown;
                 if (!sure) findings.Warning("wrong-place", element.Line, element.Describe(), message);
                 else if (known) findings.Problem("wrong-place", element.Line, element.Describe(), message);
                 else findings.Warning("wrong-place", element.Line, element.Describe(), message + " Right when that is in another file.");
@@ -378,7 +407,6 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
     {
         var tag = element.Name.ToLowerInvariant();
         var role = element["role"];
-        var filled = element.Ancestors().Any(a => a.Name.Equals("template", StringComparison.OrdinalIgnoreCase));
         // One that takes the focus was made into a button knowingly, inside a text or another control. A link
         // that leads nowhere now has no address: role="link" with aria-disabled="true" is how it is written.
         if (role is "button" or "link" or "checkbox" or "textbox" && tag is "div" or "span" && !element.Open && element["tabindex"] is null && element["contenteditable"] is null
@@ -394,7 +422,7 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
         if (rules.RoleNeedsName(element, labelled) is { } named)
             findings.Problem("missing-name", element.Line, element.Describe(), $"role=\"{named}\" needs a name: aria-label, or aria-labelledby with the id of its heading.");
         // The script writes what stands in a template.
-        else if (filled) return;
+        else if (element.InTemplate) return;
         else if (tag is "button" or "a" && !element.HasContent && !element.Open && !MarkupRules.IsNamed(element, labelled)
                  && (tag == "button" || element.Attributes.ContainsKey("href")))
             findings.Problem("missing-name", element.Line, element.Describe(), "It has no text, so it needs an aria-label that says what it does.");
@@ -426,7 +454,8 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
                 // An old token is under renamed.
                 if (Renames.Of("token", token) is not null) continue;
                 if (token.StartsWith("--blazor-", StringComparison.Ordinal) || index.TokenNames.Contains(token) || rules.Properties.Contains(token) || declared.Contains(token) || isApps(token[2..])) continue;
-                var near = SearchText.Nearest(token, index.TokenNames);
+                // As with a class: only what an answer describes gets a nearest name.
+                var near = findings.Problems.Count < Described ? SearchText.Nearest(token, index.TokenNames) : [];
                 findings.Problem("unknown-token", line, element,
                     $"{token} is not a token of the library{(near.Count == 0 ? "." : $". Nearest: {string.Join(", ", near)}.")} A token of your app needs its prefix, given as appPrefix.");
             }
@@ -434,11 +463,27 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
             if (!isSheet && LiteralColor.Match(css) is { Success: true } color)
                 findings.Warning("literal-color", line, element, $"{color.Groups[1].Value.TrimEnd('(')} stays the same in the dark theme and in another brand. Use a token: get_tokens lists them.");
 
+            else if (!isSheet && NamedColor.Match(css) is { Success: true } named)
+                findings.Warning("literal-color", line, element, $"{named.Groups["name"].Value} stays the same in the dark theme and in another brand. Use a token: get_tokens lists them.");
+
             if (!isSheet) continue;
-            foreach (var selector in StyleRule.Matches(css).Select(m => m.Groups[1].Value))
-                foreach (var name in StyleClass.Matches(selector).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).Where(index.Declares))
+            foreach (var selector in Selectors(css))
+                foreach (var name in StyleClass.Matches(selector).Select(m => m.Groups[1].Value).Where(index.Declares).Distinct(StringComparer.Ordinal))
                     findings.Problem("library-rule", line, element,
                         $"A rule for .{name}, which the library owns, wins over every one of its variants and states. Set a token, use a variant, or add a class with your app's prefix.");
+        }
+    }
+
+    // What stands before each opening brace, back to the brace before it.
+    private static IEnumerable<string> Selectors(string css)
+    {
+        var from = 0;
+        for (var i = css.AsSpan().IndexOfAny('{', '}'); i >= 0;)
+        {
+            if (css[i] == '{' && i > from) yield return css[from..i];
+            from = i + 1;
+            var next = css.AsSpan(from).IndexOfAny('{', '}');
+            i = next < 0 ? -1 : from + next;
         }
     }
 }

@@ -202,6 +202,20 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         Assert.False(result.GetProperty("ok").GetBoolean());
     }
 
+    [Theory]
+    [InlineData("background:red", true)]
+    [InlineData("border: 1px solid White;", true)]
+    [InlineData("color: #ff0000", true)]
+    [InlineData("color: var(--go); background: none", false)]
+    [InlineData("grid-area: red", false)]
+    [InlineData("color: currentColor", false)]
+    public async Task A_fixed_color_in_a_style_is_warned_about(string style, bool warned)
+    {
+        var result = await Mcp.Tool("check_markup", new { markup = $"<p style=\"{style}\">Text</p>" });
+
+        Assert.Equal(warned, result.GetRawText().Contains("stays the same in the dark theme", StringComparison.Ordinal));
+    }
+
     // ── get_changes ─────────────────────────────────────────────────────────
 
     [Fact]
@@ -300,6 +314,7 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     [InlineData("0.30.0", "0.28.0", "newer than")]
     [InlineData("0.27.0", "0.28.0", "Unknown kind", "styles")]
     [InlineData("not-a-version", null, "not a version")]
+    [InlineData("0.27.0", "99.0.0", "is no release")]
     public async Task A_bad_range_is_rejected_with_the_reason(string from, string? to, string reason, string? kind = null)
     {
         var message = await Mcp.Failure("get_changes", new { from, to, kind });
@@ -345,6 +360,7 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     [Theory]
     [InlineData("SednaRamp.FromAnchor", "SednaRamp.FromMain")]
     [InlineData("SednaUiSettings.Compact", "Density")]
+    [InlineData("sednaUi.graph.release", "sednaUi.surfaces.release")]
     public async Task A_member_a_release_removed_is_answered_with_what_to_use(string name, string use)
     {
         var result = await Mcp.Tool("describe_api", new { names = new[] { name } });
@@ -359,5 +375,24 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
 
         var missing = result.GetProperty("notFound")[0];
         Assert.Contains("ISednaUi.ShowModalAsync", missing.GetProperty("nearest").EnumerateArray().Select(n => n.GetString()));
+    }
+
+    [Fact]
+    public async Task A_member_named_under_the_wrong_type_is_answered_with_the_right_one()
+    {
+        var result = await Mcp.Tool("describe_api", new { names = new[] { "SednaOverlayService.ShowModalAsync" } });
+
+        Assert.Contains("ISednaUi.ShowModalAsync",
+            result.GetProperty("notFound")[0].GetProperty("nearest").EnumerateArray().Select(n => n.GetString()));
+    }
+
+    [Fact]
+    public async Task A_member_that_stays_and_changed_says_so_to_an_older_version()
+    {
+        var older = await Mcp.Tool("describe_api", new { names = new[] { "ISednaGraphs.SelectAsync" }, installedVersion = "0.40.0" });
+        Assert.Contains("CancellationToken", older.GetProperty("csharp")[0].GetProperty("changed").GetString(), StringComparison.Ordinal);
+
+        var none = await Mcp.Tool("describe_api", new { names = new[] { "ISednaGraphs.SelectAsync" } });
+        Assert.False(none.GetProperty("csharp")[0].TryGetProperty("changed", out var changed) && changed.ValueKind != JsonValueKind.Null);
     }
 }

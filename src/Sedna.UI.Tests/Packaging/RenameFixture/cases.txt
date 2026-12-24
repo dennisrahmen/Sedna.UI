@@ -1,0 +1,263 @@
+What an old name means, one case after another, by the maps of the repository. The rename script, the
+class check of an app's build and check_markup are each held to every case (RenameCase.cs reads them).
+
+  file     what the case is written in; check_markup reads a page.razor
+  before   what an app has
+  after    what the script makes of it; left out, the script changes nothing
+  by hand  the places the script leaves to a person, by what stands there, in order
+  check    the warnings of the class check, in order: 1 renamed, 2 removed, 3 to look at, and what is written
+
+==== A state in a selector stays the state of its component
+file: app.css
+--- before
+.file-item--error { background: pink }
+.app .search-item--sel, tr.test-case--fail > td { color: red }
+.search-item.search-item--sel { color: red }
+.tab:not(.deck-dot--active) { color: red }
+.progress-bar--warn { color: red }
+[class~="file-item--done"] { color: red }
+--- after
+.file-item[data-state="failed"] { background: pink }
+.app .search-item[aria-selected="true"], tr.test-case[data-state="failed"] > td { color: red }
+.search-item[aria-selected="true"] { color: red }
+.tab:not(.deck-dot[aria-current="step"]) { color: red }
+.progress-bar.series-warn { color: red }
+.file-item[data-state="done"] { color: red }
+--- check
+1 file-item--error
+1 search-item--sel
+1 test-case--fail
+1 search-item--sel
+1 deck-dot--active
+1 progress-bar--warn
+1 file-item--done
+
+==== A selector that says another value already is left to a person
+file: app.css
+--- before
+.file-item[data-state="done"].file-item--error { color: red }
+--- by hand
+file-item--error
+--- check
+1 file-item--error
+
+==== A selector in a script finds the component, not the first thing in that state
+file: app.js
+--- before
+document.querySelector(".search-item--sel").click();
+$(".file-item--done").hide();
+--- after
+document.querySelector(".search-item[aria-selected=true]").click();
+$(".file-item[data-state=done]").hide();
+--- check
+1 search-item--sel
+1 file-item--done
+
+==== The current link in a selector: beside its class, in :is() and :not(), and nested
+file: app.css
+--- before
+.nav-link.active, .nav-link:hover.active { color: red }
+.nav-link:not(.active), .nav-link:is(.open, .active) { color: red }
+.nav-link { color: blue; &.active { color: red } @media (width > 1px) { &:hover.active { color: red } } }
+--- after
+.nav-link[aria-current="page"], .nav-link:hover[aria-current="page"] { color: red }
+.nav-link:not([aria-current="page"]), .nav-link:is(.open, [aria-current="page"]) { color: red }
+.nav-link { color: blue; &[aria-current="page"] { color: red } @media (width > 1px) { &:hover[aria-current="page"] { color: red } } }
+--- check
+1 active
+1 active
+1 active
+1 active
+1 active
+1 active
+
+==== The same letters on the app's own elements are the app's
+file: app.scss
+--- before
+.active { color: red }
+.nav-link .active, .nav-link > a.active, .nav-link:has(.active) { color: red }
+.nav-link { .active { color: red } .myapp-x { &.active { color: red } } }
+.myapp-x:not(.active) .nav-link { color: red }
+
+==== The current link, marked in an expression beside its class
+file: page.razor
+--- before
+<a class="nav-link @(IsA ? "active" : "")" href="/a">A</a>
+<a class="@(IsA ? "active" : null) nav-link" href="/a">A</a>
+<a class="@(IsA ? "nav-link active" : "nav-link")" href="/a">A</a>
+<a class="@($"nav-link {(IsA ? "active" : "")}")" href="/a">A</a>
+<a class="active @(IsA ? "nav-link" : "")" href="/a">A</a>
+--- by hand
+active
+active
+active
+active
+active
+--- check
+1 active
+1 active
+1 active
+1 active
+1 active
+
+==== The current link, marked by a method of the page
+file: page.razor
+--- before
+<a class="nav-link @Active("/a")" href="/a">A</a>
+<a class="nav-link @Mark("/a")" href="/a">A</a>
+@code {
+    private string Mark(string href) => href == _here ? "active" : "";
+}
+--- by hand
+@Active("/a")
+@Mark("/a")
+--- check
+3 @Active("/a")
+3 @Mark("/a")
+
+==== An expression that may mark the current link, from a file that does not say
+file: page.razor
+--- before
+<a class="nav-link @_extra" href="/a">A</a>
+--- by hand
+@_extra
+
+==== A link that is marked by its attribute, and expressions that write other classes
+file: page.razor
+--- before
+<a class="nav-link @_extra" aria-current="@(_here ? "page" : null)" href="/a">A</a>
+<a class="nav-link @(_wide ? "nav-link--sm" : "")" href="/a">A</a>
+<NavLink class="nav-link @_extra" href="/a">A</NavLink>
+<div class="myapp-item @(_here ? "active" : "")">A</div>
+<div class="myapp-item @_extra">A</div>
+<span data-kind="@(_here ? "active" : "idle")">A</span>
+
+==== The current link, marked by a script
+file: app.js
+--- before
+link.classList.add("nav-link", "active");
+el.className = "nav-link" + (here ? " active" : "");
+document.querySelector(".nav-link").classList.toggle("active", here);
+links.forEach(l => { l.classList.remove("active"); });
+$(this).addClass("active");
+const state = "active";
+--- by hand
+active
+active
+active
+active
+active
+--- check
+1 active
+1 active
+3 active
+3 active
+3 active
+
+==== A script that knows none of the components keeps its own state
+file: app.js
+--- before
+row.classList.add("myapp-row", "active");
+$(this).addClass("active");
+
+==== Two old classes side by side
+file: page.razor
+--- before
+<div class="test-suite test-suite--pass test-case--pass">A</div>
+<div class="file-item file-item--done th-filter--active">A</div>
+<button class="badge badge--ghost progress-bar--go file-item--done">A</button>
+--- after
+<div class="test-suite" data-state="done">A</div>
+<div class="file-item" data-state="done" data-filtered>A</div>
+<button class="badge badge--outline series-go" data-state="done">A</button>
+--- check
+1 test-suite--pass
+1 test-case--pass
+1 file-item--done
+1 th-filter--active
+1 badge--ghost
+1 progress-bar--go
+1 file-item--done
+
+==== Two values for one attribute
+file: page.razor
+--- before
+<a class="nav-link active deck-dot--active" href="/a">A</a>
+<div class="a file-item--done b file-item--warn c">A</div>
+<div class="file-item file-item--done" data-state="@_state">A</div>
+--- by hand
+active
+deck-dot--active
+file-item--done
+file-item--warn
+file-item--done
+--- check
+1 active
+1 deck-dot--active
+1 file-item--done
+1 file-item--warn
+1 file-item--done
+
+==== A chosen button is not the current page
+file: page.razor
+--- before
+<button class="menu-item active" role="menuitemradio" aria-checked="true">A</button>
+<a class="menu-item active" href="/a">A</a>
+--- after
+<button class="menu-item active" role="menuitemradio" aria-checked="true">A</button>
+<a class="menu-item" aria-current="page" href="/a">A</a>
+--- by hand
+active
+--- check
+1 active
+1 active
+
+==== A drawing named in C#
+file: page.razor
+--- before
+<svg class="state-art"><use href="#@Art" /></svg>
+<svg class="state-art"><use href="@($"#{Art}")" /></svg>
+<svg class="state-art"><use href="@Art" /></svg>
+<svg class="state-art"><use href="@(_empty ? "#nothing-yet" : "#no-results")" /></svg>
+@code { private string Art => _empty ? "nothing-yet" : "no-results"; }
+--- after
+<svg class="state-art"><use href="#@Art" /></svg>
+<svg class="state-art"><use href="@($"#{Art}")" /></svg>
+<svg class="state-art"><use href="@Art" /></svg>
+<svg class="state-art"><use href="@(_empty ? "#sedna-state-nothing-yet" : "#sedna-state-no-results")" /></svg>
+@code { private string Art => _empty ? "nothing-yet" : "no-results"; }
+--- by hand
+#@Art
+@($"#{Art}")
+@Art
+--- check
+3 #@Art
+3 @($"#{Art}")
+3 @Art
+1 nothing-yet
+1 no-results
+
+==== A drawing named by its id of today, and a picture that is no state illustration
+file: page.razor
+--- before
+<svg class="state-art"><use href="#sedna-state-@Name" /></svg>
+<svg class="state-art"><use href="#@Art" /></svg>
+<svg class="myapp-icon"><use href="#@Icon" /></svg>
+@code { private string Art => _empty ? "sedna-state-nothing-yet" : "sedna-state-no-results"; }
+
+==== An id written as a selector
+file: page.razor
+--- before
+<button data-copy-live="#code">Copy</button>
+<button data-copy-target="#@_id">Copy</button>
+<button data-copy-live="#code pre">Copy</button>
+--- after
+<button data-copy-live="code">Copy</button>
+<button data-copy-target="@_id">Copy</button>
+<button data-copy-live="#code pre">Copy</button>
+--- by hand
+data-copy-live
+--- check
+1 data-copy-live
+1 data-copy-target
+1 data-copy-live

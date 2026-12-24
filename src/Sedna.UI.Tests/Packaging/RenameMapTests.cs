@@ -82,11 +82,27 @@ public class RenameMapTests
         var problems = new List<string>();
         foreach (var name in new RenamedNames(Maps.Value, History.Value).All.Where(n => !n.Changed))
         {
-            if (name.On.Count == 0 && Exists(name.Kind, name.Old)) problems.Add($"the {name.Kind} {name.Old} is still there");
+            // Where a value went, its attribute stays.
+            var stays = name.Kind == "attribute" && name.New.Any(n => RenamedName.Split(n).Name == RenamedName.Split(name.Old).Name);
+            if (name.On.Count == 0 && !stays && Exists(name.Kind, name.Old)) problems.Add($"the {name.Kind} {name.Old} is still there");
             foreach (var next in name.New.Where(n => !Exists(name.Kind, n))) problems.Add($"the {name.Kind} {name.Old} leads to {next}, which does not exist");
             foreach (var next in name.Attributes.Where(a => !Exists("attribute", a))) problems.Add($"{name.Old} leads to the attribute {next}, which nothing reads");
         }
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    /// <summary>
+    /// In a selector the script writes the component beside the attribute that replaced its modifier,
+    /// which is the part of the old name before the dashes.
+    /// </summary>
+    [Fact]
+    public void Every_modifier_that_became_an_attribute_names_a_component_that_exists()
+    {
+        var problems = Maps.Value.SelectMany(m => m.Changes)
+            .Where(c => c.Kind == "class" && c.Attribute is not null && c.On.Count == 0 && c.New.Count == 0)
+            .Where(c => !c.Old.Contains("--", StringComparison.Ordinal) || !Classes.Value.Contains(c.Old[..c.Old.IndexOf("--", StringComparison.Ordinal)]))
+            .Select(c => c.Old).ToList();
+        Assert.Empty(problems);
     }
 
     [Fact]
@@ -141,7 +157,7 @@ public class RenameMapTests
     {
         ["class"] = new(@"^-?[A-Za-z_][\w-]*\z"),
         ["token"] = new(@"^--[a-z][a-z0-9-]*\z"),
-        ["attribute"] = new(@"^[a-z][a-z-]*(=[\w-]+)?\z"),
+        ["attribute"] = new(@"^[a-z][a-z-]*(=([\w-]+|#?\*))?\z"),
         ["id"] = new(@"^[a-z][a-z0-9-]*\z"),
         ["csharp"] = new(@"^[A-Z]\w*(\.\w+)?\z"),
         ["script"] = new(@"^sednaUi(\.\w+)+\z"),

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Sedna.UI.Catalogue.Navigation;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 using Sedna.UI.Tests.TestSupport;
@@ -147,5 +148,20 @@ public class NavigationTests
         var files = CataloguePages.All.Select(p => p.LegacyFile).ToList();
 
         Assert.Equal(files.Count, files.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    /// <summary>An example's links are its app's own; what a page and the frame around it link to is this site.</summary>
+    [Fact]
+    public void Every_link_in_the_text_of_a_page_leads_to_a_page_of_the_site()
+    {
+        var known = CataloguePages.All.Select(p => p.Route).Concat(CataloguePages.Moved.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var dead =
+            from folder in new[] { "Pages", "Docs", "Layout" }
+            from file in Directory.EnumerateFiles(Path.Combine(CatalogueAssets.AppDir, "Components", folder), "*.razor", SearchOption.AllDirectories)
+            from Match link in Regex.Matches(File.ReadAllText(file), """href="(/[^"@#?.]*)["#?]""")
+            where !known.Contains(link.Groups[1].Value)
+            select $"{Path.GetFileName(file)}: {link.Groups[1].Value}";
+
+        Assert.Empty(dead);
     }
 }

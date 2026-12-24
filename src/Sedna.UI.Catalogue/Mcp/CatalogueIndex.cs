@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Sedna.UI.Catalogue.Components.Docs;
+using Sedna.UI.Catalogue.Guide;
 using Sedna.UI.Catalogue.Navigation;
 
 namespace Sedna.UI.Catalogue.Mcp;
@@ -53,7 +54,7 @@ internal sealed record IndexedClass(
     /// <summary>Its family, variants and states, from <c>Data/class-states.json</c>.</summary>
     public ClassStates States { get; init; } = ClassStates.None;
 
-    /// <summary>The page whose examples use it most, or empty when none does.</summary>
+    /// <summary>The page that documents it (<see cref="ClassPages"/>), or empty when none does.</summary>
     public string Page { get; init; } = string.Empty;
 }
 
@@ -119,8 +120,10 @@ internal sealed class CatalogueIndex
             declaredClasses.Select(c => c.Name).ToHashSet(StringComparer.Ordinal), PublicApi);
         var states = ReadClassStates();
         _examples = Examples.ToDictionary(e => e.Id, StringComparer.OrdinalIgnoreCase);
+        var pages = new ClassPages(declaredClasses.Select(c => c.Name).ToHashSet(StringComparer.Ordinal), Examples,
+            PageSources().Select(p => (p.Page.Route, p.Source)), DesignGuide.Embedded);
         Classes = WithUsage(declaredClasses, Examples, e => e.Classes)
-            .Select(c => c with { States = states.GetValueOrDefault(c.Name, ClassStates.None), Page = PageOf(c) })
+            .Select(c => c with { States = states.GetValueOrDefault(c.Name, ClassStates.None), Page = pages.Of(c) })
             .ToList();
         _declared = Classes.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
         ClassStateNames = states.Keys.ToHashSet(StringComparer.Ordinal);
@@ -311,25 +314,10 @@ internal sealed class CatalogueIndex
     /// </remarks>
     private static Dictionary<string, ExampleMeta> PageMetadata()
     {
-        var assembly = typeof(CatalogueIndex).Assembly;
         var all = new List<(string Id, ExampleMeta Meta)>();
 
-        foreach (var resource in assembly.GetManifestResourceNames()
-                     .Where(n => n.Contains(".Components.Pages.", StringComparison.Ordinal)))
+        foreach (var (page, source) in PageSources())
         {
-            using var stream = assembly.GetManifestResourceStream(resource);
-            if (stream is null) continue;
-            using var reader = new StreamReader(stream);
-            var source = reader.ReadToEnd();
-            var route = PageDirective.Match(source) is { Success: true } directive
-                ? directive.Groups["route"].Value
-                : null;
-            var page = route is null ? null
-                : CataloguePages.All.FirstOrDefault(p => string.Equals(p.Route, route, StringComparison.OrdinalIgnoreCase));
-            // A component that is not a registered page — the layout, a shared part — files
-            // nothing: its examples belong to whichever page renders them.
-            if (page is null) continue;
-
             foreach (var tag in ExampleTag.Matches(source).Cast<Match>())
             {
                 var attrs = Attribute.Matches(tag.Groups["attrs"].Value)
@@ -376,6 +364,26 @@ internal sealed class CatalogueIndex
                       .ThenBy(x => x.Meta.Route, StringComparer.Ordinal)
                       .First().Meta,
                 StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The source of every registered page. A component that is no page of its own — the layout, a shared
+    /// part — is left out: its examples belong to whichever page renders them.</summary>
+    private static List<(CataloguePage Page, string Source)> PageSources()
+    {
+        var assembly = typeof(CatalogueIndex).Assembly;
+        var sources = new List<(CataloguePage, string)>();
+        foreach (var resource in assembly.GetManifestResourceNames().Where(n => n.Contains(".Components.Pages.", StringComparison.Ordinal)))
+        {
+            using var stream = assembly.GetManifestResourceStream(resource);
+            if (stream is null) continue;
+            using var reader = new StreamReader(stream);
+            var source = reader.ReadToEnd();
+            if (PageDirective.Match(source) is { Success: true } directive
+                && CataloguePages.All.FirstOrDefault(p => string.Equals(p.Route, directive.Groups["route"].Value, StringComparison.OrdinalIgnoreCase)) is { } page)
+                sources.Add((page, source));
+        }
+
+        return sources;
     }
 
     private static readonly Regex InlineTag = new(
@@ -637,19 +645,6 @@ internal sealed class CatalogueIndex
         }
 
         return classes;
-    }
-
-    /// <summary>The page a class is documented on: the one whose examples write it most.</summary>
-    private string PageOf(IndexedClass css)
-    {
-        if (css.UsedByExamples.Count == 0) return string.Empty;
-        var family = css.States.Family.Length > 0 ? css.States.Family : css.Name;
-        return css.UsedByExamples.Select(id => _examples[id])
-            .GroupBy(e => e.Route, StringComparer.Ordinal)
-            .OrderByDescending(g => g.Key.AsSpan(1).StartsWith(family, StringComparison.Ordinal))
-            .ThenByDescending(g => g.Count() / Math.Sqrt(Examples.Count(e => e.Route == g.Key)))
-            .ThenBy(g => g.Key, StringComparer.Ordinal)
-            .First().Key;
     }
 
     /// <summary>The same relation as an example's class list, read the other way round.</summary>

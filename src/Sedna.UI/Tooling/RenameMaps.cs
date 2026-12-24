@@ -158,7 +158,8 @@ internal sealed class RenamedNames
     private readonly Dictionary<string, Dictionary<string, RenamedName>> _byKind =
         Kinds.ToDictionary(k => k, _ => new Dictionary<string, RenamedName>(StringComparer.Ordinal), StringComparer.Ordinal);
     private readonly Dictionary<(string Kind, string Old), List<RenamedName>> _beside = [];
-    private readonly HashSet<string> _current;
+    private readonly string[] _oldClasses;
+    private readonly string[] _newClasses;
     private readonly Dictionary<(string Kind, string Old), List<(int Map, RenameChange Change)>> _entries = [];
     private readonly Func<string, bool> _inside;
     private readonly HashSet<string> _words;
@@ -170,7 +171,6 @@ internal sealed class RenamedNames
     public RenamedNames(IEnumerable<RenameMap> maps, NameHistory history, Func<string, bool>? inside = null)
     {
         _inside = inside ?? (_ => true);
-        _current = new HashSet<string>(history.Classes, StringComparer.Ordinal);
         Known = new HashSet<string>(history.Classes, StringComparer.Ordinal);
         var ordered = maps.OrderBy(m => VersionOf(m.Release)).ToList();
         for (var i = 0; i < ordered.Count; i++)
@@ -226,8 +226,20 @@ internal sealed class RenamedNames
             if (!Members.TryGetValue(member, out var list)) Members[member] = list = [];
             list.Add((dot < 0 ? null : name.Old.Substring(0, dot), name));
         }
+        foreach (var changes in Attributes.Values)
+        {
+            // A line for one value says more than the bare one.
+            var valued = changes.Where(c => c.Value is not null).Concat(changes.Where(c => c.Value is null)).ToList();
+            changes.Clear();
+            changes.AddRange(valued);
+        }
+        Paired = _beside.Where(b => b.Key.Kind == "class").ToDictionary(b => b.Key.Old, b => b.Value, StringComparer.Ordinal);
+        Telling = new HashSet<string>(_beside.Values.SelectMany(b => b).SelectMany(n => n.On), StringComparer.Ordinal);
+        _oldClasses = Sorted(_byKind["class"].Values.Where(n => !n.Changed).Select(n => n.Old));
+        _newClasses = Sorted(history.Classes);
         _words = new HashSet<string>(new[] { "class", "token", "id" }.SelectMany(k => _byKind[k].Keys)
-            .Concat(_beside.Keys.Where(b => b.Kind == "class").Select(b => b.Old))
+            .Concat(Paired.SelectMany(p => p.Value.SelectMany(n => n.On).Concat([p.Key])))
+            .Concat(_byKind["id"].Count > 0 ? ["state-art"] : [])
             .Concat(Attributes.Keys.SelectMany(a => new[] { a, Camel(a) })).Concat(Members.Keys), StringComparer.Ordinal);
         _paths = [.. _byKind["script"].Keys.Select(p => p.Split('.'))];
     }
@@ -247,6 +259,25 @@ internal sealed class RenamedNames
     public RenamedName? OldClass(string old, HashSet<string> others) =>
         (_beside.TryGetValue(("class", old), out var names) ? names.FirstOrDefault(n => n.On.Overlaps(others)) : null) ?? Of("class", old);
 
+    /// <summary>The classes that are the library's beside certain others only, each with what became of it there.</summary>
+    public Dictionary<string, List<RenamedName>> Paired { get; }
+
+    /// <summary>The classes that say whether a name beside them is the library's.</summary>
+    public HashSet<string> Telling { get; }
+
+    /// <summary>What became of a class that is the library's beside certain others, when one of them is there.</summary>
+    public RenamedName? BesideOneOf(string old, HashSet<string> others) =>
+        Paired.TryGetValue(old, out var names) ? names.FirstOrDefault(n => n.On.Overlaps(others)) : null;
+
+    /// <summary>Whether an attribute's value is the old one: any for null, and one that begins with # for "#*".</summary>
+    public static bool Takes(string? old, string? value) =>
+        old is null || old == value
+        || (old.EndsWith("*", StringComparison.Ordinal) && value is not null && value.Length >= old.Length
+            && string.CompareOrdinal(value, 0, old, 0, old.Length - 1) == 0);
+
+    /// <summary>Every name of one kind that is the library's wherever it stands.</summary>
+    public IEnumerable<RenamedName> AllOf(string kind) => _byKind[kind].Values;
+
     /// <summary>What became of a name that is the library's wherever it stands, or null.</summary>
     public RenamedName? Of(string kind, string old) => _byKind[kind].TryGetValue(old, out var name) ? name : null;
 
@@ -256,9 +287,17 @@ internal sealed class RenamedNames
         if (prefix.Length < 2 || !prefix.EndsWith("-", StringComparison.Ordinal)) return ([], false);
         bool Can(string n) => n.Length > prefix.Length && n.StartsWith(prefix, StringComparison.Ordinal)
             && (prefix.EndsWith("--", StringComparison.Ordinal) || n[prefix.Length] != '-');
-        var old = _byKind["class"].Values.Where(n => !n.Changed && Can(n.Old)).Select(n => n.Old)
-            .OrderBy(n => n, StringComparer.Ordinal).ToList();
-        return (old, old.Count > _current.Count(Can));
+        var old = Beginning(_oldClasses, prefix).Where(Can).ToList();
+        return (old, old.Count > Beginning(_newClasses, prefix).Count(Can));
+    }
+
+    private static string[] Sorted(IEnumerable<string> names) => [.. names.OrderBy(n => n, StringComparer.Ordinal)];
+
+    /// <summary>The names of a sorted list that begin so, found without reading the others.</summary>
+    private static IEnumerable<string> Beginning(string[] sorted, string prefix)
+    {
+        var at = Array.BinarySearch(sorted, prefix, StringComparer.Ordinal);
+        for (at = at < 0 ? ~at : at; at < sorted.Length && sorted[at].StartsWith(prefix, StringComparison.Ordinal); at++) yield return sorted[at];
     }
 
     /// <summary>Whether a file holds a name, or the beginning of one, at all: most files hold none.</summary>
