@@ -53,7 +53,7 @@
   "/palette": {
     "src/Sedna.UI.Catalogue/Components/Pages/Palette.razor": "843e4c2dc6199b8d",
     "src/Sedna.UI.Catalogue/Examples/Interop/PaletteFromCsharp.razor": "00da928894d4aae9",
-    "src/Sedna.UI.Catalogue/Examples/Interop/PaletteFromServer.razor": "d140c236dc9d2eb6",
+    "src/Sedna.UI.Catalogue/Examples/Interop/PaletteFromServer.razor": "da5a55b8ef90ee5c",
     "src/Sedna.UI.Catalogue/Examples/Interop/PaletteOpen.razor": "9093c61e0b5923b9",
     "src/Sedna.UI.Catalogue/Examples/Interop/PalettePages.txt": "7eb2fb34f1596935",
     "src/Sedna.UI.Catalogue/Examples/Palette/PaletteMarkup.html": "803dcc8aa8233f40",

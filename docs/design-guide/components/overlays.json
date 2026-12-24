@@ -53,7 +53,7 @@
       { "text": "Moving between the app's pages with a pointer", "instead": "/nav" }
     ],
     "goals": [ "run-a-command-by-name", "find-a-record-from-the-keyboard" ],
-    "stamp": "25b1f1a6f6d90382"
+    "stamp": "6467ddbb713a0039"
   },
   {
     "page": "/spotlight",
