@@ -666,7 +666,8 @@ What the flat list does not say:
   container with an `overflow` of its own both grew that container a scrollbar and was clipped at its
   edge. It stays on rung 550, and `position-visibility`, at its initial value, hides it when its trigger
   scrolls out — a fixed panel does not travel with its anchor's scroller. `.user-widget > .menu` keeps
-  its own `position: absolute` anchoring: the widget is not a scroll container.
+  its own `position: absolute` anchoring: the widget is not a scroll container. `data-menu-toggle` opens
+  both, and `22-menu.js` leaves the user widget's panel out of the top layer.
 - **An open dropdown and submenu are raised into the top layer.** Fixed still follows its containing
   block: an ancestor with a `transform`, `filter` or `contain` becomes the containing block of
   everything fixed inside it, and its `overflow` then clips the panel. `22-menu.js` gives an open `.menu-anchor > .menu` and its

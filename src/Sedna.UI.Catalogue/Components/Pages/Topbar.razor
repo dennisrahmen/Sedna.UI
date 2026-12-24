@@ -99,12 +99,18 @@
     <CatExample TExample="Examples.Topbar.UserMenu" Title="User menu" Demo="ex-demo--block ex-demo--flush" Room="20">
         <p>
             The panel is the library's one dropdown style, <code>.menu</code> — see
-            <a href="/menu">Menus</a> for its items, labels and separators. Only the anchoring belongs
-            to the frame, and <code>.user-widget</code> is <code>position: relative</code> so nothing
-            is measured; opening it, the outside click and <kbd>Escape</kbd> are your app's state,
-            <code>.menu-scrim</code> goes <em>immediately before</em> the panel because coming first in
-            the markup is what puts the panel above it (the demo omits it), and do not declare
-            <code>role="menu"</code> — the items are ordinary links and buttons that tab.
+            <a href="/menu">Menus</a> for its items, labels and separators. <strong>Open it — the demo
+            is live.</strong> <code>data-menu-toggle</code> on the <code>.user-trigger</code> opens the
+            panel, closes it on a click outside, on an item and on <kbd>Escape</kbd>, and gives the
+            focus back. The <code>.user-widget</code> is the anchor itself: do not put a
+            <code>.menu-anchor</code> inside it or on it, and do not declare <code>role="menu"</code> —
+            the items are ordinary links and buttons that tab.
+        </p>
+        <p>
+            A phone has no room for the name and the address and shows the avatar alone, so the trigger
+            says whose account it is in its <code>aria-label</code>. An app that holds the open state in
+            C# leaves <code>data-menu-toggle</code> off, renders <code>hidden</code> itself, and puts a
+            <code>.menu-scrim</code> immediately before the panel for the click outside.
         </p>
         <p>
             A choice the menu switches, such as the warehouse the reader works in, marks the one in use

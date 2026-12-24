@@ -42,6 +42,7 @@
         var toggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!toggle) return;
 
+        // A user widget's panel is absolute in the widget: it moves with its trigger.
         var anchor = toggle.closest('.menu-anchor');
         var panel = anchor ? anchor.querySelector('.menu') : null;
         if (panel && stale(scroller, panel, toggle)) ui.menu.closeAll();

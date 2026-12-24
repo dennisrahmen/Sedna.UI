@@ -362,4 +362,60 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => document.querySelectorAll('[data-hover], [data-closing], [data-sub-waiting]').length"));
         Assert.Empty(errors);
     }
+
+    /// <summary>
+    /// The account menu of the topbar: <c>data-menu-toggle</c> directly in a <c>.user-widget</c>, with no
+    /// <c>.menu-anchor</c> around it.
+    /// </summary>
+    [BrowserTheory]
+    [InlineData(1280)]
+    [InlineData(390)]
+    public async Task A_menu_button_in_the_user_widget_opens_its_panel_under_the_bar_and_gives_the_focus_back(int width)
+    {
+        var (page, errors) = await OpenStyled("""
+            <header class="topbar">
+              <div class="topbar-spacer"></div>
+              <div class="user-widget" id="w">
+                <button type="button" class="user-trigger" id="t" data-menu-toggle aria-expanded="false" aria-label="Alex Fischer, account">
+                  <span class="user-avatar">AF</span>
+                  <span class="user-info"><span class="user-name">Alex Fischer</span></span>
+                </button>
+                <div class="menu" id="m" hidden>
+                  <a class="menu-item" id="profile" href="#profile">Profile</a>
+                  <button class="menu-item" id="out" type="button">Sign out</button>
+                </div>
+              </div>
+            </header>
+            <div style="height: 300px"></div>
+            """);
+        await page.SetViewportSizeAsync(width, 700);
+        Assert.False(await Shown(page, "m"));
+
+        await page.ClickAsync("#t");
+        Assert.Equal("true", await page.GetAttributeAsync("#t", "aria-expanded"));
+        // Under the bar, inside the window, at the end of the bar.
+        Assert.True(await page.EvaluateAsync<bool>("""
+            () => {
+                const m = document.getElementById('m').getBoundingClientRect();
+                const bar = document.querySelector('.topbar').getBoundingClientRect();
+                return m.height > 0 && m.top >= bar.bottom && m.right <= bar.right && bar.right - m.right < 24 && m.left >= 0;
+            }
+            """));
+
+        await page.Keyboard.PressAsync("Escape");
+        Assert.False(await Shown(page, "m"));
+        Assert.Equal("t", await Active(page));
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        Assert.Equal("profile", await Active(page));
+        await page.ClickAsync("#out");
+        Assert.False(await Shown(page, "m"));
+        await page.WaitForFunctionAsync("() => document.activeElement.id === 't'");
+
+        await page.ClickAsync("#t");
+        await page.Mouse.ClickAsync(20, 200);
+        Assert.False(await Shown(page, "m"));
+        Assert.Equal("false", await page.GetAttributeAsync("#t", "aria-expanded"));
+        Assert.Empty(errors);
+    }
 }

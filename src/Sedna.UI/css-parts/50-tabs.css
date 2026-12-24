@@ -154,6 +154,12 @@
     text-align: start;
     white-space: normal;
 }
+/* Beside the strip a panel starts where the first tab does, its first line level with that tab's
+   word: the room `.tab-panel` keeps is for a strip that stands above it. */
+.tabs[aria-orientation="vertical"] ~ .tab-panel:not([hidden]),
+.tabs[aria-orientation="vertical"] ~ * > .tab-panel:not([hidden]) { padding-top: max(0px, calc((var(--row-height) - 1lh) / 2)); }
+.tabs[aria-orientation="vertical"] ~ .tab-panel > :first-child,
+.tabs[aria-orientation="vertical"] ~ * > .tab-panel > :first-child { margin-top: 0; }
 .tabs[aria-orientation="vertical"] > .tab:hover { border-inline-start-color: var(--control-border); }
 .tabs[aria-orientation="vertical"] > .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) { border-inline-start-color: var(--tab-indicator); }
 
