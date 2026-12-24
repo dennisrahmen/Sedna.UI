@@ -295,7 +295,7 @@ public class EngineNeedsTests
         new("js-parts/32-markdown-edit.js", "navigator.userAgent", "Both",
             "Apple platforms bind Home and End differently; no feature query tells them apart."),
         new("js-parts/40-interop.js", "catch", "Both",
-            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 6),
+            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 4),
         new("js-parts/41-spotlight.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("js-parts/41-spotlight.js", "typeof previous === 'function'", "App value",

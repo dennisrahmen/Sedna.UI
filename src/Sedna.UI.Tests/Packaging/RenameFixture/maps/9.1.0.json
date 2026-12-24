@@ -1,0 +1,16 @@
+{
+  "release": "9.1.0",
+  "from": "9.0.0",
+  "about": "A fixture: tones and sizes become modifiers.",
+  "changes": [
+    { "kind": "class", "old": "btn-go", "new": ["btn--go", "btn--solid"] },
+    { "kind": "class", "old": "btn-warn", "new": ["btn--warn"] },
+    { "kind": "class", "old": "btn-sm", "new": ["btn--sm"] },
+    { "kind": "class", "old": "badge-warn", "new": ["badge--caution"] },
+    { "kind": "class", "old": "badge-late", "new": ["badge--late"] },
+    { "kind": "class", "old": "modal-sm", "new": ["modal--sm"] },
+    { "kind": "class", "old": "card-grid", "removed": "Use .sedna-grid on the element around the cards." },
+    { "kind": "class", "old": "old-panel", "new": ["mid-panel"] },
+    { "kind": "class", "old": "tab-current", "new": ["tab--active"] }
+  ]
+}

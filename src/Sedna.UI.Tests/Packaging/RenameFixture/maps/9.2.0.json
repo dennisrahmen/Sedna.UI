@@ -1,0 +1,23 @@
+{
+  "release": "9.2.0",
+  "from": "9.1.0",
+  "about": "A fixture: a chain, states as attributes, and every other kind of name.",
+  "changes": [
+    { "kind": "class", "old": "badge--caution", "new": ["badge--warn"] },
+    { "kind": "class", "old": "mid-panel", "removed": "Use .card." },
+    { "kind": "class", "old": "tab--active", "attribute": "aria-selected=true" },
+    { "kind": "class", "old": "th-filter--active", "attribute": "data-filtered" },
+    { "kind": "class", "old": "active", "on": ["nav-link", "nav-area"], "attribute": "aria-current=page" },
+    { "kind": "class", "old": "active", "on": ["tab"], "attribute": "aria-selected=true" },
+    { "kind": "token", "old": "--shadow-flyout", "new": ["--shadow-float"] },
+    { "kind": "token", "old": "--scrollbar-hover", "removed": "Set --scrollbar instead." },
+    { "kind": "attribute", "old": "data-output-follow", "new": ["data-follow-resume"] },
+    { "kind": "attribute", "old": "data-state=ok", "on": ["file-item"], "new": ["data-state=done"] },
+    { "kind": "attribute", "old": "data-copy-live", "changed": "It takes the id of the element, not a selector: write it without the #." },
+    { "kind": "id", "old": "nothing-yet", "new": ["sedna-state-nothing-yet"] },
+    { "kind": "csharp", "old": "ISednaUi.RevealAsync", "new": ["ISednaUi.ScrollToAsync"] },
+    { "kind": "csharp", "old": "ISednaSettings.SetCompactAsync", "removed": "Call SetDensityAsync(\"compact\")." },
+    { "kind": "script", "old": "sednaUi.reveal", "new": ["sednaUi.scrollTo"] },
+    { "kind": "script", "old": "sednaUi.graph.release", "new": ["sednaUi.surfaces.release"] }
+  ]
+}

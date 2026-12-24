@@ -1,0 +1,86 @@
+@page "/queue/btn-go"
+@using Sedna.UI
+@inject ISednaUi Ui
+@* A comment that names btn-go and class="btn btn-go". *@
+<!-- <button class="btn btn-go">Old</button> -->
+
+<h1 id="btn-go">Orders</h1>
+<label for="btn-go">The word btn-go in a sentence.</label>
+<a href="/docs/btn-go" data-kind="btn-go" title="btn-go">Help</a>
+<img src="./img/btn-go.svg" alt="" />
+<button class="btn btn--go btn--solid" popovertarget="modal-sm" type="submit">Send</button>
+<button class='btn btn--go btn--solid'>Solid already</button>
+<button class="btn
+               btn--go btn--solid
+               btn--sm">On three lines</button>
+<button class="btn @(_sending ? "btn--go btn--solid" : "btn--warn") btn--sm">Either</button>
+<button class="btn @(_kind == "btn-go" ? "btn--warn" : null)">Compared</button>
+<button class="btn @ToneClass(_order)">Asked</button>
+<span class="badge badge-@_tone">Built</span>
+<span class="badge badge-@(_late ? "late" : "warn")">Built</span>
+<span class="badge btn-@_size my-btn-go btn-go-x">Built, and names of the app's own</span>
+<span class="badge badge--warn">Renamed twice</span>
+<div class="old-panel">Renamed, then removed</div>
+<section class="card-grid"><div class="tree-leaf very-old">Removed</div></section>
+<OrderRow RowClass="btn--go btn--solid sedna-row" Kind="btn-go" CssClass="@(_late ? "badge badge--warn" : null)" />
+
+<button class="tab" aria-selected="true" role="tab">Becomes an attribute</button>
+<button class="tab" aria-selected="true">Has the attribute</button>
+<button class="tab tab--active" aria-selected="false">Contradicts it</button>
+<button class="tab" aria-selected="true">Two steps</button>
+<button class="tab @(_open ? "tab--active" : null)">Conditional</button>
+<button class="th-filter" data-filtered><i class="ri-filter-line"></i></button>
+<a class="nav-link" aria-current="page" href="orders">Orders</a>
+<button class="tab" aria-selected="true">Another component's state</button>
+<a class="myapp-link active" href="orders">The app's own state</a>
+
+<div style="box-shadow: var(--shadow-float); --gone-gap: 2px" data-follow-resume></div>
+<p>The token --shadow-flyout in a sentence.</p>
+<div class="file-item" data-state="done"></div>
+<div class="myapp-item" data-state="ok"></div>
+<button data-copy-live="#code">Copy</button>
+<svg class="state-art" viewBox="0 0 160 120" aria-hidden="true"><use href="#sedna-state-nothing-yet" /></svg>
+<svg class="state-art"><use href="@(_empty ? "#sedna-state-nothing-yet" : "#failed")" /></svg>
+<svg class="myapp-icon"><use href="#nothing-yet" /></svg>
+<a href="#nothing-yet">An anchor of the app's own</a>
+
+@if (_late)
+{
+    var tone = "badge badge--warn";
+    <p>Don't press "btn-go" twice, it's late.</p>
+    <span class="@tone btn--go btn--solid">In a block</span>
+}
+else if (_kind == "btn-go")
+{
+    <span class="badge badge--late">In the other block</span>
+}
+
+<style>
+    .myapp-toolbar .btn--go.btn--solid, button.btn--sm:hover { gap: 0; }
+    @@media (width < 40rem) { .btn.btn--go.btn--solid { gap: 0; } }
+</style>
+
+@code {
+    private const string Route = "btn-go";
+    private const string DialogId = "modal-sm";
+    private const string Address = "queue/btn-go";
+    private string RowClass => _late ? "badge--warn" : "badge--late";
+    private string Tone => _late ? "badge-warn" : "badge-late";
+    private string Both => "alert badge--warn";
+    private string Sentence => "Press btn-go to send.";
+    private string ToneClass(Order order) => order.State switch
+    {
+        State.Late => "badge--warn",
+        _ => "btn--go btn--solid",
+    };
+    private RenderFragment Row => @<div class="btn @(_late ? "btn--go btn--solid" : null)">Don't "btn-go"</div>;
+    private readonly char _quote = '"';
+    private Dictionary<string, object> More => new() { ["class"] = "btn--go btn--solid", ["id"] = "btn-go" };
+
+    private async Task Show()
+    {
+        await Ui.ShowModalAsync("modal-sm");
+        await Ui.RevealAsync("orders");
+        Log.LogInformation("btn-go");
+    }
+}

@@ -87,6 +87,8 @@ REQUIRED=(
     # package, by this exact name; the rest is read from the restored package by path.
     "build/Sedna.UI.targets"
     "buildTransitive/Sedna.UI.targets"
+    # The class check's task, which the targets load; without it every build of every app fails.
+    "tasks/netstandard2.0/Sedna.UI.Tooling.dll"
     "tooling/class-history.json"
     "tooling/rename-classes.py"
     "tooling/stylelint/sedna-ui.stylelintrc.json"

@@ -1,0 +1,17 @@
+{
+  "latestRelease": "9.2.0",
+  "classes": {
+    "alert": "9.0.0", "badge": "9.0.0", "badge--late": "9.1.0", "badge--warn": "9.2.0", "badge-dot": "9.0.0", "btn": "9.0.0",
+    "btn--go": "9.1.0", "btn--sm": "9.1.0", "btn--solid": "9.1.0", "btn--warn": "9.1.0", "btn-group": "9.0.0", "card": "9.0.0",
+    "modal": "9.0.0", "modal--sm": "9.1.0", "nav-area": "9.0.0", "nav-link": "9.0.0", "sedna-row": "9.0.0", "tab": "9.0.0", "th-filter": "9.0.0"
+  },
+  "removed": {
+    "classes": {
+      "btn-go": { "since": "9.0.0", "removed": "9.1.0" },
+      "tree-leaf": { "since": "9.0.0", "removed": "9.1.0" },
+      "very-old": { "since": "8.0.0", "removed": "9.0.0" }
+    },
+    "tokens": { "--gone-gap": { "since": "9.0.0", "removed": null } },
+    "csharp": {}
+  }
+}

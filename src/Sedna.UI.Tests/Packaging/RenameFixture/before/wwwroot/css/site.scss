@@ -1,0 +1,7 @@
+// .btn-go in a comment
+.myapp-toolbar {
+  .btn-go { gap: 0; }
+  .badge-#{$tone} { gap: 0; }
+}
+.myapp-send { @extend .btn-go; }
+.myapp-small { @extend .btn-sm; }

@@ -1,0 +1,8 @@
+{
+  "release": "0.32.0",
+  "from": "0.31.0",
+  "about": "A tree is an ARIA tree.",
+  "changes": [
+    { "kind": "class", "old": "tree-leaf", "removed": "Write a <ul class=\"tree\" role=\"tree\"> of <li role=\"treeitem\">, each with a .tree-row, as on /tree." }
+  ]
+}
