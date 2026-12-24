@@ -49,6 +49,13 @@ bytes, so a demo and its snippet cannot drift.
 - `Demo="ex-demo--block"` lays the demo out as a block instead of a centred row; add `ex-demo--pad` for
   something that needs room, or `ex-demo--flush` for a demo that brings its own edge, like a whole
   frame. Omit it for small inline things like a badge.
+- **What a demo needs only to be shown is a parameter, never markup.** The code block is copied as it
+  stands, so an example holds no width, no room and no height of the demo's. `CatExample` draws them,
+  with classes of `catalogue.css`: `Width` (`narrow` 22.5rem, `card` 32.5rem, `wide` 45rem, `phone`
+  375px), `Height` for a frame that fills its window (`short` 20rem, `medium` 30rem, `tall` 37.5rem,
+  `page` at least 35rem), `Room` and `RoomAbove` for the panel a demo opens (4, 8, 12, 16, 20 or 24
+  rem), and `Static` for what an app pins to the window — a floating button, a toast, an open menu.
+  An inline `style` in an example holds a custom property, or a value that comes from data.
 - `Shell="Orders"` draws the demo inside the app's frame (`Components/Docs/CatShell.razor`), with the
   example as the content of `.page` and the named sidebar link marked current; `ShellHeight` fixes the
   frame's height for a recipe whose point is something that sticks, and `AuthShell` uses

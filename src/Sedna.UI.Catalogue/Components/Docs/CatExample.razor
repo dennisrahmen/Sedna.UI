@@ -20,7 +20,7 @@
     @ChildContent
     @if (Shell is null && !AuthShell)
     {
-        <div class="ex-demo @Demo">@Instance</div>
+        <div class="@DemoClass">@Instance</div>
     }
     else
     {
@@ -74,6 +74,27 @@
     /// Omit for small inline things like a badge or a button.
     [Parameter] public string? Demo { get; set; }
 
+    /// How wide the demo is. The example's own markup carries no width: an app's column sets
+    /// it. "narrow" 22.5rem, "card" 32.5rem, "wide" 45rem, "phone" 375px, where the frame
+    /// itself is that wide, for a whole phone screen. The page's column otherwise.
+    [Parameter] public string? Width { get; set; }
+
+    /// How high the demo is, for a frame that fills its window: "short" 20rem, "medium"
+    /// 30rem, "tall" 37.5rem. "page" is at least 35rem and grows with its content, for a
+    /// page that scrolls as a whole, such as .auth-layout.
+    [Parameter] public string? Height { get; set; }
+
+    /// Space in rem under the demo, so that a panel opened from it is seen inside the frame:
+    /// 4, 8, 12, 16, 20 or 24.
+    [Parameter] public int Room { get; set; }
+
+    /// The same space above, for a panel that opens upwards.
+    [Parameter] public int RoomAbove { get; set; }
+
+    /// Puts what an app pins to the window in its place in the demo: a floating button,
+    /// a stack of toasts, a menu shown open.
+    [Parameter] public bool Static { get; set; }
+
     /// One or two sentences: when to use this, and what the reader would otherwise
     /// get wrong.
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -100,6 +121,28 @@
 
     /// With Shell: extra classes on .page, such as "page--fill".
     [Parameter] public string? ShellPage { get; set; }
+
+    private string DemoClass => string.Join(' ', new[]
+    {
+        "ex-demo",
+        Demo,
+        Named(nameof(Width), Width, "narrow", "card", "wide", "phone"),
+        Named(nameof(Height), Height, "short", "medium", "tall", "page"),
+        Space(nameof(Room), Room, "ex-demo--room"),
+        Space(nameof(RoomAbove), RoomAbove, "ex-demo--room-above"),
+        Static ? "ex-demo--static" : null,
+    }.Where(c => c is not null));
+
+    // Each value has its class in catalogue.css; a value without one would draw nothing different.
+    private static string? Named(string parameter, string? value, params string[] values) =>
+        value is null ? null
+        : values.Contains(value) ? $"ex-demo--{value}"
+        : throw new ArgumentException($"{parameter} is one of {string.Join(", ", values)}, not \"{value}\".");
+
+    private static string? Space(string parameter, int rem, string prefix) =>
+        rem == 0 ? null
+        : rem is 4 or 8 or 12 or 16 or 20 or 24 ? $"{prefix}-{rem}"
+        : throw new ArgumentException($"{parameter} is 4, 8, 12, 16, 20 or 24, not {rem}.");
 
     private string ExampleFile => typeof(TExample).Name + ".razor";
 

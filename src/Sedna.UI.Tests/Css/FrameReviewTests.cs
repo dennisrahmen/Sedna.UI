@@ -14,6 +14,25 @@ public class FrameReviewTests : ScriptTestBase
     private const string Frames =
         "const frames = n => new Promise(r => { const step = k => k ? requestAnimationFrame(() => step(k - 1)) : r(); step(n); });";
 
+    // ── The brand's tile ───────────────────────────────────────────────────
+
+    [BrowserFact]
+    public async Task A_brand_tile_without_a_picture_is_the_brand_colour_and_one_with_a_picture_has_no_ground()
+    {
+        var (page, errors) = await OpenStyled(
+            """
+            <span id="ref" style="background: var(--brand-solid)"></span>
+            <div class="brand"><div class="brand-logo" id="plain"></div></div>
+            <div class="brand"><div class="brand-logo" id="drawn"><svg viewBox="0 0 8 8"></svg></div></div>
+            """);
+        var ground = await page.EvaluateAsync<string[]>(
+            "() => ['ref', 'plain', 'drawn'].map(id => getComputedStyle(document.getElementById(id)).backgroundColor)");
+
+        Assert.Equal(ground[0], ground[1]);
+        Assert.Equal("rgba(0, 0, 0, 0)", ground[2]);
+        Assert.Empty(errors);
+    }
+
     // ── The busy bar ───────────────────────────────────────────────────────
 
     /// <summary>
