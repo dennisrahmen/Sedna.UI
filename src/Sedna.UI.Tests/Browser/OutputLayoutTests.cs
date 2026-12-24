@@ -186,7 +186,7 @@ public class OutputLayoutTests : ScriptTestBase
               <span class="stack-bar-segment series-muted" id="seg-skip" style="--value: 22.2%"></span>
             </div>
           </div>
-          <details class="test-suite test-suite--fail" id="suite" open>
+          <details class="test-suite" data-state="failed" id="suite" open>
             <summary id="suite-row">
               <i class="ri-close-circle-fill" id="suite-icon" aria-hidden="true"></i>
               <span class="test-suite-name">Orders.Tests.SyncTests</span>
@@ -194,13 +194,13 @@ public class OutputLayoutTests : ScriptTestBase
               <span class="test-time" id="suite-time">1.84 s</span>
             </summary>
             <ul class="test-cases">
-              <li class="test-case test-case--pass" id="pass">
+              <li class="test-case" data-state="done" id="pass">
                 <i class="ri-checkbox-circle-fill" id="pass-icon" aria-hidden="true"></i>
                 <span class="test-case-name">Reconcile_releases_a_hold</span>
                 <span class="visually-hidden">passed</span>
                 <span class="test-time" id="pass-time">41 ms</span>
               </li>
-              <li class="test-case test-case--fail" id="fail">
+              <li class="test-case" data-state="failed" id="fail">
                 <i class="ri-close-circle-fill" id="fail-icon" aria-hidden="true"></i>
                 <span class="test-case-name" id="fail-name">Reconcile_throws_on_an_empty_batch</span>
                 <span class="visually-hidden">failed</span>
@@ -209,10 +209,10 @@ public class OutputLayoutTests : ScriptTestBase
               </li>
             </ul>
           </details>
-          <details class="test-suite test-suite--skip" id="skipped">
+          <details class="test-suite" data-state="skipped" id="skipped">
             <summary><i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
               <span class="test-suite-name">Orders.Tests.CarrierTests</span><span class="test-suite-count">1 skipped</span><span class="test-time">0 s</span></summary>
-            <ul class="test-cases"><li class="test-case test-case--skip" id="skip"><i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
+            <ul class="test-cases"><li class="test-case" data-state="skipped" id="skip"><i class="ri-indeterminate-circle-line" aria-hidden="true"></i>
               <span class="test-case-name">Label_prints</span><span class="visually-hidden">skipped</span><span class="test-time">0 ms</span></li></ul>
           </details>
         </div>

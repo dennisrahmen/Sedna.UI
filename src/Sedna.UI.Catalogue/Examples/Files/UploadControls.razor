@@ -26,7 +26,7 @@
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Cancel stock-check-2026-09-14.xlsx"><i class="ri-close-line"></i></button>
             </span>
         </li>
-        <li class="file-item file-item--paused">
+        <li class="file-item" data-state="paused">
             <span class="file-icon file-icon--sm file-icon--media"><i class="ri-file-video-line"></i></span>
             <span class="file-item-main">
                 <span class="file-item-name">dock-4-walkthrough.mp4</span>
@@ -39,11 +39,11 @@
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Cancel dock-4-walkthrough.mp4"><i class="ri-close-line"></i></button>
             </span>
         </li>
-        <li class="file-item file-item--error">
+        <li class="file-item" data-state="failed">
             <span class="file-icon file-icon--sm file-icon--doc"><i class="ri-file-word-2-line"></i></span>
             <span class="file-item-main">
                 <span class="file-item-name">dock-handover-checklist.docx</span>
-                <span class="progress" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" aria-label="dock-handover-checklist.docx, failed"><span class="progress-bar progress-bar--danger" style="width:40%"></span></span>
+                <span class="progress" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" aria-label="dock-handover-checklist.docx, failed"><span class="progress-bar series-danger" style="width:40%"></span></span>
                 <span class="file-meta"><span>The connection dropped at 40%</span></span>
             </span>
             <i class="ri-error-warning-fill file-item-status" role="img" aria-label="Failed"></i>
@@ -52,7 +52,7 @@
                 <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Remove dock-handover-checklist.docx"><i class="ri-close-line"></i></button>
             </span>
         </li>
-        <li class="file-item file-item--warn">
+        <li class="file-item" data-state="warn">
             <span class="file-icon file-icon--sm file-icon--sheet"><i class="ri-file-excel-2-line"></i></span>
             <span class="file-item-main">
                 <span class="file-item-name">stock-count-aisle-12.xlsx</span>
@@ -60,7 +60,7 @@
             </span>
             <i class="ri-alert-fill file-item-status" role="img" aria-label="Uploaded with a warning"></i>
         </li>
-        <li class="file-item file-item--done">
+        <li class="file-item" data-state="done">
             <span class="file-icon file-icon--sm file-icon--pdf"><i class="ri-file-pdf-2-line"></i></span>
             <span class="file-item-main">
                 <span class="file-item-name">delivery-note-week-38-signed.pdf</span>
@@ -70,7 +70,7 @@
         </li>
     </ul>
 
-    <div class="file-batch file-batch--paused" role="group" aria-label="Uploads, paused">
+    <div class="file-batch" data-state="paused" role="group" aria-label="Uploads, paused">
         <i class="ri-pause-circle-line file-batch-status" aria-hidden="true"></i>
         <span class="file-batch-main">
             <span class="file-batch-title">Paused at 3 of 5</span>
@@ -82,7 +82,7 @@
         </span>
         <span class="progress" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100" aria-label="All uploads, paused"><span class="progress-bar" style="width:45%"></span></span>
     </div>
-    <div class="file-batch file-batch--done" role="group" aria-label="Uploads, finished">
+    <div class="file-batch" data-state="done" role="group" aria-label="Uploads, finished">
         <i class="ri-checkbox-circle-fill file-batch-status" aria-hidden="true"></i>
         <span class="file-batch-main">
             <span class="file-batch-title">5 files uploaded</span>
@@ -90,7 +90,7 @@
         </span>
         <span class="progress" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="All uploads, finished"><span class="progress-bar" style="width:100%"></span></span>
     </div>
-    <div class="file-batch file-batch--warn" role="group" aria-label="Uploads, finished with a warning">
+    <div class="file-batch" data-state="warn" role="group" aria-label="Uploads, finished with a warning">
         <i class="ri-alert-fill file-batch-status" aria-hidden="true"></i>
         <span class="file-batch-main">
             <span class="file-batch-title">5 files uploaded, 1 with a warning</span>
@@ -98,7 +98,7 @@
         </span>
         <span class="progress" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="All uploads, finished with a warning"><span class="progress-bar" style="width:100%"></span></span>
     </div>
-    <div class="file-batch file-batch--error" role="group" aria-label="Uploads, one failed">
+    <div class="file-batch" data-state="failed" role="group" aria-label="Uploads, one failed">
         <i class="ri-error-warning-fill file-batch-status" aria-hidden="true"></i>
         <span class="file-batch-main">
             <span class="file-batch-title">4 of 5 uploaded, 1 failed</span>

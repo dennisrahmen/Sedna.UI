@@ -145,7 +145,7 @@ The classes on the drawing are the script's — `.chart-svg`, `.chart-grid`, `.c
 `data-chart-state` on the element says where it is — `ready`, or `empty` when the data holds no value —
 and the stylesheet shows the app's `.chart-wait` until it is written and `.chart-empty` when it is
 `empty`. Loading and failing are the app's to say, because only the app knows: `aria-busy="true"` while
-it fetches brings the wait back, and `data-chart-error` shows `.chart-empty--error`.
+it fetches brings the wait back, and `data-chart-error` shows `.chart-empty--failed`.
 
 ### Colour
 

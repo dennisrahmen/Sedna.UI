@@ -164,7 +164,7 @@ public class GraphControlTests : GraphTestBase
         await page.Locator("#kind").SelectOptionAsync("printer");
         await State(page, "g", "filtered");
         await Assertions.Expect(page.Locator("#g .graph-empty--filtered")).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--error)")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--failed)")).ToBeHiddenAsync();
 
         await page.Locator("#kind").SelectOptionAsync("");
         await State(page, "g", "ready");

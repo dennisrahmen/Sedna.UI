@@ -161,8 +161,8 @@
 .nav-tools-sep { border: none; border-top: 1px solid var(--sidebar-border); margin: var(--space-3) var(--space-8); }
 
 /* Sidebar status card (a monitored dependency: API reachable, DB connected, …).
-   The --ok / --warn / --fail modifiers are commonly composed dynamically in the nav;
-   --warn is a dependency that answers but is degraded — slow, or one replica down. */
+   How it stands is `data-state` — `done`, `warn`, `failed` — which the nav writes as the check
+   comes back; `warn` is a dependency that answers but is degraded: slow, or one replica down. */
 .nav-status-card {
     display: flex;
     flex-direction: column;
@@ -185,15 +185,15 @@
 .nav-status-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-3); font-weight: 500; }
 .nav-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--border-hover); }
 .nav-status-state { flex: 1; }
-.nav-status-card--ok   { border-inline-start-color: var(--go-mark); }
-.nav-status-card--ok   .nav-status-dot   { background: var(--go-mark); box-shadow: 0 0 5px var(--go-ring); }
-.nav-status-card--ok   .nav-status-state { color: var(--go-fg); }
-.nav-status-card--warn { border-inline-start-color: var(--warn-mark); }
-.nav-status-card--warn .nav-status-dot   { background: var(--warn-mark); }
-.nav-status-card--warn .nav-status-state { color: var(--warn-fg); }
-.nav-status-card--fail { border-inline-start-color: var(--danger-mark); }
-.nav-status-card--fail .nav-status-dot   { background: var(--danger-mark); }
-.nav-status-card--fail .nav-status-state { color: var(--danger-fg); }
+.nav-status-card[data-state="done"] { border-inline-start-color: var(--go-mark); }
+.nav-status-card[data-state="done"] .nav-status-dot   { background: var(--go-mark); box-shadow: 0 0 5px var(--go-ring); }
+.nav-status-card[data-state="done"] .nav-status-state { color: var(--go-fg); }
+.nav-status-card[data-state="warn"] { border-inline-start-color: var(--warn-mark); }
+.nav-status-card[data-state="warn"] .nav-status-dot   { background: var(--warn-mark); }
+.nav-status-card[data-state="warn"] .nav-status-state { color: var(--warn-fg); }
+.nav-status-card[data-state="failed"] { border-inline-start-color: var(--danger-mark); }
+.nav-status-card[data-state="failed"] .nav-status-dot   { background: var(--danger-mark); }
+.nav-status-card[data-state="failed"] .nav-status-state { color: var(--danger-fg); }
 
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its

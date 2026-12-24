@@ -84,9 +84,9 @@
         <p>
             <strong>Live &mdash; drag a file onto it.</strong> The
             <a href="/form-file"><code>.dropzone</code></a> above, and one <code>.file-item</code> per
-            file under it. Uploading needs no modifier: a <a href="/progress"><code>.progress</code></a>
+            file under it. Uploading needs no state: a <a href="/progress"><code>.progress</code></a>
             in <code>.file-item-main</code> is the state and the size column says how far.
-            <code>.file-item--done</code>, <code>.file-item--warn</code> and <code>.file-item--error</code> colour the
+            <code>data-state</code> on the item &mdash; <code>done</code>, <code>warn</code>, <code>failed</code> &mdash; colours the
             <code>.file-item-status</code> glyph, whose shape says the same without the colour, and a
             failure's meta line says why. <code>.file-item-actions</code> holds what can be done to it
             now &mdash; cancel while it goes, retry when it failed, delete once it is there. Name every
@@ -98,15 +98,15 @@
         <p>
             Each upload carries its own buttons in <code>.file-item-actions</code> &mdash; pause and cancel while
             it goes, resume when paused, retry when it failed &mdash; and a <code>.file-meta</code> under its bar
-            with how much is done, the speed and the time left. <code>.file-item--paused</code> takes the colour
+            with how much is done, the speed and the time left. <code>data-state="paused"</code> takes the colour
             out of the bar, so a stopped row does not read as a moving one. The app pauses, resumes and
             retries; the classes only say which.
         </p>
         <p>
             <code>.file-batch</code> is one line over the list: how far the whole batch has got, &ldquo;3 of
             5&rdquo;, and the buttons that act on all of it, with a bar along its foot.
-            <code>.file-batch--paused</code>, <code>--done</code>, <code>--warn</code> and <code>--error</code> colour its glyph and
-            bar as the item modifiers colour an item's. Keep the counts in words, not only in the bar.
+            The same <code>data-state</code> values as an item's colour its glyph and
+            bar. Keep the counts in words, not only in the bar.
         </p>
     </CatExample>
 

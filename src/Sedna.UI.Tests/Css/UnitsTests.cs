@@ -121,7 +121,7 @@ public class UnitsTests
         ".menu-item[aria-current]:not([aria-current=\"false\"])::after",
         ".sticky-group-toggle::before",
         ".switch input[type=\"checkbox\"]::after",
-        ".th-filter--active::after",
+        ".th-filter[data-filtered]::after",
         ".tree [aria-busy=\"true\"] > .tree-row > .tree-toggle::before, .table[role=\"treegrid\"] tr[aria-busy=\"true\"] > * > .tree-toggle::before",
         ".tree [aria-checked=\"mixed\"] > .tree-row > .tree-check::after",
         ".workflow-fork--decision::after",
@@ -430,7 +430,7 @@ public class UnitsTests
     [InlineData(".text-mono")]
     [InlineData(".kbd")]
     [InlineData(".badge--mono")]
-    [InlineData(".kv .v")]
+    [InlineData(".kv--mono .v")]
     [InlineData(".agent-tool-name")]
     [InlineData(".topbar-version")]
     public void Every_monospace_part_set_beside_text_carries_the_same_x_height(string selector)

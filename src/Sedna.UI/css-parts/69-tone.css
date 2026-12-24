@@ -240,10 +240,10 @@
 .btn.btn--outline:hover { background: var(--tone-bg-hover, var(--surface-strong)); border-color: var(--tone-fg, var(--border-hover)); color: var(--tone-fg, var(--fg)); }
 .btn.btn--outline:active { background: var(--tone-bg-active, var(--surface-strong)); }
 
-/* Badges. Ghost is an outline: a label keeps its edge. */
+/* Badges. Outline is the quiet one: a label keeps its edge, so it has no ghost. */
 .badge:is(.badge--brand, .badge--go, .badge--warn, .badge--danger, .badge--info, .badge--secret, .badge--cyan, .badge--orange, .badge--teal) { background: var(--tone-bg); border-color: var(--tone-border); color: var(--tone-fg); }
 .badge.badge--solid { background: var(--tone-solid, var(--fg-soft)); border-color: var(--tone-solid, var(--fg-soft)); color: var(--tone-on-solid, var(--bg)); }
-.badge.badge--ghost { background: transparent; border-color: var(--tone-border, var(--border)); color: var(--tone-fg, var(--fg-soft)); }
+.badge.badge--outline { background: transparent; border-color: var(--tone-border, var(--border)); color: var(--tone-fg, var(--fg-soft)); }
 
 /* Alerts and callouts. A link inside one takes the alert's own ink and an underline: the
    accent link colour fell under 4.5:1 on the tinted fills. */
@@ -270,7 +270,7 @@
 .chip:is(.chip--brand, .chip--go, .chip--warn, .chip--danger, .chip--info, .chip--secret, .chip--cyan, .chip--orange, .chip--teal) { background: var(--tone-bg); border-color: var(--tone-fg); color: var(--tone-fg); }
 
 /* A corner ribbon and a corner count are filled by nature, as a toast's edge is its tone's solid:
-   the tone modifier alone gives the fill, and they take no --solid or --ghost. */
+   the tone modifier alone gives the fill, and they take no emphasis modifier. */
 .ribbon:is(.ribbon--brand, .ribbon--go, .ribbon--warn, .ribbon--danger, .ribbon--info, .ribbon--secret, .ribbon--cyan, .ribbon--orange, .ribbon--teal, .ribbon--muted) { --ribbon-bg: var(--tone-solid); color: var(--tone-on-solid); }
 .count-badge:is(.count-badge--brand, .count-badge--go, .count-badge--warn, .count-badge--danger, .count-badge--info, .count-badge--secret, .count-badge--cyan, .count-badge--orange, .count-badge--teal, .count-badge--muted) { background: var(--tone-solid); color: var(--tone-on-solid); }
 

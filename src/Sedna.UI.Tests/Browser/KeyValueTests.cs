@@ -4,7 +4,7 @@ namespace Sedna.UI.Tests;
 
 /// <summary>
 /// A <c>.kv</c> row in a narrow box wraps its value and keeps its key's words whole;
-/// <c>.kv--text</c> sets a prose value in the body font.
+/// a value is in the body font, and <c>.kv--mono</c> sets an id in the mono one.
 /// </summary>
 public class KeyValueTests : ScriptTestBase
 {
@@ -14,7 +14,7 @@ public class KeyValueTests : ScriptTestBase
         if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:180px">
-              <div class="kv"><span class="k" id="k">Checksum</span><span class="v">9f86d081884c7d659a2feaa0c55ad015</span></div>
+              <div class="kv kv--mono"><span class="k" id="k">Checksum</span><span class="v">9f86d081884c7d659a2feaa0c55ad015</span></div>
             </div>
             """);
 
@@ -25,20 +25,23 @@ public class KeyValueTests : ScriptTestBase
     }
 
     [Fact]
-    public async Task A_text_value_is_set_in_the_body_font_and_breaks_between_words()
+    public async Task A_value_is_set_in_the_body_font_and_breaks_between_words_and_an_id_is_mono()
     {
         if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:200px">
-              <div class="kv kv--text"><span class="k">Role</span><span class="v" id="v">Administrator of every region</span></div>
+              <div class="kv"><span class="k">Role</span><span class="v" id="v">Administrator of every region</span></div>
+              <div class="kv kv--mono"><span class="k">Host</span><span class="v" id="m">203.0.113.14</span></div>
             </div>
             <p id="body">x</p>
             """);
 
         var fonts = await page.EvaluateAsync<string[]>(
-            "() => [getComputedStyle(document.getElementById('v')).fontFamily, getComputedStyle(document.getElementById('body')).fontFamily, getComputedStyle(document.getElementById('v')).overflowWrap]");
+            "() => [getComputedStyle(document.getElementById('v')).fontFamily, getComputedStyle(document.getElementById('body')).fontFamily, getComputedStyle(document.getElementById('v')).overflowWrap, getComputedStyle(document.getElementById('m')).fontFamily, getComputedStyle(document.getElementById('m')).overflowWrap]");
         Assert.Equal(fonts[1], fonts[0]);
         Assert.Equal("break-word", fonts[2]);
+        Assert.Contains("mono", fonts[3], StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("anywhere", fonts[4]);
     }
 
     /// <summary>
@@ -50,16 +53,16 @@ public class KeyValueTests : ScriptTestBase
         $$"""
         <div dir="{{dir}}" style="width:{{width}}">
           <dl id="dl">
-            <div class="kv kv--text" id="r1">
+            <div class="kv" id="r1">
               <dt class="k" id="k1">Name</dt>
               <dd class="v" id="v1"><span class="bl" id="v1b"></span>Alex Fischer</dd>
               <dd class="kv-action" id="a1"><span class="bl" id="a1b"></span><a href="#">Change<span class="visually-hidden"> name</span></a></dd>
             </div>
-            <div class="kv kv--text" id="r2">
+            <div class="kv" id="r2">
               <dt class="k" id="k2">Customer number</dt>
               <dd class="v" id="v2">TRD-20418</dd>
             </div>
-            <div class="kv kv--text" id="r3">
+            <div class="kv" id="r3">
               <dt class="k" id="k3">Registered address</dt>
               <dd class="v" id="v3"><span class="bl" id="v3b"></span>12 Harbour Road<br>Unit 4<br>Example Town</dd>
               <dd class="kv-action" id="a3"><span class="bl" id="a3b"></span><a href="#">Change<span class="visually-hidden"> address</span></a></dd>

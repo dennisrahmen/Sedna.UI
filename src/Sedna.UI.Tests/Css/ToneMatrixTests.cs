@@ -106,7 +106,9 @@ public class ToneMatrixTests
         foreach (var family in Emphasised)
         {
             Assert.Matches($@"\.{family}\.{family}--solid\s*\{{", css);
-            if (family != "alert") Assert.Matches($@"\.{family}\.{family}--ghost\s*\{{", css);
+            if (family == "btn") Assert.Matches(@"\.btn\.btn--ghost\s*\{", css);
+            // The same word for the same look: an emphasis with an edge is an outline in every family.
+            if (family != "alert") Assert.Matches($@"\.{family}\.{family}--outline\s*\{{", css);
         }
     }
 

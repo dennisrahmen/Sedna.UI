@@ -386,7 +386,7 @@
    `series-muted` segments and a `.stack-bar-legend` saying the counts in words. Each
    suite is a <details>, open where something failed:
 
-     <details class="test-suite test-suite--fail" open>
+     <details class="test-suite" data-state="failed" open>
        <summary>
          <i class="ri-close-circle-fill" aria-hidden="true"></i>
          <span class="test-suite-name">Orders.Tests.SyncTests</span>
@@ -394,7 +394,7 @@
          <span class="test-time">1.84 s</span>
        </summary>
        <ul class="test-cases">
-         <li class="test-case test-case--fail">
+         <li class="test-case" data-state="failed">
            <i class="ri-close-circle-fill" aria-hidden="true"></i>
            <span class="test-case-name">Reconcile_throws_on_an_empty_batch</span>
            <span class="visually-hidden">failed</span>
@@ -404,7 +404,7 @@
        </ul>
      </details>
 
-   `--pass`, `--warn`, `--fail` and `--skip` colour the leading icon — `--warn` is a test
+   `data-state` — `done`, `warn`, `failed`, `skipped` — colours the leading icon; `warn` is a test
    that passed with something to look at, a suite that passed with a warning in it, and
    takes `ri-alert-fill` as the warn tone does everywhere else. The icon is decoration, so
    the outcome is also in words — the suite's count, a `.visually-hidden` word on a
@@ -441,14 +441,14 @@
 .test-suite > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .test-suite > summary > i,
 .test-case > i { flex: none; font-size: var(--text-5); }
-.test-suite--pass > summary > i,
-.test-case--pass > i { color: var(--go-fg); }
-.test-suite--warn > summary > i,
-.test-case--warn > i { color: var(--warn-fg); }
-.test-suite--fail > summary > i,
-.test-case--fail > i { color: var(--danger-fg); }
-.test-suite--skip > summary > i,
-.test-case--skip > i { color: var(--muted); }
+.test-suite[data-state="done"] > summary > i,
+.test-case[data-state="done"] > i { color: var(--go-fg); }
+.test-suite[data-state="warn"] > summary > i,
+.test-case[data-state="warn"] > i { color: var(--warn-fg); }
+.test-suite[data-state="failed"] > summary > i,
+.test-case[data-state="failed"] > i { color: var(--danger-fg); }
+.test-suite[data-state="skipped"] > summary > i,
+.test-case[data-state="skipped"] > i { color: var(--muted); }
 
 .test-suite-name,
 .test-case-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size-adjust: 0.52; font-size: var(--text-3); }
@@ -463,7 +463,7 @@
 /* A test stands under its suite's icon: the caret's width and a gap further in. */
 .test-case { flex-wrap: wrap; padding-inline-start: calc(var(--list-pad-inline) + var(--test-caret) + var(--space-4)); }
 .test-case + .test-case { border-top: 1px solid var(--divider); }
-.test-case--skip > .test-case-name { color: var(--muted); }
+.test-case[data-state="skipped"] > .test-case-name { color: var(--muted); }
 .test-case > .output-trace {
     flex: 1 1 100%;
     min-width: 0;

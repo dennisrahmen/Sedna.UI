@@ -113,7 +113,7 @@ public abstract class GraphTestBase : ScriptTestBase
           <div class="graph-wait skeleton skeleton-block"></div>
           <p class="graph-empty empty-state">Nothing to show yet.</p>
           <p class="graph-empty graph-empty--filtered empty-state">No record matches these filters.</p>
-          <p class="graph-empty graph-empty--error empty-state">The records could not be read.</p>
+          <p class="graph-empty graph-empty--failed empty-state">The records could not be read.</p>
         </div>
         """;
 

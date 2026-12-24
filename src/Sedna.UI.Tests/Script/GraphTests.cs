@@ -159,7 +159,7 @@ public class GraphTests : GraphTestBase
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.set({ nodes: [], edges: [] }))");
 
         Assert.Equal("empty", await StateOf(page));
-        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--error)")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--failed)")).ToBeVisibleAsync();
         AssertQuiet();
     }
 
@@ -170,9 +170,9 @@ public class GraphTests : GraphTestBase
         var page = await OpenGraph(Graph(inside: """<ul class="graph-data" data-graph-data></ul>"""));
 
         await State(page, "g", "empty");
-        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--error)")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--failed)")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("#g .graph-empty--filtered")).ToBeHiddenAsync();
-        await Assertions.Expect(page.Locator("#g .graph-empty--error")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty--failed")).ToBeHiddenAsync();
         await Assertions.Expect(page.Locator("#g .graph-wait")).ToBeHiddenAsync();
         AssertQuiet();
     }
@@ -219,7 +219,7 @@ public class GraphTests : GraphTestBase
             serve: new Dictionary<string, Served> { ["/api/graph"] = new("{}", Status: 500) });
 
         await State(page, "g", "error");
-        await Assertions.Expect(page.Locator("#g .graph-empty--error")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty--failed")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("#g .graph-wait")).ToBeHiddenAsync();
         // Said in the console, with what went wrong — as a warning: the app's endpoint failed,
         // not the script.
@@ -255,7 +255,7 @@ public class GraphTests : GraphTestBase
 
         await State(page, "g", "ready");
         Assert.Equal(["api", "db"], await Shown(page));
-        await Assertions.Expect(page.Locator("#g .graph-empty--error")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty--failed")).ToBeHiddenAsync();
         Assert.All(Errors, e => Assert.Contains("503", e, StringComparison.Ordinal));
     }
 

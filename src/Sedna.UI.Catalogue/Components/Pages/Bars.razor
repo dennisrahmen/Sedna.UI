@@ -18,7 +18,8 @@
         <code>.series-6</code> are the categorical run &mdash; the brand first, then hues ordered
         so neighbours differ &mdash; for parts that are merely different from each other.
         <code>.series-go</code>, <code>.series-warn</code>, <code>.series-danger</code>,
-        <code>.series-info</code> and <code>.series-muted</code> are the semantic families, for a part that <em>means</em> something. Never colour a
+        <code>.series-info</code>, <code>.series-secret</code>, <code>.series-brand</code> and
+        <code>.series-muted</code> are the semantic families, for a part that <em>means</em> something. Never colour a
         category with a semantic family: a red slice says &ldquo;danger&rdquo; whether or not the
         data does. The brand is the default, so one series needs no modifier.
     </div>
@@ -66,6 +67,13 @@
             <code>.stack-bar-swatch</code> in the segment's colour. <code>.stack-bar--sm</code> and <code>.meter--sm</code> are the thin track for a table cell; <code>.stack-bar--lg</code> is the
             taller track for a bar that is the point of a card, and <code>.meter--lg</code> the same
             for a meter.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Bars.StackBarMeaning" Title="Private and shared" Demo="ex-demo--block">
+        <p>
+            <code>.series-secret</code> is the part others cannot see and <code>.series-brand</code> the
+            app's own, in the same colours as the badges and buttons that say the same.
         </p>
     </CatExample>
 

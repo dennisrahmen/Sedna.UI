@@ -23,7 +23,7 @@
    `data-chart-state` on `.chart`: `ready`, or `empty` when the data holds no value.
    Until it is written the app's `.chart-wait` covers the plot; `aria-busy="true"`,
    which the app sets while it fetches, brings the wait back. `.chart-empty` shows
-   when the data is empty, and `.chart-empty--error` when the app sets
+   when the data is empty, and `.chart-empty--failed` when the app sets
    `data-chart-error` on the chart.
 
    ── Height ──
@@ -232,8 +232,8 @@
     overflow: auto;
     margin: 0;
 }
-.chart[data-chart-state="empty"]:not([aria-busy="true"], [data-chart-error]) .chart-empty:not(.chart-empty--error),
-.chart[data-chart-error]:not([aria-busy="true"]) .chart-empty--error { display: flex; }
+.chart[data-chart-state="empty"]:not([aria-busy="true"], [data-chart-error]) .chart-empty:not(.chart-empty--failed),
+.chart[data-chart-error]:not([aria-busy="true"]) .chart-empty--failed { display: flex; }
 /* What would be drawn under a wait or a message is not drawn twice. */
 .chart:is([aria-busy="true"], [data-chart-error]) .chart-plot { visibility: hidden; }
 

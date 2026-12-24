@@ -42,7 +42,7 @@ first time one comes within a screen of the viewport. A page without a graph nev
 
 `data-graph-state` on the element says where it is — `loading`, `ready`, `empty`, `filtered` or
 `error` — and the stylesheet shows the app's `.graph-wait` while loading, `.graph-empty` when there
-are no records, `.graph-empty--filtered` when the filters hide every one and `.graph-empty--error`
+are no records, `.graph-empty--filtered` when the filters hide every one and `.graph-empty--failed`
 when the data could not be read.
 
 `data-graph-colouring` on the element names the colouring on show — `tone`, or the `<name>` of the

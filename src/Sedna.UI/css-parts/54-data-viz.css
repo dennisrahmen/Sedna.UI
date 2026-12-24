@@ -9,9 +9,10 @@
    of modifiers, `.series-*`, that any of them takes: a bar, a segment, a meter fill,
    a sparkline, a legend swatch. `.series-1` … `.series-6` are the categorical run —
    the brand first, then hues ordered so neighbours differ in both hue and lightness
-   — for parts that are merely different from each other. `.series-go`, `--warn`,
-   `--danger`, `--info` and `--muted` are the semantic families, for a part that
-   MEANS something. Never colour a category with a semantic family: a red slice says
+   — for parts that are merely different from each other. `.series-go`, `-warn`,
+   `-danger`, `-info`, `-secret`, `-brand` and `-muted` are the semantic families, for a
+   part that MEANS something. Progress bars, progress rings and context rings take the
+   same classes. Never colour a category with a semantic family: a red slice says
    "danger" whether or not the data does.
 
    The brand is the default — every fill starts at `--viz-1`, which is the brand —
@@ -423,7 +424,7 @@
 /* ── Tracker ────────────────────────────────────────────────────────────────
    A row of blocks, one per day or per check — ninety days of uptime, the last fifty
    builds — each in the tone of what happened then. The tone is a series modifier, a
-   semantic family where the block means something (`.series-go`, `--warn`, `--danger`)
+   semantic family where the block means something (`.series-go`, `-warn`, `-danger`)
    and `.series-muted` for a period with no data. Each block's own `data-tip` is the
    detail, shown by the hover hint; pointing at one dims the rest, so the reader sees
    which block the hint is about.
@@ -539,14 +540,22 @@
    Last in the part on purpose. Every fill above sets its default `color`, and a
    modifier at the same specificity wins only by coming later — so this block stays
    at the end, or every segment paints the brand whatever class it carries. */
-.series-1 { color: var(--viz-1); }
-.series-2 { color: var(--viz-2); }
-.series-3 { color: var(--viz-3); }
-.series-4 { color: var(--viz-4); }
-.series-5 { color: var(--viz-5); }
-.series-6 { color: var(--viz-6); }
-.series-go     { color: var(--go-mark); }
-.series-warn   { color: var(--warn-mark); }
-.series-danger { color: var(--danger-mark); }
-.series-info   { color: var(--info-mark); }
-.series-muted  { color: var(--muted); }
+/* A ring is drawn by a gradient around the app's own label, so it reads the colour from
+   `--series-color` and its text keeps its own. The ring resets it: a coloured part around
+   it is not its colour. */
+.progress-ring,
+.context-ring { --series-color: initial; }
+.series-1      { --series-color: var(--viz-1); color: var(--viz-1); }
+.series-2      { --series-color: var(--viz-2); color: var(--viz-2); }
+.series-3      { --series-color: var(--viz-3); color: var(--viz-3); }
+.series-4      { --series-color: var(--viz-4); color: var(--viz-4); }
+.series-5      { --series-color: var(--viz-5); color: var(--viz-5); }
+.series-6      { --series-color: var(--viz-6); color: var(--viz-6); }
+.series-brand  { --series-color: var(--brand-soft); color: var(--brand-soft); }
+.series-go     { --series-color: var(--go-mark); color: var(--go-mark); }
+.series-warn   { --series-color: var(--warn-mark); color: var(--warn-mark); }
+.series-danger { --series-color: var(--danger-mark); color: var(--danger-mark); }
+.series-info   { --series-color: var(--info-mark); color: var(--info-mark); }
+.series-secret { --series-color: var(--secret-mark); color: var(--secret-mark); }
+.series-muted  { --series-color: var(--muted); color: var(--muted); }
+.progress-ring { color: var(--muted); }

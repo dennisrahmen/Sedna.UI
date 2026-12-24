@@ -24,7 +24,7 @@
    `data-graph-state` on `.graph`: loading, ready, empty, filtered or error.
    `.graph-wait` covers the canvas while loading; `.graph-empty` shows when there are
    no records at all, `.graph-empty--filtered` when there are records and the filters
-   hide every one, and `.graph-empty--error` when the data could not be read.
+   hide every one, and `.graph-empty--failed` when the data could not be read.
 
    ── Colour ──
    A record's `data-tone` is one of the series the rest of the data-visualisation
@@ -270,9 +270,9 @@
     justify-content: center;
     margin: 0;
 }
-.graph[data-graph-state="empty"] .graph-empty:not(.graph-empty--filtered, .graph-empty--error),
+.graph[data-graph-state="empty"] .graph-empty:not(.graph-empty--filtered, .graph-empty--failed),
 .graph[data-graph-state="filtered"] .graph-empty--filtered,
-.graph[data-graph-state="error"] .graph-empty--error { display: flex; }
+.graph[data-graph-state="error"] .graph-empty--failed { display: flex; }
 
 /* ── The legend ────────────────────────────────────────────────────────────────
    Keys for what the colours, shapes and lines mean. As filter chips — `button.chip`

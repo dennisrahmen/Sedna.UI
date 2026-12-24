@@ -544,13 +544,13 @@
      <th>
        <div class="sedna-row sedna-gap-0">
          Status
-         <button class="th-filter th-filter--active" type="button" popovertarget="status-filter"
+         <button class="th-filter" data-filtered type="button" popovertarget="status-filter"
                  aria-label="Filter by status, 2 chosen"><i class="ri-filter-3-line"></i></button>
          <div class="popover" id="status-filter" popover>…</div>
        </div>
      </th>
 
-   `.th-filter--active` is the column's filter being set: the button fills and
+   `data-filtered` on it is the column's filter being set: the button fills and
    carries a dot, which is what an admin grid's funnel does. Say so in the
    aria-label as well.
 
@@ -580,9 +580,9 @@
 .th-filter:hover { background: var(--bg-hover); color: var(--fg); }
 .th-filter:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .table th[aria-sort] .th-filter { margin-inline-end: var(--space-3); }
-.th-filter--active,
-.th-filter--active:hover { background: var(--brand-tint); color: var(--brand-text); }
-.th-filter--active::after {
+.th-filter[data-filtered],
+.th-filter[data-filtered]:hover { background: var(--brand-tint); color: var(--brand-text); }
+.th-filter[data-filtered]::after {
     content: '';
     position: absolute;
     inset-block-start: 2px;
