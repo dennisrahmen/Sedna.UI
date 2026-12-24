@@ -283,24 +283,24 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
 
-:where(.sedna-row, .sedna-row-wrap) > :where(span):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(strong):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(b):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(em):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(small):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(time):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(abbr):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(cite):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(data):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(output):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(q):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(s):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(u):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(var):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(a):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(kbd):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(samp):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
-:where(.sedna-row, .sedna-row-wrap) > :where(mark):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > :where(span):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(strong):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(b):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(em):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(small):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(time):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(abbr):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(cite):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(data):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(output):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(q):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(s):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(u):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(var):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(a):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(kbd):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(samp):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)),
+:where(.sedna-row, .sedna-row-wrap) > :where(mark):where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
@@ -310,7 +310,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    carries another class: a component's box would be given the padding the trim hands back and, where the component is
    a flex or grid box that the trim does not reach, would grow by it. Code has padding of its own, which this rule must
    add to and not replace. */
-:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""], [class="text-mono"]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(1px + var(--cap-gap));
 }

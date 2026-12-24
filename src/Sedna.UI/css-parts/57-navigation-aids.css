@@ -257,8 +257,12 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     list-style: none;
     -webkit-user-select: none;
     user-select: none;
+    padding: 2px;
+    margin: -2px -2px calc(var(--space-4) - 2px);
     border-radius: var(--radius-small);
 }
+/* The nav scrolls, so it clips a ring that stands off. */
+.page-toc-fold > .page-toc-title:focus-visible { outline-offset: var(--focus-ring-inset); }
 .page-toc-fold > .page-toc-title:hover { color: var(--fg); }
 /* The caret the nav group draws, at the end of the title. */
 .page-toc-fold > .page-toc-title::after {

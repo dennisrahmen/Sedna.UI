@@ -153,6 +153,7 @@ Two consequences to keep in mind while writing a rule:
     custom property and the target reads it in its own rule. Never `.x:has(…) td` or `.x:has(…) *`.
   - Nothing stands below a `:not(:has(…))`: in WebKit one such rule doubles the cost of moving a table's rows. The
     default is the state without the thing.
+  - `:has(> *)`, never `:has(*)`, for a box that holds an element: the children answer it, not everything below.
   - No `:empty` inside `:has()`, and no `:has()` that can match `<html>`: `:where(:not(:root)):has(…)`.
   - A long list as the target is written out, one selector each, not put into `:is()` or `:where()`.
 - **A token somebody declares is read by somebody** (`TokenDeclarationTests`).

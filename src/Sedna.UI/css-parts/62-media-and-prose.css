@@ -202,7 +202,7 @@
    its own content sets its minimum size. */
 .prose table { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: var(--space-3) var(--space-5); border: 1px solid var(--border); text-align: start; }
-.prose :is(th, td):not(:has(*)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
+.prose :is(th, td):not(:has(> *)) { padding-block: calc(var(--space-3) + var(--cap-gap)); text-box: trim-both cap alphabetic; }
 .prose th { background: var(--table-head-bg); color: var(--muted); font-size: 0.9em; }
 
 /* ── Redacted ───────────────────────────────────────────────────────────────
@@ -230,7 +230,7 @@
 }
 .redacted i { font-size: var(--text-4); }
 /* Centred on its capitals beside the icon: a monospace line sits high in its box (06-base-elements.css). */
-.redacted > span:not([class]):not(:has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+.redacted > span:not([class]):not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* ── Prose that arrived from somewhere else ─────────────────────────────────
    `.prose` sets the typography. This adds the CONTAINMENT, and the two are a

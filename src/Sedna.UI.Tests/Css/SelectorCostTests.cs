@@ -114,6 +114,13 @@ public class SelectorCostTests
     }
 
     [Fact]
+    public void Holding_an_element_is_asked_of_the_children()
+    {
+        // `:has(*)` looks through everything below the element, `:has(> *)` at its children, and both say the same.
+        Report(Selectors().Where(s => s.Contains(":has(*)", StringComparison.Ordinal)), "Write :has(> *):");
+    }
+
+    [Fact]
     public void A_has_cannot_match_the_root()
     {
         // `:has(> .x)` with nothing before it is asked of <html> too, and there the whole document is under it.

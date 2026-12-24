@@ -151,15 +151,15 @@ a.topbar-version--pre:hover {
    panel opened from the bar sets its own lines. */
 .topbar-section { white-space: nowrap; }
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
-.topbar-section :where(span):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(small):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(strong):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(em):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(b):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(time):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(a):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(p):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
-.topbar-section :where(div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
+.topbar-section :where(span):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(small):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(strong):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(em):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(b):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(time):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(a):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(p):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(div):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
     overflow-x: clip;
     min-inline-size: 0;
     text-overflow: ellipsis;

@@ -11,7 +11,7 @@
 /* A cell that holds only its words has its line trimmed to its capitals, and its padding
    takes the rest, so the row is as tall as before and the words sit in its middle. A cell
    with a control or a badge in it is laid out around that, and is left as it is. */
-.table :is(th, td):not(:has(*)) {
+.table :is(th, td):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(var(--cell-pad-y) + var(--cap-gap));
 }

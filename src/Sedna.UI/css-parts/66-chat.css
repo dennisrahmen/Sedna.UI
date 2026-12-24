@@ -635,7 +635,7 @@ html {
 
 /* The words of a message's meta line, of a read receipt and of a forwarding note are <span>s of their own and the rows are flex, so each is a
    flex item and a block container: trimmed to its capitals, its leading in its padding, the row centres the capitals in every font. */
-:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:has(*)) {
+:where(.chat-meta, .chat-seen, .chat-forwarded) > :where(span, strong):where(:not([class]), [class=""]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

@@ -289,6 +289,8 @@ a.card.card--fill { display: flex; }
 .card-head--tabs .tab { padding-inline: var(--card-pad-inline); }
 /* Whatever sits beside the strip keeps the gutter the head gave up. */
 .card-head--tabs .card-head-right { padding-inline-end: var(--card-pad-inline); }
+/* The strip's row leaves a small button no room for a ring that stands off, and the card clips. */
+.card-head--tabs .card-head-right .btn:focus-visible { outline-offset: 0; }
 /* The body's own padding is the gap under the strip; the panel's is a second one.
    Every panel, not the first — the selected tab is not always the first one, and
    scoping this to :first-child moves the content when a later tab is chosen. */

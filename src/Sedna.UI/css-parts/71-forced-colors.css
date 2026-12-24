@@ -242,8 +242,8 @@
     /* A keyboard grid: a selected range is a tint, an editor's edge and ring are shadows,
        and the focused cell's ring is restated after both so it is the one that shows. */
     .table:is([role="grid"], [role="treegrid"]) :is(td, th)[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
-    .table :is(td, th)[data-editing] > .cell-editor,
-    .table tr[data-editing] > :is(td, th) > .cell-editor { outline: 1px solid CanvasText; outline-offset: -1px; }
+    .table :is(td, th)[data-editing] > .cell-editor:where(:not(:focus)),
+    .table tr[data-editing] > :is(td, th) > .cell-editor:where(:not(:focus)) { outline: 1px solid CanvasText; outline-offset: -1px; }
     .table:is([role="grid"], [role="treegrid"]) :is(td, th):focus,
     .table .cell-editor:focus { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
 
@@ -416,6 +416,7 @@
     .cal-day--marked::after,
     .workflow-node-icon,
     .form-range { forced-color-adjust: none; }
+    .form-range:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); }
 
     /* A busy button hides its words with a transparent fill, which the mode overrides, so
        the label would show under the ring that says it is working. */
