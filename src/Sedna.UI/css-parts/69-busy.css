@@ -53,7 +53,7 @@
     animation: sedna-busy-bar var(--progress-duration) ease-in-out infinite;
 }
 :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] > * {
-    opacity: 0.55;
+    opacity: var(--busy-opacity, 0.55);
     pointer-events: none;
 }
 /* A percentage `background-position` is measured against the track less the bar, so the

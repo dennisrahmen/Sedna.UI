@@ -26,6 +26,35 @@
     min-inline-size: 0;
     min-block-size: 0;
 }
+/* A table wider than its card scrolls in the card, with no wrapper: the card is the scroller, and its
+   head, body and foot stay where they are because they stick to its start. `overflow: clip` cannot
+   scroll one way and stick the other, so a card with a part that sticks to the page keeps clipping
+   while the table fits. 29-sticky.js marks the card `data-table-wide` when it does not, and the card
+   scrolls: a column out of reach is the worse loss.
+   `--card-part-position` hands the answer to the parts; a card in the card resets it. */
+.card { --card-part-position: initial; }
+@media screen {
+    .card:has(> .table:not(.table--sticky, .table--sticky-foot), > .tab-panel > .table:not(.table--sticky, .table--sticky-foot)):not(:has(> :is(.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar))),
+    .card[data-table-wide] {
+        --card-part-position: sticky;
+        --page-sticky-top: 0px;
+        --page-sticky-gap: 0px;
+        --page-sticky-bottom: 0px;
+        --toolbar-sticky-reach: 0px;
+        --sticky-reach-start: 0px;
+        --sticky-reach-end: 0px;
+        position: relative;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+    /* A table in the padded body scrolls inside the padding. */
+    .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)),
+    .card-body[data-table-wide] { position: relative; overflow-x: auto; overflow-y: hidden; }
+}
+:where(.card > .card-head, .card > .card-body, .card > .card-foot, .card > .card-warning, .card > .toolbar, .card > .pagination, .card > .tab-panel > .toolbar) {
+    position: var(--card-part-position, relative);
+    inset-inline-start: 0;
+}
 /* A card inside a card takes the next step up the ladder, and the one inside
    that takes the third. Nothing in the markup says which level it is — the
    depth is the selector, so a card that gets moved into another card is right
@@ -107,7 +136,12 @@ a.card.card--fill { display: flex; }
    <strong> and the heading is bigger than the card it titles. Any level, because the
    level is the page outline's — a card that is a top-level section of its page is
    titled by an <h2>, a sign-in card by the page's <h1> — and the look is the card's. */
-.card-head :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.card-head h1,
+.card-head h2,
+.card-head h3,
+.card-head h4,
+.card-head h5,
+.card-head h6 { margin: 0; font-size: var(--text-6); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 /* Wraps like the head around it: what does not fit beside the rest goes to the next line of
    the slot rather than out of the card. A field in it is sized in 69-head-controls.css. */
 .card-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); min-width: 0; }
@@ -125,9 +159,16 @@ a.card.card--fill { display: flex; }
 /* The head wraps, and a title is measured whole before it is broken: one longer than the head
    would go to a line of its own under the lead. So it is never wider than the head less a
    control and the gap for each thing in the lead, and breaks beside it. */
-.card-head > .card-head-lead:has(> *) ~ :is(h1, h2, h3, h4, h5, h6, strong) { --lead-items: 1; max-width: calc(100% - var(--lead-items) * var(--card-head-control) - var(--space-4)); }
-.card-head > .card-head-lead:has(> :nth-child(2)) ~ :is(h1, h2, h3, h4, h5, h6, strong) { --lead-items: 2; }
-.card-head > .card-head-lead:has(> :nth-child(3)) ~ :is(h1, h2, h3, h4, h5, h6, strong) { --lead-items: 3; }
+.card-head:has(> .card-head-lead > *) { --lead-items: 1; --card-title-max: calc(100% - var(--lead-items) * var(--card-head-control) - var(--space-4)); }
+.card-head:has(> .card-head-lead > :nth-child(2)) { --lead-items: 2; }
+.card-head:has(> .card-head-lead > :nth-child(3)) { --lead-items: 3; }
+.card-head > h1,
+.card-head > h2,
+.card-head > h3,
+.card-head > h4,
+.card-head > h5,
+.card-head > h6,
+.card-head > strong { max-width: var(--card-title-max, none); }
 
 /* ── Folded and resizable ───────────────────────────────────────────────────
    `.card--folded` shows the head alone — a widget put away, its title still in place.
@@ -302,8 +343,26 @@ a.card.card--fill { display: flex; }
    starts or ends the body or a section in it brings no margin of the browser's to add
    to it. At the weight of the element alone, so a classed block keeps its own spacing;
    a modal, a drawer, a slide and an artifact do the same with their bodies. */
-:where(.card-body, .card-section) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:first-child) { margin-block-start: 0; }
-:where(.card-body, .card-section) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:last-child) { margin-block-end: 0; }
+:where(.card-body, .card-section) > p:where(:first-child),
+:where(.card-body, .card-section) > ul:where(:first-child),
+:where(.card-body, .card-section) > ol:where(:first-child),
+:where(.card-body, .card-section) > dl:where(:first-child),
+:where(.card-body, .card-section) > h1:where(:first-child),
+:where(.card-body, .card-section) > h2:where(:first-child),
+:where(.card-body, .card-section) > h3:where(:first-child),
+:where(.card-body, .card-section) > h4:where(:first-child),
+:where(.card-body, .card-section) > h5:where(:first-child),
+:where(.card-body, .card-section) > h6:where(:first-child) { margin-block-start: 0; }
+:where(.card-body, .card-section) > p:where(:last-child),
+:where(.card-body, .card-section) > ul:where(:last-child),
+:where(.card-body, .card-section) > ol:where(:last-child),
+:where(.card-body, .card-section) > dl:where(:last-child),
+:where(.card-body, .card-section) > h1:where(:last-child),
+:where(.card-body, .card-section) > h2:where(:last-child),
+:where(.card-body, .card-section) > h3:where(:last-child),
+:where(.card-body, .card-section) > h4:where(:last-child),
+:where(.card-body, .card-section) > h5:where(:last-child),
+:where(.card-body, .card-section) > h6:where(:last-child) { margin-block-end: 0; }
 /* Drops the padding, for content that is drawn edge to edge inside the card — a
    canvas, a chart, a map, a table that already has its own cell padding. The
    sibling of `.list-row--flush`, and the same reason: the gutter is a gap the
@@ -400,7 +459,8 @@ a.card.card--fill { display: flex; }
    content never overflows, so nothing changes for one that is not constrained. */
 .card--fill { display: flex; flex-direction: column; }
 .card--fill > .card-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.card--fill > :is(.card-foot, .card-warning):not(:is(.card-foot, .card-warning) + *) { margin-block-start: auto; }
+.card--fill > .card-foot:not(:is(.card-foot, .card-warning) + *),
+.card--fill > .card-warning:not(:is(.card-foot, .card-warning) + *) { margin-block-start: auto; }
 /* Panes that stand under each other (`.layout-panes`, 20-frame-layouts.css) are as tall as what they
    hold: the layout scrolls, and what sticks in a pane sticks to the layout's edge. */
 @container sedna-panes (width < 56.25rem) {
@@ -444,7 +504,8 @@ a.card.card--fill { display: flex; }
 /* A row of a definition list — `<dl>`, a `<div class="kv">` round each `<dt class="k">`
    and `<dd class="v">` — is a row like any other: a <dd> loses the indent the platform
    gives a quotation. */
-.kv > :is(dt, dd) { margin: 0; }
+.kv > dt,
+.kv > dd { margin: 0; }
 
 /* ── An answer and the link that changes it ─────────────────────────────────
    `.kv-action` is a third column at the row's inline end — "Change", with the answer's
@@ -476,7 +537,12 @@ a.card.card--fill { display: flex; }
 
 
 /* A title in the card head's row, trimmed to its capitals with its leading in its padding. */
-.card-head :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+.card-head h1:not(:has(> *)),
+.card-head h2:not(:has(> *)),
+.card-head h3:not(:has(> *)),
+.card-head h4:not(:has(> *)),
+.card-head h5:not(:has(> *)),
+.card-head h6:not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

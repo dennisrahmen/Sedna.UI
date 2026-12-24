@@ -23,6 +23,8 @@
      .table--sticky-foot tfoot              the table          --table-foot-measured
      .sticky-group-head                     its parent         --group-head-measured
      .cal-agenda-head                       its parent         --cal-agenda-head-measured
+     .cal-week-head                         its parent         --cal-week-head-measured
+     .table--pin-start, --pin-end's cell    the table          --table-pin-start-measured, --table-pin-end-measured
      .chat-day                              its parent         --chat-day-measured
 
    The head's height is the `<thead>` less its filter row, which is written apart; the
@@ -35,6 +37,10 @@
    back is answered once and the observer below does not loop. When a part leaves, its
    value goes from its host with it. Without the script the stylesheet assumes one line of
    each. Nothing here is a public member: the properties are the whole contract.
+
+   It also writes `data-table-wide` on a card, or a card's body, whose table is wider than it, and
+   30-cards.css lets that one scroll: a table's head sticks to the page while the table fits, and
+   the columns stay in reach when it does not.
 
    It also writes `data-stuck` on a `.toolbar--sticky` while it stands at its edge, which
    35-toolbar.css reads for a compact toolbar: the toolbar's top is where its `top` puts
@@ -57,7 +63,9 @@
 (function (ui) {
 
     var SELECTOR = '.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .table--sticky, '
-        + '.sticky-group-head, .cal-agenda-head, .chat-day';
+        + '.sticky-group-head, .cal-agenda-head, .cal-week-head, .chat-day, .table--pin-start, .table--pin-end';
+    // The tables a card holds with nothing round them.
+    var IN_CARD = '.card > .table, .card > .tab-panel > .table, .card-body > .table';
 
     // host -> { property: value } as last written, so what has gone can be taken off.
     var written = new Map();
@@ -75,6 +83,10 @@
     // kiosk frame — the box is drawn larger than that.
     function height(el) {
         return el.getBoundingClientRect().height / ui._.zoomOf(el);
+    }
+
+    function width(el) {
+        return el.getBoundingClientRect().width / ui._.zoomOf(el);
     }
 
     function note(want, host, prop, value) {
@@ -108,11 +120,15 @@
             } else if (part.matches('.cal-agenda-head')) {
                 watched.push(part);
                 note(want, host, '--cal-agenda-head-measured', height(part));
+            } else if (part.matches('.cal-week-head')) {
+                watched.push(part);
+                note(want, host, '--cal-week-head-measured', height(part));
             } else if (part.matches('.chat-day')) {
                 watched.push(part);
                 note(want, host, '--chat-day-measured', height(part));
-            } else if (part.matches('.table--sticky')) {
-                collectTable(part, want, watched);
+            } else {
+                if (part.matches('.table--sticky')) collectTable(part, want, watched);
+                collectPins(part, want, watched);
             }
         }
     }
@@ -138,6 +154,32 @@
         }
     }
 
+    // A pinned column is as wide as its cell in any row that has one, and a cell that spans is not pinned.
+    function collectPins(table, want, watched) {
+        ['start', 'end'].forEach(function (edge) {
+            if (!table.classList.contains('table--pin-' + edge)) return;
+            var cell = table.querySelector(':scope > * > tr > :' + (edge === 'start' ? 'first' : 'last') + '-child:not([colspan])');
+            if (!cell) return;
+            watched.push(cell);
+            note(want, table, '--table-pin-' + edge + '-measured', width(cell));
+        });
+    }
+
+    // A pixel of play, as a table's width is a fraction and a box's is not.
+    var wide = new Set();
+    function markWide(watched) {
+        var now = new Set(), tables = document.querySelectorAll(IN_CARD);
+        for (var i = 0; i < tables.length; i++) {
+            var box = tables[i].parentElement;
+            if (box.matches('.tab-panel')) box = box.parentElement;
+            watched.push(tables[i], box);
+            if (tables[i].offsetWidth > box.clientWidth + 1) now.add(box);
+        }
+        wide.forEach(function (box) { if (!now.has(box)) box.removeAttribute('data-table-wide'); });
+        now.forEach(function (box) { if (!box.hasAttribute('data-table-wide')) box.setAttribute('data-table-wide', ''); });
+        wide = now;
+    }
+
     // The parts whose size is observed and the hosts whose style is, so a pass observes only
     // what is new: observing a part again would report its size again, and every report is a pass.
     var observed = new Set(), styled = new Set();
@@ -145,6 +187,7 @@
     function refresh() {
         var want = new Map(), watched = [];
         collect(document.querySelectorAll(SELECTOR), want, watched);
+        markWide(watched);
 
         // What has gone: a host that lost a part, or a part that lost its host.
         written.forEach(function (props, host) {
@@ -253,7 +296,9 @@
         if (!el.isConnected || !el.matches(':focus-visible')) return;
         var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
         var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
-        if (!top && !bottom) return;
+        // Sideways a browser does not scroll at all for an element of which a small part shows.
+        var left = (parseFloat(style.scrollMarginLeft) || 0) * zoom, right = (parseFloat(style.scrollMarginRight) || 0) * zoom;
+        if (!top && !bottom && !left && !right) return;
         var scrollers = scrollersOf(el);
         // A pass moves the element in each scroller that has a part over it, nearest first. What is over it is
         // found by what is painted, and nothing is painted outside the viewport: a part of an inner scroller that
@@ -265,23 +310,33 @@
                 if (scroller) {
                     var box = scroller.getBoundingClientRect();
                     z = ui._.zoomOf(scroller);
-                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z };
+                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z,
+                             left: box.left + scroller.clientLeft * z, right: box.left + (scroller.clientLeft + scroller.clientWidth) * z };
                 } else {
-                    edge = { top: 0, bottom: document.documentElement.clientHeight };
+                    edge = { top: 0, bottom: document.documentElement.clientHeight, left: 0, right: document.documentElement.clientWidth };
                 }
-                if (rect.height > edge.bottom - edge.top - top - bottom) continue;
-                var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
-                var by = 0;
+                var by = 0, across = 0;
                 // A pixel of play: a sub-pixel overlap of a fractional layout is not worth a scroll.
-                if (rect.top < edge.top + top - 1) {
-                    if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
-                } else if (rect.bottom > edge.bottom - bottom + 1) {
-                    if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                if ((top || bottom) && rect.height <= edge.bottom - edge.top - top - bottom) {
+                    var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+                    if (rect.top < edge.top + top - 1) {
+                        if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+                    } else if (rect.bottom > edge.bottom - bottom + 1) {
+                        if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                    }
                 }
-                if (!by) continue;
+                if ((left || right) && rect.width <= edge.right - edge.left - left - right) {
+                    var y = Math.min(Math.max(rect.top, 0) + Math.min(rect.height / 2, 8), document.documentElement.clientHeight - 1);
+                    if (rect.left < edge.left + left - 1) {
+                        if (coveredAt(el, Math.min(Math.max(rect.left, edge.left) + 1, rect.right - 1), y)) across = rect.left - (edge.left + left);
+                    } else if (rect.right > edge.right - right + 1) {
+                        if (coveredAt(el, Math.max(Math.min(rect.right, edge.right) - 1, rect.left + 1), y)) across = rect.right - (edge.right - right);
+                    }
+                }
+                if (!by && !across) continue;
                 moved = true;
-                if (scroller) scroller.scrollBy({ top: by / z, behavior: 'instant' });
-                else window.scrollBy({ top: by, behavior: 'instant' });
+                if (scroller) scroller.scrollBy({ top: by / z, left: across / z, behavior: 'instant' });
+                else window.scrollBy({ top: by, left: across, behavior: 'instant' });
             }
             if (!moved) break;
         }
