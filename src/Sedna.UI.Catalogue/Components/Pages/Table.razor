@@ -156,7 +156,7 @@
 </CatGroup>
 
 <CatGroup Title="Scrolling and column widths">
-    <div class="callout callout--warn">
+    <div class="callout callout--info">
         <i class="ri-arrow-left-right-line"></i>
         <div class="callout-body">
             <span class="callout-title">Wide tables</span>
@@ -164,7 +164,8 @@
             is wider than it, and the card's head and foot stay in place. A table anywhere else, and one
             that is wider than its card on a desktop, goes in a <code>.sedna-scroll-x</code> with
             <code>tabindex="0"</code>, <code>role="group"</code> and an <code>aria-label</code>, so the page
-            never scrolls sideways and the keyboard can move the table.
+            never scrolls sideways and the keyboard can move the table. An order number or a date that must
+            not break in its cell takes <code>text-nowrap</code>.
         </div>
     </div>
 
