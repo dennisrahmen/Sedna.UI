@@ -373,7 +373,7 @@ foreach (var (from, to) in CataloguePages.Moved)
 
 // MapStaticAssets, not UseStaticFiles, and the difference is measured rather than
 // stylistic. The publish already writes a `.br` and a `.gz` beside every compressible
-// asset — 466KB of stylesheet becomes 40KB of brotli — and UseStaticFiles cannot serve
+// asset, a fraction of its size, and UseStaticFiles cannot serve
 // one, so every visitor downloaded the raw bytes and the proxy in front re-gzipped
 // them on the fly to a worse ratio. It also sets no `Cache-Control` at all, only an
 // ETag, which is a freshness lifetime of zero: every full page load revalidated all

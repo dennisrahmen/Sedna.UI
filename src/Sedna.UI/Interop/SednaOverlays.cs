@@ -104,7 +104,8 @@ internal sealed class SednaOverlays : ISednaOverlays
         {
             throw new InvalidOperationException(
                 $"No SednaOverlayHost is rendered, so {component.Name} would never be shown. " +
-                "Place <SednaOverlayHost /> once in the layout, inside the interactive render tree.");
+                "Place <SednaOverlayHost /> once in the layout. When it is there already, the layout is not interactive: " +
+                "give <Routes /> in App.razor a render mode, for example @rendermode=\"InteractiveServer\".");
         }
 
         var id = $"sedna-overlay-{++_next}";
