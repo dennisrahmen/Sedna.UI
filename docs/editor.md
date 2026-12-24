@@ -390,12 +390,35 @@ The textarea is the field, so everything that reads a field reads the editor:
   work. A value the app writes — a bound field changed in C# — is loaded into the editor.
 - **A form reset** puts the document back.
 - **`required`** is held by the editor: an empty one stops the submit, is marked `aria-invalid` and takes
-  the focus.
+  the focus. Like the browser's own check it is skipped for a `novalidate` form, a `formnovalidate`
+  button, and a disabled or read-only field.
 
 The HTML written is the editor's own: lists as `<ul>` and `<ol>`, headings, paragraphs, links — written with
 `target="_blank"` and `rel="noopener noreferrer"` — images, videos, rules, mentions, and only
-the formats the editor accepts. A value loaded from the textarea is cut down the same way. That is a
-convenience, not a sanitiser — what arrives at the server is still the server's to check.
+the formats the editor accepts. A value loaded from the textarea is cut down the same way.
+
+### What the server must still do
+
+The editor's cleaning runs in the browser, and a request does not have to come from the editor. **Clean the
+HTML on the server before it is stored or shown**, with a maintained sanitiser and a list of what is
+allowed:
+
+- elements: `p`, `br`, `h1`–`h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `strong`, `em`, `u`, `s`, `code`,
+  `sub`, `sup`, `a`, `span`, `img`, `video`, `hr`, `table`, `tbody`, `tr`, `td`, `data` — fewer when the
+  toolbar offers fewer;
+- addresses: `http`, `https` and relative ones in `href`, `src` and `poster`; `data:image/png`, `jpeg`,
+  `gif` and `webp` in an `img` only with `data-editor-inline-images`;
+- no attribute that starts with `on`, and no `style` beyond `color`, `background-color` and `text-align`.
+
+Show it with `(MarkupString)` only after that, and send a Content-Security-Policy without
+`'unsafe-inline'` for scripts.
+
+**CVE-2025-15056.** Scanners report the Quill the library carries, 2.0.3, for cross-site scripting in its
+HTML export: Quill writes the text of a formula and the address of a framed video into the HTML unescaped.
+No fixed version is published. The editor does not take that path: it accepts no formula, whatever
+`data-editor-formats` names, and its video is a format of its own, which the browser writes out escaped.
+The tests load, paste and read back documents written for it. An app that registers formats of its own
+with Quill has to escape what they write.
 
 ## Events
 

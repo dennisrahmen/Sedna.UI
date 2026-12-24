@@ -66,9 +66,6 @@
     }
 
     ui.graph = {
-        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
-        release: graphs.release,
-
         /* Starts every graph in `root` (the document by default) that has not been
            started — at once, rather than when it scrolls near. Returns a promise of
            how many it started. */

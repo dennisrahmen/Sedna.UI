@@ -550,3 +550,6 @@
 .series-danger { color: var(--danger-mark); }
 .series-info   { color: var(--info-mark); }
 .series-muted  { color: var(--muted); }
+/* The app's own colour, where `1` is a theme's first series, and what is under an NDA or a lock. */
+.series-brand  { color: var(--brand-soft); }
+.series-secret { color: var(--secret-mark); }

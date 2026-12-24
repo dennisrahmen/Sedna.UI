@@ -24,7 +24,7 @@ app.MapGet("/api/service-map", async (IServiceCatalog catalog) =>
      @onsedna-graph-open="Open" @onsedna-graph-open:preventDefault>
     <div class="graph-canvas"></div>
     <div class="graph-wait skeleton skeleton-block"></div>
-    <div class="graph-empty graph-empty--error empty-state">
+    <div class="graph-empty graph-empty--failed empty-state">
         <span class="empty-state-title">The service map could not be loaded</span>
     </div>
 </div>

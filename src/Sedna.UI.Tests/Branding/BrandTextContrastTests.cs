@@ -105,6 +105,8 @@ public class BrandTextContrastTests
         [".workflow-node.workflow-node--add:hover .workflow-node-icon"] = (Ink.Icon, ["--brand-tint"]),
         // The first series' glyph on its tile, which is a tint of the glyph's own colour on the card.
         [".workflow-node-icon.series-1"] = (Ink.Icon, []),
+        // The brand as a drawn value tone: a bar, a mark or a swatch, never text.
+        [".series-brand"] = (Ink.Icon, []),
         [".tab--active"] = (Ink.Text, []),
         [".tab[aria-selected=\"true\"]"] = (Ink.Text, []),
         [".tab--active:hover"] = (Ink.Text, []),

@@ -45,6 +45,10 @@ The script writes these on the element:
 needs a bigger square — keep a module at least two device pixels, and prefer a short address to a large
 square.
 
+A module is drawn as a whole number of the screen's pixels, the most that fit, so that all are the same
+size; what is left over widens the quiet zone. Where that would cost more than a fifth of the code's
+size, it is drawn at the size that fits.
+
 `.qr-figure` stacks a code over its `.qr-caption`, the text the code holds, written out by the app for
 the reader who cannot scan and the one who wants to check where it goes.
 

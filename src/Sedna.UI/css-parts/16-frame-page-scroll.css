@@ -80,7 +80,7 @@
    (`ScrollerContainmentTests` reads the stylesheet for them). */
 :where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
     .nav-scroll, .nav-areas-list, .topbar-nav, .modal-body, .deck-body, .drawer-body, .editor-body, .md-preview, .markdown-body pre, .markdown-body table,
-    .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-frame:fullscreen,
+    .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .graph-frame:fullscreen,
     .code-block pre, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
     .drag-board, .media-transcript > ol, .palette-list, .cal-week-body, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
     .inbox-list, .artifact-body, .output, .workflow, .menu) { position: relative; }
@@ -93,7 +93,7 @@
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week-body, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week-body, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -146,7 +146,7 @@
 :where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention,
     .sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
     .nav-scroll, .nav-areas-list, .md-preview, .ql-editor, .editor-body, .form-check-list--scroll, .tree, .page-toc, .drag-board,
-    .media-transcript > ol, .cal-week-body, .chart-empty, .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
+    .media-transcript > ol, .cal-week-body, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
     .toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .page-head--collapse,
     .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .chat-day) {
     --sticky-reach-start: 0px;

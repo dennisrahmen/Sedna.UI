@@ -52,19 +52,23 @@ function formatter(el) {
         ticksOf(axis) {
             let out = [];
             for (let extra = 0; extra <= 3; extra++) {
-                out = axis.ticks.map(t => this.tick(t, axis.step, extra));
+                out = axis.ticks.map(t => this.tick(t, axis, extra));
                 if (new Set(out).size === out.length) break;
             }
             return out;
         },
-        tick(v, step, extra = 0) {
-            const decimals = (String(clean(Math.abs(step))).split('.')[1] || '').length;
+        tick(v, axis, extra = 0) {
             // A percentage is a hundred times the number, so it needs two digits fewer.
-            const digits = Math.max(0, Math.min(6, decimals + extra - (options.style === 'percent' ? 2 : 0)));
-            const key = digits;
+            const wanted = Math.max(0, decimalsOf(axis.step) - (options.style === 'percent' ? 2 : 0));
+            // Numbers that are small all the way are written as powers of ten; the others keep
+            // every digit that sets two of them apart.
+            const powers = wanted > 6 && Math.max(Math.abs(axis.lo), Math.abs(axis.hi)) < 1e-3;
+            const digits = powers ? 1 + extra : Math.min(12, wanted + extra);
+            const key = digits + (powers ? 'e' : '');
             if (!ticks.has(key)) {
                 const o = Object.assign({}, options, { maximumFractionDigits: digits });
                 o.minimumFractionDigits = Math.min(o.minimumFractionDigits ?? 0, digits);
+                if (powers) o.notation = 'scientific';
                 delete o.maximumSignificantDigits;
                 delete o.minimumSignificantDigits;
                 let f;
@@ -76,7 +80,17 @@ function formatter(el) {
     };
 }
 
-const clean = v => +v.toFixed(10);
+// The last digits of a sum of fractions are the machine's, not the axis's.
+const clean = v => +v.toPrecision(14);
+
+/* How many digits behind the point a step has: 0.25 has two, 1e-7 seven. */
+function decimalsOf(step) {
+    const [mantissa, power] = clean(Math.abs(step)).toExponential().split('e');
+    return Math.max(0, (mantissa.split('.')[1] || '').length - Number(power));
+}
+
+// Far more than there is ever room for: an axis always ends.
+const MOST_TICKS = 200;
 
 function niceStep(span, count) {
     const raw = span / Math.max(1, count);
@@ -88,19 +102,26 @@ function niceStep(span, count) {
 /* Ticks from lo to hi, about `count` of them, widened to whole steps. */
 function niceAxis(lo, hi, count, fixed) {
     if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+    // Far enough from the largest number there is for the distance between the ends to be one.
+    lo = Math.max(lo, -8e307);
+    hi = Math.min(hi, 8e307);
     if (lo === hi) {
         if (lo === 0) hi = 1;
         else if (lo > 0) lo = fixed.min ?? 0;
         else hi = fixed.max ?? 0;
         if (lo === hi) { lo -= 1; hi += 1; }
     }
-    const step = niceStep(hi - lo, count);
+    // Closer together than the numbers around them can say: a step the ends can be told apart by.
+    const step = Math.max(niceStep(Math.abs(hi - lo), count), Math.max(Math.abs(lo), Math.abs(hi)) * 1e-14, 1e-300);
     const a = fixed.min ?? clean(Math.floor(lo / step + 1e-9) * step);
-    const b = fixed.max ?? clean(Math.ceil(hi / step - 1e-9) * step);
+    const top = fixed.max ?? clean(Math.ceil(hi / step - 1e-9) * step);
+    const b = top > a ? top : a + step;
+    // Counted, not added up: a step lost in the rounding would never reach the end.
+    const first = Math.ceil(a / step - 1e-9);
+    const last = Math.min(first + MOST_TICKS, Math.floor(b / step + 1e-6));
     const ticks = [];
-    const first = clean(Math.ceil(a / step - 1e-9) * step);
-    for (let t = first; t <= b + step * 1e-6; t = clean(t + step)) ticks.push(t);
-    return { lo: a, hi: b > a ? b : a + step, step, ticks };
+    for (let k = first; k <= last; k++) ticks.push(clean(k * step));
+    return { lo: a, hi: b, step, ticks };
 }
 
 function attrNumber(el, name) {

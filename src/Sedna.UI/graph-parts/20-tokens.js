@@ -11,14 +11,23 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 function colourReader(host) {
+    // Outside forced colours, which would answer every token with the page's own text colour.
     const probe = document.createElement('span');
     probe.setAttribute('aria-hidden', 'true');
-    probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
+    probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;forced-color-adjust:none';
     host.appendChild(probe);
     const pixel = document.createElement('canvas');
     pixel.width = pixel.height = 1;
     const ctx = pixel.getContext('2d', { willReadFrequently: true });
     const cache = new Map();
+    const forced = matchMedia('(forced-colors: active)');
+
+    /* A series keeps its hue in forced colours and takes the reader's own ink with it, so it is
+       seen on their ground whichever way round that is — as a chart's marks and the legend's
+       swatches do (71-forced-colors.css). Every other token is a system colour there already. */
+    const inkOf = name => forced.matches && /^--viz-\d$/.test(name)
+        ? `color-mix(in oklab, var(${name}) 55%, CanvasText)`
+        : `var(${name})`;
 
     // Whatever the browser serialised, as rgba() — by painting it and reading it back.
     function rgba(value, fallback) {
@@ -39,7 +48,7 @@ function colourReader(host) {
             if (!name) return fallback;
             if (!cache.has(name)) {
                 probe.style.color = '';
-                probe.style.color = `var(${name})`;
+                probe.style.color = inkOf(name);
                 cache.set(name, rgba(getComputedStyle(probe).color, null));
             }
             return cache.get(name) ?? fallback;
@@ -94,6 +103,8 @@ function palette(colours) {
         soft: c('--fg-soft', fg),
         muted: c('--muted', fg),
         line: c('--border-strong', fg),
+        // A link, which has to be seen against the ground by itself.
+        link: c('--graph-line', c('--border-strong', fg)),
         border: c('--border', fg),
         brand: c('--brand-soft', fg),
         // The mark on the one chosen — the selected record and link, the root and the record in focus.

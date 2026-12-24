@@ -159,7 +159,7 @@ public class GraphTests : GraphTestBase
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.set({ nodes: [], edges: [] }))");
 
         Assert.Equal("empty", await StateOf(page));
-        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--error)")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--failed)")).ToBeVisibleAsync();
         AssertQuiet();
     }
 
@@ -170,9 +170,9 @@ public class GraphTests : GraphTestBase
         var page = await OpenGraph(Graph(inside: """<ul class="graph-data" data-graph-data></ul>"""));
 
         await State(page, "g", "empty");
-        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--error)")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty:not(.graph-empty--filtered, .graph-empty--failed)")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("#g .graph-empty--filtered")).ToBeHiddenAsync();
-        await Assertions.Expect(page.Locator("#g .graph-empty--error")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty--failed")).ToBeHiddenAsync();
         await Assertions.Expect(page.Locator("#g .graph-wait")).ToBeHiddenAsync();
         AssertQuiet();
     }
@@ -219,7 +219,7 @@ public class GraphTests : GraphTestBase
             serve: new Dictionary<string, Served> { ["/api/graph"] = new("{}", Status: 500) });
 
         await State(page, "g", "error");
-        await Assertions.Expect(page.Locator("#g .graph-empty--error")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty--failed")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("#g .graph-wait")).ToBeHiddenAsync();
         // Said in the console, with what went wrong — as a warning: the app's endpoint failed,
         // not the script.
@@ -255,7 +255,7 @@ public class GraphTests : GraphTestBase
 
         await State(page, "g", "ready");
         Assert.Equal(["api", "db"], await Shown(page));
-        await Assertions.Expect(page.Locator("#g .graph-empty--error")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator("#g .graph-empty--failed")).ToBeHiddenAsync();
         Assert.All(Errors, e => Assert.Contains("503", e, StringComparison.Ordinal));
     }
 
@@ -1000,12 +1000,13 @@ public class GraphTests : GraphTestBase
     }
 
     [Fact]
-    public async Task Forced_colours_paint_the_canvas_in_the_readers_system_colours()
+    public async Task Forced_colours_paint_the_canvas_in_the_readers_ink_and_keep_the_series_apart()
     {
         // Forced colours exist in Chromium only (see BrowserEngine).
         if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         // Windows high contrast replaces every colour on the page with the reader's
-        // palette. A canvas is out of the browser's reach, so the graph has to follow.
+        // palette. A canvas is out of the browser's reach, so the graph has to follow: the
+        // records take the reader's ink and keep enough of their hue to match the legend.
         var page = await OpenGraph(Graph(), forcedColors: ForcedColors.Active);
         await Ready(page);
 
@@ -1015,12 +1016,15 @@ public class GraphTests : GraphTestBase
                 return { api: flat(cy.getElementById('api').style('background-color')),
                          db: flat(cy.getElementById('db').style('background-color')),
                          link: flat(cy.edges()[0].style('line-color')),
+                         first: paintOf('color-mix(in oklab, var(--viz-1) 55%, CanvasText)'),
+                         second: paintOf('color-mix(in oklab, var(--viz-2) 55%, CanvasText)'),
                          text: paintOf('CanvasText') };
             }
             """);
         var system = painted.GetProperty("text").GetString();
-        Assert.Equal(system, painted.GetProperty("api").GetString());
-        Assert.Equal(system, painted.GetProperty("db").GetString());
+        var pair = new[] { painted.GetProperty("api").GetString(), painted.GetProperty("db").GetString() };
+        Assert.Contains(painted.GetProperty("second").GetString(), pair);
+        Assert.NotEqual(pair[0], pair[1]);
         Assert.Equal(system, painted.GetProperty("link").GetString());
         AssertQuiet();
     }
@@ -1037,8 +1041,7 @@ public class GraphTests : GraphTestBase
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 
         await page.WaitForFunctionAsync(
-            "() => flat(cyOf('g').getElementById('api').style('background-color')) === paintOf('CanvasText')");
-        Assert.NotEqual(before, await Eval<string>(page, "() => paintOf('CanvasText')"));
+            "() => flat(cyOf('g').getElementById('api').style('background-color')) !== '" + before + "'");
         AssertQuiet();
     }
 

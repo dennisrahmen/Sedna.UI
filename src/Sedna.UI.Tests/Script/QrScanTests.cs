@@ -271,9 +271,11 @@ public class QrScanTests : ScriptTestBase
               return [r.width, s.left - r.left, s.width, +el.dataset.qrModules];
             }
             """);
-        var module = geometry[0] / (geometry[3] + (2.0 * quiet));
-        Assert.Equal(quiet * module, geometry[1], 1);
-        Assert.Equal(geometry[3] * module, geometry[2], 1);
+        // At least the token's: what whole pixels leave over goes to it, the same on both sides.
+        var module = geometry[2] / geometry[3];
+        Assert.True(geometry[1] >= (quiet * module) - 0.1, $"The quiet zone is {geometry[1]}px; {quiet} modules are {quiet * module}px.");
+        Assert.Equal((geometry[0] - geometry[2]) / 2, geometry[1], 0.51);
+        Assert.True(module >= 0.8 * geometry[0] / (geometry[3] + (2.0 * quiet)), $"A module of {module}px leaves too much of the paper empty.");
 
         // The picture: the paper round the symbol is the token's, so the first dark pixel on the
         // finder's top row is where the quiet zone says.

@@ -41,6 +41,11 @@
         --control-border:  CanvasText;
         --border:          CanvasText;
         --code-divider:    CanvasText;
+        /* The hue tells one series from the next and the reader's own ink carries it against
+           their ground, whichever way round that is. What is cut out of a mark or set round it
+           is that ground. */
+        --series-ink:      color-mix(in oklab, currentColor 55%, CanvasText);
+        --series-gap:      Canvas;
         --disabled-border: GrayText;  --disabled-fg: GrayText;  --disabled-bg: Canvas;
         --border-strong:   CanvasText;
         --border-hover:    Highlight;

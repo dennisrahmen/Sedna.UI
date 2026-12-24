@@ -254,13 +254,22 @@ async function arrangeWith(cy, name, options, frame) {
         case 'dagre':
             await plugin('dagre');
             if (cy.destroyed()) return;
+            // A link whose name is showing is as long as the name: beside it where the ranks run
+            // sideways, two lines of it where they run down.
+            const ts = options.textScale || 1;
+            const named = options.edgeLabels === 'always' ? visible.edges('[?label]') : cy.collection();
+            const sideways = direction === 'LR' || direction === 'RL';
+            const font = getComputedStyle(frame || document.body).fontFamily;
+            const nameRoom = named.empty() ? 0
+                : sideways ? most(named, e => textWidth(e.data('label'), 400, (box ? 11 : 10) * ts, font), 0) + 32 * ts
+                    : 2 * 15 * ts + 32 * ts;
             await settled(visible.layout({
                 name: 'dagre',
                 fit: false,
                 animate: false,
                 rankDir: direction,
                 nodeSep: (box ? 28 : 36) * spacing,
-                rankSep: (box ? 56 : 72) * spacing,
+                rankSep: Math.max((box ? 56 : 72) * spacing, nameRoom),
                 edgeSep: 12 * spacing,
                 ranker: 'network-simplex',
                 // How hard a link holds its ends in line: a light one — a dotted-line report,

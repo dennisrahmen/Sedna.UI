@@ -27,7 +27,8 @@ Each part is a self-contained IIFE that extends the one global, so **a part is a
 own** — take `00-core.js` plus that part to use one feature outside NuGet. `00-core.js` must come
 first: it creates the global and the shared internals every other part reads; `00-layer.js` follows it for
 a part that opens, raises or closes something. A shipped surface's front
-door — `43-graph.js`, `44-editor.js` — also needs `42-surfaces.js`, the loader it registers with.
+door — `43-graph.js`, `44-editor.js` — also needs `42-surfaces.js`, the loader it registers with. The
+loader also owns `ui._.onTheme(fn)`, the one way a module hears that its colours may have changed.
 
 ## Adding a part
 

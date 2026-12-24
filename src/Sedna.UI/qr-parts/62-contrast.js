@@ -94,7 +94,4 @@ function rejudge() {
     for (const q of codes) if (q.symbol && q.el.isConnected) judge(q);
 }
 
-new MutationObserver(rejudge).observe(document.documentElement, { attributes: true });
-for (const query of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
-    matchMedia(query).addEventListener('change', rejudge);
-}
+window.sednaUi._.onTheme(rejudge);

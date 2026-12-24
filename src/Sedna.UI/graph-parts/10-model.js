@@ -27,7 +27,7 @@
 const TONE_TOKENS = {
     '1': '--viz-1', '2': '--viz-2', '3': '--viz-3', '4': '--viz-4', '5': '--viz-5', '6': '--viz-6',
     go: '--go-mark', warn: '--warn-mark', danger: '--danger-mark', info: '--info-mark',
-    muted: '--muted', brand: '--brand-soft', accent: '--accent-text',
+    muted: '--muted', brand: '--brand-soft', secret: '--secret-mark', accent: '--accent-text',
 };
 
 /* Friendly names first, then cytoscape's own, which are accepted as they are. The
@@ -77,7 +77,7 @@ function toneOf(value) {
     if (own(TONE_TOKENS, t)) return t;
     if (/^series-/.test(t) && own(TONE_TOKENS, t.slice(7))) return t.slice(7);
     if (/^--[a-z0-9-]+$/i.test(t)) return t;
-    warnOnce('tone:' + t, `"${t}" is not a tone. Use 1–6, go, warn, danger, info, muted, brand, accent, or a token name.`);
+    warnOnce('tone:' + t, `"${t}" is not a tone. Use 1–6, go, warn, danger, info, muted, brand, secret, accent, or a token name.`);
     return null;
 }
 

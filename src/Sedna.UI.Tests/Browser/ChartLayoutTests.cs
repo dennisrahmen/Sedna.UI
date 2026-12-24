@@ -109,7 +109,7 @@ public class ChartLayoutTests : ScriptTestBase
         if (NoBrowser) return;
         const string Messages = """
             <div class="chart-empty empty-state"><span class="empty-state-title">No builds yet</span></div>
-            <div class="chart-empty chart-empty--error empty-state empty-state--failed"><span class="empty-state-title">Could not load</span></div>
+            <div class="chart-empty chart-empty--failed empty-state empty-state--failed"><span class="empty-state-title">Could not load</span></div>
             """;
         var (page, _) = await OpenStyled($"""
             <div style="width:480px">

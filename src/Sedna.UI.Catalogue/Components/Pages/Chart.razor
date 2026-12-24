@@ -97,7 +97,9 @@
             heading's <code>data-value</code> or text &mdash; and the value up. <code>data-chart-min="auto"</code> lets
             a line or a scatter start near its lowest value; everywhere else the value axis takes in zero, because a
             bar that does not start at zero misstates its value. <code>data-chart-min</code> and
-            <code>data-chart-max</code> fix either end.
+            <code>data-chart-max</code> fix either end. <code>data-chart-x-label</code> and
+            <code>data-chart-y-label</code> name the axes with their units, as
+            <code>.chart-axis-name</code>: with a number on both, nothing else on the page says which is which.
         </p>
     </CatExample>
 </CatGroup>
@@ -120,6 +122,35 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Chart.Patterns" Title="Patterns for filled series" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            Bars, areas and slices have no marker. <code>data-chart-patterns</code> gives each tone a pattern, on the
+            drawing and on the legend's <code>--block</code> swatches in its <code>[data-chart-frame]</code>: for a
+            report that may be printed without colour. A reader who asked for more contrast, or whose browser paints
+            in its own colours, gets them without the attribute, and <code>data-chart-patterns="none"</code> refuses them.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Chart.ManySeries" Title="More than six series" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            From the seventh series the colours start again, with the next marker and a dashed line, and its key is
+            <code>.chart-swatch--line .chart-swatch--dashed</code>; from the thirteenth the line is dotted.
+            <code>data-line</code> on a header cell picks one; the drawing's line is <code>.chart-line--dashed</code>
+            or <code>.chart-line--dotted</code>. Few readers follow more than four or five lines: show
+            the ones that matter and add the rest up as &ldquo;Other&rdquo; in <code>data-tone="muted"</code>. A key
+            written with <code>aria-pressed="false"</code>, as here, starts its series hidden.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Chart.Meaning" Title="Planned and confidential series" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <code>data-tone="brand"</code> is the app's own colour, <code>secret</code> what is confidential and
+            <code>muted</code> what the others are read against; <code>data-line="dotted"</code> says that a series is
+            planned or estimated. The keys wear <code>.series-brand</code>, <code>.series-secret</code> and
+            <code>.series-muted</code>.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Chart.Sizes" Title="Sizes" Demo="ex-demo--block ex-demo--pad">
         <p>
             <code>.chart</code> is 16rem tall, <code>.chart--sm</code> 10rem and <code>.chart--lg</code> 24rem;
@@ -134,7 +165,7 @@
             data holds no value &mdash; and the app's <code>.chart-wait</code> covers the plot until it does.
             <code>.chart-empty</code> on an <code>.empty-state</code> shows when the data is empty. Loading and failing
             are the app's to say, because only the app knows: <code>aria-busy="true"</code> while it fetches brings
-            the wait back, and <code>data-chart-error</code> shows <code>.chart-empty--error</code>.
+            the wait back, and <code>data-chart-error</code> shows <code>.chart-empty--failed</code>.
         </p>
     </CatExample>
 

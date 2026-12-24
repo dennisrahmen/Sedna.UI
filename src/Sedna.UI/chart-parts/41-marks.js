@@ -18,6 +18,10 @@
    only the point the reader is on is marked. */
 const MARKERS_UP_TO = 60;
 
+/* With a few categories a bar stops here and the room goes between them: a slab half the plot
+   wide says no more than a bar, and reads as an area. */
+const WIDEST_BAR = 48;
+
 /* A box with its two corners on one side rounded and the other two square — the outer end of
    a stack: `side` is the edge that carries the radius. */
 function roundedEnd(box, side, r) {
@@ -44,8 +48,9 @@ function drawCartesian(c, g) {
 
     if (c.type === 'column' || c.type === 'bar') {
         const across = L.across;
-        const width = L.band * (stacked || shown.length < 2 ? 0.62 : 0.78);
-        const each = stacked ? width : width / Math.max(1, shown.length);
+        const abreast = stacked ? 1 : Math.max(1, shown.length);
+        const width = Math.min(L.band * (abreast < 2 ? 0.62 : 0.78), WIDEST_BAR * abreast);
+        const each = width / abreast;
         for (let j = 0; j < n; j++) {
             let up = 0, down = 0;
             // The last series above the baseline and the last below it: the ends of the stack.
@@ -84,12 +89,12 @@ function drawCartesian(c, g) {
                     : across ? (b < a ? 'top' : 'bottom') : (b > a ? 'right' : 'left');
                 const cls = 'chart-mark chart-bar ' + toneClass(tone);
                 if (end === 'both' || !end || radius <= 0) {
-                    node('rect', {
+                    fillIn(c, node('rect', {
                         x: round(box.x), y: round(box.y), width: round(box.w), height: round(box.h),
                         rx: end === 'both' && radius > 0 ? round(radius) : null,
                         class: cls,
-                    }, marks);
-                } else node('path', { d: roundedEnd(box, end, radius), class: cls }, marks);
+                    }, marks), tone);
+                } else fillIn(c, node('path', { d: roundedEnd(box, end, radius), class: cls }, marks), tone);
                 const tip = across ? { x: mid, y: value >= 0 ? box.y : box.y + box.h } : { x: (value >= 0) === !c.rtl ? box.x + box.w : box.x, y: mid };
                 c.points.push({ s: i, i: j, x: tip.x, y: tip.y, box, tone, shape: s.shape });
             });
@@ -132,8 +137,8 @@ function drawCartesian(c, g) {
             };
             for (const p of pts) { if (p) run.push(p); else flush(); }
             flush();
-            if (area) node('path', { d: area, class: 'chart-mark chart-area ' + toneClass(s.tone) }, areas);
-            if (d) node('path', { d, class: 'chart-mark chart-line ' + toneClass(s.tone) }, lines);
+            if (area) fillIn(c, node('path', { d: area, class: 'chart-mark chart-area ' + toneClass(s.tone) }, areas), s.tone);
+            if (d) node('path', { d, class: 'chart-mark chart-line ' + (s.line === 'dashed' ? 'chart-line--dashed ' : s.line === 'dotted' ? 'chart-line--dotted ' : '') + toneClass(s.tone) }, lines);
         }
         const count = pts.filter(Boolean).length;
         const markers = c.type === 'scatter' || (c.type === 'line' && count <= MARKERS_UP_TO) || (c.type === 'area' && count <= 24 && !stacked);
@@ -162,7 +167,7 @@ function drawPie(c, g) {
         if (c.hidden.has(cat.label)) return;
         const value = series.s.values[j] && series.s.values[j].v;
         if (value === null || value === undefined || value <= 0) return;
-        slices.push({ j, value, tone: cat.tone || String((j % 6) + 1) });
+        slices.push({ j, value, tone: cat.tone || toneAt(j) });
         total += value;
     });
     c.pie = { cx, cy, r, r0, total };
@@ -172,7 +177,7 @@ function drawPie(c, g) {
         const sweep = (slice.value / total) * Math.PI * 2;
         const a0 = angle, a1 = angle + sweep;
         angle = a1;
-        node('path', { d: slicePath(cx, cy, r0, r, a0, a1), class: 'chart-mark chart-slice ' + toneClass(slice.tone) }, marks);
+        fillIn(c, node('path', { d: slicePath(cx, cy, r0, r, a0, a1), class: 'chart-mark chart-slice ' + toneClass(slice.tone) }, marks), slice.tone);
         const mid = (a0 + a1) / 2;
         const at = r0 ? (r0 + r) / 2 : r * 0.62;
         c.points.push({

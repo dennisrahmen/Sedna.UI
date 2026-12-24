@@ -118,14 +118,15 @@ const inBox = (p, b) => p.x >= b.x1 && p.x <= b.x2 && p.y >= b.y1 && p.y <= b.y2
    off screen too. What is hidden takes it when it is shown, as a filter lays it out. */
 function rezoom(g, all) {
     const cy = g.cy;
+    const box = all ? null : nearView(cy);
+    widen(g, box);
     if (g.options.nodes === 'box') return;
     const step = g.step;
-    const box = all ? null : nearView(cy);
     const labelled = g.options.edgeLabels === 'always';
     const stale = [];
     cy.nodes().forEach(n => {
         const z = n.data('zoom');
-        if (z === step || n.hasClass('hidden') || (box && !inBox(n.position(), box))) return;
+        if (z === stepFor(g, n) || n.hasClass('hidden') || (box && !inBox(n.position(), box))) return;
         if (step <= 1 && (z ?? 1) <= 1 && n.hasClass('unlabelled') && !n.hasClass('lit')) return;
         // A box is drawn at the zoom like a diagram: nothing in it is held.
         if (!n.isParent() && n.data('display') === 'box') return;
@@ -136,14 +137,35 @@ function rezoom(g, all) {
         if (z === step || e.hasClass('hidden') || !(step > 1 || z > 1 || labelled || e.hasClass('lit'))) return;
         if (!box || inBox(e.source().position(), box) || inBox(e.target().position(), box)) stale.push(e);
     });
-    if (stale.length) cy.batch(() => cy.collection(stale).data('zoom', step));
+    if (stale.length) cy.batch(() => stale.forEach(ele => ele.data('zoom', stepFor(g, ele))));
+}
+
+/* The zoom one element is styled at: the step, except for a hub seen from so far out that its
+   name would fall under the size a name is drawn at. Not where names are measured into the
+   layout, which would make room for a larger name by seeing the drawing from further out. */
+function stepFor(g, ele) {
+    if (!ele.isNode() || !ele.data('hub') || ele.isParent() || measuresNames(g)) return g.step;
+    return Math.max(MIN_ZOOM, Math.min(g.step, stepOf(hubStep(ele, g.options.textScale, ownZoom(g)))));
+}
+
+/* Links whose line would be under MIN_LINE on screen, widened for the zoom: in steps of a
+   third, so a view that zooms restyles them a few times and not at every step. */
+function widen(g, box) {
+    const cy = g.cy;
+    const zoom = ownZoom(g);
+    const thin = zoom >= MIN_LINE ? 1 : Math.pow(0.75, Math.ceil(Math.log(zoom) / Math.log(0.75)));
+    const stale = cy.edges().filter(e => (e.data('thin') ?? 1) !== thin && !e.hasClass('hidden')
+        && (!box || inBox(e.source().position(), box) || inBox(e.target().position(), box)));
+    if (stale.nonempty()) cy.batch(() => stale.data('thin', thin));
 }
 
 /* Names shown again, with the zoom they were let off while hidden — in the batch that
    shows them, so each is restyled once. */
 function named(g, nodes) {
-    const stale = nodes.filter(n => n.data('zoom') !== g.step);
-    if (stale.nonempty()) stale.data('zoom', g.step);
+    nodes.forEach(n => {
+        const step = stepFor(g, n);
+        if (n.data('zoom') !== step) n.data('zoom', step);
+    });
     nodes.removeClass('unlabelled');
 }
 
@@ -228,14 +250,19 @@ function placeNames(g, all) {
        the floor, where a name shrinks with the drawing. Its room is measured at the size it
        is drawn: measured at the scale alone, a name drawn up to 3.6% larger than its room
        wrote its outline over the next one whenever the view rested just above a step. */
-    const drawn = zoom / (g.step || 1);
     const ranked = nodes.toArray().map(n => ({ n, rank: labelPriority(n) })).sort((a, b) => b.rank - a.rank);
     for (const { n, rank } of ranked) {
         const at = n.position();
         const x = at.x * zoom + pan.x;
         const y = at.y * zoom + pan.y;
         const r = ((n.data('size') || 20) * held(n) * zoom) / 2;
+        const drawn = zoom / (stepFor(g, n) || 1);
         const px = labelPx(n, g.options.textScale) * drawn;
+        // Too small to be drawn: it takes no room from one that is.
+        if (px < minNamePx(g.options.textScale) * s) {
+            place({ x1: x - r, x2: x + r, y1: y - r, y2: y + r });
+            continue;
+        }
         const bold = n.data('hub') || n.data('root') || n.hasClass('focus');
         const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx(g.options.textScale) * drawn) + 8 * s;
         const box = side === 'right' ? { x1: x + r + 3 * s, x2: x + r + 3 * s + w, y1: y - px * 0.85, y2: y + px * 0.85 }

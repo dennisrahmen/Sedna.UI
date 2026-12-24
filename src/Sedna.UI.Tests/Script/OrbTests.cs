@@ -55,6 +55,25 @@ public class OrbTests : ScriptTestBase
     }
 
     [Fact]
+    public async Task A_small_orb_and_one_at_rest_are_drawn_as_finely_as_the_screen_shows()
+    {
+        if (NoBrowser) return;
+        const string body = """
+            <span class="orb" id="small" data-orb="thinking" data-orb-eager style="--orb-size: 32px" aria-label="Thinking"></span>
+            <span class="orb" id="large" data-orb="thinking" data-orb-eager style="--orb-size: 96px" aria-label="Thinking"></span>
+            """;
+        const string widths = "() => ['small', 'large'].map(id => document.querySelector('#' + id + ' > canvas').width)";
+        foreach (var (reduced, expected) in new[] { (false, new[] { 96, 192 }), (true, new[] { 96, 288 }) })
+        {
+            var page = await Open(body, head: StylesheetTag, deviceScaleFactor: 3,
+                reducedMotion: reduced ? ReducedMotion.Reduce : ReducedMotion.NoPreference);
+            await Drawn(page, "#small");
+            await Drawn(page, "#large");
+            Assert.Equal(expected, await page.EvaluateAsync<int[]>(widths));
+        }
+    }
+
+    [Fact]
     public async Task Every_state_and_activity_draws_at_every_size()
     {
         if (NoBrowser) return;

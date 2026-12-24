@@ -23,15 +23,21 @@
        "series": [{ "name": "2026", "tone": "1", "values": [1240, 1310] }] }'
 
    Every shape lands here as { categories: [{ label, x, tone }], series: [{ name, tone,
-   shape, values: [{ v, text }] }] }.
+   shape, line, values: [{ v, text }] }] }.
    ─────────────────────────────────────────────────────────────────────────── */
 const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter'];
-const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted']);
+const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted', 'brand', 'secret']);
 
 /* A marker shape per series, so a series is told apart by its shape as well as its
    colour — the second channel the closest series colours need. In this order, so a
    legend swatch can name the same shape: `.chart-swatch--square` is series two's. */
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross'];
+
+/* Past six the tones start again, so the shape moves on by one and the line is broken: series
+   seven is series one's colour with series two's marker on a dashed line. Every combination of
+   the three is one series only, up to eighteen — and nobody reads a chart that far. */
+const LINES = ['solid', 'dashed', 'dotted'];
+const MANY = 12;
 
 const warned = new Set();
 function warnOnce(key, message) {
@@ -49,7 +55,7 @@ function toneOf(value, fallback) {
     const s = text(value);
     if (!s) return fallback;
     if (TONES.has(s)) return s;
-    warnOnce('tone:' + s, `"${s}" is not a series tone. Use 1–6, go, warn, danger, info or muted.`);
+    warnOnce('tone:' + s, `"${s}" is not a series tone. Use 1–6, go, warn, danger, info, muted, brand or secret.`);
     return fallback;
 }
 
@@ -57,8 +63,18 @@ function shapeOf(value, index) {
     const s = text(value);
     if (s && SHAPES.includes(s)) return s;
     if (s) warnOnce('shape:' + s, `"${s}" is not a marker shape. Use ${SHAPES.join(', ')}.`);
-    return SHAPES[index % SHAPES.length];
+    return SHAPES[(index + Math.floor(index / SHAPES.length)) % SHAPES.length];
 }
+
+function lineOf(value, index) {
+    const s = text(value);
+    if (LINES.includes(s)) return s;
+    if (s) warnOnce('line:' + s, `"${s}" is not a line. Use ${LINES.join(', ')}.`);
+    return LINES[Math.floor(index / SHAPES.length) % LINES.length];
+}
+
+/* A series that names no tone takes the run, 1 to 6, over and over. */
+const toneAt = index => String((index % 6) + 1);
 
 /* A plain number from a cell or an attribute: digits, one point, a sign. Spaces of any
    width are dropped, so `1 240` reads; a comma is not guessed at, because it is a
@@ -80,8 +96,9 @@ function fromTable(table) {
     if (!head) return { categories: [], series: [] };
     const series = Array.from(head.cells).slice(1).map((th, i) => ({
         name: text(th.textContent),
-        tone: toneOf(th.getAttribute('data-tone'), String((i % 6) + 1)),
+        tone: toneOf(th.getAttribute('data-tone'), toneAt(i)),
         shape: shapeOf(th.getAttribute('data-shape'), i),
+        line: lineOf(th.getAttribute('data-line'), i),
         values: [],
     }));
     const rows = [];
@@ -113,8 +130,9 @@ function fromObject(data, format) {
             : { label: text(c), x: plainNumber(c), tone: null });
     const series = (Array.isArray(data.series) ? data.series : []).map((s, i) => ({
         name: text(s && s.name),
-        tone: toneOf(s && s.tone, String((i % 6) + 1)),
+        tone: toneOf(s && s.tone, toneAt(i)),
         shape: shapeOf(s && s.shape, i),
+        line: lineOf(s && s.line, i),
         values: categories.map((_, j) => {
             const raw = s && Array.isArray(s.values) ? s.values[j] : null;
             const v = raw !== null && typeof raw === 'object' ? plainNumber(raw.value) : plainNumber(raw);
@@ -136,6 +154,14 @@ function readJson(raw) {
 
 /* Where a chart's data is: an app's call, else its JSON, else its table. */
 function readData(c) {
+    const data = dataOf(c);
+    if (data.series.length > MANY) {
+        warnOnce('many', `${data.series.length} series are more than a reader can tell apart. Show the few that matter and add the rest up as one.`);
+    }
+    return data;
+}
+
+function dataOf(c) {
     if (c.given) return fromObject(c.given, c.format);
     if (c.el.hasAttribute('data-chart-json')) return fromObject(readJson(c.el.getAttribute('data-chart-json')), c.format);
     const table = c.el.querySelector('table[data-chart-data]');
