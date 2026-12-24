@@ -74,11 +74,9 @@ the script loaded. The address does not change, so a link meant to be copied car
 exception is a link inside a table of contents with `data-spy`: it writes its section into the address
 without adding a history entry, so the address of what is being read can be copied.
 
-The page column (`.page`) scrolls, not the window, so the browser cannot bring a reader back to their
-place on Back or Forward. `Sedna.UI.js` does: it keeps the position of each history entry and restores
-it once the page is rendered tall enough, until the reader scrolls or presses a key. A new page starts
-at the top. A layout that calls `ScrollPageTopAsync()` on every navigation keeps working: after Back or
-Forward the call restores the position instead.
+The page column (`.page`) scrolls, not the window, so `Sedna.UI.js` returns the reader to their place on
+Back and Forward. A layout may still call `ScrollPageTopAsync()` on every navigation: after Back or
+Forward it restores the place instead.
 
 ### `viewport-fit=cover`
 
