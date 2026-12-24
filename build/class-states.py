@@ -14,6 +14,10 @@ of the selectors, never typed: for every class the sheet declares,
                  :focus-visible, :checked, :disabled — and :not() of one
   combinedWith   the other classes written on the same compound: .btn--go.btn--solid
 
+:is() and :where() are written out: `:is(.btn, .fab):is(:disabled, [aria-disabled="true"])` is
+four compounds, and says that .btn and .fab have both states. A state a control has inside the
+class, `.choice-tile:has(> input:checked)`, is listed as :has(input:checked).
+
 "The same compound" is what makes it a state of this class rather than of an ancestor:
 `.tree-item[aria-expanded="true"] > .tree-toggle` is a state of .tree-item, and
 `:root[data-density="compact"] .btn` is no state of .btn at all.
@@ -30,7 +34,7 @@ import sys
 CLASS = re.compile(r"\.(-?[A-Za-z_][A-Za-z0-9_-]*)")
 
 # Pseudo-classes that say what state an element is in. Structural ones (:first-child,
-# :nth-child) and selector logic (:is, :where, :has) are not states.
+# :nth-child) are not, and selector logic (:is, :where, :has) is read for the states inside it.
 STATES = {
     "hover", "focus", "focus-visible", "focus-within", "active", "visited", "link", "target",
     "checked", "indeterminate", "default", "disabled", "enabled", "required", "optional",
@@ -98,6 +102,63 @@ def compounds(selector):
     return [p for p, _ in split_top(selector, " \t\n>+~")]
 
 
+def closing(text, start):
+    """The index of the bracket that closes the one at start."""
+    depth, quote = 0, None
+    for j in range(start, len(text)):
+        c = text[j]
+        if quote:
+            quote = None if c == quote else quote
+        elif c in "\"'":
+            quote = c
+        elif c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+            if depth == 0:
+                return j
+    return len(text) - 1
+
+
+def expand(compound):
+    """The compound once for each way its :is() and :where() can be met."""
+    depth, quote, i = 0, None, 0
+    while i < len(compound):
+        c = compound[i]
+        if quote:
+            quote = None if c == quote else quote
+        elif c in "\"'":
+            quote = c
+        elif c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        elif c == ":" and depth == 0:
+            m = re.match(r":(?:is|where)\(", compound[i:])
+            if m:
+                opening = i + len(m.group(0)) - 1
+                end = closing(compound, opening)
+                rest = compound[:i] + compound[end + 1:]
+                for alternative, _ in split_top(compound[opening + 1:end], ","):
+                    # What it is, without what it has to stand in.
+                    subject = (compounds(alternative) or [""])[-1]
+                    # A type selector has to come first.
+                    yield from expand(rest + subject if subject[:1] in ".#[:" else subject + rest)
+                return
+        i += 1
+    yield compound
+
+
+def inside(argument):
+    """The states in a :has(): of a control inside the class, written :has(input:checked)."""
+    for alternative, _ in split_top(argument, ","):
+        for whole in expand((compounds(alternative) or [""])[-1]):
+            tag = (re.match(r"[a-z]+", whole) or [""])[0]
+            _, attributes, pseudo = scan(whole)
+            for state in pseudo + [a for a in attributes if re.match(r"\[aria-|\[data-state", a)]:
+                yield f":has({tag}{state})"
+
+
 def scan(compound):
     """(classes, attributes, pseudo-classes) written at the top level of one compound."""
     classes, attributes, pseudo = [], [], []
@@ -141,6 +202,8 @@ def scan(compound):
                     end = j + 1
                 if arg is None and name in STATES:
                     pseudo.append(":" + name)
+                elif name == "has" and arg is not None:
+                    pseudo.extend(inside(arg))
                 elif name == "not" and arg is not None:
                     inner = arg.strip()
                     if re.fullmatch(r"\[[^\]]+\]", inner):
@@ -172,7 +235,7 @@ def main(path):
     found = {}
     for prelude in rules(css):
         for selector, _ in split_top(prelude, ","):
-            for compound in compounds(selector):
+            for compound in (c for written in compounds(selector) for c in expand(written)):
                 classes, attributes, pseudo = scan(compound)
                 for name in classes:
                     entry = found.setdefault(name, {"attributes": set(), "pseudoClasses": set(), "combinedWith": set()})
