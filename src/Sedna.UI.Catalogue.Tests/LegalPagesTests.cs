@@ -19,12 +19,7 @@ public class LegalPagesTests(CatalogueAppFixture app)
     public async Task With_an_operator_both_pages_name_them_and_the_footer_leads_there()
     {
         await using var factory = new WebApplicationFactory<Program>();
-        await using var site = factory.WithWebHostBuilder(b => b
-            .UseSetting("ReleasedHistory:Url", "")
-            .UseSetting("Operator:Name", "Example Operator")
-            .UseSetting("Operator:Street", "Example Street 1")
-            .UseSetting("Operator:City", "12345 Example")
-            .UseSetting("Operator:Email", "contact@example.com"));
+        await using var site = Operated(factory);
         using var client = site.CreateClient();
 
         foreach (var route in SiteOperator.Routes)
@@ -36,6 +31,66 @@ public class LegalPagesTests(CatalogueAppFixture app)
             Assert.DoesNotContain("rel=\"canonical\"", html, StringComparison.Ordinal);
             foreach (var link in SiteOperator.Routes) Assert.Contains($"href=\"{link}\"", html, StringComparison.Ordinal);
         }
+    }
+
+    private static WebApplicationFactory<Program> Operated(WebApplicationFactory<Program> factory) => factory.WithWebHostBuilder(b => b
+        .UseSetting("ReleasedHistory:Url", "")
+        .UseSetting("Operator:Name", "Example Operator")
+        .UseSetting("Operator:Street", "Example Street 1")
+        .UseSetting("Operator:City", "12345 Example")
+        .UseSetting("Operator:Email", "contact@example.com"));
+
+    /// <summary>
+    /// Opened over HTTPS, as every visitor opens it: the antiforgery cookie, for one, is never set over HTTP,
+    /// so a test over HTTP sees none whatever the site does.
+    /// </summary>
+    [Fact]
+    public async Task The_privacy_notice_says_in_both_languages_which_cookies_the_site_sets()
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        await using var site = Operated(factory);
+        using var client = site.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
+
+        var cookies = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var route in CataloguePages.All.Select(p => p.Route).Concat(SiteOperator.Routes).Append("/no-such-page"))
+        {
+            using var response = await client.GetAsync(new Uri(route, UriKind.Relative));
+            if (response.Headers.TryGetValues("Set-Cookie", out var set)) cookies.UnionWith(set.Select(c => c.Split('=')[0]));
+        }
+
+        var notice = await client.GetStringAsync(new Uri(SiteOperator.PrivacyRoute, UriKind.Relative));
+        var texts = new (string Heading, string NoCookies)[]
+        {
+            ("Cookies and storage in the browser</h2>", "it sets no cookies"),
+            ("Cookies und Speicher im Browser</h2>", "die Seite setzt keine Cookies"),
+        };
+        foreach (var (heading, none) in texts)
+        {
+            var from = notice.IndexOf(heading, StringComparison.Ordinal);
+            Assert.True(from > 0, $"The privacy notice has no section {heading}");
+            var text = notice[from..notice.IndexOf("<h2", from, StringComparison.Ordinal)].ReplaceLineEndings(" ");
+            if (cookies.Count == 0) Assert.Contains(none, text, StringComparison.Ordinal);
+            else foreach (var cookie in cookies) Assert.Contains(cookie, text, StringComparison.Ordinal);
+        }
+
+        // The library's script writes a cookie for the language or the time zone only where the host page asks for it.
+        var host = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        Assert.DoesNotContain("data-lang-cookie", host, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-tz-cookie", host, StringComparison.Ordinal);
+        Assert.DoesNotContain("langCookie", await client.GetStringAsync(new Uri("/catalogue.js", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_form_posted_to_a_page_is_refused()
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        await using var site = Operated(factory);
+        using var client = site.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+
+        using var form = new FormUrlEncodedContent([new("name", "value")]);
+        using var response = await client.PostAsync(new Uri("/form", UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

@@ -9,6 +9,7 @@ using Sedna.UI.Catalogue.Mcp;
 using Sedna.UI.Catalogue.Mcp.Markup;
 using Sedna.UI.Catalogue.Navigation;
 using Sedna.UI.Catalogue.Theming;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
@@ -32,7 +33,10 @@ builder.Services.AddResponseCompression(options =>
 builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
 builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
 
-// The antiforgery cookie is never sent over plain HTTP.
+// The site takes no posted form, so no page has a token or sets its cookie: the privacy notice says that
+// opening a page stores nothing. A form added later needs the token again, and its cookie is then never
+// sent over plain HTTP.
+builder.Services.AddScoped<AntiforgeryStateProvider, NoAntiforgeryToken>();
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 
 // Forest, Cobalt and Graphite exist so the Theme builder's live switcher has more
