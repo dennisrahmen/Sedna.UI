@@ -8,7 +8,7 @@
 </CatHead>
 
 <CatGroup Title="Answers">
-    <CatExample TExample="Examples.AgentChat.Turn" Title="Agent's turn" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.Turn" Title="Agent's turn" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <code>.chat-message--agent</code> sets the answer as prose on the thread's ground rather than in a
             bubble: an agent's answer is read like a document, and a bubble around four paragraphs and a code
@@ -32,7 +32,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentChat.Streaming" Title="Streaming answer" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.Streaming" Title="Streaming answer" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <code>.chat-bubble--streaming</code> puts a caret after the last block while text is still arriving.
             The app appends the text and removes the class when the answer is complete; mark the bubble
@@ -54,7 +54,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentChat.Checkpoint" Title="Checkpoints" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.Checkpoint" Title="Checkpoints" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             A <a href="/structure"><code>.divider-labelled</code></a> across the thread marks a point the
             conversation and its changes can go back to: a bookmark icon, the time, and a button that
@@ -77,7 +77,7 @@
 </CatGroup>
 
 <CatGroup Title="Prompt">
-    <CatExample TExample="Examples.AgentChat.Prompt" Title="Prompt field" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.Prompt" Title="Prompt field" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <code>.chat-composer--prompt</code> draws a <a href="/chat"><code>.chat-composer</code></a> as one
             rounded field: the text on top, <code>.chat-composer-tools</code> under it for attachments, toggles
@@ -88,7 +88,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentChat.PromptToolbar" Title="Prompt toolbar" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.PromptToolbar" Title="Prompt toolbar" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             One frame, three rows. Attachments are <code>.chip</code>s in <code>.chat-composer-files</code>, inside
             the frame above the text. Under the text, in <code>.chat-composer-tools</code>, every control is
@@ -130,7 +130,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentChat.PromptBusy" Title="Busy state" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.PromptBusy" Title="Busy state" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             Put <a href="/agent-status"><code>.beam</code></a> on the composer while an answer is being written,
             and swap send for stop. The reader can keep typing the next question; with
@@ -140,7 +140,7 @@
 </CatGroup>
 
 <CatGroup Title="Typing and selecting">
-    <CatExample TExample="Examples.AgentChat.GhostText" Title="Suggested completion" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.GhostText" Title="Suggested completion" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <strong>Live &mdash; click into the field, then type or press Tab.</strong> Put the textarea and an
             empty <code>.ghost-text</code> with <code>aria-hidden</code> in a <code>.ghost-field</code>, and the
@@ -162,7 +162,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentChat.SelectionToolbar" Title="Selection toolbar" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentChat.SelectionToolbar" Title="Selection toolbar" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <strong>Live &mdash; select a few words of the answer.</strong> <code>data-selection-toolbar</code>
             on the thread names a <code>.selection-toolbar</code> the app wrote, a

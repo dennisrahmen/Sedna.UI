@@ -5,7 +5,7 @@
 </CatHead>
 
 <CatGroup Title="Picking files">
-    <CatExample TExample="Examples.FormFile.FileInput" Title="File input" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.FileInput" Title="File input" Demo="ex-demo--block" Width="card">
         <p>
             <code>&lt;input type="file"&gt;</code> cannot be restyled: its button is a shadow-DOM part with
             only <code>::file-selector-button</code> exposed, and its &ldquo;No file chosen&rdquo; text is
@@ -23,7 +23,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormFile.DropzoneFileList" Title="Dropzone and file list" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.DropzoneFileList" Title="Dropzone and file list" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live — drag a file onto it.</strong> A drop target that is <em>also</em> a click
             target: drag and drop alone is unusable by keyboard and awkward on touch, so the zone wraps a
@@ -51,7 +51,7 @@
 </CatGroup>
 
 <CatGroup Title="States and limits">
-    <CatExample TExample="Examples.FormFile.DropzoneStates" Title="Idle, dragged over and rejected" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.DropzoneStates" Title="Idle, dragged over and rejected" Demo="ex-demo--block" Width="card">
         <p>
             Idle, dragged-over, disabled and rejected. <code>.dropzone--over</code> is set by the script and has no
             CSS pseudo-class equivalent, so it is the one state an app cannot express in markup alone.
@@ -69,7 +69,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormFile.Limits" Title="Limits and a refused file" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.Limits" Title="Limits and a refused file" Demo="ex-demo--block" Width="card">
         <p>
             Say the limits before the reader picks: how many files, which types and how large, as a
             <code>.form-hint</code> inside the zone that the input names in <code>aria-describedby</code>.
@@ -85,7 +85,7 @@
 </CatGroup>
 
 <CatGroup Title="Sizes and places">
-    <CatExample TExample="Examples.FormFile.PageDrop" Title="Across the whole page" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.PageDrop" Title="Across the whole page" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; drag a file anywhere over this page.</strong> Write the overlay once, as a
             <code>.dropzone.dropzone--page</code> with <code>data-dropzone="page"</code>, and name the input that
@@ -102,7 +102,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormFile.DropzoneLarge" Title="Large, as the main action" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.DropzoneLarge" Title="Large, as the main action" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.dropzone--lg</code> is a zone that is the reason the page exists &mdash; an import, a
             first upload &mdash; with more room and a larger glyph. Everything else about it is the same
@@ -110,7 +110,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormFile.DropzoneCompact" Title="Compact, under a composer" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.DropzoneCompact" Title="Compact, under a composer" Demo="ex-demo--block" Width="card">
         <p>
             <code>.dropzone--sm</code> lays the zone out as one row at <code>.btn--sm</code>'s height, for a
             reply or comment box where a full-height panel would outweigh the text field it serves. The
@@ -118,7 +118,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormFile.AttachmentField" Title="Inside a form" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormFile.AttachmentField" Title="Inside a form" Demo="ex-demo--block" Width="card">
         <p>
             The whole field in place: a <code>&lt;fieldset class="form-section"&gt;</code> so the legend is
             announced with every control inside it, the zone, the list of what is attached, and the

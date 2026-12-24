@@ -1,4 +1,4 @@
-<div class="sedna-col sedna-gap-12" style="max-width:28.75rem">
+<div class="sedna-col sedna-gap-12">
     <label class="dropzone" data-dropzone>
         <input type="file" multiple />
         <i class="ri-upload-cloud-2-line"></i>
@@ -17,11 +17,12 @@
         <span class="form-hint">Disabled: the order is closed</span>
     </label>
     <div>
-        <div class="dropzone" aria-invalid="true">
+        <label class="dropzone" data-dropzone>
+            <input type="file" aria-invalid="true" aria-describedby="dz-error" />
             <i class="ri-error-warning-line"></i>
             <span>Drop files here, or click to choose</span>
             <span class="form-hint">Rejected</span>
-        </div>
+        </label>
         <p class="form-error" id="dz-error">
             <i class="ri-error-warning-line"></i> <span>screen recording.mov is 48 MB. The limit is 10 MB. Choose a smaller file.</span>
         </p>

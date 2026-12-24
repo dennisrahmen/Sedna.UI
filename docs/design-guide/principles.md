@@ -153,6 +153,29 @@ what the region is for. Everything else in the region is soft or ghost. The vari
 - **A navigation is a link** (`<a href>`), an action is a `<button>`. A page of results, a record, a
   tab with an address — all links.
 
+### One icon for one action
+
+An action that recurs has one icon, on every page of every app. The examples follow this table, and a test
+holds them to it.
+
+| Label begins with | Icon | Another icon only |
+|---|---|---|
+| Download, Export | `ri-download-2-line` | for a file format in a list of formats: `ri-image-line`, `ri-file-code-line` |
+| More actions, Actions for | `ri-more-2-fill` | |
+| Edit | `ri-pencil-line` | |
+| Delete | `ri-delete-bin-line` | in a table's own tools: `ri-delete-row`, `ri-delete-column` |
+| Copy | `ri-file-copy-line` | for an address: `ri-link` |
+| Send | `ri-send-plane-line` | in a prompt field: `ri-arrow-up-line` |
+| Dispatch | `ri-send-plane-line` | |
+| Cancel order, Cancel the order | `ri-close-circle-line` | |
+| Reset | `ri-restart-line` | |
+| Clear filters, Clear the filters | `ri-filter-off-line` | |
+| Retry | `ri-refresh-line` | |
+| Print | `ri-printer-line` | |
+
+A message carries the icon of its severity: `ri-alert-line` for a warning, `ri-error-warning-line` for an error,
+`ri-information-line` for a notice, `ri-checkbox-circle-line` for what is done.
+
 ## Feedback
 
 Pick the channel by how long the message stays true and whether the reader must act on it.

@@ -21,7 +21,7 @@
 </div>
 
 <CatGroup Title="Picking from a list">
-    <CatExample TExample="Examples.FormCombo.Multi" Title="Multiselect with chips" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.Multi" Title="Multiselect with chips" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <strong>Live.</strong> Each pick is a <code>.chip</code> inside <code>.form-combo-box</code>, and the
             list stays open while you pick. A chip goes by its &times;, by unticking its row, or by
@@ -35,7 +35,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCombo.Single" Title="Searchable select" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.Single" Title="Searchable select" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             <strong>Live.</strong> <code>.form-combo-value</code> holds the chosen label, under the input in the
             same cell, so it reads like a <code>.form-select</code> until you type. The input needs a
@@ -45,14 +45,14 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCombo.SingleWithIcon" Title="Select with a leading icon" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.SingleWithIcon" Title="Select with a leading icon" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             A <code>.form-combo-icon</code> before the value takes a column of its own, so the value, the
             typed query and the actions keep their places beside it.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCombo.GroupAction" Title="Selecting a whole group" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.GroupAction" Title="Selecting a whole group" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <strong>Live.</strong> A <code>.form-combo-group</code> heading holds one
             <code>.form-combo-group-action</code>: the group's name on the left, a small button on the right,
@@ -72,7 +72,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCombo.Collapse" Title="Collapsed until focused" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.Collapse" Title="Collapsed until focused" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <code>.form-combo--collapse</code> keeps a long set of picks to one row while the field is not in
             use: the first three chips, then a count of the rest from a CSS counter. Focus it and every chip
@@ -81,7 +81,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCombo.Sizes" Title="Three sizes" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.Sizes" Title="Three sizes" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             <code>.form-combo--sm</code> and <code>.form-combo--lg</code> on the <code>.form-combo</code>, as tall as
             the input, the select and the button of the same step.
@@ -90,7 +90,7 @@
 </CatGroup>
 
 <CatGroup Title="Trees">
-    <CatExample TExample="Examples.FormCombo.TreeSingle" Title="Picking one item" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.TreeSingle" Title="Picking one item" Demo="ex-demo--block ex-demo--pad" Width="narrow">
         <p>
             <strong>Live.</strong> A <a href="/tree"><code>.tree</code></a> in the panel in place of the
             listbox, and <code>aria-haspopup="tree"</code> on the input. The keyboard stays in the input:
@@ -103,7 +103,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCombo.TreeChecks" Title="Ticking whole branches" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.TreeChecks" Title="Ticking whole branches" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <strong>Live.</strong> <code>data-combo="multi"</code> over a tree that ticks: ticking a hub ticks
             its docks, and a managed field shows a fully ticked branch as one chip rather than one per dock.
@@ -137,7 +137,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormCombo.OpensUpward" Title="Panel that opens upward" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.OpensUpward" Title="Panel that opens upward" Demo="ex-demo--block ex-demo--pad" Width="card" RoomAbove="8">
         <p>
             <strong>Live &mdash; type in it.</strong> A field in a bar at the foot of a pane opens its
             list above itself with <code>--panel-placement: block-start</code> on the bar, the
@@ -149,7 +149,7 @@
 </CatGroup>
 
 <CatGroup Title="Free entry and server lists">
-    <CatExample TExample="Examples.FormCombo.FreeEntry" Title="Free entry" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.FormCombo.FreeEntry" Title="Free entry" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <strong>Live &mdash; try pasting <code>ops@example.org, billing@example.net; ops@example</code>.</strong>
             <code>data-combo="free"</code> has no list. <kbd class="kbd">Enter</kbd>, a comma, a semicolon,

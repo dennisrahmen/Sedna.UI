@@ -2,7 +2,7 @@
     <label class="form-label" for="recipients">Send the report to</label>
     <div class="form-combo" data-combo="free">
         <div class="form-combo-box">
-            <i class="ri-mail-line form-combo-icon" aria-hidden="true"></i>
+            <i class="ri-mail-line form-combo-icon"></i>
             @foreach (var address in _recipients)
             {
                 <span class="chip @(IsAddress(address) ? "" : "chip--invalid")" data-value="@address">

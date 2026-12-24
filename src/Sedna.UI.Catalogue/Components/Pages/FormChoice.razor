@@ -14,7 +14,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormChoice.HalfTicked" Title="Half ticked" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.HalfTicked" Title="Half ticked" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live.</strong> A &ldquo;select all&rdquo; over a list some of whose rows are ticked is filled
             with a dash. The platform's <code>indeterminate</code> property says so &mdash;
@@ -25,7 +25,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormChoice.RadioButtons" Title="Radio buttons" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.RadioButtons" Title="Radio buttons" Demo="ex-demo--block" Width="card">
         <p>
             The same wrapper &mdash; the <code>type</code> decides the shape. A radio is an unfilled circle
             with a brand dot rather than a filled disc, so which one is exclusive reads without colour.
@@ -34,14 +34,14 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormChoice.Switches" Title="Switches" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.Switches" Title="Switches" Demo="ex-demo--block" Width="card">
         <p>
             <code>.switch</code> is for a setting that takes effect the moment it is flipped, so there is
             no <strong>Save</strong> to wait for.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormChoice.CheckboxOrSwitch" Title="Checkbox or switch" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.CheckboxOrSwitch" Title="Checkbox or switch" Demo="ex-demo--block" Width="wide">
         <p>
             <strong>The difference is when it applies, not how it looks.</strong> Pick the wrong one and
             the reader is misled about whether <strong>Save</strong> is still needed &mdash; the same
@@ -49,7 +49,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormChoice.ReadOnly" Title="Read-only" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.ReadOnly" Title="Read-only" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>aria-readonly="true"</code> on a checkbox, a switch, a select, a combo, a segmented
             group, a range or a colour shows its value at full contrast and stops the pointer and the
@@ -60,7 +60,7 @@
 </CatGroup>
 
 <CatGroup Title="Hints and tiles">
-    <CatExample TExample="Examples.FormChoice.RadioCards" Title="Options with hints" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.RadioCards" Title="Options with hints" Demo="ex-demo--block" Width="card">
         <p>
             <code>.choice-text</code> takes the place of the label text and <code>.choice-hint</code> goes
             inside it, so the hint starts where the label does. The same slot works in a
@@ -71,7 +71,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormChoice.Tiles" Title="Choice tiles" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.Tiles" Title="Choice tiles" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.choice-tiles</code> is a radio group whose options are pictures — a layout, a plan, a
             theme. Each <code>.choice-tile</code> is a <code>&lt;label&gt;</code> around a real radio, so
@@ -85,7 +85,7 @@
 </CatGroup>
 
 <CatGroup Title="Dependent options">
-    <CatExample TExample="Examples.FormChoice.DependentOptions" Title="Dependent blocks" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.DependentOptions" Title="Dependent blocks" Demo="ex-demo--block" Width="card">
         <p>
             Put a <code>.choice-dependent</code> straight after the checkbox, radio or switch it belongs to.
             It indents by that control's inset, <code>--choice-inset-check</code> or
@@ -95,7 +95,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormChoice.InactiveOptions" Title="Dimmed or hidden blocks" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormChoice.InactiveOptions" Title="Dimmed or hidden blocks" Demo="ex-demo--block" Width="card">
         <p>
             Opt in with <code>.choice-dependent--dim</code>, which fades the block and makes it inert, or
             <code>.choice-dependent--hide</code>. Both follow the control's live state, so they need no

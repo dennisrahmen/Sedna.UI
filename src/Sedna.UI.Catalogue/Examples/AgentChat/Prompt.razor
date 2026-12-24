@@ -1,13 +1,13 @@
-<form class="chat-composer chat-composer--prompt" data-enter-submit style="max-width: 40rem">
+<form class="chat-composer chat-composer--prompt" data-enter-submit>
     <div class="chat-composer-row">
         <textarea enterkeyhint="send" class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message"></textarea>
     </div>
     <div class="chat-composer-tools">
-        <button class="btn btn--sm btn--ghost btn--icon" type="button" aria-label="Attach a file"><i class="ri-attachment-2"></i></button>
+        <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Attach a file"><i class="ri-attachment-2"></i></button>
         <button class="chip" type="button" aria-pressed="true"><i class="ri-global-line"></i><span class="chip-label">Search</span></button>
         <button class="chip" type="button" aria-pressed="false"><i class="ri-lightbulb-line"></i><span class="chip-label">Think longer</span></button>
         <span class="chat-composer-send">
-            <button class="btn btn--sm btn--ghost" type="button" popovertarget="pf-models"><span>Balanced</span><i class="ri-arrow-down-s-line"></i></button>
+            <button class="btn btn--ghost btn--sm" type="button" popovertarget="pf-models"><span>Balanced</span><i class="ri-arrow-down-s-line"></i></button>
             <button class="btn btn--ghost btn--icon btn-mic" type="button" aria-label="Talk"><i class="ri-mic-line"></i></button>
             <button class="btn btn--brand btn--solid btn--icon" type="submit" aria-label="Send"><i class="ri-arrow-up-line"></i></button>
         </span>
@@ -23,15 +23,15 @@
         <div class="form-combo-panel">
             <div class="form-combo-list" id="pf-models-list" role="listbox" aria-label="Models">
                 <div class="form-combo-option" role="option" id="pf-large" data-value="large" aria-selected="false">
-                    <i class="ri-cloud-line" aria-hidden="true"></i>
+                    <i class="ri-cloud-line"></i>
                     <span class="form-combo-option-text">Large<span class="form-combo-option-note">Deepest reasoning, slowest to answer</span></span>
                 </div>
                 <div class="form-combo-option" role="option" id="pf-balanced" data-value="balanced" aria-selected="true">
-                    <i class="ri-cloud-line" aria-hidden="true"></i>
+                    <i class="ri-cloud-line"></i>
                     <span class="form-combo-option-text">Balanced<span class="form-combo-option-note">Good for most questions</span></span>
                 </div>
                 <div class="form-combo-option" role="option" id="pf-fast" data-value="fast" aria-selected="false">
-                    <i class="ri-cloud-line" aria-hidden="true"></i>
+                    <i class="ri-cloud-line"></i>
                     <span class="form-combo-option-text">Fast<span class="form-combo-option-note">Short answers, lowest cost</span></span>
                 </div>
             </div>
