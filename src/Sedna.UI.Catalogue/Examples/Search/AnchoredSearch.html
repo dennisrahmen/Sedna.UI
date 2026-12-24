@@ -1,27 +1,33 @@
-<!-- An app whose results come from a database renders the panel itself, INSIDE
-     .search, and adds .search-panel--anchored. .search is already
-     position: relative, so the modifier is the whole of the positioning: no
-     measuring, no inline top/left, nothing for a re-render to revert.
+<!-- An app whose results come from a database renders the rows itself, on each
+     `input`. data-search-source="server" leaves them to it: the script registers
+     and ranks nothing, opens the panel once there is something in the list, and
+     keeps the arrow keys, Enter, Escape, the focus and the active row.
 
-     Leave data-search off the input. With it, sednaUi.search would adopt the box
-     and open its own panel over this one — and its index is registered up front,
-     which a database-backed search does not have. -->
+     .search-panel--anchored inside .search is positioned by CSS alone. The panel
+     can stand at the end of the layout without it instead, as above a modal. Write
+     `hidden` once and leave it: the script takes it off and puts it back. -->
 <search class="search">
     <i class="ri-search-line search-icon"></i>
     <input enterkeyhint="search" class="search-input" type="search" placeholder="Search orders…"
-           role="combobox" aria-expanded="true" aria-controls="order-results"
-           aria-autocomplete="list">
+           aria-label="Search orders" data-search="order-results" data-search-source="server">
     <button class="search-clear" type="button" aria-label="Clear"><i class="ri-close-line"></i></button>
 
-    <div id="order-results" class="search-panel search-panel--anchored sedna-scroll"
-         role="listbox" aria-label="Orders">
-        <a class="search-item search-item--sel" role="option" aria-selected="true" tabindex="-1" href="/order/4182">
-            <span class="search-item-title">Carrier rejected the delivery address</span>
-            <span class="search-item-meta">
-                <span class="text-mono">ORD-4182</span>
-                <span class="search-tag search-tag--warn">on hold</span>
-            </span>
-        </a>
+    <div class="search-panel search-panel--anchored sedna-scroll" id="order-results" data-search-panel hidden>
+        <!-- aria-busy="true" while a query runs. Each row has the id of its record:
+             a row that is rendered again under another place is still the reader's row. -->
+        <div data-search-list role="listbox" aria-label="Orders" aria-busy="false">
+            <a class="search-item" role="option" id="order-4182" href="/order/4182">
+                <span class="search-item-title">Carrier rejected the delivery address</span>
+                <span class="search-item-meta">
+                    <span class="text-mono">ORD-4182</span>
+                    <span class="search-tag search-tag--warn">on hold</span>
+                </span>
+            </a>
+        </div>
         <div class="search-status">2 more matches. Keep typing to narrow it down.</div>
     </div>
+
+    <!-- Outside the panel, which is hidden while the first answer is awaited. -->
+    <p class="visually-hidden" role="status" data-search-live data-say-results="Orders for {query}: {count}."
+       data-say-empty="Nothing matches {query}." data-say-loading="Searching…"></p>
 </search>

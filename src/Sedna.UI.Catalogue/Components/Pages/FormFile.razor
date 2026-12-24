@@ -53,8 +53,13 @@
 <CatGroup Title="States and limits">
     <CatExample TExample="Examples.FormFile.DropzoneStates" Title="Idle, dragged over and rejected" Demo="ex-demo--block">
         <p>
-            Idle, dragged-over, and rejected. <code>.dropzone--over</code> is set by the script and has no
+            Idle, dragged-over, disabled and rejected. <code>.dropzone--over</code> is set by the script and has no
             CSS pseudo-class equivalent, so it is the one state an app cannot express in markup alone.
+        </p>
+        <p>
+            Disabled is the input's own attribute, or a disabled <code>&lt;fieldset&gt;</code> around it: the
+            zone goes quiet, shows no hover and refuses a drop. A <code>.form-file</code> button does the
+            same. Say in the zone why it is closed.
         </p>
         <p>
             Rejection is <code>aria-invalid</code> on the zone plus a <code>.form-error</code> naming the

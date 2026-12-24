@@ -139,6 +139,39 @@ public class ResponsiveTests
     }
 
     /// <summary>
+    /// The rules agree declaration for declaration, not only selector for selector. A transition is left
+    /// out: the toggled rail holds its layout back until its width has arrived, and the forced one has no
+    /// change to wait for.
+    /// </summary>
+    [Fact]
+    public void The_forced_rail_declares_what_the_collapsed_rail_does()
+    {
+        var toggled = Declarations(
+            Assets.StripComments(Assets.CssPart("12-frame-collapsed-rail.css") + Assets.CssPart("20-frame-layouts.css")), ".sidebar.collapsed");
+        var forced = Declarations(
+            string.Concat(Assets.AtBlocks(Assets.StripComments(Assets.CssPart("19-frame-responsive.css")), "container")
+                .Where(m => m.Condition.Contains("--sedna-rail", StringComparison.Ordinal)).Select(m => m.Body)),
+            ".layout--responsive .sidebar");
+
+        Assert.Contains(toggled, d => d.Contains(".nav-group > summary", StringComparison.Ordinal));
+        var onlyToggled = toggled.Except(forced).ToList();
+        var onlyForced = forced.Except(toggled).ToList();
+        Assert.True(onlyToggled.Count == 0 && onlyForced.Count == 0,
+            "The rail .layout--responsive forces and .sidebar.collapsed declare different things."
+            + string.Concat(onlyToggled.Select(d => $"{Environment.NewLine}Only on the toggled rail: {d}"))
+            + string.Concat(onlyForced.Select(d => $"{Environment.NewLine}Only on the forced rail: {d}")));
+    }
+
+    /// <summary>Each selector under <paramref name="trigger"/> with each of its declarations, transitions left out.</summary>
+    private static HashSet<string> Declarations(string blockBody, string trigger) =>
+        Assets.TopLevelRules(blockBody)
+            .SelectMany(r => Selectors($"{r.Selector} {{ }}", trigger).SelectMany(s =>
+                r.Body.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                    .Where(d => !d.StartsWith("transition", StringComparison.Ordinal))
+                    .Select(d => $"{s} {{ {Regex.Replace(d, @"\s+", " ")} }}")))
+            .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
     /// Every individual selector in a block, with <paramref name="trigger"/> replaced
     /// by a placeholder so the two triggers compare equal. Comma-grouped selectors are
     /// split apart, so regrouping rules is not mistaken for a change. Selectors that

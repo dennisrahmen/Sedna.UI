@@ -25,6 +25,20 @@
 <CatGroup Title="Card parts">
     <CatExample TExample="Examples.Card.HeadBody" Title="Head and body" Demo="ex-demo--block">
         <p>Group multiple right-hand items in <code>.card-head-right</code> so they share a gap.</p>
+        <p>
+            Both slots, <code>.card-head-lead</code> before the title and <code>.card-head-right</code>
+            after it, may be written unconditionally: one with nothing in it takes no room, whether it is
+            empty or holds only the whitespace and comments a framework leaves.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Card.HeadFilter" Title="Filter and buttons in the head" Demo="ex-demo--block">
+        <p>
+            A select, a search or an input group in <code>.card-head-right</code> is as wide as its content
+            beside the buttons. On a phone the slot goes under the title and wraps inside the card, and a
+            field that shares no line with a button takes the whole row. The slots of a page head and of a
+            <a href="/toolbar">toolbar</a>, and controls placed straight in a dialog's header, do the same.
+        </p>
     </CatExample>
 
     <CatExample TExample="Examples.Card.TabbedHeadMenu" Title="Tabbed head with a menu" Demo="ex-demo--block">

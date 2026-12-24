@@ -1815,6 +1815,9 @@
     },
     "chat-jump": {
       "family": "chat-jump",
+      "attributes": [
+        "[data-output-follow]"
+      ],
       "pseudoClasses": [
         ":focus-visible",
         ":hover"
@@ -3167,6 +3170,7 @@
     "form-input": {
       "family": "form-input",
       "variants": [
+        "form-input--grow",
         "form-input--lg",
         "form-input--resize-both",
         "form-input--resize-none",
@@ -3187,10 +3191,19 @@
         "beam"
       ]
     },
+    "form-input--grow": {
+      "family": "form-input",
+      "combinedWith": [
+        "form-input--lg",
+        "form-input--sm",
+        "md-input"
+      ]
+    },
     "form-input--lg": {
       "family": "form-input",
       "combinedWith": [
-        "form-color"
+        "form-color",
+        "form-input--grow"
       ]
     },
     "form-input--resize-both": {
@@ -3202,7 +3215,8 @@
     "form-input--sm": {
       "family": "form-input",
       "combinedWith": [
-        "form-color"
+        "form-color",
+        "form-input--grow"
       ]
     },
     "form-label": {
@@ -3370,6 +3384,12 @@
       "family": "form-warning"
     },
     "full-layout": {
+      "family": "full-layout",
+      "variants": [
+        "full-layout--panes"
+      ]
+    },
+    "full-layout--panes": {
       "family": "full-layout"
     },
     "full-layout-fill": {
@@ -3897,6 +3917,24 @@
         "layout--compact-at-sm"
       ]
     },
+    "layout-panes": {
+      "family": "layout-panes",
+      "variants": [
+        "layout-panes--stack-sm"
+      ],
+      "combinedWith": [
+        "layout-panes--stack-sm"
+      ]
+    },
+    "layout-panes--stack-sm": {
+      "family": "layout-panes",
+      "combinedWith": [
+        "layout-panes"
+      ]
+    },
+    "layout-panes-stack": {
+      "family": "layout-panes-stack"
+    },
     "lede": {
       "family": "lede"
     },
@@ -3976,6 +4014,12 @@
     "list-empty": {
       "family": "list-empty"
     },
+    "list-item": {
+      "family": "list-item",
+      "pseudoClasses": [
+        ":hover"
+      ]
+    },
     "list-main": {
       "family": "list-main"
     },
@@ -3996,7 +4040,8 @@
         ":active",
         ":disabled",
         ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "list-row--flush": {
@@ -4048,6 +4093,9 @@
       "family": "md-input",
       "pseudoClasses": [
         ":focus"
+      ],
+      "combinedWith": [
+        "form-input--grow"
       ]
     },
     "md-preview": {
@@ -4924,8 +4972,17 @@
         ":hover"
       ]
     },
+    "palette-item-meta": {
+      "family": "palette-item-meta"
+    },
     "palette-item-note": {
       "family": "palette-item-note"
+    },
+    "palette-item-text": {
+      "family": "palette-item-text"
+    },
+    "palette-item-title": {
+      "family": "palette-item-title"
     },
     "palette-list": {
       "family": "palette-list"
@@ -5434,6 +5491,9 @@
       "family": "search-item",
       "variants": [
         "search-item--sel"
+      ],
+      "attributes": [
+        "[aria-selected=\"true\"]"
       ],
       "pseudoClasses": [
         ":hover"

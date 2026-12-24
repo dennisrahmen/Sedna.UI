@@ -76,6 +76,12 @@ public sealed class SednaRamp
     internal const double Vividness = 0.25;
 
     /// <summary>
+    /// How fast the push fades as the smallest channel runs out of room for it: a power, so a colour
+    /// with less than the whole room is close to a plain darkening, which keeps its hue.
+    /// </summary>
+    internal const int PushFade = 3;
+
+    /// <summary>
     /// A colour counts as darkened when it ends within this share of the step's luminance, and a
     /// colour that needed no darkening is left exactly as it is: the push applies only to a colour
     /// the step made darker.
@@ -94,6 +100,8 @@ public sealed class SednaRamp
     /// luminance; a colour already lighter is left as it is. Steps 600 to 950 darken it to the
     /// step's luminance, push its channels apart by up to <see cref="Vividness"/> so it does not
     /// go dull, and darken again to hold the luminance; a colour already darker is left as it is.
+    /// The push fades out for a colour with a channel near zero: it is saturated already, and
+    /// emptying that channel would change its hue.
     /// </remarks>
     /// <param name="mainHex">The main colour, <c>#rrggbb</c>.</param>
     public static SednaRamp FromMain(string mainHex)
@@ -126,7 +134,9 @@ public sealed class SednaRamp
     {
         var scaled = Scale(colour, luminance);
         var y1 = Oklch.Luminance(scaled.R, scaled.G, scaled.B);
-        var vivid = 1 + Vividness * Math.Clamp((y1 / luminance - DarkenedShare) * 1000, 0, 1);
+        var smallest = Math.Min(scaled.R, Math.Min(scaled.G, scaled.B));
+        var spare = Math.Min(1, smallest / Vividness / Math.Max(1e-6, y1 - smallest));
+        var vivid = 1 + Vividness * Math.Pow(spare, PushFade) * Math.Clamp((y1 / luminance - DarkenedShare) * 1000, 0, 1);
         var pushed = (
             R: Math.Max(0, y1 + vivid * (scaled.R - y1)),
             G: Math.Max(0, y1 + vivid * (scaled.G - y1)),

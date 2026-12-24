@@ -70,7 +70,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .list-row[aria-current="true"],
 .list-row[aria-selected="true"] {
     background: var(--brand-tint);
-    box-shadow: inset 3px 0 0 var(--selected);
+    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
 }
 
 /* The dominant field and its supporting line. min-width: 0 is what lets the
@@ -163,6 +163,85 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    plus the card's 1px border. */
 .list--cards > .sticky-group-head,
 .card > .list--cards > .sticky-group-head { padding-inline: calc(var(--list-pad-inline) + 1px); }
+
+/* ── A row with actions after it ────────────────────────────────────────────
+   A row that is a link or a button holds no second control: a button in a link is not
+   HTML. `.list-item` is the class for the <li> of such a row, with its actions as
+   siblings after it:
+
+     <li class="list-item">
+       <a class="list-row" href="…">…</a>
+       <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="…">…</button>
+     </li>
+
+   The row takes the room the actions leave and cuts its text short in it; the actions end
+   where the text of a plain row does. The two read as one row, so what a plain row paints
+   on itself is painted on the item: the hover, the press and the selection, wherever the
+   pointer is in it. The ring stays on the row, which is what has the focus, and an action
+   keeps its own states. A row that is disabled or busy takes no hover; its actions still
+   work, and are disabled on their own where they should not. */
+.list-item {
+    --list-item-end: var(--list-pad-inline);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-end: var(--list-item-end);
+}
+.card > .list:not(.list--cards) > .list-item { --list-item-end: var(--card-pad-inline); }
+.drawer-body--flush > .list:not(.list--cards) > .list-item { --list-item-end: var(--space-8); }
+/* The whole height, so the ring and the strip of --row-hover-accent run the item's edge. */
+.list-item > .list-row { flex: 1; min-width: 0; align-self: stretch; }
+.list-item > :not(.list-row) { flex-shrink: 0; }
+:is(.list, .card > .list, .drawer-body--flush > .list) > li.list-item > .list-row { padding-inline-end: var(--space-4); }
+/* Beside a row of several lines the actions stand on its first, as a trailing slot does. */
+@container not style(--list-lines: 1) {
+    .list-item > :not(.list-row) { align-self: flex-start; margin-block-start: var(--list-pad-block); }
+}
+.list-item:has(> .list-row > .list-main > .list-meta:first-child) > :not(.list-row) { align-self: flex-start; margin-block-start: var(--list-pad-block); }
+
+/* The row hands its paint to the item. */
+.list > li.list-item > .list-row:is(*, :hover, :active, [aria-current="true"], [aria-selected="true"]) { background: none; }
+.list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]):not(:focus-visible) { box-shadow: none; }
+.list > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { background: var(--bg-hover); }
+.list > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background: var(--btn-active-bg); }
+.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])) {
+    background: var(--brand-tint);
+    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
+}
+.list > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover { background: var(--brand-tint-strong); }
+
+/* In `.list--cards` the item is the card, on the same step of the ladder. */
+.list--cards > .list-item {
+    --surface-here: var(--surface-raised-1);
+    --muted-here: var(--muted);
+    background-color: var(--surface-here);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+}
+.card .list--cards > .list-item { --surface-here: var(--surface-raised-2); --muted-here: var(--muted); }
+.card .card .list--cards > .list-item { --surface-here: var(--surface-raised-3); --muted-here: var(--muted); --muted: var(--fg-soft); }
+.list--cards > li.list-item > .list-row {
+    border: none;
+    /* Inside the item's border, on the corners it shares with it. */
+    border-start-start-radius: var(--radius-inner);
+    border-end-start-radius: var(--radius-inner);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+@scope (.list--cards > .list-item) {
+    :where(.list-row) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
+}
+.list--cards > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { background-color: var(--bg-hover); border-color: var(--border-strong); }
+.list--cards > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background-color: var(--btn-active-bg); }
+.list--cards > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
+.list--cards > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover {
+    background-color: var(--surface-here);
+    background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
+    border-color: var(--selected);
+    box-shadow: inset 0 0 0 1px var(--selected);
+}
+/* The card's selected ring is the item's, so the row shows the focus ring alone. */
+.list--cards > li.list-item > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
 
 /* ── The row as a lockup ────────────────────────────────────────────────────
    `.list-row` + `.list-main` + `.list-title` + `.list-sub` + `.list-meta` is a leading

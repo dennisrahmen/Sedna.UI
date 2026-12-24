@@ -417,16 +417,9 @@
         })[0] || null;
     }
 
-    /* One sentence in the app's words into the field's live region. The same sentence twice is
-       not a change, so a screen reader would stay silent on the second: a trailing no-break space
-       makes it one. */
+    /* One sentence in the app's words into the field's live region. */
     function say(host, kind, values) {
-        var live = host.querySelector('[data-combo-live]');
-        var sentence = live && live.getAttribute('data-combo-' + kind);
-        if (!sentence) return null;
-        var said = sentence.replace(/\{(label|labels|query)\}/g, function (all, name) { return values && values[name] !== undefined ? values[name] : ''; });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
-        return said;
+        return ui._.say(host.querySelector('[data-combo-live]'), 'data-combo-' + kind, values);
     }
 
     var refused = new WeakMap();

@@ -118,7 +118,9 @@ to clear:
 Steps 50 to 500 lift the main colour towards white in linear light until it has the luminance, and leave
 it alone when it is already lighter. Steps 600 to 950 darken it to the luminance, push its channels apart
 by up to a quarter so it stays vivid, and darken again to hold the luminance; a colour already darker is
-left alone. **A main colour is therefore used as it is wherever it already reads**, and moved only as far
+left alone. Darkening in linear light keeps the hue exactly, and the push does not, as soon as it empties a
+channel; so the push fades out for a colour whose smallest channel has no room for it. A saturated red, green
+or amber is only darkened, and keeps its hue. **A main colour is therefore used as it is wherever it already reads**, and moved only as far
 as the text or edge on it needs. Contrast does not depend on the hue.
 
 The label on a filled colour is worked out from the fill (`--on-solid`, `--go-on-solid`, …): white where
@@ -240,7 +242,7 @@ A theme therefore sets **main colours**, not roles. An app that sets a role by h
 
 - `--brand` is the main colour, and the filled step is `--brand-solid`; `--accent` is the main colour, and the link
   colour is `--accent-text`. `--info` has a ramp of its own, `--sky-*`, where it shared Orbit's. New main colours
-  `--base`, `--go`, `--warn`, `--danger`, `--secret`, `--indigo`, and helper tokens (`--lum`, `--lift-*`, `--sink-*`,
+  `--base`, `--go`, `--warn`, `--danger`, `--secret`, `--indigo`, and helper tokens (`--lum`, `--lift-*`, `--sink-*`, `--spare`,
   `--vivid-*`, `--ink`) the ramps are worked out with; every ramp has steps 50 to 950.
 - The ramps are formulas, so Sedna's default shades moved slightly (the brand fill `#d73f1a` is now `#d24409`) while
   Sedna Red, Orbit Blue and Deep Space stay exact. The ramps are registered `<color>` properties.

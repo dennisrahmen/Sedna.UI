@@ -130,6 +130,16 @@
     "avoid": "Treating .prose--foreign as a sanitiser: it contains the HTML, and the server still has to clean it."
   },
   {
+    "id": "highlight-found-words",
+    "goal": "Let the user see the words a search found in a text",
+    "phrases": [ "highlight search matches", "find in text", "mark element", "highlighted passage", "current match", "search hit highlighting" ],
+    "answer": [
+      { "page": "/prose#marked-passages", "role": "primary" }
+    ],
+    "how": "A mark element around each match, with no class, and aria-current=\"true\" on the one the reader is at, which RevealAsync scrolls to without moving focus. The tint is said again by the line under it.",
+    "avoid": "Marking everything the query touched: a text that is mostly marked points at nothing."
+  },
+  {
     "id": "mark-changed-words",
     "goal": "Let the user see which words changed between two versions of a text",
     "phrases": [ "track changes", "redline", "inserted and deleted words", "highlight changes in text" ],
@@ -336,7 +346,7 @@
       { "page": "/chat#loading-history", "role": "part" },
       { "page": "/avatar", "role": "part" }
     ],
-    "how": "A .chat with role=\"log\" holds the messages, theirs on the start with an avatar and mine on the end, a run by one author reading as one turn, the day and the unread line across it. The composer under it quotes what is answered, holds the attachments and sends.",
+    "how": "A .chat with role=\"log\" holds the messages, theirs on the start with an avatar and mine on the end, a run by one author reading as one turn, the day and the unread line across it. The composer under it quotes what is answered, holds the attachments and sends, with Enter where it carries data-enter-submit.",
     "avoid": "Leaving the thread unannounced: role=\"log\" with a name is what tells a screen reader a message arrived."
   },
   {
@@ -348,7 +358,7 @@
       { "page": "/chat#group-conversation", "role": "part" },
       { "page": "/chat#full-page-chat", "role": "part" }
     ],
-    "how": ".chat--flat drops the bubbles: every message full width on the start with its author beside the time, and .chat-replies under one says who answered it and how often. As the page's whole height, the thread scrolls between a pinned bar and the composer.",
+    "how": ".chat--flat drops the bubbles: every message full width on the start with its author beside the time, and .chat-replies under one says who answered it and how often. As the page's whole height, the thread scrolls between a pinned bar and the composer, and data-follow keeps it at its newest message until the reader scrolls up.",
     "avoid": "Putting my messages on the end in a channel of forty people, where whose a message is is the name."
   },
   {

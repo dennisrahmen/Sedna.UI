@@ -108,12 +108,26 @@ a.card.card--fill { display: flex; }
    level is the page outline's — a card that is a top-level section of its page is
    titled by an <h2>, a sign-in card by the page's <h1> — and the look is the card's. */
 .card-head :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.card-head-right { display: flex; align-items: center; gap: var(--space-4); }
+/* Wraps like the head around it: what does not fit beside the rest goes to the next line of
+   the slot rather than out of the card. A field in it is sized in 69-head-controls.css. */
+.card-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); min-width: 0; }
 /* A leading slot — a drag grip, an icon, a fold toggle — before the title. The title
    then takes the room between it and the trailing actions. */
-.card-head-lead { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; margin-inline-end: var(--space-4); color: var(--muted); }
+.card-head-lead { display: flex; align-items: center; gap: var(--space-4); flex-shrink: 0; color: var(--muted); }
+/* The room before the title is a gap to an empty last item rather than a margin: a gap is
+   only drawn between two items, so a slot rendered with nothing in it — or with nothing but
+   the whitespace and comments a framework leaves, which `:empty` does not match — takes no
+   room and the title starts at the head's own padding. The items themselves stand closer. */
+.card-head-lead::after { content: ""; }
+.card-head-lead > * + * { margin-inline-start: calc(var(--space-3) - var(--space-4)); }
 .card-head:has(> .card-head-lead) { justify-content: flex-start; }
 .card-head:has(> .card-head-lead) > .card-head-right { margin-inline-start: auto; }
+/* The head wraps, and a title is measured whole before it is broken: one longer than the head
+   would go to a line of its own under the lead. So it is never wider than the head less a
+   control and the gap for each thing in the lead, and breaks beside it. */
+.card-head > .card-head-lead:has(> *) ~ :is(h1, h2, h3, h4, h5, h6, strong) { --lead-items: 1; max-width: calc(100% - var(--lead-items) * var(--card-head-control) - var(--space-4)); }
+.card-head > .card-head-lead:has(> :nth-child(2)) ~ :is(h1, h2, h3, h4, h5, h6, strong) { --lead-items: 2; }
+.card-head > .card-head-lead:has(> :nth-child(3)) ~ :is(h1, h2, h3, h4, h5, h6, strong) { --lead-items: 3; }
 
 /* ── Folded and resizable ───────────────────────────────────────────────────
    `.card--folded` shows the head alone — a widget put away, its title still in place.
@@ -387,6 +401,28 @@ a.card.card--fill { display: flex; }
 .card--fill { display: flex; flex-direction: column; }
 .card--fill > .card-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .card--fill > :is(.card-foot, .card-warning):not(:is(.card-foot, .card-warning) + *) { margin-block-start: auto; }
+/* Panes that stand under each other (`.layout-panes`, 20-frame-layouts.css) are as tall as what they
+   hold: the layout scrolls, and what sticks in a pane sticks to the layout's edge. */
+@container sedna-panes (width < 56.25rem) {
+    :is(.layout-panes:not(.layout-panes--stack-sm), .layout-panes:not(.layout-panes--stack-sm) > .layout-panes-stack) > .card--fill > .card-body { overflow-y: visible; }
+    :where(.layout-panes:not(.layout-panes--stack-sm) > .card--fill > .card-body, .layout-panes:not(.layout-panes--stack-sm) > .layout-panes-stack > .card--fill > .card-body) {
+        --page-sticky-top: inherit;
+        --page-sticky-gap: inherit;
+        --page-sticky-bottom: inherit;
+        --sticky-reach-start: inherit;
+        --sticky-reach-end: inherit;
+    }
+}
+@container sedna-panes (width < 35rem) {
+    :is(.layout-panes--stack-sm, .layout-panes--stack-sm > .layout-panes-stack) > .card--fill > .card-body { overflow-y: visible; }
+    :where(.layout-panes--stack-sm > .card--fill > .card-body, .layout-panes--stack-sm > .layout-panes-stack > .card--fill > .card-body) {
+        --page-sticky-top: inherit;
+        --page-sticky-gap: inherit;
+        --page-sticky-bottom: inherit;
+        --sticky-reach-start: inherit;
+        --sticky-reach-end: inherit;
+    }
+}
 
 /* Key/value row inside a card body. */
 /* The gap is a MINIMUM separation, not the layout. `space-between` is what puts the

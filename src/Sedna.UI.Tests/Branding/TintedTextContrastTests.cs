@@ -178,4 +178,33 @@ public class TintedTextContrastTests
         Assert.True(failures.Count == 0,
             $"\"{theme.Name}\", {palette}: banner words read under {Floor}:1.\n  " + string.Join("\n  ", failures) + Advice);
     }
+
+    [Theory]
+    [MemberData(nameof(ThemesAndPalettes))]
+    public void A_marked_passage_and_the_code_in_it_read_at_AA_and_its_line_is_seen(SednaTheme theme, string palette)
+    {
+        var tokens = Tokens.Resolved(palette, theme.Palette);
+        var failures = new List<string>();
+
+        // Running text, and the two bubbles of a conversation, which are washes over the canvas themselves.
+        var grounds = RunningTextGrounds.Concat(
+        [
+            (".chat-bubble", t => Tokens.Over(t, "--surface-strong", "--bg")),
+            (".chat-message--mine .chat-bubble", t => Tokens.Over(t, "--brand-tint", "--bg")),
+        ]);
+        foreach (var (ground, paint) in grounds)
+        {
+            var under = paint(tokens);
+            var painted = Tokens.Over(tokens, "--brand-tint-strong", under);
+            var code = Tokens.Over(tokens, "--code-bg", painted);
+            foreach (var (ink, floor, on) in new[] { ("--fg", Floor, painted), ("--fg", Floor, code), ("--brand-soft", 3.0, under), ("--selected", 3.0, under) })
+            {
+                var ratio = Tokens.Contrast(Tokens.Rgb(tokens, ink), on);
+                if (ratio < floor) failures.Add($"mark: {ink} over {ground} is {ratio:0.000}:1, under {floor}:1");
+            }
+        }
+
+        Assert.True(failures.Count == 0,
+            $"\"{theme.Name}\", {palette}: a marked passage falls short.\n  " + string.Join("\n  ", failures) + Advice);
+    }
 }

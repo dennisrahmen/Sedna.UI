@@ -47,11 +47,20 @@
    without one is inert unless it carries a `run` callback, which only a source
    registered from JavaScript can have — a function does not cross into C#.
 
-   THE INDEX IS CLIENT-SIDE, and that is the whole design. A per-keystroke round trip
-   is an app's decision to make, not a shared library's: it needs a debounce whose
-   length depends on the backend, a cancellation story for superseded keystrokes, and a
-   busy state. An app searching a database renders its own results with these classes
-   and leaves data-search off the input.
+   THE INDEX IS CLIENT-SIDE. A per-keystroke round trip is an app's decision to make, not
+   a shared library's: it needs a debounce whose length depends on the backend, a
+   cancellation story for superseded keystrokes, and a busy state. An app searching a
+   database adds data-search-source="server" to the input and renders the rows itself on
+   each `input`, into the same panel and list without the templates: each an `.search-item`
+   with role="option" and the id of its record. The script then opens the panel once there is
+   something in it, places it, keeps the keyboard and the active row (23-rows.js), clicks the
+   row on Enter and closes after a pick. aria-busy="true" on the list says an answer is on
+   its way. The panel's `hidden` is the script's either way: write it once and leave it.
+
+   THE RESULT IS SAID in the app's sentences through a [data-search-live] region, in the box
+   or anywhere in the page but not in the panel, which is hidden while the first answer is
+   awaited: data-say-results, data-say-empty and data-say-loading, {count} and {query}
+   filled in. Both ways of filling the panel use it.
 
    The clear button is app markup shown by CSS on :placeholder-shown, so it works
    with this script blocked.
@@ -75,6 +84,13 @@
     var shown = [];
     var at = 0;
     var total = 0;         // matches before the cut, for the "+N more" line
+    var wanted = false;    // the app's rows may open the panel: typed since it was last closed
+
+    function served(target) { return target.getAttribute('data-search-source') === 'server'; }
+
+    function live() {
+        return (box && box.querySelector('[data-search-live]')) || document.querySelector('[data-search-live]');
+    }
 
     /* Every field, worst penalty last. A hit in the title always beats the same
        hit in a secondary field, which is why the demotions are this coarse: they
@@ -257,6 +273,7 @@
             input.setAttribute('aria-activedescendant', list.id + '-item-0');
         }
 
+        ui._.rows.tell(live(), total ? 'results' : 'empty', total, query);
         open();
     }
 
@@ -268,6 +285,7 @@
     }
 
     function close() {
+        wanted = false;
         if (!panel || panel.hidden) return;
         panel.hidden = true;
         if (input) {
@@ -348,8 +366,8 @@
         register: function (list_) {
             items = Array.isArray(list_) ? list_.slice() : [];
             // A list that shrank while a panel was open would leave results on
-            // screen that no longer exist.
-            close();
+            // screen that no longer exist. Rows the app renders are not from this list.
+            if (!input || !served(input)) close();
         },
 
         /* Exposed for tests, and for an app that wants this ranking in its own UI.
@@ -365,7 +383,10 @@
        keep it. An app whose box is never reached by this code keeps a plain
        input, which is the honest markup for one. */
     function adopt(target) {
+        // Whether the new box may open its panel was settled as it was reached.
+        var reached = wanted;
         if (panel && input !== target) close();
+        wanted = reached;
         if (!panelFor(target)) return false;
         input = target;
         box = target.closest('.search') || target;
@@ -378,12 +399,13 @@
     document.addEventListener('input', function (e) {
         var target = e.target;
         if (!(target instanceof Element) || !target.matches('[data-search]')) return;
+        if (served(target)) return;
         // Nothing registered: the box is somebody else's, rendering its own results
         // with these classes. Saying "nothing matches" over them would be a lie.
         if (!items.length) return;
 
         if (!adopt(target)) return;
-        if (!target.value.trim()) { close(); return; }
+        if (!target.value.trim()) { close(); ui._.rows.hush(live()); return; }
         render(target.value);
     });
 
@@ -405,7 +427,7 @@
             return;
         }
 
-        if (!panel || panel.hidden || !rows().length || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (served(target) || !panel || panel.hidden || !rows().length || e.altKey || e.ctrlKey || e.metaKey) return;
 
         if (e.key === 'ArrowDown') { e.preventDefault(); highlight(at + 1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(at - 1); }
@@ -430,7 +452,7 @@
     document.addEventListener('focusin', function (e) {
         var target = e.target;
         if (target instanceof Element && target.matches('[data-search]')) {
-            if (!items.length || !target.value.trim()) return;
+            if (served(target) || !items.length || !target.value.trim()) return;
             if (adopt(target)) render(target.value);
             return;
         }
@@ -439,6 +461,47 @@
 
     document.addEventListener('pointerdown', function (e) {
         if (!inside(e.target)) close();
+    });
+
+    // ── Rows the app renders ───────────────────────────────────────────────
+
+    /* Shown once the app has written something for the query: a panel that opens on
+       nothing reads as broken. */
+    function show() {
+        if (!input.value.trim()) close();
+        else if (panel.textContent.trim()) { if (wanted) open(); }
+        // Only once: writing `hidden` again would be another change to answer.
+        else if (!panel.hidden) {
+            panel.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    ui._.rows.serve({
+        find: function (field) {
+            if (!field.matches('[data-search]') || !served(field) || !adopt(field)) return null;
+            return { input: field, list: list, root: panel, pane: panel, live: live(), dismissed: !wanted };
+        },
+        inputOf: function (row) { return input && served(input) && panel && panel.contains(row) ? input : null; },
+        changed: show,
+        // The query is spent, as in pick(), and an emptied box closes its panel.
+        picked: function (s) { ui._.rows.reset(s.input); }
+    });
+
+    // Before the rows are looked at: a key typed, or a box come back to, opens the panel again.
+    function want(e) {
+        if (e.target instanceof Element && e.target.matches('[data-search]') && served(e.target)) wanted = true;
+    }
+    document.addEventListener('input', want, true);
+    document.addEventListener('focusin', want, true);
+
+    // The pointer moving over a result moves the selection. A row that only arrived under a
+    // pointer at rest does not.
+    document.addEventListener('mousemove', function (e) {
+        var row = e.target instanceof Element && e.target.closest('.search-item[role="option"]:not([aria-disabled="true"])');
+        if (!row || !panel || !panel.contains(row) || row.getAttribute('aria-selected') === 'true') return;
+        var s = ui._.rows.find(document.activeElement);
+        if (s && s.list.contains(row)) ui._.rows.move(s, row);
     });
 
     // The panel is fixed to a box that can move under it: a window resize, or a

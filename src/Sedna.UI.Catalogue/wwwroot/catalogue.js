@@ -3,8 +3,8 @@
    This file NEVER writes to the DOM. Blazor owns the document under global
    interactivity, and anything this mutated would be reverted the next time the
    subtree re-rendered — silently, and only sometimes. So every function here
-   returns data, C# renders it, and the two handlers below are the exceptions: one
-   moves focus and one cancels a click, and neither is DOM state.
+   returns data, C# renders it, and the handlers below are the exceptions: one
+   moves focus and the others cancel an event, and neither is DOM state.
 
    The catalogue's shell, examples, code blocks and toggles are all Blazor, and the
    topbar search is the library's own script. What is left is the one thing only
@@ -97,4 +97,10 @@ document.addEventListener('keydown', function (e) {
 document.addEventListener('click', function (e) {
     if (!(e.target instanceof Element)) return;
     if (e.target.closest('.ex-demo a[href="#"]')) e.preventDefault();
+});
+
+/* A composer in a demo has nowhere to send to: submitting its form would load the page
+   again. A live one's own handler still hears the event. */
+document.addEventListener('submit', function (e) {
+    if (e.target instanceof Element && e.target.closest('.ex-demo .chat-composer')) e.preventDefault();
 });

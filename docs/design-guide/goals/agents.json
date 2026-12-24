@@ -41,9 +41,10 @@
     "answer": [
       { "page": "/agent-chat#streaming-answer", "role": "primary" },
       { "page": "/agent-status#shimmer-and-placeholders", "role": "part" },
-      { "page": "/agent-status#status-pill", "role": "part" }
+      { "page": "/agent-status#status-pill", "role": "part" },
+      { "page": "/chat#following-a-streamed-answer", "role": "part" }
     ],
-    "how": ".chat-bubble--streaming puts a caret after the last block while text arrives, with the bubble aria-busy until the answer is whole and a status pill under it saying what the agent is doing. Before the first words, .skeleton--agent holds the answer's shape.",
+    "how": ".chat-bubble--streaming puts a caret after the last block while text arrives, with the bubble aria-busy until the answer is whole and a status pill under it saying what the agent is doing. Before the first words, .skeleton--agent holds the answer's shape. data-follow on the thread keeps its end in view while the text grows.",
     "avoid": "Leaving the bubble announced while it streams, so a screen reader reads every word as it lands."
   },
   {
@@ -195,9 +196,10 @@
     "phrases": [ "citations", "footnotes", "source cards", "answer sources", "grounding sources" ],
     "answer": [
       { "page": "/agent-chat#agent-s-turn", "role": "primary" },
-      { "page": "/popover", "role": "part" }
+      { "page": "/popover", "role": "part" },
+      { "page": "/agent-chat#citations-beside-their-source", "role": "part" }
     ],
-    "how": "A numbered .citation button inline in the answer opens its source in a popover with no script, and .citation-sources lists the same sources under the answer as source cards whose numbers match.",
+    "how": "A numbered .citation button inline in the answer opens its source in a popover with no script, or, where the source stands beside the answer, marks the passage there and scrolls to it with RevealAsync, and .citation-sources lists the same sources under the answer as source cards whose numbers match.",
     "avoid": "A citation named only by its digit, which a screen reader reads as a number."
   },
   {
@@ -221,7 +223,7 @@
       { "page": "/agent-chat#send-stop-and-retry", "role": "part" },
       { "page": "/menu", "role": "part" }
     ],
-    "how": ".chat-composer--prompt draws the composer as one rounded field: the text on top, the tools under it — a menu of what can be added, toggles as chips, the model — and the submit button at the end, which shows send, stop or retry from data-state.",
+    "how": ".chat-composer--prompt draws the composer as one rounded field: the text on top, the tools under it — a menu of what can be added, toggles as chips, the model — and the submit button at the end, which shows send, stop or retry from data-state. data-enter-submit sends with Enter and starts a line with Shift+Enter.",
     "avoid": "Three separate buttons for send, stop and retry: one button whose words follow the state keeps its place and its focus."
   },
   {

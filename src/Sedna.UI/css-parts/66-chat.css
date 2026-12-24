@@ -344,8 +344,9 @@
 
 /* ── The composer ───────────────────────────────────────────────────────────
    Under the thread: what is being answered, what is attached, the field and the
-   send. The field is a `.form-input` textarea that starts at one row; growing
-   with the text is the app's (`rows` from the line count, or a script of its own). */
+   send. The field is a `.form-input` textarea that starts at one row and grows with its
+   text. `data-enter-submit` on the composer makes Enter press the submit button and
+   Shift+Enter start a line (23-composer.js). */
 .chat-composer {
     display: flex;
     flex-direction: column;
@@ -397,13 +398,16 @@
 
      <div class="chat-pane">
        <div class="chat-pinned">…</div>
-       <div class="chat" role="log">…</div>
-       <button class="chat-jump" type="button">3 new messages <i class="ri-arrow-down-line"></i></button>
-       <form class="chat-composer">…</form>
+       <div class="chat" role="log" tabindex="0" data-follow>…</div>
+       <button class="chat-jump" type="button" data-output-follow>Jump to latest <i class="ri-arrow-down-line"></i></button>
+       <form class="chat-composer" data-enter-submit>…</form>
      </div>
 
-   `.chat-jump` sits over the thread's bottom edge, after it in the source, for the
-   moment the reader has scrolled up and something arrives. */
+   `data-follow` on the thread keeps it at its end while messages arrive and while one is
+   being written, and lets go when the reader scrolls up (27-output.js, the output pane's
+   own mechanism). `.chat-jump` sits over the thread's bottom edge, after it in the source.
+   With `data-output-follow` it is there only while the thread has let go, and leads back;
+   without it, when it shows and what it does are the app's. */
 .chat-pane {
     position: relative;
     display: flex;
@@ -475,6 +479,7 @@
 }
 .chat-jump:hover { color: var(--fg); border-color: var(--border-hover); }
 .chat-jump:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
+.chat-jump[data-output-follow]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
 /* What is pinned, at the top of the pane. */
 .chat-pinned {
     display: flex;
@@ -601,7 +606,7 @@ html {
     border-bottom: 1px solid var(--divider);
 }
 .chat-flyover-head > strong { flex: 1; min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
-.chat-flyover > .chat { flex: 1; min-height: 0; overflow-y: auto; padding-inline: var(--space-5); }
+.chat-flyover > .chat { flex: 1; min-height: 0; overflow-y: auto; padding-inline: var(--space-5); anchor-name: --sedna-chat-thread; }
 .chat-flyover > .chat-composer { padding: var(--space-4) var(--space-5); }
 
 /* On a phone the flyover is the screen: a 380px card with a margin around it is

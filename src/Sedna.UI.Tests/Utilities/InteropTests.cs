@@ -81,6 +81,20 @@ public class InteropTests : BunitContext
     }
 
     [Fact]
+    public async Task Reveal_passes_the_element_or_the_id_and_whether_the_page_scrolls()
+    {
+        JSInterop.Setup<bool>("sednaUi.reveal", _ => true).SetResult(true);
+        var passage = new ElementReference("passage-1");
+
+        Assert.True(await Wrapper().RevealAsync(passage));
+        Assert.True(await Wrapper().RevealAsync("policy-refund", scrollPage: true));
+
+        var calls = JSInterop.Invocations["sednaUi.reveal"];
+        Assert.Equal(new object?[] { passage, false }, calls[0].Arguments);
+        Assert.Equal(new object?[] { "policy-refund", true }, calls[1].Arguments);
+    }
+
+    [Fact]
     public async Task A_template_that_is_not_there_answers_null_rather_than_throwing()
     {
         JSInterop.Setup<int>("sednaUi.toast.present", _ => true).SetResult(0);

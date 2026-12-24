@@ -1,0 +1,47 @@
+@* An answer with its source beside it: a citation marks the passage it refers to and scrolls the
+   source to it. The answer and the page stay where they are. *@
+@inject ISednaUi Ui
+
+<div class="sedna-split sedna-split--stack-md">
+    <section class="card" aria-labelledby="cr-answer">
+        <div class="card-head"><h3 id="cr-answer">Answer</h3></div>
+        <div class="card-body prose">
+            <p>
+                A damaged item is refunded without being sent back<button class="citation" type="button" aria-controls="cr-source" aria-label="Source 1, damage in transit" @onclick="@(() => Show("damage"))">1</button>, and the money is with the
+                customer within five working days<button class="citation" type="button" aria-controls="cr-source" aria-label="Source 2, when a refund is paid" @onclick="@(() => Show("paid"))">2</button>.
+            </p>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="cr-policy">
+        <div class="card-head"><h3 id="cr-policy">Returns policy</h3></div>
+        <div class="card-body sedna-scroll prose" id="cr-source" tabindex="0" role="group" aria-labelledby="cr-policy" style="max-height: 16rem">
+            <h4>Return window</h4>
+            <p>An item may be sent back within 30 days of delivery, unused and in its original packaging. The customer
+                requests a label on the order page, and the carrier collects the parcel or takes it at a parcel shop.</p>
+            <h4>When a refund is paid</h4>
+            <p><mark id="cr-paid" aria-current="@Current("paid")">A refund is paid within five working days of the item reaching the
+                warehouse</mark>, to the payment method the order was paid with. Shipping costs are refunded for a whole order only.</p>
+            <h4>Exchanges</h4>
+            <p>An exchange is a return and a new order. The new order ships as soon as the first parcel is scanned by the
+                carrier, so the customer does not wait for the warehouse.</p>
+            <h4>Damage in transit</h4>
+            <p><mark id="cr-damage" aria-current="@Current("damage")">A damaged item need not be sent back: a photograph sent within 48 hours
+                of delivery is enough</mark>, and the claim against the carrier is ours to make.</p>
+            <h4>Exceptions</h4>
+            <p>Opened hygiene products and items made to order cannot be returned, unless they arrive damaged.</p>
+        </div>
+    </section>
+</div>
+
+@code {
+    private string? _shown;
+
+    private string? Current(string passage) => _shown == passage ? "true" : null;
+
+    private async Task Show(string passage)
+    {
+        _shown = passage;
+        await Ui.RevealAsync($"cr-{passage}");
+    }
+}

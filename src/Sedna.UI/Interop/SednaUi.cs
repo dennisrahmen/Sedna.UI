@@ -186,6 +186,14 @@ public sealed class SednaUi : ISednaUi
     public Task ScrollPageTopAsync() => _js.InvokeVoidAsync("sednaUi.scrollPageTop").AsTask();
 
     /// <inheritdoc />
+    public Task<bool> RevealAsync(ElementReference element, bool scrollPage = false)
+        => _js.InvokeAsync<bool>("sednaUi.reveal", element, scrollPage).AsTask();
+
+    /// <inheritdoc />
+    public Task<bool> RevealAsync(string elementId, bool scrollPage = false)
+        => _js.InvokeAsync<bool>("sednaUi.reveal", elementId, scrollPage).AsTask();
+
+    /// <inheritdoc />
     public Task SelectTabAsync(string tabOrPanelId)
         => _js.InvokeVoidAsync("sednaUi.tabs.select", tabOrPanelId).AsTask();
 

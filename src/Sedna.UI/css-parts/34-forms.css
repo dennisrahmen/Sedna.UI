@@ -80,6 +80,33 @@ textarea.form-input::-webkit-resizer {
 .form-input--sm { min-height: var(--control-height-sm); padding: var(--space-2) var(--space-4); padding-block: max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px))); font-size: var(--text-3); }
 .form-input--lg { min-height: var(--control-height-lg); padding: var(--space-5) var(--space-7); padding-block: max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px))); font-size: var(--text-5); }
 
+/* ── A text area that grows with its text ───────────────────────────────────
+   `.form-input--grow` starts at its `rows`, grows a line at a time as the reader types,
+   and scrolls from `--form-grow-height` on. No script: `field-sizing: content` sizes the
+   field, and where a browser does not know it the field keeps its `rows` and scrolls.
+
+   Content sizing ignores `rows`, so the floor is worked out from the attribute, with the
+   field's own padding and border. A browser without typed attr() keeps the first
+   declaration, the two rows a text area has when it names none. A field whose `rows` are
+   taller than the ceiling keeps its rows.
+
+   No grip, because a height dragged by hand would end the growing; one asked for with
+   `--resize-both` stays. */
+textarea.form-input--grow {
+    --grow-frame: calc(2 * max(0px, min(var(--space-3), calc((var(--control-height) - 1lh) / 2 - 1px))) + 2px);
+    field-sizing: content;
+    min-block-size: max(var(--control-height), calc(2lh + var(--grow-frame)));
+    min-block-size: max(var(--control-height), calc(attr(rows type(<number>), 2) * 1lh + var(--grow-frame)));
+    max-block-size: var(--form-grow-height);
+}
+textarea.form-input--grow:not(.form-input--resize-both) { resize: none; }
+textarea.form-input--grow.form-input--sm {
+    --grow-frame: calc(2 * max(0px, min(var(--space-2), calc((var(--control-height-sm) - 1lh) / 2 - 1px))) + 2px);
+}
+textarea.form-input--grow.form-input--lg {
+    --grow-frame: calc(2 * max(0px, min(var(--space-5), calc((var(--control-height-lg) - 1lh) / 2 - 1px))) + 2px);
+}
+
 /* A read-only value rendered in the shape of an input — so it takes the input's
    height too, or a form of mixed editable and read-only rows steps up and down. */
 /* display:flex, so min-height applies and the text sits centred in the box. min-height

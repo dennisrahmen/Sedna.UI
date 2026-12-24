@@ -35,7 +35,10 @@
    main colour is used as it is wherever it already reads. A step from 600 on
    darkens it to the table's luminance, keeps it from going dull by pushing its
    channels apart by up to a quarter, and darkens again to hold the luminance; a
-   colour already darker is left alone. Luminance is the one thing WCAG measures,
+   colour already darker is left alone. Darkening keeps the hue exactly; the push
+   moves it as soon as it empties the smallest channel. So the push fades out as the
+   smallest channel runs out of room (--spare: 1 with room for the whole push, 0 with
+   none), and a colour that is already saturated is only darkened. Luminance is the one thing WCAG measures,
    which is why the steps are indexed by it and not by OKLCH lightness — two hues
    at one OKLCH lightness sit far apart in luminance (docs/BRANDING.md §3.1).
 
@@ -45,7 +48,7 @@
    is darkened to a relative luminance of at most 0.012 first, which is what keeps
    every text colour readable on the canvas.
 
-   Helper tokens (--lum, --lift-*, --sink-*, --vivid-*, --ink) hold the pieces of
+   Helper tokens (--lum, --lift-*, --sink-*, --spare, --vivid-*, --ink) hold the pieces of
    those formulas as text and mean something only inside a relative colour: --lum
    is the luminance of whatever colour the formula starts from. They are not for an
    app to set.
@@ -109,16 +112,17 @@
     --lift-300: max(0, (0.56 - var(--lum)) / (1 - var(--lum)));
     --lift-400: max(0, (0.46 - var(--lum)) / (1 - var(--lum)));
     --lift-500: max(0, (0.26 - var(--lum)) / (1 - var(--lum)));
+    --spare: min(1, 4 * min(r, g, b) / max(0.000001, var(--lum) - min(r, g, b)));
     --sink-600: min(1, 0.1783 / var(--lum));
-    --vivid-600: (1 + 0.25 * clamp(0, (var(--lum) / 0.1783 - 0.999) * 1000, 1));
+    --vivid-600: (1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.1783 - 0.999) * 1000, 1));
     --sink-700: min(1, 0.135 / var(--lum));
-    --vivid-700: (1 + 0.25 * clamp(0, (var(--lum) / 0.135 - 0.999) * 1000, 1));
+    --vivid-700: (1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.135 - 0.999) * 1000, 1));
     --sink-800: min(1, 0.105 / var(--lum));
-    --vivid-800: (1 + 0.25 * clamp(0, (var(--lum) / 0.105 - 0.999) * 1000, 1));
+    --vivid-800: (1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.105 - 0.999) * 1000, 1));
     --sink-900: min(1, 0.062 / var(--lum));
-    --vivid-900: (1 + 0.25 * clamp(0, (var(--lum) / 0.062 - 0.999) * 1000, 1));
+    --vivid-900: (1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.062 - 0.999) * 1000, 1));
     --sink-950: min(1, 0.03 / var(--lum));
-    --vivid-950: (1 + 0.25 * clamp(0, (var(--lum) / 0.03 - 0.999) * 1000, 1));
+    --vivid-950: (1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.03 - 0.999) * 1000, 1));
     --ink: round(clamp(0, (0.1833 - var(--lum)) * 1000000, 1), 1);
     --sink-base: min(1, 0.012 / var(--lum));
 

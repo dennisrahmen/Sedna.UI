@@ -205,7 +205,7 @@
     background: var(--selected);
     pointer-events: none;
 }
-.table--stack tbody tr[aria-selected="true"] > :is(td, th):first-child { box-shadow: inset 3px 0 0 var(--selected); }
+.table--stack tbody tr[aria-selected="true"] > :is(td, th):first-child { box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected); }
 
 /* A cell that holds only a checkbox and its label. An inline-flex box sits on the line's
    baseline with the strut's descent under it, so the box stood a few pixels above the middle

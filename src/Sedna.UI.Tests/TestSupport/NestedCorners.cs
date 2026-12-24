@@ -33,6 +33,7 @@ internal sealed record NestedCorner(
     {
         [".bottombar--card"] = [".bottombar-item"],
         [".modal"] = [".modal-header", ".modal-footer"],
+        [".list--cards > .list-item"] = [".list-row"],
         [".input-group"] = [":scope > :first-child", ":scope > :last-child"],
         [".segmented"] = [".segmented-option"],
         [".form-combo-panel"] = [".form-combo-option", ".form-combo-more"],
@@ -64,6 +65,8 @@ internal sealed record NestedCorner(
             $"""<dialog class="modal" open id="outer" style="{Float}"><form method="dialog"><div class="modal-header" id="t"><h2>Title</h2></div><div class="modal-body">Body</div><div class="modal-footer"><button class="btn">Ok</button></div></form></dialog>"""),
         new("modal footer", [".modal-footer"],
             $"""<dialog class="modal" open id="outer" style="{Float}"><div class="modal-header"><h2>Title</h2></div><div class="modal-body">Body</div><div class="modal-footer" id="t"><button class="btn">Ok</button></div></dialog>""", "bottom-left"),
+        new("card row beside its actions", [".list--cards > li.list-item > .list-row"],
+            """<ul class="list list--cards" style="width:320px"><li class="list-item" id="outer"><a class="list-row" href="#" id="t"><span class="list-main"><span class="list-title">Reports</span></span></a><button class="btn btn--sm">More</button></li></ul>""", Direct: true),
         new("menu item", [".menu-item"],
             """<div class="menu" id="outer"><button class="menu-item" id="t" type="button">Export</button><button class="menu-item" type="button">Print</button></div>"""),
         new("menu check", [".menu > .form-check"],

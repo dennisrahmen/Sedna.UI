@@ -757,6 +757,9 @@
     /* How tall a clamped code block is before it scrolls. Raise it for docs, lower it
        for a dense admin page. */
     --code-clamp: 22.5rem;
+    /* How tall a .form-input--grow text area grows before it scrolls. Set it on the field,
+       on a form or for the whole app. */
+    --form-grow-height: 20rem;
 
     /* ── Type scale ─────────────────────────────────────────────────────────
        Eleven steps, in rem: at the browser's own 16px root the numbers in the names below

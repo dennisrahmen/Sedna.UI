@@ -35,7 +35,8 @@
 
 :where(.tr-clickable > :is(td, th):first-child, :is(a, button).list-row) { position: relative; }
 .tr-clickable:not([aria-selected="true"]):hover > :is(td, th):first-child::after,
-:is(a, button).list-row:not([aria-selected="true"], [aria-current="true"]):hover::after {
+:is(a, button).list-row:not([aria-selected="true"], [aria-current="true"]):hover::after,
+.list-item:hover > :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-selected="true"], [aria-current="true"])::after {
     content: "";
     position: absolute;
     inset-block: 0;

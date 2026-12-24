@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "aab161bca7e5ff1d"
+    "stamp": "a4e4b60a7312737a"
   },
   {
     "page": "/carousel",
@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "ae2e911453618dda"
+    "stamp": "4c301ea9a919e3de"
   },
   {
     "page": "/files",
@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "9046794e49a5fb41"
+    "stamp": "383f6ee2cb362487"
   },
   {
     "page": "/video",
@@ -65,7 +65,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "2e43d8f17a2d81a1"
+    "stamp": "43762259be08f26f"
   },
   {
     "page": "/audio",
@@ -81,22 +81,23 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "1fc7a42ec649541f"
+    "stamp": "da02630b9bb65718"
   },
   {
     "page": "/prose",
-    "useFor": "Long text the app did not author, set on the tokens and contained however wide it is, words changed between two versions, and a value withheld from the reader.",
+    "useFor": "Long text the app did not author, set on the tokens and contained however wide it is, passages marked in it, words changed between two versions, and a value withheld from the reader.",
     "combineWith": [
       { "page": "/card#body-only", "how": "Prose sits in a card body, with --prose-measure: none on the box and the class on an inner wrapper where the prose is the panel." },
-      { "page": "/diff", "how": "The same ins and del marks inside a line of a diff show the words that changed in it." }
+      { "page": "/diff", "how": "The same ins and del marks inside a line of a diff show the words that changed in it." },
+      { "page": "/agent-chat#citations-beside-their-source", "how": "A citation in an answer marks the passage it refers to in the source beside it and scrolls to it." }
     ],
     "notFor": [
       { "text": "Rendered Markdown", "instead": "/markdown#rendered-content" },
       { "text": "Two versions of a text line by line", "instead": "/diff" },
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
-    "goals": [ "show-text-from-elsewhere", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "28727f3d8559fe04"
+    "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
+    "stamp": "5945b7a7e59c3209"
   },
   {
     "page": "/markdown",
@@ -113,7 +114,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "30ba8b7a471fdc91"
+    "stamp": "dc7460bffb42d49d"
   },
   {
     "page": "/diff",
@@ -128,7 +129,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "1a3b749a587bece5"
+    "stamp": "6e9b06578ce93ac6"
   },
   {
     "page": "/code-blocks",
@@ -144,7 +145,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "87c4f8efbc95abdd"
+    "stamp": "b06f7855df305395"
   },
   {
     "page": "/pdf",
@@ -192,7 +193,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "c552fab86f6ebc64"
+    "stamp": "408ed1e159cb8ad8"
   },
   {
     "page": "/chat",
@@ -210,7 +211,7 @@
       { "text": "What happened to a record, in order", "instead": "/timeline" },
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
-    "goals": [ "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "351ae70bc2d7ec24"
+    "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
+    "stamp": "873689f7b6f4ffd6"
   }
 ]

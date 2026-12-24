@@ -29,7 +29,18 @@ namespace Sedna.UI.Catalogue.Tests;
 [Trait(ScanKind.Name, ScanKind.Scan)]
 public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper output)
 {
-    public static TheoryData<string> Pages() => RoutedPages.ScannedAsTheoryData();
+    /// <summary>
+    /// Every scanned page in each palette. A palette is a test of its own, because CI stops a run in which no
+    /// test ends for five minutes and the page with the most to measure takes minutes in one.
+    /// </summary>
+    public static TheoryData<string, ColorScheme> Pages()
+    {
+        var data = new TheoryData<string, ColorScheme>();
+        foreach (string route in RoutedPages.ScannedAsTheoryData())
+            foreach (var scheme in new[] { ColorScheme.Dark, ColorScheme.Light })
+                data.Add(route, scheme);
+        return data;
+    }
 
     private const int Scale = 2;
 
@@ -134,111 +145,108 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
 
     [Theory]
     [MemberData(nameof(Pages))]
-    public async Task Nothing_an_example_draws_is_lost_in_forced_colours(string route)
+    public async Task Nothing_an_example_draws_is_lost_in_forced_colours(string route, ColorScheme scheme)
     {
         if (app.NoBrowser || route.Length == 0 || !BrowserEngine.EmulatesForcedColors) return;
         var problems = new List<string>();
         var measured = 0;
-        foreach (var scheme in new[] { ColorScheme.Dark, ColorScheme.Light })
+        var context = await app.Browser!.NewContextAsync(new()
         {
-            var context = await app.Browser!.NewContextAsync(new()
-            {
-                DeviceScaleFactor = Scale,
-                ViewportSize = new() { Width = 1280, Height = 900 },
-                ReducedMotion = ReducedMotion.Reduce,
-                ColorScheme = scheme,
-                // The scan adds a style of its own, which the page's policy would refuse.
-                BypassCSP = true,
-            });
-            try
-            {
-                var page = await context.NewPageAsync();
-                await app.GotoInteractiveAsync(page, route);
-                await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { transition: none !important; animation-play-state: paused !important; caret-color: transparent !important; } html { scrollbar-width: none !important; }" });
-                // The data-variant is the page's own; the system's palette follows colour scheme.
-                await Js.Run(page, "v => document.documentElement.setAttribute('data-variant', v)", scheme == ColorScheme.Dark ? "dark" : "light");
-                await Js.Settle(page);
+            DeviceScaleFactor = Scale,
+            ViewportSize = new() { Width = 1280, Height = 900 },
+            ReducedMotion = ReducedMotion.Reduce,
+            ColorScheme = scheme,
+            // The scan adds a style of its own, which the page's policy would refuse.
+            BypassCSP = true,
+        });
+        try
+        {
+            var page = await context.NewPageAsync();
+            await app.GotoInteractiveAsync(page, route);
+            await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { transition: none !important; animation-play-state: paused !important; caret-color: transparent !important; } html { scrollbar-width: none !important; }" });
+            // The data-variant is the page's own; the system's palette follows colour scheme.
+            await Js.Run(page, "v => document.documentElement.setAttribute('data-variant', v)", scheme == ColorScheme.Dark ? "dark" : "light");
+            await Js.Settle(page);
 
-                var items = System.Text.Json.JsonSerializer.Deserialize<List<Collected>>(
-                    await page.EvaluateAsync<string>("async () => JSON.stringify(await (" + Collect + ")())"),
-                    new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
-                if (items.Count == 0) continue;
+            var items = System.Text.Json.JsonSerializer.Deserialize<List<Collected>>(
+                await page.EvaluateAsync<string>("async () => JSON.stringify(await (" + Collect + ")())"),
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+            if (items.Count == 0) return;
 
-                // The page scrolls in `.page`, not in the window: bands go down that, and what they leave is brought to the middle.
-                await PageScroll.Install(page);
-                var maxScroll = await PageScroll.Max(page);
-                var viewport = page.ViewportSize!.Height;
-                var done = new HashSet<int>();
-                var scan = new List<string>();
-                async Task Band()
+            // The page scrolls in `.page`, not in the window: bands go down that, and what they leave is brought to the middle.
+            await PageScroll.Install(page);
+            var maxScroll = await PageScroll.Max(page);
+            var viewport = page.ViewportSize!.Height;
+            var done = new HashSet<int>();
+            var scan = new List<string>();
+            async Task Band()
+            {
+                await Js.Frames(page);
+                await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.None });
+                await Js.Frames(page);
+                var baseSeen = await ReadAsync(page);
+                var baseShot = Ink.Png.Decode(await page.ScreenshotAsync());
+                await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
+                await Js.Frames(page);
+                var forcedSeen = await ReadAsync(page);
+                var forcedShot = Ink.Png.Decode(await page.ScreenshotAsync());
+
+                foreach (var item in items)
                 {
-                    await Js.Frames(page);
-                    await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.None });
-                    await Js.Frames(page);
-                    var baseSeen = await ReadAsync(page);
-                    var baseShot = Ink.Png.Decode(await page.ScreenshotAsync());
-                    await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
-                    await Js.Frames(page);
-                    var forcedSeen = await ReadAsync(page);
-                    var forcedShot = Ink.Png.Decode(await page.ScreenshotAsync());
-
-                    foreach (var item in items)
+                    if (done.Contains(item.K) || !baseSeen.Clear[item.K] || !forcedSeen.Clear[item.K]) continue;
+                    // The same place in both: a layout that moved between the pictures is not compared.
+                    if (!Same(baseSeen.Rects[item.K], forcedSeen.Rects[item.K])) continue;
+                    done.Add(item.K);
+                    var before = Measure(baseShot, baseSeen.Rects[item.K], item.Kind == "text");
+                    var after = Measure(forcedShot, forcedSeen.Rects[item.K], item.Kind == "text");
+                    if (before is null || after is null) continue;
+                    measured++;
+                    if (item.Kind == "text")
                     {
-                        if (done.Contains(item.K) || !baseSeen.Clear[item.K] || !forcedSeen.Clear[item.K]) continue;
-                        // The same place in both: a layout that moved between the pictures is not compared.
-                        if (!Same(baseSeen.Rects[item.K], forcedSeen.Rects[item.K])) continue;
-                        done.Add(item.K);
-                        var before = Measure(baseShot, baseSeen.Rects[item.K], item.Kind == "text");
-                        var after = Measure(forcedShot, forcedSeen.Rects[item.K], item.Kind == "text");
-                        if (before is null || after is null) continue;
-                        measured++;
-                        if (item.Kind == "text")
-                        {
-                            var large = item.FontSize >= 24 || (item.FontSize >= 18.66 && item.Weight >= 700);
-                            var floor = large ? 3.0 : 4.5;
-                            if (before.Ratio >= floor && after.Ratio < floor)
-                                scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
-                        }
-                        else if (item.Kind == "icon")
-                        {
-                            // A graphic needs 3:1 against what it stands on.
-                            if (before.Ratio >= 3.0 && after.Ratio < 3.0)
-                                scan.Add($"{item.Label}: an icon at {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
-                        }
-                        else if (before.Ratio >= 1.25 && after.Ratio < 1.1)
-                            scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours{At(forcedSeen, item.K)}");
+                        var large = item.FontSize >= 24 || (item.FontSize >= 18.66 && item.Weight >= 700);
+                        var floor = large ? 3.0 : 4.5;
+                        if (before.Ratio >= floor && after.Ratio < floor)
+                            scan.Add($"{item.Label}: its text is {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
                     }
-
+                    else if (item.Kind == "icon")
+                    {
+                        // A graphic needs 3:1 against what it stands on.
+                        if (before.Ratio >= 3.0 && after.Ratio < 3.0)
+                            scan.Add($"{item.Label}: an icon at {after.Ratio:0.0}:1 in forced colours, {before.Ratio:0.0}:1 without ({after.Ink} on {after.Ground}){At(forcedSeen, item.K)}");
+                    }
+                    else if (before.Ratio >= 1.25 && after.Ratio < 1.1)
+                        scan.Add($"{item.Label}: a mark that stood out at {before.Ratio:0.0}:1 is painted as its surroundings in forced colours{At(forcedSeen, item.K)}");
                 }
 
-                for (double top = 0; ; top += viewport - 200)
-                {
-                    await PageScroll.To(page, top);
-                    await Band();
-                    if (await page.EvaluateAsync<double>("() => window.sednaPage.pos()") >= maxScroll - 1) break;
-                }
-                // What the bands never showed whole and uncovered — inside a scroller of its own, say — is brought to the middle of the
-                // window and measured there; one that still cannot be is named, so every item collected is measured or accounted for.
-                var unshown = new List<string>();
-                foreach (var item in items.Where(i => !done.Contains(i.K)).ToList())
-                {
-                    if (done.Contains(item.K)) continue;
-                    await Js.Run(page, "k => window.__fcNodes[k].el.scrollIntoView({ block: 'center', inline: 'center' })", item.K);
-                    await Js.Frames(page);
-                    // Not wholly there and uncovered even in the middle of the window: named, with no pictures taken.
-                    if (!(await ReadAsync(page)).Clear[item.K]) { unshown.Add(item.Label); continue; }
-                    await Band();
-                    if (!done.Contains(item.K)) unshown.Add(item.Label);
-                }
-                if (items.Count != items.Count(i => done.Contains(i.K)) + unshown.Count)
-                    scan.Add($"{items.Count - items.Count(i => done.Contains(i.K)) - unshown.Count} of {items.Count} items were neither measured nor named as never shown");
-                if (unshown.Count > 0) output.WriteLine($"{route}: never shown whole: {string.Join(" | ", unshown.Take(3))}");
-                problems.AddRange(scan.Select(p => $"{(scheme == ColorScheme.Dark ? "dark" : "light")}: {p}"));
             }
-            finally { await context.CloseAsync(); }
-        }
 
-        output.WriteLine($"{route}: {measured} measured, {problems.Count} lost");
+            for (double top = 0; ; top += viewport - 200)
+            {
+                await PageScroll.To(page, top);
+                await Band();
+                if (await page.EvaluateAsync<double>("() => window.sednaPage.pos()") >= maxScroll - 1) break;
+            }
+            // What the bands never showed whole and uncovered — inside a scroller of its own, say — is brought to the middle of the
+            // window and measured there; one that still cannot be is named, so every item collected is measured or accounted for.
+            var unshown = new List<string>();
+            foreach (var item in items.Where(i => !done.Contains(i.K)).ToList())
+            {
+                if (done.Contains(item.K)) continue;
+                await Js.Run(page, "k => window.__fcNodes[k].el.scrollIntoView({ block: 'center', inline: 'center' })", item.K);
+                await Js.Frames(page);
+                // Not wholly there and uncovered even in the middle of the window: named, with no pictures taken.
+                if (!(await ReadAsync(page)).Clear[item.K]) { unshown.Add(item.Label); continue; }
+                await Band();
+                if (!done.Contains(item.K)) unshown.Add(item.Label);
+            }
+            if (items.Count != items.Count(i => done.Contains(i.K)) + unshown.Count)
+                scan.Add($"{items.Count - items.Count(i => done.Contains(i.K)) - unshown.Count} of {items.Count} items were neither measured nor named as never shown");
+            if (unshown.Count > 0) output.WriteLine($"{route}: never shown whole: {string.Join(" | ", unshown.Take(3))}");
+            problems.AddRange(scan.Select(p => $"{(scheme == ColorScheme.Dark ? "dark" : "light")}: {p}"));
+        }
+        finally { await context.CloseAsync(); }
+
+        output.WriteLine($"{route} {scheme}: {measured} measured, {problems.Count} lost");
         Assert.True(problems.Count == 0, $"{route}:{Environment.NewLine}{string.Join(Environment.NewLine, problems.Distinct())}");
     }
 

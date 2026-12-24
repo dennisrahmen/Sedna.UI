@@ -37,7 +37,7 @@
                     command="close" commandfor="dock-assistant"><i class="ri-close-line"></i></button>
         </div>
         <div class="chat-pane">
-            <div class="chat" role="log" aria-live="polite" aria-label="Conversation with Ops agent" tabindex="0">
+            <div class="chat" role="log" aria-live="polite" aria-label="Conversation with Ops agent" tabindex="0" data-follow>
                 <div class="chat-message chat-message--mine">
                     <div class="chat-body">
                         <div class="chat-bubble">Why is ORD-4209 on hold?</div>
@@ -52,7 +52,7 @@
                     </div>
                 </div>
             </div>
-            <form class="chat-composer chat-composer--prompt">
+            <form class="chat-composer chat-composer--prompt" data-enter-submit>
                 <div class="chat-composer-row">
                     <textarea autofocus enterkeyhint="send" class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message"></textarea>
                 </div>

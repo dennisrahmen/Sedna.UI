@@ -298,6 +298,7 @@
     .th-sort:focus-visible,
     :is(a, button).list-row:focus-visible,
     .list--cards > li > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible,
+    .list--cards > li.list-item > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible,
     .accordion summary:focus-visible,
     .media-transcript > summary:focus-visible,
     .agent-tool > summary:focus-visible,
@@ -345,11 +346,13 @@
     .page-link[aria-current="page"],
     .page-toc-link[aria-current="location"],
     .palette-item[aria-selected="true"],
+    .search-item[aria-selected="true"],
     .tree [aria-selected="true"] > .tree-row,
     .tree [aria-current]:not([aria-current="false"]) > .tree-row,
     .tree [role="treeitem"][data-active] > .tree-row,
     .list-row[aria-current="true"],
     .list-row[aria-selected="true"],
+    .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
     .file-tile:has(.file-tile-check :checked),
     .media-transcript li[aria-current="true"],
     .segmented-option:has(input:checked),
@@ -364,6 +367,8 @@
     .choice-tile:has(> input:checked),
     .form-check-list--cards > .form-check:has(> input:checked),
     .app-switcher-item[aria-current]:not([aria-current="false"]) { outline: 1px solid Highlight; }
+    /* A row that shares its item with actions is marked round both. */
+    .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]) { outline: none; }
     /* A selected item the keyboard stands on is rung like any other: the selected outline
        above is as specific as the focus ones, or more, and would otherwise be what shows. */
     .menu-item[aria-current]:not([aria-current="false"]):focus-visible,

@@ -21,7 +21,7 @@ public class EngineNeedsTests
         new("js-parts/00-core.js", "currentCSSZoom", "WebKit (Linux build, the CI engine)",
             "Playwright's Linux WebKit has no currentCSSZoom, while macOS WebKit does; the zoom is reckoned from the ancestors there (CssZoomTests, SpotlightZoomTests)."),
         new("06-base-elements.css", "-webkit-box-decoration-break", "WebKit",
-            "Safari draws a split inline box's edges only with the prefix; Chromium reads the unprefixed property."),
+            "Safari draws a split inline box's edges only with the prefix; Chromium reads the unprefixed property.", 2),
         new("06-base-elements.css", "-webkit-text-size-adjust", "Safari on iOS",
             "iOS Safari rotates text size only through the prefixed property; not exercised by Playwright WebKit on macOS."),
         new("13-frame-topbar.css", "-webkit-box", "Both",

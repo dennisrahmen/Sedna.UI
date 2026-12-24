@@ -95,7 +95,7 @@ public class NameKeyTests : ScriptTestBase
     // of the plain kind fails here until it is listed as one of fixed keys.
     private static readonly HashSet<string> FixedKeys = new(StringComparer.Ordinal)
     {
-        "js-parts/29-time.js:made", "js-parts/26-resize.js:limits", "js-parts/31-markdown-render.js:bottoms",
+        "js-parts/29-time.js:made", "js-parts/40-reveal.js:reach", "js-parts/26-resize.js:limits", "js-parts/31-markdown-render.js:bottoms",
         "js-parts/31-markdown-render.js:noClose", "editor-parts/30-toolbar.js:format", "editor-parts/45-slash.js:format",
         "editor-parts/65-mention.js:format", "editor-parts/50-media.js:size", "chart-parts/20-scale.js:options",
         "orb-parts/20-colour.js:out",

@@ -25,7 +25,8 @@
     color: var(--fg);
     white-space: nowrap;
 }
-.cat-topbrand:hover { text-decoration: none; }
+/* The site's name and a section's link icon are no running text, which the library underlines. */
+.cat-topbrand, .cat-topbrand:hover, .cat-anchor, .cat-anchor:hover { text-decoration: none; }
 .cat-topbrand img { border-radius: 6px; }
 
 .cat-toggle[aria-pressed="true"] {

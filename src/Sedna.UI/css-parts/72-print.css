@@ -105,6 +105,15 @@
     .md-editor .md-preview,
     .palette-list { max-height: none; overflow: visible; }
 
+    /* A pane that scrolls on screen prints whole, one under the other, and across pages. */
+    .card--fill > .card-body { overflow: visible; }
+    .layout-panes,
+    .layout-panes-stack,
+    .layout-panes .card--fill { display: block; }
+    .layout-panes .card--fill { break-inside: auto; }
+    .layout-panes > * + *,
+    .layout-panes-stack > * + * { margin-block-start: var(--page-rhythm); }
+
     /* An accordion prints what it is showing. Forcing every <details> open would
        print things the reader deliberately collapsed; leaving them closed loses
        nothing they were reading. */

@@ -1,0 +1,24 @@
+/* ── A slot with nothing in it ───────────────────────────────────────────────
+   An app writes a head once, with its slots, and fills them when it has something to put
+   there. A slot left empty takes no room: not its own margin, and not the gap the row
+   around it leaves beside it.
+
+   `:empty` matches a slot holding nothing or only comments. A slot holding whitespace, or
+   text the app wrote without an element, is not told apart by a selector, so it is never
+   hidden; it loses the space the slot itself adds, and where it has no text it has no size.
+   `.card-head-lead` (30-cards.css) needs neither rule.
+
+   A slot that is a live region is not here: a region that is not rendered while it is
+   empty is not announced when it fills. EmptySlotTests holds every slot of the library to
+   this list or to a reason for not being on it. */
+:is(.card-head-lead, .card-head-right, .page-head-actions, .toolbar-filters, .toolbar-actions,
+    .page-banner-actions, .toast-actions, .empty-state-actions, .popover-actions, .form-actions,
+    .datepicker-actions, .inbox-item-actions, .artifact-actions, .file-item-actions,
+    .file-batch-actions, .media-player-actions, .lightbox-actions, .chat-actions,
+    .agent-plan-actions, .agent-approval-actions, .rule-group-actions, .form-signature-actions,
+    .form-section-action, .form-combo-actions, .list-meta, .file-meta, .agent-step-meta,
+    .agent-tool-meta, .search-item-meta, .palette-item-meta, .cal-agenda-meta, .form-combo-option-meta):empty { display: none; }
+
+:is(.page-banner > .page-banner-actions, .page-banner-body > .page-banner-actions, .toast-actions,
+    .empty-state-actions, .popover-actions, .form-actions, .datepicker-actions,
+    .inbox-item-actions):not(:has(> *)) { margin: 0; padding: 0; border: 0; }

@@ -1,0 +1,115 @@
+@* A thread that stays at its end while an answer streams into it. Enter sends, Shift+Enter starts a
+   line. Scroll up while it writes: the thread stays put, and the button leads back. *@
+@implements IDisposable
+
+<div class="card" style="max-width: 37.5rem; height: 26rem">
+    <div class="chat-pane">
+        <div class="chat" role="log" aria-live="polite" aria-label="Conversation with Ops agent" tabindex="0" id="cs-thread" data-follow @onsedna-follow="Followed">
+            @foreach (var message in _messages)
+            {
+                <div class="chat-message @(message.Mine ? "chat-message--mine" : "chat-message--agent")" @key="message">
+                    @if (!message.Mine)
+                    {
+                        <span class="agent-avatar agent-avatar--sm" role="img" aria-label="Ops agent"></span>
+                    }
+                    <div class="chat-body">
+                        <div class="chat-bubble @(message.Writing ? "chat-bubble--streaming" : null)" aria-busy="@(message.Writing ? "true" : null)">
+                            <p>@message.Text</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button class="chat-jump" type="button" data-output-follow aria-controls="cs-thread">
+            <span>@(_missed == 0 ? "Jump to latest" : _missed == 1 ? "1 new message" : $"{_missed} new messages")</span> <i class="ri-arrow-down-line"></i>
+        </button>
+
+        <form class="chat-composer chat-composer--prompt" data-enter-submit @onsubmit="Send" @onsubmit:preventDefault>
+            <div class="chat-composer-row">
+                <textarea enterkeyhint="send" class="form-input" rows="1" placeholder="Ask Ops agent" aria-label="Message" @bind="_draft" @bind:event="oninput"></textarea>
+            </div>
+            <div class="chat-composer-tools">
+                <span class="chat-composer-send">
+                    @if (_answering is null)
+                    {
+                        <button class="btn btn--brand btn--solid btn--icon" type="submit" aria-label="Send" disabled="@string.IsNullOrWhiteSpace(_draft)"><i class="ri-arrow-up-line"></i></button>
+                    }
+                    else
+                    {
+                        <button class="btn btn--icon" type="button" aria-label="Stop" @onclick="Stop"><i class="ri-stop-fill"></i></button>
+                    }
+                </span>
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    private sealed class Message(string text, bool mine = false)
+    {
+        public string Text { get; set; } = text;
+        public bool Mine { get; } = mine;
+        public bool Writing { get; set; }
+    }
+
+    private const string Answer = "The order sync stopped at 02:14 waiting for a lock on the orders table. The nightly vacuum on "
+        + "src-db-14 held it from 02:00 to 02:25, so every retry in that window timed out as well. Nothing was lost: the 214 orders "
+        + "were taken in by the run at 02:30. Moving the vacuum to 03:30, after the sync window, keeps the two apart. I can prepare "
+        + "that change for review, with the current schedule beside it, or watch tonight's run first and report in the morning.";
+
+    private readonly List<Message> _messages =
+    [
+        new("Which orders are still on hold?", mine: true),
+        new("Three: ORD-4209 waits for stock, ORD-4213 for a corrected address and ORD-4250 for a carrier."),
+        new("Release 4213, the customer confirmed the address.", mine: true),
+        new("Released. The label is printed and the parcel leaves with the 16:00 pickup."),
+    ];
+    private string _draft = "Why did the order sync fail last night?";
+    private CancellationTokenSource? _answering;
+    private bool _following = true;
+    private int _missed;
+
+    // Counts what arrived while the reader was further up; back at the end, nothing is missed.
+    private void Followed(SednaFollowEventArgs e)
+    {
+        _following = e.Following;
+        if (_following) _missed = 0;
+    }
+
+    private void Add(Message message)
+    {
+        _messages.Add(message);
+        if (!_following) _missed++;
+    }
+
+    private async Task Send()
+    {
+        if (_answering is not null || string.IsNullOrWhiteSpace(_draft)) return;
+        Add(new(_draft.Trim(), mine: true));
+        _draft = "";
+
+        using var stop = _answering = new CancellationTokenSource();
+        var answer = new Message("") { Writing = true };
+        Add(answer);
+        try
+        {
+            foreach (var word in Answer.Split(' '))
+            {
+                answer.Text += (answer.Text.Length == 0 ? "" : " ") + word;
+                StateHasChanged();
+                await Task.Delay(60, stop.Token);
+            }
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            // Stopped by the reader: what was written stays.
+        }
+        answer.Writing = false;
+        _answering = null;
+    }
+
+    private void Stop() => _answering?.Cancel();
+
+    public void Dispose() => Stop();
+}

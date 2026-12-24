@@ -17,7 +17,7 @@
       { "text": "Looking at one picture large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "keep-working-while-a-question-waits", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large" ],
-    "stamp": "a09c9b0908ce474f"
+    "stamp": "4d50c594efc92527"
   },
   {
     "page": "/drawer",
@@ -37,22 +37,23 @@
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
     "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant", "keep-working-while-a-question-waits" ],
-    "stamp": "beef6c88536676af"
+    "stamp": "32ee900d6e01395d"
   },
   {
     "page": "/palette",
-    "useFor": "Finding and running any command or page from the keyboard: type, see the matches, run one.",
+    "useFor": "Finding and running any command or page from the keyboard: type, see the matches, run one. With data-palette-source=\"server\" the app renders the rows, for records that a server finds.",
     "combineWith": [
       { "page": "/search#search-box", "how": "The header search finds records with the same matcher; the palette runs commands and opens pages." },
+      { "page": "/badge", "how": "A record's state at the end of its row, after .palette-item-text, which gives way first on a phone." },
       { "page": "/empty-state", "how": "The same ranking from C# fills an empty state or a start page with the commands most likely wanted." }
     ],
     "notFor": [
-      { "text": "Searching the app's records", "instead": "/search#search-box" },
+      { "text": "A search box that is always in view", "instead": "/search#search-box" },
       { "text": "The actions of one record", "instead": "/menu" },
       { "text": "Moving between the app's pages with a pointer", "instead": "/nav" }
     ],
-    "goals": [ "run-a-command-by-name" ],
-    "stamp": "04ca5472804e4612"
+    "goals": [ "run-a-command-by-name", "find-a-record-from-the-keyboard" ],
+    "stamp": "6467ddbb713a0039"
   },
   {
     "page": "/spotlight",
@@ -68,6 +69,6 @@
       { "text": "Detail about a control the reader asked for", "instead": "/popover" }
     ],
     "goals": [ "take-a-guided-tour", "point-out-something-new", "welcome-a-new-user" ],
-    "stamp": "62ee42324cf12ca8"
+    "stamp": "4a553aa854df5049"
   }
 ]

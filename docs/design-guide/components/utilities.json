@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [],
-    "stamp": "b23d1c018ba97cf8"
+    "stamp": "5659df54131adaa5"
   },
   {
     "page": "/utility-spacing",
@@ -30,11 +30,11 @@
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
     "goals": [],
-    "stamp": "54f0a3a4d619c024"
+    "stamp": "9f246032b8340f93"
   },
   {
     "page": "/utility-text",
-    "useFor": "How one line reads: where it sits, how loud it is, whether its digits line up, and what happens when it is longer than its box, with a show more for a clamped block.",
+    "useFor": "How one line reads: where it sits, how loud it is, a small heading outside a card, whether its digits line up, and what happens when it is longer than its box, with a show more for a clamped block.",
     "combineWith": [
       { "page": "/utility-layout#sizing", "how": "In a row, .sedna-fill around the text gives a truncation room to cut." },
       { "page": "/button#in-a-line-of-text", "how": "The show more toggle is a .btn-bare--link under the clamped block." }
@@ -45,8 +45,8 @@
       { "text": "A long code block", "instead": "/code-blocks#clamped-long-block" },
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
-    "goals": [ "read-long-text-in-part" ],
-    "stamp": "f8658e78a25cf168"
+    "goals": [ "tell-small-parts-apart", "read-long-text-in-part" ],
+    "stamp": "34dec7dc889d1a26"
   },
   {
     "page": "/utility-visibility",
@@ -62,7 +62,7 @@
       { "text": "A link that jumps past the navigation", "instead": "/frame#skip-link" }
     ],
     "goals": [ "print-a-page" ],
-    "stamp": "7cf324667cbd3dd6"
+    "stamp": "c002e72f6d524fd1"
   },
   {
     "page": "/utility-scroll",
@@ -80,7 +80,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "08f7eb5117a2d0e9"
+    "stamp": "125bd5f598d32896"
   },
   {
     "page": "/utility-safe-area",

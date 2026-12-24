@@ -47,7 +47,7 @@
       { "text": "A person", "instead": "/avatar" }
     ],
     "goals": [ "tell-agents-apart", "talk-to-an-agent" ],
-    "stamp": "e1b2c2e855d78ad3"
+    "stamp": "7678e49cc84dc01b"
   },
   {
     "page": "/mochi",
@@ -84,7 +84,7 @@
       { "text": "A destructive confirmation the app asks for", "instead": "/modal#destructive-confirm" }
     ],
     "goals": [ "show-the-agents-reasoning", "check-the-tools-an-agent-ran", "approve-an-agent-action", "answer-an-agents-question", "follow-an-agents-plan", "ask-an-agent" ],
-    "stamp": "851d7a8ab1e33c4a"
+    "stamp": "d4de8557b7300062"
   },
   {
     "page": "/agent-chat",
@@ -92,6 +92,7 @@
     "combineWith": [
       { "page": "/chat#one-to-one-conversation", "how": "The thread and the reader's own --mine bubbles are the chat's; only the agent's turn sits on the ground as prose." },
       { "page": "/agent-steps#finished-thought", "how": "The reasoning and the steps come first in the agent's turn, above the answer." },
+      { "page": "/prose#marked-passages", "how": "A source beside the answer has the passage a citation refers to marked in it, aria-current on the one that was opened, and RevealAsync scrolls to it." },
       { "page": "/popover", "how": "A citation opens its source in a popover, and the context ring opens a hover card." },
       { "page": "/agent-status#status-pill", "how": "A status pill under a streaming answer says what the agent is doing." },
       { "page": "/form-combo", "how": "The model picker is an inline combo in a flush popover, grouped by where the models run, opened by the model button in the prompt's toolbar." },
@@ -103,7 +104,7 @@
       { "text": "A spoken conversation", "instead": "/voice" }
     ],
     "goals": [ "highlight-what-the-agent-is-on", "show-an-answer-being-written", "show-context-usage", "ask-an-agent", "cite-sources", "rate-an-answer", "write-a-prompt", "choose-a-model", "suggest-the-rest", "act-on-selected-text", "restore-a-checkpoint" ],
-    "stamp": "1f954201f07488fb"
+    "stamp": "990041a2a2d31ee6"
   },
   {
     "page": "/assistant-panels",
@@ -119,7 +120,7 @@
       { "text": "The conversation itself", "instead": "/agent-chat" }
     ],
     "goals": [ "dock-an-assistant", "keep-generated-work-open" ],
-    "stamp": "d587fc45406390f4"
+    "stamp": "8309a02c96df148f"
   },
   {
     "page": "/voice",
@@ -135,6 +136,6 @@
       { "text": "A typed conversation with an agent", "instead": "/agent-chat" }
     ],
     "goals": [ "talk-to-an-agent", "pick-a-microphone" ],
-    "stamp": "5d07d8df615419f7"
+    "stamp": "b02a7b706ce59235"
   }
 ]

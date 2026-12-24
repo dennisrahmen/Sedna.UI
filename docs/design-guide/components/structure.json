@@ -20,7 +20,7 @@
       { "text": "A block of code or output to copy", "instead": "/code-blocks" }
     ],
     "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "welcome-before-the-sign-in", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
-    "stamp": "6ac5cecde24b9f88"
+    "stamp": "10e146250931395e"
   },
   {
     "page": "/page-navigation",
@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "5a4e7e513319ee8b"
+    "stamp": "2cc84e217e6f8b3b"
   },
   {
     "page": "/breadcrumbs",
@@ -49,7 +49,7 @@
       { "text": "The steps of a form", "instead": "/form-flow" }
     ],
     "goals": [ "show-where-a-page-sits", "browse-a-folder", "head-a-page", "say-a-page-was-not-found", "read-a-record" ],
-    "stamp": "eb5ed433cde89dbf"
+    "stamp": "f40f679c7d2e8d76"
   },
   {
     "page": "/card",
@@ -57,6 +57,7 @@
     "combineWith": [
       { "page": "/table#toolbar-in-a-card", "how": "A table goes straight in the card with no .card-body, under a toolbar outside it." },
       { "page": "/badge#card-headers-and-table-cells", "how": "The card's state in .card-head-right, in words as well as a tone." },
+      { "page": "/form-select", "how": "A filter on the card's own content, a small select in .card-head-right before its buttons; the slot wraps in the card on a phone." },
       { "page": "/grid#two-independent-columns", "how": "Cards as the panels of a dashboard, .card--fill where a row should end on one line." },
       { "page": "/form#settings-card", "how": "A form section in the body and its Save in a .card-foot." },
       { "page": "/tabs#in-a-card-head", "how": "The tablist in a .card-head--tabs and the panels in the body." },
@@ -71,8 +72,8 @@
       { "text": "Laying cards out side by side", "instead": "/grid" },
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
-    "goals": [ "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers" ],
-    "stamp": "c1ca12ad43a07c69"
+    "goals": [ "tell-small-parts-apart", "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers", "work-in-panes-side-by-side" ],
+    "stamp": "d73eb26c67491495"
   },
   {
     "page": "/grid",
@@ -88,10 +89,11 @@
     "notFor": [
       { "text": "Records compared down columns", "instead": "/table" },
       { "text": "Spacing a row of controls", "instead": "/utility-layout#rows-and-columns" },
+      { "text": "Panes as tall as the window that scroll on their own", "instead": "/frame#workspace-of-panes" },
       { "text": "The app's frame: sidebar, topbar and page", "instead": "/frame" }
     ],
     "goals": [ "lay-out-a-dashboard", "work-beside-a-side-panel", "show-a-key-figure", "jump-to-a-section", "fill-in-a-form", "see-how-things-stand", "read-a-record", "work-through-records", "keep-generated-work-open", "open-a-page-from-a-card" ],
-    "stamp": "b89211fb8fff8035"
+    "stamp": "dc0121428fb6ae12"
   },
   {
     "page": "/panel-grid",
@@ -108,7 +110,7 @@
       { "text": "Reordering a list", "instead": "/drag-drop" }
     ],
     "goals": [ "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "1b20211c8147ab90"
+    "stamp": "7d7c502a5ebd364c"
   },
   {
     "page": "/list",
@@ -120,6 +122,7 @@
       { "page": "/skeleton#list-rows", "how": "Skeleton rows while the first page loads." },
       { "page": "/empty-state", "how": "In the list's place when a whole view has nothing in it; .list-empty when the list stays among its toolbar and heading." },
       { "page": "/drawer#record-detail", "how": "A row that opens a drawer with the record, so the reader keeps their place." },
+      { "page": "/menu", "how": "A menu for a row that is itself a link or a button stands after it in a .list-item, never inside it." },
       { "page": "/button#icon-only", "how": "A dense list of row tools takes data-density=\"compact\", so its small icon buttons are 24px at the default text size, and never smaller." }
     ],
     "notFor": [
@@ -129,7 +132,7 @@
       { "text": "A list of files", "instead": "/files#file-list" }
     ],
     "goals": [ "open-an-item-from-a-list", "group-a-list-under-headings", "choose-from-an-action-sheet", "list-running-jobs", "explain-an-empty-view", "finish-parts-in-any-order", "show-a-score", "work-through-records", "list-people", "pick-a-conversation" ],
-    "stamp": "f2ab3b5108346ba1"
+    "stamp": "377db8ec1fa15154"
   },
   {
     "page": "/collections",
@@ -147,7 +150,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
-    "stamp": "d4e57ee97404e99b"
+    "stamp": "5b92279c2ce6424c"
   },
   {
     "page": "/tree",
@@ -164,7 +167,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "b9fa19ba283f12c1"
+    "stamp": "b1e30382d0e2a096"
   },
   {
     "page": "/timeline",
@@ -183,7 +186,7 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "see-what-happened-to-a-record", "open-a-record-beside-the-list" ],
-    "stamp": "6772e79e7f58c27b"
+    "stamp": "7ccdef4cf4187359"
   },
   {
     "page": "/tabs",
@@ -202,6 +205,6 @@
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything" ],
-    "stamp": "44befd17df10ffbd"
+    "stamp": "e2d7726fbc153086"
   }
 ]

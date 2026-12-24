@@ -202,13 +202,14 @@
   {
     "id": "write-a-longer-text",
     "goal": "Let the user write a note or a comment of several lines",
-    "phrases": [ "textarea", "multiline input", "comment box", "character counter" ],
+    "phrases": [ "textarea", "multiline input", "comment box", "character counter", "auto growing textarea", "autosize textarea" ],
     "answer": [
       { "page": "/form-textarea#text-area", "role": "primary" },
+      { "page": "/form-textarea#growing-with-the-text", "role": "part" },
       { "page": "/form-textarea#character-budget", "role": "part" },
       { "page": "/form#full-row-fields", "role": "part" }
     ],
-    "how": ".form-input on a textarea, rows for its starting height, and the field's label and hint. It resizes downwards only, so it never breaks the row it is in; maxlength stops the typing, and the count is the app's to write in the hint.",
+    "how": ".form-input on a textarea, rows for its starting height, and the field's label and hint. It resizes downwards only, so it never breaks the row it is in; .form-input--grow makes it grow with the text instead, up to --form-grow-height; maxlength stops the typing, and the count is the app's to write in the hint.",
     "avoid": "Letting a text area be dragged wider inside a row of fields, which breaks that row and every row under it."
   },
   {

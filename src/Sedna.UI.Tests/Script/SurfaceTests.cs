@@ -22,7 +22,7 @@ public class SurfaceTests : ScriptTestBase
         var missing = await page.EvaluateAsync<string[]>("""
             () => [
                 'configure', 'settings', 'tips', 'toast', 'modal', 'menu', 'tabs',
-                'palette', 'search', 'md', 'spotlight', 'copyText', 'openTab',
+                'palette', 'search', 'md', 'spotlight', 'copyText', 'openTab', 'reveal',
                 'viewportWidth', 'timeZone', 'getItem', 'setItem', 'requestNotify', 'notify', 'ping',
                 'watchSettings', 'unwatchSettings'
             ].filter(k => window.sednaUi[k] === undefined)

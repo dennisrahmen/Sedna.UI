@@ -1,0 +1,110 @@
+@* A palette over records on the server. The app renders the rows on each keystroke, in groups; the
+   library keeps the arrow keys, Enter, Escape, the focus, the active row and what is announced. *@
+@implements IDisposable
+@inject ISednaUi Ui
+
+<div class="sedna-row-wrap sedna-gap-12">
+    <button class="btn" type="button" @onclick="Open"><i class="ri-search-line" aria-hidden="true"></i> <span>Find a record</span></button>
+    <span class="form-hint" role="status">@(_opened is null ? "Nothing opened yet." : $"Opened {_opened}.")</span>
+</div>
+
+<dialog class="palette" id="find-record" data-palette-source="server" aria-label="Find a record">
+    <input class="palette-input" type="text" placeholder="Search orders and customers…" aria-label="Search orders and customers"
+           autofocus @bind="_query" @bind:event="oninput" @bind:after="Search" />
+
+    <div class="palette-list" role="listbox" aria-label="Records" aria-busy="@(_busy ? "true" : "false")">
+        @foreach (var group in _found.GroupBy(r => r.Kind))
+        {
+            <div role="group" aria-labelledby="find-@group.Key" @key="group.Key">
+                <div class="palette-group" id="find-@group.Key" role="presentation">@group.Key</div>
+                @foreach (var record in group)
+                {
+                    <div class="palette-item" role="option" id="find-@record.Id" @key="record.Id" @onclick="() => _opened = record.Id">
+                        <i class="@(record.Kind == "Orders" ? "ri-inbox-line" : "ri-user-line")" aria-hidden="true"></i>
+                        <span class="palette-item-text">
+                            <span class="palette-item-title">@record.Title</span>
+                            <span class="palette-item-meta">@record.Detail</span>
+                        </span>
+                        @if (record.State is { } state)
+                        {
+                            <span class="badge @record.Tone">@state</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    @* After the list, not in it: a listbox holds nothing but its rows. *@
+    @if (_busy && _found.Count == 0)
+    {
+        <div class="palette-loading"><span class="spinner spinner--sm" aria-hidden="true"></span> <span>Searching…</span></div>
+    }
+    else if (!_busy && _found.Count == 0)
+    {
+        <div class="palette-empty">@(_query.Trim() is "" ? "Type a number, a name or a city." : $"Nothing matches “{_query}”.")</div>
+    }
+
+    <p class="visually-hidden" role="status" data-palette-live data-say-results="Records for {query}: {count}."
+       data-say-empty="Nothing matches {query}." data-say-loading="Searching…"></p>
+    <div class="palette-footer">
+        <span><span class="kbd">&uarr;</span> <span class="kbd">&darr;</span> to move</span>
+        <span><span class="kbd">Enter</span> to open</span>
+        <span><span class="kbd">Esc</span> to close</span>
+    </div>
+</dialog>
+
+@code {
+    private sealed record Record(string Kind, string Id, string Title, string Detail, string? State = null, string Tone = "");
+
+    private static readonly Record[] All =
+    [
+        new("Orders", "ORD-4182", "Carrier rejected the delivery address", "ORD-4182 · Lena Wolf · Leipzig", "On hold", "badge--warn"),
+        new("Orders", "ORD-4177", "Replacement for a damaged lamp", "ORD-4177 · Alex Fischer · Hamburg", "Shipped", "badge--go"),
+        new("Orders", "ORD-4169", "Twelve desk chairs, two deliveries", "ORD-4169 · Lena Wolf · Leipzig", "In progress", "badge--info"),
+        new("Customers", "C-208", "Alex Fischer", "Hamburg · customer since 2021"),
+        new("Customers", "C-311", "Lena Wolf", "Leipzig · customer since 2023"),
+    ];
+
+    private string _query = "";
+    private bool _busy;
+    private List<Record> _found = [];
+    private string? _opened;
+    private CancellationTokenSource? _pending;
+
+    private Task Open() => Ui.ShowModalAsync("find-record");
+
+    private async Task Search()
+    {
+        // A newer keystroke cancels the search before it, so an older answer never replaces a newer one.
+        _pending?.Cancel();
+        _pending?.Dispose();
+        _pending = null;
+        _busy = false;
+        if (_query.Trim() is "") { _found = []; return; }
+
+        // The rows of the last answer stay until the next one is here. Busy says they are the last one's.
+        _busy = true;
+        var token = (_pending = new CancellationTokenSource()).Token;
+        try
+        {
+            _found = await FindAsync(_query.Trim(), token);
+            _busy = false;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A newer keystroke won, and its search sets the state.
+        }
+    }
+
+    private static async Task<List<Record>> FindAsync(string query, CancellationToken token)
+    {
+        await Task.Delay(400, token); // stands in for the pause in typing and the query
+        return [.. All.Where(r => $"{r.Title} {r.Detail}".Contains(query, StringComparison.OrdinalIgnoreCase))];
+    }
+
+    public void Dispose()
+    {
+        _pending?.Cancel();
+        _pending?.Dispose();
+    }
+}

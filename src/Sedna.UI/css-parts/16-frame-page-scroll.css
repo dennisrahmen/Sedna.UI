@@ -41,10 +41,16 @@
     /* The same for what sticks to the bottom edge: how far above the edge it stands. */
     --page-sticky-bottom: 0px;
 }
+/* `.full-layout--panes` pads and scrolls as the page does, so what sticks in it measures the same way. */
+.full-layout--panes {
+    --page-sticky-top: calc(-1 * var(--page-pad));
+    --page-sticky-gap: var(--page-pad);
+    --page-sticky-bottom: 0px;
+}
 /* A scroller inside the page is the edge for what sticks inside it, and it has no padding
    of its own to reach through. Give a scroller of the app's own `.sedna-scroll`, which is
    how this knows it is one. */
-.page :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) {
+:is(.page, .full-layout--panes) :is(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .modal-body, .drawer-body, .card--fill > .card-body, .card--resizable > .card-body) {
     --page-sticky-top: 0px;
     --page-sticky-gap: 0px;
     --page-sticky-bottom: 0px;
@@ -53,17 +59,17 @@
    under the topbar that sticks to it and over the bottom bar that does. Both bars cover
    what is inside the page, so the page states how far they reach. */
 @media (max-width: 35rem) {
-    .layout--flow > .content > .page {
+    .layout--flow > .content > :is(.page, .full-layout--panes) {
         --page-sticky-top: var(--safe-block-start);
         --page-sticky-gap: 0px;
         --page-sticky-bottom: var(--safe-block-end);
         --page-reach-start: var(--page-sticky-top);
         --page-reach-end: var(--page-sticky-bottom);
     }
-    .layout--flow:has(> .content > .topbar) > .content > .page {
+    .layout--flow:has(> .content > .topbar) > .content > :is(.page, .full-layout--panes) {
         --page-sticky-top: calc(var(--safe-block-start) + var(--topbar-height));
     }
-    .layout--flow:has(> .content > .bottombar) > .content > .page { --page-sticky-bottom: var(--bottombar-reach); }
+    .layout--flow:has(> .content > .bottombar) > .content > :is(.page, .full-layout--panes) { --page-sticky-bottom: var(--bottombar-reach); }
 }
 
 /* Every other scroller holds what is positioned inside it, for the reason `.page` does: a

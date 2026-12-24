@@ -1,8 +1,12 @@
-/* ── Output pane, follow-tail ─────────────────────────────────────────────────
+/* ── Output pane and chat thread, follow-tail ─────────────────────────────────
    Opt-in wiring for .output, so a pane that is being appended to stays on the newest
-   line:
+   line — and for a chat's thread, the other scroller whose newest thing is at its end:
 
      <ul class="output" data-follow>…</ul>
+     <div class="chat" role="log" data-follow>…</div>
+
+   Here both are "the pane". Text that grows inside a line or a message counts as much as
+   a new one, which is how an answer streams in.
 
    Following is a mode, not an action. The pane sticks to the bottom while the reader
    is at the bottom, releases the moment they scroll up to read something, and
@@ -23,8 +27,8 @@
    newest line. The script owns only where the reader has scrolled, and says so twice:
 
      data-follow-paused   on the pane while the reader has scrolled away from the
-                          newest line — .output-jump reads it, so a "jump to latest"
-                          button appears with no app code at all
+                          newest line — .output-jump and .chat-jump read it, so a "jump
+                          to latest" button appears with no app code at all
      sedna-follow         an event on the pane when that changes, bubbling, with
                           `detail.following` — for an app that counts the lines the
                           reader has not seen yet
@@ -34,22 +38,35 @@
    bottom, and an open menu in the pane keeps new lines from scrolling it out from
    under the pointer.
 
+   The pane is kept at its end when its own size changes too, as a composer under it grows
+   with its text, and when a picture in it arrives: neither changes what is in it.
+
    `data-output-follow` on a button scrolls its pane back down and follows again. The
    pane is the one `aria-controls` names, or the `.output` in the button's
-   `.output-panel`.
+   `.output-panel`, or the `.chat` in its `.chat-pane` or `.chat-flyover`. The button goes
+   as it is pressed, so focus that was on it moves to the pane, where the pane takes any.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
     var STATE = '_sednaFollow';
     var TOLERANCE = 4;
     var PAUSED = 'data-follow-paused';
+    var PANES = '.output, .chat';
+    var FOLLOWED = '.output[data-follow], .chat[data-follow]';
 
     function atBottom(pane) {
         return pane.scrollHeight - pane.clientHeight - pane.scrollTop <= TOLERANCE;
     }
 
+    // The position is noted, so the scroll event this causes is not read as the reader's: by the
+    // time it comes, more may have arrived and the pane is not at its end any more.
     function toBottom(pane) {
         pane.scrollTop = pane.scrollHeight;
+        if (pane[STATE]) pane[STATE].top = pane.scrollTop;
+    }
+
+    function keepUp(pane) {
+        if (pane.hasAttribute('data-follow') && pane[STATE].following && !menuOpen(pane)) toBottom(pane);
     }
 
     function menuOpen(pane) {
@@ -79,7 +96,6 @@
         // newest line rather than the oldest.
         pane[STATE] = { following: true };
         toBottom(pane);
-        pane[STATE].top = pane.scrollTop;
 
         // Only a scroll that moved the pane is the reader's. WebKit also reports a scroll
         // when lines are added below a pane held still, with the position unchanged, and
@@ -96,11 +112,11 @@
             if (e.target && e.target.tagName === 'DETAILS' && e.target.open) setFollowing(pane, atBottom(pane));
         }, true);
 
-        var observer = new MutationObserver(function () {
-            if (!pane.hasAttribute('data-follow') || !pane[STATE].following || menuOpen(pane)) return;
-            toBottom(pane);
-        });
-        observer.observe(pane, { childList: true, subtree: true, characterData: true });
+        new MutationObserver(function () { keepUp(pane); })
+            .observe(pane, { childList: true, subtree: true, characterData: true });
+        new ResizeObserver(function () { keepUp(pane); }).observe(pane);
+        // `load` does not bubble either.
+        pane.addEventListener('load', function () { keepUp(pane); }, true);
     }
 
     function follow(pane) {
@@ -124,8 +140,8 @@
     function paneFor(button) {
         var id = button.getAttribute('aria-controls');
         if (id) return document.getElementById(id);
-        var panel = button.closest('.output-panel');
-        return panel ? panel.querySelector('.output') : null;
+        var panel = button.closest('.output-panel, .chat-pane, .chat-flyover');
+        return panel ? panel.querySelector(panel.matches('.output-panel') ? '.output' : '.chat') : null;
     }
 
     document.addEventListener('click', function (e) {
@@ -134,11 +150,13 @@
         var pane = paneFor(button);
         if (!pane) return;
         e.preventDefault();
+        var held = document.activeElement === button;
         follow(pane);
+        if (held && !button.getClientRects().length && pane.tabIndex >= 0) pane.focus({ preventScroll: true });
     });
 
     function bindAll(root) {
-        var panes = (root || document).querySelectorAll('.output[data-follow]');
+        var panes = (root || document).querySelectorAll(FOLLOWED);
         for (var i = 0; i < panes.length; i++) bind(panes[i]);
     }
 
@@ -157,7 +175,7 @@
             var record = records[i];
             if (record.type === 'attributes') {
                 var pane = record.target;
-                if (!pane.matches || !pane.matches('.output')) continue;
+                if (!pane.matches || !pane.matches(PANES)) continue;
                 var on = pane.hasAttribute('data-follow');
                 // A value rewritten with the switch still on is not the app resuming.
                 if (on && record.oldValue !== null) continue;
@@ -168,7 +186,7 @@
             var added = record.addedNodes;
             for (var j = 0; j < added.length; j++) {
                 if (added[j].nodeType !== 1) continue;
-                if (added[j].matches && added[j].matches('.output[data-follow]')) bind(added[j]);
+                if (added[j].matches && added[j].matches(FOLLOWED)) bind(added[j]);
                 bindAll(added[j]);
             }
         }

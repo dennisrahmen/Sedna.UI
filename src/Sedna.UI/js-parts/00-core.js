@@ -333,7 +333,21 @@ window.sednaUi = window.sednaUi || {};
         return /[^m]s$/.test(s) ? n * 1000 : n;
     }
 
-    ui._ = { zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* One of the app's sentences, held in an attribute of its live region, said with its values
+       filled in. The same sentence twice is not a change, so a screen reader would stay silent on
+       the second: a trailing no-break space makes it one. A sentence the app did not write is not
+       said: null. */
+    function say(live, name, values) {
+        var sentence = live && live.getAttribute(name);
+        if (!sentence) return null;
+        var said = sentence.replace(/\{(\w+)\}/g, function (all, key) {
+            return values && values[key] !== undefined ? values[key] : '';
+        });
+        live.textContent = live.textContent === said ? said + '\u00a0' : said;
+        return said;
+    }
+
+    ui._ = { say: say, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

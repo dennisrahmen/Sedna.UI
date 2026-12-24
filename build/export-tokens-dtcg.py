@@ -337,6 +337,8 @@ class Calc:
             return min(a)
         if name == "max":
             return max(a)
+        if name == "pow":
+            return a[0] ** a[1]
         if name == "clamp":
             return max(a[0], min(a[1], a[2]))
         if name == "pow":

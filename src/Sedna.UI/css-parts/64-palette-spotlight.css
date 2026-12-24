@@ -78,10 +78,18 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
 }
 .palette-item i { font-size: var(--text-7); color: var(--muted); flex-shrink: 0; }
 .palette-item-note { margin-inline-start: auto; color: var(--muted); font-size: var(--text-2); flex-shrink: 0; text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+/* A row with a second line, for a record rather than a command: `.palette-item-text` holds the
+   title over its meta line and gives way first, so a badge or a note after it keeps its place
+   at the end of the row on a phone. Both lines wrap: what is cut off is what tells two
+   records apart. */
+.palette-item-text { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: anywhere; }
+.palette-item-title { line-height: round(1.35em, 2px); }
+.palette-item-meta { color: var(--muted); font-size: var(--text-2); line-height: round(1.35em, 2px); }
 /* Highlighted by keyboard, which is a different thing from :hover — the pointer must
    not move the keyboard's position. The app sets aria-selected as it arrows. */
 .palette-item[aria-selected="true"] { background: var(--brand-tint); color: var(--brand-text); }
 .palette-item[aria-selected="true"] i { color: var(--brand-text); }
+.palette-item[aria-selected="true"] .palette-item-meta { color: var(--brand-text); }
 .palette-item:hover { background: var(--bg-hover); color: var(--fg); }
 .palette-item[aria-selected="true"]:hover { background: var(--brand-tint-strong); color: var(--brand-text); }
 .palette-group {

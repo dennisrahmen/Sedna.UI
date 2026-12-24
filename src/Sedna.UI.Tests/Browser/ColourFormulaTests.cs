@@ -82,6 +82,38 @@ public class ColourFormulaTests : ScriptTestBase
         ["violet"] = p => p.Violet, ["indigo"] = p => p.Indigo,
     };
 
+    private static readonly string[] Saturated =
+        ["#ec2427", "#e30613", "#ff8800", "#ffcc00", "#22c55e", "#0057ff", "#7a00ff", "#e6007e", "#000000", "#808080"];
+
+    /// <summary>What a reader sees a brand fill in, in each variant and contrast mode: the brand's own hue.</summary>
+    [Theory]
+    [MemberData(nameof(States))]
+    public async Task A_saturated_brand_keeps_its_hue_in_every_filled_role(string variant, bool cvd, bool contrast)
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
+        var roles = new[] { "--brand-solid", "--brand-hover", "--brand-active", "--on-solid" };
+        var failures = new List<string>();
+
+        foreach (var brand in Saturated.Where(c => c is not ("#000000" or "#808080")))
+        {
+            var read = await page.EvaluateAsync<System.Text.Json.JsonElement>(Paint, new object[]
+                { new Dictionary<string, string> { ["--brand"] = brand }, new { variant, cvd, contrast }, Array.Empty<string[]>(), roles });
+            int[] Of(string role) => read.GetProperty("tokens").GetProperty(role).EnumerateArray().Select(e => e.GetInt32()).ToArray();
+            static string Hex(int[] c) => $"#{c[0]:x2}{c[1]:x2}{c[2]:x2}";
+
+            foreach (var role in roles.Take(3))
+            {
+                var shift = Math.Abs(Oklch.FromHex(Hex(Of(role))).H - Oklch.FromHex(brand).H);
+                if (Math.Min(shift, 360 - shift) > 1.5) failures.Add($"{role} for {brand} is {Hex(Of(role))}, {shift:0.0} degrees off.");
+            }
+
+            if (Contrast(Of("--on-solid"), Of("--brand-solid")) < 4.5) failures.Add($"the label on {brand}'s fill {Hex(Of("--brand-solid"))} is under 4.5:1.");
+        }
+
+        Assert.True(failures.Count == 0, $"[{Engine}] {variant}:\n  " + string.Join("\n  ", failures));
+    }
+
     [Fact]
     public async Task The_browser_works_every_ramp_out_as_the_C_sharp_solver_does()
     {
@@ -92,7 +124,10 @@ public class ColourFormulaTests : ScriptTestBase
 
         for (var i = 0; i < 40; i++)
         {
-            var mains = Families.ToDictionary(f => f, _ => $"#{random.Next(0x1000000):x6}", StringComparer.Ordinal);
+            // The saturated brand colours first: their smallest channel leaves the push little room or none.
+            var mains = i < Saturated.Length
+                ? Families.ToDictionary(f => f, f => Saturated[(i + Array.IndexOf(Families, f)) % Saturated.Length], StringComparer.Ordinal)
+                : Families.ToDictionary(f => f, _ => $"#{random.Next(0x1000000):x6}", StringComparer.Ordinal);
             var palette = new SednaPalette(ColoursOf(mains));
             var names = Ramps.SelectMany(r => SednaRamp.StandardSteps.Where(s => r.Key != "slate" || SednaRamp.SurfaceSteps.Contains(s))
                 .Select(s => $"--{r.Key}-{s}")).Concat(["--slate-750", "--slate-850", "--slate-925"]).ToArray();

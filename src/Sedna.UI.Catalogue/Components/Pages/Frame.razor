@@ -49,6 +49,26 @@
             <code>.full-layout-fill</code> on the child that takes the height that is left.
         </p>
     </CatSnippet>
+
+    <CatExample TExample="Examples.Frame.WorkspacePanes" Title="Workspace of panes" Demo="ex-demo--block ex-demo--flush">
+        <p>
+            For things read or worked on side by side &mdash; a document beside its source. Add
+            <code>.full-layout--panes</code> to <code>.full-layout</code> and it takes the page&rsquo;s padding
+            and gaps, so a <code>.page-head</code> above needs nothing of its own. Inside it,
+            <code>.layout-panes</code> holds two or three <code>.card.card--fill</code>, each as tall as the
+            window leaves and scrolling on its own; <code>.layout-panes-stack</code> is one pane whose cards
+            share its height equally. The panes are equal, or as wide as <code>--pane-first</code>,
+            <code>--pane-second</code> and <code>--pane-third</code> say: a length, a share such as
+            <code>2fr</code>, or a <code>minmax()</code>.
+        </p>
+        <p>
+            Below 56.25rem of the layout&rsquo;s own width, or 35rem with <code>.layout-panes--stack-sm</code>,
+            the panes stand under each other at their own height and the layout scrolls; under
+            <code>.layout--flow</code> on a phone the document does. No pane is lower than its share of 20rem: in
+            a lower window the layout scrolls. Give the body of every pane that scrolls
+            <code>tabindex="0"</code>, <code>role="group"</code> and a name, so the keyboard reaches it.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <CatGroup Title="Inside the page">
