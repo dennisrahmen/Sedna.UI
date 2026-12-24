@@ -28,6 +28,10 @@
    inline-end corner, which is the bottom left right to left. */
 [dir="rtl"] .card-resize--corner { cursor: nesw-resize; }
 
+/* The bar at the inline start of a selected row is an inset shadow, whose offset is physical. */
+[dir="rtl"] { --selected-bar-x: -3px; }
+[dir="ltr"] { --selected-bar-x: 3px; }
+
 /* The switch knob travels from the inline start to the inline end. Its resting
    position is already logical; only the journey needs mirroring. */
 [dir="rtl"] .switch input[type="checkbox"]:checked::after { transform: translateX(-15px); }

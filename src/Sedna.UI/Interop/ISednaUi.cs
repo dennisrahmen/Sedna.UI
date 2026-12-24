@@ -296,7 +296,8 @@ public interface ISednaUi
     /// </param>
     /// <returns>A task that completes once the list is registered.</returns>
     /// <remarks>
-    /// Until at least one command is registered, Ctrl/Cmd-K is left to the browser.
+    /// Until at least one command is registered, Ctrl/Cmd-K is left to the browser, unless the
+    /// palette is one whose rows the app renders (<c>data-palette-source="server"</c>).
     /// </remarks>
     Task RegisterCommandsAsync(IReadOnlyList<PaletteCommand> commands);
 
@@ -319,8 +320,8 @@ public interface ISednaUi
     /// <returns>A task that completes once the index is registered.</returns>
     /// <remarks>
     /// Until at least one item is registered, an input marked <c>data-search</c>
-    /// behaves as a plain text box — which is what an app rendering its own results
-    /// with the <c>.search-*</c> classes wants.
+    /// behaves as a plain text box. An app rendering its own results with the
+    /// <c>.search-*</c> classes registers none and adds <c>data-search-source="server"</c>.
     /// </remarks>
     Task RegisterSearchAsync(IReadOnlyList<SearchItem> items);
 
@@ -435,6 +436,33 @@ public interface ISednaUi
     /// Call it from a <c>LocationChanged</c> handler.
     /// </remarks>
     Task ScrollPageTopAsync();
+
+    /// <summary>Scrolls an element to the upper third of what scrolls round it, and leaves focus where it is.</summary>
+    /// <param name="element">The element to show: a passage, a row, a message.</param>
+    /// <param name="scrollPage">
+    /// <see langword="true"/> to scroll what is further out as well, up to the page. By default only the
+    /// nearest scroller moves, and nothing does where that is the page itself.
+    /// </param>
+    /// <returns><see langword="false"/> when the element is not on the page or is not drawn.</returns>
+    /// <remarks>
+    /// For what a reader looks at without leaving where they are: the passage a citation refers to, the
+    /// match "next" stopped at. Sticky heads, <c>scroll-padding</c> and <c>scroll-margin</c> are kept clear;
+    /// an element that already stands in the upper third is not moved, and one taller than it starts at the
+    /// top. It glides, or jumps for a reader who asked for less motion. Mark the passage with
+    /// <c>&lt;mark aria-current="true"&gt;</c>. To take the reader along, link to a fragment instead.
+    /// Call it once the element is rendered.
+    /// </remarks>
+    Task<bool> RevealAsync(ElementReference element, bool scrollPage = false);
+
+    /// <summary>Scrolls the element with an id to the upper third of what scrolls round it, and leaves focus where it is.</summary>
+    /// <param name="elementId">The element's id.</param>
+    /// <param name="scrollPage">
+    /// <see langword="true"/> to scroll what is further out as well, up to the page. By default only the
+    /// nearest scroller moves, and nothing does where that is the page itself.
+    /// </param>
+    /// <returns><see langword="false"/> when no element has that id, or it is not drawn.</returns>
+    /// <remarks>As <see cref="RevealAsync(ElementReference, bool)"/>.</remarks>
+    Task<bool> RevealAsync(string elementId, bool scrollPage = false);
 
     /// <summary>Selects a tab by its own id or by the id of the panel it controls.</summary>
     /// <param name="tabOrPanelId">The tab's id, or its <c>aria-controls</c> target.</param>

@@ -119,6 +119,33 @@ del {
 ins { color: var(--go-fg); background: var(--go-bg); text-decoration-line: underline; }
 del { color: var(--danger-fg); background: var(--danger-bg); text-decoration-line: line-through; }
 
+/* A passage picked out of its text: what a query matched, what a citation refers to. In running
+   text, prose, rendered Markdown and a chat bubble alike, so it needs no class. The text, with
+   a link or code in it, takes the page's ink on the tint a combo field's match has; the line under
+   it says the same without colour, and prints where a background does not. A border, not a shadow:
+   it survives forced colours, and on an inline box it adds nothing to the line's height. `clone`
+   gives every line of a passage that wraps its own ends.
+
+   The current one among several — the match "next" stopped at, the passage a citation opened —
+   carries `aria-current="true"`, and is ringed as well. */
+mark {
+    padding-inline: var(--space-1);
+    border-block-end: 2px solid var(--brand-soft);
+    border-start-start-radius: var(--radius-small);
+    border-start-end-radius: var(--radius-small);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    color: var(--fg);
+    background: var(--brand-tint-strong);
+}
+mark[aria-current]:not([aria-current="false"]) {
+    border-radius: var(--radius-small);
+    outline: 2px solid var(--selected);
+}
+/* A link's colour, and code's, fall under AA on the tint. The link stays underlined.
+   62-media-and-prose.css says the same in prose, which sets a link's colour itself. */
+mark :is(a, code) { color: inherit; }
+
 /* A title that wraps breaks into lines of a like length: no single word alone on the last line. */
 :is(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
 h1 { font-size: var(--text-9); margin: 0 0 var(--space-4); }

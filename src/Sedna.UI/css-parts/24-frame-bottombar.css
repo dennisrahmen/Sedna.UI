@@ -319,7 +319,7 @@ html {
 /* .page pads its own bottom edge clear of the home indicator, because it is normally
    what reaches the device's edge. With a bottom bar below it, the bar does that
    instead, and the page keeps only its gutter. */
-.content:has(> .bottombar) > .page { padding-block-end: var(--space-9); }
+.content:has(> .bottombar) > :is(.page, .full-layout--panes) { padding-block-end: var(--space-9); }
 
 /* ── On a phone only ────────────────────────────────────────────────────────
    .layout--bottombar on .layout shows the bottom bar below 560px and hides the sidebar
@@ -332,7 +332,7 @@ html {
 }
 @media (width > 35rem) {
     .layout--bottombar .bottombar { display: none; }
-    .layout--bottombar .content:has(> .bottombar) > .page { padding-block-end: calc(var(--space-9) + var(--safe-block-end)); }
+    .layout--bottombar .content:has(> .bottombar) > :is(.page, .full-layout--panes) { padding-block-end: calc(var(--space-9) + var(--safe-block-end)); }
 }
 
 /* ── What the bar takes from a page that flows ──────────────────────────────

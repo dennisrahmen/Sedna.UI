@@ -17,7 +17,7 @@
       { "text": "The fields of one record, only read", "instead": "/card#key-value-rows" }
     ],
     "goals": [ "fill-in-a-form", "group-settings-in-boxes", "keep-save-in-reach", "enter-a-short-text", "write-a-longer-text", "take-the-main-action", "create-or-edit-a-record", "change-settings", "edit-in-a-dialog", "write-formatted-text" ],
-    "stamp": "70ded8c290f272c3"
+    "stamp": "cd2853c69bac5fe1"
   },
   {
     "page": "/form-validation",
@@ -34,7 +34,7 @@
       { "text": "A file turned away from an upload", "instead": "/form-file#limits-and-a-refused-file" }
     ],
     "goals": [ "fill-in-a-form", "show-field-errors", "summarise-form-errors", "create-or-edit-a-record" ],
-    "stamp": "728575aaee70fcb5"
+    "stamp": "23fc67d74ebbfd07"
   },
   {
     "page": "/form-flow",
@@ -53,7 +53,7 @@
       { "text": "Views of one record the reader switches between", "instead": "/tabs" }
     ],
     "goals": [ "answer-one-question-at-a-time", "finish-parts-in-any-order", "check-answers-before-sending", "confirm-a-submission", "do-a-task-in-steps", "see-the-step-they-are-on" ],
-    "stamp": "434f00a2ed344507"
+    "stamp": "44eedcd75696d751"
   },
   {
     "page": "/form-saving",
@@ -69,7 +69,7 @@
       { "text": "Saving the cells edited in a table", "instead": "/table-editing" }
     ],
     "goals": [ "keep-unsaved-work", "keep-save-in-reach", "edit-cells-in-place", "create-or-edit-a-record", "change-settings" ],
-    "stamp": "4b7b94fb15719d93"
+    "stamp": "d594ede2a892f953"
   },
   {
     "page": "/form-text",
@@ -88,7 +88,7 @@
       { "text": "A number adjusted one step at a time", "instead": "/form-numeric#plus-and-minus-buttons" }
     ],
     "goals": [ "enter-a-short-text", "ask-for-personal-details", "enter-a-formatted-value", "show-a-password", "add-a-unit-to-a-field", "show-a-read-only-value", "sign-by-hand" ],
-    "stamp": "a4f9db67cad184d0"
+    "stamp": "b901e62cce160162"
   },
   {
     "page": "/form-code",
@@ -104,11 +104,11 @@
       { "text": "A long number with a format, such as an IBAN or a card number", "instead": "/form-text#entering-a-format" }
     ],
     "goals": [ "enter-a-one-time-code", "show-a-code-to-read-out" ],
-    "stamp": "afe243d3509dd9a3"
+    "stamp": "c02762eb676ad67a"
   },
   {
     "page": "/form-textarea",
-    "useFor": "Several lines of text, such as a note, a reason or a comment, with room to write it, a budget of characters and the people it can name.",
+    "useFor": "Several lines of text, such as a note, a reason or a comment, with room to write it or a field that grows with it, a budget of characters and the people it can name.",
     "combineWith": [
       { "page": "/form#full-row-fields", "how": "In a two-up form the text area takes the whole row with .sedna-span-full." },
       { "page": "/menu", "how": "A .menu of people inside a .mention-field opens on @ and writes the chosen name." },
@@ -121,7 +121,7 @@
       { "text": "One line of text", "instead": "/form-text" }
     ],
     "goals": [ "write-a-longer-text", "mention-someone", "suggest-the-rest" ],
-    "stamp": "ad0b8485c7bbd89b"
+    "stamp": "345a0b5be8d4a769"
   },
   {
     "page": "/form-datetime",
@@ -139,7 +139,7 @@
       { "text": "Upcoming events read as a list", "instead": "/calendar-agenda" }
     ],
     "goals": [ "pick-a-date", "pick-a-date-range", "set-a-time-range-for-a-dashboard", "enter-a-date-of-birth" ],
-    "stamp": "35e74343514bbc46"
+    "stamp": "92fcf4b1da5d531b"
   },
   {
     "page": "/form-select",
@@ -157,7 +157,7 @@
       { "text": "Actions on a record", "instead": "/menu" }
     ],
     "goals": [ "pick-one-from-a-short-list", "move-rows-between-two-lists", "pick-a-microphone", "open-a-panel-upward" ],
-    "stamp": "544170cc3654ee87"
+    "stamp": "911ef92b83a53271"
   },
   {
     "page": "/form-combo",
@@ -175,7 +175,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-and-pick-one", "pick-several-as-chips", "enter-several-addresses", "search-a-server-list", "pick-from-a-tree", "pick-from-a-hierarchy", "tick-whole-branches", "choose-a-model", "open-a-panel-upward" ],
-    "stamp": "01ac430305e88035"
+    "stamp": "6f437974c32adf23"
   },
   {
     "page": "/form-choice",
@@ -192,7 +192,7 @@
       { "text": "Filters that narrow a list", "instead": "/chip#filter-sets" }
     ],
     "goals": [ "turn-a-setting-on-or-off", "tick-an-option", "choose-one-of-a-few", "choose-between-pictures", "show-dependent-options", "answer-an-agents-question" ],
-    "stamp": "c8ef388aff883095"
+    "stamp": "784a43db2854459b"
   },
   {
     "page": "/form-check-list",
@@ -210,7 +210,7 @@
       { "text": "A long set the reader builds up row by row", "instead": "/form-select#moving-rows-between-two-lists" }
     ],
     "goals": [ "pick-a-set-from-a-list" ],
-    "stamp": "bf63885ac0999f86"
+    "stamp": "489fa68cc1225abc"
   },
   {
     "page": "/segmented",
@@ -228,7 +228,7 @@
       { "text": "A setting that is on or off", "instead": "/form-choice#switches" }
     ],
     "goals": [ "switch-a-view-setting", "build-a-query", "write-markdown" ],
-    "stamp": "7328086e15160b2c"
+    "stamp": "9f80d69b33fcb094"
   },
   {
     "page": "/form-rating",
@@ -258,7 +258,7 @@
       { "text": "Reordering items by dragging", "instead": "/drag-drop" }
     ],
     "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads" ],
-    "stamp": "59ba348cc7047e33"
+    "stamp": "8a5bcc4bb4cb0dfa"
   },
   {
     "page": "/form-numeric",
@@ -274,7 +274,7 @@
       { "text": "An exact amount typed with its unit", "instead": "/form-text#kinds-of-affix" }
     ],
     "goals": [ "choose-a-value-on-a-slider", "choose-a-span-of-values", "step-a-count" ],
-    "stamp": "6d9b34c64b9a2cb2"
+    "stamp": "b63e7fee3e5bcd5f"
   },
   {
     "page": "/form-color",
@@ -288,7 +288,7 @@
       { "text": "A category told apart by colour", "instead": "/chip" }
     ],
     "goals": [ "pick-any-colour", "pick-a-preset-colour" ],
-    "stamp": "844450a3b9949976"
+    "stamp": "9ba15241990c68ad"
   },
   {
     "page": "/form-signature",

@@ -38,7 +38,19 @@
             The app appends the text and removes the class when the answer is complete; mark the bubble
             <code>aria-busy</code> meanwhile, so a screen reader in the log waits for the whole answer rather
             than reading every word as it lands. An <a href="/agent-status">agent status</a> under it says what
-            the agent is doing.
+            the agent is doing. In a thread that scrolls, <code>data-follow</code> keeps the end in view while the text
+            grows: see <a href="/chat#following-a-streamed-answer">following a streamed answer</a>.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.CitationReveal" Title="Citations beside their source" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <strong>Live.</strong> Where the source stands beside the answer, a <code>.citation</code> shows the passage it
+            refers to there: the app sets <code>aria-current="true"</code> on its
+            <a href="/prose#marked-passages"><code>&lt;mark&gt;</code></a> and calls <code>ISednaUi.RevealAsync</code> with
+            the id, or with an <code>ElementReference</code>. The passage stands in the upper third of the source, clear of
+            anything stuck there, and one already there does not move. Focus stays on the citation and the page stays
+            put; <code>scrollPage: true</code> scrolls the page as well, for a source further down.
         </p>
     </CatExample>
 
@@ -71,7 +83,8 @@
             rounded field: the text on top, <code>.chat-composer-tools</code> under it for attachments, toggles
             as <code>button.chip</code> with <code>aria-pressed</code>, and a model choice that opens the list of models, and
             <code>.chat-composer-send</code> holding the send button at the end. The field's focus ring is the
-            composer's, so the whole box lights up as one control.
+            composer's, so the whole box lights up as one control. <code>data-enter-submit</code> sends with Enter and
+            starts a line with Shift+Enter, as on <a href="/chat#composer">any composer</a>.
         </p>
     </CatExample>
 
@@ -120,7 +133,8 @@
     <CatExample TExample="Examples.AgentChat.PromptBusy" Title="Busy state" Demo="ex-demo--block ex-demo--pad">
         <p>
             Put <a href="/agent-status"><code>.beam</code></a> on the composer while an answer is being written,
-            and swap send for stop. The reader can keep typing the next question.
+            and swap send for stop. The reader can keep typing the next question; with
+            <code>data-enter-submit</code>, Enter waits until there is a send button to press again.
         </p>
     </CatExample>
 </CatGroup>

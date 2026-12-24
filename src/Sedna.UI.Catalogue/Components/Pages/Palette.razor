@@ -6,7 +6,7 @@
     platform's.
 </CatHead>
 
-<CatGroup Title="Commands">
+<CatGroup Title="Commands and records">
     <CatExample TExample="Examples.Interop.PaletteOpen" Title="Opening the palette" Demo="ex-demo--block">
         <p>
             <strong>Live.</strong> This site registers one command per page with
@@ -34,6 +34,28 @@
             the start of a page, an empty state. <code>OpenPaletteAsync</code> opens the palette itself, and
             <code>ClosePaletteAsync</code> closes it, which a layout does after a navigation the palette did not
             start; <a href="/script#once-per-circuit-and-navigation">Script and C#</a> has that layout.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.PaletteFromServer" Title="Rows the app renders" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; open it and type &ldquo;lei&rdquo;.</strong> With <code>data-palette-source="server"</code>
+            the app writes the list on each keystroke, under headings of its own, and the script registers, ranks and draws
+            nothing in it. It keeps the arrow keys, <kbd>Enter</kbd>, <kbd>Escape</kbd>, the focus and the active row, and clicks
+            the row it is on, so <code>@@onclick</code> or a link's address is the whole integration. Give each
+            <code>role="option"</code> row the <code>id</code> of its record: a late answer then keeps the row the reader moved
+            to, wherever it stands now. <code>aria-busy="true"</code> on the list says an answer is on its way, and
+            <kbd>Enter</kbd> waits for it. A pick closes the dialog and empties the input with an <code>input</code> event;
+            <code>data-palette-keep</code> on a row leaves it open. Add <code>data-palette</code> to the dialog and
+            <kbd>Ctrl</kbd>+<kbd>K</kbd> opens this one; <code>RankCommandsAsync</code> answers the commands to list beside
+            the records.
+        </p>
+        <p>
+            <code>.palette-item-text</code> holds a <code>.palette-item-title</code> over a
+            <code>.palette-item-meta</code> line and gives way first, so a <code>.badge</code> after it keeps its place on a
+            phone. The sentences in <code>data-say-results</code>, <code>data-say-empty</code> and
+            <code>data-say-loading</code> on the <code>data-palette-live</code> region are the app's, with
+            <code>{count}</code> and <code>{query}</code> filled in; a palette of registered commands says them too.
         </p>
     </CatExample>
 </CatGroup>
@@ -78,10 +100,10 @@
         </p>
     </CatSnippet>
 
-    <CatSnippet Name="Palette/PaletteMarkup.html" Title="Markup for your own list">
+    <CatSnippet Name="Palette/PaletteMarkup.html" Title="Markup for registered commands">
         <p>
-            What the library builds, for an app rendering its own command list — if you are calling
-            <code>register()</code> you write none of it. The list is a real
+            The palette for registered commands, written once in the layout: the script fills the list from
+            the templates and draws nothing itself. The list becomes a real
             <code>role="listbox"</code> of <code>role="option"</code> items with the input as the
             combobox owning it through <code>aria-activedescendant</code>,
             <code>aria-selected</code> is the keyboard's position and not <code>:hover</code>, and

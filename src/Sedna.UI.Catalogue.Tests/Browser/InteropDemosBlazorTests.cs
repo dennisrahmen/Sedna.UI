@@ -65,6 +65,34 @@ public class InteropDemosBlazorTests(CatalogueAppFixture app)
     }
 
     [Fact]
+    public async Task A_citation_marks_its_passage_and_scrolls_the_source_to_it()
+    {
+        if (app.NoBrowser) return;
+        var (context, page) = await Open("/agent-chat");
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+
+        foreach (var (name, id) in new[] { ("Source 1, damage in transit", "cr-damage"), ("Source 2, when a refund is paid", "cr-paid") })
+        {
+            // By key: WebKit on macOS does not focus a button that is clicked.
+            await page.GetByRole(AriaRole.Button, new() { Name = name }).FocusAsync();
+            await page.Keyboard.PressAsync("Enter");
+            await page.WaitForFunctionAsync("""
+                id => {
+                    const mark = document.getElementById(id), source = document.getElementById('cr-source');
+                    if (mark.getAttribute('aria-current') !== 'true' || document.querySelectorAll('#cr-source mark[aria-current]').length !== 1) return false;
+                    const m = mark.getBoundingClientRect(), s = source.getBoundingClientRect();
+                    // In the upper third, or as near it as the end of the source lets it come.
+                    const end = source.scrollTop + source.clientHeight >= source.scrollHeight - 1;
+                    return source.scrollTop > 0 && m.top >= s.top - 1 && (end ? m.bottom <= s.bottom + 1 : m.top <= s.top + s.height / 3);
+                }
+                """, id);
+            Assert.Equal(name, await page.EvaluateAsync<string>("() => document.activeElement.getAttribute('aria-label')"));
+        }
+
+        await context.CloseAsync();
+    }
+
+    [Fact]
     public async Task The_modeless_drawers_and_the_assistant_dock_open_from_C_sharp()
     {
         if (app.NoBrowser) return;

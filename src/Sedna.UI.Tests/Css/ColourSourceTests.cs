@@ -10,7 +10,7 @@ namespace Sedna.UI.Tests;
 public class ColourSourceTests
 {
     private static readonly Regex Palette = new(
-        @"var\(\s*--(?:(?:slate|coral|orbit|sky|navy|green|amber|crimson|violet|cyan|orange|teal|indigo)-\d+|base|brand|accent|info|go|warn|danger|secret|indigo|lum|ink|(?:lift|sink|vivid)-[a-z0-9]+)(?:-in)?\s*[,)]",
+        @"var\(\s*--(?:(?:slate|coral|orbit|sky|navy|green|amber|crimson|violet|cyan|orange|teal|indigo)-\d+|base|brand|accent|info|go|warn|danger|secret|indigo|lum|spare|ink|(?:lift|sink|vivid)-[a-z0-9]+)(?:-in)?\s*[,)]",
         RegexOptions.Compiled);
 
     /// <summary>The QR code's ink is a colour of its own, read from a ramp so a code stays dark on every theme.</summary>

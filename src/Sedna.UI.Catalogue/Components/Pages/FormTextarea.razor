@@ -2,8 +2,8 @@
 
 <CatHead Title="Text areas">
     The same <code>.form-input</code>, on a <code>&lt;textarea&gt;</code>. <code>rows</code> sets the
-    starting height and the class does the rest; the one thing worth deciding is which way the reader
-    may drag it.
+    starting height and the class does the rest; what is worth deciding is whether it grows with its
+    text or the reader drags it, and which way.
 </CatHead>
 
 <CatExample TExample="Examples.FormTextarea.Textarea" Title="Text area" Demo="ex-demo--block">
@@ -16,6 +16,16 @@
         <code>resize: both</code>, and a text area dragged wider than its column breaks the row it is
         in and every row below it &mdash; taller never breaks anything.
         <code>.form-input--resize-none</code> and <code>--resize-both</code> are the two departures.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.FormTextarea.Grow" Title="Growing with the text" Demo="ex-demo--block">
+    <p>
+        <strong>Live &mdash; type a few lines.</strong> <code>.form-input--grow</code> starts at
+        <code>rows</code>, grows with what is typed and scrolls once it is <code>--form-grow-height</code>
+        tall. Set that token on one field, on a form or for the whole app. It has no grip, because a height
+        dragged by hand would end the growing. The source of a <a href="/markdown">Markdown editor</a> takes
+        the class too.
     </p>
 </CatExample>
 

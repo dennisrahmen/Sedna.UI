@@ -107,6 +107,17 @@
     "avoid": "Registering commands the reader may not run: register() replaces the list, so call it after the permission check."
   },
   {
+    "id": "find-a-record-from-the-keyboard",
+    "goal": "Let the user find a record on the server from the command palette",
+    "phrases": [ "async command palette", "quick open", "palette search results", "jump to a record", "grouped search results" ],
+    "answer": [
+      { "page": "/palette#rows-the-app-renders", "role": "primary" },
+      { "page": "/search#results-the-app-renders", "role": "part" }
+    ],
+    "how": "data-palette-source=\"server\" on the palette, and the app renders the rows on each keystroke: role=group with a .palette-group heading, a role=option row with the id of its record, .palette-item-text for two lines, a badge last. aria-busy on the list while a query runs, and .palette-empty that repeats what was searched.",
+    "avoid": "Key handlers of the app's own, or an older answer that replaces a newer one: the library has the keys, and a new keystroke cancels the query before it."
+  },
+  {
     "id": "take-a-guided-tour",
     "goal": "Let the user learn a page through a guided tour of its controls",
     "phrases": [ "product tour", "guided tour", "walkthrough", "coach marks", "onboarding tour" ],

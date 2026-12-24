@@ -160,15 +160,21 @@ There are two ways to use it, and the choice is about where the results come fro
   `<template>`s, copied from the Topbar page — once at the end of the layout, and point the input at
   it with `data-search="<panel id>"`. The ranking and the keyboard come from the library; every word in
   the panel is the app's.
-- **A database.** Leave `data-search` off and render `.search-panel` yourself. The debounce length,
-  cancelling a superseded keystroke and the busy state are decisions about your backend, and the
-  library will not guess them.
+- **A database.** Add `data-search-source="server"` beside `data-search` and render the rows yourself on
+  each `input`, each with `role="option"` and the `id` of its record. The keyboard, the active row, the
+  focus and closing after a pick come from the library, so write no key handler. The debounce length,
+  cancelling a superseded keystroke and `aria-busy` on the list are decisions about your backend, and
+  the library will not guess them.
 
 ### The command palette is app markup too
 
 `ISednaUi.RegisterCommandsAsync` supplies the commands; the `<dialog class="palette" data-palette>`
 with its input, footer and `<template>`s is written once in the layout, copied from the Command palette
 page. Without it, Ctrl-K stays the browser's.
+
+A palette that finds records on the server takes `data-palette-source="server"`: render the rows on each
+`input`, in groups, as for the header search. `ISednaUi.RankCommandsAsync` ranks the registered commands
+for the same list.
 
 A `data-copy` button carries its own feedback: `data-copied-hide` on what shows at rest,
 `data-copied-show="ok"` on what replaces it. The script only sets `data-copied` on the button.

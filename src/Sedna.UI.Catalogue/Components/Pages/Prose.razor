@@ -2,7 +2,7 @@
 
 <CatHead Title="Prose">
     Long-form text the app did not author &mdash; a release note, a knowledge-base article, an
-    e-mail body &mdash; and a value the reader is not allowed to see. Rendered Markdown has its own
+    e-mail body &mdash; the passages marked in it, and a value the reader is not allowed to see. Rendered Markdown has its own
     class, <a href="/markdown"><code>.markdown-body</code></a>, and looks identical.
 </CatHead>
 
@@ -49,6 +49,18 @@
         green from red; a change that wraps keeps both ends on every line, and the line height does
         not move. What a screen reader says is yours: a <code>.visually-hidden</code> "added:" or
         "removed:" inside the element, in your language.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Prose.Marked" Title="Marked passages" Demo="ex-demo--block">
+    <p>
+        <code>&lt;mark&gt;</code> picks out the words a query matched or the passage a citation refers to, in prose,
+        rendered Markdown, a chat bubble or any running text, with no class. The current one among several &mdash; the
+        match &ldquo;next&rdquo; stopped at, the source a citation opened &mdash; carries
+        <code>aria-current="true"</code> and is ringed. The tint is said again by the line under it, so the passage
+        survives forced colours and print, and one that wraps keeps both ends on every line.
+        <code>ISednaUi.RevealAsync</code> scrolls to it and leaves focus alone, as
+        <a href="/agent-chat#citations-beside-their-source">citations beside their source</a> do.
     </p>
 </CatExample>
 

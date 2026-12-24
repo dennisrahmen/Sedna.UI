@@ -29,6 +29,17 @@
 /* The focus ring has to be drawn on the label, because the focused element is the
    input the reader cannot see. */
 .form-file:has(input:focus-visible) .btn { box-shadow: 0 0 0 2px var(--focus-ring); }
+/* The label is what the reader sees, so it says the hidden input is disabled: by the
+   attribute, or by a disabled fieldset around it. */
+.form-file:has(input:disabled) { cursor: not-allowed; }
+.form-file:has(input:disabled) .btn:is(*, :hover, :active) {
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    color: var(--disabled-fg);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+.form-file:has(input:disabled) .form-file-name { color: var(--disabled-fg); }
 
 /* Almost no block padding. A file input's content is the UA's own button, which is
    taller than a line of text, so `.form-input`'s padding on top of it pushes a bare
@@ -57,6 +68,12 @@
     cursor: pointer;
 }
 .form-input::file-selector-button:hover { background: var(--bg-hover); }
+.form-input:disabled::file-selector-button {
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    color: var(--disabled-fg);
+    cursor: not-allowed;
+}
 
 /* ── Dropzone ───────────────────────────────────────────────────────────────
    A drop target that is ALSO a click target. Drag and drop alone is unusable by
@@ -98,6 +115,17 @@
 /* :focus-within rather than :has(input:focus-visible): the zone IS the label, and
    focus-within says exactly what is meant with less machinery. */
 .dropzone:focus-within { box-shadow: 0 0 0 2px var(--focus-ring); }
+/* A zone whose input is disabled takes no file, dropped or chosen (26-dropzone.js), and
+   looks it at rest and under the pointer. In forced colours the three tokens are the
+   mode's own disabled ones. */
+.dropzone:has(input[type="file"]:disabled):is(*, :hover, .dropzone--over) {
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    border-style: dashed;
+    color: var(--disabled-fg);
+    cursor: not-allowed;
+}
+.dropzone:has(input[type="file"]:disabled) :is(i, .form-hint) { color: var(--disabled-fg); }
 
 /* One row, one control high: the zone under a reply or comment composer, where a
    full-height panel would outweigh the text field it serves. Icon and label sit on

@@ -158,6 +158,7 @@ public class BrandTextContrastTests
         [".palette-item[aria-selected=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
         [".palette-item[aria-selected=\"true\"]:hover"] = (Ink.Text, ["--brand-tint-strong"]),
         [".palette-item[aria-selected=\"true\"] i"] = (Ink.Icon, ["--brand-tint"]),
+        [".palette-item[aria-selected=\"true\"] .palette-item-meta"] = (Ink.Text, ["--brand-tint"]),
         [".editor-toolbar [aria-pressed=\"true\"]"] = (Ink.Text, ["--brand-tint"]),
         // The Markdown toolbar's full-screen button, drawn the same way as the rich-text one.
         [".md-tool[aria-pressed=\"true\"]"] = (Ink.Text, ["--brand-tint"]),

@@ -44,6 +44,123 @@ public class FrameBreakpointTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    /// <summary>Every part a sidebar can hold, the folding groups in each of their states among them.</summary>
+    private const string FullSidebar = """
+        <div class="layout" id="layout" style="height:900px">
+          <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#"><span class="brand-logo"></span><span class="brand-text"><strong>Orders console</strong></span></a>
+            <nav class="nav">
+              <div class="nav-filter"><i class="ri-filter-3-line"></i><input class="nav-filter-input" type="search" aria-label="Filter pages" data-nav-filter></div>
+              <div class="nav-scroll">
+                <a class="nav-link" href="#" data-tip="Overview"><i class="ri-home-line"></i><span>Overview</span><span class="nav-count">3</span></a>
+                <a class="nav-link" href="#" aria-current="page" data-tip="Orders"><i class="ri-inbox-line"></i><span>Orders</span><i class="nav-link-ext ri-external-link-line"></i></a>
+                <details class="nav-group" open>
+                  <summary data-tip="Fulfilment"><i class="ri-building-line"></i><span>Fulfilment</span></summary>
+                  <a class="nav-link" href="#" data-tip="On hold"><i class="ri-pause-line"></i><span>On hold</span></a>
+                  <a class="nav-link" href="#" aria-current="page" data-tip="Returns"><i class="ri-reply-line"></i><span>Returns</span><span class="nav-count">12</span></a>
+                </details>
+                <details class="nav-group">
+                  <summary data-tip="Stock"><i class="ri-archive-line"></i><span>Stock</span></summary>
+                  <a class="nav-link" href="#" data-tip="Counts"><i class="ri-list-check"></i><span>Counts</span></a>
+                </details>
+                <div class="nav-section">
+                  <span class="nav-section-label">Administration</span>
+                  <a class="nav-link" href="#" data-tip="API keys"><i class="ri-key-2-line"></i><span>API keys</span></a>
+                  <details class="nav-group" open>
+                    <summary data-tip="Directory sync"><i class="ri-refresh-line"></i><span>Directory sync</span></summary>
+                    <a class="nav-link" href="#" data-tip="Field mapping"><i class="ri-map-2-line"></i><span>Field mapping</span></a>
+                  </details>
+                </div>
+                <p class="nav-filter-empty">No page matches.</p>
+              </div>
+              <div class="nav-tools">
+                <div class="nav-tools-sep"></div>
+                <a class="nav-status-card nav-status-card--ok" href="#"><span class="nav-status-dot"></span><span class="nav-status-label">Queue</span><span class="nav-status-state">Running</span></a>
+                <p class="sidebar-wide">A note at the foot.</p>
+              </div>
+            </nav>
+          </aside>
+          <div class="content"><main class="page">Page</main></div>
+        </div>
+        """;
+
+    /// <summary>
+    /// The rail the width forces and the rail a toggle collapses to are one drawing: every part of the
+    /// sidebar and what it draws before and after itself computes to the same values and takes the
+    /// same box, whichever way the reader came to it.
+    /// </summary>
+    [Theory]
+    [InlineData("", "ltr")]
+    [InlineData("", "rtl")]
+    [InlineData("sidebar--areas", "ltr")]
+    public async Task The_forced_rail_is_the_toggled_rail_part_for_part(string sidebar, string dir)
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(FullSidebar);
+        await page.EmulateMediaAsync(new() { ReducedMotion = Microsoft.Playwright.ReducedMotion.Reduce });
+        await page.SetViewportSizeAsync(800, 900);
+        var read = """
+            ([layout, aside, dir]) => {
+              document.documentElement.dir = dir;
+              document.getElementById('layout').className = layout;
+              document.getElementById('sidebar').className = aside;
+              const props = ['display', 'visibility', 'content-visibility', 'position', 'width', 'height', 'min-width', 'top', 'right', 'left',
+                'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+                'row-gap', 'column-gap', 'justify-content', 'align-items', 'overflow-x', 'overflow-y', 'clip-path', 'transform', 'content',
+                'font-size', 'font-weight', 'line-height', 'color', 'opacity', 'background-color', 'background-image', 'box-shadow',
+                'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-top-left-radius'];
+              const out = {};
+              const parts = [document.getElementById('sidebar'), ...document.querySelectorAll('#sidebar *')];
+              parts.forEach((el, i) => {
+                const name = i + ' ' + el.tagName.toLowerCase() + '.' + (i ? el.className : 'sidebar');
+                const r = el.getBoundingClientRect();
+                out[name + ' box'] = [r.x, r.y, r.width, r.height].join(' ');
+                for (const pseudo of [null, '::before', '::after']) {
+                  const style = getComputedStyle(el, pseudo);
+                  for (const p of props) out[name + (pseudo || '') + ' ' + p] = style.getPropertyValue(p);
+                }
+              });
+              return out;
+            }
+            """;
+        var toggled = await page.EvaluateAsync<Dictionary<string, string>>(read, new[] { "layout", $"sidebar collapsed {sidebar}", dir });
+        var forced = await page.EvaluateAsync<Dictionary<string, string>>(read, new[] { "layout layout--responsive", $"sidebar {sidebar}", dir });
+
+        Assert.True(toggled.Count > 1000, "The fixture read no computed style.");
+        var different = toggled.Where(t => forced[t.Key] != t.Value).Select(t => $"{t.Key}: toggled {t.Value}, forced {forced[t.Key]}").ToList();
+        Assert.True(different.Count == 0,
+            $"[{Engine}] the rail .layout--responsive forces is not .sidebar.collapsed:\n  " + string.Join("\n  ", different.Take(40)));
+        Assert.Empty(errors);
+    }
+
+    /// <summary>The label of a folding group is its hint on both rails, beside the icon.</summary>
+    [Fact]
+    public async Task A_groups_hint_opens_in_the_same_place_on_both_rails()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(FullSidebar);
+        await page.EmulateMediaAsync(new() { ReducedMotion = Microsoft.Playwright.ReducedMotion.Reduce });
+        await page.SetViewportSizeAsync(800, 900);
+        var seen = new List<string>();
+
+        foreach (var (layout, aside) in new[] { ("layout", "sidebar collapsed"), ("layout layout--responsive", "sidebar") })
+        {
+            await Js.Run(page, $$"""() => { document.getElementById('layout').className = '{{layout}}'; document.getElementById('sidebar').className = '{{aside}}'; }""");
+            await page.Mouse.MoveAsync(600, 600);
+            await page.Locator(".sedna-tip").WaitForAsync(new() { State = Microsoft.Playwright.WaitForSelectorState.Hidden });
+            await page.Locator("summary[data-tip='Fulfilment']").HoverAsync();
+            await page.Locator(".sedna-tip", new() { HasText = "Fulfilment" }).WaitForAsync();
+            seen.Add(await page.EvaluateAsync<string>("""
+                () => { const t = document.querySelector('.sedna-tip').getBoundingClientRect(), s = document.querySelector('summary').getBoundingClientRect();
+                        return [t.left >= s.right - 1, Math.round(t.left), Math.round(t.top)].join(' '); }
+                """));
+        }
+
+        Assert.StartsWith("true", seen[0], StringComparison.Ordinal);
+        Assert.Equal(seen[0], seen[1]);
+        Assert.Empty(errors);
+    }
+
     /// <summary>
     /// A page banner's trailing actions sit beside its words down to 560px and go under them
     /// below it, while the dismiss stays on the first row and every slot stands on the first line.

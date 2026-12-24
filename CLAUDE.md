@@ -572,8 +572,10 @@ and tells the graph when Blazor has started. App-specific interop stays in the a
 in `docs/architecture.md`, and the rules for crossing into .NET are **The interop boundary** above.
 
 - `palette` and `search` share one matcher, `ui._.score`. Do not write a second one.
-- `search`'s index is client-side and registered up front. Searching a database is the app's own job —
-  it renders `.search-panel` with the library's classes and leaves `data-search` off the input.
+- `search`'s index is client-side and registered up front, as the palette's commands are. Searching a
+  database is the app's own job: it renders the rows with the library's classes and writes
+  `data-search-source="server"` or `data-palette-source="server"`, and `23-rows.js` keeps the keyboard,
+  the active row and the focus over them. Do not write a second one.
 
 - The collapsed rail's labels are the hover hint: a rail link's `data-tip` is placed on the inline end
   of the icon, on hover, keyboard focus and a long press, with no second path beside it.

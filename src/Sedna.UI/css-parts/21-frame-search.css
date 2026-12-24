@@ -11,16 +11,15 @@
    only: a filter over a table or a list is not a landmark, and a page full of them would be
    a page of regions to tell apart.
 
-   The clear button and the whole panel are built by sednaUi.search — see
-   js-parts/25-search.js — so the classes below the input have no markup an app
-   writes. An app that wants to render the results itself (a Blazor component
-   over its own database, say) uses the same classes and skips data-search.
+   The panel is the app's markup, and sednaUi.search fills its list from the app's
+   templates — see js-parts/25-search.js. An app that renders the results itself (a
+   Blazor component over its own database, say) adds data-search-source="server" and
+   writes the same classes into the list.
 
-   The panel is appended to <body> and positioned with inline top/left/width, not
-   nested in .search: .topbar creates a stacking context at z-index 60, so a panel
-   inside it can never rise above the modal backdrop however high its own z-index,
-   and Blazor owns the topbar's subtree while nothing but this library owns <body>'s
-   tail. 550 is the popover and dropdown rung on the documented scale.
+   The panel stands at the end of the layout and is positioned with inline
+   top/left/width, not nested in .search: .topbar creates a stacking context at
+   z-index 60, so a panel inside it can never rise above the modal backdrop however
+   high its own z-index. 550 is the popover and dropdown rung on the documented scale.
    ─────────────────────────────────────────────────────────────────────────── */
 .search {
     position: relative;
@@ -141,7 +140,7 @@
 /* Where the keyboard is, which is a different thing from where the pointer is.
    Both land on the same tint here because the two never disagree: the pointer
    moving over a result also moves the selection. */
-.search-item--sel { background: var(--bg-hover); }
+.search-item:is(.search-item--sel, [aria-selected="true"]) { background: var(--bg-hover); }
 .search-item:hover { background: var(--bg-hover); text-decoration: none; }
 
 .search-item-title {
@@ -190,20 +189,14 @@
     .topbar-btn--search { display: inline-flex; }
 }
 
-/* ── The panel, rendered by the app ─────────────────────────────────────────
-   An app whose results come from a database renders the panel itself — the
-   library's index is client-side and registered up front, so it has nothing to
-   position. `.search-panel` alone cannot serve that: it is `position: fixed`
+/* ── The panel, anchored in the box ─────────────────────────────────────────
+   For a panel nested inside `.search`. `.search-panel` alone is `position: fixed`
    with no top/left/width, because sednaUi.search sets those from the box it
-   measured. Nested inside `.search` without this modifier it lands wherever the
-   viewport's origin is.
+   measured; without that script it lands wherever the viewport's origin is.
 
    This anchors it under the box instead. `.search` is already
    `position: relative`, so nothing else is needed and no measuring happens at
-   all — which is also why there is no `sednaUi.search.place()` to call: a panel
-   the app rendered lives in the app's own subtree, and inline top/left written
-   there by this library would be reverted the next time the framework
-   re-rendered it.
+   all.
 
    The trade, which is worth knowing before you take it: a nested panel joins
    `.topbar`'s stacking context at z-index 60, so it sits UNDER a modal backdrop

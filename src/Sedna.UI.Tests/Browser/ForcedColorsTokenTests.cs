@@ -30,7 +30,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
         @"^--(?:(?:slate|coral|orbit|sky|navy|green|amber|crimson|orange|teal|cyan|violet|indigo)-\d+|white|black"
         // The main colours and the pieces of the formulas that work the ramps out of them: palette
         // tier, and no role reads a system colour from here.
-        + @"|(?:base|brand|accent|info|go|warn|danger|secret|indigo)(?:-in)?|lum|ink|lift-\d+|sink-(?:\d+|base)|vivid-\d+)$",
+        + @"|(?:base|brand|accent|info|go|warn|danger|secret|indigo)(?:-in)?|lum|spare|ink|lift-\d+|sink-(?:\d+|base)|vivid-\d+)$",
         RegexOptions.Compiled);
 
     private const string Scan = """

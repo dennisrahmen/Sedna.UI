@@ -1,5 +1,16 @@
 [
   {
+    "id": "tell-small-parts-apart",
+    "goal": "Let the user tell the parts of a panel or a short section apart by small headings",
+    "phrases": [ "small heading", "subheading", "section title outside a card", "smaller h2", "heading size" ],
+    "answer": [
+      { "page": "/utility-text#small-heading", "role": "primary" },
+      { "page": "/card#head-and-body", "role": "part" }
+    ],
+    "how": ".text-lg on the heading element gives it the size of a card's title, and .sedna-mt-0 with .sedna-mb-8 names its margins, so every level from h1 to h6 looks the same and the level follows the page's outline. A heading in a .card-head needs none of them.",
+    "avoid": "Choosing the heading level for its size, or a bold line that is no heading: a screen reader moves through the page by its headings."
+  },
+  {
     "id": "read-long-text-in-part",
     "goal": "Let the user open text that is cut short to read it whole",
     "phrases": [ "show more", "read more", "line clamp", "truncate text", "expand long text" ],

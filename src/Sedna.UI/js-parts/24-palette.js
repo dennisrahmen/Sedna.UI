@@ -73,6 +73,34 @@
 
    The arrow keys wrap: Down on the last row goes to the first, Up on the first
    to the last.
+
+   ROWS THE APP RENDERS. For results that come from a server, the palette takes
+   data-palette-source="server" and the app writes the list itself on each `input`:
+   rows with role="option" and the id of their record, under its own headings. The
+   script then registers, ranks and draws nothing in it. It keeps the keyboard, the
+   active row and the focus (23-rows.js), clicks the row on Enter, and closes the
+   dialog after a row is picked, unless the row has data-palette-keep. Closing empties
+   the input with an `input` event, so the app's query empties too. aria-busy="true" on
+   the list says an answer is on its way.
+
+     <dialog class="palette" data-palette data-palette-source="server" aria-label="Find">
+       <input class="palette-input" type="text" aria-label="Find a record">
+       <div class="palette-list" role="listbox" aria-label="Results" aria-busy="false">
+         <div role="group" aria-labelledby="find-orders">
+           <div class="palette-group" id="find-orders">Orders</div>
+           <a class="palette-item" role="option" id="order-4182" href="/orders/4182">…</a>
+         </div>
+       </div>
+       <p class="visually-hidden" role="status" data-palette-live
+          data-say-results="Results for {query}: {count}"
+          data-say-empty="Nothing matches {query}." data-say-loading="Searching…"></p>
+     </dialog>
+
+   data-palette is what Ctrl/Cmd-K opens. The other attribute works without it too, on a
+   dialog the app opens itself and on a .palette that stands in the page.
+
+   THE RESULT IS SAID in the app's sentences through [data-palette-live] in the
+   palette, whichever of the two fills the list.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
@@ -80,12 +108,17 @@
 
     var commands = [];
     var dialog = null;
+    var lists = 0;       // ids given to lists after the first
     var input = null;
     var list = null;
     var shown = [];      // the currently visible commands, in ranked order
     var at = 0;          // index into shown
     var wired = new WeakSet();   // dialogs whose listeners are attached
     var warned = false;
+    var SERVED = '.palette[data-palette-source="server"]';
+
+    function inputOf(palette) { return palette.querySelector('.palette-input, input'); }
+    function listOf(palette) { return palette.querySelector('.palette-list, ul'); }
     // The pages opened since the root, innermost last: { id, label, query, at } —
     // the page's id, the label of the command that opened it, and the query and
     // highlight of the page it was opened FROM, which going back restores.
@@ -124,6 +157,8 @@
     function busy() { return dialog.getAttribute('aria-busy') === 'true'; }
 
     function render(query, keep) {
+        // The rows are the app's: 23-rows.js looks after them.
+        if (dialog.matches(SERVED)) return;
         var page = here();
         var ranked = rank(query, page);
         if (query) {
@@ -188,6 +223,10 @@
         if (shown.length && keep > 0) highlight(Math.min(keep, items().length - 1));
         else if (shown.length) input.setAttribute('aria-activedescendant', list.id + '-0');
         else input.removeAttribute('aria-activedescendant');
+
+        var live = dialog.querySelector('[data-palette-live]');
+        if (query.trim()) ui._.rows.tell(live, busy() ? 'loading' : ranked.length ? 'results' : 'empty', ranked.length, query);
+        else ui._.rows.hush(live);
     }
 
     /* Shows the app's path on a page and hides it on the root, with one crumb per
@@ -284,6 +323,15 @@
         a.remove();
     }
 
+    function claim(input, list) {
+        if (!list.id) list.id = 'sedna-palette-list' + (document.getElementById('sedna-palette-list') ? '-' + (++lists) : '');
+        list.setAttribute('role', 'listbox');
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-expanded', 'true');
+        input.setAttribute('aria-controls', list.id);
+        input.setAttribute('autocomplete', 'off');
+    }
+
     /* Finds the app's palette and claims the roles on it. Re-run on every open, because
        a framework may have replaced the dialog since the last one; the listeners are
        attached once per element. */
@@ -296,21 +344,15 @@
         }
 
         dialog = found;
-        input = dialog.querySelector('.palette-input, input');
-        list = dialog.querySelector('.palette-list, ul');
+        input = inputOf(dialog);
+        list = listOf(dialog);
         if (!input || !list) {
             console.warn('sednaUi.palette: the palette needs an input and a list.');
             return false;
         }
 
-        if (!list.id) list.id = 'sedna-palette-list';
-        list.setAttribute('role', 'listbox');
-        input.setAttribute('role', 'combobox');
-        input.setAttribute('aria-expanded', 'true');
-        input.setAttribute('aria-controls', list.id);
-        input.setAttribute('autocomplete', 'off');
-
-        if (wired.has(dialog)) return true;
+        claim(input, list);
+        if (dialog.matches(SERVED) || wired.has(dialog)) return true;
         wired.add(dialog);
 
         // Closured on the element, not the module's `dialog`, which a later adopt()
@@ -371,6 +413,7 @@
             if (dialog.open) return true;
 
             stack = [];
+            if (dialog.matches(SERVED)) ui._.rows.reset(input);
             input.value = '';
             render('');
             dialog.showModal();
@@ -390,6 +433,37 @@
         rank: rank
     };
 
+    // ── A palette whose rows the app renders ───────────────────────────────
+
+    ui._.rows.serve({
+        find: function (field) {
+            var root = field.closest(SERVED);
+            if (!root || inputOf(root) !== field) return null;
+            var rows = listOf(root);
+            if (!rows) return null;
+            claim(field, rows);
+            return { input: field, list: rows, root: root, pane: rows, live: root.querySelector('[data-palette-live]') };
+        },
+        inputOf: function (row) {
+            var root = row.closest(SERVED);
+            return root && !row.closest('[data-palette-keep]') ? inputOf(root) : null;
+        },
+        changed: function () { },
+        picked: function (s) { if (s.root.open) s.root.close(); }
+    });
+
+    // `close` does not bubble, and Escape, a pick and the app's own close() all end in it.
+    document.addEventListener('close', function (e) {
+        if (!(e.target instanceof Element) || !e.target.matches('dialog' + SERVED)) return;
+        var field = inputOf(e.target);
+        if (field) ui._.rows.reset(field);
+    }, true);
+
+    // The backdrop, as on the script's own palette.
+    document.addEventListener('click', function (e) {
+        if (e.target instanceof Element && e.target.matches('dialog' + SERVED) && e.target.open) e.target.close();
+    });
+
     document.addEventListener('keydown', function (e) {
         // metaKey for macOS, ctrlKey everywhere else. Checking both rather than
         // sniffing the platform: a Mac user on an external PC keyboard uses Ctrl.
@@ -398,9 +472,12 @@
         // Something with the focus took the key first — the rich-text editor's link form, a
         // field of the app's own — and the palette leaves it that key.
         if (e.defaultPrevented) return;
-        if (!commands.length) return;      // nothing registered: leave the browser's own binding alone
-        // Nor with no palette to open: swallowing the key for a warning helps nobody.
-        if (!document.querySelector('dialog[data-palette]')) return;
+        // No palette to open: swallowing the key for a warning helps nobody.
+        var found = document.querySelector('dialog[data-palette]');
+        if (!found) return;
+        // Nothing registered: leave the browser's own binding alone. A palette the app fills
+        // has its rows elsewhere.
+        if (!commands.length && !found.matches(SERVED)) return;
 
         e.preventDefault();
         ui.palette.open();

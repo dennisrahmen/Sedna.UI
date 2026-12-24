@@ -529,11 +529,11 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0,
-          0.3668,
-          0.0779
+          0.0396,
+          0.363,
+          0.1587
         ],
-        "hex": "#005e14"
+        "hex": "#0a5d28"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -546,11 +546,11 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0,
-          0.35,
-          0.0726
+          0.0359,
+          0.3464,
+          0.1502
         ],
-        "hex": "#005913"
+        "hex": "#095826"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -943,11 +943,11 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4779,
-          0.2712,
-          0.0
+          0.4551,
+          0.2838,
+          0.0084
         ],
-        "hex": "#7a4500"
+        "hex": "#744802"
       },
       "$extensions": {
         "com.sedna-ui": {
@@ -960,11 +960,11 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.4606,
-          0.2606,
-          0.0
+          0.4385,
+          0.2728,
+          0.0078
         ],
-        "hex": "#754200"
+        "hex": "#704602"
       },
       "$extensions": {
         "com.sedna-ui": {

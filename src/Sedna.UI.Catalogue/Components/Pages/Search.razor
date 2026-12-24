@@ -40,8 +40,17 @@
 
 <CatSnippet Name="Search/AnchoredSearch.html" Title="Results the app renders">
     <p>
-        For an app searching a database itself: leave <code>data-search</code> off the input and
-        add <code>.search-panel--anchored</code>, which nests the panel under the box —
+        For an app searching a database itself: <code>data-search-source="server"</code> beside
+        <code>data-search</code>, and the app writes the <code>.search-item</code> rows on each keystroke, each with
+        <code>role="option"</code> and the <code>id</code> of its record. The script opens the panel once there is
+        something in it, keeps the arrow keys, <kbd>Enter</kbd>, <kbd>Escape</kbd>, the focus and the active row through late
+        answers, clicks the row and empties the box after a pick. Say the busy state with <code>aria-busy="true"</code> on the
+        list, and the outcome through <code>data-search-live</code>. The debounce and cancelling a superseded query are the
+        app's; the <a href="/palette#rows-the-app-renders">palette's example</a> shows both, and is live.
+        Without <code>data-search</code> the script stays out of the box altogether.
+    </p>
+    <p>
+        <code>.search-panel--anchored</code> nests the panel under the box —
         <code>.search</code> is already <code>position: relative</code>, so nothing is measured.
         <strong>The trade:</strong> a nested panel joins <code>.topbar</code>'s stacking context at
         z-index 60, so it sits <em>under</em> a modal backdrop however high its own z-index.

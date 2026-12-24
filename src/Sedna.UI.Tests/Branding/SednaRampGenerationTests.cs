@@ -84,4 +84,105 @@ public class SednaRampGenerationTests
         Assert.InRange(Math.Abs(c - c0), 0, 0.03);
         Assert.InRange(Math.Abs(h - h0), 0, 4);
     }
+
+    /// <summary>
+    /// Saturated colours round the whole wheel, and colours a brand book is likely to hold: the ones
+    /// whose smallest channel is near zero, where a careless darkening empties it and turns the hue.
+    /// </summary>
+    public static IEnumerable<object[]> SaturatedMains()
+    {
+        foreach (var brand in new[]
+                 {
+                     "#ec2427", "#e30613", "#d0021b", "#ff8800", "#f59e0b", "#ff9500", "#ffcc00", "#22c55e", "#00a651",
+                     "#009fe3", "#0057ff", "#2f6fed", "#7a00ff", "#e6007e", "#ff6b4a", "#59c3ff",
+                 })
+            yield return [brand];
+        for (var hue = 0; hue < 360; hue += 10)
+            foreach (var (saturation, value) in new[] { (1.0, 1.0), (0.9, 0.95), (0.8, 0.9), (0.7, 1.0) })
+                yield return [FromHsv(hue, saturation, value)];
+    }
+
+    /// <summary>
+    /// The step white reads on, and every step below it, is the main colour darkened, not another
+    /// colour. The bound is what the push is allowed: Sedna Red, the least saturated colour that takes the
+    /// whole of it, moves by just under four degrees.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SaturatedMains))]
+    public void A_darkened_step_carries_white_and_keeps_the_hue(string main)
+    {
+        var colour = Oklch.LinearOf(main);
+        var hue = Oklch.FromHex(main).H;
+
+        foreach (var (step, ceiling) in SednaRamp.DarkSteps)
+        {
+            var (r, g, b) = SednaRamp.Darken(colour, ceiling);
+            var shift = HueShift(hue, Oklch.FromLinear(r, g, b).H);
+            var hex = SednaRamp.FromMain(main)[step];
+
+            Assert.True(Oklch.Contrast("#ffffff", hex) >= 4.5, $"{main} step {step} = {hex} carries white at {Oklch.Contrast("#ffffff", hex):0.00}:1.");
+            Assert.True(shift <= 4.3, $"{main} step {step} = {hex} is {shift:0.0} degrees off the main colour's hue.");
+        }
+    }
+
+    /// <summary>A red just short of carrying white: its fill is a slightly darker red of the same hue, with its green and blue still in it.</summary>
+    [Theory]
+    [InlineData("#ec2427")]
+    [InlineData("#e30613")]
+    [InlineData("#ff8800")]
+    [InlineData("#22c55e")]
+    [InlineData("#f59e0b")]
+    [InlineData("#e6007e")]
+    public void A_saturated_colour_is_only_darkened(string main)
+    {
+        var (r, g, b) = Oklch.LinearOf(main);
+
+        foreach (var (step, ceiling) in SednaRamp.DarkSteps)
+        {
+            var dark = SednaRamp.Darken((r, g, b), ceiling);
+            var shift = HueShift(Oklch.FromHex(main).H, Oklch.FromLinear(dark.R, dark.G, dark.B).H);
+
+            Assert.True(shift <= 0.5, $"{main} step {step} = {SednaRamp.FromMain(main)[step]} is {shift:0.0} degrees off the main colour's hue.");
+            foreach (var (from, to) in new[] { (r, dark.R), (g, dark.G), (b, dark.B) })
+                Assert.True(from == 0 || to > 0, $"{main} step {step} = {SednaRamp.FromMain(main)[step]} lost a channel the main colour has.");
+        }
+    }
+
+    /// <summary>
+    /// A lightened step is the main colour mixed with white, and no channel is clipped on the way: the
+    /// differences between the channels keep their proportions, which is the hue in linear light.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SaturatedMains))]
+    public void A_lightened_step_is_the_main_colour_mixed_with_white(string main)
+    {
+        var (r, g, b) = Oklch.LinearOf(main);
+
+        foreach (var (step, floor) in SednaRamp.LightSteps)
+        {
+            var light = SednaRamp.Lift((r, g, b), floor);
+
+            Assert.All(new[] { light.R, light.G, light.B }, c => Assert.InRange(c, 0, 1 + 1e-9));
+            Assert.True(Math.Abs((light.R - light.G) * (g - b) - (light.G - light.B) * (r - g)) < 1e-9,
+                $"{main} step {step} = {SednaRamp.FromMain(main)[step]} is not the main colour mixed with white.");
+        }
+    }
+
+    private static double HueShift(double a, double b)
+    {
+        var d = Math.Abs(a - b) % 360;
+        return d > 180 ? 360 - d : d;
+    }
+
+    private static string FromHsv(double hue, double saturation, double value)
+    {
+        double Channel(double n)
+        {
+            var k = (n + hue / 60) % 6;
+            return value - value * saturation * Math.Max(0, Math.Min(k, Math.Min(4 - k, 1)));
+        }
+
+        return string.Concat("#", Byte(Channel(5)), Byte(Channel(3)), Byte(Channel(1)));
+        static string Byte(double c) => ((int)Math.Round(c * 255)).ToString("x2", System.Globalization.CultureInfo.InvariantCulture);
+    }
 }

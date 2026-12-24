@@ -132,7 +132,8 @@
    a bottom bar to the bottom of the viewport. Above 560px nothing changes — no
    desktop browser has a toolbar to collapse, and the frame keeps its one scroller.
    Opt-in, like the other two: an app with a page that must never move under its
-   header — a full-bleed map, an editor — keeps the box. */
+   header — a full-bleed map, an editor — keeps the box. A workspace of panes
+   (`.full-layout--panes`) has stacked them by then, so it flows as the page does. */
 @media (max-width: 35rem) {
     .layout--flow {
         height: auto;
@@ -148,7 +149,7 @@
        bottom; the scroll shadows go with the scrolling. Only the flow layout's own
        page, header and bar, through child selectors: a frame drawn inside its page —
        a preview of another screen — keeps a page that scrolls. */
-    .layout--flow > .content > .page {
+    .layout--flow > .content > :is(.page, .full-layout--panes) {
         flex: 1 0 auto;
         min-width: 0;
         overflow: visible;

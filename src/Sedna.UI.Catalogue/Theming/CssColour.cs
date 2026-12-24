@@ -478,6 +478,7 @@ internal static class CssColour
             "calc" when a.Count == 1 => a[0],
             "min" => a.Min(),
             "max" => a.Max(),
+            "pow" when a.Count == 2 => Math.Pow(a[0], a[1]),
             "clamp" when a.Count == 3 => Math.Max(a[0], Math.Min(a[1], a[2])),
             "round" when a.Count == 1 => Math.Round(a[0], MidpointRounding.ToPositiveInfinity),
             "round" when a.Count == 2 => Math.Round(a[0] / a[1], MidpointRounding.ToPositiveInfinity) * a[1],

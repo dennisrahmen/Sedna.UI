@@ -4,8 +4,8 @@
     A conversation: messages in bubbles, mine on the end and theirs on the start, with the day,
     the author, the time, what happened to the message and how people reacted to it &mdash; the
     composer under it, and the launcher that keeps a chat one tap away on every page. Every
-    piece of state is the app's; the two things that need the platform use it rather than a
-    script.
+    piece of state is the app's; the script sends with Enter and keeps a thread at its end where
+    the markup asks for it.
 </CatHead>
 
 <div class="callout callout--info">
@@ -134,12 +134,15 @@
             send. <code>.chat-composer-reply</code> quotes the message being replied to with a way to
             stop; <code>.chat-composer-files</code> is the pending attachments as
             <a href="/chip">chips</a>, each removable; the <code>.chat-composer-row</code> holds the
-            <code>.form-input</code> textarea between attach, emoji and send. Enter sends and
-            Shift+Enter breaks a line &mdash; the app's handler, because the library does not know
-            which the app wants. The app's handler ignores a press that confirms an input-method
-            composition: <code>event.isComposing</code>, or <code>event.keyCode === 229</code> where
-            Safari reports a confirming Enter with <code>isComposing</code> already false &mdash;
-            the library's own keys apply the same rule. The field grows with the text from its <code>rows</code> to about
+            <code>.form-input</code> textarea between attach, emoji and send.
+        </p>
+        <p>
+            <strong>Live &mdash; press <kbd class="kbd">Enter</kbd>.</strong> <code>data-enter-submit</code> on the composer
+            makes Enter press its <code>type="submit"</code> button and Shift+Enter start a line. An Enter that ends an
+            input method's word does neither, one in an open mention list chooses the name, and nothing is sent while
+            the button is disabled or busy, or a Stop button stands in its place. Without the attribute Enter starts a
+            line, as in any textarea. An app that reads the key itself has to leave out a press with
+            <code>event.isComposing</code>, or with <code>event.keyCode === 229</code> in Safari. The field grows with the text from its <code>rows</code> to about
             six lines and scrolls after that (<code>field-sizing: content</code>; a browser without
             it keeps the <code>rows</code>). <code>.chat-closed</code> takes the composer's place
             when nothing can be sent any more.
@@ -151,7 +154,7 @@
             <strong>Live &mdash; type <kbd class="kbd">@@</kbd>.</strong> The composer's field inside a
             <a href="/form-textarea"><code>.mention-field</code></a>, which takes the row's room as a bare field does.
             The list opens above the composer when there is no room below it. While it is open,
-            <kbd class="kbd">Enter</kbd> chooses a name and does not reach the composer's own Enter-to-send.
+            <kbd class="kbd">Enter</kbd> chooses a name; once it is closed, <code>data-enter-submit</code> sends with it.
         </p>
     </CatExample>
 
@@ -228,8 +231,23 @@
             thread takes what the <code>.chat-pinned</code> bar above and the composer below leave,
             scrolling on its own with each <code>.chat-day</code> sticking as it passes. The thread
             that scrolls carries <code>tabindex="0"</code>, so the keyboard can scroll it too.
-            <code>.chat-jump</code> floats over the thread's bottom edge for the moment the reader
-            has scrolled up and something arrives; the app shows it and scrolls on the click.
+        </p>
+        <p>
+            <code>data-follow</code> on the thread opens it on its newest message and keeps it there while
+            messages arrive, until the reader scrolls up; scrolling back down follows again.
+            <code>.chat-jump</code> with <code>data-output-follow</code> floats over the thread's bottom edge for as
+            long as the reader is further up, and leads back. Without the attribute, when the button shows and what it
+            does are the app's.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.ChatStreamed" Title="Following a streamed answer" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; send the question, and scroll up while the answer is written.</strong> Text that grows
+            inside the last message keeps the thread at its end as a new message does, and so does a composer that
+            grows. A reader who scrolls up is left where they are. <code>@@onsedna-follow</code> with a
+            <code>SednaFollowEventArgs</code> tells the app when they leave and come back, which is how the button counts
+            what they have not seen. This is the <a href="/logs#live-tail">output pane's following</a>, on a thread.
         </p>
     </CatExample>
 

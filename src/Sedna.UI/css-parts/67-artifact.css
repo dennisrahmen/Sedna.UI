@@ -76,8 +76,9 @@
 }
 .artifact-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--space-3) var(--space-1);
     margin-inline-start: auto;
 }
 .artifact-actions > .btn { color: var(--muted); }

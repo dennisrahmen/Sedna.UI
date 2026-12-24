@@ -47,6 +47,70 @@
    no other value either half could take. */
 .full-layout-fill { flex: 1; min-height: 0; }
 
+/* ── A workspace of panes ───────────────────────────────────────────────────
+   Two or three cards side by side, each as tall as the window leaves and scrolling
+   on its own: a document beside its source, a queue beside the record and its history.
+   `.sedna-split` is for a page that scrolls as one; here nothing but the panes scrolls.
+
+     .full-layout.full-layout--panes
+       .page-head, .toolbar          optional
+       .layout-panes
+         .card.card--fill            a pane
+         .layout-panes-stack         a pane of cards that share its height
+           .card.card--fill
+           .card.card--fill
+
+   `--panes` gives the layout the page's padding and the gap between what stands in it.
+   The number of panes is the number of children, and their widths are
+   `--pane-first`, `--pane-second` and `--pane-third` on `.layout-panes`: a length, a
+   share such as `2fr`, or a `minmax()`. Unset, the panes are equal.
+
+   The layout is a scroller and a container. The panes are never lower than 20rem, so in a
+   low window it is the layout that scrolls and no pane is squeezed to its head. Below
+   56.25rem of its own width — 35rem with `.layout-panes--stack-sm` — the panes stand under
+   each other at their own height and the layout scrolls; `.card--fill`'s body lets go of
+   its scrolling in 30-cards.css. The scrolling body of each pane is the app's to make a tab
+   stop: `tabindex="0"`, `role="group"` and a name. */
+.full-layout--panes {
+    --page-gap: var(--page-rhythm);
+    container: sedna-panes / inline-size;
+    position: relative;
+    padding: var(--page-pad);
+    padding-block-end: calc(var(--page-pad) + var(--safe-block-end));
+    overflow: hidden auto;
+}
+.full-layout--panes > * { flex-shrink: 0; }
+/* The first five carry their own space below, and margins do not collapse in a flex column. */
+.full-layout--panes > :not(.page-head, .toolbar, .alert, .breadcrumb, .back-link) + :not(dialog, [popover]) { margin-block-start: var(--page-gap); }
+.layout-panes {
+    --pane-first: minmax(0, 1fr);
+    --pane-second: minmax(0, 1fr);
+    --pane-third: minmax(0, 1fr);
+    flex: 1 0 0;
+    min-height: 20rem;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: var(--pane-first) var(--pane-second);
+    gap: var(--page-gap, var(--page-rhythm));
+}
+.layout-panes:has(> :nth-child(3)) { grid-template-columns: var(--pane-first) var(--pane-second) var(--pane-third); }
+.layout-panes-stack {
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: inherit;
+}
+.layout-panes > *,
+.layout-panes-stack > * { min-width: 0; min-height: 0; }
+@container sedna-panes (width < 56.25rem) {
+    .layout-panes:not(.layout-panes--stack-sm) { flex-grow: 0; flex-basis: auto; min-height: 0; grid-template: none / minmax(0, 1fr); }
+    .layout-panes:not(.layout-panes--stack-sm) > .layout-panes-stack { grid-auto-rows: auto; }
+}
+@container sedna-panes (width < 35rem) {
+    .layout-panes.layout-panes--stack-sm { flex-grow: 0; flex-basis: auto; min-height: 0; grid-template: none / minmax(0, 1fr); }
+    .layout-panes--stack-sm > .layout-panes-stack { grid-auto-rows: auto; }
+}
+
 /* ── Nav sub-items ──────────────────────────────────────────────────────────
    A collapsible group inside the sidebar, for a section with more children than fits
    as a flat list.

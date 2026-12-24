@@ -159,6 +159,7 @@
 .prose p, .prose ul, .prose ol { margin: 0.8em 0; }
 .prose li { margin: 0.3em 0; }
 .prose a { color: var(--accent-text); text-decoration: underline; }
+:is(.prose, .markdown-body) mark :is(a, code) { color: inherit; }
 .prose blockquote {
     margin: 1em 0;
     padding: 0.2em 0 0.2em 1em;

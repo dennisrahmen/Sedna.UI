@@ -97,7 +97,11 @@ public sealed class SednaTheme
         Base = "#101b0d",
         Brand = "#16a34a",
         Go = "#0a8c8c",
-    });
+    })
+    {
+        // A green brand sits beside the teal series, so in the light variant that series takes a darker step.
+        LightRoles = new Dictionary<string, string> { ["--viz-4"] = "var(--teal-900)" },
+    };
 
     /// <summary>The pre-rebrand blue, with the accent, information and sixth series moved off its hue.</summary>
     public static SednaTheme Cobalt { get; } = new("cobalt", new SednaColours

@@ -164,7 +164,15 @@
         // resize:vertical), reading the visible one before the flip. The preview then fills
         // the same box and scrolls internally instead of ballooning its host on long text,
         // and a manual resize in either pane sticks across the switch. Side by side, the
-        // grid gives both the height the textarea has.
+        // grid gives both the height the textarea has. A textarea that grows with its text
+        // takes a height back only from a preview the reader resized: any other would end
+        // the growing.
+        var takeHeight = function () {
+            if (!preview || !preview.offsetHeight) return;
+            if (getComputedStyle(ta).fieldSizing === 'content' && (!carried || preview.offsetHeight === carried)) return;
+            ta.style.height = preview.offsetHeight + 'px';
+        };
+        var carried = 0;
         var setView = function (view) {
             var was = root.getAttribute('data-md-view') || 'write';
             if (view === was) return;
@@ -174,11 +182,13 @@
             } else if (view === 'split') {
                 renderPreview(true);
                 if (preview) preview.style.height = '';
-                if (was === 'preview' && preview && preview.offsetHeight) ta.style.height = preview.offsetHeight + 'px';
+                if (was === 'preview') takeHeight();
             } else {
-                if (preview && preview.offsetHeight && was === 'preview') ta.style.height = preview.offsetHeight + 'px';
+                if (was === 'preview') takeHeight();
             }
             root.setAttribute('data-md-view', view);
+            // Read back rather than taken from the textarea: the preview has a least height.
+            if (view === 'preview' && preview) carried = preview.offsetHeight;
         };
 
         root.addEventListener('click', function (e) {

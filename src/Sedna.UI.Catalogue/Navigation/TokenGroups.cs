@@ -199,7 +199,7 @@ internal static class TokenGroups
 
         new("Type, space and shape", "Density and metrics", [
             "--page-max", "--cell-pad-x", "--cell-pad-y", "--card-pad-block", "--card-pad-inline",
-            "--list-pad-block", "--list-pad-inline", "--list-gap", "--list-lines", "--kv-key-width", "--code-clamp", "--page-rhythm", "--page-pad", "--page-banner-pad-block",
+            "--list-pad-block", "--list-pad-inline", "--list-gap", "--list-lines", "--kv-key-width", "--code-clamp", "--form-grow-height", "--page-rhythm", "--page-pad", "--page-banner-pad-block",
             "--cap-gap",
         ], Swatch: false),
 
@@ -310,7 +310,7 @@ internal static class TokenGroups
         // colour, and an app does not set them.
         new("Palette", "How the ramps are worked out", [
             "--base-in", "--brand-in", "--accent-in", "--info-in", "--go-in", "--warn-in", "--danger-in", "--secret-in", "--indigo-in", "--lum", "--lift-50", "--lift-100", "--lift-200", "--lift-300", "--lift-400", "--lift-500",
-            "--sink-base", "--sink-600", "--sink-700", "--sink-800", "--sink-900", "--sink-950",
+            "--spare", "--sink-base", "--sink-600", "--sink-700", "--sink-800", "--sink-900", "--sink-950",
             "--vivid-600", "--vivid-700", "--vivid-800", "--vivid-900", "--vivid-950", "--ink"
         ], Swatch: false, Note: "Not for an app to set: each holds a piece of the formula that works a ramp out of a main colour."),
         new("Palette", "Slate (the neutral spine)", [

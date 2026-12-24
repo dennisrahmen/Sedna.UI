@@ -93,7 +93,7 @@
       { "page": "/search#results-the-app-renders", "role": "part" },
       { "page": "/page-recipes#search-results", "role": "part" }
     ],
-    "how": "A .search at the start of the topbar whose data-search names a .search-panel the app writes once, outside the topbar, with a template per row; sednaUi.search ranks the app's registered index and fills it. A search of a database leaves data-search off and renders an anchored panel of its own.",
+    "how": "A .search at the start of the topbar whose data-search names a .search-panel the app writes once, outside the topbar, with a template per row; sednaUi.search ranks the app's registered index and fills it. A search of a database adds data-search-source=\"server\" and the app renders the rows on each keystroke.",
     "avoid": "Nesting a registered search's panel inside the topbar, which traps it under every modal."
   },
   {
@@ -231,6 +231,17 @@
     ],
     "how": ".full-layout in place of .page, with a toolbar above and .full-layout-fill on the child that takes the height left.",
     "avoid": "Nesting it inside .page, which pads and scrolls it."
+  },
+  {
+    "id": "work-in-panes-side-by-side",
+    "goal": "Let the user work on two or three things side by side, each scrolling on its own",
+    "phrases": [ "document beside its source", "split view", "side by side panes", "independent scrolling columns", "editor and preview" ],
+    "answer": [
+      { "page": "/frame#workspace-of-panes", "role": "primary" },
+      { "page": "/card", "role": "part" }
+    ],
+    "how": ".full-layout.full-layout--panes in place of .page, with .layout-panes holding two or three .card.card--fill; .layout-panes-stack puts two cards in one pane, and --pane-first, --pane-second and --pane-third set the widths.",
+    "avoid": "Leaving a scrolling pane without tabindex=\"0\", role=\"group\" and a name, so the keyboard cannot read past its edge."
   },
   {
     "id": "show-on-a-wall-screen",

@@ -55,7 +55,7 @@
        scroller, and for a page that is not inside the frame — a bare-layout sign-in
        screen — it is the only one. */
     ui.scrollPageTop = function () {
-        var page = document.querySelector('.page');
+        var page = document.querySelector('.page, .full-layout--panes');
         if (page) page.scrollTop = 0;
         window.scrollTo(0, 0);
     };

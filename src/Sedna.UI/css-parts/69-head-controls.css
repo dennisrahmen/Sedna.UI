@@ -1,0 +1,51 @@
+/* ── Fields among the controls of a head ─────────────────────────────────────
+   A select, a search or a date in the action slot of a head, or loose in a dialog's header,
+   beside its buttons.
+
+   A field is as wide as its form row, `width: 100%`, and in a row of controls that is
+   either no width at all or the whole line. Here it is as wide as its own content while the
+   controls fit on one line; where they do not, the slot wraps, and a field that has no room
+   beside it takes the line it is given. `.toolbar-input` carries a width of its own and keeps
+   it, and so does a field sized by a utility. */
+:is(.card-head-right, .page-head-actions, .toolbar-filters, .toolbar-actions, .form-section-action,
+    .modal-header, .drawer-header, .output-head, .diff-head)
+    > :is(.form-input, .form-select, .input-group, .form-combo):not(.toolbar-input) {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* The strip above a pane of output has no slot: with a field in it, it wraps as one. Without
+   one it stays a line, where a long name breaks in place rather than leaving its icon. */
+.output-head:has(> :is(.form-input, .form-select, .input-group, .form-combo)) { flex-wrap: wrap; row-gap: var(--space-3); }
+
+/* A dialog's header has no slot either: its controls stand between the title and the close
+   button. They wrap under the title once it would have less than a few words of room, and
+   the close button keeps the corner, so it is taken out of the line that wraps and the
+   header keeps its room clear. It is centred on the first line, whose height is that of the
+   controls in it. */
+:is(.modal-header, .drawer-header):has(> :is(.btn, .menu-anchor, .form-input, .form-select, .input-group, .form-combo)) {
+    --header-line: max(1.75rem, var(--control-height-sm));
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: var(--space-3);
+}
+:is(.modal-header, .drawer-header):has(> :is(.btn:not(.btn--sm), .form-input:not(.form-input--sm), .form-select:not(.form-select--sm), .input-group:not(.input-group--sm), .form-combo)) {
+    --header-line: max(1.75rem, var(--control-height));
+}
+:is(.modal-header, .drawer-header):has(> :is(.btn, .menu-anchor, .form-input, .form-select, .input-group, .form-combo)) > :is(h1, h2, h3, h4, h5, h6, strong) {
+    flex: 1 1 10rem;
+    min-block-size: 1.75rem;   /* the close button's height, so the two are centred on one line */
+    align-content: center;
+}
+:is(.modal-header, .drawer-header):has(> :is(.btn, .menu-anchor, .form-input, .form-select, .input-group, .form-combo)):has(> .modal-close) {
+    position: relative;
+    min-block-size: calc(var(--header-line) + 2 * var(--space-7) + 1px);
+    padding-inline-end: calc(var(--space-8) + 1.75rem + var(--space-4));
+}
+:is(.modal-header, .drawer-header):has(> :is(.btn, .menu-anchor, .form-input, .form-select, .input-group, .form-combo)) > .modal-close {
+    position: absolute;
+    inset-block-start: calc(var(--space-7) + (var(--header-line) - 1.75rem) / 2);
+    inset-inline-end: var(--space-8);
+}
