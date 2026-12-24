@@ -149,6 +149,21 @@
     .form-signature-actions { display: none; }
     .qr { break-inside: avoid; }
 
+    /* A part that is its own paint and nothing else: a bar, a ring, a key. A browser leaves
+       backgrounds out unless it is told that one is the content. The same parts opt out of
+       forced colours for the same reason (71-forced-colors.css). */
+    .progress,
+    .progress-ring,
+    .context-ring,
+    .meter,
+    .stack-bar,
+    .stack-bar-swatch,
+    .bar-list-track,
+    .cal-day--marked::after,
+    .workflow-node-icon,
+    .chart-swatch,
+    .graph-swatch { print-color-adjust: exact; }
+
     /* Headings should not be the last line on a page. */
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
 }

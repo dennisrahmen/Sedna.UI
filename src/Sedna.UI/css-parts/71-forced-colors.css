@@ -502,6 +502,18 @@
     .chart-svg,
     .chart-swatch,
     .chart-tip-swatch { forced-color-adjust: none; }
+    /* The hue tells one series from the next and the reader's own ink carries it against their
+       ground, whichever way round that is. */
+    .chart-swatch,
+    .chart-tip-swatch,
+    .graph-swatch:not(.graph-swatch--group) { background-color: color-mix(in oklab, currentColor 55%, CanvasText); }
+    .chart-mark { fill: var(--chart-fill, color-mix(in oklab, currentColor 55%, CanvasText)); }
+    .chart-line { fill: none; stroke: color-mix(in oklab, currentColor 55%, CanvasText); }
+    /* What is cut out of a mark or set round it is the ground the reader's browser paints. */
+    .chart-pattern,
+    .chart-marker,
+    .chart-slice { stroke: Canvas; }
+    [data-chart-patterned] .chart-swatch--block { --chart-cut: Canvas; }
 
     /* A heatmap cell keeps its step from the remap above, and an outline in the
        user's muted ink, so an empty cell is still a cell and not a hole in the grid. */

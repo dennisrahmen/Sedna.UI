@@ -45,8 +45,9 @@ ResizeObserver, the text measurer and the warnings already given.
   an app's brand reach it, and a change of any of them repaints it with no script. No literal colour, no
   style attribute with a colour in it, no colour the app hands over — a tone is a series name, and
   `toneOf` refuses anything else. `SurfaceRegistryTests` reads every part for a literal.
-- **A second channel beside the colour.** Every series has its own marker shape, in `SHAPES` order, so
-  two series whose colours are close are still two series — `SeriesSeparationTests` holds the order and
+- **A second channel beside the colour.** Every series has its own marker shape, in `SHAPES` order, and
+  from the seventh a line of its own; a filled mark can wear its tone's pattern (`PATTERNS`). So two
+  series whose colours are close are still two series — `SeriesSeparationTests` holds the order and
   the legend swatches that name it.
 - **The SVG is the only thing drawn.** The tooltip, the legend, the announcements, the empty state and
   the wait are the app's elements: fill `[data-chart-field]` slots with `textContent`, clone the app's
