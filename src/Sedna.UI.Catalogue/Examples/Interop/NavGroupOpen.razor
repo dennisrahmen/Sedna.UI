@@ -28,10 +28,10 @@
 
 @code {
     private static readonly (string Href, string Label)[] FramePages =
-        [("/frame", "Shell and nav"), ("/layouts", "Layouts")];
+        [("/frame", "Shell"), ("/nav", "Sidebar and nav")];
 
     private static readonly (string Href, string Label)[] DataPages =
-        [("/table", "Tables"), ("/stat", "Stats")];
+        [("/table", "Tables"), ("/stat", "Stat tiles")];
 
     // CSS cannot express this. `:has(.active)` selects the group, but `open` is an
     // ATTRIBUTE and no selector can set one — so which group is open is a value the

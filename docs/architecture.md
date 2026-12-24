@@ -57,7 +57,7 @@ takes one.
 
 The frame is CSS classes: `.layout > .content > .page`, `aside.sidebar` with `.brand`, `nav.nav >
 .nav-scroll` and `.nav-tools`, `header.topbar` with its `.topbar-spacer`, `.user-widget`. The markup is
-on the catalogue's *Shell and nav* page, and the catalogue application writes exactly that markup by hand
+on the catalogue's *Shell* page, and the catalogue application writes exactly that markup by hand
 — so a regression in the frame shows up on the documentation site first.
 
 `.page` is the only scroll container; do not wrap it in another. `.collapsed` on `.sidebar` gives the
@@ -686,7 +686,7 @@ What the flat list does not say:
   positioned panel is laid out inside the nearest scroll container and counts towards its scrollable
   overflow, so a menu opened from a toolbar, from a `.sedna-scroll-x` around a table or from any app
   container with an `overflow` of its own both grew that container a scrollbar and was clipped at its
-  edge. It stays on rung 550, and `position-visibility: anchors-visible` hides it when its trigger
+  edge. It stays on rung 550, and `position-visibility`, at its initial value, hides it when its trigger
   scrolls out — a fixed panel does not travel with its anchor's scroller. `.user-widget > .menu` keeps
   its own `position: absolute` anchoring: the widget is not a scroll container.
 - **An open dropdown and submenu are raised into the top layer.** Fixed still follows its containing

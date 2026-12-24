@@ -17,7 +17,7 @@ public class PageLoadTests(CatalogueAppFixture app)
 {
     [Fact]
     [Trait(ScanKind.Name, ScanKind.Scan)]
-    public async Task Every_page_loads_without_a_console_error()
+    public async Task Every_page_loads_without_a_console_error_and_asks_no_other_host()
     {
         if (app.NoBrowser) return;
 
@@ -28,19 +28,17 @@ public class PageLoadTests(CatalogueAppFixture app)
             var page = await RouteWait.Of(route, app.Browser!.NewPageAsync(), "opening a page");
             page.Console += (_, message) =>
             {
-                // A photograph that did not arrive is not this page's fault. /media
-                // loads from CatalogueAssets.PhotoHost, and a runner with no egress —
-                // or a third party having a bad afternoon — logs one "failed to load
-                // resource" per image. Failing the whole suite on somebody else's
-                // uptime is the wrong trade for the one page that has an external
-                // dependency at all, and the assets that actually matter are asserted
-                // by /health.
                 if (message.Type != "error") return;
-                if (message.Text.Contains(CatalogueAssets.PhotoHost, StringComparison.OrdinalIgnoreCase)) return;
-
                 problems.Add($"{route}: {message.Text}");
             };
             page.PageError += (_, error) => problems.Add($"{route}: {error}");
+            // The privacy notice says no other host learns who reads a page.
+            page.Request += (_, request) =>
+            {
+                var to = new Uri(request.Url);
+                if (to.Scheme is "http" or "https" or "ws" or "wss" && to.Authority != app.BaseAddress.Authority)
+                    problems.Add($"{route}: requests {request.Url}, on another host");
+            };
 
             // Interactive, then two frames: what the circuit's connection logs is logged by then.
             IResponse? response = null;

@@ -162,6 +162,8 @@ public class EngineNeedsTests
             "Blocked storage or cookies throw in either engine; first paint falls back to the default.", 3),
         new("Sedna.UI.lib.module.js", "catch", "App value",
             "Blazor throws on an event name the app registered first; the app's registration stays."),
+        new("catalogue.js", "catch", "Both",
+            "The search index could not be fetched: the next use of the search asks again."),
         new("chart-parts/10-model.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("chart-parts/20-scale.js", "catch", "Both",

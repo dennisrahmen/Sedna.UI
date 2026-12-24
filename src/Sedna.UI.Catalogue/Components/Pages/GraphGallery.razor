@@ -207,23 +207,21 @@
 
 <h2 id="choosing">Which one to start from <CatAnchor Id="choosing" /></h2>
 
-<div class="card">
-    <table class="table">
-        <thead>
-            <tr><th>The job</th><th>Layout</th><th>Records</th><th>Around it</th></tr>
-        </thead>
-        <tbody>
-            <tr><td>Who reports to whom</td><td><code>dagre</code>, <code>taxi</code></td><td>Boxes</td><td>Search, legend, export</td></tr>
-            <tr><td>What calls what, and what is broken</td><td><code>islands</code>, hulls</td><td>Dots</td><td>Team chips, colour switch, tooltip</td></tr>
-            <tr><td>What is inside what</td><td><code>fcose</code>, <code>data-parent</code></td><td>Dots</td><td>Fold buttons, search by address</td></tr>
-            <tr><td>How things relate, to explore</td><td><code>islands</code></td><td>Dots</td><td>Kind chips, search, side panel, menu</td></tr>
-            <tr><td>How something moves between states</td><td><code>dagre</code> across</td><td>Boxes, labelled links</td><td>Legend</td></tr>
-            <tr><td>How far a run has got</td><td><code>dagre</code> across</td><td>Boxes, <code>data-state</code></td><td>Two legends, full screen</td></tr>
-            <tr><td>What depends on what</td><td><code>dagre</code></td><td>Boxes</td><td>Direction, deprecated, chips</td></tr>
-            <tr><td>Where data comes from</td><td><code>dagre</code> across, <code>round-taxi</code></td><td>Boxes</td><td>Colour switch, two legends</td></tr>
-            <tr><td>One topic and its ideas</td><td><code>rings</code></td><td>Dots</td><td>Nothing</td></tr>
-            <tr><td>What one failure reaches</td><td><code>dagre</code>, a focus</td><td>Dots</td><td>Depth, whole map, stats</td></tr>
-            <tr><td>Everything at once</td><td><code>islands</code>, clusters</td><td>Dots</td><td>Minimap, search, chips, full screen</td></tr>
-        </tbody>
-    </table>
-</div>
+<CatTable>
+    <thead>
+        <tr><th>The job</th><th>Layout</th><th>Records</th><th>Around it</th></tr>
+    </thead>
+    <tbody>
+        <tr><td data-label="The job">Who reports to whom</td><td data-label="Layout"><code>dagre</code>, <code>taxi</code></td><td data-label="Records">Boxes</td><td data-label="Around it">Search, legend, export</td></tr>
+        <tr><td data-label="The job">What calls what, and what is broken</td><td data-label="Layout"><code>islands</code>, hulls</td><td data-label="Records">Dots</td><td data-label="Around it">Team chips, colour switch, tooltip</td></tr>
+        <tr><td data-label="The job">What is inside what</td><td data-label="Layout"><code>fcose</code>, <code>data-parent</code></td><td data-label="Records">Dots</td><td data-label="Around it">Fold buttons, search by address</td></tr>
+        <tr><td data-label="The job">How things relate, to explore</td><td data-label="Layout"><code>islands</code></td><td data-label="Records">Dots</td><td data-label="Around it">Kind chips, search, side panel, menu</td></tr>
+        <tr><td data-label="The job">How something moves between states</td><td data-label="Layout"><code>dagre</code> across</td><td data-label="Records">Boxes, labelled links</td><td data-label="Around it">Legend</td></tr>
+        <tr><td data-label="The job">How far a run has got</td><td data-label="Layout"><code>dagre</code> across</td><td data-label="Records">Boxes, <code>data-state</code></td><td data-label="Around it">Two legends, full screen</td></tr>
+        <tr><td data-label="The job">What depends on what</td><td data-label="Layout"><code>dagre</code></td><td data-label="Records">Boxes</td><td data-label="Around it">Direction, deprecated, chips</td></tr>
+        <tr><td data-label="The job">Where data comes from</td><td data-label="Layout"><code>dagre</code> across, <code>round-taxi</code></td><td data-label="Records">Boxes</td><td data-label="Around it">Colour switch, two legends</td></tr>
+        <tr><td data-label="The job">One topic and its ideas</td><td data-label="Layout"><code>rings</code></td><td data-label="Records">Dots</td><td data-label="Around it">Nothing</td></tr>
+        <tr><td data-label="The job">What one failure reaches</td><td data-label="Layout"><code>dagre</code>, a focus</td><td data-label="Records">Dots</td><td data-label="Around it">Depth, whole map, stats</td></tr>
+        <tr><td data-label="The job">Everything at once</td><td data-label="Layout"><code>islands</code>, clusters</td><td data-label="Records">Dots</td><td data-label="Around it">Minimap, search, chips, full screen</td></tr>
+    </tbody>
+</CatTable>

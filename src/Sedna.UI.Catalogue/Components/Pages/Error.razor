@@ -1,0 +1,35 @@
+@attribute [Route(CataloguePages.ErrorRoute)]
+@attribute [ExcludeFromInteractiveRouting]
+@layout CatalogueLayout
+
+@* A page the server could not build: UseExceptionHandler renders this in its place and
+   keeps the 500. Static, so a circuit does not repeat what failed, and like the not-found
+   page in no navigation group, no search index and no sitemap. *@
+<PageTitle>Server error — Sedna.UI catalogue</PageTitle>
+
+<div class="cat-centre">
+<div class="empty-state empty-state--page empty-state--failed">
+    <svg class="state-art state-art--lg" aria-hidden="true"><use href="#sedna-state-server-error" /></svg>
+    <span class="empty-state-code">500 Server error</span>
+    <h1 class="empty-state-title">This page could not be shown</h1>
+    <p>
+        Something went wrong on the server while it built the page. Trying again may be enough.
+        If it is not, the other pages still work.
+    </p>
+    <div class="empty-state-actions">
+        <a class="btn btn--sm btn--brand btn--solid" href="@Again"><i class="ri-refresh-line"></i> <span>Try again</span></a>
+        <a class="btn btn--sm" href="/"><i class="ri-home-4-line"></i> <span>Back to the overview</span></a>
+    </div>
+</div>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    // The address that failed; "//" would be another host's.
+    private string Again =>
+        Http?.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>()?.Path is { } path
+        && path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal)
+            ? path
+            : "/";
+}

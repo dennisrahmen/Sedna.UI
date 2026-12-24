@@ -1,0 +1,22 @@
+@* The mark on an example that uses something no release has. This site is built from main,
+   and an app that copies such an example gets a class its version does not know. *@
+@inject ReleaseChanges Changed
+
+@if (Names.Count > 0)
+{
+    <p class="cat-unreleased">
+        <span class="badge badge--warn badge--sm">Not released yet</span>
+        <span>Uses @string.Join(", ", Names.Take(Shown))@(Names.Count > Shown ? $" and {Names.Count - Shown} more" : ""), which @(Names.Count == 1 ? "is" : "are") in <a href="/changes?to=main">main</a> and in no release.</span>
+    </p>
+}
+
+@code {
+    private const int Shown = 4;
+
+    /// <summary>The example, as the catalogue's index names it: "Button/Sizes".</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    private IReadOnlyList<string> Names = [];
+
+    protected override void OnParametersSet() => Names = Changed.UnreleasedIn(Id);
+}

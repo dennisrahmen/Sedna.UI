@@ -21,9 +21,9 @@ internal static class RoutedPages
             .Where(t => typeof(IComponent).IsAssignableFrom(t))
             .SelectMany(t => t.GetCustomAttributes<RouteAttribute>())
             .Select(a => a.Template)
-            // The not-found page is routed so the status-code middleware can reach it,
-            // and is no catalogue page — NotFoundTests is what covers it.
-            .Where(t => t != CataloguePages.NotFoundRoute)
+            // The not-found and the error page are routed so the middleware can reach them,
+            // and are no catalogue pages — NotFoundTests and ServerErrorTests cover them.
+            .Where(t => t is not (CataloguePages.NotFoundRoute or CataloguePages.ErrorRoute))
             // Nor are the legal pages, which exist only where the deployment names its operator — LegalPagesTests.
             .Where(t => !SiteOperator.Routes.Contains(t))
             .OrderBy(t => t, StringComparer.Ordinal)

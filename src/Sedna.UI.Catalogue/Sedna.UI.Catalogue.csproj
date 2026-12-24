@@ -30,6 +30,10 @@
          _framework/blazor.web.js and reports no error, so the site serves, the
          healthcheck passes, and nothing on it is interactive. -->
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+
+    <!-- The site runs in one small container, where the server collector keeps a heap for every
+         core of the host and holds on to memory the pages gave back. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

@@ -83,10 +83,9 @@
    `anchor-scope` confines each name to its own element's subtree, which is where
    its panel lives.
 
-   `position-visibility: anchors-visible` is the price of being fixed. A fixed
-   panel does not scroll away with its trigger, so without this a menu left open
-   while the reader scrolls a table detaches and floats over unrelated chrome.
-   With it, the panel goes when its trigger goes.
+   A fixed panel does not scroll away with its trigger. `position-visibility` is left
+   at its initial value, which hides the panel when its trigger is out of view, so a
+   menu left open while the reader scrolls a table does not float over other chrome.
 
    `position: relative` stays on the anchor. It is no longer what positions the
    panel, but it is the containing block an app's own absolutely positioned
@@ -123,7 +122,6 @@
        the self-alignment with it, so the gap stays on the side facing the trigger
        and the panel stays flush with one of its edges. */
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     /* At least as wide as the trigger. */
     min-width: anchor-size(inline, 0px);
@@ -519,7 +517,6 @@
     justify-self: start;
     align-self: start;
     position-try-fallbacks: flip-block;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     min-inline-size: 13.75rem;
     max-block-size: 16rem;

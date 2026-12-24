@@ -434,7 +434,7 @@ that you may not redistribute them as a standalone icon pack, or use one as a lo
 
 The shell, sidebar, header and user widget are CSS classes, like everything else. There is no
 `<AppShell>` and there will not be one — copy the markup from the catalogue's
-[Shell and nav](https://www.sedna-ui.com/frame) page.
+[Shell](https://www.sedna-ui.com/frame) page.
 
 One thing markup cannot express is which navigation link is the current page. The package supplies it:
 
@@ -534,8 +534,8 @@ frame-ancestors 'none'
   `<dialog>` is `command="show-modal" commandfor="id"` and `command="close" commandfor="id"` — the
   browser's own, with nothing to wire — and the reconnect and error bars use `data-status-action`. Any
   other call into `sednaUi` is made from the app's own script file or, in Blazor, from an `@onclick`.
-- The catalogue serves exactly this policy, with a nonce of its own for each response and its one
-  photograph host added to `img-src`, and a test fails on any violation of it on any page.
+- The catalogue serves exactly this policy, with a nonce of its own for each response, and a test fails on
+  any violation of it on any page.
 - `object-src 'self'` is for a PDF drawn in an `<object>`, as the PDF frame does. An app that shows none sets it to `'none'`.
 - `wss:` is the interactive server circuit; name the host instead of the scheme where it is known.
 - `img-src data: blob:` is for an image pasted into the rich-text editor before the app has stored it.
@@ -585,7 +585,7 @@ Then copy the block in [`CLAUDE.consuming-app.md`](CLAUDE.consuming-app.md) into
 
 The package carries the tooling an app runs against its own files, matched to the installed version. In a
 restored package they sit under `~/.nuget/packages/sedna.ui/<version>/`; the catalogue's
-[Upgrading and tooling](https://www.sedna-ui.com/tooling) page has every snippet.
+[Upgrade tools](https://www.sedna-ui.com/tooling) page has every snippet.
 
 - **The class check** runs in the app's build with no setup. Each build reads the app's markup,
   stylesheets, C# and scripts for the names a release renamed or removed (classes, tokens, attributes,

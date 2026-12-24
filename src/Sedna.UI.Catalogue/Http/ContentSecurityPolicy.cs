@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Sedna.UI.Catalogue.Mcp;
-using Sedna.UI.Catalogue.Navigation;
 
 namespace Sedna.UI.Catalogue.Http;
 
@@ -14,10 +13,6 @@ namespace Sedna.UI.Catalogue.Http;
 /// Read from the documentation rather than retyped, so the policy an app copies is the policy the
 /// site runs — and every page, example and script of the site is then held to it by
 /// <c>ContentSecurityPolicyTests</c>, which fails on any <c>securitypolicyviolation</c>.
-/// </para>
-/// <para>
-/// One difference, and it is the site's own: a photograph is the one thing the catalogue loads from
-/// another host (<see cref="CatalogueLinks.PhotoHost"/>), so <c>img-src</c> names that host too.
 /// </para>
 /// </remarks>
 internal static class ContentSecurityPolicy
@@ -66,9 +61,7 @@ internal static class ContentSecurityPolicy
 
         var directives = match.Groups["policy"].Value
             .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Select(d => Regex.Replace(d, @"\s+", " "))
-            // The site's own photographs, from the one host it may load them from.
-            .Select(d => d.StartsWith("img-src ", StringComparison.Ordinal) ? $"{d} https://{CatalogueLinks.PhotoHost}" : d);
+            .Select(d => Regex.Replace(d, @"\s+", " "));
 
         return string.Join("; ", directives);
     }

@@ -45,6 +45,29 @@ public class NavigationTests
             + string.Join(", ", dead.Select(p => p.Route)));
     }
 
+    /// <summary>In a list of pages the icon is what the eye finds first, so two pages do not share one.</summary>
+    [Fact]
+    public void No_two_pages_share_an_icon()
+    {
+        var shared = CataloguePages.All.GroupBy(p => p.Icon, StringComparer.Ordinal).Where(g => g.Count() > 1)
+            .Select(g => $"{g.Key}: {string.Join(", ", g.Select(p => p.Route))}").ToList();
+        Assert.True(shared.Count == 0, "These pages share an icon: " + string.Join("; ", shared));
+    }
+
+    /// <summary>A moved address redirects for old links; the site's own markup writes the new one.</summary>
+    [Fact]
+    public void No_example_or_page_links_to_a_moved_address()
+    {
+        var links = new System.Text.RegularExpressions.Regex("href=\"(?<route>/[^\"#?]*)");
+        var old = Directory.EnumerateFiles(CatalogueAssets.AppDir, "*.razor", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .SelectMany(f => links.Matches(File.ReadAllText(f))
+                .Where(m => CataloguePages.Moved.ContainsKey(m.Groups["route"].Value))
+                .Select(m => $"{Path.GetFileName(f)}: {m.Groups["route"].Value}"))
+            .ToList();
+        Assert.True(old.Count == 0, "These links go to an address that moved: " + string.Join("; ", old));
+    }
+
     [Fact]
     public void Every_page_has_a_label_an_icon_and_a_blurb()
     {

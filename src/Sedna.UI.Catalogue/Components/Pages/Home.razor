@@ -14,11 +14,24 @@
 
 <div class="cat-hero-rule"></div>
 
+<div class="cat-install">
+    <CatCode Source="dotnet add package Sedna.UI" Label="Install the package" />
+</div>
+
 <div class="cat-actions">
     <a class="btn btn--lg btn--brand btn--solid" href="/getting-started"><span>Get started</span> <i class="ri-arrow-right-line"></i></a>
-    <a class="btn btn--lg" href="/frame"><i class="ri-side-bar-line"></i> <span>Browse the classes</span></a>
+    <a class="btn btn--lg" href="/#pages"><i class="ri-layout-grid-line"></i> <span>Browse the pages</span></a>
     <CatLink Class="btn btn--lg" Href="@CatalogueLinks.NuGet"><i class="ri-box-3-line"></i> <span>NuGet</span></CatLink>
 </div>
+
+@* What an app looks like, drawn by the library itself: it follows the reader's theme, and
+   its markup is under it. *@
+<CatExample TExample="Examples.Home.OrdersToday" Title="App page" Shell="Overview">
+    <p>
+        Plain HTML and the library&rsquo;s classes, live on this page. The buttons at the top of the
+        site change its theme, density and direction with everything else.
+    </p>
+</CatExample>
 
 @* Why this and not a component library or utility CSS — the same argument, in the same
    order, as the opening of README.md. The MCP server is one of the four points rather
@@ -41,7 +54,7 @@
             </div>
         </div>
         <div class="cat-point">
-            <span class="cat-tile-ic"><i class="ri-cursor-line"></i></span>
+            <span class="cat-tile-ic"><i class="ri-flashlight-line"></i></span>
             <div class="cat-point-text">
                 <strong>The behaviour comes with it</strong>
                 <span>
@@ -74,7 +87,7 @@
 </div>
 
 @* The pitch above is about the library; everything below is the catalogue. *@
-<hr class="cat-divider" />
+<hr class="cat-divider" id="pages" />
 
 @foreach (var heading in Headings)
 {

@@ -1,5 +1,4 @@
 using Sedna.UI.Catalogue.Http;
-using Sedna.UI.Catalogue.Navigation;
 
 namespace Sedna.UI.Catalogue.Tests;
 
@@ -15,13 +14,13 @@ public class ContentSecurityPolicyParseTests
     }
 
     [Fact]
-    public void The_block_is_read_as_one_line_and_names_the_photo_host_in_img_src()
+    public void The_block_is_read_as_one_line()
     {
         var policy = ContentSecurityPolicy.Parse(
             "A policy for a Blazor Web App on Sedna.UI\n\n```text\ndefault-src 'self';\n  img-src 'self' data:;\n  script-src 'self' 'nonce-{nonce}'\n```\n");
 
         Assert.Equal(
-            $"default-src 'self'; img-src 'self' data: https://{CatalogueLinks.PhotoHost}; script-src 'self' 'nonce-{{nonce}}'",
+            "default-src 'self'; img-src 'self' data:; script-src 'self' 'nonce-{nonce}'",
             policy);
     }
 }

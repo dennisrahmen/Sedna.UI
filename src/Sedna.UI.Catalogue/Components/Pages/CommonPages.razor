@@ -98,20 +98,18 @@
         <a href="/state-art">The full set is on State art</a>.
     </p>
 
-    <div class="card">
-        <table class="table">
-            <thead>
-                <tr><th>Page</th><th>Shell</th><th>Drawing</th><th>Primary action</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Access denied</td><td><code>.auth-layout</code></td><td><code>#sedna-state-no-access</code></td><td>Request the role</td></tr>
-                <tr><td>Not found</td><td><code>.layout</code> &rarr; <code>.page</code></td><td><code>#sedna-state-not-found</code></td><td>Search for the reference</td></tr>
-                <tr><td>Server error</td><td><code>.auth-layout</code></td><td><code>#sedna-state-server-error</code></td><td>Try again</td></tr>
-                <tr><td>Session expired</td><td><code>.auth-layout</code></td><td><code>#sedna-state-session-expired</code></td><td>Sign in</td></tr>
-                <tr><td>Maintenance</td><td><code>.auth-layout</code></td><td><code>#sedna-state-maintenance</code></td><td>Check again</td></tr>
-            </tbody>
-        </table>
-    </div>
+    <CatTable>
+        <thead>
+            <tr><th>Page</th><th>Shell</th><th>Drawing</th><th>Primary action</th></tr>
+        </thead>
+        <tbody>
+            <tr><td data-label="Page">Access denied</td><td data-label="Shell"><code>.auth-layout</code></td><td data-label="Drawing"><code>#sedna-state-no-access</code></td><td data-label="Primary action">Request the role</td></tr>
+            <tr><td data-label="Page">Not found</td><td data-label="Shell"><code>.layout</code> &rarr; <code>.page</code></td><td data-label="Drawing"><code>#sedna-state-not-found</code></td><td data-label="Primary action">Search for the reference</td></tr>
+            <tr><td data-label="Page">Server error</td><td data-label="Shell"><code>.auth-layout</code></td><td data-label="Drawing"><code>#sedna-state-server-error</code></td><td data-label="Primary action">Try again</td></tr>
+            <tr><td data-label="Page">Session expired</td><td data-label="Shell"><code>.auth-layout</code></td><td data-label="Drawing"><code>#sedna-state-session-expired</code></td><td data-label="Primary action">Sign in</td></tr>
+            <tr><td data-label="Page">Maintenance</td><td data-label="Shell"><code>.auth-layout</code></td><td data-label="Drawing"><code>#sedna-state-maintenance</code></td><td data-label="Primary action">Check again</td></tr>
+        </tbody>
+    </CatTable>
 
     <p>
         Sign-in itself is not on this list because it is not a state — it is a form, and it belongs in an

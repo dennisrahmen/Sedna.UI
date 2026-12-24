@@ -105,6 +105,27 @@ public class LongContentsTests : ScriptTestBase
         await WaitInView(page, "l0");
     }
 
+    /// <summary>
+    /// Focus on a link moves the page a little as well, as it does for anything that sticks, and the list
+    /// used to follow the page back to the section being read, with the focused link out of view.
+    /// </summary>
+    [Fact]
+    public async Task A_focused_link_stays_in_view_while_the_page_moves()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(Fixture());
+        await ScrollTo(page, "s9-1");
+        await WaitFor(page, "l9-1");
+        await WaitInView(page, "l9-1");
+        await Js.ScrollAtRest(page, "#toc");
+
+        await page.Locator("#l0").FocusAsync();
+        await ScrollTo(page, "s11-1");
+        await WaitFor(page, "l11-1");
+        await Js.ScrollAtRest(page, "#toc");
+        await WaitInView(page, "l0");
+    }
+
     [Fact]
     public async Task Stacked_above_the_page_the_contents_is_as_long_as_its_list()
     {

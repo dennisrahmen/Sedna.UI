@@ -12,7 +12,7 @@ on screen?**
 
 **Tier 1 — the frame.** Shell, sidebar and nav, header, bottom bar, user widget, drawer, modal shell.
 Each part is a component of its own: the app writes the parts it needs and combines them as it likes.
-The catalogue's Shell & nav page shows finished combinations to start from.
+The catalogue's Shell page shows finished combinations to start from.
 
 **Tier 2 — the paint.** Tables, forms, cards, badges, buttons, panels, alerts. The app writes plain HTML
 and applies the classes.
@@ -23,7 +23,7 @@ The app writes everything around a surface — its toolbar, legend, filters, men
 tier 2 markup, and hands the surface its data.
 
 **Tiers 1 and 2 are CSS classes, and nothing else.** Do not add a `<DataTable>`, a `<Card>` or an
-`<AppShell>` — the frame is markup on the catalogue's Shell & nav page, copied like everything else.
+`<AppShell>` — the frame is markup on the catalogue's Shell page, copied like everything else.
 Adding UI means adding classes and a catalogue page.
 
 **Tier 3 has a contract instead of exceptions.** The surfaces, how each reaches a page, and the rules
