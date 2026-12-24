@@ -67,6 +67,14 @@ public class SiteShellTests(CatalogueAppFixture app)
         await page.Keyboard.PressAsync("Escape");
         await drawer.WaitForAsync(new() { State = WaitForSelectorState.Hidden });
         Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement.classList.contains('cat-burger')"));
+
+        // The search is a dialog on a phone, and gives the focus back the same way.
+        await page.Locator("[data-cat-search]").ClickAsync();
+        var palette = page.Locator("dialog.palette");
+        await palette.WaitForAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await palette.WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+        Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement.matches('[data-cat-search]')"));
         await page.CloseAsync();
     }
 

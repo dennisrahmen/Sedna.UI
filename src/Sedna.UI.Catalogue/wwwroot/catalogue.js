@@ -178,8 +178,13 @@ window.sednaUiCatalogue = (function () {
 
     document.addEventListener('click', function (e) {
         if (!(e.target instanceof Element)) return;
-        if (e.target.closest('[commandfor="cat-nav"]')) navOpen = true;
-        if (e.target.closest('[data-cat-search]')) openPalette();
+        var opener = e.target.closest('[commandfor="cat-nav"], [data-cat-search]');
+        if (!opener) return;
+        // A closed dialog gives the focus back to what had it, and Safari gives a button
+        // that is clicked none.
+        opener.focus();
+        if (opener.hasAttribute('data-cat-search')) openPalette();
+        else navOpen = true;
     });
 
     /* ── Appearance ───────────────────────────────────────────────────────
