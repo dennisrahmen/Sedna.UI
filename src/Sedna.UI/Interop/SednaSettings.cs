@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace Sedna.UI;
@@ -12,21 +13,23 @@ namespace Sedna.UI;
 /// deliberate: one writer for the document, one path into the state, and a setter that fails in
 /// the browser therefore cannot leave C# believing it succeeded.
 /// </remarks>
-internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
+internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable, IDisposable
 {
     private readonly ISednaUi _ui;
     private readonly IJSRuntime _js;
+    private readonly ILogger<SednaSettings>? _log;
 
     private DotNetObjectReference<SednaSettings>? _self;
     private int _watcher;
     private Task? _starting;
     private bool _disposed;
 
-    public SednaSettings(ISednaUi ui, IJSRuntime jsRuntime, SednaUiOptions options)
+    public SednaSettings(ISednaUi ui, IJSRuntime jsRuntime, SednaUiOptions options, ILogger<SednaSettings>? logger = null)
     {
         _ui = ui ?? throw new ArgumentNullException(nameof(ui));
         _js = jsRuntime ?? throw new ArgumentNullException(nameof(jsRuntime));
         ArgumentNullException.ThrowIfNull(options);
+        _log = logger;
 
         // The theme with nothing stored is the app's default, not the built-in name: until
         // StartAsync this is what a settings UI draws from, and reporting "sedna" to an app
@@ -60,7 +63,10 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
         var self = _self = DotNetObjectReference.Create(this);
         try
         {
-            _watcher = await _js.InvokeAsync<int>("sednaUi.watchSettings", self);
+            // The settings come with the number, so a change made since the read above is not missed.
+            var watch = await _js.InvokeAsync<SettingsWatch>("sednaUi.watchSettings", self);
+            _watcher = watch.Id;
+            Current = watch.Settings ?? Current;
         }
         catch
         {
@@ -79,8 +85,37 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
         // After the watcher, so a change arriving between the read and the subscription is
         // not announced as if it were the initial state — and announced at all, because a
         // component that subscribed before calling this has not yet seen a single value.
-        Changed?.Invoke(Current);
+        Announce();
     }
+
+    /// <summary>What <c>sednaUi.watchSettings</c> answers.</summary>
+    internal sealed record SettingsWatch(int Id, SednaUiSettings? Settings);
+
+    /// <summary>
+    /// Tells every subscriber. One that throws is logged and the rest are still told: an exception
+    /// answered to the browser would look like a listener that is gone.
+    /// </summary>
+    private void Announce()
+    {
+        if (Changed is not { } changed) return;
+        foreach (var handler in changed.GetInvocationList().Cast<Action<SednaUiSettings>>())
+        {
+            try
+            {
+                handler(Current);
+            }
+#pragma warning disable CA1031 // The app's own handler: whatever it throws, the others are told.
+            catch (Exception ex)
+#pragma warning restore CA1031
+            {
+                if (_log is not null) HandlerFailed(_log, ex);
+            }
+        }
+    }
+
+    private static readonly Action<ILogger, Exception?> HandlerFailed = LoggerMessage.Define(
+        LogLevel.Error, new EventId(1, nameof(HandlerFailed)),
+        "A handler of ISednaSettings.Changed threw. The settings are applied and the other handlers were told.");
 
     /// <summary>Called from JavaScript whenever the applied settings change.</summary>
     /// <remarks>
@@ -95,7 +130,7 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
 
         Current = settings;
         IsLive = true;
-        Changed?.Invoke(settings);
+        Announce();
     }
 
     public Task SetThemeAsync(string theme)
@@ -163,6 +198,18 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable
     {
         _disposed = true;
         return StopAsync();
+    }
+
+    /// <summary>
+    /// For a scope disposed with <c>using</c>. No call to the browser, which could not be awaited:
+    /// the script drops a listener whose .NET object is gone at the next change.
+    /// </summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        _watcher = 0;
+        _self?.Dispose();
+        _self = null;
     }
 
     private async ValueTask StopAsync()

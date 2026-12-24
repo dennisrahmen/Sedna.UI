@@ -1,0 +1,10 @@
+{
+  "release": "0.14.0",
+  "from": "0.13.0",
+  "about": "A confirmation is a dialog the app writes.",
+  "changes": [
+    { "kind": "csharp", "old": "ISednaUi.ConfirmAsync", "removed": "Write a <dialog class=\"modal\"> in the page and await it with ShowModalAsync; /modal has a confirmation from C#." },
+    { "kind": "csharp", "old": "SednaUi.ConfirmAsync", "removed": "Write a <dialog class=\"modal\"> in the page and await it with ShowModalAsync; /modal has a confirmation from C#." },
+    { "kind": "script", "old": "sednaUi.confirm", "removed": "Write a <dialog class=\"modal\"> in the page and await sednaUi.modal.show with its id." }
+  ]
+}

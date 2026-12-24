@@ -273,8 +273,8 @@ public class ExampleSourceTests
         // `#top` with no element of that id is the top of the page, to a browser and to
         // 29-fragment.js alike, so it resolves wherever the markup is pasted.
         var shipped = new HashSet<string>(StringComparer.Ordinal) { "top" };
-        foreach (var sprite in new[] { SednaStateArt.Sprite, SednaMochi.Sprite })
-            foreach (Match m in Regex.Matches(sprite, "<symbol id=\"([a-z-]+)\""))
+        foreach (var file in Directory.GetFiles(Path.Combine(Assets.RepoRoot, "src", "Sedna.UI", "StateArt"), "*.svg"))
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), "<symbol id=\"([a-z-]+)\""))
                 shipped.Add(m.Groups[1].Value);
 
         var problems = new List<string>();

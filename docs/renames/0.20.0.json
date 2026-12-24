@@ -1,0 +1,32 @@
+{
+  "release": "0.20.0",
+  "from": "0.19.0",
+  "about": "The stylesheet no longer dresses the toolbar, pickers and tooltip Quill draws.",
+  "changes": [
+    { "kind": "class", "old": "ql-action", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-color-picker", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-direction", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-editing", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-even", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-expanded", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-fill", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-flip", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-icon-picker", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-picker", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-picker-item", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-picker-label", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-picker-options", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-preview", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-remove", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-selected", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-stroke", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-stroke-miter", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-thin", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-tooltip", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "class", "old": "ql-transparent", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "token", "old": "--editor-link-edit", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "token", "old": "--editor-link-open", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "token", "old": "--editor-link-remove", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." },
+    { "kind": "token", "old": "--editor-link-save", "removed": "Write the library's own editor: [data-editor] with a toolbar of the app's, as docs/editor.md shows." }
+  ]
+}

@@ -1,0 +1,13 @@
+/* .btn-go in a comment */
+.myapp-list .btn-go:hover { box-shadow: var(--shadow-flyout); }
+.btn.btn--solid.btn-go { color: var(--gone-gap); }
+section.btn-go > .badge-warn, .my-btn-go, .btn-go-x { gap: .5em; }
+[class~="btn-go"], [class~='btn-sm'] { gap: 0; }
+[class*="btn-go"] { gap: 0; }
+[class*="btn-"] { gap: 0; }
+.tab.tab--active, .tab:not(.tab--active) { gap: 0; }
+.th-filter--active i { gap: 0; }
+.nav-link.active, .myapp-nav a.active { gap: 0; }
+.myapp { background: url(img/icon.btn-go.png); --scrollbar-hover: red; }
+[data-output-follow]:hover, .file-item[data-state="ok"] { gap: 0; }
+.card-grid { gap: 0; }

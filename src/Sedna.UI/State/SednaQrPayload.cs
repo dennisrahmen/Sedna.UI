@@ -50,6 +50,7 @@ public static class SednaQrPayload
     /// A web address: <c>https://example.com/pair/7Q4K</c>. The text itself; a phone offers to
     /// open it.
     /// </summary>
+    /// <param name="url">The address, with its scheme.</param>
     /// <exception cref="ArgumentException">The address is not an absolute URL.</exception>
     public static string Url(string url)
     {
@@ -107,21 +108,25 @@ public static class SednaQrPayload
     /// An e-mail to write: <c>mailto:support@example.com?subject=Pairing&amp;body=…</c>. Percent-encoded
     /// as RFC 6068 says.
     /// </summary>
+    /// <param name="address">Who it goes to: one address, or several separated by commas.</param>
+    /// <param name="subject">The subject.</param>
+    /// <param name="body">The text.</param>
+    /// <param name="cc">Who gets a copy: one address, or several separated by commas.</param>
     public static string Email(string address, string? subject = null, string? body = null, string? cc = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(address);
-        var sb = new StringBuilder("mailto:").Append(MailAddress(address));
+        var sb = new StringBuilder("mailto:").Append(MailAddresses(address));
         var sep = '?';
-        void Add(string name, string? value)
+        void Add(string name, string? encoded)
         {
-            if (string.IsNullOrEmpty(value)) return;
-            sb.Append(sep).Append(name).Append('=').Append(Percent(value));
+            if (string.IsNullOrEmpty(encoded)) return;
+            sb.Append(sep).Append(name).Append('=').Append(encoded);
             sep = '&';
         }
 
-        Add("cc", cc is null ? null : MailAddress(cc));
-        Add("subject", subject);
-        Add("body", body);
+        Add("cc", string.IsNullOrWhiteSpace(cc) ? null : MailAddresses(cc));
+        Add("subject", subject is null ? null : Percent(subject));
+        Add("body", body is null ? null : Percent(body));
         return sb.ToString();
     }
 
@@ -129,6 +134,7 @@ public static class SednaQrPayload
     /// A number to call: <c>tel:+4930123456</c>. Spaces, dashes, dots and brackets are dropped,
     /// and so is the <c>(0)</c> after a country code; write the country code with its <c>+</c>.
     /// </summary>
+    /// <param name="number">The number.</param>
     /// <exception cref="ArgumentException">The number holds anything but digits and the usual separators.</exception>
     public static string Phone(string number) => "tel:" + Digits(number, nameof(number));
 
@@ -136,6 +142,8 @@ public static class SednaQrPayload
     /// A text message to send: <c>sms:+4930123456?body=…</c> (RFC 5724), which iOS and Android
     /// both open in their messages app.
     /// </summary>
+    /// <param name="number">Who it goes to.</param>
+    /// <param name="message">The text.</param>
     public static string Sms(string number, string? message = null)
     {
         var sb = new StringBuilder("sms:").Append(Digits(number, nameof(number)));
@@ -179,6 +187,15 @@ public static class SednaQrPayload
     /// A contact as a vCard 3.0, which carries what a MeCard cannot — an organisation and a job
     /// title — at the price of a larger code. Lines end in CR LF, as the format says.
     /// </summary>
+    /// <param name="givenName">The first name.</param>
+    /// <param name="familyName">The family name.</param>
+    /// <param name="organisation">The company or organisation.</param>
+    /// <param name="title">The job title.</param>
+    /// <param name="phone">A phone number.</param>
+    /// <param name="email">An e-mail address.</param>
+    /// <param name="url">A web address.</param>
+    /// <param name="address">A postal address, on one line.</param>
+    /// <param name="note">A note.</param>
     public static string VCard(string givenName, string? familyName = null, string? organisation = null, string? title = null,
         string? phone = null, string? email = null, string? url = null, string? address = null, string? note = null)
     {
@@ -311,9 +328,12 @@ public static class SednaQrPayload
         return sb.ToString();
     }
 
-    /// <summary>An address in a <c>mailto:</c>: its characters left as they are but those a URI cannot hold.</summary>
-    private static string MailAddress(string address) => Uri.EscapeDataString(address.Trim())
-        .Replace("%40", "@", StringComparison.Ordinal);
+    /// <summary>
+    /// The addresses in a <c>mailto:</c>, separated by a comma that stays one: encoded, it would be
+    /// part of an address.
+    /// </summary>
+    private static string MailAddresses(string addresses) => string.Join(',',
+        addresses.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Percent));
 
     private static string Percent(string value) => Uri.EscapeDataString(value).Replace("%40", "@", StringComparison.Ordinal);
 }

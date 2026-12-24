@@ -98,7 +98,7 @@
     "page": "/empty-state",
     "useFor": "A view with nothing to show, or nothing yet: saying which kind of empty it is, or that it failed, and giving the one action that resolves it.",
     "combineWith": [
-      { "page": "/state-art#thirteen-states", "how": "The drawing above the title names the state at a glance; a state icon takes its place where the missing thing has a glyph." },
+      { "page": "/state-art#state-illustrations", "how": "The drawing above the title names the state at a glance; a state icon takes its place where the missing thing has a glyph." },
       { "page": "/card", "how": "Inside the card of the panel it stands for, in the content's place, with the card's head still above it." },
       { "page": "/table#nothing-found-and-refreshing", "how": "In a table, in one full-width row under the real headings." },
       { "page": "/list#nothing-in-it", "how": "In a list, in the place of its rows." },

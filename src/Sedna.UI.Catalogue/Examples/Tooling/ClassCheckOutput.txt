@@ -1,4 +1,6 @@
 $ dotnet build
-Pages/Orders.razor(14,22,14,28): Sedna.UI warning SEDNAUI001: Sedna.UI 0.28.0 renamed the class 'btn-go' to 'btn--go btn--solid'. Replace the whole class, never a prefix: tooling/rename-classes.py in the package does it.
-Pages/Orders.razor(31,18,31,27): Sedna.UI warning SEDNAUI002: Sedna.UI 0.17.0 removed the class 'card-grid' with no rename, so it styles nothing. The release notes say what to use instead.
-wwwroot/css/app.css(8,15,8,23): Sedna.UI warning SEDNAUI001: Sedna.UI 0.28.0 renamed the class 'badge-sm' to 'badge--sm'. Replace the whole class, never a prefix: tooling/rename-classes.py in the package does it.
+Pages/Orders.razor(14,22,14,28): Sedna.UI warning SEDNAUI001: Sedna.UI 0.28.0 renamed the class 'btn-go' to 'btn--go btn--solid'. tooling/rename-classes.py in the package converts an app's files.
+Pages/Orders.razor(31,18,31,27): Sedna.UI warning SEDNAUI002: Sedna.UI 0.32.0 removed the class 'tree-leaf'. Write a <ul class="tree" role="tree"> of <li role="treeitem">, each with a .tree-row, as on /tree.
+Pages/Orders.razor(40,20,40,26): Sedna.UI warning SEDNAUI003: 'badge-' is completed at run time. Sedna.UI 0.28.0 renamed the class 'badge-cyan' to 'badge--cyan'. Check by hand what it can become.
+
+$ dotnet build -warnaserror "-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003"

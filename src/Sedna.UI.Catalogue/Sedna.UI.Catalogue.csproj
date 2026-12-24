@@ -109,4 +109,10 @@
     <ProjectReference Include="..\Sedna.UI\Sedna.UI.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- What the class check in an app's build reads the rename maps and an app's files with, so the
+         MCP server gives the same answer in the same words. -->
+    <Compile Include="..\Sedna.UI\Tooling\*.cs" LinkBase="Tooling" />
+  </ItemGroup>
+
 </Project>

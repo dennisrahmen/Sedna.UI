@@ -1,0 +1,9 @@
+{
+  "release": "0.13.0",
+  "from": "0.12.0",
+  "about": "The label and hint of a switch are those of every choice control.",
+  "changes": [
+    { "kind": "class", "old": "switch-text", "new": ["choice-text"] },
+    { "kind": "class", "old": "switch-hint", "new": ["choice-hint"] }
+  ]
+}

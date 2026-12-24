@@ -198,6 +198,7 @@ public static class SednaGraphTone
 {
     /// <summary>The categorical series <paramref name="n"/>, 1 to 6 — the brand is 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="n"/> is not 1 to 6.</exception>
+    /// <param name="n">The number of the series, 1 to 6.</param>
     public static string Series(int n) => n is >= 1 and <= 6
         ? n.ToString(System.Globalization.CultureInfo.InvariantCulture)
         : throw new ArgumentOutOfRangeException(nameof(n), n, "A series is 1 to 6.");

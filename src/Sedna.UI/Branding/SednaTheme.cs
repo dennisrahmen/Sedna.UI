@@ -1,7 +1,9 @@
+using System.Text.RegularExpressions;
+
 namespace Sedna.UI;
 
 /// <summary>
-/// A named theme — eight main colours, reachable at <c>[data-theme="&lt;name&gt;"]</c>.
+/// A named theme — main colours, reachable at <c>[data-theme="&lt;name&gt;"]</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -14,7 +16,7 @@ namespace Sedna.UI;
 /// has both variants because they read the same main colours.
 /// </para>
 /// </remarks>
-public sealed class SednaTheme
+public sealed partial class SednaTheme
 {
 /// <summary>The theme name, matched against <c>data-theme</c>.</summary>
     public string Name { get; }
@@ -62,14 +64,25 @@ public sealed class SednaTheme
         ArgumentNullException.ThrowIfNull(roles, parameter);
         foreach (var (name, value) in roles)
         {
-            if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^--[a-z][a-z0-9-]*$"))
+            if (!TokenName().IsMatch(name))
                 throw new ArgumentException($"\"{name}\" is not a token name such as --card-bg.", parameter);
-            if (!System.Text.RegularExpressions.Regex.IsMatch(value, "^(#[0-9A-Fa-f]{3,8}|var\\(--[a-z][a-z0-9-]*\\))$"))
+            if (!RoleValue().IsMatch(value))
                 throw new ArgumentException(
                     $"{name}: \"{value}\" is neither a hex colour nor a ramp step such as var(--navy-950).", parameter);
         }
         return new Dictionary<string, string>(roles, StringComparer.Ordinal);
     }
+
+    // \z and not $, which also matches before a line break at the end.
+    [GeneratedRegex(@"^--[a-z][a-z0-9-]*\z")]
+    private static partial Regex TokenName();
+
+    // Three, four, six or eight digits: with another number the browser drops the declaration without a word.
+    [GeneratedRegex(@"^(?:#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})|var\(--[a-z][a-z0-9-]*\))\z")]
+    private static partial Regex RoleValue();
+
+    [GeneratedRegex(@"^[A-Za-z0-9_-]+\z")]
+    private static partial Regex ThemeName();
 
     /// <summary>Builds a theme.</summary>
     /// <param name="name">The theme name, matched against <c>data-theme</c>.</param>
@@ -80,7 +93,7 @@ public sealed class SednaTheme
         // Written into a selector inside a <style> block ([data-theme="…"]), so only what a
         // theme name needs: letters, digits, '-' and '_'. Anything else could end the
         // attribute selector, the rule or the style element.
-        if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[A-Za-z0-9_-]+$"))
+        if (!ThemeName().IsMatch(name))
             throw new ArgumentException(
                 $"A theme name may hold only letters, digits, '-' and '_'; \"{name}\" does not.", nameof(name));
         Name = name;

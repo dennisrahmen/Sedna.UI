@@ -1,17 +1,24 @@
 $ python3 -I ~/.nuget/packages/sedna.ui/0.28.0/tooling/rename-classes.py --from 0.27.0 --dry-run .
 --- ./Components/Pages/Orders.razor
 +++ ./Components/Pages/Orders.razor
-@@ -12,3 +12,3 @@
-     <div class="toolbar">
--        <button class="btn btn-go @(_sending ? "sedna-busy" : null)" type="submit">Send</button>
-+        <button class="btn btn--go btn--solid @(_sending ? "sedna-busy" : null)" type="submit">Send</button>
-     </div>
+@@ -3,6 +3,6 @@
+ 
+ <h1 id="orders">Orders</h1>
+ <div class="toolbar">
+-    <button class="btn btn-go @(_sending ? "sedna-busy" : null)" type="submit">Send</button>
++    <button class="btn btn--go btn--solid @(_sending ? "sedna-busy" : null)" type="submit">Send</button>
+     <span class="badge badge-@_tone">@_state</span>
+ </div>
 --- ./wwwroot/css/app.css
 +++ ./wwwroot/css/app.css
-@@ -7 +7 @@
+@@ -1 +1 @@
 -.orders-summary .badge-sm { margin-inline-start: var(--space-2); }
 +.orders-summary .badge--sm { margin-inline-start: var(--space-2); }
-2 classes would change in 2 files (renames of 0.28.0).
+
+To do by hand:
+./Components/Pages/Orders.razor:7:24: 'badge-' is completed at run time. Sedna.UI 0.28.0 renamed the class 'badge-cyan' to 'badge--cyan'. Check by hand what it can become.
+2 names would change in 2 files (releases 0.28.0); 1 place to do by hand.
 
 $ python3 -I ~/.nuget/packages/sedna.ui/0.28.0/tooling/rename-classes.py --from 0.27.0 .
-2 classes changed in 2 files (renames of 0.28.0).
+…
+2 names changed in 2 files (releases 0.28.0); 1 place to do by hand.

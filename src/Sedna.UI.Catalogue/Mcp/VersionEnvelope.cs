@@ -15,6 +15,9 @@ internal sealed record Meta(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? InstalledVersion,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Warning);
 
+/// <summary>One release: its version, its day, and whether its notes list a breaking change.</summary>
+internal sealed record Release(string Version, string Date, bool Breaking);
+
 /// <summary>
 /// One <c>class-history.json</c>, parsed: the release each class, token, public C#
 /// member and example first shipped in, and null for one in no release.
@@ -40,6 +43,9 @@ internal sealed record HistoryMaps(
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, (string Since, string? Removed)>> Removed { get; init; } =
         new Dictionary<string, IReadOnlyDictionary<string, (string Since, string? Removed)>>();
+
+    /// <summary>Every release, oldest first. Empty for a file generated before they were listed.</summary>
+    public IReadOnlyList<Release> Releases { get; init; } = [];
 
     public static HistoryMaps Parse(JsonElement root)
     {
@@ -89,6 +95,10 @@ internal sealed record HistoryMaps(
             byMemberName)
         {
             Removed = removed,
+            Releases = root.TryGetProperty("releases", out var releases)
+                ? [.. releases.EnumerateArray().Select(r => new Release(
+                    r.GetProperty("version").GetString()!, r.GetProperty("date").GetString()!, r.GetProperty("breaking").GetBoolean()))]
+                : [],
         };
     }
 
@@ -174,6 +184,12 @@ internal sealed class VersionEnvelope
                 : _embedded.LatestRelease;
         }
     }
+
+    /// <summary>Every release either copy knows, oldest first.</summary>
+    public IEnumerable<Release> Releases =>
+        _embedded.Releases.Concat(_released.Current?.Releases ?? [])
+            .DistinctBy(r => r.Version, StringComparer.Ordinal)
+            .OrderBy(r => r.Version, Comparer<string>.Create(Compare));
 
     public string Commit { get; }
 

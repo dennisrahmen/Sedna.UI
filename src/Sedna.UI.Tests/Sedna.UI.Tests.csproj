@@ -38,6 +38,11 @@
     <Compile Include="..\Sedna.UI.Catalogue\Theming\CssColour.cs" Link="TestSupport\CssColour.cs" />
     <Compile Include="..\Sedna.UI.Catalogue\Theming\ColourPairs.cs" Link="TestSupport\ColourPairs.cs" />
     <ProjectReference Include="..\Sedna.UI\Sedna.UI.csproj" />
+    <!-- The class check's assembly: the tests run it in a build and read its answers. -->
+    <ProjectReference Include="..\Sedna.UI.Tooling\Sedna.UI.Tooling.csproj" />
+    <PackageReference Include="Microsoft.Build.Framework" Version="17.14.28" />
+    <!-- Files of a fixture app, not source of this project. -->
+    <Compile Remove="Packaging\RenameFixture\**" />
   </ItemGroup>
 
 </Project>

@@ -80,7 +80,6 @@ public class EditorInteropTests : BunitContext
         var sent = JsonSerializer.SerializeToNode(invocation.Arguments[2], Wire);
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(call.Args), sent),
             $"{call.Name} sent {sent?.ToJsonString()}, expected {call.Args}.");
-        Assert.NotNull(invocation.CancellationToken);
     }
 
     [Fact]

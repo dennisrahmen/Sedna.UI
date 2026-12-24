@@ -36,12 +36,14 @@ src/
     wwwroot/tokens/…tokens*.json      GENERATED from the token parts — do not edit
     Navigation/ActiveLink.cs          which link is the current page
     Interop/                          ISednaUi, ISednaGraphs, ISednaEditors — typed access to the browser API
+    Tooling/                          the class check's targets, and the map reader and scanner the check shares with the catalogue
+  Sedna.UI.Tooling/               the class check's MSBuild task; its assembly is packed under tasks/
   Sedna.UI.Catalogue/             the hosted catalogue and the MCP server
   Sedna.UI.Catalogue.Tests/       WebApplicationFactory + Kestrel + Playwright
   Sedna.UI.Tests/                 xUnit + bUnit
 assets/brand/                         icon, logo, favicon, social preview
 build/verify-package.sh               unpacks the .nupkg and asserts its contents
-build/release-inventory.sh            lists the classes and tokens a release adds
+build/release-inventory.sh            lists the classes, tokens and C# members a release adds and removes
 build/css-path.sh                     where the stylesheet lived at a given git ref
 docs/
 ```
@@ -306,7 +308,8 @@ not the CSS.
 - the DLL, stylesheet, both scripts, the package icon, README and LICENSE are present
 - the packed stylesheet still contains the token layer
 - a scoped-CSS bundle is present if any `.razor.css` exists
-- the app tooling is packed: the class check as `build/` and `buildTransitive/Sedna.UI.targets`, and under
+- the app tooling is packed: the class check as `build/` and `buildTransitive/Sedna.UI.targets` with its task
+  under `tasks/`, and under
   `tooling/` every rename map, the class history, `rename-classes.py`, the Stylelint config and the agent skill
 
 Static web assets can be dropped from a package without failing the build, and the result is a runtime
@@ -449,7 +452,7 @@ Abuse controls, all on `/mcp` alone:
 | Per-caller token bucket (fairness only) | 240 tokens, 120/minute, no queue |
 | `search` results | clamped to 25 |
 | `get_example` ids / `describe_class` names / `describe_api` names | 5 / 10 / 10 per call |
-| `check_markup` markup | 64 KB |
+| `check_markup` markup / `get_changes` usedNames | 64 KB |
 | `get_example` markup | 64 K characters an answer; one that no longer fits is cut at 8 K, on a tag boundary |
 | Request body | 256 KB |
 

@@ -47,8 +47,11 @@ A function does not cross the boundary; a handle does. Where a JavaScript member
 function, the C# member takes or returns data naming the same thing, and the script keeps the function
 in a table keyed by it.
 
-A call that waits on the reader passes a `CancellationToken`. Blazor applies a one-minute timeout to
-every interop call that does not.
+**A call that waits for a person or for work of any length takes a `CancellationToken`; every other call
+takes none.** Blazor stops an interop call after a minute, except one that is given a token, so a dialog,
+a file picker, a large graph's layout or an export takes one and waits as long as it has to, and a call that
+only changes something on the page takes none and cannot hang. `PublicSurfaceTests` names each call that
+takes one.
 
 ## The frame
 
@@ -759,7 +762,7 @@ What the flat list does not say:
 | `copyText` (the Clipboard API on a secure context, false elsewhere), `openTab` (http, https, relative — resolved against the document's base — and `blob:` addresses; false for any other and for an empty one, which `ISednaUi.OpenTabAsync` returns as a bool), `viewportWidth`, `scrollPageTop`, `timeZone` | Interop helpers. `scrollPageTop` resets `.page`, which is the only scroll container the frame has and therefore the one navigation leaves where it was. `timeZone()` reads the browser's IANA zone from `Intl` at call time — an id, never an offset, and null where the browser refuses |
 | `reveal(target, scrollPage)` | Scrolls an element, or the one with an id, to the upper third of the nearest ancestor that scrolls, and moves no focus. The page and every scroller further out move only with `scrollPage`. Sticky heads, `scroll-padding`, `scroll-margin` and a CSS zoom are reckoned with, one already standing there is left, and it jumps rather than glides under reduced motion. False when there is nothing to show. `ISednaUi.RevealAsync` |
 | `getItem`, `setItem` | `localStorage` access |
-| `watchSettings`, `unwatchSettings` | The Blazor bridge for `settings.onChange`: takes a `DotNetObjectReference` and returns an id to unwatch with. `ISednaSettings` is the C# side; nothing else should call these |
+| `watchSettings`, `unwatchSettings` | The Blazor bridge for `settings.onChange`: takes a `DotNetObjectReference` and returns `{ id, settings }`: the id to unwatch with, and the settings as they are now. A call .NET does not answer, because the connection is down, is made again with the settings of that moment. `ISednaSettings` is the C# side; nothing else should call these |
 | `requestNotify`, `notify`, `ping` | Desktop notifications and an audio ping |
 
 `ui._` also exists and is **private** — shared closure state the parts need. It may change in a patch.
@@ -829,7 +832,7 @@ page references one by id:
 
 ```html
 <svg class="state-art state-art--lg" aria-hidden="true">
-    <use href="#no-access" />
+    <use href="#sedna-state-no-access" />
 </svg>
 ```
 
@@ -959,8 +962,8 @@ honouring the read-only hint calls these without prompting.
 | `get_guide` | The design guide in `docs/design-guide/`: a goal's primary page, its parts, how they combine and what to avoid; a page's entry — use it for, combine with, not for, its goals; the list of principles, or one section; or the list of goals. |
 | `get_tokens` | The token export, as an ordered array of blocks. |
 | `get_integration_guide` | This repository's own documentation, verbatim: `host-page`, `branding`, `javascript`, `rules`, `graph`, `editor`, `charts` — and `upgrade`, every class each release renamed, from `docs/renames/`. |
-| `check_markup` | For markup an agent wrote: every class the stylesheet does not declare, with the nearest library class; every class a release renamed or removed, judged against the installed version; every class newer than it; every icon the font does not have. Classes only. |
-| `get_changes` | What two releases differ by: classes, tokens and public C# members added and removed, the renames, and each release between with its notes. Removals come from `build/class-history.sh`, which records the release that removed each name. |
+| `check_markup` | For markup an agent wrote: every class the stylesheet does not declare, with the nearest library class; every class, token, attribute, id or member a release renamed or removed, judged against the installed version; a class completed at run time that may be old; every class newer than the installed version; every icon the font does not have; every state illustration that does not exist. |
+| `get_changes` | What an upgrade asks of an app: the releases between the two, those with a breaking change marked; every name renamed or removed, with what to write now, from `docs/renames/`; how many classes, tokens and C# members were added, and which of them the app already uses. `build/class-history.sh` records the releases and what each added and removed. |
 | `describe_api` | A C# type or member's signatures, XML documentation, release and the examples using it, read by reflection and from the documentation file the library's build writes; a `sednaUi` member's row of the table under **JavaScript** above. |
 
 Nothing in the index is hand-listed. Examples come from the same embedded resources the pages render,

@@ -5,7 +5,7 @@ heights, motion durations and shadow geometry are carried over **unchanged**. Wh
 the neutral ramp moves from warm grey to navy-tinted slate, and the brand moves from a generic blue
 to Sedna Red.
 
-This document is the brand *and* how the library implements it. An app sets eight main colours and
+This document is the brand *and* how the library implements it. An app sets the main colours and
 every shade, text colour, edge, tint and ring is worked out from them with the contrast it needs (§2).
 Sedna's own colours are those main colours; the contrast floors are held by tests, not tabled here (§7.1).
 
@@ -91,7 +91,7 @@ leaving illustration and the mark itself with no documented value.
 
 ### 2.1 How they are worked out
 
-An app sets eight main colours and one categorical hue — `--base`, `--brand`, `--accent`, `--info`,
+An app sets the main colours and one categorical hue — `--base`, `--brand`, `--accent`, `--info`,
 `--go`, `--warn`, `--danger`, `--secret`, `--indigo` — and every ramp is worked out from its main colour
 in the stylesheet (`00-palette.css`), with relative colours. `SednaRamp.FromMain` is the same algorithm in
 C#, and `ColourFormulaTests` holds the two equal in Chromium and WebKit.

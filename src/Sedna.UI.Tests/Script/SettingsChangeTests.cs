@@ -138,20 +138,20 @@ public class SettingsChangeTests : ScriptTestBase
                 const calls = [];
                 const ref = { invokeMethodAsync: (name, s) => { calls.push(name + ':' + s.variant); } };
 
-                const id = window.sednaUi.watchSettings(ref);
+                const { id, settings } = window.sednaUi.watchSettings(ref);
                 window.sednaUi.settings.save('variant', 'light');
 
                 const removed = window.sednaUi.unwatchSettings(id);
                 window.sednaUi.settings.save('variant', 'dark');
 
                 const again = window.sednaUi.unwatchSettings(id);
-                return [id > 0, removed, again, calls.join('|')].join(' ');
+                return [id > 0, settings.variant, removed, again, calls.join('|')].join(' ');
             }
             """);
 
         // The id is real, the first unwatch removes it, the second reports nothing to remove, and
         // exactly one call was made — with the method name ISednaSettings declares.
-        Assert.Equal("true true false SettingsChanged:light", result);
+        Assert.Equal("true dark true false SettingsChanged:light", result);
     }
 
     [Fact]
@@ -175,6 +175,57 @@ public class SettingsChangeTests : ScriptTestBase
             """);
 
         Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public async Task A_change_no_answer_came_for_is_told_again_as_it_is_by_then()
+    {
+        if (NoBrowser) return;
+        var page = await Open("<div></div>");
+        await page.Clock.InstallAsync();
+        await page.Clock.PauseAtAsync(DateTime.UtcNow.AddMinutes(1));
+
+        // While a circuit's connection is down, Blazor neither answers a call nor refuses it.
+        await Js.Run(page, """
+            () => {
+                window.told = [];
+                window.connected = false;
+                window.sednaUi.watchSettings({ invokeMethodAsync: (name, s) => {
+                    window.told.push(s.variant);
+                    return window.connected ? Promise.resolve() : new Promise(() => {});
+                } });
+                window.sednaUi.settings.save('variant', 'light');
+                window.sednaUi.settings.save('variant', 'dark');
+                window.connected = true;
+            }
+            """);
+        await page.Clock.RunForAsync(6000);
+        await page.Clock.RunForAsync(600_000);
+
+        // Both changes as they happened, and the settings of now once more; an answer ends it.
+        Assert.Equal(["light", "dark", "dark"], await page.EvaluateAsync<string[]>("() => window.told"));
+    }
+
+    [Theory]
+    [InlineData("There is no tracked object with id '3'. Perhaps the DotNetObjectReference instance was already disposed.", 0)]
+    [InlineData("The settings could not be read.", 1)]
+    public async Task An_error_ends_the_watcher_and_is_said_once_unless_the_object_is_only_gone(string message, int said)
+    {
+        if (NoBrowser) return;
+        var page = await Open("<div></div>");
+        var result = await page.EvaluateAsync<int[]>("""
+            async message => {
+                let calls = 0, errors = 0;
+                console.error = () => errors++;
+                window.sednaUi.watchSettings({ invokeMethodAsync: () => { calls++; return Promise.reject(new Error(message)); } });
+                for (const variant of ['light', 'dark', 'light']) {
+                    window.sednaUi.settings.save('variant', variant);
+                    await new Promise(r => queueMicrotask(() => queueMicrotask(() => queueMicrotask(r))));
+                }
+                return [calls, errors];
+            }
+            """, message);
+        Assert.Equal([1, said], result);
     }
 
     [Fact]

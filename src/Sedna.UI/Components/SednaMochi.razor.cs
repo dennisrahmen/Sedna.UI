@@ -41,5 +41,5 @@ public partial class SednaMochi
     });
 
     /// <summary>The sprite's markup, for the component and for tests.</summary>
-    public static string Sprite => SpriteMarkup.Value;
+    internal static string Sprite => SpriteMarkup.Value;
 }

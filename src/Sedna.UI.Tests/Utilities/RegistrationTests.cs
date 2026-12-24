@@ -29,6 +29,21 @@ public class RegistrationTests
     }
 
     [Fact]
+    public async Task Every_service_can_be_disposed_with_its_scope_either_way()
+    {
+        var services = WithJsRuntime();
+        services.AddSednaUi();
+        await using var provider = services.BuildServiceProvider();
+        var types = services.Where(d => d.ServiceType.Assembly == typeof(ISednaUi).Assembly).Select(d => d.ServiceType).ToList();
+        Assert.Contains(typeof(ISednaSettings), types);
+
+        using (var scope = provider.CreateScope())
+            Assert.All(types, t => Assert.NotNull(scope.ServiceProvider.GetRequiredService(t)));
+        await using (var scope = provider.CreateAsyncScope())
+            Assert.All(types, t => Assert.NotNull(scope.ServiceProvider.GetRequiredService(t)));
+    }
+
+    [Fact]
     public void Registering_twice_does_not_produce_two_services()
     {
         var services = WithJsRuntime();

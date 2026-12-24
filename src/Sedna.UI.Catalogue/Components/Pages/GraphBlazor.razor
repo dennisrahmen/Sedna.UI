@@ -215,8 +215,8 @@
                 <tr><td><code>ExportAsync(id, format)</code></td><td>The whole drawing as SVG or PNG, as the file's bytes.</td><td>byte[]</td></tr>
                 <tr><td><code>DownloadAsync(id, format, fileName)</code></td><td>Saves it as a file, in the browser.</td><td>&mdash;</td></tr>
                 <tr><td><code>CollapseAsync(id, groupId)</code>, <code>ExpandAsync(id, groupId)</code></td><td>Folds or unfolds a group, or every group with null.</td><td>stats</td></tr>
-                <tr><td><code>SetDrawingAsync(id, on)</code></td><td>Drawing links by dragging between records.</td><td>&mdash;</td></tr>
-                <tr><td><code>SetHullsAsync(id, on)</code></td><td>The outlines around each <code>Group</code>.</td><td>&mdash;</td></tr>
+                <tr><td><code>SetDrawingAsync(id, enabled)</code></td><td>Drawing links by dragging between records.</td><td>&mdash;</td></tr>
+                <tr><td><code>SetHullsAsync(id, enabled)</code></td><td>The outlines around each <code>Group</code>.</td><td>&mdash;</td></tr>
                 <tr><td><code>ReloadAsync(id)</code></td><td>Fetches <code>data-graph-src</code> again and shows what changed.</td><td>stats</td></tr>
                 <tr><td><code>StatsAsync(id)</code></td><td>What is on screen now.</td><td>stats</td></tr>
             </tbody>

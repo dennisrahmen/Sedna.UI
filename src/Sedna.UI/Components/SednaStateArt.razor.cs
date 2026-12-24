@@ -1,9 +1,10 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace Sedna.UI;
 
 /// <summary>
-/// Renders the state illustrations — thirteen <c>&lt;symbol&gt;</c> drawings, one per
+/// Renders the state illustrations — <c>&lt;symbol&gt;</c> drawings, one per
 /// state — as a hidden <c>&lt;svg&gt;</c> in the page, so a <c>.state-art</c> can reference
 /// one by id from anywhere in the document.
 /// </summary>
@@ -46,5 +47,14 @@ public partial class SednaStateArt
     });
 
     /// <summary>The sprite's markup, for the component and for tests.</summary>
-    public static string Sprite => SpriteMarkup.Value;
+    internal static string Sprite => SpriteMarkup.Value;
+
+    private static readonly Lazy<IReadOnlyList<string>> SymbolIds = new(() =>
+        [.. SymbolId().Matches(SpriteMarkup.Value).Select(m => m.Groups[1].Value)]);
+
+    /// <summary>The id of every drawing, as a <c>&lt;use href="#…"&gt;</c> names it, in the sprite's order.</summary>
+    public static IReadOnlyList<string> Ids => SymbolIds.Value;
+
+    [GeneratedRegex("<symbol id=\"([^\"]+)\"")]
+    private static partial Regex SymbolId();
 }

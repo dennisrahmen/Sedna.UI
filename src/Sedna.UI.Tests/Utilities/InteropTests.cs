@@ -383,7 +383,7 @@ public class InteropTests : BunitContext
     public async Task Starting_the_settings_twice_at_once_loads_them_once_and_both_wait()
     {
         var load = JSInterop.Setup<SednaUiSettings>("sednaUi.settings.load");
-        JSInterop.Setup<int>("sednaUi.watchSettings", _ => true).SetResult(1);
+        JSInterop.Setup<SednaSettings.SettingsWatch>("sednaUi.watchSettings", _ => true).SetResult(new(1, null));
         JSInterop.SetupVoid("sednaUi.unwatchSettings", _ => true).SetVoidResult();
         var options = new SednaUiOptions();
         await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
@@ -418,6 +418,53 @@ public class InteropTests : BunitContext
     }
 
     [Fact]
+    public async Task The_settings_that_come_with_the_watcher_are_the_ones_announced()
+    {
+        JSInterop.Setup<SednaUiSettings>("sednaUi.settings.load").SetResult(new SednaUiSettings { Variant = "dark" });
+        JSInterop.Setup<SednaSettings.SettingsWatch>("sednaUi.watchSettings", _ => true)
+            .SetResult(new(1, new SednaUiSettings { Variant = "light" }));
+        JSInterop.SetupVoid("sednaUi.unwatchSettings", _ => true).SetVoidResult();
+        var options = new SednaUiOptions();
+        await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+        var heard = new List<string?>();
+        settings.Changed += s => heard.Add(s.Variant);
+
+        await settings.StartAsync();
+
+        Assert.Equal(["light"], heard);
+    }
+
+    [Fact]
+    public async Task A_handler_that_throws_is_logged_and_the_others_are_told()
+    {
+        var options = new SednaUiOptions();
+        var log = new ListLogger();
+        await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options, log);
+        var heard = new List<string?>();
+        settings.Changed += _ => throw new InvalidOperationException("the app's own");
+        settings.Changed += s => heard.Add(s.Variant);
+
+        settings.SettingsChanged(new SednaUiSettings { Variant = "light" });
+        settings.SettingsChanged(new SednaUiSettings { Variant = "dark" });
+
+        Assert.Equal(["light", "dark"], heard);
+        Assert.Equal("dark", settings.Current.Variant);
+        Assert.Equal(["the app's own", "the app's own"], log.Errors);
+    }
+
+    private sealed class ListLogger : Microsoft.Extensions.Logging.ILogger<SednaSettings>
+    {
+        public List<string> Errors { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state,
+            Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == Microsoft.Extensions.Logging.LogLevel.Error) Errors.Add(exception!.Message);
+        }
+    }
+
+    [Fact]
     public async Task A_step_whose_stop_fails_is_released_all_the_same()
     {
         var failed = new StepReference(new JSException("stop"));
@@ -444,7 +491,7 @@ public class InteropTests : BunitContext
             References.Add((DotNetObjectReference<SednaSettings>)args![0]!);
             return References.Count == 1
                 ? ValueTask.FromException<TValue>(new JSException("watch"))
-                : new((TValue)(object)1);
+                : new((TValue)(object)new SednaSettings.SettingsWatch(1, null));
         }
     }
 

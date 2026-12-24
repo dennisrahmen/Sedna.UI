@@ -1,0 +1,15 @@
+{
+  "release": "0.16.0",
+  "from": "0.15.0",
+  "about": "The chat uses the library's own pictures, link previews and avatars.",
+  "changes": [
+    { "kind": "class", "old": "chat-media-grid", "new": ["gallery", "gallery--tight"] },
+    { "kind": "class", "old": "chat-link-card", "new": ["link-preview"] },
+    { "kind": "class", "old": "chat-link-card-body", "new": ["link-preview-body"] },
+    { "kind": "class", "old": "chat-composer-thumb", "new": ["file-thumb"] },
+    { "kind": "class", "old": "chat-avatars", "new": ["avatar-pair"] },
+    { "kind": "token", "old": "--chat-avatars-size", "removed": "It went with .chat-avatars, which is .avatar-pair." },
+    { "kind": "token", "old": "--chat-avatars-item", "removed": "It went with .chat-avatars, which is .avatar-pair." },
+    { "kind": "token", "old": "--chat-avatars-cut-x", "removed": "It went with .chat-avatars, which is .avatar-pair." }
+  ]
+}

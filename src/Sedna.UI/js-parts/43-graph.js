@@ -25,7 +25,7 @@
        control rendered after load needs no wiring. Which graph a control drives: the
        one named by `data-graph-for` on it or on a container around it, else the one it
        sits inside, else the one in the nearest `[data-graph-frame]` around it;
-     * the bridge ISednaGraph calls: `invoke(id, method, args)`.
+     * the bridge ISednaGraphs calls: `invoke(id, method, args)`.
 
    Everything else is the module's. `sednaUi.graph.get(el)` hands a script the engine's
    own handle, once it exists.
@@ -78,7 +78,7 @@
            has not started. The handle's members are listed in docs/architecture.md. */
         get: graphs.get,
 
-        /* The ISednaGraph bridge. `method` is one of the handle's data-in, data-out
+        /* The ISednaGraphs bridge. `method` is one of the handle's data-in, data-out
            members; the result is plain data or null. An id with no graph behind it
            warns and resolves null rather than throwing: an exception crossing the
            interop boundary from a Blazor handler tears the circuit down. */

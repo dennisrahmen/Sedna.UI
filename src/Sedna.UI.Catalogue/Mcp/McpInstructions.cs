@@ -49,10 +49,10 @@ internal static class McpInstructions
         and `meta.warning` names anything that version does not have. Do not copy those.
 
         Upgrading an app to a newer release: call get_changes with the version the app has as
-        from, which lists every class, token and C# member the releases in between added, removed
-        and renamed, and links each release's notes. get_integration_guide with section "upgrade"
-        lists every rename too. describe_class answers an old name the same way, under `renamed`. Replace the
-        whole class, never a prefix — one old class can become two.
+        from, which marks the releases with a breaking change and lists every name renamed or
+        removed, with what to write now. get_integration_guide with section "upgrade" has the
+        steps. describe_class and describe_api answer an old name the same way. Replace the
+        whole name, never a prefix — one old class can become two.
 
         Never override a library class in an app's own stylesheet. If something is missing,
         report it against the library rather than working around it locally.

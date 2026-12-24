@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Sedna.UI.Catalogue.Guide;
 using Sedna.UI.Catalogue.Navigation;
+using Sedna.UI.Tooling;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
@@ -341,12 +342,7 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             }),
             // A name a release renamed: what replaced it, so an upgrade converts by the map
             // and not by guessing from a prefix.
-            renamed = missing.Select(Renames.Of).OfType<Renames.Rename>().Select(r => new
-            {
-                name = "." + r.Old,
-                use = r.New.Select(n => "." + n),
-                since = r.Release,
-            }),
+            renamed = missing.Select(Renames.Of).OfType<RenamedName>().Select(r => Renames.Describe(r, versions)),
             notFound = missing,
             notes = missing.Select(n => new { name = n, note = WhyNotAClass(n) }),
         };
@@ -360,6 +356,8 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
     /// </remarks>
     private string WhyNotAClass(string name)
     {
+        if (Renames.Of(name) is { } rename) return rename.Describe();
+
         if (name.StartsWith('#'))
             return index.IdSelector(name) is not null
                 ? "An id, not a class — this tool indexes classes. The stylesheet does declare it: "
@@ -370,10 +368,6 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         if (name.IndexOfAny(SelectorPunctuation) >= 0)
             return "A selector, not a class name — pass one class at a time, without the dot or "
                    + "anything around it.";
-
-        if (Renames.Of(name) is { } rename)
-            return $"Renamed in {rename.Release}: use {string.Join(" ", rename.New.Select(n => "." + n))} "
-                   + "together, as renamed lists — replace the whole class, not its prefix.";
 
         return "No class of that name is declared. Try search, which also matches a class by what "
                + "its rules say.";
@@ -605,8 +599,8 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
     [Description("""
         How to install, set up and configure Sedna.UI in an app: the host page with its load order, the branding
         recipe, the JavaScript and C# surface, the rules a consuming app follows, the graph's,
-        the rich-text editor's and the chart's references, and — for an app moving to a newer release — every
-        class each release renamed, old name to the classes that look the same. Call once when
+        the rich-text editor's and the chart's references, and — for an app moving to a newer release — the
+        steps of the upgrade with every name each release renamed or removed. Call once when
         integrating or upgrading, not per page.
         """)]
     public object GetIntegrationGuide(
@@ -623,40 +617,13 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             "graph" => Docs.Read("graph.md"),
             "editor" => Docs.Read("editor.md"),
             "charts" => Docs.Read("charts.md"),
-            "upgrade" => Upgrade(),
+            "upgrade" => Renames.Guide(),
             _ => throw new McpException(
                 $"Unknown section \"{section}\". Use one of: {string.Join(", ", Sections)} — "
                 + "or omit it for host-page."),
         };
 
         return new { meta = versions.For(null), section = name, markdown };
-    }
-
-    /// <summary>
-    /// The upgrade section: where each release's breaking changes are, and every class each
-    /// release renamed, as markdown an agent can follow without another call.
-    /// </summary>
-    private static string Upgrade()
-    {
-        var md = new System.Text.StringBuilder();
-        md.AppendLine("# Upgrading Sedna.UI");
-        md.AppendLine();
-        md.AppendLine("Each release's breaking changes are listed first in its notes on the GitHub releases page. "
-            + "Before 1.0 a breaking change ships in a minor version. Class renames are below, and attached "
-            + "to each release as renames-<version>.json. `describe_class` answers an old name with what replaced it.");
-        foreach (var map in Renames.All)
-        {
-            md.AppendLine();
-            md.AppendLine($"## {map.From} → {map.Release}");
-            md.AppendLine();
-            md.AppendLine(map.About);
-            md.AppendLine();
-            md.AppendLine("| Old | Use |");
-            md.AppendLine("|---|---|");
-            foreach (var r in map.Renames)
-                md.AppendLine($"| `.{r.Old}` | {string.Join(" ", r.New.Select(n => $"`.{n}`"))} |");
-        }
-        return md.ToString();
     }
 
     /// <summary>

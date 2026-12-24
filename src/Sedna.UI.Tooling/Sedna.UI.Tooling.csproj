@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The class check an app's build runs, compiled. Sedna.UI packs the assembly under tasks/, which
+       NuGet references from no project: MSBuild loads it, the app never does. netstandard2.0 because
+       `dotnet build` and Visual Studio load a task on different runtimes. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Sedna.UI.Tooling</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <DebugType>embedded</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <!-- The maps and the scanner are source shared with the catalogue, whose MCP server answers from
+       them. They stand beside the targets in the library's folder and are not part of its assembly. -->
+  <ItemGroup>
+    <Compile Include="..\Sedna.UI\Tooling\*.cs" LinkBase="Shared" />
+    <InternalsVisibleTo Include="Sedna.UI.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MSBuild brings its own copy when it loads the task. -->
+    <PackageReference Include="Microsoft.Build.Framework" Version="17.14.28" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

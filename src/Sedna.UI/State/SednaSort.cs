@@ -11,8 +11,8 @@ namespace Sedna.UI;
 /// the header's arrow follows and what a screen reader announces, so the two cannot disagree.
 /// </para>
 /// <code>
-/// &lt;th aria-sort="@_sort.AriaSort("due")"&gt;
-///     &lt;button class="th-sort" type="button" @onclick="() =&gt; _sort = _sort.Toggle("due")"&gt;Due&lt;/button&gt;
+/// &lt;th aria-sort='@_sort.AriaSort("due")'&gt;
+///     &lt;button class="th-sort" type="button" @onclick='() =&gt; _sort = _sort.Toggle("due")'&gt;Due&lt;/button&gt;
 /// &lt;/th&gt;
 ///
 /// @code { private SednaSort _sort = SednaSort.By("due"); }

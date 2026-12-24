@@ -684,7 +684,7 @@ public class McpToolTests(CatalogueAppFixture app)
             .ToDictionary(r => r.GetProperty("name").GetString()!, r => r.GetProperty("use").EnumerateArray().Select(u => u.GetString()).ToArray());
         Assert.Equal(new[] { ".btn--brand", ".btn--solid" }, renamed[".btn-primary"]);
         Assert.Equal(new[] { ".badge--go" }, renamed[".badge-go"]);
-        Assert.Contains("Renamed in 0.28.0", result.GetProperty("notes")[0].GetProperty("note").GetString(), StringComparison.Ordinal);
+        Assert.Contains("Sedna.UI 0.28.0 renamed the class", result.GetProperty("notes")[0].GetProperty("note").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -698,8 +698,12 @@ public class McpToolTests(CatalogueAppFixture app)
         foreach (var file in maps)
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(file));
-            foreach (var r in doc.RootElement.GetProperty("renames").EnumerateArray())
-                Assert.Contains($"| `.{r.GetProperty("old").GetString()}` |", markdown, StringComparison.Ordinal);
+            Assert.Contains($"→ {doc.RootElement.GetProperty("release").GetString()}\n", markdown, StringComparison.Ordinal);
+            foreach (var r in doc.RootElement.GetProperty("changes").EnumerateArray())
+            {
+                var old = r.GetProperty("old").GetString()!.Split('=');
+                Assert.Matches($@"\| `[.#]?{System.Text.RegularExpressions.Regex.Escape(old[0])}[=`]", markdown);
+            }
         }
     }
 
