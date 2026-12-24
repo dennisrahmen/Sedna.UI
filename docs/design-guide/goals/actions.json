@@ -89,7 +89,7 @@
       { "page": "/chip#applied-filters", "role": "part" }
     ],
     "how": "A .toolbar above the list: the search and one or two selects in .toolbar-filters, the count of what is left at the trailing end. A search whose placeholder is a sentence takes .toolbar-input--wide or --grow.",
-    "avoid": "A third child in the toolbar, which space-between floats into the middle: everything belongs to the filters or the actions."
+    "avoid": "A third child in the toolbar, which space-between floats into the middle: everything belongs to the filters or the actions. A whole page around the list is the list page recipe."
   },
   {
     "id": "act-on-a-selection",
@@ -212,7 +212,7 @@
       { "page": "/panel-grid#panels-the-reader-reorders", "role": "part" }
     ],
     "how": ".drag-grid with data-drag-axis=\"grid\" counts positions in reading order, so the index is the same whatever the column count, and the arrow keys move a tile across and between rows.",
-    "avoid": "Storing a tile's position as a column and a row in a .drag-grid, whose column count follows its width: tiles that keep a place of their own are a .panel-grid."
+    "avoid": "Storing a tile's position as a column and a row in a .drag-grid, whose column count follows its width: tiles that keep a place of their own are a .panel-grid, and cards with a height to change are resizable panels."
   },
   {
     "id": "open-a-panel-upward",

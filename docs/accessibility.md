@@ -10,9 +10,9 @@ something, it is listed below and repeated in the class's own comment.
 
 - **Nothing requires JavaScript.** Every class applies with scripting blocked or broken, including the
   whole frame. The collapsed rail keeps each link's name for a screen reader; its hints need the script.
-  The user menu's state is C#. The one surface that
-  cannot exist without a script — a graph's canvas — is replaced by the graph's own list of records and
-  links when scripting is off.
+  The user menu's state is C#. A surface the
+  script draws — a graph, a chart, an editor, a QR code — stands on markup the app writes, which shows when
+  scripting is off; [surfaces](surfaces.md) has each one's reference.
 - **No colour-only signals.** Every state that matters carries a second channel — a leading rule, a
   filled-versus-outlined marker, an arrow, an icon. Deltas are the clearest case: `--good` / `--bad`
   set the colour, and the arrow you put inside carries the direction.
@@ -191,7 +191,7 @@ In a tree select the tree is the combobox's popup: `aria-haspopup="tree"` on the
 
 ## Where the platform does the work
 
-Four things are built on native elements specifically so the behaviour is not hand-rolled:
+These are built on native elements, so the behaviour is not hand-rolled:
 
 | Built on | What comes free |
 |---|---|
@@ -205,11 +205,10 @@ use a `<dialog>`: `.modal` and `.drawer` are drawn for one.
 
 ## Known gaps
 
-- **Token contrast is verified in parts, not wholesale.** Measured on every build: the near-floor
-  pairs `docs/BRANDING.md` §7.1 names, the muted role on every elevation level, and every rule that
-  paints in a brand colour — the last against each surface it can sit on, in both variants, for the
-  built-in themes and a generated one. The rest of the palette has not been audited pair by pair, and
-  a full audit across all four theme combinations is still planned.
+- **Contrast is held for the library's own pairs.** `ColourFormulaTests` measures every pair in `ColourPairs`, for any
+  main colours, in dark, light, colour-blind and high contrast. A role an app sets by hand, and text an app puts
+  on a surface of its own, are the app's to measure; the [theme builder](https://www.sedna-ui.com/theme-builder) does it
+  for a theme.
 - **`.table--stack` throws away column alignment** by design, so comparing one value across rows stops
   being possible below 40rem. It is opt-in for that reason.
 

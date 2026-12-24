@@ -227,7 +227,7 @@
       { "text": "Many options, or long ones", "instead": "/form-select#plain-select" },
       { "text": "A setting that is on or off", "instead": "/form-choice#switches" }
     ],
-    "goals": [ "switch-a-view-setting", "build-a-query", "write-markdown" ],
+    "goals": [ "switch-a-view-setting", "build-a-query", "write-markdown", "change-the-appearance" ],
     "stamp": "9f80d69b33fcb094"
   },
   {

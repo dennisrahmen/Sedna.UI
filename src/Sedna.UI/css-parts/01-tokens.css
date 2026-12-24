@@ -35,8 +35,7 @@
     /* ── Surfaces, text, lines ──────────────────────────────────────────────
        Dark is the library's default and the identity is strongest here: Deep
        Space canvas, Navy Slate elevated surface, Ice White text, Dust Gray
-       muted — the four guide colours used exactly as named. See
-       docs/BRANDING.md §6. */
+       muted — the four guide colours used exactly as named. */
     --bg:              var(--slate-900);   /* Deep Space */
     --bg-elevated:     var(--slate-800);   /* Navy Slate */
     --bg-hover:        var(--slate-750);

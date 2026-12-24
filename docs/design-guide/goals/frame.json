@@ -270,7 +270,7 @@
   {
     "id": "fit-the-header-on-a-phone",
     "goal": "Let the user reach the header's controls and their menu at phone width",
-    "phrases": [ "which buttons show at phone width", "topbar responsive hide button on phone", "header too wide on mobile", "user menu pushed off screen", "hide a header item on a narrow screen" ],
+    "phrases": [ "which buttons show at phone width", "hide a header button on a phone", "responsive header", "header too wide on mobile", "user menu pushed off screen", "hide a header item on a narrow screen" ],
     "answer": [
       { "page": "/topbar#on-a-phone", "role": "primary" },
       { "page": "/frame#narrow-screens", "role": "part" }
@@ -403,7 +403,7 @@
       { "page": "/chip#applied-filters", "role": "part" }
     ],
     "how": "Page head, toolbar, the chips of what is applied, the table in a card and the pager, each a child of .page so its rhythm spaces them. The toolbar's count and the pager agree.",
-    "avoid": "Swapping the table for an empty page when a filter finds nothing: the table keeps its head and one .tr-empty row."
+    "avoid": "Swapping the table for an empty page when a filter finds nothing: the table keeps its head and one .tr-empty row; or building the page when only the search above a list is missing, which is the toolbar alone."
   },
   {
     "id": "keep-a-list-searchable-while-it-scrolls",
@@ -456,7 +456,7 @@
       { "page": "/form-flow#task-list", "role": "part" }
     ],
     "how": "The .steps row says where the reader is and how far is left, the card asks one question with Continue as its only button, and a .back-link above the page head goes to the previous step. An option that cannot be chosen says why.",
-    "avoid": "A wizard where later questions do not depend on earlier ones; a long form filled in over several sittings is a task list."
+    "avoid": "A wizard where later questions do not depend on earlier ones; a long form filled in over several sittings is a task list, and one question a page is the form flow."
   },
   {
     "id": "work-through-records",
@@ -530,5 +530,16 @@
     ],
     "how": "A page head with a picture, the offers as cards that are links in a grid, and a closing band that is dark in either variant with the one thing to do. A public page has no frame around it.",
     "avoid": "Wrapping the page in the app's sidebar and topbar: a visitor has nowhere in them to go."
+  },
+  {
+    "id": "change-the-appearance",
+    "goal": "Let the user choose dark or light, the theme, the density and the language",
+    "phrases": [ "dark mode toggle", "switch to dark mode", "light and dark theme", "language switcher", "change the language", "appearance settings", "theme settings" ],
+    "answer": [
+      { "page": "/page-recipes#settings-page", "role": "primary" },
+      { "page": "/segmented", "role": "part" }
+    ],
+    "how": "One control per choice on the settings page, bound to ISednaSettings, which stores it, applies it at once and says when the system changes it. The script page has the panel's C#.",
+    "avoid": "A toggle that sets data-variant itself, so the choice is lost on the next visit."
   }
 ]

@@ -1,7 +1,7 @@
 [
   {
     "page": "/utility-layout",
-    "useFor": "Arranging the children of one element of the app's own in a row or a stack, aligned, sized and divided, where no component already does; a label with no class attribute that is a direct child of the row is centred on its capitals.",
+    "useFor": "Arranging the children of one element of the app's own in a row or a stack, where no component already does.",
     "combineWith": [
       { "page": "/utility-spacing#gaps", "how": "A gap step on the row or column replaces its 8px default." },
       { "page": "/utility-text#overflow", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
@@ -14,7 +14,7 @@
       { "text": "A list of records with rules between the rows", "instead": "/list#rows-that-open-or-act" },
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
-    "goals": [],
+    "goals": [ "line-up-items-in-a-row" ],
     "stamp": "0ab1d1164a005dba"
   },
   {
@@ -29,7 +29,7 @@
       { "text": "Space between the fields of a form", "instead": "/form#fields" },
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
-    "goals": [],
+    "goals": [ "line-up-items-in-a-row", "set-the-space-between-items" ],
     "stamp": "9f246032b8340f93"
   },
   {
@@ -66,7 +66,7 @@
   },
   {
     "page": "/utility-scroll",
-    "useFor": "A block that scrolls on its own instead of growing the page, down or sideways, with the cut edge faded, or a frame that scrolls only while its content is wider than it; with data-scroll-page-first a wheel over that frame brings it to the top of the page before it scrolls the rows.",
+    "useFor": "A block that scrolls on its own instead of growing the page, down or sideways, with the cut edge faded.",
     "combineWith": [
       { "page": "/table#sticky-header", "how": "A scroller with a height around a .table--sticky keeps the headings in view while the rows scroll." },
       { "page": "/code-blocks#copyable-block", "how": "A log in a .code-block takes .sedna-scroll and its own --scroll-max." },

@@ -40,25 +40,22 @@ part declares its own.
 Pick a free number inside the right range. **Renumbering an existing part can change its layer as well
 as its order**, which is a behaviour change twice over — check the affected pages.
 
-The `00`–`04` band is full, so it holds two parts numbered `00`: `00-header.css` then
-`00-palette.css`. Ordering still works — the generator sorts by filename, and `h` precedes `p` — and
-both land in `sedna.tokens`, which is what matters. Renumbering `01-tokens.css` to make room would
-have pushed `04-theme-contrast.css` into `05`, i.e. into `sedna.base`.
+The bands `00`–`04` and `30`–`69` are full, so parts share a number and sort by name. A part that needs another to come
+first says so in its own header comment; read the headers of the parts with the same number before you add one. Never
+renumber to make room: `04-theme-contrast.css` as `05` would leave `sedna.tokens`. `70`–`72` are RTL, forced colours and
+print, and stay after every component.
 
-The `30`–`69` components band is full as well, so a new component shares a number: `66` holds
-`66-calendar.css`, `66-chat.css` and `66-status-indicator.css`, in that order. None depends on another,
-and all three are in `sedna.paint`. `66-calendar-agenda.css` sorts before `66-calendar.css` (`-` precedes `.`)
-and depends on nothing of it coming first: its rows take `.cal-event-dot` and the hue modifiers through
-selectors that outweigh theirs. `64` holds `64-files.css`, `64-lightbox.css`, `64-media-player.css` and
-`64-palette-spotlight.css` the same way, `45` holds `45-colour-picker.css` before `45-form-controls.css` — its range modifiers name `.form-range` twice to outweigh the plain track drawn later in `48-form-numeric.css` — `60` holds `60-lists.css` and `60-tree.css`, `62` holds `62-carousel.css` before `62-media-and-prose.css`, `62-pdf.css` and `62-qr.css`, `47` holds `47-form-file.css` before `47-form-signature.css`, and `44` holds `44-rich-text.css` after
-`44-markdown.css`, whose `.editor` chrome it builds on. Chat reuses `.file-item` and `.audio-wave` from earlier parts
-and adds only its bubble context, so it stays after them. The agent parts share `66`–`69` the same way:
-`66-agent-*.css` and `66-orb.css` stand alone; `67-agent-chat.css` builds on `66-chat.css` and
-`67-voice.css` on `.audio-wave`, so both come after them, `67-artifact.css` sits after `67-agent-chat.css`, whose
-`.chat-versions` its head carries, and `67-ghost-text.css` fits a textarea into the composer's row; `65-selection-toolbar.css` sits after `65-popover.css`, the other floating panel; `68-mochi.css` beside `68-guard.css`, and `68-workflow.css` after them — it builds on `.orb`, `.confidence` and `.meter` and draws its running step's edge itself; `69-monospace-parts.css` names the parts it dresses and outweighs them by specificity, so its place in the order does not matter, and
-`69-beam.css` after every component whose background it replaces — `.card`, `.form-input`, `.btn`, the
-composer — which is why it is not numbered lower. `70`–`72` are RTL, forced colours and print, which must stay after
-every component.
+The orders something depends on:
+
+| Part | Comes after | Because |
+|---|---|---|
+| `44-rich-text.css` | `44-markdown.css` | it builds on the `.editor` chrome there |
+| `45-form-controls.css`, `48-form-numeric.css` | `45-colour-picker.css` | the picker's ranges name `.form-range` twice to outweigh the plain track |
+| `66-chat.css` | the parts of `.file-item` and `.audio-wave` | it adds only their look in a bubble |
+| `67-agent-chat.css`, `67-voice.css`, `67-ghost-text.css` | `66-chat.css` and `.audio-wave` | they build on both |
+| `67-artifact.css` | `67-agent-chat.css` | its head carries `.chat-versions` |
+| `68-workflow.css` | `.orb`, `.confidence`, `.meter` | it builds on them |
+| `69-*.css` | every component | they set what several components share, or replace a component's background |
 
 Two consequences to keep in mind while writing a rule:
 
@@ -81,12 +78,11 @@ Two consequences to keep in mind while writing a rule:
   both the part and the prefix. Do not add a second exception, and do not use a `--spectrum-*` value
   for anything that is not the spectrum or a thumb drawn on it.
 - **The token layer has two tiers, and neither leaks into the other.** `00-palette.css` is tier 1: the
-  ramps, holding literals, declared once at bare `:root` and never remapped by variant, colour-vision
+  main colours as literals and the ramps worked out from them, declared once at bare `:root` and never remapped by variant, colour-vision
   or contrast — a ramp step is a colour, not a decision. Everything in `01`–`04` is tier 2: roles, each
   pointing at a palette step. **A hex in tier 2 is a value no theme can reach**, which looks fine until
-  someone switches theme and one surface does not move. `TokenTierTests` fails on either leak, and also
-  re-measures the six near-floor contrast pairs `docs/BRANDING.md` §7.1 names — that file says "do not
-  lighten any of them without re-measuring", and this is the re-measurement.
+  someone switches theme and one surface does not move. `TokenTierTests` fails on either leak, and
+  re-measures the pairs closest to the contrast floor.
   If a colour genuinely is not on a ramp, add it to `00-palette.css`; `--white` and `--black` are there
   for exactly that reason, because the ramps stop short of both extremes on purpose.
 - **No `!important`.** An app must always be able to win an override. Raise specificity instead — see
