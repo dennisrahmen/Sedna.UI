@@ -1,0 +1,15 @@
+check_markup { "markup": "<div class=\"card\">\n  <span class=\"badge--go\">Paid</span>\n</div>", "installedVersion": "0.40.1" }
+
+{
+  "ok": false,
+  "checkedClasses": 2,
+  "libraryClasses": 2,
+  "problems": [
+    {
+      "rule": "missing-base",
+      "line": 2,
+      "element": "<span class=\"badge--go\">",
+      "message": ".badge--go is a variant of .badge and does nothing alone: write class=\"badge badge--go\"."
+    }
+  ]
+}

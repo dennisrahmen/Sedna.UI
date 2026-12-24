@@ -45,17 +45,27 @@ internal static class ArgumentGuard
                 }
                 catch (McpException rejected)
                 {
-                    // Returned rather than thrown: from a filter the SDK prefixes a thrown
-                    // message with "An error occurred invoking …", which reads as a broken tool.
-                    return new CallToolResult
-                    {
-                        IsError = true,
-                        Content = [new TextContentBlock { Text = rejected.Message }],
-                    };
+                    return Rejected(rejected);
                 }
             }
-            return await next(context, cancellationToken);
+
+            try
+            {
+                return await next(context, cancellationToken);
+            }
+            catch (McpException rejected) when (rejected is not McpProtocolException)
+            {
+                return Rejected(rejected);
+            }
         };
+
+    // Returned rather than thrown: the SDK prefixes a thrown message with "An error occurred
+    // invoking …", which reads as a broken tool.
+    private static CallToolResult Rejected(McpException rejected) => new()
+    {
+        IsError = true,
+        Content = [new TextContentBlock { Text = rejected.Message }],
+    };
 
     internal static IDictionary<string, JsonElement> Check(
         string tool, JsonElement schema, IDictionary<string, JsonElement>? given)
@@ -100,7 +110,7 @@ internal static class ArgumentGuard
             && (types.Contains("integer") || types.Contains("number"))
             && double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
             && (!types.Contains("integer") || Math.Abs(number % 1) < double.Epsilon || types.Contains("number")))
-            return JsonSerializer.SerializeToElement(number);
+            return CheckBounds(tool, name, property, JsonSerializer.SerializeToElement(number));
 
         if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out _) && types.Contains("integer"))
             return value;
@@ -110,7 +120,8 @@ internal static class ArgumentGuard
     }
 
     /// <summary>
-    /// The bounds a parameter declares: <c>maxLength</c> on a string, <c>maxItems</c> on an array.
+    /// The bounds a parameter declares: <c>maxLength</c> on a string, <c>minimum</c> and <c>maximum</c>
+    /// on a number, <c>maxItems</c> on an array.
     /// A string inside an array is held to <see cref="McpLimits.Name"/>, since a parameter
     /// attribute cannot carry a bound for its items.
     /// </summary>
@@ -121,6 +132,13 @@ internal static class ArgumentGuard
             && value.GetString()!.Length > characters)
             throw new McpException(
                 $"{tool}: \"{name}\" is {Size(value.GetString()!.Length, characters)}; the limit is {Size(characters, characters)}.");
+
+        // The values themselves are the tool's to check: it takes them in any case and says what each is.
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number)
+            && ((property.TryGetProperty("minimum", out var minimum) && number < minimum.GetDouble())
+                || (property.TryGetProperty("maximum", out var maximum) && number > maximum.GetDouble())))
+            throw new McpException(
+                $"{tool}: \"{name}\" is from {property.GetProperty("minimum").GetRawText()} to {property.GetProperty("maximum").GetRawText()}, and was given {value.GetRawText()}.");
 
         if (value.ValueKind == JsonValueKind.Array)
         {

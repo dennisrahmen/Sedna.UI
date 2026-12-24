@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -188,23 +189,41 @@ public class McpToolTests(CatalogueAppFixture app)
 
         var longest = examples.OrderByDescending(e => e.Markup.Length).Take(3).ToList();
         var alone = (await Tool("get_example", new { ids = new[] { longest[0].Id } })).GetProperty("examples")[0];
-        Assert.False(alone.GetProperty("truncated").GetBoolean());
+        Assert.False(alone.TryGetProperty("truncated", out _));
         Assert.Equal(longest[0].Markup, alone.GetProperty("markup").GetString());
 
         // Together they are over the room one answer has, and the one cut says how to get it whole.
         var together = (await Tool("get_example", new { ids = longest.Select(e => e.Id) })).GetProperty("examples").EnumerateArray().ToList();
-        Assert.False(together[0].GetProperty("truncated").GetBoolean());
-        var cut = together.First(e => e.GetProperty("truncated").GetBoolean());
+        Assert.False(together[0].TryGetProperty("truncated", out _));
+        var cut = together.First(e => e.TryGetProperty("truncated", out _));
         Assert.Contains("this id alone", cut.GetProperty("markup").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Search_clamps_its_limit_and_says_so()
+    public async Task Search_refuses_a_limit_out_of_range_and_names_the_range()
     {
-        var result = await Tool("search", new { query = "a", limit = 500 });
+        foreach (var limit in new[] { 0, 500 })
+        {
+            var said = await Failure("search", new { query = "table", limit });
+            Assert.Contains(CatalogueTools.MaxSearchResults.ToString(CultureInfo.InvariantCulture), said, StringComparison.Ordinal);
+        }
+    }
 
-        Assert.True(result.GetProperty("hits").GetArrayLength() <= 25);
-        Assert.True(result.GetProperty("truncated").GetBoolean());
+    [Fact]
+    public async Task Search_goes_on_where_an_answer_stopped()
+    {
+        var refs = new List<string>();
+        var offset = 0;
+        for (var i = 0; i < 3; i++)
+        {
+            var page = await Tool("search", new { query = "table", limit = 5, offset });
+            refs.AddRange(page.GetProperty("hits").EnumerateArray().Select(h => h.GetProperty("ref").GetString()!));
+            offset = page.GetProperty("nextOffset").GetInt32();
+        }
+
+        var whole = (await Tool("search", new { query = "table", limit = 15 })).GetProperty("hits").EnumerateArray()
+            .Select(h => h.GetProperty("ref").GetString()!).ToList();
+        Assert.Equal(whole, refs);
     }
 
     [Fact]
@@ -260,7 +279,7 @@ public class McpToolTests(CatalogueAppFixture app)
     {
         var message = await Failure("get_integration_guide", new { section = "everything" });
 
-        foreach (var section in new[] { "host-page", "branding", "javascript", "rules", "graph" })
+        foreach (var section in IntegrationGuide.Sections)
             Assert.Contains(section, message, StringComparison.Ordinal);
     }
 
@@ -328,6 +347,22 @@ public class McpToolTests(CatalogueAppFixture app)
         Assert.Equal(".btn", solid.GetProperty("family").GetString());
         Assert.Empty(solid.GetProperty("variants").EnumerateArray());
         Assert.Contains(".btn", Strings(solid.GetProperty("combinedWith")));
+    }
+
+    [Theory]
+    // `:is(.btn, .fab):is(:disabled, [aria-disabled="true"])` says it of both.
+    [InlineData(".btn", ":disabled", "[aria-disabled=\"true\"]")]
+    [InlineData(".fab", ":disabled", "[aria-disabled=\"true\"]")]
+    [InlineData(".form-input", ":disabled", "[aria-invalid=\"true\"]")]
+    // The state is the control's inside it.
+    [InlineData(".segmented-option", ":has(input:checked)", null)]
+    public async Task A_state_written_with_is_or_has_is_a_state_of_the_class(string name, string pseudo, string? attribute)
+    {
+        var states = (await Tool("describe_class", new { names = new[] { name } })).GetProperty("classes")[0].GetProperty("states");
+
+        Assert.Contains(pseudo, states.GetProperty("pseudoClasses").EnumerateArray().Select(v => v.GetString()));
+        if (attribute is not null)
+            Assert.Contains(attribute, states.GetProperty("attributes").EnumerateArray().Select(v => v.GetString()));
     }
 
     [Fact]
@@ -480,27 +515,47 @@ public class McpToolTests(CatalogueAppFixture app)
     [Fact]
     public async Task The_integration_guide_serves_the_repositorys_own_documentation()
     {
+        // Never retyped: every consuming app copies the host page's block from here.
         var markdown = (await Tool("get_integration_guide", new { section = "host-page" }))
             .GetProperty("markdown").GetString()!;
+        var documented = Normalise(File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "getting-started.md")));
 
-        // Never retyped. This is the successor to the guard that exists because
-        // every consuming app copies that block.
-        var documented = File.ReadAllText(
-            Path.Combine(Assets.RepoRoot, "docs", "getting-started.md"));
-
-        Assert.Equal(Normalise(documented), Normalise(markdown));
+        var blocks = Regex.Matches(Normalise(markdown), "```.*?```", RegexOptions.Singleline).Select(m => m.Value).ToList();
+        Assert.Contains(blocks, b => b.Contains("Sedna.UI.boot.js", StringComparison.Ordinal));
+        Assert.All(blocks, b => Assert.Contains(b, documented, StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task Get_tokens_keeps_the_blocks_ordered()
+    public async Task Every_part_of_a_guide_section_can_be_read()
     {
-        var blocks = (await Tool("get_tokens", new { }))
-            .GetProperty("blocks").EnumerateArray().ToList();
+        foreach (var section in IntegrationGuide.Sections)
+        {
+            var whole = await Tool("get_integration_guide", new { section });
+            // Every rule binds on every page, so that one is answered whole.
+            if (section != "rules") Assert.InRange(whole.GetProperty("markdown").GetString()!.Length, 1, IntegrationGuide.Budget);
+            if (!whole.TryGetProperty("headings", out var headings)) continue;
 
-        // An ordered array, not a map keyed by theme: `:root` appears more than once
-        // and a map would silently lose all but the last.
-        var roots = blocks.Count(b => b.GetProperty("selector").GetString() == ":root");
-        Assert.True(roots > 1, "The token export should carry :root more than once.");
+            foreach (var heading in headings.EnumerateArray().Select(h => h.GetString()!))
+            {
+                var part = (await Tool("get_integration_guide", new { section, heading })).GetProperty("markdown").GetString()!;
+                Assert.StartsWith("#", part, StringComparison.Ordinal);
+                Assert.Contains(heading, part.Split('\n')[0], StringComparison.Ordinal);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Get_tokens_answers_with_the_root_and_names_the_other_blocks()
+    {
+        var all = await Tool("get_tokens", new { });
+        var root = Assert.Single(all.GetProperty("blocks").EnumerateArray());
+        Assert.Equal(":root", root.GetProperty("selector").GetString());
+        Assert.NotEmpty(all.GetProperty("otherBlocks").EnumerateArray());
+
+        // A token the dark theme sets again is reported in every block that sets it.
+        var one = await Tool("get_tokens", new { filter = "--card-bg" });
+        Assert.All(one.GetProperty("blocks").EnumerateArray(),
+            b => Assert.All(b.GetProperty("tokens").EnumerateObject(), t => Assert.Contains("card-bg", t.Name, StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -709,10 +764,15 @@ public class McpToolTests(CatalogueAppFixture app)
     [InlineData("charts", "charts.md")]
     public async Task A_surface_s_reference_is_its_own_guide_section(string section, string file)
     {
-        var markdown = (await Tool("get_integration_guide", new { section }))
-            .GetProperty("markdown").GetString()!;
-        var documented = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", file));
-        Assert.Equal(documented.ReplaceLineEndings().Trim(), markdown.ReplaceLineEndings().Trim());
+        var first = await Tool("get_integration_guide", new { section });
+        var text = first.GetProperty("markdown").GetString()!;
+        if (first.TryGetProperty("headings", out var headings))
+            foreach (var heading in headings.EnumerateArray().Select(h => h.GetString()!))
+                text += "\n" + (await Tool("get_integration_guide", new { section, heading })).GetProperty("markdown").GetString();
+
+        // Nothing of the document is out of reach, whatever part an answer has room for.
+        foreach (var line in File.ReadLines(Path.Combine(Assets.RepoRoot, "docs", file)).Where(l => l.Length > 0))
+            Assert.Contains(line, text, StringComparison.Ordinal);
     }
 
     [Fact]

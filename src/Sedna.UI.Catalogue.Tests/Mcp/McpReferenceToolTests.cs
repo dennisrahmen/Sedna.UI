@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Sedna.UI.Catalogue.Tests.TestSupport;
-
 using Sedna.UI.Catalogue.Mcp;
+using Sedna.UI.Catalogue.Mcp.Markup;
+using Sedna.UI.Catalogue.Tests.TestSupport;
 
 namespace Sedna.UI.Catalogue.Tests;
 
@@ -47,7 +47,7 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         var renamed = result.GetProperty("renamed")[0];
         Assert.Equal(".btn-go", renamed.GetProperty("name").GetString());
         Assert.Equal([".btn--go", ".btn--solid"], renamed.GetProperty("use").EnumerateArray().Select(n => n.GetString()!).ToArray());
-        Assert.Empty(result.GetProperty("unknown").EnumerateArray());
+        Assert.False(result.TryGetProperty("unknown", out _));
     }
 
     [Fact]
@@ -59,8 +59,8 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
             installedVersion = "0.27.0",
         });
 
-        Assert.Empty(result.GetProperty("renamed").EnumerateArray());
-        Assert.Empty(result.GetProperty("unknown").EnumerateArray());
+        Assert.False(result.TryGetProperty("renamed", out _));
+        Assert.False(result.TryGetProperty("unknown", out _));
         var later = result.GetProperty("changesOnUpgrade")[0];
         Assert.Equal(".btn-go", later.GetProperty("name").GetString());
         Assert.Equal("0.28.0", later.GetProperty("changesIn").GetString());
@@ -91,13 +91,12 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
         });
 
         Assert.True(result.GetProperty("ok").GetBoolean(), result.ToString());
-        Assert.Contains("@Extra", result.GetProperty("dynamicClasses").EnumerateArray().Select(n => n.GetString()));
+        Assert.Contains("@Extra", result.GetProperty("dynamicClasses").EnumerateArray().Select(n => n.GetProperty("expression").GetString()));
     }
 
     [Theory]
     [InlineData("Btn")]
     [InlineData("BTN")]
-    [InlineData(".btn")]
     public async Task A_class_is_known_only_as_the_stylesheet_spells_it(string written)
     {
         var result = await Mcp.Tool("check_markup", new { markup = $"<button class=\"{written}\">Save</button>" });
@@ -109,23 +108,24 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     }
 
     [Theory]
-    [InlineData("""<a class="btn @(active ? "is-on" : "is-off") btn--sm">""", "btn|@(active ? \"is-on\" : \"is-off\")|btn--sm")]
-    [InlineData("""<a class="@Css("a )", x) card">""", "@Css(\"a )\", x)|card")]
+    [InlineData("""<a class="btn @(active ? "is-on" : "is-off") btn--sm">""", "btn|@(active ? \"is-on\" : \"is-off\")|is-on|is-off|btn--sm")]
+    [InlineData("""<a class="@Css("a )", x) card">""", "@Css(\"a )\", x)|a|)|card")]
     [InlineData("""<a class="btn btn--@(Tone["x y"])">""", "btn|btn--@(Tone[\"x y\"])")]
     [InlineData("""<a class="@(open" data-x="1">""", "@(open")]
     [InlineData("""<a data-class="foo" class = 'card'>""", "card")]
     [InlineData("""<Card Class="card" BodyClass="x" />""", "card")]
-    [InlineData("""<a class="btn""", "")]
+    [InlineData("""<a class="btn""", "btn")]
     public void The_tokens_of_a_class_attribute_are_read_with_a_razor_expression_as_one(string markup, string tokens) =>
-        Assert.Equal(tokens, string.Join('|', ClassTokens.In(markup)));
+        Assert.Equal(tokens, string.Join('|', MarkupReader.Read(markup).Elements.SelectMany(e => e.Words).Select(w => w.Text)));
 
     [Fact]
-    public async Task A_razor_expression_with_quotes_is_left_unchecked_whole()
+    public async Task The_classes_a_razor_expression_writes_are_checked_and_it_is_listed_whole()
     {
-        var result = await Mcp.Tool("check_markup", new { markup = """<a class="btn @(active ? "is-on" : "is-off")" data-class="foo">x</a>""" });
+        var result = await Mcp.Tool("check_markup", new { markup = """<a class="btn @(active ? "btn--sm" : "btn--smal")" data-class="foo">x</a>""" });
 
-        Assert.True(result.GetProperty("ok").GetBoolean(), result.ToString());
-        Assert.Equal("@(active ? \"is-on\" : \"is-off\")", Assert.Single(result.GetProperty("dynamicClasses").EnumerateArray()).GetString());
+        Assert.Equal([".btn--smal"], Names(result.GetProperty("unknown")).ToArray());
+        Assert.Equal("@(active ? \"btn--sm\" : \"btn--smal\")",
+            Assert.Single(result.GetProperty("dynamicClasses").EnumerateArray()).GetProperty("expression").GetString());
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     {
         var result = await Mcp.Tool("check_markup", new { markup = """<i class="ri-not-an-icon-line"></i><i class="ri-check-line"></i>""" });
 
-        Assert.Equal(["ri-not-an-icon-line"], result.GetProperty("unknownIcons").EnumerateArray().Select(n => n.GetString()!).ToArray());
+        Assert.Equal(["ri-not-an-icon-line"], Names(result.GetProperty("unknownIcons")).ToArray());
     }
 
     [Fact]

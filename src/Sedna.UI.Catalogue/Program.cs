@@ -5,6 +5,7 @@ using Sedna.UI.Catalogue.Guide;
 using Sedna.UI.Catalogue.Health;
 using Sedna.UI.Catalogue.Http;
 using Sedna.UI.Catalogue.Mcp;
+using Sedna.UI.Catalogue.Mcp.Markup;
 using Sedna.UI.Catalogue.Navigation;
 using Sedna.UI.Catalogue.Theming;
 using Microsoft.AspNetCore.Http;
@@ -16,7 +17,7 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 // The pages are server-rendered HTML of 100KB and more, and nothing in front of the app
 // compresses them. Only HTML: the static assets are served precompressed by MapStaticAssets,
-// and the MCP endpoint answers a few hundred bytes. Over HTTPS as well, since that is the only
+// and the MCP package marks its answers as not to be encoded. Over HTTPS as well, since that is the only
 // way the site is reached.
 builder.Services.AddResponseCompression(options =>
 {
@@ -47,6 +48,14 @@ builder.Services.AddSednaUi(o =>
 // app serves — so the MCP server and the site cannot describe different bytes.
 builder.Services.AddSingleton<CatalogueIndex>();
 builder.Services.AddSingleton<ApiReference>();
+builder.Services.AddSingleton<SearchWords>();
+// What the catalogue can be asked for, taken apart once: the MCP server's search and the header's
+// box share it.
+builder.Services.AddSingleton(services => new CatalogueRanker(
+    SearchEntries.All(services.GetRequiredService<CatalogueIndex>(), services.GetRequiredService<DesignGuide>(),
+        services.GetRequiredService<SearchWords>()),
+    services.GetRequiredService<SearchWords>()));
+builder.Services.AddSingleton<MarkupRules>();
 builder.Services.AddSingleton<VersionEnvelope>();
 // The latest release's own class history, read at runtime so the site is right
 // between a tag and the next deploy. ReleasedHistory:Url empty turns it off.
@@ -75,17 +84,22 @@ builder.Services.AddSingleton(_ => DesignGuide.Embedded);
 // The theme builder's tokens, read from the token export the index already holds.
 builder.Services.AddSingleton(services => ThemeTokens.From(services.GetRequiredService<CatalogueIndex>().Tokens));
 
+// Markup is answered as markup: the default encoder would write every < and " of it as \u003C and
+// \u0022, which an agent then reads and pays for. The text goes into JSON and never into HTML.
+var mcpJson = McpJson.Options;
 builder.Services
     .AddMcpServer(options => options.ServerInstructions = McpInstructions.Text)
     // Stateless: no per-session state, so a flood of `initialize` calls cannot grow
     // the heap. That is an abuse-control property, not only a scaling one.
     .WithHttpTransport(options => options.Stateless = true)
-    .WithTools<CatalogueTools>()
-    .WithTools<ReferenceTools>()
+    .WithTools<CatalogueTools>(mcpJson)
+    .WithTools<MarkupTools>(mcpJson)
+    .WithTools<ReferenceTools>(mcpJson)
     // Every call's arguments are checked against the tool's own schema first, so a
     // mistake is answered in words rather than "An error occurred invoking …".
     .WithRequestFilters(filters => filters.AddCallToolFilter(ArgumentGuard.Wrap))
     .WithResources<CatalogueResources>();
+builder.Services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.Server.McpServerOptions>, McpIdentity>();
 
 // The one rate-limiting policy, carried by the MCP endpoint alone.
 const string McpCallerPolicy = "mcp-caller";
@@ -154,8 +168,8 @@ builder.Services.AddCors(options =>
         .WithHeaders("Content-Type", "If-None-Match").WithExposedHeaders("ETag"));
 });
 
-// MCP JSON-RPC requests are a few hundred bytes. This closes the "POST a gigabyte
-// at it" hole.
+// The largest request is a check_markup call with a page in it. This closes the "POST a
+// gigabyte at it" hole.
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 256 * 1024);
 
 var app = builder.Build();
@@ -192,6 +206,19 @@ app.Use((context, next) =>
     if (!context.Request.Path.StartsWithSegments("/mcp", StringComparison.OrdinalIgnoreCase))
         ContentSecurityPolicy.Apply(context);
     return next(context);
+});
+
+// The MCP endpoint keeps no session and sends nothing on its own, so POST is its only method, and
+// the protocol has a client told that with 405: a 404 reads as no server at all.
+app.Use((context, next) =>
+{
+    var method = context.Request.Method;
+    if (!string.Equals(context.Request.Path.Value?.TrimEnd('/'), "/mcp", StringComparison.OrdinalIgnoreCase)
+        || HttpMethods.IsPost(method) || HttpMethods.IsOptions(method)) return next(context);
+
+    context.Response.StatusCode = StatusCodes.Status405MethodNotAllowed;
+    context.Response.Headers.Allow = "POST";
+    return Task.CompletedTask;
 });
 
 app.UseResponseCompression();

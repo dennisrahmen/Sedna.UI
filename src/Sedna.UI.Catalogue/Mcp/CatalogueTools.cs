@@ -48,11 +48,20 @@ namespace Sedna.UI.Catalogue.Mcp;
 /// </para>
 /// </remarks>
 [McpServerToolType]
-internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versions, DesignGuide guide)
+internal sealed class CatalogueTools(
+    CatalogueIndex index, CatalogueRanker ranker, VersionEnvelope versions, DesignGuide guide, ApiReference api)
 {
-    private const int MaxSearchResults = 25;
-    private const int MaxExamples = 5;
-    private const int MaxClasses = 10;
+    internal const int MaxSearchResults = 25;
+
+    /// <summary>The longest value the list of every token writes out.</summary>
+    private const int LongValue = 48;
+
+    private const int MaxOffset = 200;
+    internal const int MaxExamples = 5;
+    internal const int MaxClasses = 10;
+
+    /// <summary>The examples <c>describe_class</c> names for a class, beside their count.</summary>
+    private const int ShownExamples = 5;
 
     /// <summary>The markup one <c>get_example</c> answer carries whole, in characters: more than
     /// the longest example, so one asked for alone is never cut.</summary>
@@ -61,36 +70,33 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
     /// <summary>What an example that does not fit is cut to.</summary>
     private const int CutMarkup = 8 * 1024;
 
-    /// <summary>The mean tier at which a goal is a match on its words rather than on scattered
-    /// letters — a word start in its sentence or a phrase — and is ranked above the pages.</summary>
-    private const int GoalFloor = 800;
-
     /// <summary>What makes a name a selector rather than a class name.</summary>
     private static readonly char[] SelectorPunctuation = [' ', '[', ':', '>', ',', '+', '~'];
 
     /// <summary>The values <c>kind</c> accepts. An unknown one is an error, not zero hits.</summary>
-    private static readonly string[] Kinds = ["goal", "example", "class", "token", "page"];
+    private static readonly string[] Kinds = ["goal", "example", "class", "token", "page", "icon"];
 
-    /// <summary>The sections <c>get_integration_guide</c> serves.</summary>
-    private static readonly string[] Sections = ["host-page", "branding", "javascript", "rules", "graph", "editor", "charts", "upgrade"];
-
-    [McpServerTool(Name = "search", ReadOnly = true, Destructive = false, Idempotent = true,
+    [McpServerTool(Name = "search", Title = "Search the catalogue", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
+    [McpMeta("anthropic/alwaysLoad", true)]
     [Description("""
-        Search the Sedna.UI catalogue for user goals, examples, CSS classes, design tokens and
-        pages. Returns references only — call get_example for the markup, get_guide for a goal.
-        This is the first call for any "how do I build X" question; phrase it as what the user
-        should be able to do ("let the user upload a file") and a goal comes first.
+        Find Sedna.UI markup, classes, tokens, icons and pages. The first call for any UI work.
+        Query with what the user should be able to do ("let the user upload a file"), a component
+        ("accordion") or a class. Returns references, no markup: pass a goal's ref to get_guide, an
+        example's to get_example, a page's to get_page, a class's to describe_class. A hit of kind
+        "absent" says that the library has no such part, and what comes closest.
         """)]
     public object Search(
-        [Description("What you are looking for, e.g. \"let the user sort a table\", \"sortable table\" or \"badge--go\".")]
+        [Description("A few words: \"let the user sort a table\", \"date picker\", \"badge--go\", \"ri-delete\".")]
         [MaxLength(McpLimits.Query)] string query,
-        [Description("Restrict to one of: goal, example, class, token, page. Omit for everything.")]
+        [Description("Only this kind. Icons are searched only with kind \"icon\" or a query that starts with \"ri-\".")]
+        [AllowedValues("goal", "example", "class", "token", "page", "icon", null)]
         [MaxLength(McpLimits.Short)] string? kind = null,
-        [Description("How many hits to return. Clamped to 25.")]
-        int limit = 10,
-        [Description("The Sedna.UI version your app has installed, e.g. \"0.2.0\". "
-                     + "Supplying it flags results your version does not have.")]
+        [Description("How many hits, 1 to 25.")]
+        [Range(1, MaxSearchResults)] int limit = 10,
+        [Description("How many hits to skip: nextOffset of the answer before.")]
+        [Range(0, MaxOffset)] int offset = 0,
+        [Description(McpInstructions.InstalledVersion)]
         [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         // An unknown kind used to return zero hits, which reads as "the catalogue has
@@ -102,138 +108,57 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
 
         kind = kind?.ToLowerInvariant();
 
-        var terms = CatalogueRanker.Terms(query).ToList();
-        var distinctTerms = terms.Distinct(StringComparer.Ordinal).Count();
-        if (distinctTerms > McpLimits.QueryTerms)
+        var words = CatalogueRanker.CountWords(query);
+        if (words > McpLimits.QueryTerms)
             throw new McpException(
-                $"query has {distinctTerms} distinct words; the limit is {McpLimits.QueryTerms}. "
+                $"query has {words} distinct words; the limit is {McpLimits.QueryTerms}. "
                 + "Search for what the user should be able to do in a sentence, or one class name.");
-        var hits = new List<Hit>();
 
-        if (kind is null or "goal")
-        {
-            // A query that is a page's own name — "drawer", "tabs" — asks for that page, so no
-            // goal is lifted above it, even one that lists the name among its phrases.
-            var asked = string.Join(' ', terms);
-            var namesAPage = CataloguePages.All.Any(p =>
-                string.Equals(p.Route.TrimStart('/').Replace('-', ' '), asked, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(p.Label, asked, StringComparison.OrdinalIgnoreCase));
+        var icons = kind == "icon" || (kind is null && query.TrimStart().StartsWith("ri-", StringComparison.OrdinalIgnoreCase));
+        var result = icons
+            ? ranker.Find(IconNames.InFontWords(query), e => e.Kind == "icon")
+            : ranker.Find(query, e => kind is null ? e.Kind != "icon" : e.Kind == kind);
 
-            foreach (var goal in guide.Goals)
-            {
-                // Each phrase is scored as a name of the goal as well as its id, so a query that
-                // IS one of its phrases scores as an exact name; the goal's sentence and phrases
-                // are the short fields, its how and avoid the long ones.
-                (int Score, string MatchedOn)? best = null;
-                foreach (var name in goal.Phrases.Prepend(goal.Id))
-                {
-                    var score = CatalogueRanker.Score(terms, name,
-                        goal.Phrases.Prepend(goal.Goal), [goal.How, goal.Avoid]);
-                    if (score is not null && (best is null || score.Value.Score > best.Value.Score)) best = score;
-                }
-
-                if (best is null) continue;
-
-                // Above a page when every word lands in a name or a sentence: a reader who typed
-                // what the user should be able to do wants the answer before the parts.
-                var boost = best.Value.Score >= GoalFloor && !namesAPage ? 100 : 0;
-                hits.Add(new Hit("goal", goal.Id, goal.Goal, Trim(goal.How), goal.PrimaryPage, [],
-                    best.Value.Score + boost, best.Value.MatchedOn));
-            }
-        }
-
-        if (kind is null or "example")
-        {
-            foreach (var example in index.Examples)
-            {
-                // The ids sit in the short fields beside the classes: an example is
-                // asked for by the thing it is about, and for a host-page snippet that
-                // thing is an id rather than a class.
-                var score = CatalogueRanker.Score(terms, example.Id,
-                    [example.Title, example.Page, string.Join(' ', example.Classes),
-                     string.Join(' ', example.Ids), string.Join(' ', example.Attributes)],
-                    [example.Blurb, example.Markup], example.Blurb);
-                if (score is null) continue;
-
-                // Capped: the shell example names forty classes, and a search
-                // result carrying all of them is the context-window cost this tool
-                // exists to avoid. get_example returns the full list.
-                hits.Add(new Hit("example", example.Id, example.Title, Trim(example.Blurb),
-                    example.Route, example.Classes.Take(8).ToList(),
-                    score.Value.Score, score.Value.MatchedOn));
-            }
-        }
-
-        if (kind is null or "class")
-        {
-            foreach (var css in index.Classes)
-            {
-                var score = CatalogueRanker.Score(terms, css.Name,
-                    [css.Name, string.Join(' ', css.Modifiers)], [css.AllDeclarations]);
-                if (score is null) continue;
-
-                hits.Add(new Hit("class", "." + css.Name, "." + css.Name,
-                    $"In layer {css.Layer}. Used by {css.UsedByExamples.Count} example(s).",
-                    css.UsedByExamples.FirstOrDefault() ?? string.Empty,
-                    css.Modifiers, score.Value.Score, score.Value.MatchedOn));
-            }
-        }
-
-        if (kind is null or "token")
-        {
-            foreach (var token in TokenNames())
-            {
-                var score = CatalogueRanker.Score(terms, token, [token], []);
-                if (score is null) continue;
-
-                hits.Add(new Hit("token", token, token, "Design token.", "/tokens", [],
-                    score.Value.Score, score.Value.MatchedOn));
-            }
-        }
-
-        if (kind is null or "page")
-        {
-            foreach (var page in CataloguePages.All)
-            {
-                var score = CatalogueRanker.Score(terms, page.Route.TrimStart('/'),
-                    [page.Label, page.Keywords], [page.Blurb]);
-                if (score is null) continue;
-
-                // A page outranks an example that merely contains the thing: "badge"
-                // should find the Badges page first.
-                hits.Add(new Hit("page", page.Route, page.Label, page.Blurb, page.Route, [],
-                    score.Value.Score + 50, score.Value.MatchedOn));
-            }
-        }
-
-        if (kind is null or "goal" or "page") LiftNamedPages(terms, hits, kind);
-
-        var clamped = Math.Clamp(limit, 1, MaxSearchResults);
-
-        // Stable: ties keep source order, so two identical calls return identical JSON.
-        var ranked = hits.OrderByDescending(h => h.Score).ToList();
+        limit = Math.Clamp(limit, 1, MaxSearchResults);
+        offset = Math.Clamp(offset, 0, MaxOffset);
+        var page = result.Hits.Skip(offset).Take(limit).Select(h => h.Entry).ToList();
+        var next = offset + page.Count;
 
         return new
         {
             meta = versions.For(installedVersion,
-                ranked.Take(clamped).Where(h => h.Kind is "class" or "example")
-                    .Select(h => (h.Ref, Since(h)))),
-            hits = ranked.Take(clamped),
-            total = ranked.Count,
-            truncated = ranked.Count > clamped,
+                page.Where(h => h.Kind is "class" or "example").Select(h => (h.Ref, Since(h)))),
+            correctedTo = result.CorrectedTo,
+            unmatched = result.Hits.Count > 0 && result.Unmatched.Count > 0 ? result.Unmatched : null,
+            note = result.Hits.Count == 0
+                ? "Nothing matches. Search in English for what the user should be able to do, or call get_page without an id for every page."
+                : result.Close || offset > 0 ? null
+                : "No close match: these only share a word with the query. The library may not have this; do not invent a class.",
+            hits = page.Select(h => new
+            {
+                kind = h.Kind,
+                @ref = h.Ref,
+                title = h.Title == h.Ref ? null : h.Title,
+                blurb = h.Blurb.Length == 0 ? null : h.Kind == "absent" ? h.Blurb : Trim(h.Blurb),
+                page = h.Page.Length == 0 || h.Page == h.Ref ? null : h.Page,
+                since = h.Kind is "class" or "example" && Since(h) is null ? Unreleased : null,
+            }),
+            total = result.Hits.Count,
+            nextOffset = next < result.Hits.Count && next <= MaxOffset ? next : (int?)null,
         };
     }
 
-    [McpServerTool(Name = "get_example", ReadOnly = true, Destructive = false, Idempotent = true,
+    [McpServerTool(Name = "get_example", Title = "Get an example's markup", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
-        The exact markup for one or more catalogue examples, byte-for-byte what the site renders.
-        Paste it into a .razor page or an .html file — it is valid in both. Call after search.
+        The exact markup of up to 5 examples, ready to paste into a .razor or .html file, with the
+        classes and C# members each uses and the release that has them. Ids come from search,
+        get_guide or get_page, as "Badge/Semantic"; a place such as "/table#sorting" works too.
         """)]
     public object GetExample(
-        [Description("Example ids from search, e.g. [\"Badge/Semantic\"]. At most 5.")]
+        [Description("Example ids, e.g. [\"Badge/Semantic\"]. At most 5.")]
         [MaxLength(MaxExamples)] string[] ids,
-        [Description("The Sedna.UI version your app has installed.")]
+        [Description(McpInstructions.InstalledVersion)]
         [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (ids is null || ids.Length == 0)
@@ -242,11 +167,10 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
 
         if (ids.Length > MaxExamples)
             throw new McpException(
-                $"At most {MaxExamples} ids per call; {ids.Length} were requested. "
-                + "Split them across calls, or use get_page for every example on one page.");
+                $"At most {MaxExamples} ids per call; {ids.Length} were requested. Split them across calls.");
 
-        var found = ids.Select(index.Example).OfType<IndexedExample>().ToList();
-        var missing = ids.Where(id => index.Example(id) is null).ToList();
+        var asked = ids.Select(id => (Id: id, Example: index.Example(id) ?? index.At(OnSite(id)))).ToList();
+        var found = asked.Select(a => a.Example).OfType<IndexedExample>().Distinct().ToList();
 
         var left = MarkupBudget;
         return new
@@ -255,34 +179,54 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             examples = found.Select(e => new
             {
                 id = e.Id,
-                page = e.Page,
-                url = e.Route,
+                page = e.Place,
                 title = e.Title,
                 blurb = e.Blurb,
                 language = e.Language,
                 markup = Fit(e.Markup, ref left, out var truncated),
-                truncated,
+                truncated = truncated ? true : (bool?)null,
                 classes = e.Classes,
-                csharp = e.Members,
+                csharp = e.Members.Count == 0 ? null : e.Members,
                 since = Since(SinceExample(e)),
             }),
-            notFound = missing,
+            notFound = asked.Where(a => a.Example is null).Select(a => MissingExample(a.Id)).ToList(),
         };
     }
 
-    [McpServerTool(Name = "describe_class", ReadOnly = true, Destructive = false, Idempotent = true,
+    private object MissingExample(string id)
+    {
+        if (Page(id) is { } page)
+        {
+            var on = index.Examples.Where(e => e.Route == page.Route).ToList();
+            return new
+            {
+                id,
+                note = $"That is a page. get_page with {page.Route} describes each of its examples.",
+                nearest = on.Take(12).Select(e => e.Id),
+            };
+        }
+
+        var name = id[(id.LastIndexOf('/') + 1)..];
+        var near = index.Examples
+            .Where(e => string.Equals(e.Id[(e.Id.IndexOf('/', StringComparison.Ordinal) + 1)..], name, StringComparison.OrdinalIgnoreCase))
+            .Select(e => e.Id)
+            .Concat(SearchText.Nearest(id, index.Examples.Select(e => e.Id)))
+            .Distinct(StringComparer.Ordinal).Take(3).ToList();
+        return new { id, note = "No example has this id. Ids come from search and get_page.", nearest = near };
+    }
+
+    [McpServerTool(Name = "describe_class", Title = "Describe a CSS class", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
-        What a CSS class actually does: the rules the shipped stylesheet declares for it, its
-        cascade layer, its modifiers, its family's variants, the states its rules answer to —
-        the attribute selectors and pseudo-classes written on the class itself — and which
-        examples use it. Use it to choose between variants, to find the attribute that puts a
-        class in a state, or to check a class an app already styles before upgrading.
+        What a CSS class does: its rules in the shipped stylesheet, its variants and parts, the
+        attributes and pseudo-classes that put it in a state, and examples that use it. Use it to
+        choose a variant. A class an older release had is answered with what replaced it. For a token
+        use get_tokens, for C# describe_api.
         """)]
     public object DescribeClass(
         [Description("Class names, with or without the leading dot. At most 10.")]
         [MaxLength(MaxClasses)] string[] names,
-        [Description("The Sedna.UI version your app has installed.")]
+        [Description(McpInstructions.InstalledVersion)]
         [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (names is null || names.Length == 0)
@@ -294,7 +238,7 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
                 $"At most {MaxClasses} names per call; {names.Length} were requested. "
                 + "Split them across calls.");
 
-        var found = names.Select(index.Class).OfType<IndexedClass>().ToList();
+        var found = names.Select(index.Class).OfType<IndexedClass>().Distinct().ToList();
         var missing = names.Where(n => index.Class(n) is null).ToList();
 
         // An id the stylesheet declares, asked of a tool that indexes classes. Answering
@@ -313,26 +257,29 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             classes = found.Select(c => new
             {
                 name = "." + c.Name,
+                page = c.Page.Length == 0 ? null : c.Page,
                 layer = c.Layer,
                 // Read from the stylesheet the app serves, so it cannot drift from
-                // what a browser would apply.
+                // what a browser would apply. The class's own rules first.
                 declarations = c.Declarations,
-                modifiers = c.Modifiers.Select(m => "." + m),
+                moreRules = c.MoreRules == 0 ? (int?)null : c.MoreRules,
                 // Derived from the selectors by build/class-states.sh: the block, its
                 // block--modifier classes, and what is written on the same compound as this
                 // class — so an attribute on an ancestor is never reported as its state.
                 family = "." + c.States.Family,
                 variants = c.States.Variants.Select(m => "." + m),
+                parts = Dotted(c.Parts.Except(c.States.Variants, StringComparer.Ordinal)),
                 states = new
                 {
                     attributes = c.States.Attributes,
                     pseudoClasses = c.States.PseudoClasses,
                 },
-                combinedWith = c.States.CombinedWith.Select(m => "." + m),
-                usedByExamples = c.UsedByExamples,
+                combinedWith = Dotted(c.States.CombinedWith.Except(c.States.Variants, StringComparer.Ordinal)),
+                usedByExamples = c.UsedByExamples.OrderByDescending(id => index.Example(id)?.Route == c.Page).Take(ShownExamples),
+                usedByExampleCount = c.UsedByExamples.Count,
                 since = Since(versions.SinceClass(c.Name)),
             }),
-            otherSelectors = others.Select(c => new
+            otherSelectors = others.Count == 0 ? null : others.Select(c => new
             {
                 name = "#" + c.Name,
                 layer = c.Layer,
@@ -348,8 +295,21 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
                 since = r.Release,
             }),
             notFound = missing,
-            notes = missing.Select(n => new { name = n, note = WhyNotAClass(n) }),
+            notes = missing.Select(n => new { name = n, note = WhyNotAClass(n), nearest = NearClasses(n) }),
         };
+    }
+
+    private static List<string>? Dotted(IEnumerable<string> names)
+    {
+        var dotted = names.Select(n => "." + n).ToList();
+        return dotted.Count == 0 ? null : dotted;
+    }
+
+    private List<string>? NearClasses(string name)
+    {
+        if (name.IndexOfAny(SelectorPunctuation) >= 0 || name.StartsWith('#') || name.StartsWith("--", StringComparison.Ordinal)
+            || name.StartsWith("data-", StringComparison.Ordinal) || Renames.Of(name) is not null) return null;
+        return Dotted(SearchText.Nearest(name.TrimStart('.'), index.Classes.Select(c => c.Name)));
     }
 
     /// <summary>Why a name came back in <c>notFound</c>, in one sentence.</summary>
@@ -367,9 +327,18 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
                 : "An id, not a class — this tool indexes classes, and the stylesheet declares no "
                   + "rule for this id either.";
 
+        if (name.StartsWith("--", StringComparison.Ordinal))
+            return "A token, not a class: get_tokens with this name has its values.";
+
+        if (name.TrimStart('[').StartsWith("data-", StringComparison.Ordinal))
+            return "An attribute, not a class: search with its name finds the examples that use it.";
+
         if (name.IndexOfAny(SelectorPunctuation) >= 0)
             return "A selector, not a class name — pass one class at a time, without the dot or "
                    + "anything around it.";
+
+        if (name.TrimStart('.').StartsWith("ri-", StringComparison.Ordinal))
+            return "An icon, not a library class: search with kind \"icon\" finds one by its name.";
 
         if (Renames.Of(name) is { } rename)
             return $"Renamed in {rename.Release}: use {string.Join(" ", rename.New.Select(n => "." + n))} "
@@ -379,42 +348,56 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
                + "its rules say.";
     }
 
-    [McpServerTool(Name = "get_page", ReadOnly = true, Destructive = false, Idempotent = true,
+    /// <summary>A place on the site as its address alone: without the origin.</summary>
+    private static string OnSite(string address)
+    {
+        var place = address.Trim();
+        if (place.StartsWith(CatalogueLinks.Site, StringComparison.OrdinalIgnoreCase)) place = place[CatalogueLinks.Site.Length..];
+        return place.StartsWith('/') ? place : "/" + place;
+    }
+
+    /// <summary>The page a route, an old route, an address or a title names.</summary>
+    private static CataloguePage? Page(string id)
+    {
+        var route = OnSite(id).Split('#', '?')[0];
+        if (route.Length > 1) route = route.TrimEnd('/');
+        if (route.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) route = route[..^3];
+        if (CataloguePages.Moved.GetValueOrDefault(route) is { } moved) route = moved.Split('#')[0];
+        return CataloguePages.All.FirstOrDefault(p => string.Equals(p.Route, route, StringComparison.OrdinalIgnoreCase))
+            ?? CataloguePages.All.FirstOrDefault(p => string.Equals(p.Label, id.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The routes a wrong one may have meant: the nearest in letters, then what the search finds.</summary>
+    private IEnumerable<string> NearPages(string id) =>
+        SearchText.Nearest(OnSite(id).Split('#')[0], CataloguePages.All.Select(p => p.Route))
+            .Concat(ranker.Find(id, e => e.Kind == "page").Hits.Take(3).Select(h => h.Entry.Ref))
+            .Distinct(StringComparer.Ordinal).Take(3);
+
+    [McpServerTool(Name = "get_page", Title = "Get a catalogue page", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
-        With an id, every example on one catalogue page — one call instead of five — and the
-        page's design-guide entry: what it is for, what to combine it with, what it is not for.
-        Without one, the list of pages, which is the fastest way to see what the library covers.
+        One catalogue page: what the component is for, what goes with it, and the id, title and
+        description of every example on it, without the markup. Without an id: every page.
         """)]
     public object GetPage(
         [Description("A route from search, e.g. \"/table\". Omit to list every page.")]
         [MaxLength(McpLimits.Name)] string? id = null,
-        [Description("The Sedna.UI version your app has installed.")]
+        [Description(McpInstructions.InstalledVersion)]
         [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
-        if (id is null)
+        if (string.IsNullOrWhiteSpace(id))
         {
             return new
             {
                 meta = versions.For(installedVersion),
-                pages = CataloguePages.All.Select(p => new
-                {
-                    id = p.Route,
-                    title = p.Label,
-                    group = p.Group,
-                    section = p.Section,
-                    blurb = p.Blurb,
-                    exampleCount = index.Examples.Count(e => e.Route == p.Route),
-                }),
+                pages = CataloguePages.All.Select(p => new { id = p.Route, title = p.Label, group = p.Group, blurb = p.Blurb }),
             };
         }
 
-        var route = id.StartsWith('/') ? id : "/" + id;
-        var page = CataloguePages.All.FirstOrDefault(p =>
-            string.Equals(p.Route, route, StringComparison.OrdinalIgnoreCase));
-
-        if (page is null)
-            return new { meta = versions.For(installedVersion), notFound = id };
+        if (Page(id) is not { } page)
+            throw new McpException(
+                $"No page \"{id}\".{(NearPages(id).ToList() is { Count: > 0 } near ? $" Did you mean {string.Join(", ", near)}?" : "")} "
+                + "Call get_page without an id for the list.");
 
         var examples = index.Examples.Where(e => e.Route == page.Route).ToList();
         return new
@@ -430,9 +413,8 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             {
                 id = e.Id,
                 title = e.Title,
-                blurb = e.Blurb,
-                classes = e.Classes,
-                csharp = e.Members,
+                blurb = e.Blurb.Length == 0 ? null : e.Blurb,
+                csharp = e.Members.Count == 0 ? null : e.Members,
                 since = Since(SinceExample(e)),
             }),
         };
@@ -442,19 +424,16 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
     private const string Principles = "principles";
     private const string GoalList = "goals";
 
-    [McpServerTool(Name = "get_guide", ReadOnly = true, Destructive = false, Idempotent = true,
+    [McpServerTool(Name = "get_guide", Title = "Get design guidance", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
-        The Sedna.UI design guide — which part answers what the app's user has to do, and how to
-        compose a page with it. A goal id (search returns them as kind "goal") gives the page to
-        start from, the parts around it, how they combine and the usual mistake. A page route,
-        e.g. "/table", gives that component's entry: use it for, combine with, not for, and the
-        goals it answers. "principles" lists the sections on composition, spacing, colour,
-        actions, feedback, density, motion and words, and a section id returns one; "goals" lists
-        every goal.
+        Which component to use and how to compose a page. Pass a goal id from search, a page route
+        such as "/table", or a principle: composition, spacing, colour, actions, feedback, density,
+        motion, words. Returns the page to start from, the parts around it and the usual mistake.
+        "goals" lists every goal, "principles" every section.
         """)]
     public object GetGuide(
-        [Description("\"principles\", a section id, \"goals\", a goal id, or a page route such as \"/table\". Omit for principles.")]
+        [Description("A goal id, a page route such as \"/table\", a section id, \"goals\" or \"principles\". Omit for principles.")]
         [MaxLength(McpLimits.Name)] string? topic = null)
     {
         var name = string.IsNullOrWhiteSpace(topic) ? Principles : topic.Trim();
@@ -479,7 +458,13 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             {
                 meta,
                 topic = GoalList,
-                goals = guide.Goals.Select(g => new { id = g.Id, goal = g.Goal, group = g.Group, start = g.PrimaryPage }),
+                // An id and its sentence on one line: the list is read whole, and search finds one goal.
+                groups = guide.Goals.GroupBy(g => g.Group).Select(g => new
+                {
+                    group = g.Key,
+                    goals = g.ToDictionary(x => x.Id, x => WithoutLead(x.Goal)),
+                }),
+                next = "Each goal begins \"Let the user\". get_guide with an id says which parts answer it.",
             };
         }
 
@@ -502,24 +487,22 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
                 meta,
                 topic = goal.Id,
                 goal = goal.Goal,
-                group = goal.Group,
-                phrases = goal.Phrases,
                 answer = goal.Answer.Select(a => new
                 {
                     page = a.Page,
                     title = DesignGuide.LabelOf(a.Page),
+                    // What get_example takes, where the place is a section of a page.
+                    example = index.At(a.Page)?.Id,
                     role = a.Role,
                     useFor = guide.EntryFor(DesignGuide.Split(a.Page).Route)?.UseFor,
                 }),
                 how = goal.How,
                 avoid = goal.Avoid,
-                next = "get_page or get_example on the primary page for the markup.",
+                next = "get_example with an example above for its markup, or get_page with a page for its examples.",
             };
         }
 
-        var route = name.StartsWith('/') ? name : "/" + name;
-        if (CataloguePages.All.FirstOrDefault(p =>
-                string.Equals(p.Route, DesignGuide.Split(route).Route, StringComparison.OrdinalIgnoreCase)) is { } page)
+        if (Page(name) is { } page)
         {
             if (guide.EntryFor(page.Route) is { } entry)
                 return new { meta, topic = page.Route, title = page.Label, entry = Entry(entry) };
@@ -534,10 +517,23 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
             };
         }
 
+        var near = SearchText.Nearest(name, guide.Goals.Select(g => g.Id).Concat(guide.Sections.Select(s => s.Id)))
+            .Concat(ranker.Find(name, e => e.Kind == "goal").Hits.Take(3).Select(h => h.Entry.Ref))
+            .Distinct(StringComparer.Ordinal).Take(3).ToList();
         throw new McpException(
-            $"Unknown topic \"{topic}\". Use \"{Principles}\", a section id ({string.Join(", ", guide.Sections.Select(s => s.Id))}), "
-            + $"\"{GoalList}\", a goal id from search with kind \"goal\" (e.g. \"{guide.Goals.FirstOrDefault()?.Id}\"), "
+            $"Unknown topic \"{topic}\".{(near.Count > 0 ? $" Did you mean {string.Join(", ", near)}?" : "")} "
+            + $"Use \"{Principles}\", a section id ({string.Join(", ", guide.Sections.Select(s => s.Id))}), "
+            + $"\"{GoalList}\", a goal id from search with kind \"goal\", "
             + "or a page route such as \"/table\" — or omit it for principles.");
+    }
+
+    /// <summary>A goal without the words every goal begins with.</summary>
+    internal static string WithoutLead(string goal)
+    {
+        const string Lead = "Let the user ";
+        return goal.StartsWith(Lead, StringComparison.Ordinal) && goal.Length > Lead.Length
+            ? char.ToUpperInvariant(goal[Lead.Length]) + goal[(Lead.Length + 1)..]
+            : goal;
     }
 
     /// <summary>One page's guide entry, as get_page and get_guide return it.</summary>
@@ -549,114 +545,107 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
         goals = guide.GoalsOf(entry).Select(g => new { id = g.Id, goal = g.Goal }),
     };
 
-    [McpServerTool(Name = "get_tokens", ReadOnly = true, Destructive = false, Idempotent = true,
+    [McpServerTool(Name = "get_tokens", Title = "Get design tokens", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
-        The design tokens, as an ordered list of blocks. Every colour in the library resolves
-        through one of these, and redefining them in your own brand.css rebrands the whole app.
-        Never declare a token name the library does not already define.
+        The design tokens (CSS variables) and their values, by name part: "brand", "radius",
+        "space". For writing brand.css: redefine a listed token, never add a name. Without a filter:
+        every token with its value in the light theme.
         """)]
     public object GetTokens(
-        [Description("Substring filter on the token name, e.g. \"brand\". Omit for all of them.")]
+        [Description("Part of a token's name, e.g. \"brand\". Then every theme's value is answered too.")]
         [MaxLength(McpLimits.Name)] string? filter = null,
-        [Description("The Sedna.UI version your app has installed.")]
+        [Description(McpInstructions.InstalledVersion)]
         [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
+        var part = string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
+        // A dot, a var() or a space around the name is how it was copied.
+        if (part is not null && part.StartsWith("var(", StringComparison.Ordinal)) part = part[4..].TrimEnd(')');
+
+        if (part is not null && !index.TokenNames.Any(t => t.Contains(part, StringComparison.OrdinalIgnoreCase)))
+        {
+            var near = SearchText.Nearest(part.StartsWith("--", StringComparison.Ordinal) ? part : "--" + part, index.TokenNames)
+                .Concat(ranker.Find(part, e => e.Kind == "token").Hits.Take(3).Select(h => h.Entry.Ref))
+                .Distinct(StringComparer.Ordinal).Take(3).ToList();
+            throw new McpException(
+                $"No token's name contains \"{part}\".{(near.Count > 0 ? $" Did you mean {string.Join(", ", near)}?" : "")} "
+                + "Omit filter for every token.");
+        }
+
         var blocks = new List<object>();
+        var others = new List<object>();
         var seen = new List<(string, string?)>();
 
         foreach (var block in index.Tokens.RootElement.GetProperty("blocks").EnumerateArray())
         {
-            var tokens = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var token in block.GetProperty("tokens").EnumerateObject())
+            var media = block.GetProperty("media").GetString();
+            var selector = block.GetProperty("selector").GetString();
+            var all = block.GetProperty("tokens");
+            if (part is null && blocks.Count > 0)
             {
-                if (filter is not null
-                    && !token.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
+                others.Add(new { media, selector, count = all.EnumerateObject().Count() });
+                continue;
+            }
 
-                tokens[token.Name] = token.Value.GetString() ?? string.Empty;
+            var tokens = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var token in all.EnumerateObject())
+            {
+                if (part is not null && !token.Name.Contains(part, StringComparison.OrdinalIgnoreCase)) continue;
+                var value = token.Value.GetString() ?? string.Empty;
+                // The whole list is read for its names; a formula is asked for by one of them.
+                tokens[token.Name] = part is null && value.Length > LongValue ? value.Split('(', ' ')[0] + "…" : value;
                 seen.Add((token.Name, versions.SinceToken(token.Name)));
             }
 
-            if (tokens.Count == 0) continue;
-
-            blocks.Add(new
-            {
-                media = block.GetProperty("media").ValueKind == JsonValueKind.Null
-                    ? null
-                    : block.GetProperty("media").GetString(),
-                selector = block.GetProperty("selector").GetString(),
-                tokens,
-            });
+            if (tokens.Count > 0) blocks.Add(new { media, selector, tokens });
         }
 
         return new
         {
             meta = versions.For(installedVersion, seen),
-            // An ordered array, not a map keyed by theme: `:root` appears three
-            // times across the blocks, and a map would silently lose two of them.
+            // An ordered array, not a map keyed by theme: `:root` appears more than
+            // once across the blocks, and a map would silently lose the later ones.
             blocks,
+            otherBlocks = others.Count == 0 ? null : others,
             note = "Redefine these in your own stylesheet, loaded after the library's. "
-                   + "Only names the library already declares.",
+                   + "Only names the library already declares."
+                   + (part is null ? " A value that ends in … is a formula; a filter answers it whole, and what each theme and media query under otherBlocks changes." : ""),
         };
     }
 
-    [McpServerTool(Name = "get_integration_guide", ReadOnly = true, Destructive = false,
+    [McpServerTool(Name = "get_integration_guide", Title = "Get the integration guide", ReadOnly = true, Destructive = false,
         Idempotent = true, OpenWorld = false)]
     [Description("""
-        How to install, set up and configure Sedna.UI in an app: the host page with its load order, the branding
-        recipe, the JavaScript and C# surface, the rules a consuming app follows, the graph's,
-        the rich-text editor's and the chart's references, and — for an app moving to a newer release — every
-        class each release renamed, old name to the classes that look the same. Call once when
-        integrating or upgrading, not per page.
+        How to install Sedna.UI, set up the host page, brand an app, and the full rules and
+        references. Call once when setting up or upgrading an app, not for a page. An answer names
+        the headings it leaves out; pass one as heading for its text.
         """)]
     public object GetIntegrationGuide(
-        [Description("One of: host-page, branding, javascript, rules, graph, editor, charts, upgrade. Omit for host-page.")]
-        [MaxLength(McpLimits.Short)] string? section = null)
+        [Description("host-page: install, host page, Content Security Policy. rules: every rule for an app's CLAUDE.md. Omit for host-page.")]
+        [AllowedValues("host-page", "branding", "javascript", "rules", "accessibility", "graph", "editor", "charts", "orb", "qr", "signature", "upgrade", null)]
+        [MaxLength(McpLimits.Short)] string? section = null,
+        [Description("One heading of the section's document, from headings in an answer before.")]
+        [MaxLength(McpLimits.Name)] string? heading = null)
     {
         var name = section?.ToLowerInvariant() ?? "host-page";
-        var markdown = name switch
+        if (!IntegrationGuide.Sections.Contains(name))
+            throw new McpException(
+                $"Unknown section \"{section}\". Use one of: {string.Join(", ", IntegrationGuide.Sections)} — "
+                + "or omit it for host-page.");
+
+        var asked = string.IsNullOrWhiteSpace(heading) ? null : heading.Trim().TrimStart('#').Trim();
+        var answer = IntegrationGuide.Read(name, asked, api)
+            ?? throw new McpException(
+                $"{name} has no heading \"{heading}\". It has: {string.Join("; ", IntegrationGuide.HeadingsOf(name))}.");
+
+        return new
         {
-            "host-page" => Docs.Read("getting-started.md"),
-            "branding" => Docs.Read("getting-started.md"),
-            "javascript" => Docs.Read("architecture.md"),
-            "rules" => Docs.Read("CLAUDE.consuming-app.md"),
-            "graph" => Docs.Read("graph.md"),
-            "editor" => Docs.Read("editor.md"),
-            "charts" => Docs.Read("charts.md"),
-            "upgrade" => Upgrade(),
-            _ => throw new McpException(
-                $"Unknown section \"{section}\". Use one of: {string.Join(", ", Sections)} — "
-                + "or omit it for host-page."),
+            meta = versions.For(null),
+            section = name,
+            heading = asked,
+            markdown = answer.Markdown,
+            headings = answer.Headings.Count == 0 ? null : answer.Headings,
         };
-
-        return new { meta = versions.For(null), section = name, markdown };
-    }
-
-    /// <summary>
-    /// The upgrade section: where each release's breaking changes are, and every class each
-    /// release renamed, as markdown an agent can follow without another call.
-    /// </summary>
-    private static string Upgrade()
-    {
-        var md = new System.Text.StringBuilder();
-        md.AppendLine("# Upgrading Sedna.UI");
-        md.AppendLine();
-        md.AppendLine("Each release's breaking changes are listed first in its notes on the GitHub releases page. "
-            + "Before 1.0 a breaking change ships in a minor version. Class renames are below, and attached "
-            + "to each release as renames-<version>.json. `describe_class` answers an old name with what replaced it.");
-        foreach (var map in Renames.All)
-        {
-            md.AppendLine();
-            md.AppendLine($"## {map.From} → {map.Release}");
-            md.AppendLine();
-            md.AppendLine(map.About);
-            md.AppendLine();
-            md.AppendLine("| Old | Use |");
-            md.AppendLine("|---|---|");
-            foreach (var r in map.Renames)
-                md.AppendLine($"| `.{r.Old}` | {string.Join(" ", r.New.Select(n => $"`.{n}`"))} |");
-        }
-        return md.ToString();
     }
 
     /// <summary>
@@ -672,128 +661,17 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
 
     private static string Since(string? version) => version ?? Unreleased;
 
-    /// <summary>Above every ordinary hit: a page the query names by its title, and its goals.</summary>
-    private const int Named = 1500;
-
-    /// <summary>Below <see cref="Named"/> by more than a lifted goal rises: a page reached only
-    /// through one of its goals, and that page's goals.</summary>
-    private const int ByGoal = 1100;
-
-    /// <summary>
-    /// A query that names a page — its title or its route — or one of the goals its guide
-    /// entry lists, and whose every other word is that page's or its goals', is a question about
-    /// that page. It and the goals the query touches go first, whatever the AND of the ordinary
-    /// ranking made of a query spread over several goals.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// "first-run tour spotlight coach mark welcome new user" names <c>/spotlight</c> and
-    /// touches all three of its goals, and found nothing: no single candidate carries all nine
-    /// words, so the AND dropped every one. The words are matched whole, or as the start of a
-    /// word — "mark" is "marks" — and a page's own words cover its label, route, keywords and
-    /// blurb and the ids, sentences and phrases of its goals.
-    /// </para>
-    /// <para>
-    /// The order inside the lift: the page's goals that matched every word on their own, in the
-    /// ranking's own order, then those whose phrase the query holds, then the page, then the
-    /// goals that carry some of the other words. A page named by its title outranks one reached
-    /// through a goal, the longer title and the one earlier in the query first. A query that is
-    /// one candidate's whole name is left as the ranking had it, except that the page whose goal
-    /// it names comes up behind that goal; and a page reached through a goal alone is not lifted
-    /// while another page's goal matched every word too.
-    /// </para>
-    /// </remarks>
-    private void LiftNamedPages(List<string> terms, List<Hit> hits, string? kind)
+    /// <summary>A blurb short enough to scan in a result list.</summary>
+    private static string Trim(string blurb)
     {
-        if (terms.Count == 0) return;
-        // A query that is a class's, a token's or a page's own name asks for that one.
-        if (hits.Any(h => h.Kind != "goal" && h.Score >= CatalogueRanker.WholeName)) return;
-        var wholeGoals = hits.Where(h => h.Kind == "goal" && h.Score >= CatalogueRanker.WholeName)
-            .Select(h => h.Ref).ToHashSet(StringComparer.Ordinal);
-        var query = " " + string.Join(' ', terms) + " ";
-
-        // The goals that matched every word on their own, at a goal's strength, and their scores.
-        var strong = hits.Where(h => h.Kind == "goal" && h.Score >= GoalFloor)
-            .GroupBy(h => h.Ref, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.Max(h => h.Score), StringComparer.Ordinal);
-
-        foreach (var page in CataloguePages.All)
-        {
-            var entry = guide.EntryFor(page.Route);
-            var goals = entry is null ? [] : guide.GoalsOf(entry);
-            var ids = goals.Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
-
-            // The name the query holds, the longest of the title and the route.
-            var pageNames = new[] { page.Label, page.Route.TrimStart('/') }
-                .Select(CatalogueRanker.Normalise).Where(n => n.Length > 0).ToList();
-            var named = pageNames.Where(n => query.Contains(" " + n + " ", StringComparison.Ordinal))
-                .OrderByDescending(n => n.Length).FirstOrDefault();
-            var namesPage = named is not null && wholeGoals.Count == 0;
-            var namedGoals = goals.Where(g => GoalNames(g).Any(n => query.Contains(" " + n + " ", StringComparison.Ordinal)))
-                .Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
-            if (!namesPage && namedGoals.Count == 0) continue;
-
-            // Reached through a goal alone, while another page's goal matched too: that one may
-            // be the answer, and a goal asked for by its whole name is only this page's if it owns it.
-            if (!namesPage && (!strong.Keys.All(ids.Contains) || !wholeGoals.All(ids.Contains))) continue;
-
-            var own = string.Join(' ', new[] { page.Label, page.Route, page.Keywords, page.Blurb }
-                .Concat(goals.SelectMany(GoalWords)));
-            if (!terms.All(t => Covers(own, t))) continue;
-
-            // The words beyond the page's name say which of its goals are asked about.
-            var nameWords = namesPage ? named!.Split(' ').ToHashSet(StringComparer.Ordinal) : [];
-            var asked = terms.Where(t => !nameWords.Contains(t)).ToList();
-
-            // A longer title, and one earlier in the query, before a shorter or later one.
-            var at = namesPage ? query[..query.IndexOf(" " + named + " ", StringComparison.Ordinal)].Count(c => c == ' ') : 0;
-            var baseScore = namesPage ? Named + 10 * Math.Min(nameWords.Count, 4) + Math.Max(0, 9 - at) : ByGoal;
-
-            if (kind is null or "page")
-            {
-                hits.RemoveAll(h => h.Kind == "page" && h.Ref == page.Route);
-                hits.Add(new Hit("page", page.Route, page.Label, page.Blurb, page.Route, [], baseScore, "name"));
-            }
-
-            if (kind is not (null or "goal")) continue;
-            foreach (var goal in goals)
-            {
-                var words = string.Join(' ', GoalWords(goal));
-                var touched = asked.Count(t => Covers(words, t));
-                if (touched == 0 && !namedGoals.Contains(goal.Id) && !strong.ContainsKey(goal.Id)) continue;
-
-                var score = strong.TryGetValue(goal.Id, out var strict) ? baseScore + 100 + strict / 10
-                    : namedGoals.Contains(goal.Id) ? baseScore + 50 + Math.Min(touched, 49)
-                    : baseScore - 100 + Math.Min(touched, 49);
-                var existing = hits.FindIndex(h => h.Kind == "goal" && h.Ref == goal.Id);
-                if (existing >= 0 && hits[existing].Score >= score) continue;
-                if (existing >= 0) hits.RemoveAt(existing);
-                hits.Add(new Hit("goal", goal.Id, goal.Goal, Trim(goal.How), goal.PrimaryPage, [], score, "goal"));
-            }
-        }
+        if (blurb.Length <= 160) return blurb;
+        var cut = blurb.LastIndexOf(' ', 160);
+        return blurb[..(cut > 0 ? cut : 160)] + "…";
     }
 
-    private static IEnumerable<string> GoalNames(GuideGoal goal) =>
-        goal.Phrases.Prepend(goal.Goal).Prepend(goal.Id).Select(CatalogueRanker.Normalise);
-
-    private static IEnumerable<string> GoalWords(GuideGoal goal) =>
-        goal.Phrases.Prepend(goal.Goal).Prepend(goal.Id);
-
-    /// <summary>The term as a whole word of the text, or as the start of one of three letters or more.</summary>
-    private static bool Covers(string text, string term) =>
-        CatalogueRanker.Terms(text).Any(w => w == term || (term.Length >= 3 && w.StartsWith(term, StringComparison.Ordinal)));
-
-    /// <summary>A blurb short enough to scan in a result list.</summary>
-    private static string Trim(string blurb) =>
-        blurb.Length <= 160 ? blurb : blurb[..blurb.LastIndexOf(' ', 160)] + "…";
-
-    private string? Since(Hit hit) => hit.Kind switch
+    private string? Since(SearchEntry hit) => hit.Kind switch
     {
         "class" => versions.SinceClass(hit.Ref),
-        // From the example itself, never from hit.Classes: those are capped at eight
-        // for the result list, and a floor computed from a truncated list is an
-        // understated one — the direction that gets an agent to copy something its
-        // app does not have.
         "example" => index.Example(hit.Ref) is { } example ? SinceExample(example) : null,
         _ => versions.LatestRelease,
     };
@@ -809,11 +687,6 @@ internal sealed class CatalogueTools(CatalogueIndex index, VersionEnvelope versi
     private IEnumerable<(string Name, string? Since)> Reported(IndexedExample example) =>
         example.Classes.Select(c => ("." + c, versions.SinceClass(c)))
             .Concat(example.Members.Select(m => (m, versions.SinceMember(m))));
-
-    private IEnumerable<string> TokenNames() =>
-        index.Tokens.RootElement.GetProperty("blocks").EnumerateArray()
-            .SelectMany(b => b.GetProperty("tokens").EnumerateObject().Select(t => t.Name))
-            .Distinct(StringComparer.Ordinal);
 
     /// <summary>
     /// An example's markup, whole while the answer has room for it. Copied markup has to be

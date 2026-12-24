@@ -27,6 +27,8 @@ internal static class ServerCard
 {
     public const string Path = "/mcp/server-card";
 
+    public static string IconAddress => CatalogueLinks.Site + "brand/sedna-ui-tile-256.png";
+
     public const string MediaType = "application/mcp-server-card+json";
 
     public const string Schema = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";
@@ -56,7 +58,7 @@ internal static class ServerCard
         {
             new Dictionary<string, object>
             {
-                ["src"] = CatalogueLinks.Site + "brand/sedna-ui-tile-256.png",
+                ["src"] = IconAddress,
                 ["mimeType"] = "image/png",
                 ["sizes"] = new[] { "256x256" },
             },
