@@ -1,13 +1,13 @@
 using System.Collections.Frozen;
-using System.Text;
 using System.Text.RegularExpressions;
+using ModelContextProtocol;
 
 namespace Sedna.UI.Catalogue.Mcp.Markup;
 
 /// <summary>
 /// Reads HTML and Razor markup into elements. Forgiving, as a browser is: a fragment without its
-/// page, a tag closed in the other branch of an <c>@if</c> and an attribute without quotes are all
-/// read, and only an attribute that never closes is reported.
+/// page and an attribute without quotes are read. An attribute, an element or an end tag that has no
+/// other half is reported.
 /// </summary>
 internal static class MarkupReader
 {
@@ -16,6 +16,19 @@ internal static class MarkupReader
 
     private static readonly FrozenSet<string> Void = "area base br col embed hr img input link meta source track wbr"
         .Split(' ').ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
+    // How deep elements may stand in one another. A page holds a few dozen.
+    private const int MaxDepth = 200;
+
+    // HTML lets the end tag of these be left out. Razor does not.
+    private static readonly FrozenSet<string> OptionalEnd =
+        "li p option optgroup dt dd tr td th thead tbody tfoot colgroup caption rt rp html head body"
+        .Split(' ').ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
+    // C# types that stand in angle brackets with a small letter: List<string>.
+    private static readonly FrozenSet<string> CsharpTypes =
+        "string int bool long double decimal float byte char object short uint ulong ushort sbyte nint dynamic"
+        .Split(' ').ToFrozenSet(StringComparer.Ordinal);
 
     // Elements whose end tag may be left out: the next one of the group ends the last.
     private static readonly Dictionary<string, string[]> EndsBefore = new(StringComparer.OrdinalIgnoreCase)
@@ -28,15 +41,26 @@ internal static class MarkupReader
     private static readonly FrozenSet<string> Holds = "ul ol menu dl select optgroup datalist table thead tbody tfoot"
         .Split(' ').ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-    public static MarkupDocument Read(string source)
+    public static MarkupDocument Read(string source) => Read(source, new MarkupWork(source.Length));
+
+    /// <summary>Reads markup and counts the work it takes. Markup that would take more than its length allows,
+    /// or stands too deep in itself, is refused in words.</summary>
+    public static MarkupDocument Read(string source, MarkupWork work)
     {
-        var text = Blank(source);
+        var text = Blank(source, work);
         var elements = new List<MarkupElement>();
         var styles = new List<(string, int)>();
         var faults = new List<MarkupFault>();
         var open = new List<MarkupElement>();
         var line = 1;
         var counted = 0;
+        // The line in hand: whether it is Razor's text line or a comment, and whether a string is open in it.
+        var lineBegins = true;
+        var asText = false;
+        var quoted = false;
+        // The Razor blocks around, each with a number of its own.
+        var blocks = new Stack<int>([0]);
+        var lastBlock = 0;
 
         int LineAt(int at)
         {
@@ -50,83 +74,171 @@ internal static class MarkupReader
             for (var k = open.Count - 1; k >= 0 && !open[k].HasContent; k--) open[k].HasContent = true;
         }
 
+        void Leave(int from)
+        {
+            for (var k = from; k < open.Count; k++)
+            {
+                var left = open[k];
+                if (left.Loose) continue;
+                faults.Add(OptionalEnd.Contains(left.Name)
+                    ? new MarkupFault("unclosed-element", left.Line, $"{left.Describe()} has no end tag. HTML allows it, and Razor does not compile it.", Certain: false)
+                    : new MarkupFault("unclosed-element", left.Line, $"{left.Describe()} is never closed: write </{left.Name}>."));
+            }
+        }
+
+        // The innermost open element an end tag closes. Text and markup close their own kind first.
+        int Opened(string name, bool loose)
+        {
+            work.Spend(open.Count);
+            var at = open.FindLastIndex(e => e.Loose == loose && e.Is(name));
+            return at >= 0 ? at : open.FindLastIndex(e => e.Is(name));
+        }
+
+        // After a tag that runs over lines, a new one is in hand.
+        void Past(int from, int to)
+        {
+            if (!text.AsSpan(from, to - from).Contains('\n')) return;
+            asText = quoted = false;
+        }
+
         for (var i = 0; i < text.Length;)
         {
-            if (text[i] == '@')
+            work.Spend(1);
+            var c = text[i];
+            if (c == '\n')
             {
-                var end = RazorText.AfterExpression(text, i);
-                // @if (…) and @foreach (…) say nothing themselves; @name does.
-                if (!IsStatement(text, i, end)) Say();
-                else if (end < text.Length && text[end] == ' ' && NextIs(text, end, '(', out var bracket))
-                    end = Math.Max(end, RazorText.AfterBracket(text, bracket, 4096));
-                i = Math.Max(end, i + 1);
-                continue;
-            }
-
-            if (text[i] != '<')
-            {
-                if (char.IsLetterOrDigit(text[i])) Say();
+                lineBegins = true;
+                asText = quoted = false;
                 i++;
                 continue;
             }
 
+            if (lineBegins && !char.IsWhiteSpace(c))
+            {
+                lineBegins = false;
+                asText = i + 1 < text.Length && ((c == '@' && text[i + 1] == ':') || (c == '/' && text[i + 1] == '/'));
+            }
+
+            if (c == '@')
+            {
+                var end = RazorText.AfterExpression(text, i, work);
+                // @if (…) and @foreach (…) say nothing themselves; @name does.
+                if (!IsStatement(text, i, end)) Say();
+                else if (end < text.Length && text[end] == ' ' && NextIs(text, end, '(', out var bracket))
+                    end = Math.Max(end, RazorText.AfterBracket(text, bracket, 4096, work));
+                i = Math.Max(end, i + 1);
+                continue;
+            }
+
+            if (c != '<')
+            {
+                if (char.IsLetterOrDigit(c)) Say();
+                if (c == '"' && (i == 0 || text[i - 1] != '\\')) quoted = !quoted;
+                else if (c == '{' && !quoted) blocks.Push(++lastBlock);
+                else if (c == '}' && !quoted && blocks.Count > 1) blocks.Pop();
+                // One case of a switch is on the page at a time.
+                else if (blocks.Count > 1 && c is 'c' or 'd' && (i == 0 || !char.IsLetterOrDigit(text[i - 1]))
+                    && (string.CompareOrdinal(text, i, "case ", 0, 5) == 0 || string.CompareOrdinal(text, i, "default:", 0, 8) == 0))
+                {
+                    if (blocks.Count > 1) blocks.Pop();
+                    blocks.Push(++lastBlock);
+                }
+                i++;
+                continue;
+            }
+
+            var start = i;
             if (i + 1 < text.Length && text[i + 1] == '/')
             {
                 var closing = TagName.Match(text, i + 2);
                 if (closing.Success)
                 {
-                    var at = open.FindLastIndex(e => string.Equals(e.Name, closing.Value, StringComparison.OrdinalIgnoreCase));
-                    if (at >= 0) open.RemoveRange(at, open.Count - at);
+                    var at = Opened(closing.Value, asText || quoted);
+                    if (at >= 0)
+                    {
+                        Leave(at + 1);
+                        open.RemoveRange(at, open.Count - at);
+                    }
+                    else if (!asText && !quoted)
+                    {
+                        faults.Add(new MarkupFault("no-start-tag", LineAt(i), IsVoid(closing.Value)
+                            ? $"</{closing.Value}> closes nothing: <{closing.Value}> takes no end tag."
+                            : $"</{closing.Value}> closes nothing: no <{closing.Value}> is open here."));
+                    }
                 }
 
                 var gt = text.IndexOf('>', i);
                 i = gt < 0 ? text.Length : gt + 1;
+                Past(start, i);
                 continue;
             }
 
             var tag = TagName.Match(text, i + 1);
             // List<Row> in C# is a type, not an element.
-            var generic = i > 0 && char.IsUpper(text[Math.Min(i + 1, text.Length - 1)]) && (char.IsLetterOrDigit(text[i - 1]) || text[i - 1] == '_');
+            var generic = i > 0 && (char.IsLetterOrDigit(text[i - 1]) || text[i - 1] == '_')
+                && (char.IsUpper(text[Math.Min(i + 1, text.Length - 1)]) || CsharpTypes.Contains(tag.Value));
             if (!tag.Success || generic || !EndsName(text, tag.Index + tag.Length))
             {
                 i++;
                 continue;
             }
 
-            if (EndsBefore.TryGetValue(tag.Value, out var ends))
+            if (EndsBefore.TryGetValue(tag.Value, out var ends) && !IsCased(tag.Value))
             {
-                var last = open.FindLastIndex(e => Array.Exists(ends, n => n.Equals(e.Name, StringComparison.OrdinalIgnoreCase)) || Holds.Contains(e.Name));
-                while (last >= 0 && !Holds.Contains(open[last].Name))
+                bool Stops(MarkupElement e) => Holds.Contains(e.Name) || e.IsComponent;
+                for (;;)
                 {
+                    work.Spend(open.Count);
+                    var last = open.FindLastIndex(e => Stops(e) || Array.Exists(ends, e.Is));
+                    if (last < 0 || Stops(open[last])) break;
+                    Leave(last);
                     open.RemoveRange(last, open.Count - last);
-                    last = open.FindLastIndex(e => Array.Exists(ends, n => n.Equals(e.Name, StringComparison.OrdinalIgnoreCase)) || Holds.Contains(e.Name));
                 }
             }
 
-            var element = new MarkupElement(tag.Value, LineAt(i), open.Count > 0 ? open[^1] : null);
+            // The next paragraph ends the last.
+            if (tag.Value is "p" or "P" && open.Count > 0 && open[^1].Is("p"))
+            {
+                Leave(open.Count - 1);
+                open.RemoveAt(open.Count - 1);
+            }
+
+            var element = new MarkupElement(tag.Value, LineAt(i), open.Count > 0 ? open[^1] : null) { Block = blocks.Peek(), Loose = asText || quoted };
             elements.Add(element);
-            i = Attributes(text, tag.Index + tag.Length, element, faults, LineAt, out var selfClosed);
-            if (element.Attributes.TryGetValue("class", out var classes)) Words(classes, element);
+            i = Attributes(text, tag.Index + tag.Length, element, faults, LineAt, work, out var selfClosed);
+            if (element.Attributes.TryGetValue("class", out var classes)) Words(classes, element, work);
             if (element["alt"] is { Length: > 0 } || (element["aria-label"] is { Length: > 0 } && open.Count > 0)) Say();
             // What a component draws is not in the markup, and neither is what a select shows of its choice.
-            if (element.IsComponent || element.Name.Equals("selectedcontent", StringComparison.OrdinalIgnoreCase)) Say();
+            if (element.IsComponent || element.Is("selectedcontent")) Say();
+            Past(start, i);
 
-            if (Void.Contains(element.Name) || selfClosed) continue;
+            if (IsVoid(element.Name) || selfClosed) continue;
 
-            if (element.Name.Equals("style", StringComparison.OrdinalIgnoreCase) || element.Name.Equals("script", StringComparison.OrdinalIgnoreCase))
+            if (element.Is("style") || element.Is("script"))
             {
                 var end = text.IndexOf("</" + element.Name, i, StringComparison.OrdinalIgnoreCase);
                 if (end < 0) end = text.Length;
-                if (element.Name.Equals("style", StringComparison.OrdinalIgnoreCase)) styles.Add((text[i..end], element.Line));
+                if (element.Is("style")) styles.Add((text[i..end], element.Line));
                 i = end;
-                continue;
+            }
+            else if (open.Count >= MaxDepth)
+            {
+                throw new McpException(
+                    $"{element.Describe()} on line {element.Line} stands inside {MaxDepth} other elements, so an element is most likely never closed. "
+                    + "Nothing was checked. Close it, or check one component at a time.");
             }
 
             open.Add(element);
         }
 
+        Leave(0);
         return new MarkupDocument(elements, styles, faults);
     }
+
+    // <Col> is a component; <col> and <COL> are the element.
+    private static bool IsCased(string name) => char.IsUpper(name[0]) && name.AsSpan(1).ContainsAnyInRange('a', 'z');
+
+    private static bool IsVoid(string name) => Void.Contains(name) && !IsCased(name);
 
     private static readonly FrozenSet<string> Statements =
         "if else for foreach while switch using lock try catch finally do section page inject layout inherits implements attribute namespace rendermode typeparam model preservewhitespace"
@@ -149,9 +261,9 @@ internal static class MarkupReader
 
     /// <summary>The same text with its comments and its <c>@code</c> replaced by spaces, so nothing in
     /// them is read and every line keeps its number.</summary>
-    private static string Blank(string source)
+    private static string Blank(string source, MarkupWork work)
     {
-        var text = new StringBuilder(source);
+        var text = source.ToCharArray();
 
         void Out(int from, int to)
         {
@@ -174,18 +286,20 @@ internal static class MarkupReader
         Between("<!--", "-->");
         Between("@*", "*@");
 
-        var blanked = text.ToString();
-        foreach (var block in CodeBlock.Matches(blanked).Cast<Match>())
+        var blanked = new string(text);
+        for (var block = CodeBlock.Match(blanked); block.Success;)
         {
-            var end = RazorText.AfterBracket(blanked, block.Index + block.Length - 1, blanked.Length);
+            var end = RazorText.AfterBracket(blanked, block.Index + block.Length - 1, blanked.Length, work);
             Out(block.Index, end < 0 ? source.Length : end);
+            if (end < 0) break;
+            block = CodeBlock.Match(blanked, end);
         }
 
-        return text.ToString();
+        return new string(text);
     }
 
     private static int Attributes(
-        string text, int i, MarkupElement element, List<MarkupFault> faults, Func<int, int> lineAt, out bool selfClosed)
+        string text, int i, MarkupElement element, List<MarkupFault> faults, Func<int, int> lineAt, MarkupWork work, out bool selfClosed)
     {
         selfClosed = false;
         while (i < text.Length)
@@ -211,7 +325,7 @@ internal static class MarkupReader
             // @(condition ? "disabled" : null) writes an attribute of its own.
             if (text[i] == '@' && i + 1 < text.Length && text[i + 1] is '(' or '{')
             {
-                i = Math.Max(i + 1, RazorText.AfterExpression(text, i));
+                i = Math.Max(i + 1, RazorText.AfterExpression(text, i, work));
                 element.Attributes["@attributes"] = string.Empty;
                 continue;
             }
@@ -244,7 +358,7 @@ internal static class MarkupReader
                 var isClass = name.Equals("class", StringComparison.OrdinalIgnoreCase);
                 from = ++i;
                 while (i < text.Length && text[i] != quote && !(isClass && text[i] is '<' or '>'))
-                    i = text[i] == '@' ? Math.Max(i + 1, RazorText.AfterExpression(text, i)) : i + 1;
+                    i = text[i] == '@' ? Math.Max(i + 1, RazorText.AfterExpression(text, i, work)) : i + 1;
                 i = Math.Min(i, text.Length);
                 value = text[from..i];
                 if (i >= text.Length || text[i] != quote)
@@ -255,7 +369,7 @@ internal static class MarkupReader
             else
             {
                 while (i < text.Length && !char.IsWhiteSpace(text[i]) && text[i] != '>')
-                    i = text[i] == '@' ? Math.Max(i + 1, RazorText.AfterExpression(text, i)) : i + 1;
+                    i = text[i] == '@' ? Math.Max(i + 1, RazorText.AfterExpression(text, i, work)) : i + 1;
                 i = Math.Min(i, text.Length);
                 value = text[from..i];
             }
@@ -267,14 +381,14 @@ internal static class MarkupReader
     }
 
     /// <summary>The words of a class list: names, expressions, and the names inside an expression.</summary>
-    private static void Words(string value, MarkupElement element)
+    private static void Words(string value, MarkupElement element, MarkupWork work)
     {
         var start = 0;
         for (var i = 0; i <= value.Length;)
         {
             if (i < value.Length && !char.IsWhiteSpace(value[i]))
             {
-                i = value[i] == '@' ? Math.Min(value.Length, Math.Max(i + 1, RazorText.AfterExpression(value, i))) : i + 1;
+                i = value[i] == '@' ? Math.Min(value.Length, Math.Max(i + 1, RazorText.AfterExpression(value, i, work))) : i + 1;
                 continue;
             }
 
@@ -282,11 +396,9 @@ internal static class MarkupReader
             {
                 var word = value[start..i];
                 var isExpression = word.AsSpan().ContainsAny('@', '{', '(');
-                element.Words.Add(new ClassWord(word, isExpression, false));
-                if (!isExpression)
-                    element.Classes.Add(word);
-                else if (word[0] == '@')
-                    foreach (var name in Names(word)) element.Words.Add(name);
+                element.Add(new ClassWord(word, isExpression, false));
+                if (word[0] == '@')
+                    foreach (var name in Names(word)) element.Add(name);
             }
 
             start = ++i;
@@ -296,16 +408,15 @@ internal static class MarkupReader
     /// <summary>The class names an expression may write: its string literals, but not one it only compares.</summary>
     private static IEnumerable<ClassWord> Names(string expression)
     {
-        foreach (var (before, value, after) in RazorText.Literals(expression))
+        foreach (var (value, before, after) in RazorText.Literals(expression))
         {
-            var lead = before.TrimEnd();
-            if (lead.EndsWith("==", StringComparison.Ordinal) || lead.EndsWith("!=", StringComparison.Ordinal)
-                || lead.EndsWith('[') || lead.EndsWith(" is", StringComparison.Ordinal) || lead.EndsWith(" or", StringComparison.Ordinal)
-                || after.TrimStart() is var tail && (tail.StartsWith("==", StringComparison.Ordinal)
-                    || tail.StartsWith("!=", StringComparison.Ordinal) || tail.StartsWith("=>", StringComparison.Ordinal)))
-                continue;
+            if (IsCompared(expression.AsSpan()[before].TrimEnd(), expression.AsSpan()[after].TrimStart())) continue;
             foreach (var name in value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
                 yield return new ClassWord(name, name.Contains('{', StringComparison.Ordinal), true);
         }
     }
+
+    private static bool IsCompared(ReadOnlySpan<char> before, ReadOnlySpan<char> after) =>
+        before.EndsWith("==") || before.EndsWith("!=") || before.EndsWith("[") || before.EndsWith(" is") || before.EndsWith(" or")
+        || after.StartsWith("==") || after.StartsWith("!=") || after.StartsWith("=>");
 }

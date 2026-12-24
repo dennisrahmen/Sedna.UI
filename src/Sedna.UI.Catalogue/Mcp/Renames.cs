@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text;
-using System.Text.RegularExpressions;
+using ModelContextProtocol;
+using Sedna.UI.Catalogue.Mcp.Markup;
 using Sedna.UI.Catalogue.Navigation;
 using Sedna.UI.Tooling;
 
@@ -17,7 +18,7 @@ namespace Sedna.UI.Catalogue.Mcp;
 /// server answers an old name with what replaced it, followed through every later release.
 /// The maps are read by the code the class check in an app's build runs, so both say the same.
 /// </remarks>
-internal static partial class Renames
+internal static class Renames
 {
     /// <summary>One old name as a tool answers it.</summary>
     /// <param name="Name">The old name, written as the app writes it.</param>
@@ -26,7 +27,9 @@ internal static partial class Renames
     /// <param name="Since">The release that changed it, or "unreleased".</param>
     /// <param name="Note">What a rename alone does not say: what to use instead, or what else to change.</param>
     /// <param name="Line">Where markup uses it first, when it was found in some.</param>
-    public sealed record Answer(string Name, IReadOnlyList<string>? Use, IReadOnlyList<string>? On, string Since, string? Note, int? Line = null);
+    /// <param name="Count">How often markup uses it.</param>
+    public sealed record Answer(
+        string Name, IReadOnlyList<string>? Use, IReadOnlyList<string>? On, string Since, string? Note, int? Line = null, int? Count = null);
 
     /// <summary>A place in markup that a person has to look at.</summary>
     public sealed record Place(string Written, int Line, string Note);
@@ -34,7 +37,8 @@ internal static partial class Renames
     /// <summary>The old names one piece of markup uses.</summary>
     /// <param name="Renamed">Old in the version asked for, and what to write.</param>
     /// <param name="Later">Right in the version asked for, and old after it.</param>
-    /// <param name="Check">A class completed at run time, or a string that may be a class.</param>
+    /// <param name="Check">A class completed at run time, a string that may be a class, or a name that stays and works
+    /// differently after the version asked for.</param>
     /// <param name="Classes">Every class found old, which is therefore no unknown class.</param>
     public sealed record InUse(IReadOnlyList<Answer> Renamed, IReadOnlyList<Answer> Later, IReadOnlyList<Place> Check, IReadOnlySet<string> Classes);
 
@@ -68,7 +72,39 @@ internal static partial class Renames
 
     /// <summary>What became of a name of one kind, or null. A name that is old beside certain classes only has its <c>On</c>.</summary>
     public static RenamedName? Of(string kind, string name) =>
-        Every.Value.Of(kind, name) ?? Every.Value.All.FirstOrDefault(n => n.Kind == kind && n.Old == name);
+        Every.Value.Of(kind, name) ?? ByName.Value.GetValueOrDefault((kind, name));
+
+    private static readonly Lazy<Dictionary<(string Kind, string Old), RenamedName>> ByName = new(() =>
+        Every.Value.All.GroupBy(n => (n.Kind, n.Old)).ToDictionary(g => g.Key, g => g.First()));
+
+    /// <summary>What became of a member no longer there, by its full name or by its own, or null.</summary>
+    public static RenamedName? Member(string name) =>
+        name.StartsWith("sednaUi.", StringComparison.Ordinal) || (name.Length > 0 && char.IsLower(name[0]))
+            ? Gone(Of("script", name.StartsWith("sednaUi.", StringComparison.Ordinal) ? name : "sednaUi." + name))
+            : Gone(Of("csharp", name)) ?? Every.Value.Members.GetValueOrDefault(name)?.Select(m => m.Name).FirstOrDefault(n => !n.Changed);
+
+    private static RenamedName? Gone(RenamedName? name) => name is { Changed: false } ? name : null;
+
+    /// <summary>
+    /// The old name a search asks for, or null: a class, a token, an attribute, an id or a member. A plain word is
+    /// none, whatever it once was a class of, unless it has its dot.
+    /// </summary>
+    public static RenamedName? Searched(string query)
+    {
+        var name = query.Trim().Trim('`', '"', '\'');
+        if (name.Length == 0 || name.Any(char.IsWhiteSpace)) return null;
+        return Gone(name.AsSpan().ContainsAny('-', '#') || name[0] == '.' ? Of(name) : null) ?? (name[0] != '.' && (name.Contains('.', StringComparison.Ordinal) || name.Any(char.IsUpper)) ? Member(name) : null);
+    }
+
+    /// <summary>What a release after the installed one changed about a name that stays, in a sentence, or null.</summary>
+    public static string? ChangedSince(string kind, string name, string? installedVersion, VersionEnvelope versions) =>
+        Of(kind, name) is { Changed: true } changed && Still(changed, installedVersion, versions)
+            ? $"From {(Shipped(changed, versions) ? changed.Release : "the next release")} on: {changed.Describe()}"
+            : null;
+
+    /// <summary>Whether a name is still right in a version: only for a version that is given.</summary>
+    private static bool Still(RenamedName name, string? installedVersion, VersionEnvelope versions) => installedVersion is not null
+        && (!Shipped(name, versions) || VersionEnvelope.Compare(installedVersion, name.Release) < 0);
 
     /// <summary>One old name as a tool answers it.</summary>
     public static Answer Describe(RenamedName name, VersionEnvelope versions)
@@ -99,28 +135,49 @@ internal static partial class Renames
     /// <summary>Every old name in markup, read as the class check of an app's build reads a <c>.razor</c> file.</summary>
     public static InUse In(string markup, string? installedVersion, VersionEnvelope versions)
     {
-        var renamed = new List<Answer>();
-        var later = new List<Answer>();
-        var check = new List<Place>();
-        var classes = new HashSet<string>(StringComparer.Ordinal);
-        var said = new HashSet<(string, string)>();
-        foreach (var finding in NameScanner.Scan(markup, "page.razor", Every.Value))
+        List<NameFinding> found;
+        try
         {
+            found = [.. NameScanner.Scan(markup, "page.razor", Every.Value)];
+        }
+        catch (InvalidDataException e)
+        {
+            throw new McpException($"The markup could not be read, so nothing was checked. {e.Message}");
+        }
+
+        var uses = new Dictionary<(string Kind, string Old), (RenamedName Name, int Line, int Count)>();
+        var check = new List<Place>();
+        var said = new HashSet<(string, string)>();
+        var (line, counted) = (1, 0);
+        foreach (var finding in found.OrderBy(f => f.Start))
+        {
+            line += markup.AsSpan(counted, finding.Start - counted).Count('\n');
+            counted = finding.Start;
             var name = finding.Name;
-            if (name.Changed || finding.State == NameState.Text || (finding.State == NameState.Built && !finding.Most)) continue;
-            if (finding.State != NameState.Use)
+            if (name.Changed)
             {
-                if (said.Add((finding.Kind, finding.Written)))
-                    check.Add(new Place(finding.Written, markup.AsSpan(0, finding.Start).Count('\n') + 1, finding.Says));
+                // It stays and does something else, so only an app of before has to look.
+                if (finding.State == NameState.Use && ChangedSince(name.Kind, name.Old, installedVersion, versions) is { } note && said.Add((name.Kind, name.Old)))
+                    check.Add(new Place(Written(name.Kind, name.Old), line, note));
                 continue;
             }
-            if (name.Kind == "class") classes.Add(name.Old);
-            if (!said.Add((name.Kind, name.Old))) continue;
-            var still = installedVersion is not null
-                && (!Shipped(name, versions) || VersionEnvelope.Compare(installedVersion, name.Release) < 0);
-            (still ? later : renamed).Add(Describe(name, versions) with { Line = markup.AsSpan(0, finding.Start).Count('\n') + 1 });
+
+            if (finding.State == NameState.Text || (finding.State == NameState.Built && !finding.Most)) continue;
+            if (finding.State != NameState.Use)
+            {
+                if (said.Add((finding.Kind, finding.Written))) check.Add(new Place(finding.Written, line, finding.Says));
+                continue;
+            }
+
+            uses[(name.Kind, name.Old)] = uses.TryGetValue((name.Kind, name.Old), out var seen) ? seen with { Count = seen.Count + 1 } : (name, line, 1);
         }
-        return new InUse(renamed, later, check, classes);
+
+        Answer Used((RenamedName Name, int Line, int Count) use) => Describe(use.Name, versions) with { Line = use.Line, Count = use.Count };
+        return new InUse(
+            [.. uses.Values.Where(u => !Still(u.Name, installedVersion, versions)).Select(Used)],
+            [.. uses.Values.Where(u => Still(u.Name, installedVersion, versions)).Select(Used)],
+            check,
+            uses.Keys.Where(k => k.Kind == "class").Select(k => k.Old).ToHashSet(StringComparer.Ordinal));
     }
 
     /// <summary>
@@ -128,17 +185,17 @@ internal static partial class Renames
     /// <c>.state-art</c> naming neither a shipped drawing nor a symbol of the markup's own. It draws
     /// nothing and no engine says so.
     /// </summary>
-    public static IReadOnlyList<string> MissingStateArt(string markup) =>
-        [.. StateArt().Matches(markup).SelectMany(art => Use().Matches(art.Value)).Select(use => use.Groups[1].Value)
-            .Where(id => !SednaStateArt.Ids.Contains(id) && Of("id", id) is null
-                && !Regex.IsMatch(markup, $"""\bid\s*=\s*["']{Regex.Escape(id)}["']"""))
-            .Distinct(StringComparer.Ordinal)];
-
-    [GeneratedRegex("""<svg\b[^>]*\bclass\s*=\s*["'][^"']*(?<![\w-])state-art(?![\w-])[^>]*>.*?</svg>""", RegexOptions.Singleline)]
-    private static partial Regex StateArt();
-
-    [GeneratedRegex("""<use\b[^>]*?\bhref\s*=\s*["']#([^"'@]+)["']""")]
-    private static partial Regex Use();
+    public static IReadOnlyList<string> MissingStateArt(MarkupDocument document)
+    {
+        var ids = document.Elements.Select(e => e["id"]).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. document.Elements.Where(e => e.InStateArt && e.Is("use"))
+                .Select(e => e["href"]).Where(href => href is ['#', _, ..] && !href.Contains('@', StringComparison.Ordinal)).Select(href => href![1..])
+                .Where(id => !SednaStateArt.Ids.Contains(id) && !ids.Contains(id) && Of("id", id) is null)
+                .Distinct(StringComparer.Ordinal),
+        ];
+    }
 
     /// <summary>The upgrade section of the integration guide: the steps, then every map as a table.</summary>
     public static string Guide()
@@ -157,7 +214,9 @@ internal static partial class Renames
             4. Build. The class check warns `SEDNAUI001` for a renamed name, `SEDNAUI002` for a removed one, and
                `SEDNAUI003` for a place to look at. Work through all three. With `-warnaserror`, add
                `-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003` until they are gone.
-            5. Pass each page's markup to `check_markup`, with the new version as `installedVersion`.
+            5. Pass each page's markup to `check_markup`, with the new version as `installedVersion`. Pass the pages as they
+               were before step 3 once with the old version: `toCheck` then names what keeps its name and works differently,
+               which nothing can tell from the new use.
             6. Look at every page in the light and the dark variant.
             7. Copy the Stylelint config and the block for `CLAUDE.md`, or the skill, from the package again.
 

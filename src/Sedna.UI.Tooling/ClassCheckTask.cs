@@ -54,7 +54,18 @@ public sealed class ClassCheckTask : ITask
             var text = File.ReadAllText(file);
             var line = 1;
             var lineStart = 0;
-            foreach (var finding in NameScanner.Scan(text, file, names))
+            IReadOnlyList<NameFinding> found;
+            try
+            {
+                found = NameScanner.Scan(text, file, names);
+            }
+            catch (InvalidDataException e)
+            {
+                BuildEngine.LogWarningEvent(new BuildWarningEventArgs(
+                    "Sedna.UI", UnclearCode, file, 1, 1, 1, 1, "The file was not checked for old names. " + e.Message, null, nameof(ClassCheckTask)));
+                continue;
+            }
+            foreach (var finding in found)
             {
                 if (Judge(finding) is not var (code, message)) continue;
                 for (var next = text.IndexOf('\n', lineStart); next >= 0 && next < finding.Start; next = text.IndexOf('\n', lineStart))
