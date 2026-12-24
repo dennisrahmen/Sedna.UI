@@ -17,7 +17,7 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "work-in-panes-side-by-side", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired", "set-the-space-between-items" ],
-    "stamp": "dac4b8de5c65cb63"
+    "stamp": "4906cb8918d643df"
   },
   {
     "page": "/nav",

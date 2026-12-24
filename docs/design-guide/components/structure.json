@@ -110,7 +110,7 @@
       { "text": "Reordering a list", "instead": "/drag-drop" }
     ],
     "goals": [ "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "f742a9b4671b6ec2"
+    "stamp": "eebe89102e163281"
   },
   {
     "page": "/list",
@@ -208,6 +208,6 @@
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything" ],
-    "stamp": "d5438c1178a95359"
+    "stamp": "62adf180dbdf78b7"
   }
 ]

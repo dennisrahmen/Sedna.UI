@@ -55,7 +55,7 @@
     "src/Sedna.UI/js-parts/27-output.js": "6d46cb47106882e6"
   },
   "/drag-drop": {
-    "src/Sedna.UI.Catalogue/Components/Pages/DragDrop.razor": "2af2384a259e120c",
+    "src/Sedna.UI.Catalogue/Components/Pages/DragDrop.razor": "ff1d21eb72c6984e",
     "src/Sedna.UI.Catalogue/Examples/DragDrop/Listening.html": "07c4a37271b946a8",
     "src/Sedna.UI.Catalogue/Examples/DragDrop/States.razor": "273eb2df71e2cba5",
     "src/Sedna.UI.Catalogue/Examples/Interop/DragAutoScroll.razor": "5dedddd909b40d4b",
@@ -122,7 +122,7 @@
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62"
   },
   "/toolbar": {
-    "src/Sedna.UI.Catalogue/Components/Pages/Toolbar.razor": "2fbb5460aed6ddd2",
+    "src/Sedna.UI.Catalogue/Components/Pages/Toolbar.razor": "2ab0afdfd6f99c77",
     "src/Sedna.UI.Catalogue/Examples/Toolbar/ActionsFold.razor": "58b29dc5284d5379",
     "src/Sedna.UI.Catalogue/Examples/Toolbar/BulkSelection.razor": "5fd7e213be799d7f",
     "src/Sedna.UI.Catalogue/Examples/Toolbar/Compact.razor": "df23ad6789c1161f",

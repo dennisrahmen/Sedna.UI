@@ -28,7 +28,7 @@
     "src/Sedna.UI/js-parts/30-markdown.js": "3b2ef98316c48a33"
   },
   "/form-check-list": {
-    "src/Sedna.UI.Catalogue/Components/Pages/FormCheckList.razor": "abccc01db99f792c",
+    "src/Sedna.UI.Catalogue/Components/Pages/FormCheckList.razor": "924e0556a3480ca4",
     "src/Sedna.UI.Catalogue/Examples/FormCheckList/Agents.razor": "181481b7685e7950",
     "src/Sedna.UI.Catalogue/Examples/FormCheckList/Basic.razor": "59312b6c0b66dd3f",
     "src/Sedna.UI.Catalogue/Examples/FormCheckList/Cards.razor": "ae568cc56156a31a",
@@ -95,7 +95,7 @@
     "src/Sedna.UI/js-parts/23-colour.js": "24ebcedd7e103d6d"
   },
   "/form-combo": {
-    "src/Sedna.UI.Catalogue/Components/Pages/FormCombo.razor": "cf0360d2c1fb8b39",
+    "src/Sedna.UI.Catalogue/Components/Pages/FormCombo.razor": "54e6d48bde5f8158",
     "src/Sedna.UI.Catalogue/Examples/FormCombo/Collapse.razor": "cd8a1a5a0d885673",
     "src/Sedna.UI.Catalogue/Examples/FormCombo/FreeEntry.razor": "a8616d51f01399de",
     "src/Sedna.UI.Catalogue/Examples/FormCombo/FreeEntryInBlazor.txt": "e9756de548b776c0",

@@ -58,7 +58,7 @@
     "src/Sedna.UI/js-parts/29-sticky.js": "b64f543594945829"
   },
   "/calendar-agenda": {
-    "src/Sedna.UI.Catalogue/Components/Pages/CalendarAgenda.razor": "3e808e2f9a53451e",
+    "src/Sedna.UI.Catalogue/Components/Pages/CalendarAgenda.razor": "7b527ebf7081861e",
     "src/Sedna.UI.Catalogue/Examples/Calendar/Agenda.razor": "04b79cb402105e9d",
     "src/Sedna.UI.Catalogue/Examples/Calendar/AgendaPanel.razor": "cd165852a5519b64",
     "src/Sedna.UI.Catalogue/Examples/Calendar/BackgroundDays.razor": "f0329fd210f913cb",
@@ -143,7 +143,7 @@
     "src/Sedna.UI/js-parts/23-combo.js": "1d09b6d2e0b80596"
   },
   "/graph": {
-    "src/Sedna.UI.Catalogue/Components/Pages/Graph.razor": "2ce8762a7d122f3c",
+    "src/Sedna.UI.Catalogue/Components/Pages/Graph.razor": "e6619a5528cc9d2f",
     "src/Sedna.UI.Catalogue/Examples/Graph/DotsAndBoxes.razor": "3161da29c5781fbd",
     "src/Sedna.UI.Catalogue/Examples/Graph/Empty.razor": "22fab044668d7672",
     "src/Sedna.UI.Catalogue/Examples/Graph/FillPane.razor": "70c9925f64ae5f69",
@@ -191,7 +191,7 @@
     "src/Sedna.UI/js-parts/51-toast.js": "67044d8f55e4ff05"
   },
   "/graph-blazor": {
-    "src/Sedna.UI.Catalogue/Components/Pages/GraphBlazor.razor": "7a3f6145d95fdc4f",
+    "src/Sedna.UI.Catalogue/Components/Pages/GraphBlazor.razor": "029dae35f7aa5562",
     "src/Sedna.UI.Catalogue/Examples/Interop/GraphDrawLinks.razor": "9757dbe8450309b8",
     "src/Sedna.UI.Catalogue/Examples/Interop/GraphEvents.razor": "2c9477054c671588",
     "src/Sedna.UI.Catalogue/Examples/Interop/GraphFilters.razor": "1741d839a025d5a3",
@@ -214,7 +214,7 @@
     "src/Sedna.UI/js-parts/51-toast.js": "67044d8f55e4ff05"
   },
   "/graph-exploring": {
-    "src/Sedna.UI.Catalogue/Components/Pages/GraphExploring.razor": "42d7808447849693",
+    "src/Sedna.UI.Catalogue/Components/Pages/GraphExploring.razor": "7c82d4b36ffebec0",
     "src/Sedna.UI.Catalogue/Examples/GraphExploring/ChooseOne.razor": "d4648bb6abf27b9a",
     "src/Sedna.UI.Catalogue/Examples/GraphExploring/ColourBy.razor": "85d44b505998cb31",
     "src/Sedna.UI.Catalogue/Examples/GraphExploring/ContextMenu.razor": "5b94869cdad79558",
@@ -290,7 +290,7 @@
     "src/Sedna.UI/js-parts/43-graph.js": "a985d0fadb575d85"
   },
   "/graph-layouts": {
-    "src/Sedna.UI.Catalogue/Components/Pages/GraphLayouts.razor": "0495ab437bb1b816",
+    "src/Sedna.UI.Catalogue/Components/Pages/GraphLayouts.razor": "fb95347c4bfc2f57",
     "src/Sedna.UI.Catalogue/Examples/GraphLayouts/Compound.razor": "450f7b7696a710a2",
     "src/Sedna.UI.Catalogue/Examples/GraphLayouts/Concentric.razor": "0ed4d2858aeead55",
     "src/Sedna.UI.Catalogue/Examples/GraphLayouts/Curves.razor": "7e5d278b9fd92d63",
@@ -310,7 +310,7 @@
     "src/Sedna.UI/js-parts/43-graph.js": "a985d0fadb575d85"
   },
   "/graph-plugins": {
-    "src/Sedna.UI.Catalogue/Components/Pages/GraphPlugins.razor": "b7e67951aed65af7",
+    "src/Sedna.UI.Catalogue/Components/Pages/GraphPlugins.razor": "0b5413d86949141f",
     "src/Sedna.UI.Catalogue/Examples/GraphPlugins/Connect.html": "4d68f0da6aebcd69",
     "src/Sedna.UI.Catalogue/Examples/GraphPlugins/DrawLinks.razor": "905c5fd7bfcbf6ec",
     "src/Sedna.UI.Catalogue/Examples/GraphPlugins/Export.razor": "7c81c39eece919e6",
