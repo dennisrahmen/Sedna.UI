@@ -96,6 +96,28 @@
         });
     }
 
+    // What the host page says for itself, read while nothing is stored over it: a choice that is
+    // taken back leaves the page as the app wrote it.
+    var own = {
+        dir: readRaw(key('dir')) ? '' : document.documentElement.dir,
+        contrast: readRaw(key('contrast')) ? null : document.documentElement.getAttribute('data-contrast')
+    };
+
+    // Nothing stored any more, so the default applies. The language stays what the page is marked
+    // as: the words on it are the ones the app rendered, and the next load brings the app's own.
+    function forget(k) {
+        try { localStorage.removeItem(key(k)); } catch (e) { /* ignore */ }
+        var root = document.documentElement;
+        if (k === 'lang' && config.langCookie) {
+            document.cookie = key('lang') + '=' + core.cookieTail(true);
+        }
+        if (k === 'dir') root.dir = own.dir;
+        if (k === 'contrast') {
+            if (own.contrast === null) root.removeAttribute('data-contrast');
+            else root.setAttribute('data-contrast', own.contrast);
+        }
+    }
+
     ui.settings = {
         load: function () {
             var g = function (k) { return readRaw(key(k)); };
@@ -120,7 +142,9 @@
                              : (document.documentElement.dir || 'ltr'))
             };
         },
+        // null takes the choice back: nothing is stored and the default applies.
         save: function (k, value) {
+            if (value === null || value === undefined) { forget(k); this.apply(); return; }
             // The language is a tag or it is not saved: it goes into a cookie and onto <html lang>.
             if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }

@@ -92,7 +92,7 @@
     "combineWith": [
       { "page": "/chat#one-to-one-conversation", "how": "The thread and the reader's own --mine bubbles are the chat's; only the agent's turn sits on the ground as prose." },
       { "page": "/agent-steps#finished-thought", "how": "The reasoning and the steps come first in the agent's turn, above the answer." },
-      { "page": "/prose#marked-passages", "how": "A source beside the answer has the passage a citation refers to marked in it, aria-current on the one that was opened, and RevealAsync scrolls to it." },
+      { "page": "/prose#marked-passages", "how": "A source beside the answer has the passage a citation refers to marked in it, aria-current on the one that was opened, and ScrollToAsync scrolls to it." },
       { "page": "/popover", "how": "A citation opens its source in a popover, and the context ring opens a hover card." },
       { "page": "/agent-status#status-pill", "how": "A status pill under a streaming answer says what the agent is doing." },
       { "page": "/form-combo", "how": "The model picker is an inline combo in a flush popover, grouped by where the models run, opened by the model button in the prompt's toolbar." },

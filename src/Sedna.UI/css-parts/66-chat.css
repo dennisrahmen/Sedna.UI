@@ -399,14 +399,14 @@
      <div class="chat-pane">
        <div class="chat-pinned">…</div>
        <div class="chat" role="log" tabindex="0" data-follow>…</div>
-       <button class="chat-jump" type="button" data-output-follow>Jump to latest <i class="ri-arrow-down-line"></i></button>
+       <button class="chat-jump" type="button" data-follow-resume>Jump to latest <i class="ri-arrow-down-line"></i></button>
        <form class="chat-composer" data-enter-submit>…</form>
      </div>
 
    `data-follow` on the thread keeps it at its end while messages arrive and while one is
    being written, and lets go when the reader scrolls up (27-output.js, the output pane's
    own mechanism). `.chat-jump` sits over the thread's bottom edge, after it in the source.
-   With `data-output-follow` it is there only while the thread has let go, and leads back;
+   With `data-follow-resume` it is there only while the thread has let go, and leads back;
    without it, when it shows and what it does are the app's. */
 .chat-pane {
     position: relative;
@@ -479,7 +479,7 @@
 }
 .chat-jump:hover { color: var(--fg); border-color: var(--border-hover); }
 .chat-jump:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
-.chat-jump[data-output-follow]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
+.chat-jump[data-follow-resume]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
 /* What is pinned, at the top of the pane. */
 .chat-pinned {
     display: flex;
@@ -526,8 +526,9 @@
    above the home indicator, with the unread count on it. The FAB's corner and the
    FAB's rung — it IS the page's one floating action where a chat is the page's job.
 
-   The flyover is the panel it opens: a `popover`, so it is in the top layer, closes
-   on Escape and light dismiss, and needs no script to show. Fixed in the same
+   The flyover is the panel it opens: a `popover="manual"` with `role="dialog"`, so it is in the
+   top layer, stays open while the reader works on the page, and needs no script to show. The
+   script closes it on Escape from inside and gives the focus back to what opened it. Fixed in the same
    corner, a phone's full width, a desktop's card. Its parts are the thread and the
    composer above, under a head that names the conversation and closes it. */
 /* The launcher's size is stated once: the launcher draws it, and the flyover sits above it and

@@ -29,8 +29,14 @@
         }
     }
 
+    // The page when nothing is named; null for an id the page does not have.
+    function named(target) {
+        return target === undefined || target === null ? document.documentElement : ui._.el(target);
+    }
+
     function toggle(element) {
-        var target = element || document.documentElement;
+        var target = named(element);
+        if (!target) return Promise.resolve(false);
         // Kept right from the promise as well as from the event, whichever comes first.
         if (document.fullscreenElement === target) {
             return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
@@ -40,13 +46,14 @@
     }
 
     ui.fullscreen = {
-        /* Puts an element — the page when none is given — into full screen, or takes it
+        /* Puts an element or its id — the page when none is given — into full screen, or takes it
            out; resolves whether it is in full screen afterwards. Needs the reader's press. */
         toggle: toggle,
 
         /* Whether an element — the page when none is given — is in full screen now. */
         isOn: function (element) {
-            return document.fullscreenElement === (element || document.documentElement);
+            var target = named(element);
+            return !!target && document.fullscreenElement === target;
         }
     };
 

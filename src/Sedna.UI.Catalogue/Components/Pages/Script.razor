@@ -88,15 +88,15 @@
 
     <CatExample TExample="Examples.Script.CopyWithoutHandler" Title="Copy without a handler" Demo="ex-demo--block">
         <p>
-            <code>data-copy="…"</code> copies a literal; <code>data-copy-target="#sel"</code> copies
-            that element's text; an empty <code>data-copy-target</code> inside a
+            <code>data-copy="…"</code> copies a literal; <code>data-copy-target="id"</code> copies
+            the text of the element with that id; an empty <code>data-copy-target</code> inside a
             <a href="/structure"><code>.code-block</code></a> copies its <code>&lt;pre&gt;</code>. The
             click is delegated from <code>document</code>, so a button rendered by a later Blazor render
             works with nothing wired. The outcome is <code>data-copied="ok"</code> or
             <code>"failed"</code> on the button for 1.4 seconds, and the script never rewrites it: mark
             what shows at rest with <code>data-copied-hide</code> and what replaces it with
             <code>data-copied-show="ok"</code> or <code>"failed"</code>, in your own words. A screen reader hears the
-            outcome from a status region you write: <code>data-copy-live="#id"</code> on the button names it, and
+            outcome from a status region you write: <code>data-copy-live="id"</code> on the button names it, and
             its <code>data-copy-say-ok</code> and <code>data-copy-say-failed</code> are the words put into it.
         </p>
     </CatExample>
@@ -163,7 +163,8 @@
             and the palette's commands, each replacing the last list. A navigation in Blazor is not a page load, so
             nothing the browser would reset is reset: <code>CloseSearchAsync</code>, <code>ClosePaletteAsync</code>,
             <code>CloseMenusAsync</code> and <code>HideTipsAsync</code> put away what belonged to the last page, and
-            <code>ScrollPageTopAsync</code> starts the new one at its top. This site's own layout does the same.
+            <code>ScrollPageTopAsync</code> starts the new one at its top, or where the reader left it after Back or
+            Forward. This site's own layout does the same.
         </p>
     </CatSnippet>
 </CatGroup>
@@ -278,7 +279,7 @@
                 <tr><td><code>ISednaOverlays</code>, <code>SednaOverlayHost</code></td><td><a href="/modal#component-of-its-own">Modal</a> and <a href="/drawer#opened-from-c">drawers and sheets</a> — a modal, drawer or sheet that is its own component, with a typed result. A dialog with a <code>.razor</code> file of its own goes this way, not inline in the page</td></tr>
                 <tr><td><code>SetTipsEnabledAsync</code></td><td><a href="/hover-hints">Hover hints</a> — switching every hint off from a setting</td></tr>
                 <tr><td><code>FollowSpotlightAsync</code></td><td><a href="/spotlight">Spotlight</a> — a tour step that stays attached to its target</td></tr>
-                <tr><td><code>RevealAsync</code></td><td><a href="/agent-chat#citations-beside-their-source">Agent chat</a> — scrolling a source to the passage a citation refers to, without moving focus</td></tr>
+                <tr><td><code>ScrollToAsync</code></td><td><a href="/agent-chat#citations-beside-their-source">Agent chat</a> — scrolling a source to the passage a citation refers to, without moving focus</td></tr>
                 <tr><td><code>InitMarkdownAsync</code>, <code>InsertMarkdownAsync</code></td><td><a href="/markdown">Markdown</a> — wiring the editor after first render, and inserting at the caret</td></tr>
                 <tr><td><code>RankCommandsAsync</code>, <code>OpenPaletteAsync</code></td><td>The <a href="/palette">command palette</a> — its ranking in a list of the app's own</td></tr>
                 <tr><td><code>RankSearchAsync</code></td><td><a href="/topbar">Topbar</a> — the header search's ranking, for pages near a missing address</td></tr>

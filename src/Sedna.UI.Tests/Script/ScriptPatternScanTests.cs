@@ -27,9 +27,33 @@ public class ScriptPatternScanTests
             + "when the thing it guards closes:\n  " + string.Join("\n  ", offenders));
     }
 
+    /// <summary>One job, one implementation: what may only be written in the shared internals.</summary>
+    [Theory]
+    [InlineData(@"\\u00a0", "js-parts/00-core.js", "Say a sentence of the app's with ui._.say or ui._.sayText, which also makes a repeated one heard")]
+    [InlineData(@"\.overflow[XY]?\b(?!-)", "js-parts/00-core.js js-parts/20-tips.js", "Ask ui._.scroller, ui._.scrolls or ui._.scrollerOf what scrolls")]
+    [InlineData(@"\[popovertarget=""' ?\+", "js-parts/00-core.js", "Find a panel's button with ui._.targeting, which escapes the id")]
+    public void A_shared_job_is_done_in_one_place(string pattern, string allowed, string instead)
+    {
+        Assert.Contains(Parts(), p => allowed.Split(' ').Contains(p.File) && Regex.IsMatch(p.Text, pattern));
+        var offenders = Parts().Where(p => p.File.StartsWith("js-parts/", StringComparison.Ordinal) && !allowed.Split(' ').Contains(p.File))
+            .SelectMany(p => Regex.Matches(p.Text, pattern).Select(m => $"{p.File}:{Line(p.Text, m.Index)}")).ToList();
+        Assert.True(offenders.Count == 0, $"{instead}:\n  " + string.Join("\n  ", offenders));
+    }
+
+    [Fact]
+    public void An_active_descendant_is_always_named_through_idOf()
+    {
+        var writes = Parts().Where(p => p.File.StartsWith("js-parts/", StringComparison.Ordinal))
+            .SelectMany(p => Regex.Matches(p.Text, @"'aria-activedescendant', (?<v>[^;]*);").Select(m => (p.File, Value: m.Groups["v"].Value))).ToList();
+        Assert.NotEmpty(writes);
+        var offenders = writes.Where(w => !w.Value.Contains("idOf(", StringComparison.Ordinal)).Select(w => $"{w.File}: {w.Value}").ToList();
+        Assert.True(offenders.Count == 0, "A row without an id is not named to a screen reader. Take it from ui._.idOf:\n  " + string.Join("\n  ", offenders));
+    }
+
     /// <summary>Parts that measure or read a pointer and write lengths, and need no zoom, with the reason.</summary>
     private static readonly Dictionary<string, string> NoZoom = new(StringComparer.Ordinal)
     {
+        ["js-parts/23-combo.js"] = "compares two boxes on screen, and scrolls a list only to its start",
         ["js-parts/51-toast.js"] = "a toast stands in a region on the body, above any zoomed frame",
     };
 

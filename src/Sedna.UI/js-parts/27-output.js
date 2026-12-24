@@ -41,7 +41,7 @@
    The pane is kept at its end when its own size changes too, as a composer under it grows
    with its text, and when a picture in it arrives: neither changes what is in it.
 
-   `data-output-follow` on a button scrolls its pane back down and follows again. The
+   `data-follow-resume` on a button scrolls its pane back down and follows again. The
    pane is the one `aria-controls` names, or the `.output` in the button's
    `.output-panel`, or the `.chat` in its `.chat-pane` or `.chat-flyover`. The button goes
    as it is pressed, so focus that was on it moves to the pane, where the pane takes any.
@@ -127,28 +127,24 @@
     }
 
     ui.output = {
-        /* Scrolls a pane to its newest line and re-attaches following. For a "jump to
-           latest" button, and for an app that appends outside the DOM the observer
-           watches. */
-        follow: follow,
+        /* Scrolls a pane — an element or its id — to its newest line and re-attaches
+           following. For a "jump to latest" button, and for an app that appends outside the
+           DOM the observer watches. */
+        follow: function (pane) { follow(ui._.el(pane)); },
 
-        /* Whether the reader is on the newest line — for showing that button only when
-           it would do something. */
-        isFollowing: function (pane) { return !!pane && atBottom(pane); }
+        /* Whether a pane keeps up with its newest line: the app has `data-follow` on it and the
+           reader has not scrolled away. */
+        isFollowing: function (target) {
+            var pane = ui._.el(target);
+            return !!pane && !!pane[STATE] && pane.hasAttribute('data-follow') && pane[STATE].following;
+        }
     };
 
-    function paneFor(button) {
-        var id = button.getAttribute('aria-controls');
-        if (id) return document.getElementById(id);
-        var panel = button.closest('.output-panel, .chat-pane, .chat-flyover');
-        return panel ? panel.querySelector(panel.matches('.output-panel') ? '.output' : '.chat') : null;
-    }
-
     document.addEventListener('click', function (e) {
-        var button = e.target && e.target.closest ? e.target.closest('[data-output-follow]') : null;
+        var button = e.target && e.target.closest ? e.target.closest('[data-follow-resume]') : null;
         if (!button) return;
-        var pane = paneFor(button);
-        if (!pane) return;
+        var pane = ui._.followed(button);
+        if (!pane || !pane.matches(PANES)) return;
         e.preventDefault();
         var held = document.activeElement === button;
         follow(pane);

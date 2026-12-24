@@ -37,7 +37,7 @@
    option's id, because those are a promise about the keyboard contract only this
    file keeps.
 
-   The scorer is ui._.score in 00-core.js, shared with the header search so the
+   The ranking is ui._.rank in 00-core.js, shared with the header search so the
    two cannot rank the same query differently. Matches in `keywords` score below
    the same match in the label, so a command is never outranked by one that
    merely mentions the word.
@@ -104,8 +104,6 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var score = ui._.score;
-
     var commands = [];
     var dialog = null;
     var lists = 0;       // ids given to lists after the first
@@ -130,22 +128,9 @@
     function on(c, page) { return (c.page || null) === (page || null); }
 
     function rank(query, page) {
-        var out = [];
-        for (var i = 0; i < commands.length; i++) {
-            var c = commands[i];
-            if (!on(c, page)) continue;
-            var best = score(query, c.label, 0);
-            if (c.keywords) {
-                // 200 keeps a keyword hit strictly below the same hit in a label.
-                var k = score(query, c.keywords, 200);
-                if (k > best) best = k;
-            }
-            if (best >= 0) out.push({ c: c, s: best, i: i });
-        }
-        // Stable: equal scores keep registration order, so the list does not
-        // reshuffle between keystrokes that do not change the ranking.
-        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-        return out.map(function (r) { return r.c; });
+        var here = commands.filter(function (c) { return on(c, page); });
+        // 200 keeps a keyword hit strictly below the same hit in a label.
+        return ui._.rank(here, query, function (c) { return [[c.label, 0], [c.keywords, 200, true]]; });
     }
 
     var fill = ui._.fill;
@@ -221,7 +206,7 @@
         }
 
         if (shown.length && keep > 0) highlight(Math.min(keep, items().length - 1));
-        else if (shown.length) input.setAttribute('aria-activedescendant', list.id + '-0');
+        else if (items().length) input.setAttribute('aria-activedescendant', ui._.idOf(items()[0], list.id + '-'));
         else input.removeAttribute('aria-activedescendant');
 
         var live = dialog.querySelector('[data-palette-live]');
@@ -275,7 +260,7 @@
         for (var i = 0; i < all.length; i++) {
             all[i].setAttribute('aria-selected', String(i === at));
         }
-        input.setAttribute('aria-activedescendant', all[at].id);
+        input.setAttribute('aria-activedescendant', ui._.idOf(all[at], list.id + '-'));
         // Keeps the highlight in view without moving focus, which stays in the input
         // so typing continues to work — that is the whole reason for
         // aria-activedescendant rather than moving focus down the list.
@@ -379,11 +364,7 @@
             if (e.key === 'Escape' && stack.length && !ui._.composing(e)) { e.preventDefault(); back(); }
         });
 
-        // Clicking the backdrop closes it. The dialog fills only part of the top
-        // layer, so a click whose target IS the dialog element landed outside the
-        // panel's own children.
         own.addEventListener('click', function (e) {
-            if (e.target === own) { close(); return; }
             if (e.target.closest && e.target.closest('[data-palette-back]')) back();
         });
 
@@ -459,10 +440,11 @@
         if (field) ui._.rows.reset(field);
     }, true);
 
-    // The backdrop, as on the script's own palette.
-    document.addEventListener('click', function (e) {
-        if (e.target instanceof Element && e.target.matches('dialog' + SERVED) && e.target.open) e.target.close();
-    });
+    // A press on the backdrop closes a palette, whoever fills it; one on its own padding does not.
+    ui._.backdropPress(function (e) {
+        var d = e.target instanceof Element ? e.target.closest('dialog.palette[open], dialog[data-palette][open]') : null;
+        return d && ui._.onBackdrop(d, e) ? d : null;
+    }, function (d) { d.close(); });
 
     document.addEventListener('keydown', function (e) {
         // metaKey for macOS, ctrlKey everywhere else. Checking both rather than

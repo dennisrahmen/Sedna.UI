@@ -20,7 +20,8 @@
        toolbar     buttons with data-md-cmd="…"; radios with data-md-tab="write|preview|split"
        textarea    [data-md-input]
        preview     [data-md-preview]
-       [data-md-count="words|characters|lines"]   a number, filled in as the text changes
+       [data-md-count="words|characters|lines"]   a number, filled in as the text changes;
+                                                   here or elsewhere in the same .form-field
        [data-md-file-notice]                       shown when a pasted or dropped file is not taken
 
    insert() puts the app's own text at the caret — from C#, ISednaUi.InsertMarkdownAsync().
@@ -36,7 +37,8 @@
     md._seq = 0;
 
     md.init = function (root) {
-        root = root || document;
+        root = root === undefined || root === null || root === document ? document : ui._.el(root);
+        if (!root) return;
         // An editor initialises itself; anything else initialises the editors
         // inside it. Each one is wired against its OWN root, so two editors on a
         // page get separate radio groups and separate listeners — which they would
@@ -132,7 +134,8 @@
             } else {
                 renderPreview();
             }
-            var numbers = root.querySelectorAll('[data-md-count]');
+            // The counts stand in the editor or in the hint line of the field it is in.
+            var numbers = (root.closest('.form-field') || root).querySelectorAll('[data-md-count]');
             if (numbers.length) {
                 var c = counts(ta.value);
                 for (var i = 0; i < numbers.length; i++) {

@@ -359,26 +359,17 @@
         if (!live) return;
         var back = kind === 'cancel' || !drag.zone;
         var zone = back ? (drag.home || drag.from) : drag.zone;
-        var sentence = zone.getAttribute('data-drag-' + kind) || live.getAttribute('data-drag-' + kind);
-        if (!sentence) return;
+        var from = zone.hasAttribute('data-drag-' + kind) ? zone : live;
 
         var count = others(zone).length + 1;
         var index = back ? drag.start : drag.index;
         // On a panel grid: the place in reading order, and the cell, counted from 1.
         var cell = drag.cells ? panelNow(back) : null;
         if (cell) index = cell.position;
-        var said = sentence.replace(/\{(item|items|zone|position|count|column|row)\}/g, function (all, name) {
-            if (name === 'item') return drag.name;
-            if (name === 'items') return String(drag.carried.length);
-            if (name === 'zone') return zoneName(zone);
-            if (name === 'position') return String(index + 1);
-            if (name === 'column') return cell ? String(cell.x + 1) : '';
-            if (name === 'row') return cell ? String(cell.y + 1) : '';
-            return String(count);
-        });
-        // The same sentence twice is not a change, so a screen reader would stay silent
-        // on the second "position 1 of 1". A trailing no-break space makes it one.
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
+        ui._.say(live, 'data-drag-' + kind, {
+            item: drag.name, items: drag.carried.length, zone: zoneName(zone), position: index + 1, count: count,
+            column: cell && cell.x + 1, row: cell && cell.y + 1
+        }, from);
     }
 
     /* ── Marking ─────────────────────────────────────────────────────────────── */
@@ -813,17 +804,11 @@
         return 0;
     }
 
-    function scrollable(el, axis) {
-        var cs = getComputedStyle(el);
-        var overflow = axis === 'y' ? cs.overflowY : cs.overflowX;
-        if (!/(auto|scroll|overlay)/.test(overflow)) return false;
-        return axis === 'y' ? el.scrollHeight > el.clientHeight : el.scrollWidth > el.clientWidth;
-    }
 
     function tryScroll(el, x, y, frames) {
         var r = el.getBoundingClientRect();
-        var dy = x >= r.left && x <= r.right && scrollable(el, 'y') ? speed(y, r.top, r.bottom, frames) : 0;
-        var dx = y >= r.top && y <= r.bottom && scrollable(el, 'x') ? speed(x, r.left, r.right, frames) : 0;
+        var dy = x >= r.left && x <= r.right && ui._.scrolls(el, 'y') ? speed(y, r.top, r.bottom, frames) : 0;
+        var dx = y >= r.top && y <= r.bottom && ui._.scrolls(el, 'x') ? speed(x, r.left, r.right, frames) : 0;
         if (!dx && !dy) return false;
 
         // Measured rather than predicted: a container already at that end does not move,
@@ -1155,6 +1140,15 @@
         return el === keyOwner(item) ? item : null;
     }
 
+    /* A key pressed on an item that stays where it is says so, in the live region's
+       `data-drag-locked`: `{item}` is the item. Without the sentence nothing happens, as
+       for the pointer. */
+    function sayLocked(e) {
+        var item = e.target instanceof Element ? e.target.closest('[data-drag-item]') : null;
+        if (!item || e.target !== keyOwner(item) || !disabled(item)) return;
+        if (ui._.say(liveFor(item), 'data-drag-locked', { item: itemName(item) })) e.preventDefault();
+    }
+
     var MOVES = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
 
     document.addEventListener('keydown', function (e) {
@@ -1183,7 +1177,7 @@
         // cell's sort button — is not a pick-up.
         if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
         var item = keyTarget(e.target);
-        if (!item) return;
+        if (!item) { sayLocked(e); return; }
         // A handle is a button, and Space or Enter would click it as well.
         e.preventDefault();
         swallowKeyup = e.key === ' ';

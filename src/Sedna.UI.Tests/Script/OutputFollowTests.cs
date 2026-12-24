@@ -16,7 +16,7 @@ public class OutputFollowTests : ScriptTestBase
                     $"<li class=\"output-line\"><span class=\"output-msg\">line {i}</span></li>"))}
                 {extra}
             </ul>
-            <button class="btn btn--sm output-jump" id="jump" type="button" data-output-follow>Jump to latest</button>
+            <button class="btn btn--sm output-jump" id="jump" type="button" data-follow-resume>Jump to latest</button>
         </div>
         """;
 

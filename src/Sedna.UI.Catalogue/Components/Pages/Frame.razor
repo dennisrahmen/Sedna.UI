@@ -26,6 +26,15 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Interop.SidebarCollapse" Title="Collapsing the sidebar" Demo="ex-demo--block ex-demo--flush">
+        <p>
+            The rail is a class the app sets: the button in the topbar flips <code>.collapsed</code> on
+            <code>.sidebar</code>, says so with <code>aria-pressed</code>, and keeps the choice in the browser.
+            <code>.topbar-btn--rail</code> takes the button away where <code>.layout--responsive</code> forces the
+            rail, since there is nothing left to collapse.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Frame.BareShell" Title="Bare shell" Demo="ex-demo--block ex-demo--flush">
         <p>
             <code>.bare-layout</code> — topbar and body, no sidebar, for the page that comes before
@@ -99,8 +108,8 @@
     <CatSnippet Name="Frame/NarrowScreens.html" Title="Narrow screens">
         <p>
             Add <code>.layout--responsive</code> to <code>.layout</code> and the sidebar becomes the
-            rail below 56.25rem, where it is forced — so hide a collapse toggle at that width or accept
-            the no-op. <code>.layout--compact-at-sm</code> moves that width to 35rem and
+            rail below 56.25rem, where it is forced; <code>.topbar-btn--rail</code> hides the button that
+            collapses it there. <code>.layout--compact-at-sm</code> moves that width to 35rem and
             <code>.layout--compact-at-lg</code> to 75rem. A topbar outside a <code>.layout</code> opts in with
             <code>.topbar--responsive</code> on the <code>.topbar</code> instead. Put
             <code>.sidebar-wide</code> on your own content in the sidebar that has no place in the

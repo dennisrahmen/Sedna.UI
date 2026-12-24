@@ -14,7 +14,7 @@
    the diagram until the step at work is out of view releases it; scrolling it back
    into view takes it up again. While it is released the diagram carries
    data-follow-paused, and `sedna-follow` fires on each change with
-   `detail.following`. A `data-workflow-follow` button brings the step back and
+   `detail.following`. A `data-follow-resume` button brings the step back and
    follows again — the diagram is the one its `aria-controls` names, or the nearest
    following diagram around the button.
 
@@ -199,32 +199,22 @@
 
     ui.workflow = {
         /* Brings the step at work into view and follows again — for a button, and for
-           an app that changes states the observer cannot see. */
-        follow: follow,
+           an app that changes states the observer cannot see. An element or its id. */
+        follow: function (canvas) { follow(ui._.el(canvas)); },
 
-        /* Whether the step at work is in view, or there is none. */
-        isFollowing: function (canvas) {
-            if (!canvas) return false;
-            var step = stepAtWork(canvas);
-            return !step || inView(canvas, step);
+        /* Whether a diagram keeps the step at work in view: the app has `data-follow` on it and
+           the reader has not scrolled away. */
+        isFollowing: function (target) {
+            var canvas = ui._.el(target);
+            return !!canvas && !!canvas[STATE] && canvas.hasAttribute('data-follow') && canvas[STATE].following;
         }
     };
 
-    function canvasFor(button) {
-        var id = button.getAttribute('aria-controls');
-        if (id) return document.getElementById(id);
-        for (var el = button.parentElement; el; el = el.parentElement) {
-            var found = el.querySelector('.workflow[data-follow]');
-            if (found) return found;
-        }
-        return null;
-    }
-
     document.addEventListener('click', function (e) {
-        var button = e.target && e.target.closest ? e.target.closest('[data-workflow-follow]') : null;
+        var button = e.target && e.target.closest ? e.target.closest('[data-follow-resume]') : null;
         if (!button) return;
-        var canvas = canvasFor(button);
-        if (!canvas) return;
+        var canvas = ui._.followed(button);
+        if (!canvas || !canvas.matches('.workflow')) return;
         e.preventDefault();
         follow(canvas);
     });

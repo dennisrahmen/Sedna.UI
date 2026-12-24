@@ -32,7 +32,8 @@
     ui.codeBlock = {
         /* Expands or collapses a block. Exposed so a "collapse all" control, or an app
            that renders its own lip, does not have to reproduce the class name. */
-        toggle: function (block, expanded) {
+        toggle: function (target, expanded) {
+            var block = ui._.el(target);
             if (!block) return;
             var open = expanded === undefined ? block.classList.contains(CLAMPED) : expanded;
             block.classList.toggle(CLAMPED, !open);

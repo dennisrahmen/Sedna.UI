@@ -12,7 +12,7 @@ public class ChatFollowTests : ScriptTestBase
     private static string Message(string text, string id = "") =>
         $"""<div class="chat-message chat-message--agent"><div class="chat-body"><div class="chat-bubble"><p{(id.Length > 0 ? $" id=\"{id}\"" : "")}>{text}</p></div></div></div>""";
 
-    private static string Pane(string wrapper = "chat-pane", string follow = "data-follow", string jump = "data-output-follow", string wrap = "") => $"""
+    private static string Pane(string wrapper = "chat-pane", string follow = "data-follow", string jump = "data-follow-resume", string wrap = "") => $"""
         <div class="{wrapper}" id="pane" {wrap} style="height: 320px; width: 420px">
           <div class="chat" id="t" role="log" aria-label="Conversation" tabindex="0" {follow}>
             {string.Concat(Enumerable.Range(1, 12).Select(i => Message($"Order ORD-{4200 + i} is released.")))}

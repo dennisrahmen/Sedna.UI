@@ -55,8 +55,9 @@
 
     var dismissed = new WeakMap();
 
-    function field(el) {
-        return el && el.nodeType === 1 && el.matches('textarea[data-suggestion]') ? el : null;
+    function field(target) {
+        var el = ui._.el(target);
+        return el && el.matches('textarea[data-suggestion]') ? el : null;
     }
 
     function mirrorOf(area) {

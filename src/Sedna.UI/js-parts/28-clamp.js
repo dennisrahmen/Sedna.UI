@@ -48,7 +48,8 @@
     var pending = false;
 
     function refresh(root) {
-        var scope = root && root.querySelectorAll ? root : document;
+        var scope = root === undefined || root === null ? document : ui._.el(root);
+        if (!scope) return 0;
         var all = scope.querySelectorAll('[data-clamp-toggle]');
         for (var i = 0; i < all.length; i++) {
             measure(all[i]);
@@ -70,8 +71,8 @@
     ui.clamp = {
         /* Opens or closes the block a toggle controls; `open` forces one way. Returns
            whether it is open afterwards. */
-        toggle: function (button, open) {
-            if (typeof button === 'string') button = document.getElementById(button);
+        toggle: function (target, open) {
+            var button = ui._.el(target);
             if (!button) return false;
             var next = open === undefined ? !isOpen(button) : !!open;
             button.setAttribute('aria-expanded', String(next));

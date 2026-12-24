@@ -275,7 +275,7 @@
    `.output-panel` holds a `.output-head`, the pane and a `.output-jump` button. While
    a `data-follow` pane is on its newest line the button is gone; when the reader
    scrolls up, Sedna.UI.js marks the pane `data-follow-paused` and the button appears
-   over the foot of the pane. `data-output-follow` on the button scrolls back down and
+   over the foot of the pane. `data-follow-resume` on the button scrolls back down and
    follows again. Without the script there is no following, and no button either. */
 .output-panel { position: relative; }
 .output-jump {

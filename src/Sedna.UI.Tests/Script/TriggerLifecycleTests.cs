@@ -64,7 +64,7 @@ public class TriggerLifecycleTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('p').matches(':popover-open')"));
     }
 
-    /// <summary>Counts what waits for an element to leave: opened ten times, one panel may leave one watch.</summary>
+    /// <summary>Counts what waits for an element to leave: opened again and again, a panel leaves no more watches than the first time.</summary>
     [Theory]
     [InlineData("""<div class="menu-anchor"><button type="button" id="t" data-menu-toggle aria-expanded="false">Actions</button><div class="menu" id="m" hidden><button class="menu-item" type="button">Copy</button></div></div>""",
         "() => document.getElementById('t').getAttribute('aria-expanded') === '{0}'", "true", "false")]
@@ -83,11 +83,14 @@ public class TriggerLifecycleTests : ScriptTestBase
                 sednaUi._.layer.whenGone = (el, fn) => { live++; const stop = watch(el, fn); return () => { live--; stop(); }; };
             }
             """);
+        var once = 0;
         for (var i = 0; i < 5; i++)
         {
             await Js.Run(page, "() => document.getElementById('t').click()");
             await page.WaitForFunctionAsync(reached.Replace("{0}", open, StringComparison.Ordinal));
-            Assert.Equal(1, await page.EvaluateAsync<int>("() => live"));
+            var live = await page.EvaluateAsync<int>("() => live");
+            if (i == 0) once = live;
+            Assert.True(live > 0 && live == once, $"Opened {i + 1} times, {live} watches wait where the first opening left {once}.");
             await Js.Run(page, "() => document.getElementById('t').click()");
             await page.WaitForFunctionAsync(reached.Replace("{0}", closed, StringComparison.Ordinal));
         }

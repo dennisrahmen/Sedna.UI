@@ -1,7 +1,7 @@
 /* ── Showing the reader a place in a text ────────────────────────────────────
-   `sednaUi.reveal(target, scrollPage)` scrolls `target` — an element or an id — to the
+   `sednaUi.scrollTo(target, scrollPage)` scrolls `target` — an element or an id — to the
    upper third of what scrolls round it: the passage a citation refers to, the record a
-   notification is about, the match "next" stopped at. ISednaUi.RevealAsync calls it.
+   notification is about, the match "next" stopped at. ISednaUi.ScrollToAsync calls it.
 
    What `scrollIntoView` does not do, and why this is not that call:
 
@@ -59,9 +59,8 @@
     function scrollersOf(el) {
         var list = [], root = document.scrollingElement;
         for (var p = el; p; p = p.parentElement) {
-            var style = getComputedStyle(p);
-            if (p !== el && p !== root && p !== document.body && /^(auto|scroll)$/.test(style.overflowY) && p.scrollHeight > p.clientHeight) list.push(p);
-            if (style.position === 'fixed') return list;
+            if (p !== el && p !== root && p !== document.body && ui._.scrolls(p, 'y')) list.push(p);
+            if (getComputedStyle(p).position === 'fixed') return list;
         }
         if (root && root.scrollHeight > root.clientHeight) list.push(root);
         return list;
@@ -90,8 +89,8 @@
         return by;
     }
 
-    ui.reveal = function (target, scrollPage) {
-        var el = typeof target === 'string' ? document.getElementById(target) : target;
+    ui.scrollTo = function (target, scrollPage) {
+        var el = ui._.el(target);
         if (!el || !el.isConnected || !el.getClientRects().length) return false;
 
         var box = el.getBoundingClientRect(), top = box.top, bottom = box.bottom;

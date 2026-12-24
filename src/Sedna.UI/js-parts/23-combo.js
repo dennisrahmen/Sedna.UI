@@ -341,8 +341,7 @@
             return;
         }
         if (!option.hasAttribute('data-active')) option.setAttribute('data-active', '');
-        if (option.id) input.setAttribute('aria-activedescendant', option.id);
-        else input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-activedescendant', ui._.idOf(option, 'sedna-combo-option-'));
         if (scroll && option.scrollIntoView) option.scrollIntoView({ block: 'nearest' });
     }
 
@@ -367,9 +366,19 @@
         var rows = stops(host);
         if (!rows.length) return;
         var at = rows.indexOf(activeOf(host));
-        var to = at < 0 ? (step > 0 ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, at + step));
-        setActive(host, rows[to], true);
+        go(host, rows, at < 0 ? (step > 0 ? 0 : rows.length - 1) : at + step);
+    }
+
+    function go(host, rows, to) {
+        if (!rows.length) return;
+        setActive(host, rows[Math.max(0, Math.min(rows.length - 1, to))], true);
         requestMore(host);
+    }
+
+    /* How many rows the list shows at once, which is how far Page Up and Page Down go. */
+    function page(host) {
+        var list = listOf(host), row = activeOf(host) || reachable(host)[0];
+        return Math.max(1, Math.floor((list ? list.clientHeight : 0) / ((row && row.offsetHeight) || 1)) - 1);
     }
 
     // ── Open and closed ────────────────────────────────────────────────────
@@ -382,7 +391,31 @@
         if (!isOpen(host)) input.setAttribute('aria-expanded', 'true');
         filter(host);
         settle(host);
+        stand(host);
         requestMore(host);
+    }
+
+    /* On a phone the panel is a sheet on the bottom edge, and a field low on the page would be
+       under it, with what is typed in it out of sight. The field goes to the top of what scrolls
+       round it, clear of what is stuck there; where nothing can scroll it that far, the panel
+       hangs off the field instead, as on a wider screen (`data-combo-anchored`). */
+    var stood = new WeakMap();
+    /* Whether a field is still where opening its list put it: the scroll that did so is not the reader's. */
+    ui._.comboStands = function (host) {
+        return stood.has(host) && Math.abs(boxOf(host).getBoundingClientRect().top - stood.get(host)) < 1;
+    };
+
+    function stand(host) {
+        var panel = host.querySelector('.form-combo-panel'), box = boxOf(host);
+        host.removeAttribute('data-combo-anchored');
+        stood.delete(host);
+        if (!box || inline(host) || !ui._.sheetWidth()) return;
+        if (!covered()) return;
+        box.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (covered()) host.setAttribute('data-combo-anchored', '');
+        stood.set(host, box.getBoundingClientRect().top);
+
+        function covered() { return box.getBoundingClientRect().bottom > panel.getBoundingClientRect().top; }
     }
 
     function close(host) {
@@ -645,9 +678,9 @@
     // ── Public ─────────────────────────────────────────────────────────────
 
     ui.combo = {
-        /* Opens or closes the field `el` is, or is inside. */
-        open: function (el) { var host = hostOf(el); if (host) open(host); },
-        close: function (el) { var host = hostOf(el); if (host) close(host); }
+        /* Opens or closes the field that `target`, an element or its id, is or is inside. */
+        open: function (target) { var host = hostOf(ui._.el(target)); if (host) open(host); },
+        close: function (target) { var host = hostOf(ui._.el(target)); if (host) close(host); }
     };
 
     // ── Delegated handlers ─────────────────────────────────────────────────
@@ -794,6 +827,24 @@
                 if (e.altKey && e.key === 'ArrowUp') { close(host); return; }
                 if (!openNow) { open(host); return; }
                 move(host, e.key === 'ArrowDown' ? 1 : -1);
+                return;
+
+            case 'Home':
+            case 'End':
+                // The caret's keys while there is text; with none, the list's. Either way not the
+                // page's: a scroll moves the field from under its panel, which closes it.
+                if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                if (input.value) { if (ui._.keyIdle(input, e.key)) e.preventDefault(); return; }
+                if (!host.querySelector('.form-combo-panel')) return;
+                e.preventDefault();
+                if (openNow) go(host, stops(host), e.key === 'Home' ? 0 : Infinity);
+                return;
+
+            case 'PageUp':
+            case 'PageDown':
+                if (!openNow || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                e.preventDefault();
+                move(host, e.key === 'PageUp' ? -page(host) : page(host));
                 return;
 
             case 'Enter':

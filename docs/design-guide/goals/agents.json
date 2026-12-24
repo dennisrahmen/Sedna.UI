@@ -199,7 +199,7 @@
       { "page": "/popover", "role": "part" },
       { "page": "/agent-chat#citations-beside-their-source", "role": "part" }
     ],
-    "how": "A numbered .citation button inline in the answer opens its source in a popover with no script, or, where the source stands beside the answer, marks the passage there and scrolls to it with RevealAsync, and .citation-sources lists the same sources under the answer as source cards whose numbers match.",
+    "how": "A numbered .citation button inline in the answer opens its source in a popover with no script, or, where the source stands beside the answer, marks the passage there and scrolls to it with ScrollToAsync, and .citation-sources lists the same sources under the answer as source cards whose numbers match.",
     "avoid": "A citation named only by its digit, which a screen reader reads as a number."
   },
   {

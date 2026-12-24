@@ -295,11 +295,13 @@
    reader still types into it; nothing dims the page, because the field is on it. A
    tap outside moves the focus and closes the list, as it does anywhere. On a page whose
    viewport does not resize for the on-screen keyboard the keyboard covers the bottom
-   edge — such a page sets `interactive-widget=resizes-content` in its viewport meta. */
+   edge — such a page sets `interactive-widget=resizes-content` in its viewport meta.
+   A box that cannot be scrolled clear of the sheet keeps its list beside it: the script says so
+   with `data-combo-anchored` on the field. */
 /* px on purpose: the phone and portrait tablet widths are a device class, and the sheet is
    for a thumb, whatever the text size. */
 @media (max-width: 767px) {
-    .form-combo:not(.form-combo--inline) > .form-combo-panel {
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel {
         inset: auto 0 0;
         position-area: none;
         position-try-fallbacks: none;
@@ -314,7 +316,9 @@
         border-radius: var(--radius-panel) var(--radius-panel) 0 0;
         box-shadow: var(--shadow-modal);
     }
-    .form-combo:not(.form-combo--inline) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    /* Opening scrolls the box to the top of what it scrolls in, clear of the bars that stick there. */
+    .form-combo-box { scroll-margin-block-start: calc(max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px)) + var(--space-7)); }
 }
 
 /* `.form-combo--fit` sizes the panel to its longest row, so a long name is read

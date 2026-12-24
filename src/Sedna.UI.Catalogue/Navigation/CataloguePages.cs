@@ -125,7 +125,7 @@ internal static class CataloguePages
 
         new("/frame", Frame, "Shell", "ri-layout-3-line",
             "The three page shells, the rhythm inside them, and the skip link.",
-            "layout shell bare auth sign-in full-bleed workspace panes side by side split view document source columns page-gap rhythm spacing margin stack owl skip-link landmark narrow responsive drawer f6 region"),
+            "layout shell bare auth sign-in full-bleed workspace panes side by side split view document source columns page-gap rhythm spacing margin stack owl skip-link landmark narrow responsive drawer f6 region collapse sidebar button icon rail toggle hamburger remember"),
         new("/nav", Frame, "Sidebar and nav", "ri-side-bar-line",
             "Links, the current one, collapsible groups, and the icon rail.",
             "sidebar nav nav-link nav-group active link collapsed rail flyout icon badge count external open details group ActiveLink"),
@@ -460,7 +460,7 @@ internal static class CataloguePages
             Section: AtWork),
         new("/agent-chat", Agents, "Asking an agent", "ri-chat-ai-line",
             "An agent's turn in a chat: reasoning, steps, a streamed answer, citations, feedback and the prompt.",
-            "agent chat assistant answer stream streaming caret citation source footnote RevealAsync reveal scroll to passage feedback thumbs regenerate versions prompt composer model toggle copilot ai",
+            "agent chat assistant answer stream streaming caret citation source footnote ScrollToAsync reveal scroll to passage feedback thumbs regenerate versions prompt composer model toggle copilot ai",
             Section: Talking),
         new("/assistant-panels", Agents, "Assistant panels", "ri-layout-right-2-line",
             "An assistant docked beside the page, and what it generated kept open beside the conversation.",
@@ -502,7 +502,7 @@ internal static class CataloguePages
             Section: States),
         new("/logs", Feedback, "Logs", "ri-file-list-2-line",
             "An application log in columns, a live tail, expanding rows, and developer output: terminal, traces, test runs, env vars.",
-            "log logs logging viewer tail follow jump latest paused level debug info warn error severity stack trace exception details expand highlight token id syntax source timestamp filter wrap nowrap dense row actions copy output-columns data-follow-paused sedna-follow data-output-follow terminal shell prompt command console frames file line test results suite passed failed skipped duration environment variables env secret masked reveal api key"),
+            "log logs logging viewer tail follow jump latest paused level debug info warn error severity stack trace exception details expand highlight token id syntax source timestamp filter wrap nowrap dense row actions copy output-columns data-follow-paused sedna-follow data-follow-resume terminal shell prompt command console frames file line test results suite passed failed skipped duration environment variables env secret masked reveal api key"),
 
         new("/modal", Overlays, "Modal", "ri-window-2-line",
             "A question that has to be answered before anything else happens.",

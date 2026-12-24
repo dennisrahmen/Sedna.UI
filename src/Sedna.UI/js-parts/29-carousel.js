@@ -28,8 +28,8 @@
     var heading = new WeakMap();
 
     function rootOf(el) {
-        if (typeof el === 'string') el = document.getElementById(el);
-        return el && el.closest ? el.closest('[data-carousel]') : null;
+        el = ui._.el(el);
+        return el ? el.closest('[data-carousel]') : null;
     }
 
     function trackOf(c) { return c.querySelector('.carousel-track'); }
@@ -85,16 +85,10 @@
         if (!live || index < 0) return;
         var slide = slides[index];
         var label = slide.getAttribute('aria-label') || '';
-        var sentence = live.getAttribute('data-carousel-say');
-        var text = sentence
-            ? sentence.replace(/\{(position|count|label)\}/g, function (all, name) {
-                if (name === 'position') return String(index + 1);
-                if (name === 'count') return String(slides.length);
-                return label;
-            })
-            : label;
-        if (!text) return;
-        live.textContent = live.textContent === text ? text + '\u00a0' : text;
+        // Without a sentence it is the slide's own name, which another slide may share.
+        if (!ui._.say(live, 'data-carousel-say', { position: index + 1, count: slides.length, label: label }) && label) {
+            ui._.sayText(live, label);
+        }
     }
 
     /* Marks the current slide, its dot and the two ends; says the position when asked

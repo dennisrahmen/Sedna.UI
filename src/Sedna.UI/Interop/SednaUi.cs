@@ -106,7 +106,7 @@ internal sealed class SednaUi : ISednaUi
         => _js.InvokeAsync<SednaUiSettings>("sednaUi.settings.load").AsTask();
 
     /// <inheritdoc />
-    public Task SaveSettingAsync(string key, string value)
+    public Task SaveSettingAsync(string key, string? value)
         => _js.InvokeVoidAsync("sednaUi.settings.save", key, value).AsTask();
 
     /// <inheritdoc />
@@ -186,12 +186,12 @@ internal sealed class SednaUi : ISednaUi
     public Task ScrollPageTopAsync() => _js.InvokeVoidAsync("sednaUi.scrollPageTop").AsTask();
 
     /// <inheritdoc />
-    public Task<bool> RevealAsync(ElementReference element, bool scrollPage = false)
-        => _js.InvokeAsync<bool>("sednaUi.reveal", element, scrollPage).AsTask();
+    public Task<bool> ScrollToAsync(ElementReference element, bool scrollPage = false)
+        => _js.InvokeAsync<bool>("sednaUi.scrollTo", element, scrollPage).AsTask();
 
     /// <inheritdoc />
-    public Task<bool> RevealAsync(string elementId, bool scrollPage = false)
-        => _js.InvokeAsync<bool>("sednaUi.reveal", elementId, scrollPage).AsTask();
+    public Task<bool> ScrollToAsync(string elementId, bool scrollPage = false)
+        => _js.InvokeAsync<bool>("sednaUi.scrollTo", elementId, scrollPage).AsTask();
 
     /// <inheritdoc />
     public Task SelectTabAsync(string tabOrPanelId)
@@ -248,7 +248,7 @@ internal sealed class SednaUi : ISednaUi
         => _js.InvokeAsync<string?>("sednaUi.getItem", key).AsTask();
 
     /// <inheritdoc />
-    public Task SetItemAsync(string key, string value)
+    public Task SetItemAsync(string key, string? value)
         => _js.InvokeVoidAsync("sednaUi.setItem", key, value).AsTask();
 
     /// <inheritdoc />

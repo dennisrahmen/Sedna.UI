@@ -67,8 +67,6 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var score = ui._.score;
-
     // Eight rows is what fits the panel's 360px before it scrolls. A ninth result
     // nobody scrolls to is not a result; the count of what was cut is shown
     // instead, because a silently truncated list reads as "that is everything".
@@ -92,81 +90,12 @@
         return (box && box.querySelector('[data-search-live]')) || document.querySelector('[data-search-live]');
     }
 
-    /* Every field, worst penalty last. A hit in the title always beats the same
-       hit in a secondary field, which is why the demotions are this coarse: they
-       are far apart, so no combination of a long field and a short one crosses
-       them.
-
-       THE SUBSEQUENCE MATCHER ONLY RUNS ON THE TITLE. A secondary field is long —
-       an example's keywords are every class it writes — and a subsequence over a
-       kilobyte of text matches nearly everything, at scores that mean nothing.
-       Requiring a real substring there is what stops an unrelated card example
-       outranking the page the reader asked for. */
-    function best(item, term) {
-        var s = score(term, item.title, 0);
-
-        var fields = [[item.code, 150], [item.keywords, 250], [item.meta, 350]];
-        for (var i = 0; i < fields.length; i++) {
-            var text = fields[i][0];
-            if (!text || text.toLowerCase().indexOf(term) < 0) continue;
-            var other = score(term, text, fields[i][1]);
-            if (other > s) s = other;
-        }
-
-        /* Comma-separated keywords are names, each scored on its own: the fifth name a
-           reader might type for an item counts as much as the first, rather than being
-           demoted by how far into the string it sits. Keywords with no comma — an
-           example's classes — are one field, as above. A name that is the whole query
-           beats one that only begins with it: "dropdown" before "dropdown menu". */
-        if (item.keywords && item.keywords.indexOf(',') >= 0) {
-            var names = item.keywords.split(',');
-            for (var k = 0; k < names.length; k++) {
-                var name = names[k].trim();
-                if (name.toLowerCase().indexOf(term) < 0) continue;
-                var named = score(term, name, 250) + (name.length === term.length ? 10 : 0);
-                if (named > s) s = named;
-            }
-        }
-        return s;
-    }
-
-    /* Multi-word queries are AND over the terms, scored as their mean — so a
-       two-word query and a five-word one are comparable, and an item matching
-       only half the words is not a result at all. The whole query is scored as
-       one string first: an item whose title contains the literal phrase must
-       beat one that merely holds both words somewhere. */
+    /* Every match, best first, by the ranking the palette uses (ui._.rank). */
     function rank(query) {
-        var q = (query || '').trim().toLowerCase();
-        if (!q) return [];
-
-        var terms = q.split(/\s+/);
-        var out = [];
-
-        for (var i = 0; i < items.length; i++) {
-            var s = best(items[i], q);
-
-            if (terms.length > 1) {
-                var sum = 0, all = true;
-                for (var t = 0; t < terms.length; t++) {
-                    var each = best(items[i], terms[t]);
-                    if (each < 0) { all = false; break; }
-                    sum += each;
-                }
-                // 50 below the phrase, so scattered words never tie with the
-                // phrase itself.
-                if (all) {
-                    var mean = sum / terms.length - 50;
-                    if (mean > s) s = mean;
-                }
-            }
-
-            if (s >= 0) out.push({ item: items[i], s: s, i: i });
-        }
-
-        // Stable: equal scores keep registration order, so the list does not
-        // reshuffle between keystrokes that do not change the ranking.
-        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-        return out.map(function (r) { return r.item; });
+        if (!String(query || '').trim()) return [];
+        return ui._.rank(items, query, function (i) {
+            return [[i.title, 0], [i.code, 150], [i.keywords, 250, true], [i.meta, 350]];
+        });
     }
 
     /* The panel belonging to a box: the one its data-search names, else the first in
@@ -238,7 +167,6 @@
         node.setAttribute('aria-selected', String(i === 0));
         node.setAttribute('tabindex', '-1');
         node.id = list.id + '-item-' + i;
-        node.classList.toggle('search-item--sel', i === 0);
 
         node.addEventListener('click', function (e) { pick(i, e); });
         node.addEventListener('mouseenter', function () { highlight(i); });
@@ -270,7 +198,7 @@
                 var more = fill(template('more'), { count: cut });
                 if (more) list.appendChild(more);
             }
-            input.setAttribute('aria-activedescendant', list.id + '-item-0');
+            if (rows().length) input.setAttribute('aria-activedescendant', ui._.idOf(rows()[0], list.id + '-item-'));
         }
 
         ui._.rows.tell(live(), total ? 'results' : 'empty', total, query);
@@ -303,9 +231,8 @@
         at = (next + all.length) % all.length;
         for (var i = 0; i < all.length; i++) {
             all[i].setAttribute('aria-selected', String(i === at));
-            all[i].classList.toggle('search-item--sel', i === at);
         }
-        input.setAttribute('aria-activedescendant', all[at].id);
+        input.setAttribute('aria-activedescendant', ui._.idOf(all[at], list.id + '-item-'));
         // Keeps the highlight in view without moving focus, which stays in the
         // input so typing continues to work — the reason for aria-activedescendant
         // rather than walking focus down the list.

@@ -111,7 +111,8 @@ public class ReducedMotionTests
     /// guard demanded an off switch for a rule that was itself an off switch.
     /// </remarks>
     private static bool DeclaresMotion(string body) =>
-        Regex.IsMatch(body, @"(?<![\w-])(transition|animation)(-[a-z]+)?\s*:(?!\s*none)",
+        // A transition of --sedna-checked draws nothing: it is how the script hears that a box changed.
+        Regex.IsMatch(body, @"(?<![\w-])(transition|animation)(-[a-z]+)?\s*:(?!\s*(?:none|--sedna-checked 1ms;))",
             RegexOptions.IgnoreCase);
 
     /// <summary>

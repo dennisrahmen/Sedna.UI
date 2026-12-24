@@ -39,14 +39,14 @@ public class SheetTests : ScriptTestBase
     /// Drags the sheet's header by <paramref name="share"/> of its height (down is positive),
     /// as dispatched pointer events in one go — a flick, its speed set by nothing but the
     /// distance — or, given <paramref name="slowMs"/>, with at least that much of the page's
-    /// own time between the press and the release, which no flick survives.
+    /// own time between the last move and the release: a finger that rests before it lifts does not flick.
     /// </summary>
     private static async Task Drag(IPage page, double share, int slowMs = 0)
     {
         // A flick is one task from press to release: sent as two calls, a busy machine puts time between them and it is a slow drag.
         if (slowMs == 0) { await Js.Run(page, DragSteps, new object[] { share, "flick" }); return; }
-        await Js.Run(page, DragSteps, new object[] { share, "down" });
-        // The page's own clock runs the time between the press and the release, so the drag is slow by it, not by the runner's.
+        await Js.Run(page, DragSteps, new object[] { share, "drag" });
+        // The page's own clock runs the time before the release, so the drag is slow by it, not by the runner's.
         await page.Clock.RunForAsync(slowMs);
         await Js.Run(page, DragSteps, new object[] { share, "up" });
     }
@@ -61,10 +61,12 @@ public class SheetTests : ScriptTestBase
             const fire = (type, at) => grip.dispatchEvent(new PointerEvent(type, {
                 bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0, isPrimary: true,
                 clientX: x, clientY: at }));
-            if (phase !== 'up') fire('pointerdown', y);
-            if (phase === 'down') return;
+            if (phase === 'up') { fire('pointerup', sheet.dragEnd); return; }
+            fire('pointerdown', y);
             for (let i = 1; i <= 6; i++) fire('pointermove', y + dy * i / 6);
-            fire('pointerup', y + dy);
+            // The header is under the finger by now, so the release is where the last move was.
+            sheet.dragEnd = y + dy;
+            if (phase === 'flick') fire('pointerup', y + dy);
         }
         """;
 

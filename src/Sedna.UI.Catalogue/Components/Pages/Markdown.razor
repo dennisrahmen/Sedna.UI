@@ -77,7 +77,7 @@
 
     <CatExample TExample="Examples.Markdown.MdCount" Title="Word and character counts" Demo="ex-demo--block">
         <p>
-            <strong>Live below.</strong> An element inside the editor with <code>data-md-count="words"</code>,
+            <strong>Live below.</strong> An element inside the editor, or in the <code>.form-field</code> round it, with <code>data-md-count="words"</code>,
             <code>"characters"</code> or <code>"lines"</code> gets that number as its text, and keeps it current. The
             number is all the script writes &mdash; the words around it are yours, in your language &mdash; and a
             <code>maxlength</code> on the textarea is the platform's own limit. Characters are code points, so an
@@ -192,7 +192,7 @@
                 <tr><td><code>data-md-fullscreen</code></td><td>On the root while the editor is full screen.</td></tr>
                 <tr><td><code>data-md-dragging</code></td><td>On the root while a file is dragged over the textarea &mdash; the frame takes the focus ring.</td></tr>
                 <tr><td><code>data-md-keys="off"</code></td><td>On the root: no shortcuts, no list or table keys.</td></tr>
-                <tr><td><code>data-md-count</code></td><td><code>words</code>, <code>characters</code> or <code>lines</code> on an element inside the root: it holds that number.</td></tr>
+                <tr><td><code>data-md-count</code></td><td><code>words</code>, <code>characters</code> or <code>lines</code> on an element inside the root or its <code>.form-field</code>: it holds that number.</td></tr>
                 <tr><td><code>data-md-file-notice</code></td><td>An element inside the root, <code>hidden</code>, shown when a file is not taken.</td></tr>
                 <tr><td><code>sedna-md-file</code></td><td><code>{ files: [{ id, name, type, size }], index }</code>, cancelable, on a file pasted or dropped. <code>@@onsedna-md-file</code>, a <code>SednaMarkdownFileEventArgs</code>.</td></tr>
                 <tr><td>the textarea's <code>input</code></td><td>One per edit, from the toolbar, a key or a paste, as a textarea sends it.</td></tr>

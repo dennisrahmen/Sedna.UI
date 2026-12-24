@@ -35,13 +35,15 @@
    hex value when the app gives none — no word here is the script's.
 
    It follows every `input`, `reset` and a render that adds a picker. A value a binding
-   writes from code without either is picked up at the next of those; dispatch an `input`
-   event on the field after setting one.
+   writes from code without an event is read before the reader's next move on the picker, so a
+   drag or a key starts from the colour the field holds, and is drawn after the next render
+   that adds or removes markup; dispatch an `input` event on the field to draw it at once.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
     var PICKER = '[data-color-picker]';
     var states = new WeakMap();
+    var seen = new WeakMap();   // a value field -> the text its picker last read from it or wrote in it
     var writing = false;
     var drag = null;
 
@@ -126,16 +128,25 @@
 
     function stateOf(picker) {
         var st = states.get(picker);
-        if (st) return st;
-        st = { h: 0, s: 1, v: 1, a: 1 };
-        var fields = own(picker, '[data-color-value]');
-        for (var i = 0; i < fields.length; i++) {
-            var c = parse(fields[i].value);
-            if (c) { set(st, c); break; }
+        if (!st) {
+            st = { h: 0, s: 1, v: 1, a: 1 };
+            states.set(picker, st);
         }
-        states.set(picker, st);
+        // The first field whose text is news and parses has the colour, at the start and after
+        // code wrote one.
+        var fields = own(picker, '[data-color-value]').filter(news), taken = false;
+        for (var i = 0; i < fields.length; i++) {
+            seen.set(fields[i], fields[i].value);
+            var c = taken ? null : parse(fields[i].value);
+            if (!c) continue;
+            if (fields[i].type === 'color') c.a = st.a;
+            set(st, c);
+            taken = true;
+        }
         return st;
     }
+
+    function news(field) { return seen.get(field) !== field.value; }
 
     // Takes a parsed colour into the state, keeping the hue where the colour has none —
     // a grey or black — so dragging back out of a corner does not jump to red.
@@ -197,6 +208,7 @@
             if (fields[i] === skip) continue;
             var text = format(fields[i], st);
             if (fields[i].value !== text) { fields[i].value = text; changed.push(fields[i]); }
+            seen.set(fields[i], fields[i].value);
         }
         return changed;
     }
@@ -327,6 +339,7 @@
             // colour back if what was typed does not parse.
             var text = format(t, stateOf(picker));
             if (t.value !== text) t.value = text;
+            seen.set(t, t.value);
         } else if (!t.hasAttribute('data-color-hue') && !t.hasAttribute('data-color-alpha') && !t.hasAttribute('data-color-channel')) {
             return;
         }
@@ -338,8 +351,8 @@
     function syncAll() {
         var pickers = document.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
-            var known = states.has(pickers[i]);
-            if (!known || !pickers[i].style.getPropertyValue('--picker-hue')) render(pickers[i]);
+            var known = states.has(pickers[i]) && pickers[i].style.getPropertyValue('--picker-hue');
+            if (!known || own(pickers[i], '[data-color-value]').some(news)) render(pickers[i]);
         }
     }
 
@@ -347,6 +360,7 @@
         var pickers = form.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
             states.delete(pickers[i]);
+            own(pickers[i], '[data-color-value]').forEach(function (f) { seen.delete(f); });
             render(pickers[i]);
         }
     }
@@ -364,6 +378,14 @@
         document.addEventListener('pointerup', onPointerUp);
         document.addEventListener('pointercancel', onPointerUp);
         document.addEventListener('keydown', onKeyDown);
+        // A slider or a channel steps from the value it holds itself, so one that is about to be
+        // moved is brought to a colour written from code first.
+        ['focusin', 'pointerdown', 'keydown'].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                var picker = e.target.closest && e.target.closest(PICKER);
+                if (picker && own(picker, '[data-color-value]').some(news)) render(picker, e.target.hasAttribute('data-color-value') ? e.target : null);
+            }, true);
+        });
         // A reset restores the fields after the event, so the colour is read again then.
         document.addEventListener('reset', function (e) {
             var form = e.target;

@@ -53,11 +53,57 @@
 
        The window as well, always: under .layout--flow on a phone the document is the
        scroller, and for a page that is not inside the frame — a bare-layout sign-in
-       screen — it is the only one. */
-    ui.scrollPageTop = function () {
-        var page = document.querySelector('.page, .full-layout--panes');
+       screen — it is the only one.
+
+       Back and Forward are the exception. The browser keeps the window's position for each
+       entry of the history and knows nothing of a box inside the page, so the position of the
+       page column is kept here, and a reader who goes back stands where they left. The call
+       from LocationChanged leaves that alone. */
+    var RETURN_MS = 5000;    // how long a page that is still rendering is brought back to its place
+    var left = new Map();    // the key of a history entry -> where its page stood
+    var back = null;         // { page, win, observer, timer } after Back or Forward, until the reader acts
+
+    function pageColumn() { return document.querySelector('.page, .full-layout--panes'); }
+
+    // A page still being rendered is too short to stand where it stood, so this runs again with
+    // each change to it.
+    function restore() {
+        var page = pageColumn();
+        if (page && page.scrollTop < back.page) page.scrollTop = back.page;
+        if (window.scrollY < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+    }
+    function settled() {
+        if (!back) return;
+        back.observer.disconnect();
+        clearTimeout(back.timer);
+        back = null;
+    }
+    function toTop() {
+        var page = pageColumn();
         if (page) page.scrollTop = 0;
         window.scrollTo(0, 0);
+    }
+
+    navigation.addEventListener('currententrychange', function (e) {
+        // An entry rewritten in place has the same key, and is not somewhere else.
+        if (!e.navigationType || e.navigationType === 'replace') return;
+        settled();
+        var page = pageColumn(), now = navigation.currentEntry;
+        left.set(e.from.key, { page: page ? page.scrollTop : 0, win: window.scrollY });
+        var was = e.navigationType === 'traverse' && now ? left.get(now.key) : null;
+        if (!was) return;
+        back = { page: was.page, win: was.win, observer: new MutationObserver(restore), timer: setTimeout(settled, RETURN_MS) };
+        back.observer.observe(document.documentElement, { childList: true, subtree: true });
+    });
+    // The reader who scrolls or presses goes on from where they are.
+    ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+        document.addEventListener(type, settled, { capture: true, passive: true });
+    });
+
+    ui.scrollPageTop = function () {
+        // The place left may be higher up than where the page being left stands now.
+        if (back) { if (!back.placed) { back.placed = true; toTop(); } restore(); }
+        else toTop();
     };
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an
@@ -77,8 +123,12 @@
 
     ui.getItem = function (k) { return readRaw(k); };
 
+    // null removes the key, so getItem answers null again rather than the text "null".
     ui.setItem = function (k, value) {
-        try { localStorage.setItem(k, value); } catch (e) { /* ignore */ }
+        try {
+            if (value === null || value === undefined) localStorage.removeItem(k);
+            else localStorage.setItem(k, value);
+        } catch (e) { /* ignore */ }
     };
 
     /* ── The settings bridge ─────────────────────────────────────────────────

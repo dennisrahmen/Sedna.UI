@@ -87,10 +87,12 @@
         return hits;
     }
 
+    // Said with an `input`, as a reader's own clearing is, so a binding on the field sees it; the
+    // delegated handler below brings the links back.
     function clear(input) {
         if (!input.value) return;
         input.value = '';
-        apply(input);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function showArea(item) {
@@ -107,17 +109,18 @@
     ui.nav = {
         // Filters the nav an input belongs to, optionally setting what it holds
         // first. Returns how many links match; a blank query restores the nav.
-        filter: function (input, query) {
+        filter: function (target, query) {
+            var input = ui._.el(target);
             if (!input) return 0;
             if (typeof query === 'string') input.value = query;
             return apply(input);
         },
         // Shows an area's panel, by rail item or by the panel's id.
         showArea: function (itemOrPanelId) {
-            var item = typeof itemOrPanelId === 'string'
-                ? document.querySelector('[data-nav-area][aria-controls="' + itemOrPanelId + '"]')
-                : itemOrPanelId;
-            if (item) showArea(item);
+            var named = typeof itemOrPanelId === 'string'
+                && document.querySelector('[data-nav-area][aria-controls="' + CSS.escape(itemOrPanelId) + '"]');
+            var item = named || ui._.el(itemOrPanelId);
+            if (item && item.matches('[data-nav-area]')) showArea(item);
         },
         // Moves the focus to the next region (1) or the previous (-1), as F6 and
         // Shift+F6 do. Answers the region, or null.
@@ -171,6 +174,12 @@
     document.addEventListener('input', function (e) {
         if (e.target.matches && e.target.matches('[data-nav-filter]')) apply(e.target);
     });
+
+    // Links a render adds under a filter that is on are held to it as well.
+    new MutationObserver(function (records) {
+        if (!records.some(function (r) { return r.addedNodes.length; })) return;
+        document.querySelectorAll('.nav[data-filtering] [data-nav-filter]').forEach(apply);
+    }).observe(document.documentElement, { childList: true, subtree: true });
 
     document.addEventListener('keydown', function (e) {
         var input = e.target.closest && e.target.closest('[data-nav-filter]');

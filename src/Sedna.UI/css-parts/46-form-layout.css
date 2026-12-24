@@ -674,6 +674,14 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    puts there. Anything else between the two breaks the pairing and the block sits
    flush: put a hint in the control's own `.choice-hint` instead, where it lines up
    with the label anyway. */
+
+/* Whether the box is ticked, as a property a transition runs on: a render that writes `checked`
+   sends no event, and the transition's `transitionrun` is what the script hears instead
+   (js-parts/00-core.js, `onChecked`). Nothing is drawn with it, so it stays under reduced motion. */
+@property --sedna-checked { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.form-check, .switch { transition: --sedna-checked 1ms; }
+.form-check:has(> input:checked), .switch:has(> input:checked) { --sedna-checked: 1; }
+
 .choice-dependent {
     display: flex;
     flex-direction: column;
