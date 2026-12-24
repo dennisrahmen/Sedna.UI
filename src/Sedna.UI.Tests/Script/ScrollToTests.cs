@@ -4,10 +4,10 @@ using Sedna.UI.Tests.TestSupport;
 namespace Sedna.UI.Tests;
 
 /// <summary>
-/// <c>sednaUi.reveal</c> stands an element in the upper third of what scrolls round it (40-reveal.js):
+/// <c>sednaUi.scrollTo</c> stands an element in the upper third of what scrolls round it (40-scroll-to.js):
 /// the nearest scroller alone, unless the page is asked for, and never the focus.
 /// </summary>
-public class RevealElementTests : ScriptTestBase
+public class ScrollToTests : ScriptTestBase
 {
     /// <summary>A panel of 300px that scrolls, on a page that scrolls, with a passage far down in both.</summary>
     private static string Panel(string wrap = "", string panel = "", string before = "") => $$"""
@@ -41,7 +41,7 @@ public class RevealElementTests : ScriptTestBase
     }
 
     private static Task<bool> Reveal(IPage page, string args = "'passage'") =>
-        page.EvaluateAsync<bool>($"() => sednaUi.reveal({args})");
+        page.EvaluateAsync<bool>($"() => sednaUi.scrollTo({args})");
 
     [Theory]
     [InlineData("")]
@@ -226,7 +226,7 @@ public class RevealElementTests : ScriptTestBase
         if (NoBrowser) return;
         var page = await OpenStill("""<p id="hidden" hidden>Refunds</p><p id="shown">Orders</p>""");
         var answers = await page.EvaluateAsync<bool[]>(
-            "() => ['none', 'hidden', null, document.createElement('p'), 'shown'].map(t => sednaUi.reveal(t))");
+            "() => ['none', 'hidden', null, document.createElement('p'), 'shown'].map(t => sednaUi.scrollTo(t))");
         Assert.Equal([false, false, false, false, true], answers);
     }
 }

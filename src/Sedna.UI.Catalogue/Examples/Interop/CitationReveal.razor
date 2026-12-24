@@ -42,6 +42,6 @@
     private async Task Show(string passage)
     {
         _shown = passage;
-        await Ui.RevealAsync($"cr-{passage}");
+        await Ui.ScrollToAsync($"cr-{passage}");
     }
 }

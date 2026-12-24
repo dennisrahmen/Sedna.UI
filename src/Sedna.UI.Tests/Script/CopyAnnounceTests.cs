@@ -13,7 +13,7 @@ namespace Sedna.UI.Tests;
 public partial class CopyAnnounceTests : ScriptTestBase
 {
     private const string Body = """
-        <button type="button" id="c" data-copy="orders-console-01" data-copy-live="#say">Copy</button>
+        <button type="button" id="c" data-copy="orders-console-01" data-copy-live="say">Copy</button>
         <span id="say" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>
         """;
 
@@ -99,11 +99,11 @@ public partial class CopyAnnounceTests : ScriptTestBase
             var text = File.ReadAllText(file);
             foreach (Match m in CopyButton().Matches(text))
             {
-                var live = Regex.Match(m.Value, "data-copy-live=\"#([^\"]+)\"");
+                var live = Regex.Match(m.Value, "data-copy-live=\"([^\"]+)\"");
                 if (!live.Success) { bad.Add($"{Path.GetFileName(file)}: no data-copy-live"); continue; }
                 var region = Regex.Match(text, "id=\"" + Regex.Escape(live.Groups[1].Value) + "\"[^>]*>", RegexOptions.Singleline);
                 if (!region.Success || !region.Value.Contains("data-copy-say-ok", StringComparison.Ordinal) || !region.Value.Contains("data-copy-say-failed", StringComparison.Ordinal))
-                    bad.Add($"{Path.GetFileName(file)}: region #{live.Groups[1].Value} is missing or says one outcome");
+                    bad.Add($"{Path.GetFileName(file)}: region {live.Groups[1].Value} is missing or says one outcome");
             }
         }
         Assert.True(bad.Count == 0, string.Join("\n", bad.Distinct()));

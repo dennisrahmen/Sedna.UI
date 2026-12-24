@@ -217,8 +217,9 @@
             <code>.chat-launcher-count</code>; it is the page's one floating action where a chat is the
             page's job, so it takes the <a href="/button">FAB</a>'s corner and rung. It opens the
             <code>.chat-flyover</code> with <code>popovertarget</code>: a <code>popover="manual"</code>
-            panel, so it is in the top layer and stays open while the reader works, and the close
-            button in its <code>.chat-flyover-head</code> is the way out. Inside it the thread and the
+            panel, so it is in the top layer and stays open while the reader works. The close
+            button in its <code>.chat-flyover-head</code> and <kbd>Escape</kbd> from inside it are the ways out, and
+            the focus goes back to what opened it. Inside it the thread and the
             composer are the ones above; on a phone it is the whole screen.
         </p>
     </CatExample>
@@ -235,7 +236,7 @@
         <p>
             <code>data-follow</code> on the thread opens it on its newest message and keeps it there while
             messages arrive, until the reader scrolls up; scrolling back down follows again.
-            <code>.chat-jump</code> with <code>data-output-follow</code> floats over the thread's bottom edge for as
+            <code>.chat-jump</code> with <code>data-follow-resume</code> floats over the thread's bottom edge for as
             long as the reader is further up, and leads back. Without the attribute, when the button shows and what it
             does are the app's.
         </p>

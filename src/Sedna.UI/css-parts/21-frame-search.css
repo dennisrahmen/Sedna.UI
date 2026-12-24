@@ -140,7 +140,7 @@
 /* Where the keyboard is, which is a different thing from where the pointer is.
    Both land on the same tint here because the two never disagree: the pointer
    moving over a result also moves the selection. */
-.search-item:is(.search-item--sel, [aria-selected="true"]) { background: var(--bg-hover); }
+.search-item[aria-selected="true"] { background: var(--bg-hover); }
 .search-item:hover { background: var(--bg-hover); text-decoration: none; }
 
 .search-item-title {

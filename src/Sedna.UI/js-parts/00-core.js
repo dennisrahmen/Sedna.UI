@@ -66,9 +66,9 @@ window.sednaUi = window.sednaUi || {};
 
     /* The attributes of a cookie the script writes: the whole site, a year, sent on a
        navigation from another site only as a link, and over HTTPS only where the page is
-       served over it. */
-    function cookieTail() {
-        return ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+       served over it. `ended` takes the cookie away. */
+    function cookieTail(ended) {
+        return ';path=/;max-age=' + (ended ? 0 : 31536000) + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
     }
 
     /* How well `needle` matches `haystack`. Returns a score — higher is better —
@@ -85,9 +85,8 @@ window.sednaUi = window.sednaUi || {};
          3. a contiguous run inside the string
          4. any subsequence, penalised by how spread out it is
 
-       Lives here because the palette and the header search must rank the same
-       way. Two matchers would drift, and the second one would be discovered by
-       someone finding the same query ordered differently in two places. */
+       Here because the palette and the header search must rank the same way: both go
+       through rank() below. */
     function score(needle, haystack, penalty) {
         if (!needle) return 1;
         if (!haystack) return -1;
@@ -116,6 +115,59 @@ window.sednaUi = window.sednaUi || {};
         }
         var span = last - first + 1;
         return 400 - (span - n.length) - first - penalty;
+    }
+
+    /* The records that answer a query of one word or several, best first. `fieldsOf(record)` is
+       a list of [text, penalty, names], the record's name first; the penalties are coarse and far
+       apart, so a hit in the name beats the same hit in any other field.
+
+       Every word must be found in one of the fields, in any order: "ord ship" finds "Ship
+       orders". The words together, as one phrase, rank above the same words apart; words apart
+       are the mean of theirs, so a long query and a short one are comparable.
+
+       THE SUBSEQUENCE MATCHER ONLY RUNS ON THE NAME. A secondary field is long, and a
+       subsequence over a kilobyte of keywords matches nearly everything, at scores that mean
+       nothing, so there the word itself has to be in it. A `names` field is a comma-separated
+       list of other names, each scored on its own: the fifth counts as much as the first, and one
+       that is the whole query beats one that only begins with it. */
+    function rank(records, query, fieldsOf) {
+        var q = String(query || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        var words = q.split(' ');
+
+        function best(fields, term) {
+            var top = score(term, fields[0][0], fields[0][1] || 0);
+            for (var i = 1; i < fields.length; i++) {
+                var text = fields[i][0], penalty = fields[i][1] || 0;
+                if (!text || text.toLowerCase().indexOf(term) < 0) continue;
+                top = Math.max(top, score(term, text, penalty));
+                if (!fields[i][2] || text.indexOf(',') < 0) continue;
+                text.split(',').forEach(function (name) {
+                    name = name.trim();
+                    if (name.toLowerCase().indexOf(term) < 0) return;
+                    top = Math.max(top, score(term, name, penalty) + (name.length === term.length ? 10 : 0));
+                });
+            }
+            return top;
+        }
+
+        var out = [];
+        records.forEach(function (record, i) {
+            var fields = fieldsOf(record), s = best(fields, q);
+            if (words.length > 1) {
+                var sum = 0;
+                for (var w = 0; w < words.length && sum >= 0; w++) {
+                    var each = best(fields, words[w]);
+                    sum = each < 0 ? -1 : sum + each;
+                }
+                // 50 below the phrase, so scattered words never tie with the phrase itself.
+                if (sum >= 0) s = Math.max(s, sum / words.length - 50);
+            }
+            if (s >= 0) out.push({ record: record, s: s, i: i });
+        });
+        // Stable: equal scores keep registration order, so the list does not reshuffle
+        // between keystrokes that do not change the ranking.
+        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+        return out.map(function (r) { return r.record; });
     }
 
     // Shared internals for the other parts. The underscore means exactly one
@@ -309,6 +361,16 @@ window.sednaUi = window.sednaUi || {};
         };
     }
 
+    /* Calls `fn` when a checkbox, a radio or a switch changes state with no event, as a render
+       writing `checked` does. The stylesheet moves the registered property `--sedna-checked` on
+       the `.form-check` or `.switch` round the input (46-form-layout.css), and a transition of a
+       custom property announces itself like any other. */
+    function onChecked(fn) {
+        document.addEventListener('transitionrun', function (e) {
+            if (e.propertyName === '--sedna-checked') fn();
+        });
+    }
+
     /* Whether the reader asked for reduced motion, read when it is needed. */
     function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
@@ -334,20 +396,137 @@ window.sednaUi = window.sednaUi || {};
     }
 
     /* One of the app's sentences, held in an attribute of its live region, said with its values
-       filled in. The same sentence twice is not a change, so a screen reader would stay silent on
-       the second: a trailing no-break space makes it one. A sentence the app did not write is not
-       said: null. */
-    function say(live, name, values) {
-        var sentence = live && live.getAttribute(name);
+       filled in, from an object by name. The same sentence twice is not a change, so a screen
+       reader would stay silent on the second: a trailing no-break space makes it one. A sentence
+       the app did not write is not said: null. `from` is the element that holds the sentence
+       when it is not the region itself. */
+    function say(live, name, values, from) {
+        var sentence = live && (from || live).getAttribute(name);
         if (!sentence) return null;
         var said = sentence.replace(/\{(\w+)\}/g, function (all, key) {
-            return values && values[key] !== undefined ? values[key] : '';
+            var value = values[key];
+            return value === undefined || value === null ? '' : value;
         });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
+        sayText(live, said);
         return said;
     }
+    function sayText(live, text) {
+        live.textContent = live.textContent === text ? text + '\u00a0' : text;
+    }
 
-    ui._ = { say: say, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* The element a public member was called with: the element itself, or the one with an id.
+       Null for anything else, which every member answers with its own "nothing happened". */
+    function el(target) {
+        if (typeof target === 'string') return document.getElementById(target);
+        return target instanceof Element ? target : null;
+    }
+
+    /* The id of an element something else is going to point at, given one when the app wrote
+       none. An `aria-activedescendant` without an id names nothing, and the screen reader then
+       says nothing while the keys move. */
+    var named = 0;
+    function idOf(node, prefix) {
+        if (!node.id) node.id = prefix + ++named;
+        return node.id;
+    }
+
+    /* The first button that opens a popover by its id. */
+    function targeting(panel) {
+        return panel.id ? document.querySelector('[popovertarget="' + CSS.escape(panel.id) + '"]') : null;
+    }
+
+    /* Whether a menu's or a field's panel is a sheet on the bottom edge: the width the
+       stylesheet turns them at (49-form-combo.css, 58-menu.css). */
+    function sheetWidth() { return window.matchMedia('(max-width: 767px)').matches; }
+
+    /* Whether a box is a scroller along an axis, 'x' or 'y', whatever it holds now. `hidden`
+       counts when `script` is set: such a box scrolls for the script and not for the reader. */
+    function scroller(node, axis, script) {
+        var style = getComputedStyle(node), o = axis === 'x' ? style.overflowX : style.overflowY;
+        return o === 'auto' || o === 'scroll' || (script === true && o === 'hidden');
+    }
+
+    /* Whether a box has something to scroll along an axis. */
+    function scrolls(node, axis) {
+        return (axis === 'x' ? node.scrollWidth > node.clientWidth : node.scrollHeight > node.clientHeight)
+            && scroller(node, axis);
+    }
+
+    /* The element that scrolls `node`: its nearest ancestor that is a scroller on the block
+       axis, or null for the document. */
+    function scrollerOf(node) {
+        for (var p = node.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            if (scroller(p, 'y')) return p;
+        }
+        return null;
+    }
+
+    /* How fast a finger was going when it lifted, in pixels a millisecond: what it covered in
+       the last tenth of a second, not over the whole press, so a slow pull that ends in a flick
+       is a flick, and a quick one that stops before it lifts is not. `add(at, time)` for the
+       press and each move, `at(time)` when it lifts. */
+    var FLICK_WINDOW = 100;
+    function speed() {
+        var points = [];
+        return {
+            add: function (at, time) {
+                points.push({ at: at, time: time });
+                while (points.length > 2 && time - points[1].time >= FLICK_WINDOW) points.shift();
+            },
+            at: function (time) {
+                var i = points.length - 1, last = points[i], first = points[i - 1];
+                if (!first || time - last.time >= FLICK_WINDOW) return 0;
+                // Every point inside the window, and none from before it: a finger that rested there
+                // would make the flick after it look slow.
+                for (i -= 2; i >= 0 && time - points[i].time < FLICK_WINDOW; i--) first = points[i];
+                return (last.at - first.at) / Math.max(1, time - first.time);
+            }
+        };
+    }
+
+    /* The pane or the diagram a `data-follow-resume` button is about: the one `aria-controls`
+       names, else the pane of the panel it is in, else the nearest diagram that follows. */
+    function followed(button) {
+        var id = button.getAttribute('aria-controls');
+        if (id) return document.getElementById(id);
+        var panel = button.closest('.output-panel, .chat-pane, .chat-flyover');
+        if (panel) return panel.querySelector(panel.matches('.output-panel') ? '.output' : '.chat');
+        for (var at = button.parentElement; at; at = at.parentElement) {
+            var found = at.querySelector('.workflow[data-follow]');
+            if (found) return found;
+        }
+        return null;
+    }
+
+    /* Whether an event is on a dialog's backdrop. The backdrop belongs to the dialog: a press on
+       it is dispatched to the <dialog> itself, so one whose target is the dialog and whose point
+       lies outside its box is on the backdrop; one on its own padding is not. */
+    function onBackdrop(dialog, e) {
+        if (e.target !== dialog) return false;
+        var r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    }
+
+    /* Calls `act(dialog)` for a press and a release that both land on a dialog's backdrop.
+       `beside(e)` names the dialog whose backdrop the event is on, or null. A press and a release
+       on two elements click their common ancestor (the dialog, for a text selection dragged out
+       of it), so each is checked where it lands. */
+    function backdropPress(beside, act) {
+        var down = null;
+        document.addEventListener('pointerdown', function (e) {
+            down = e.button === 0 ? beside(e) : null;
+        }, true);
+        document.addEventListener('pointerup', function (e) {
+            if (down && beside(e) !== down) down = null;
+        }, true);
+        document.addEventListener('click', function (e) {
+            var was = down;
+            down = null;
+            if (was && e.button === 0 && !e.defaultPrevented && beside(e) === was) act(was);
+        });
+    }
+
+    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

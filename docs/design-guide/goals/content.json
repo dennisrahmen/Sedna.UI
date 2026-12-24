@@ -136,7 +136,7 @@
     "answer": [
       { "page": "/prose#marked-passages", "role": "primary" }
     ],
-    "how": "A mark element around each match, with no class, and aria-current=\"true\" on the one the reader is at, which RevealAsync scrolls to without moving focus. The tint is said again by the line under it.",
+    "how": "A mark element around each match, with no class, and aria-current=\"true\" on the one the reader is at, which ScrollToAsync scrolls to without moving focus. The tint is said again by the line under it.",
     "avoid": "Marking everything the query touched: a text that is mostly marked points at nothing."
   },
   {
