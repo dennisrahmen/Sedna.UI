@@ -68,7 +68,7 @@
     ],
     "notFor": [
       { "text": "Records compared down columns", "instead": "/table" },
-      { "text": "A section that is merely the next thing on the page", "instead": "/structure#dividers" },
+      { "text": "A section that is merely the next thing on the page", "instead": "/structure#horizontal-and-vertical-dividers" },
       { "text": "Laying cards out side by side", "instead": "/grid" },
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],

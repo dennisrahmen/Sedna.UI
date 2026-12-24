@@ -54,7 +54,12 @@
 
 <CatGroup Title="Set up">
     <CatSnippet Name="Index/Install.txt" Title="Add the package">
-        <p>Pin the version. Do not use a floating version range.</p>
+        <p>
+            The first two lines are for a new app, which needs the .NET 10 SDK or later. Pin the version. Do
+            not use a floating version range. The last lines take out the template's own look: its Bootstrap
+            and CSS stand outside the cascade layers, so they beat every rule of the library, and both use
+            names such as <code>.btn</code> and <code>.card</code>.
+        </p>
     </CatSnippet>
 
     <CatSnippet Name="Index/HostPage.html" Title="Host page">
@@ -130,17 +135,15 @@
 
     <CatExample TExample="Examples.Interop.ActiveNavLink" Title="Current page link" Demo="ex-demo--block" Width="narrow">
         <p>
-            The one thing markup cannot express. <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or
-            null; matching drops the query string and the fragment, ignores a trailing slash, and
-            requires a prefix match to end on a path segment, so <strong>the link to the root needs
-            <code>NavLinkMatch.All</code></strong> or it is active everywhere.
+            Blazor's <code>NavLink</code> marks the page being read with <code>aria-current="page"</code>,
+            which the stylesheet paints. <strong>The link to the root needs
+            <code>NavLinkMatch.All</code></strong> or it is current everywhere. For an open group or an
+            area, which is no plain link, <code>ActiveLink</code> answers the same question; see
+            <a href="/nav#which-group-is-open">Sidebar and nav</a>.
         </p>
         <p>
-            <strong>Subscribe to <code>LocationChanged</code> in the component that renders the
-            links</strong>, not in the layout around it — a sidebar whose parameters are unchanged is
-            skipped on re-render and goes on showing the previous address. Call
-            <code>sednaUi.scrollPageTop</code> from the same handler, because <code>.page</code> is the
-            only scroll container.
+            <code>.page</code> is the only scroll container, so call <code>ScrollPageTopAsync</code> from the
+            layout's <code>LocationChanged</code> handler: a new page then starts at its top.
         </p>
     </CatExample>
 

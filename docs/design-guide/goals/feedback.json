@@ -40,7 +40,7 @@
     "answer": [
       { "page": "/toast#save-from-script", "role": "primary" },
       { "page": "/toast#upload-from-c", "role": "part" },
-      { "page": "/progress#spinner", "role": "part" }
+      { "page": "/progress#spinner-sizes", "role": "part" }
     ],
     "how": "Present a toast from the app's template with a .spinner in the icon's place and no close button, then replace it in place with the outcome when the work settles. A failure is also written on the page, as an alert beside the work that stays until it succeeds, because the reader has to act on it.",
     "avoid": "Two toasts for one piece of work, one when it starts and one when it ends, which stack up and read as two events."
@@ -88,7 +88,7 @@
     "phrases": [ "spinner", "loader", "loading indicator", "busy state", "activity indicator" ],
     "answer": [
       { "page": "/progress#busy-controls-and-surfaces", "role": "primary" },
-      { "page": "/progress#spinner", "role": "part" },
+      { "page": "/progress#spinner-sizes", "role": "part" },
       { "page": "/button#busy-while-its-action-runs", "role": "part" }
     ],
     "how": "aria-busy on what is busy is the one switch: a control's icon becomes the spinner and it takes no second press, and a surface keeps its content, out of reach, with a bar along its top. A .spinner on its own is for a wait with nothing else to show.",
@@ -194,7 +194,7 @@
     "goal": "Let the user see how long is left before a deadline",
     "phrases": [ "countdown", "countdown timer", "time left", "expires in", "time remaining" ],
     "answer": [
-      { "page": "/live-state#countdown", "role": "primary" },
+      { "page": "/live-state#countdown-to-sign-out", "role": "primary" },
       { "page": "/common-pages#before-the-session-ends", "role": "part" }
     ],
     "how": "data-countdown on a time element counts down to its datetime in the same formats as a relative time, never reads zero early, and dispatches sedna-countdown-end once when it ends.",
@@ -230,7 +230,7 @@
     "goal": "Let the user read commands and their output the way a shell shows them",
     "phrases": [ "terminal", "shell output", "command line output", "terminal window" ],
     "answer": [
-      { "page": "/logs#terminal", "role": "primary" }
+      { "page": "/logs#terminal-output", "role": "primary" }
     ],
     "how": ".output--terminal with each command an .output-line--prompt holding the prompt, hidden from a screen reader and from a selection, and the command; a copy button per command in its actions and one for the whole session in the head.",
     "avoid": "Writing the prompt into the command's text, so it is copied and read aloud with every command."
@@ -274,7 +274,7 @@
     "phrases": [ "empty state illustration", "spot illustration", "state illustration", "error illustration" ],
     "answer": [
       { "page": "/state-art#state-illustrations", "role": "primary" },
-      { "page": "/state-art#three-sizes", "role": "part" },
+      { "page": "/state-art#three-drawing-sizes", "role": "part" },
       { "page": "/empty-state", "role": "part" }
     ],
     "how": "One shipped drawing per state, referenced by id from the sprite SednaStateArt writes into the page, aria-hidden above the title that says the same. Its accent takes the state's family, and only a wait moves.",

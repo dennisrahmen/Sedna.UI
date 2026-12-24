@@ -29,12 +29,14 @@
 
 <CatExample TExample="Examples.Interop.ActiveNavLink" Title="Active link" Demo="ex-demo--block" Width="narrow">
     <p>
-        Which link is the current page is the one thing this markup cannot express, so the package
-        ships <code>ActiveLink</code>: <code>Nav.AriaCurrent(href)</code> returns <code>"page"</code> or null, which Blazor
-        omits. <strong>The link to the root needs <code>NavLinkMatch.All</code></strong> or it is
-        active everywhere, and a sidebar that survives navigation subscribes to
-        <code>LocationChanged</code> <strong>in the component that renders the links</strong>, not
-        in the layout around it — Blazor skips a child whose parameters have not changed.
+        Blazor's <code>NavLink</code> writes <code>aria-current="page"</code> on the link to the page
+        being read, and the stylesheet paints that. <strong>The link to the root needs
+        <code>NavLinkMatch.All</code></strong> or it is current everywhere. Where the markup is no plain
+        link, such as an open group or an area, <code>ActiveLink</code> answers the same question:
+        <code>Nav.IsActive(href)</code> and <code>Nav.AriaCurrent(href)</code>. It does not listen for
+        navigation, so <strong>the component that renders the links</strong> subscribes to
+        <code>LocationChanged</code>, not the layout around it: Blazor skips a child whose parameters
+        have not changed.
     </p>
 </CatExample>
 

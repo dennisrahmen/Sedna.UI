@@ -179,8 +179,8 @@
     "goal": "Let the user write Markdown with its preview beside it, or full screen",
     "phrases": [ "live markdown preview", "split markdown editor", "side by side markdown", "markdown full screen", "distraction free markdown" ],
     "answer": [
-      { "page": "/markdown#side-by-side", "role": "primary" },
-      { "page": "/markdown#full-screen", "role": "part" },
+      { "page": "/markdown#editor-and-preview-side-by-side", "role": "primary" },
+      { "page": "/markdown#full-screen-editor", "role": "part" },
       { "page": "/markdown#everything-it-reads", "role": "part" }
     ],
     "how": "data-md-view=\"split\" on the .md-editor shows the textarea and the preview at once, the same height and scrolling together, and stacks them on a narrow window; a data-md-cmd=\"fullscreen\" button makes the editor fill the window with the page behind it inert.",
@@ -192,7 +192,7 @@
     "phrases": [ "paste image into markdown", "markdown image upload", "drop a file into markdown", "markdown attachments" ],
     "answer": [
       { "page": "/markdown#uploading-pasted-files", "role": "primary" },
-      { "page": "/markdown#images-and-videos", "role": "part" },
+      { "page": "/markdown#images-and-videos-in-markdown", "role": "part" },
       { "page": "/markdown#inserting-at-the-caret", "role": "part" }
     ],
     "how": "The editor sends a cancelable sedna-md-file event naming each file and inserts nothing; the app cancels it, reads the files with OpenMarkdownFileAsync, uploads them and answers with InsertMarkdownAsync and the Markdown for the address it got.",
@@ -241,7 +241,7 @@
     "answer": [
       { "page": "/qr#code-with-its-caption", "role": "primary" },
       { "page": "/qr#error-correction", "role": "part" },
-      { "page": "/qr#sizes", "role": "part" }
+      { "page": "/qr#qr-code-sizes", "role": "part" }
     ],
     "how": "A .qr with the text in data-qr and an aria-label saying what scanning it does, over a .qr-caption with the address written out, and a way to use it without a camera beside it. A printed code that may be scuffed takes a higher error-correction level.",
     "avoid": "A code with nothing beside it, which a reader without a camera or a screen reader cannot use at all."
@@ -331,7 +331,7 @@
       { "page": "/editor#images-and-videos", "role": "primary" },
       { "page": "/editor#your-own-image-picker", "role": "part" },
       { "page": "/editor#refused-pictures", "role": "part" },
-      { "page": "/markdown#images-and-videos", "role": "part" }
+      { "page": "/markdown#images-and-videos-in-markdown", "role": "part" }
     ],
     "how": "A click on a picture chooses it, and an app-written bar above it sets its size and how it sits against the text. The image and video buttons open the app's own media form — address, description and an optional width and height in pixels, so a large picture can be shown smaller — or the app cancels sedna-editor-media and opens its own picker, uploads the file and hands the editor its address. A pasted file the app does not take shows the editor's notice instead of vanishing.",
     "avoid": "Expecting a pasted picture to be inlined: the editor never inlines a file, so uploading it is the app's job."

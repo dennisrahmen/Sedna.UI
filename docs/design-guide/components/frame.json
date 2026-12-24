@@ -153,7 +153,7 @@
     ],
     "notFor": [
       { "text": "The only label of an icon button", "instead": "/button#name-read-but-not-shown" },
-      { "text": "Anything the reader must know in order to act", "instead": "/structure#callouts" },
+      { "text": "Anything the reader must know in order to act", "instead": "/structure#callouts-in-the-page" },
       { "text": "Links or rich content on hover", "instead": "/popover#hover-and-long-press" }
     ],
     "goals": [ "show-status-history", "explain-a-control", "act-with-an-icon-button", "explain-a-disabled-action" ],
@@ -169,7 +169,7 @@
       { "page": "/state-art", "how": "Each page has a drawing of its own, at .state-art--lg." },
       { "page": "/breadcrumbs#breadcrumb-trail", "how": "Not found puts the trail to the missing record at the top of .page." },
       { "page": "/modal", "how": "The session warning is the app's own alertdialog, shown with ShowModalAsync." },
-      { "page": "/live-state#countdown", "how": "The time left in the session warning is a countdown in the app's words." }
+      { "page": "/live-state#countdown-to-sign-out", "how": "The time left in the session warning is a countdown in the app's words." }
     ],
     "notFor": [
       { "text": "A list or a filter with nothing in it", "instead": "/empty-state" },

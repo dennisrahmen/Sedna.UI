@@ -67,7 +67,7 @@
       { "page": "/filtering#saved-views", "how": "The saved views, switched from a menu whose trigger names the view in use." },
       { "page": "/table-columns#choosing-the-columns", "how": "The column chooser is a menu of checkboxes behind a toolbar button." },
       { "page": "/topbar#user-menu", "how": "The user widget's menu is the same .menu; there is no second panel style." },
-      { "page": "/popover#where-it-opens", "how": "A popover in the same bar opens on the side --panel-placement names, as the menu does, so the bar sets it once for both." }
+      { "page": "/popover#where-a-popover-opens", "how": "A popover in the same bar opens on the side --panel-placement names, as the menu does, so the bar sets it once for both." }
     ],
     "notFor": [
       { "text": "Content that explains something", "instead": "/popover#from-a-button" },
@@ -103,7 +103,7 @@
     "useFor": "Rearranging what the app shows — a list's order, cards across lanes, tiles in a grid, panels on cells — by pointer, by a finger held still, by the keyboard and by buttons the app writes that call a move or a resize by step, with each move reported for the app to make.",
     "combineWith": [
       { "page": "/card#head-and-body", "how": "A whole card can be the item, dragged from a handle in its head." },
-      { "page": "/utility-scroll#vertical", "how": "A zone inside a .sedna-scroll scrolls while a row is held near its edge." },
+      { "page": "/utility-scroll#scrolling-down", "how": "A zone inside a .sedna-scroll scrolls while a row is held near its edge." },
       { "page": "/calendar-agenda#move-to-another-day", "how": "data-drag-axis=\"slot\" makes a day or a half hour a place an event is put." },
       { "page": "/tree#reordering-by-drag", "how": "A tree's rows reorder and move between branches with the same attributes." },
       { "page": "/table-columns#moving-a-column", "how": "Moving a column is a zone along the header row." },

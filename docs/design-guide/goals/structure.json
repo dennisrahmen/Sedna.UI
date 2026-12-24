@@ -28,7 +28,7 @@
     "goal": "Let the user notice a note, a tip or a caveat written into the content",
     "phrases": [ "callout", "admonition", "note box", "tip box", "aside in the text" ],
     "answer": [
-      { "page": "/structure#callouts", "role": "primary" }
+      { "page": "/structure#callouts-in-the-page", "role": "primary" }
     ],
     "how": "A .callout with an icon and a .callout-body, a .callout-title for its first words, and a tone only where the note is a caveat or a hazard. It is permanent and about the content, so it stays where it is written.",
     "avoid": "Using a callout for the state of the page right now, which is an alert, or a page of coloured callouts nobody reads."

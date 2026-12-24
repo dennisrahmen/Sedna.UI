@@ -363,7 +363,7 @@
     "answer": [
       { "page": "/common-pages#before-the-session-ends", "role": "primary" },
       { "page": "/modal", "role": "part" },
-      { "page": "/live-state#countdown", "role": "part" }
+      { "page": "/live-state#countdown-to-sign-out", "role": "part" }
     ],
     "how": "The app's own modal with role=\"alertdialog\", opened at least two minutes before the end with ShowModalAsync and the session's token, the time left as a countdown in its words, and Stay signed in as the primary beside Sign out.",
     "avoid": "Ending a session on a timer the reader never saw, which loses their work."
@@ -384,7 +384,7 @@
     "goal": "Let the user see at a glance how things stand and what needs them",
     "phrases": [ "overview page", "home dashboard", "dashboard page", "summary page", "home page" ],
     "answer": [
-      { "page": "/page-recipes#overview", "role": "primary" },
+      { "page": "/page-recipes#overview-page", "role": "primary" },
       { "page": "/stat#row-of-tiles", "role": "part" },
       { "page": "/grid#two-independent-columns", "role": "part" }
     ],

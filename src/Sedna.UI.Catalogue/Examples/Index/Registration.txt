@@ -1,2 +1,5 @@
-// Program.cs — registers ISednaUi, the typed wrapper over the browser API.
+// Components/_Imports.razor, at the end. Without it a component of the package renders as an unknown element.
+@using Sedna.UI
+
+// Program.cs, before builder.Build(): registers ISednaUi, the typed wrapper over the browser API.
 builder.Services.AddSednaUi();

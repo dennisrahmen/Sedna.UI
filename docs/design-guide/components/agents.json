@@ -10,7 +10,7 @@
     "notFor": [
       { "text": "Who an agent is", "instead": "/agent-avatar" },
       { "text": "Progress with a figure", "instead": "/progress" },
-      { "text": "A wait with no agent behind it", "instead": "/progress#spinner" }
+      { "text": "A wait with no agent behind it", "instead": "/progress#spinner-sizes" }
     ],
     "goals": [ "show-the-agent-state-at-a-glance", "show-what-an-agent-is-doing" ],
     "stamp": "117f476601b35ec0"
@@ -19,7 +19,7 @@
     "page": "/agent-status",
     "useFor": "That an agent is busy and with what, the thing it is working on, and what to make of what came back: generated, how sure, how much room is left.",
     "combineWith": [
-      { "page": "/orb#states", "how": "The pill leads with an orb whose data-orb matches what the label says." },
+      { "page": "/orb#orb-states", "how": "The pill leads with an orb whose data-orb matches what the label says." },
       { "page": "/card#head-body-and-foot", "how": "A .beam goes on the card the agent is working on, and the AI label and the confidence sit in its head and foot once it is back." },
       { "page": "/skeleton", "how": ".skeleton--agent is the same shapes as a skeleton, for an answer being written rather than fetched." },
       { "page": "/agent-chat#context-usage", "how": "The context ring in a ghost button opens a hover card with what the window is made of." }
@@ -54,7 +54,7 @@
     "useFor": "The agent as a character, whose actions and moods say how its work is going, perched on a card, a divider or a control, or pointing at one.",
     "combineWith": [
       { "page": "/card#head-and-body", "how": "Mochi and the card share a .mochi-host, and data-perch says which edge it sits on, peeks over or hangs from." },
-      { "page": "/structure#dividers", "how": "A divider in a .mochi-host is a line Mochi sits on, stands on or hangs from." },
+      { "page": "/structure#horizontal-and-vertical-dividers", "how": "A divider in a .mochi-host is a line Mochi sits on, stands on or hangs from." },
       { "page": "/chat#one-to-one-conversation", "how": "A .mochi--bust takes the avatar's place on an agent's message." },
       { "page": "/empty-state#empty", "how": "Mochi asleep on an empty state says the agent has nothing to do." },
       { "page": "/list", "how": "One small Mochi per row of what the agents finished, got stuck on or are waiting for." }

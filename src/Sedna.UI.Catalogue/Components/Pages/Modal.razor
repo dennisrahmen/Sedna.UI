@@ -24,7 +24,7 @@
                 prompt, reading and writing this page's fields: write the
                 <code>&lt;dialog class="modal" id="…"&gt;</code> in the page and await
                 <code>ISednaUi.ShowModalAsync(id)</code>. See
-                <a href="/modal#opened-from-c">Opened from C#</a>.
+                <a href="/modal#modal-opened-from-c">Opened from C#</a>.
             </li>
             <li>
                 <strong>Its own <code>.razor</code> file</strong> — its own parameters, state, loading or
@@ -61,7 +61,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.ShowModalFromCsharp" Title="Opened from C#" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.ShowModalFromCsharp" Title="Modal opened from C#" Demo="ex-demo--block">
         <p>
             <strong>Live — open it.</strong> <code>ISednaUi.ShowModalAsync(id)</code> opens the same
             kind of dialog from C#, without an inline <code>onclick</code> and without injecting
@@ -135,7 +135,8 @@
     <CatExample TExample="Examples.Modal.ConfirmDialog" Title="Header, body and footer" Demo="ex-demo--block">
         <p>
             The three rows on their own: a <code>.modal</code> is an ordinary bordered panel until
-            something puts it in the top layer.
+            something puts it in the top layer, and it is shown in place here. In an app the panel is a
+            <code>&lt;dialog&gt;</code>, as under <a href="#native-dialog">Native dialog</a>.
         </p>
     </CatExample>
 
@@ -143,7 +144,7 @@
         <p>
             <strong>The body scrolls on its own; there is nothing to add.</strong> The cap is
             <code>--modal-max-height</code>, <code>calc(100dvh - 2 * var(--space-8))</code> by default
-            and 240px here so the demo fits the page. <strong>One thing is still markup:</strong> a body
+            and 240px here so the demo fits the page, where the panel is shown in place. <strong>One thing is still markup:</strong> a body
             that scrolls and holds nothing focusable needs <code>tabindex="0"</code> with a
             <code>role</code> and a name, as this one has, so a keyboard reader can scroll it.
         </p>
@@ -157,10 +158,10 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Modal.Widths" Title="Widths" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Modal.Widths" Title="Dialog widths" Demo="ex-demo--block">
         <p>
             <code>.modal--sm</code> is 360px, <code>.modal--lg</code> 760px and <code>.modal--xl</code> 1140px,
-            against the default 480px; <code>.modal--full</code> takes the window's width less a margin at
+            against the default 480px, each shown in place here; <code>.modal--full</code> takes the window's width less a margin at
             each side and the safe-area insets. Pick by how wide the content has to be, not by how
             important the dialog is. Any other width is <code>--modal-width</code> on the dialog —
             <code>style="--modal-width: min(1200px, 96vw)"</code>; the panel never grows past the window.

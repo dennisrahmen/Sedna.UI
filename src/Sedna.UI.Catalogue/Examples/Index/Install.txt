@@ -1,1 +1,7 @@
+dotnet new blazor -f net10.0 --interactivity Server --all-interactive -o MyApp
+cd MyApp
+
 dotnet add package Sedna.UI
+
+rm -rf wwwroot/lib wwwroot/app.css Components/Layout/*.css Components/Layout/*.js \
+       Components/Layout/ReconnectModal.razor Components/Pages/Counter.razor Components/Pages/Weather.razor

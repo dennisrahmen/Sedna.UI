@@ -5,8 +5,8 @@
     "phrases": [ "ai orb", "animated orb", "siri orb", "agent state animation", "ai visualizer" ],
     "answer": [
       { "page": "/orb#hero-while-a-page-waits", "role": "primary" },
-      { "page": "/orb#states", "role": "part" },
-      { "page": "/orb#activities", "role": "part" }
+      { "page": "/orb#orb-states", "role": "part" },
+      { "page": "/orb#orb-activities", "role": "part" }
     ],
     "how": "One span with data-orb naming what the agent is doing, and an aria-label in the reader's words; changing the attribute changes the drawing. waiting, error and done take warn, danger and go, so the states the reader acts on are not read as work still running.",
     "avoid": "Naming the orb after its attribute, \"waiting\", rather than what the reader would want to hear, \"Waiting for your approval\"."
@@ -18,7 +18,7 @@
     "answer": [
       { "page": "/agent-status#status-pill", "role": "primary" },
       { "page": "/agent-status#sizes-and-a-stop-button", "role": "part" },
-      { "page": "/orb#states", "role": "part" }
+      { "page": "/orb#orb-states", "role": "part" }
     ],
     "how": "An .agent-status pill holding an orb and a label that says what the agent is doing, with the time once the wait is worth counting and a stop button last for long work. .text-shimmer on the label while it works; --warn when it waits on the reader.",
     "avoid": "A label that says only \"Working…\", which does not tell the reader whether to wait."
@@ -99,8 +99,8 @@
     "phrases": [ "mascot", "animated mascot", "cute bot", "bot with a face", "character animation" ],
     "answer": [
       { "page": "/mochi#one-mochi", "role": "primary" },
-      { "page": "/mochi#actions", "role": "part" },
-      { "page": "/mochi#moods", "role": "part" },
+      { "page": "/mochi#what-a-mochi-does", "role": "part" },
+      { "page": "/mochi#moods-of-a-mochi", "role": "part" },
       { "page": "/mochi#holding-still", "role": "part" }
     ],
     "how": "<SednaMochi /> once in the host page, then a .mochi span per appearance whose data-action and data-mood are set as the work moves on; the joints ease from pose to pose. .mochi--still keeps it calm for a reader who wants it so.",
@@ -300,7 +300,7 @@
     "answer": [
       { "page": "/voice#voice-session", "role": "primary" },
       { "page": "/voice#mic-button", "role": "part" },
-      { "page": "/voice#transcript", "role": "part" },
+      { "page": "/voice#transcript-of-a-call", "role": "part" },
       { "page": "/agent-avatar#where-the-agent-is-the-page", "role": "part" }
     ],
     "how": "A .voice-session with one thing on its stage, who is speaking, a live caption, the bars and the controls; the app writes --level once on the session and everything that shows the voice moves with it. The mic button's name says what pressing it does next.",

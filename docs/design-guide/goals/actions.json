@@ -208,8 +208,8 @@
     "phrases": [ "menu opens upward", "dropup menu", "open menu above the button", "panel placement", "menu beside the trigger" ],
     "answer": [
       { "page": "/menu#opening-up-from-a-footer-bar", "role": "primary" },
-      { "page": "/menu#where-it-opens", "role": "part" },
-      { "page": "/popover#where-it-opens", "role": "part" },
+      { "page": "/menu#where-a-menu-opens", "role": "part" },
+      { "page": "/popover#where-a-popover-opens", "role": "part" },
       { "page": "/form-combo#panel-that-opens-upward", "role": "part" },
       { "page": "/form-select#list-that-opens-upward", "role": "part" }
     ],

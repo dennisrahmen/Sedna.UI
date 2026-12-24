@@ -19,8 +19,8 @@
     "phrases": [ "modal", "dialog", "modal dialog", "popup window", "dialog box" ],
     "answer": [
       { "page": "/modal#native-dialog", "role": "primary" },
-      { "page": "/modal#opened-from-c", "role": "part" },
-      { "page": "/modal#widths", "role": "part" },
+      { "page": "/modal#modal-opened-from-c", "role": "part" },
+      { "page": "/modal#dialog-widths", "role": "part" },
       { "page": "/modal#closing-on-a-backdrop-click", "role": "part" }
     ],
     "how": "A dialog.modal opened with showModal(), aria-labelledby on its heading, header, body and footer rows, and the whole panel in a form method=\"dialog\" so each button closes it with its value. A button on the page opens it with command=\"show-modal\" and commandfor, and the safe or main button carries autofocus. The platform gives the top layer, the focus trap, Escape and focus back on close.",

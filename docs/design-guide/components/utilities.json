@@ -3,8 +3,8 @@
     "page": "/utility-layout",
     "useFor": "Arranging the children of one element of the app's own in a row or a stack, where no component already does.",
     "combineWith": [
-      { "page": "/utility-spacing#gaps", "how": "A gap step on the row or column replaces its 8px default." },
-      { "page": "/utility-text#overflow", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
+      { "page": "/utility-spacing#gaps-between-children", "how": "A gap step on the row or column replaces its 8px default." },
+      { "page": "/utility-text#text-that-does-not-fit", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
       { "page": "/button#tone-and-emphasis", "how": "Actions at the far end of a row of the app's own, after a .sedna-push, the primary last." },
       { "page": "/avatar#sizes-and-fallbacks", "how": ".sedna-shrink-0 on an avatar or a badge that keeps its size beside text that gives way." }
     ],
@@ -36,7 +36,7 @@
     "page": "/utility-text",
     "useFor": "How one line reads: where it sits, how loud it is, a small heading outside a card, whether its digits line up, and what happens when it is longer than its box, with a show more for a clamped block.",
     "combineWith": [
-      { "page": "/utility-layout#sizing", "how": "In a row, .sedna-fill around the text gives a truncation room to cut." },
+      { "page": "/utility-layout#width-and-growth", "how": "In a row, .sedna-fill around the text gives a truncation room to cut." },
       { "page": "/button#in-a-line-of-text", "how": "The show more toggle is a .btn-bare--link under the clamped block." }
     ],
     "notFor": [
