@@ -272,7 +272,7 @@ public class CalendarLayoutTests : ScriptTestBase
             Week("weighted", "cal-week--by-lanes", "--cal-day-min: 0px; width: 506px")
             + Week("floored", "cal-week--by-lanes", "--cal-day-min: 60px; width: 506px")
             + Week("even", "", "width: 506px")
-            + $"""<div style="width: 300px"><div class="sedna-scroll-x">{Week("narrow", "cal-week--by-lanes", "--cal-day-min: 60px")}</div></div>""");
+            + $"""<div style="width: 300px">{Week("narrow", "cal-week--by-lanes", "--cal-day-min: 60px")}</div>""");
 
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -286,7 +286,7 @@ public class CalendarLayoutTests : ScriptTestBase
                 const col = document.querySelector('#weighted .cal-day-col'), cs = getComputedStyle(col);
                 const base = col.offsetWidth - col.clientWidth + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
                 return [(w[1] - base) / (w[0] - base), offset('weighted'), Math.max(...e) - Math.min(...e), Math.min(...f), Math.min(...n),
-                        document.getElementById('narrow').getBoundingClientRect().width];
+                        document.getElementById('narrow').scrollWidth];
             }
             """);
 

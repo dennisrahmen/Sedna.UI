@@ -75,4 +75,45 @@ public class ContentPartsTests : ScriptTestBase
         Assert.True(seen);
         Assert.Empty(errors);
     }
+
+    [Fact]
+    public async Task Small_text_on_a_filled_surface_and_the_head_of_a_busy_table_keep_their_contrast()
+    {
+        if (NoBrowser) return;
+        const string Bubble = """<span class="file-item"><span class="file-item-name">label.pdf</span> <span class="file-item-size" data-ink>84 KB</span></span><a class="link-preview" href="#"><strong>Dock schedule</strong><small data-ink>ops.example.com</small></a>""";
+        var (page, errors) = await OpenStyled($"""
+            <div class="card"><table class="table" aria-busy="true"><thead><tr><th scope="col" data-ink>Order</th></tr></thead><tbody><tr><td>ORD-4209</td></tr></tbody></table></div>
+            <div class="chat"><div class="chat-message"><div class="chat-bubble">{Bubble}</div></div><div class="chat-message chat-message--mine"><div class="chat-bubble">{Bubble}</div></div></div>
+            <ul class="output"><li class="output-line output-line--error"><a class="output-frame-loc" href="#" data-ink>OrderPricer.cs:112</a></li></ul>
+            """);
+        var low = await page.EvaluateAsync<string[]>("""
+            () => {
+              const root = document.documentElement, out = [];
+              document.getAnimations().forEach(a => a.cancel());
+              const over = (a, b, k) => b.map((v, i) => a[i] * k + v * (1 - k));
+              for (const variant of ['dark', 'light']) for (const contrast of [null, 'more']) {
+                root.dataset.variant = variant;
+                if (contrast) root.dataset.contrast = contrast; else delete root.dataset.contrast;
+                document.getAnimations().forEach(a => a.finish?.());
+                for (const el of document.querySelectorAll('[data-ink]')) {
+                  const chain = [], dimmed = [];
+                  for (let e = el; e; e = e.parentElement) chain.unshift(e);
+                  let fill = [255, 255, 255];
+                  for (const e of chain) {
+                    const s = getComputedStyle(e);
+                    if (Number(s.opacity) < 1) dimmed.unshift([Number(s.opacity), fill]);
+                    fill = over(sednaColour.rgb(s.backgroundColor), fill, sednaColour.rgba(s.backgroundColor)[3]);
+                  }
+                  let ink = sednaColour.rgb(getComputedStyle(el).color);
+                  for (const [k, behind] of dimmed) { ink = over(ink, behind, k); fill = over(fill, behind, k); }
+                  const ratio = sednaColour.ratio(`rgb(${ink.map(Math.round)})`, `rgb(${fill.map(Math.round)})`);
+                  if (ratio < 4.5) out.push(`${variant} ${contrast ?? ''} ${el.className || el.tagName}: ${ratio.toFixed(2)}`);
+                }
+              }
+              return out;
+            }
+            """);
+        Assert.Empty(low);
+        Assert.Empty(errors);
+    }
 }

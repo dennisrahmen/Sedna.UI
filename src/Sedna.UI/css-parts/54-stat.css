@@ -186,8 +186,8 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
    The tint reaches past the tile's track by its own negative margin, so the label and
    the value sit exactly where an untoned neighbour's do and the row keeps its height.
-   It reaches less than half the gap a row with a toned tile takes, so two of them side by
-   side never touch. The edge is a border, so forced-colors mode keeps it when the tint is
+   It reaches less than half the narrowest gap, so two toned tiles side by side never
+   touch. The edge is a border, so forced-colors mode keeps it when the tint is
    flattened. `.stat.stat--*` outranks `a.stat`, so a linked tile takes the same box. */
 .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret) {
     padding: calc(var(--space-4) - 1px);
@@ -196,11 +196,11 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     border-radius: var(--radius-surface);
 }
 /* In a card the plain tile already stands `--space-2` inside its track, so a tint reaches
-   only `--space-1` past it: the label stands the same distance from the tint's top as from
+   only `--space-2` past it: the label stands the same distance from the tint's top as from
    its start, and a tint is no taller than the card body can hold. */
 .card-body > .stat-row > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret) {
-    margin-block: calc(var(--space-1) * -1);
-    padding-block: calc(var(--space-2) + var(--space-1) - 1px);
+    margin-block: calc(var(--space-2) * -1);
+    padding-block: calc(var(--space-4) - 1px);
 }
 
 /* A row of tiles. Breakpoint-free, like the other grids: it responds to the space
@@ -217,11 +217,11 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .stat-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
-    /* Wider between two rows of tiles than between the lines of one tile. */
-    gap: var(--space-9) var(--space-7);
+    /* Wider between two rows of tiles than between the lines of one tile, and wide enough for two
+       toned tiles side by side; the same with and without a tone, so rows line up. */
+    gap: var(--space-9);
     clip-path: inset(calc(var(--space-6) * -1));
 }
-.stat-row:has(> :is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret)) { column-gap: var(--space-9); }
 /* ── A dividing rule between tiles ──────────────────────────────────────────
    Tiles inside a card get a rule between them rather than a bare gap, so the card
    reads as one object; `--divided` does the same for a row straight on the page.
@@ -264,10 +264,10 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 /* A toned tile's box reaches past its track by its tint; the rule does not. */
 .stat-row--divided > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret)::before,
 .card-body > .stat-row > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret)::before {
-    inset-block: calc(var(--space-3) - 1px);
-    inset-inline-start: calc(var(--space-3) - 1px - var(--space-7));
+    inset-block: calc(var(--space-4) - 1px);
+    inset-inline-start: calc(var(--space-4) - 1px - var(--space-7));
 }
-/* In a card a tint reaches `--space-1` past the track, not `--space-3`. */
+/* In a card a tint reaches `--space-2` past the track, not `--space-4`. */
 .card-body > .stat-row > .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret)::before {
-    inset-block: calc(var(--space-1) - 1px);
+    inset-block: calc(var(--space-2) - 1px);
 }

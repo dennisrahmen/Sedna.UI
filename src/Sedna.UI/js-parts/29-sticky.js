@@ -274,8 +274,11 @@
     // The scrollers round an element, nearest first, ending with the document (null).
     function scrollersOf(el) {
         var list = [];
-        for (var s = ui._.scrollerOf(el); s; s = ui._.scrollerOf(s)) list.push(s);
-        list.push(null);
+        for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            var style = getComputedStyle(p), down = /auto|scroll/.test(style.overflowY), across = /auto|scroll/.test(style.overflowX);
+            if (down || across) list.push({ el: p, down: down, across: across });
+        }
+        list.push({ el: null, down: true, across: true });
         return list;
     }
 
@@ -306,7 +309,7 @@
         for (var pass = 0; pass < scrollers.length; pass++) {
             var moved = false;
             for (var i = 0; i < scrollers.length; i++) {
-                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge, z = 1;
+                var scroller = scrollers[i].el, rect = el.getBoundingClientRect(), edge, z = 1;
                 if (scroller) {
                     var box = scroller.getBoundingClientRect();
                     z = ui._.zoomOf(scroller);
@@ -317,7 +320,7 @@
                 }
                 var by = 0, across = 0;
                 // A pixel of play: a sub-pixel overlap of a fractional layout is not worth a scroll.
-                if ((top || bottom) && rect.height <= edge.bottom - edge.top - top - bottom) {
+                if (scrollers[i].down && (top || bottom) && rect.height <= edge.bottom - edge.top - top - bottom) {
                     var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
                     if (rect.top < edge.top + top - 1) {
                         if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
@@ -325,7 +328,7 @@
                         if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
                     }
                 }
-                if ((left || right) && rect.width <= edge.right - edge.left - left - right) {
+                if (scrollers[i].across && (left || right) && rect.width <= edge.right - edge.left - left - right) {
                     var y = Math.min(Math.max(rect.top, 0) + Math.min(rect.height / 2, 8), document.documentElement.clientHeight - 1);
                     if (rect.left < edge.left + left - 1) {
                         if (coveredAt(el, Math.min(Math.max(rect.left, edge.left) + 1, rect.right - 1), y)) across = rect.left - (edge.left + left);
