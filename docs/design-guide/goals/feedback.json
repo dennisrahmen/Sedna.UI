@@ -91,7 +91,7 @@
       { "page": "/progress#spinner", "role": "part" },
       { "page": "/button#busy-while-its-action-runs", "role": "part" }
     ],
-    "how": "aria-busy on what is busy is the one switch: a control's icon becomes the spinner and it takes no second press, and a surface keeps its content, dimmed, with a bar along its top. A .spinner on its own is for a wait with nothing else to show.",
+    "how": "aria-busy on what is busy is the one switch: a control's icon becomes the spinner and it takes no second press, and a surface keeps its content, out of reach, with a bar along its top. A .spinner on its own is for a wait with nothing else to show.",
     "avoid": "Disabling a button while its action runs, which drops its focus and its announcement; mark it aria-busy instead."
   },
   {

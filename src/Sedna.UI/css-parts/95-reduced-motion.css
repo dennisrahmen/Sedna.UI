@@ -41,8 +41,10 @@
     .page-head--collapse { position: static; }
     .page-head--collapse .page-head-text > p { white-space: normal; }
     /* The bar on a busy surface is full width. */
-    :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"],
-    [dir="rtl"] :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] {
+    :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section, .form-combo-list)[aria-busy="true"],
+    .sedna-busy,
+    [dir="rtl"] :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section, .form-combo-list)[aria-busy="true"],
+    [dir="rtl"] .sedna-busy {
         background-size: 100% 2px;
         background-position: 0 0;
     }

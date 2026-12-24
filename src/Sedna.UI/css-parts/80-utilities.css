@@ -322,8 +322,9 @@
 .sedna-invisible { visibility: hidden; }
 
 /* Marks a block as busy without removing it. Pair it with aria-busy="true", which is
-   what is announced; this only stops the reader interacting with stale content. */
-.sedna-busy { opacity: var(--busy-opacity); pointer-events: none; }
+   what is announced; this stops the reader interacting with
+   stale content and runs the bar of 69-busy.css along its top. */
+.sedna-busy { pointer-events: none; }
 
 /* For something unavailable that is NOT a <button>, <input> or <a> — those have the
    `disabled` attribute, which is announced and removes them from the tab order, and

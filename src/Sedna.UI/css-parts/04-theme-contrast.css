@@ -112,7 +112,6 @@
     --secret-solid:  var(--violet-300);
     --secret-hover:  var(--violet-200);
     --secret-active: var(--violet-100);
-    --busy-opacity:  1;
     --secret-bg-hover:  var(--violet-800);
     --secret-bg-active: var(--violet-800);
 
@@ -235,7 +234,6 @@
     --secret-solid:  var(--violet-900);
     --secret-hover:  var(--violet-950);
     --secret-active: var(--violet-950);
-    --busy-opacity:  1;
     --secret-bg-hover:  var(--violet-300);
     --secret-bg-active: var(--violet-300);
 
@@ -356,7 +354,6 @@
         --secret-solid:  var(--violet-300);
         --secret-hover:  var(--violet-200);
         --secret-active: var(--violet-100);
-        --busy-opacity:  1;
         --secret-bg-hover:  var(--violet-800);
         --secret-bg-active: var(--violet-800);
         --sev-1-solid:  var(--crimson-800);
@@ -461,7 +458,6 @@
         --secret-solid:  var(--violet-900);
         --secret-hover:  var(--violet-950);
         --secret-active: var(--violet-950);
-        --busy-opacity:  1;
         --secret-bg-hover:  var(--violet-300);
         --secret-bg-active: var(--violet-300);
         --sev-1-solid:  var(--crimson-800);

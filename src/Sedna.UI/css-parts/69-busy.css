@@ -9,8 +9,8 @@
    which would drop the focus — and the app ignores a second activation while it works.
 
    A SURFACE whose content is being replaced — a card refreshing, a list reloading, a
-   dialog saving — keeps its content in place, dimmed and out of reach, with a 2px bar
-   running along its top edge. The bar is a background layer rather than a
+   dialog saving — keeps its content in place and out of reach, with a 2px bar
+   running along its top edge. The content does not fade: it is still read. The bar is a background layer rather than a
    pseudo-element, so no component's own ::before or ::after is taken; under reduced
    motion it stands still, full width, and still says "busy".
 
@@ -44,7 +44,9 @@
     animation: sedna-spin var(--spin-duration) linear infinite;
 }
 
-:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] {
+:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section,
+    .form-combo-list)[aria-busy="true"],
+.sedna-busy {
     cursor: progress;
     background-image: linear-gradient(var(--brand-soft), var(--brand-soft));
     background-size: 30% 2px;
@@ -52,8 +54,8 @@
     background-position: -42.8572% 0;
     animation: sedna-busy-bar var(--progress-duration) ease-in-out infinite;
 }
-:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] > * {
-    opacity: var(--busy-opacity);
+:is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section,
+    .form-combo-list)[aria-busy="true"] > * {
     pointer-events: none;
 }
 /* A percentage `background-position` is measured against the track less the bar, so the
