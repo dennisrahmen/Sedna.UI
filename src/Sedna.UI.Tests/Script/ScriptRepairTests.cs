@@ -174,8 +174,17 @@ public class ScriptRepairTests : ScriptTestBase
         {
             await page.Keyboard.PressAsync(key);
             await Js.ScrollAtRest(page);
-            Assert.True(await page.IsVisibleAsync("#p"), $"{key} closed the {kind}.");
             Assert.Equal(700, await page.EvaluateAsync<double>("() => scrollY"));
+            // Home moves the caret in a text field on some systems and not on others. In front of
+            // the "@" there is no mention any more, and the list closes.
+            if (kind == "mention" && await page.EvaluateAsync<int>("() => at.selectionStart") == 0)
+            {
+                Assert.False(await page.IsVisibleAsync("#p"), $"The mention stayed open with the caret in front of it after {key}.");
+                await page.Keyboard.PressAsync("ArrowRight");
+                await page.Keyboard.PressAsync("Backspace");
+                await page.Keyboard.TypeAsync("@");
+            }
+            Assert.True(await page.IsVisibleAsync("#p"), $"{key} closed the {kind}.");
         }
         // A caret in text keeps its keys; a list without text takes them all.
         if (kind == "combo") Assert.Empty(await page.EvaluateAsync<string[]>("() => passed"));

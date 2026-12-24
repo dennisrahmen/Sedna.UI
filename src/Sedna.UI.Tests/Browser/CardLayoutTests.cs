@@ -72,8 +72,10 @@ public class CardLayoutTests : ScriptTestBase
         // The warning strip keeps its own tighter block padding; only its gutter follows.
         ("warning",    "paddingTop",         "8px",  "8px"),
         ("warning",    "paddingInlineStart", "16px", "12px"),
-        // The first tab's label sits on the body's gutter, in both densities.
-        ("tab",        "paddingTop",         "8px",  "6px"),
+        // The first tab's label sits on the body's gutter, in both densities. Its padding is what the
+        // row height leaves round the label's line, which differs by font, so its height is the fixed
+        // number: the row and the indicator's 2px.
+        ("tab",        "height",             "34px", "30px"),
         ("tab",        "paddingInlineStart", "16px", "12px"),
         ("tabs-right", "paddingInlineEnd",   "16px", "12px"),
         // Rows and group heads that meet the card's edges keep their text on its gutter.

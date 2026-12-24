@@ -72,7 +72,7 @@
   },
   "/spotlight": {
     "src/Sedna.UI.Catalogue/Components/Pages/Spotlight.razor": "1f95112466e236cb",
-    "src/Sedna.UI.Catalogue/Examples/Interop/SpotlightFollow.razor": "aa5883e247343ab8",
+    "src/Sedna.UI.Catalogue/Examples/Interop/SpotlightFollow.razor": "65d3a0b7914cff02",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/FirstRunHint.razor": "e7afe2e8c002becd",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/Spotlight.razor": "2ae802baf15d313c",
     "src/Sedna.UI.Catalogue/Examples/Spotlight/SpotlightApi.txt": "1db13bb450341e24",

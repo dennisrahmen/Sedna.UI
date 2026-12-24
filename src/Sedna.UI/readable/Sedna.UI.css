@@ -14438,11 +14438,13 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .chart-swatch--dotted { mask: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 5px); }
 
 /* A drawing with patterns: its filled keys wear the same hatch, by the same tones as the
-   script's (30-svg.js), on a key large enough to show one. */
+   script's (30-svg.js), on a key large enough to show one. The larger key stands in the room of
+   the plain one: the script says there are patterns when it draws, and the legend stays put. */
 [data-chart-patterned] .chart-swatch--block {
     --chart-cut: var(--series-gap, var(--surface-here, var(--bg)));
     width: 14px;
     height: 14px;
+    margin: -2px;
 }
 [data-chart-patterned] .chart-swatch--block:is(.series-2, .series-go) { background-image: repeating-linear-gradient(-45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
 [data-chart-patterned] .chart-swatch--block.series-secret { background-image: repeating-linear-gradient(45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
@@ -30881,7 +30883,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 
      stands alone        --touch-target both ways
      in a row of others  as tall as --touch-target, and no wider than it is drawn, so it
-                         takes nothing from the control beside it
+                         takes nothing from the control beside it; one drawn narrower than
+                         24px, such as a short time in a transcript, is grown to that
      in a line of text   24px, the least a target may be
 
    :where() keeps this at zero specificity, so a control an app or a component has
@@ -30916,7 +30919,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     :where(.output-details > summary)::after, :where(.output-frames-fold > summary)::after, :where(.reasoning > summary)::after {
         content: "";
         position: absolute;
-        inset-inline: 0;
+        inset-inline: min(0px, calc((24px - 100%) / -2));
         inset-block: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
     :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before,

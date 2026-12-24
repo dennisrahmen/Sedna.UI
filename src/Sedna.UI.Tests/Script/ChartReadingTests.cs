@@ -130,12 +130,14 @@ public class ChartReadingTests : ScriptTestBase
     {
         var body = $"""
             <div data-chart-frame>
-              <span class="chart-swatch chart-swatch--block series-2" id="key"></span>
+              <div class="chart-legend"><span class="chart-key"><span class="chart-swatch chart-swatch--block series-2" id="key"></span><span id="word">B</span></span></div>
               {Chart("column", Json(["Mon"], Series("A", "3"), Series("B", "4"), Series("C", "5")))}
             </div>
             """;
         var page = await OpenChart(body);
         Assert.Equal(0, await Count(page, "#c pattern"));
+        const string place = "() => { const r = document.getElementById('word').getBoundingClientRect(); return [r.left, r.top]; }";
+        var plain = await page.EvaluateAsync<double[]>(place);
 
         await Js.Run(page, "() => document.getElementById('c').setAttribute('data-chart-patterns', '')");
         await page.WaitForFunctionAsync("() => document.querySelectorAll('#c pattern').length === 2");
@@ -144,6 +146,8 @@ public class ChartReadingTests : ScriptTestBase
             """;
         Assert.Equal(3, (await page.EvaluateAsync<string[]>(looks)).Distinct().Count());
         Assert.NotEqual("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('key')).backgroundImage"));
+        // The keys grow to show their pattern when the chart is drawn, and the words beside them stay where they are.
+        Assert.Equal(plain, await page.EvaluateAsync<double[]>(place));
 
         // A reader who asked for more contrast gets them without the app's say, and the app can refuse.
         await Js.Run(page, "() => { document.getElementById('c').removeAttribute('data-chart-patterns'); }");

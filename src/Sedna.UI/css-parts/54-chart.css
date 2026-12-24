@@ -340,11 +340,13 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .chart-swatch--dotted { mask: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 5px); }
 
 /* A drawing with patterns: its filled keys wear the same hatch, by the same tones as the
-   script's (30-svg.js), on a key large enough to show one. */
+   script's (30-svg.js), on a key large enough to show one. The larger key stands in the room of
+   the plain one: the script says there are patterns when it draws, and the legend stays put. */
 [data-chart-patterned] .chart-swatch--block {
     --chart-cut: var(--series-gap, var(--surface-here, var(--bg)));
     width: 14px;
     height: 14px;
+    margin: -2px;
 }
 [data-chart-patterned] .chart-swatch--block:is(.series-2, .series-go) { background-image: repeating-linear-gradient(-45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
 [data-chart-patterned] .chart-swatch--block.series-secret { background-image: repeating-linear-gradient(45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }

@@ -30,7 +30,7 @@
       { "text": "Work with a known figure of done", "instead": "/progress#determinate-and-indeterminate" }
     ],
     "goals": [ "show-what-an-agent-is-doing", "highlight-what-the-agent-is-on", "show-an-answer-being-written", "mark-ai-generated-content", "show-how-sure-the-agent-is", "show-context-usage", "mark-ai-generated-values" ],
-    "stamp": "8d9ad9de85401ad4"
+    "stamp": "35a85ba64a3b33a4"
   },
   {
     "page": "/agent-avatar",

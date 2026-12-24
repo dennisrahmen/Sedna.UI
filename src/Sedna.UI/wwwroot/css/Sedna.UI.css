@@ -8224,6 +8224,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     --chart-cut: var(--series-gap, var(--surface-here, var(--bg)));
     width: 14px;
     height: 14px;
+    margin: -2px;
 }
 [data-chart-patterned] .chart-swatch--block:is(.series-2, .series-go) { background-image: repeating-linear-gradient(-45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
 [data-chart-patterned] .chart-swatch--block.series-secret { background-image: repeating-linear-gradient(45deg, var(--chart-cut) 0 1.5px, transparent 1.5px 5px); }
@@ -18465,7 +18466,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     :where(.output-details > summary)::after, :where(.output-frames-fold > summary)::after, :where(.reasoning > summary)::after {
         content: "";
         position: absolute;
-        inset-inline: 0;
+        inset-inline: min(0px, calc((24px - 100%) / -2));
         inset-block: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
     :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before,

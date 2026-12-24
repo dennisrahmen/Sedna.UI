@@ -8,7 +8,8 @@
 
      stands alone        --touch-target both ways
      in a row of others  as tall as --touch-target, and no wider than it is drawn, so it
-                         takes nothing from the control beside it
+                         takes nothing from the control beside it; one drawn narrower than
+                         24px, such as a short time in a transcript, is grown to that
      in a line of text   24px, the least a target may be
 
    :where() keeps this at zero specificity, so a control an app or a component has
@@ -43,7 +44,7 @@
     :where(.output-details > summary)::after, :where(.output-frames-fold > summary)::after, :where(.reasoning > summary)::after {
         content: "";
         position: absolute;
-        inset-inline: 0;
+        inset-inline: min(0px, calc((24px - 100%) / -2));
         inset-block: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
     :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before,

@@ -60,8 +60,9 @@ public class StickyFrameTests : ScriptTestBase
               <div class="toolbar-actions"><button class="btn" type="button" id="action">Export</button></div>
             </div>
             """;
-        var (page, _) = await OpenStyled(Frame(bar + Table("card", "20rem", 1), 375));
-        // The state is for a screen narrower than 40rem.
+        var (page, _) = await OpenStyled(Frame(bar + Table("card", "16rem", 1), 375));
+        // The state is for a screen narrower than 40rem. The table fits beside a scrollbar that takes
+        // room: in a frame it overflows, the head would pin to the frame.
         await page.SetViewportSizeAsync(375, 700);
         await Js.Frames(page, 3);
         const string Read = """
