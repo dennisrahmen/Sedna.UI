@@ -1,6 +1,6 @@
 @inject ISednaGraphs Graphs
 
-<div class="card">
+<section class="card" aria-label="Service map, view from C#">
     <div class="card-head">
         <div class="toolbar-filters">
             <select class="form-select form-select--sm sedna-w-fit" aria-label="Layout"
@@ -34,7 +34,7 @@
             <button class="btn btn--icon btn--sm" type="button" aria-label="Fit" @onclick="() => Graphs.FitAsync(Id)"><i class="ri-focus-3-line"></i></button>
         </div>
     </div>
-</div>
+</section>
 
 @code {
     private const string Id = "release-map";

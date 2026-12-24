@@ -1,6 +1,6 @@
 @inject ISednaGraphs Graphs
 
-<div class="card">
+<section class="card" aria-label="Service map with filters">
     <div class="card-head">
         <div class="graph-legend">
             @foreach (var kind in Kinds)
@@ -31,7 +31,7 @@
     <div class="card-foot card-foot--start">
         <span class="form-hint">@(_stats is null ? "Loading…" : $"Showing {_stats.Nodes} of {_stats.TotalNodes} services and {_stats.Edges} of {_stats.TotalEdges} links")</span>
     </div>
-</div>
+</section>
 
 @code {
     private const string Id = "filtered-services";

@@ -1,6 +1,6 @@
 @inject ISednaGraphs Graphs
 
-<div class="card">
+<section class="card" aria-label="Service map with search">
     <div class="card-head">
         <div class="toolbar-filters">
             <input enterkeyhint="search" class="form-input form-input--sm toolbar-input" type="search" placeholder="Find a service"
@@ -28,7 +28,7 @@
             <img class="sedna-push" src="@_picture" alt="The checkout services, as a picture" width="160" />
         }
     </div>
-</div>
+</section>
 
 @code {
     private const string Id = "explored-services";
