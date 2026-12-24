@@ -75,7 +75,7 @@
         </p>
     </CatSnippet>
 
-    <CatExample TExample="Examples.Script.CopyValue" Title="Copy a value" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Script.CopyValue" Title="Copy a value" Demo="ex-demo--block" Width="card">
         <p>
             A value shown cut short — a checksum, an id, a token — copies whole from an icon button
             beside it, with the clipboard feedback in the button's own icons. Put the full value in
@@ -103,7 +103,7 @@
 </CatGroup>
 
 <CatGroup Title="Delegated wiring">
-    <CatExample TExample="Examples.Script.DelegatedMenu" Title="Menus" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Script.DelegatedMenu" Title="Menus" Demo="ex-demo--block" Room="12">
         <p>
             <code>data-menu-toggle</code> on the trigger inside a <code>.menu-anchor</code> handles
             opening, one panel at a time, the outside click, <kbd>Escape</kbd>, and returning focus to
@@ -181,7 +181,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.MenuAtPointFromCsharp" Title="Menu at the pointer" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.MenuAtPointFromCsharp" Title="Menu at the pointer" Demo="ex-demo--block" Width="card" Room="12">
         <p>
             <strong>Live &mdash; right-click a tile.</strong> <code>OpenMenuAtAsync</code> opens a
             <code>.menu[popover]</code> you wrote at the pointer, as
@@ -231,7 +231,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.SettingsPanelFromCsharp" Title="Settings panel" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.SettingsPanelFromCsharp" Title="Settings panel" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; these are this site's settings.</strong> <code>SetThemeAsync</code> takes a theme
             registered with <code>AddSednaUi</code>; <code>SetDensityAsync</code> takes <code>comfortable</code>,
@@ -252,7 +252,7 @@
 </CatGroup>
 
 <CatGroup Title="Other members from C#">
-    <CatExample TExample="Examples.Interop.BrowserFromCsharp" Title="Browser calls" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.BrowserFromCsharp" Title="Browser calls" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live.</strong> The small calls a component cannot make by itself. <code>CopyTextAsync</code> copies
             a value the server has only just made, where <a href="#copy-a-value"><code>data-copy</code></a> needs a value

@@ -26,13 +26,13 @@
     }
 </ol>
 
-<div class="card card--resizable" id="move-log" style="margin-block-start:var(--space-8)">
+<div class="card card--resizable" id="move-log">
     <div class="card-head"><h3>Deploy log for orders-console-01</h3></div>
     <div class="card-body"><p>Migration finished in 42 seconds. Canary healthy.</p></div>
     <div class="card-resize" @ref="_grip" data-resize="--card-height" data-resize-step="20" role="separator"
          aria-orientation="horizontal" aria-label="Resize the deploy log" aria-valuemin="120" aria-valuenow="160" tabindex="0"></div>
 </div>
-<div class="btn-group" style="margin-block-start:var(--space-4)">
+<div class="btn-group">
     <button class="btn btn--sm" type="button" @onclick="() => Ui.ResizeByStepsAsync(_grip, -2)">Shorter log</button>
     <button class="btn btn--sm" type="button" @onclick="() => Ui.ResizeByStepsAsync(_grip, 2)">Taller log</button>
 </div>
