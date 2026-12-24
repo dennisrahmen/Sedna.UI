@@ -174,9 +174,10 @@
     "phrases": [ "drag to reorder", "drag and drop list", "drag handle", "reorder items" ],
     "answer": [
       { "page": "/drag-drop#reorder-a-list", "role": "primary" },
-      { "page": "/drag-drop#drag-and-drop-states", "role": "part" }
+      { "page": "/drag-drop#drag-and-drop-states", "role": "part" },
+      { "page": "/drag-drop#moving-and-resizing-without-dragging", "role": "part" }
     ],
-    "how": "data-drag-zone on the list, data-drag-item on each row and data-drag-handle on its grip; Space picks a row up and the arrow keys move it. The script reports the move as sedna-drop and the app moves the row in its own list.",
+    "how": "data-drag-zone on the list, data-drag-item on each row and data-drag-handle on its grip; Space picks a row up and the arrow keys move it. The script reports the move as sedna-drop and the app moves the row in its own list. Buttons or menu items that call MoveDragItemAsync do the same for a person who cannot drag.",
     "avoid": "Leaving out the live region and its sentences, so a keyboard drag happens in silence."
   },
   {

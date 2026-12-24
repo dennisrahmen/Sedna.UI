@@ -63,11 +63,12 @@
     "phrases": [ "file browser", "file manager", "folder view", "document library", "file explorer" ],
     "answer": [
       { "page": "/files#folder-table", "role": "primary" },
+      { "page": "/files#names-cut-in-the-middle", "role": "part" },
       { "page": "/files#tile-grid", "role": "part" },
       { "page": "/files#empty-folder", "role": "part" },
       { "page": "/breadcrumbs#breadcrumb-trail", "role": "part" }
     ],
-    "how": "A table in a card, the path above it as breadcrumbs, folders first, and each name a .file-cell that cuts in the middle so two names that differ at the end stay apart. A folder of pictures is a grid of tiles whose checkbox, open link and menu are three controls.",
+    "how": "A table in a card, the path above it as breadcrumbs, folders first, and each name a .file-cell the app splits into .file-name-start and .file-name-end, which cuts it in the middle so two names that differ at the end stay apart. A folder of pictures is a grid of tiles whose checkbox, open link and menu are three controls.",
     "avoid": "Cutting long file names at the end, where -signed.pdf and -unsigned.pdf both become the same ellipsis."
   },
   {
@@ -157,7 +158,7 @@
     "answer": [
       { "page": "/prose#redacted-values", "role": "primary" }
     ],
-    "how": "The server sends a placeholder in place of the value and the class marks it as withheld, so nothing secret reaches the page.",
+    "how": "The server sends a placeholder in place of the value and .redacted marks it as withheld, so nothing secret reaches the page.",
     "avoid": "Sending the real value and hiding it with the class, which leaves it in the HTML for anyone to read."
   },
   {
@@ -331,10 +332,11 @@
       { "page": "/editor#images-and-videos-in-the-text", "role": "primary" },
       { "page": "/editor#your-own-image-picker", "role": "part" },
       { "page": "/editor#refused-pictures", "role": "part" },
+      { "page": "/editor#pictures-kept-inline", "role": "part" },
       { "page": "/markdown#images-and-videos-in-markdown", "role": "part" }
     ],
     "how": "A click on a picture chooses it, and an app-written bar above it sets its size and how it sits against the text. The image and video buttons open the app's own media form — address, description and an optional width and height in pixels, so a large picture can be shown smaller — or the app cancels sedna-editor-media and opens its own picker, uploads the file and hands the editor its address. A pasted file the app does not take shows the editor's notice instead of vanishing.",
-    "avoid": "Expecting a pasted picture to be inlined: the editor never inlines a file, so uploading it is the app's job."
+    "avoid": "Expecting a pasted picture to be kept without asking: uploading it is the app's job, and only data-editor-inline-images puts small ones in the text itself."
   },
   {
     "id": "chat-with-people",
