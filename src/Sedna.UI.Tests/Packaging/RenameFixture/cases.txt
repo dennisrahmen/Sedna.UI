@@ -413,3 +413,17 @@ file: page.razor
 --- by hand
 data-copy-target
 data-copy-target
+
+==== A tone another file decides, where only a scale is left
+file: page.razor
+--- before
+<div class="progress-bar progress-bar--@Tone"></div>
+--- by hand
+progress-bar--@Tone
+--- check
+3 progress-bar--
+
+==== An id another file decides
+file: page.razor
+--- before
+<button data-copy-target="@_id">Copy</button>

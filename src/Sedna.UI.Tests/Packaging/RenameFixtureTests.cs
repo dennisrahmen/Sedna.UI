@@ -94,6 +94,29 @@ public class RenameFixtureTests
     }
 
     [Fact]
+    public void They_find_the_same_places_in_every_case()
+    {
+        using var app = new TemporaryCopy();
+        foreach (var (one, i) in RenameCase.All.Select((c, i) => (c, i))) app.Write($"{i}/{one.File}", one.Before);
+        var maps = Path.Combine(Assets.RepoRoot, "docs", "renames");
+        var history = Path.Combine(Assets.ProjectDir, "Contract", "class-history.json");
+        var names = new RenamedNames(Directory.GetFiles(maps, "*.json").Select(ReadMap), ReadHistory(history));
+
+        Assert.Equal(ScriptFindings(app.Root, "--maps", maps, "--history", history, "--from", "0.0.1", "--to", "99.0.0"), CheckFindings(app.Root, names));
+    }
+
+    [Fact]
+    public void A_drawing_chosen_at_run_time_is_told_how_to_be_written_and_a_member_is_not_said_to_be_converted()
+    {
+        var maps = Directory.GetFiles(Path.Combine(Assets.RepoRoot, "docs", "renames"), "*.json").Select(ReadMap);
+        var names = new RenamedNames(maps, ReadHistory(Path.Combine(Assets.ProjectDir, "Contract", "class-history.json")));
+        string Said(string markup) => ClassCheckTask.Judge(Assert.Single(NameScanner.Scan(markup, "page.razor", names)))!.Value.Message;
+
+        Assert.Contains("href=\"#sedna-state-@Name\"", Said("<svg class=\"state-art\"><use href=\"#@_art\" /></svg>"), StringComparison.Ordinal);
+        Assert.DoesNotContain("rename-classes.py", Said("@inject ISednaUi Ui\n<p>@Ui.RevealAsync(_id)</p>"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_class_check_says_what_became_of_a_name_and_names_no_id_address_or_sentence()
     {
         var names = new RenamedNames(Directory.GetFiles(Maps).Select(ReadMap), ReadHistory(History));
