@@ -80,8 +80,8 @@ nothing inside it is changed. The versions below are held against `VENDORED.txt`
 
 | Package | Version | Copyright | Loaded |
 |---|---|---|---|
-| cytoscape | 3.34.3 | Copyright (c) 2016-2026, The Cytoscape Consortium | with the first graph on a page |
-| cytoscape-dagre | 4.0.1 | Copyright (c) 2016-2018, 2020, 2022, 2026, The Cytoscape Consortium | the `dagre` layout |
+| cytoscape | 3.35.1 | Copyright (c) 2016-2026, The Cytoscape Consortium | with the first graph on a page |
+| cytoscape-dagre | 4.1.0 | Copyright (c) 2016-2018, 2020, 2022, 2026, The Cytoscape Consortium | the `dagre` layout |
 | @dagrejs/dagre | 3.0.0 | Copyright (c) 2012-2014 Chris Pettitt | bundled inside cytoscape-dagre |
 | @dagrejs/graphlib | 4.0.1 | Copyright (c) 2012-2014 Chris Pettitt | bundled inside cytoscape-dagre |
 | cytoscape-fcose | 2.2.0 | Copyright (c) 2018 - present, iVis-at-Bilkent | the `fcose` layout |

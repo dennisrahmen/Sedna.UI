@@ -30,7 +30,12 @@ public class WrapAndSelectTests : ScriptTestBase
                 const centres = [...range.getClientRects()].filter(r => r.bottom <= box.bottom + 0.5 && r.height > 0).map(r => (r.top + r.bottom) / 2).sort((a, b) => a - b); return centres.filter((c, i) => i === 0 || c - centres[i - 1] > 4).length;
               };
               const bar = document.getElementById('bar').getBoundingClientRect(), a = document.getElementById('a').getBoundingClientRect();
-              return [lines('a'), lines('b'), a.top - bar.top, bar.bottom - a.bottom, document.getElementById('a').scrollHeight > document.getElementById('a').clientHeight + 1 ? 1 : 0];
+              const shown = [lines('a'), lines('b'), a.top - bar.top, bar.bottom - a.bottom];
+              // Without the clamp the text is taller: it was cut. Not read from scrollHeight, which leaves
+              // out the lines a standard line-clamp cuts in an engine that has it.
+              const text = document.getElementById('a');
+              text.style.setProperty('-webkit-line-clamp', 'none'); text.style.setProperty('line-clamp', 'none');
+              return [...shown, text.getBoundingClientRect().height > a.height + 1 ? 1 : 0];
             }
             """);
         Assert.Equal(2, r[0]);

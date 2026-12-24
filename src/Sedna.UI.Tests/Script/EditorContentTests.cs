@@ -116,8 +116,10 @@ public class EditorContentTests : ScriptTestBase
             for (const p of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderTopColor', 'borderTopStyle', 'fontSize'])
                 if (cs[p] !== rs[p]) out.push(p + ': the page shows ' + rs[p] + ', the editor ' + cs[p]);
             const cells = t.querySelectorAll('td');
-            if (Math.abs(cells[0].getBoundingClientRect().width - cells[1].getBoundingClientRect().width) > 1)
-                out.push('the columns are not equal');
+            // WebKit gives fixed columns whole pixels and the last one what is left: under a pixel
+            // for each column, and the table's own fraction.
+            const [first, last] = [...cells].map(c => c.getBoundingClientRect().width);
+            if (Math.abs(first - last) >= 2) out.push('the columns are ' + first + 'px and ' + last + 'px');
             return out;
         }");
 

@@ -333,6 +333,8 @@
     letter-spacing: 0.08em;
     color: var(--muted);
 }
+/* WebKit draws a line of its own over every group after the first, in a list box too. */
+.form-select optgroup { border: 0; }
 .form-select:not([multiple], [size]:not([size="1"])) :is(optgroup, option) + optgroup {
     margin-block-start: var(--space-2);
     border-block-start: 1px solid var(--divider);

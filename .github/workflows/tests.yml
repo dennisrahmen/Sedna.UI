@@ -72,7 +72,7 @@ jobs:
     # browsers and every system library they need are already in it. Installing them per
     # run meant some seventy apt packages from the Ubuntu mirror, and one slow mirror held
     # a release for half an hour. BrowserFloorTests keeps the tag and the package in step.
-    container: mcr.microsoft.com/playwright/dotnet:v1.64.1-noble
+    container: mcr.microsoft.com/playwright/dotnet:v1.66.1-noble
     timeout-minutes: ${{ matrix.timeout }}
     permissions:
       contents: read

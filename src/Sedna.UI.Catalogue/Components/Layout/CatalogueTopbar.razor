@@ -59,7 +59,7 @@
        the release it names, which is exactly the case the modifier is for — and the
        release number is read out of class-history.json rather than typed. *@
     <CatLink Class="topbar-version topbar-version--pre" Href="@CatalogueLinks.Releases"
-             Label="Releases on GitHub"
+             Label="@($"v{Versions.LatestRelease} · main, releases on GitHub")"
              data-tip="Built from main, which can be ahead of the released version.">
         v@(Versions.LatestRelease) · main
     </CatLink>

@@ -57,8 +57,8 @@ cat > "$tmp/manifest.json" <<'JSON'
 [
   {
     "name": "cytoscape",
-    "version": "3.34.3",
-    "integrity": "sha512-yfYGhRcGAntq6YBD583j4n0Eg3jIxvWmZtz/5uz9UYkeIStSlMxuUja+ec5j3iBD8nv1rwaOAYMW09tBdkSeaQ==",
+    "version": "3.35.1",
+    "integrity": "sha512-Eq7vF+RzjDVmUrfm/FpgVHHhnHKEjHLhbLlvbLfsUnDYgQHZ3WoQzMUWPz5F5OCDSBmoobMmL5xGqvrPOmzcAg==",
     "licence": "MIT",
     "licenceFile": "LICENSE",
     "files": [
@@ -71,8 +71,8 @@ cat > "$tmp/manifest.json" <<'JSON'
   },
   {
     "name": "cytoscape-dagre",
-    "version": "4.0.1",
-    "integrity": "sha512-hyNdh8Vp1nwzBcjHnM4c71G81bFhPmQYLXD2HM9AZIvl+8TrMzWEOPW45hF/XOBQiEguPcDQzi6VrXR1XBcXOA==",
+    "version": "4.1.0",
+    "integrity": "sha512-wZYva0KmkIeCrUIy6u/SJgwEFHtWUuu4UqVOjJ6thtvmiNcjS9hY/4AXiIDx8k/zleVxrYCPb7TGlAyNjZ627Q==",
     "licence": "MIT",
     "licenceFile": "LICENSE",
     "files": [
