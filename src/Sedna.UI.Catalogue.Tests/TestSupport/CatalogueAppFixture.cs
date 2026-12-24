@@ -49,8 +49,11 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
     /// <summary>The running app's services.</summary>
     public IServiceProvider Services => _factory!.Services;
 
-    /// <summary>An <see cref="HttpClient"/> against the running app.</summary>
-    public HttpClient Client => _factory!.CreateClient();
+    /// <summary>
+    /// The <see cref="HttpClient"/> against the running app, which keeps no cookies. One for every test: each
+    /// client holds its sockets open, and one per request leaves the process without any.
+    /// </summary>
+    public HttpClient Client { get; private set; } = null!;
 
     /// <summary>A page as the server sends it, by its route; one that does not answer with success fails the test.</summary>
     public async Task<string> Html(string route)
@@ -88,6 +91,7 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
         _factory.UseKestrel(0);
         _factory.StartServer();
         BaseAddress = _factory.ClientOptions.BaseAddress;
+        Client = _factory.CreateClient(new() { BaseAddress = BaseAddress, HandleCookies = false });
 
         // Opted out means no browser at all, not "whichever happens to be installed".
         if (OptedOut)
