@@ -63,6 +63,7 @@
      32-markdown-edit.js
      40-interop.js
      40-scroll-to.js
+     41-panel.js
      41-spotlight.js
      42-modal-exit.js
      42-modal.js
@@ -485,7 +486,7 @@ window.sednaUi = window.sednaUi || {};
         var sentence = live && (from || live).getAttribute(name);
         if (!sentence) return null;
         var said = sentence.replace(/\{(\w+)\}/g, function (all, key) {
-            var value = values[key];
+            var value = values ? values[key] : null;
             return value === undefined || value === null ? '' : value;
         });
         sayText(live, said);
@@ -639,6 +640,9 @@ window.sednaUi = window.sednaUi || {};
                                       trigger a render removed while its hint or its
                                       panel was showing. Returns a function that stops
                                       watching.
+     ui._.layer.onEscape(fn)          calls fn(event) for an Escape nothing inside a container
+                                      took. One that closes its container prevents the default,
+                                      and the ones registered after it are not asked.
 
    Only nodes the library created go through raise(): moving a node a framework
    rendered would fight its renderer. 41-spotlight.js keeps its own, richer handling
@@ -702,36 +706,14 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('toggle', track, true);
     document.addEventListener('close', track, true);
 
-    /* A panel of the app's that stays until it is closed: `popover="manual"` with
-       `role="dialog"`, such as the chat flyover. The platform gives an `auto` popover's focus
-       back to what opened it and closes it on Escape, and does neither for this one. */
-    var openers = new WeakMap();
-    function stays(el) { return el instanceof HTMLElement && el.matches('[popover="manual"][role="dialog"]'); }
-
-    document.addEventListener('beforetoggle', function (e) {
-        var panel = e.target;
-        if (!stays(panel)) return;
-        if (e.newState === 'open') {
-            var from = e.source || document.activeElement;
-            openers.set(panel, from && from !== document.body && !panel.contains(from) ? from : null);
-            return;
-        }
-        if (!panel.contains(document.activeElement)) return;
-        var to = openers.get(panel);
-        // While the panel is still shown, so the focus never falls to <body> in between.
-        if (to && to.isConnected) to.focus({ preventScroll: true });
-    }, true);
-
-    /* Bubbling, so a menu, a field or a dialog inside the panel uses its own Escape first. */
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
-        var panel = e.target instanceof Element ? e.target.closest('[popover="manual"][role="dialog"]:popover-open') : null;
-        if (!panel) return;
-        // A popover or a dialog opened from inside it is on top, and the key is its own.
-        var inner = e.target.closest(':popover-open, dialog[open]');
-        if (inner !== panel || panel.querySelector(':popover-open, dialog:modal')) return;
-        e.preventDefault();
-        panel.hidePopover();
+    /* A container — a menu, a panel, a dialog — closes on the Escape nothing inside it took. The
+       parts inside listen on the document, so this listens on the window, which hears the key
+       after all of them. The containers are asked in the order they were registered, which is
+       the order the parts load in: what opens inside another comes first. */
+    var closers = [];
+    window.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || ui._.composing(e)) return;
+        for (var i = 0; i < closers.length && !e.defaultPrevented; i++) closers[i](e);
     });
 
     // One observer for every watched element, alive only while something is watched.
@@ -766,7 +748,8 @@ window.sednaUi = window.sednaUi || {};
         topModal: topModal,
         raise: raise,
         onChange: function (fn) { listeners.push(fn); },
-        whenGone: whenGone
+        whenGone: whenGone,
+        onEscape: function (fn) { closers.push(fn); }
     };
 })(window.sednaUi);
 
@@ -797,9 +780,13 @@ window.sednaUi = window.sednaUi || {};
 
    The app's own preferences ride along. The boot script's data-app-attrs names
    them, and for each one apply() writes the value stored under that name to
-   <html data-app-<name>> — or removes the attribute when nothing is stored — so a
-   save('mochi', 'off') moves the attribute the boot script stamped before first
-   paint. The list is read off the boot script's own tag, so it is written once.
+   <html data-app-<name>>, so a save('mochi', 'off') moves the attribute the boot
+   script stamped before first paint. The list is read off the boot script's own tag,
+   so it is written once.
+
+   What the host page says for itself — dir, data-contrast, data-density, data-cvd, an
+   app's own data-app-* — stands while nothing is stored, and comes back when a stored
+   choice is taken back, here or in another tab.
 
    A setting changed in another tab of the origin is applied here too, as it arrives.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -856,6 +843,12 @@ window.sednaUi = window.sednaUi || {};
         return (attr === 'more' || attr === 'off') ? attr : 'system';
     }
 
+    // The stored density, else the document's own.
+    function storedDensity(stored) {
+        var density = stored === null ? document.documentElement.getAttribute('data-density') : stored;
+        return density === 'compact' || density === 'touch' ? density : 'comfortable';
+    }
+
     // Who wants to know when the applied settings change. Plain functions, so this
     // part stays framework-agnostic; the Blazor bridge is in 40-interop.js.
     var listeners = [];
@@ -869,25 +862,32 @@ window.sednaUi = window.sednaUi || {};
         });
     }
 
-    // What the host page says for itself, read while nothing is stored over it: a choice that is
-    // taken back leaves the page as the app wrote it.
-    var own = {
-        dir: readRaw(key('dir')) ? '' : document.documentElement.dir,
-        contrast: readRaw(key('contrast')) ? null : document.documentElement.getAttribute('data-contrast')
-    };
+    // What the host page said in each attribute a stored choice stands over now, by attribute.
+    // The boot script leaves the ones it overwrote; an attribute that is not here is the page's.
+    var own = document.documentElement.sednaOwn || {};
 
-    // Nothing stored any more, so the default applies. The language stays what the page is marked
-    // as: the words on it are the ones the app rendered, and the next load brings the app's own.
+    // Writes a stored choice, null for one that is no attribute. Undefined is nothing stored: the
+    // page's own comes back if a choice stood over it, and is left alone otherwise.
+    function put(attr, value) {
+        var root = document.documentElement;
+        if (value === undefined) {
+            if (!(attr in own)) return;
+            value = own[attr];
+            delete own[attr];
+        } else if (!(attr in own)) {
+            own[attr] = root.getAttribute(attr);
+        }
+        if (value === null) root.removeAttribute(attr);
+        else root.setAttribute(attr, value);
+    }
+
+    // Nothing stored any more, so apply() brings the default back. The language stays what the page
+    // is marked as: the words on it are the ones the app rendered, and the next load brings the
+    // app's own.
     function forget(k) {
         try { localStorage.removeItem(key(k)); } catch (e) { /* ignore */ }
-        var root = document.documentElement;
         if (k === 'lang' && config.langCookie) {
             document.cookie = key('lang') + '=' + core.cookieTail(true);
-        }
-        if (k === 'dir') root.dir = own.dir;
-        if (k === 'contrast') {
-            if (own.contrast === null) root.removeAttribute('data-contrast');
-            else root.setAttribute('data-contrast', own.contrast);
         }
     }
 
@@ -903,11 +903,11 @@ window.sednaUi = window.sednaUi || {};
                              || (navigator.language || 'en').slice(0, 2).toLowerCase(),
                 theme:   g('theme') || config.themeDefault,
                 variant: variantMode(),
-                cvd:     g('cvd') === '1',
+                cvd:     (g('cvd') === null ? document.documentElement.getAttribute('data-cvd') : g('cvd')) === '1',
                 // A stored choice, else what the document already says: the attribute is the
                 // app's own until the reader chooses, and "system" is no attribute at all.
                 contrast: storedContrast(g('contrast')),
-                density: (g('density') === 'compact' || g('density') === 'touch') ? g('density') : 'comfortable',
+                density: storedDensity(g('density')),
                 // The document's own direction when nothing is stored, for the same
                 // reason as lang above: the host page is the authority until the
                 // reader chooses otherwise.
@@ -940,27 +940,23 @@ window.sednaUi = window.sednaUi || {};
             root.setAttribute('data-variant',
                 mode === 'system' ? (systemPrefersLight() ? 'light' : 'dark') : mode);
 
-            if (g('cvd') === '1') root.setAttribute('data-cvd', '1');
-            else root.removeAttribute('data-cvd');
-            // Only a stored choice writes the attribute, as dir does: with nothing stored the
-            // host page's own data-contrast stands. "system" is stored as itself and removes it.
+            var cvd = g('cvd');
+            put('data-cvd', cvd === null ? undefined : cvd === '1' ? '1' : null);
+            // "system" is stored as itself and is no attribute.
             var contrast = g('contrast');
-            if (contrast === 'more' || contrast === 'off') root.setAttribute('data-contrast', contrast);
-            else if (contrast === 'system') root.removeAttribute('data-contrast');
+            put('data-contrast', contrast === 'more' || contrast === 'off' ? contrast : contrast === 'system' ? null : undefined);
             var density = g('density');
-            if (density === 'compact' || density === 'touch') root.setAttribute('data-density', density);
-            else root.removeAttribute('data-density');
+            put('data-density', density === 'compact' || density === 'touch' ? density : density === 'comfortable' ? null : undefined);
             // Only a stored choice writes dir, and "ltr" is stored explicitly rather
             // than treated as absent — otherwise switching back would delete a dir
             // the host page set for itself. An app whose document is RTL by default
             // says so in its own markup and this leaves it alone.
             var dir = g('dir');
-            if (dir === 'rtl' || dir === 'ltr') root.dir = dir;
+            put('dir', dir === 'rtl' || dir === 'ltr' ? dir : undefined);
 
             appNames().forEach(function (name) {
                 var value = g(name);
-                if (value === null) root.removeAttribute('data-app-' + name);
-                else root.setAttribute('data-app-' + name, value);
+                put('data-app-' + name, value === null ? undefined : value);
             });
 
             // Last, so a listener that reads the document sees the attributes this
@@ -2722,7 +2718,10 @@ window.sednaUi = window.sednaUi || {};
         var s = stateOf(grid);
         if (isTree(grid)) { showBranches(grid); settleLoading(); }
         var rows = rowsOf(grid);
-        if (!rows.length) return;
+        if (!rows.length) {
+            if (!grid.getClientRects().length) unseen.observe(grid);
+            return;
+        }
         tame(grid);
 
         var lost = holder === grid && lostFocus();
@@ -2764,6 +2763,15 @@ window.sednaUi = window.sednaUi || {};
             s.rowEdit = null;
         }
     }
+
+    /* A grid in a closed panel, dialog, tab or section gets its tab stop when it is first shown. */
+    var unseen = new ResizeObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (!e.target.getClientRects().length) return;
+            unseen.unobserve(e.target);
+            refresh(e.target);
+        });
+    });
 
     /* The first tab stop: a cell the app marked `tabindex="0"`, else the first cell of
        the first body row, else of the first row. */
@@ -3102,6 +3110,8 @@ window.sednaUi = window.sednaUi || {};
         // An open menu, popover or list inside the cell has the keys.
         var layer = e.target.closest('[popover], [role="menu"], [role="listbox"], dialog');
         if (layer && cell.contains(layer)) return;
+        // And so has the open list of a combo field or a search, whose focus stays in the field.
+        if (e.key !== 'Tab' && e.target.matches('input[aria-expanded="true"]')) return;
 
         for (var k = 0; k < core.keys.length; k++) {
             if (core.keys[k](e, grid, cell)) return;
@@ -3729,8 +3739,7 @@ window.sednaUi = window.sednaUi || {};
         opener.focus();
     });
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
@@ -9469,10 +9478,10 @@ window.sednaUi = window.sednaUi || {};
             // preventDefault in BOTH branches, because a type="search" input has a
             // native Escape that empties it. Without this the first Escape would
             // close the panel and throw the query away in the same keystroke — the
-            // browser's default runs after this handler, not instead of it.
-            e.preventDefault();
-            if (panel && !panel.hidden) close();
-            else if (target.value) clear(target);
+            // browser's default runs after this handler, not instead of it. With nothing
+            // to undo the key is what the field sits in's: a panel or a dialog closes.
+            if (panel && !panel.hidden) { e.preventDefault(); close(); }
+            else if (target.value) { e.preventDefault(); clear(target); }
             return;
         }
 
@@ -16271,19 +16280,27 @@ window.sednaUi = window.sednaUi || {};
        Back and Forward are the exception. The browser keeps the window's position for each
        entry of the history and knows nothing of a box inside the page, so the position of the
        page column is kept here, and a reader who goes back stands where they left. The call
-       from LocationChanged leaves that alone. */
+       from LocationChanged leaves that alone. It ends when the reader acts, or when anything
+       scrolls the page up: the app to a record, a screen reader through the text. */
     var RETURN_MS = 5000;    // how long a page that is still rendering is brought back to its place
     var left = new Map();    // the key of a history entry -> where its page stood
-    var back = null;         // { page, win, observer, timer } after Back or Forward, until the reader acts
+    var back = null;         // after Back or Forward, until settled: where the page and the window
+                             // stood, `at` where they were last put, the observer and its timer
 
     function pageColumn() { return document.querySelector('.page, .full-layout--panes'); }
+
+    // Whether something scrolled a box up from where it was put. One whose content became shorter
+    // stands at its end instead.
+    function scrolledUp(box, from) { return box.scrollTop < from - 1 && box.scrollTop < box.scrollHeight - box.clientHeight - 1; }
 
     // A page still being rendered is too short to stand where it stood, so this runs again with
     // each change to it.
     function restore() {
-        var page = pageColumn();
+        var page = pageColumn(), root = document.scrollingElement, at = back.at;
+        if (at && ((page && page === at.el && scrolledUp(page, at.page)) || scrolledUp(root, at.win))) { settled(); return; }
         if (page && page.scrollTop < back.page) page.scrollTop = back.page;
-        if (window.scrollY < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+        if (root.scrollTop < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+        back.at = { el: page, page: page ? page.scrollTop : 0, win: root.scrollTop };
     }
     function settled() {
         if (!back) return;
@@ -16297,7 +16314,8 @@ window.sednaUi = window.sednaUi || {};
         window.scrollTo(0, 0);
     }
 
-    navigation.addEventListener('currententrychange', function (e) {
+    // Without the Navigation API a page starts at the top after Back, as after any other move.
+    if (window.navigation) navigation.addEventListener('currententrychange', function (e) {
         // An entry rewritten in place has the same key, and is not somewhere else.
         if (!e.navigationType || e.navigationType === 'replace') return;
         settled();
@@ -16306,18 +16324,22 @@ window.sednaUi = window.sednaUi || {};
         var was = e.navigationType === 'traverse' && now ? left.get(now.key) : null;
         if (!was) return;
         back = { page: was.page, win: was.win, observer: new MutationObserver(restore), timer: setTimeout(settled, RETURN_MS) };
-        back.observer.observe(document.documentElement, { childList: true, subtree: true });
+        back.observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
     });
-    // The reader who scrolls or presses goes on from where they are.
-    ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+    // The reader who scrolls or presses goes on from where they are. A press a screen reader
+    // makes is a click alone.
+    ['wheel', 'pointerdown', 'keydown', 'click'].forEach(function (type) {
         document.addEventListener(type, settled, { capture: true, passive: true });
     });
 
     ui.scrollPageTop = function () {
         // The place left may be higher up than where the page being left stands now.
-        if (back) { if (!back.placed) { back.placed = true; toTop(); } restore(); }
+        if (back) { if (!back.placed) { back.placed = true; back.at = null; toTop(); } restore(); }
         else toTop();
     };
+
+    // The app moves the page itself from here on.
+    ui._.pageMoved = settled;
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an
        offset is only true until the next transition.
@@ -16505,6 +16527,7 @@ window.sednaUi = window.sednaUi || {};
 
         var box = el.getBoundingClientRect(), top = box.top, bottom = box.bottom;
         var scrollers = scrollersOf(el), reach = reachOf(el);
+        if (scrollPage && ui._.pageMoved) ui._.pageMoved();
         for (var i = 0; i < scrollers.length; i++) {
             if (!scrollPage && (i || isPage(scrollers[i]))) break;
             // Further out, what counts is what is stuck over the scroller before it.
@@ -16515,6 +16538,44 @@ window.sednaUi = window.sednaUi || {};
         }
         return true;
     };
+
+})(window.sednaUi);
+
+/* ── 41-panel.js ──────────────────────────────────────────────── */
+/* ── A panel that stays ──────────────────────────────────────────────────────
+   `popover="manual"` with `role="dialog"`, such as the chat flyover, stays open while the
+   reader works on the page. The platform gives an `auto` popover's focus back to what opened
+   it and closes it on Escape, and does neither for this one: this part does both. Escape
+   closes it from inside, once nothing in it has a use for the key.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    var openers = new WeakMap();
+    function stays(el) { return el instanceof HTMLElement && el.matches('[popover="manual"][role="dialog"]'); }
+
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!stays(panel)) return;
+        if (e.newState === 'open') {
+            var from = e.source || document.activeElement;
+            openers.set(panel, from && from !== document.body && !panel.contains(from) ? from : null);
+            return;
+        }
+        if (!panel.contains(document.activeElement)) return;
+        var to = openers.get(panel);
+        // While the panel is still shown, so the focus never falls to <body> in between.
+        if (to && to.isConnected) to.focus({ preventScroll: true });
+    }, true);
+
+    ui._.layer.onEscape(function (e) {
+        var panel = e.target instanceof Element ? e.target.closest('[popover="manual"][role="dialog"]:popover-open') : null;
+        if (!panel) return;
+        // A popover or a dialog opened from inside it is on top, and the key is its own.
+        var inner = e.target.closest(':popover-open, dialog[open]');
+        if (inner !== panel || panel.querySelector(':popover-open, dialog:modal')) return;
+        e.preventDefault();
+        panel.hidePopover();
+    });
 
 })(window.sednaUi);
 
@@ -17559,9 +17620,7 @@ window.sednaUi = window.sednaUi || {};
         return d && d.hasAttribute('data-close-guard') && d.matches(':modal') ? d : null;
     }
 
-    // Bubbling, so a combo or a drag that handles its own Escape has cancelled it first.
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
 
         var d = guardedTarget(e.target);
@@ -17573,8 +17632,7 @@ window.sednaUi = window.sednaUi || {};
 
     /* Escape inside a dialog opened without a modal closes it, as it closes a modal one:
        a close request, so a guarded one asks first. */
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         var d = e.target instanceof Element ? e.target.closest('dialog[data-modeless][open]') : null;
         if (!d || d.matches(':modal')) return;
         if (document.querySelector(':popover-open:not([popover="manual"])')) return;
@@ -17647,7 +17705,8 @@ window.sednaUi = window.sednaUi || {};
      var graphs = ui._.surface({
          name: 'graph',                     names its attributes: data-graph-state, data-graph-frame
          selector: '[data-graph]',          what the app writes
-         module: 'Sedna.UI.graph.js',       the ES module beside this file; it exports attach and sweep
+         module: 'Sedna.UI.graph.js',       the ES module beside this file; it exports attach and sweep,
+                                            and imports its engine with its own address's query
          eager: 'data-graph-eager',         start at once rather than when scrolled near
          found: function (el) { … }         runs as soon as an element is seen, even while held
      });
@@ -17822,7 +17881,8 @@ window.sednaUi = window.sednaUi || {};
 
         function fetchModule(again) {
             var url = new URL(spec.module, here || document.baseURI);
-            // Safari answers a second import of an address that failed from memory.
+            // Safari answers a second import of an address that failed from memory. A surface's
+            // engine is imported with the query of its module, so it is asked for again as well.
             if (tries++) url.searchParams.set('retry', String(tries - 1));
             return import(url.href).catch(function (e) {
                 if (again >= AGAIN.length) throw e;

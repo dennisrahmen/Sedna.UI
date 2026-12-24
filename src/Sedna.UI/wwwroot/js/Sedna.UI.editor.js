@@ -1,5 +1,5 @@
 /*! Sedna.UI — generated, comments stripped. The commented copy ships in the package as readable/Sedna.UI.editor.js. */
-import Quill from '../lib/quill/quill.js';
+const { default: Quill } = await import(new URL('../lib/quill/quill.js' + new URL(import.meta.url).search, import.meta.url).href);
 const FORMATS = ['bold', 'italic', 'underline', 'strike', 'code', 'script', 'link', 'image', 'video',
     'header', 'list', 'blockquote', 'code-block', 'align', 'indent', 'color', 'background', 'table',
     'direction', 'divider', 'mention'];

@@ -55,7 +55,10 @@
    The parts in graph-parts/ are this one module cut into files. They share its
    top-level scope: only 00 imports and only 99 exports. See graph-parts/CLAUDE.md.
    ─────────────────────────────────────────────────────────────────────────── */
-import cytoscape from '../lib/cytoscape/cytoscape.js';
+// At the address this module itself came from, query included: a browser may answer a second import
+// of an address that failed from memory, so the loader asks for a module that did not arrive at
+// another one, and its engine has to follow.
+const { default: cytoscape } = await import(new URL('../lib/cytoscape/cytoscape.js' + new URL(import.meta.url).search, import.meta.url).href);
 
 /* ── 10-model.js ──────────────────────────────────────────────── */
 /* ── The model ────────────────────────────────────────────────────────────────
@@ -1102,15 +1105,20 @@ const PLUGINS = {
     bubblesets: 'cytoscape-bubblesets.js',
 };
 const pluginLoads = new Map();
+const pluginLosses = new Map();
 
 function plugin(name) {
     if (!pluginLoads.has(name)) {
-        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url).href;
-        pluginLoads.set(name, import(url).then(m => {
+        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url);
+        const lost = pluginLosses.get(name) || 0;
+        // Another address for another try, as the engine's (00-imports.js).
+        if (lost) url.searchParams.set('retry', String(lost));
+        pluginLoads.set(name, import(url.href).then(m => {
             cytoscape.use(m.default);
             return m;
         }).catch(e => {
             pluginLoads.delete(name);
+            pluginLosses.set(name, lost + 1);
             throw e;
         }));
     }

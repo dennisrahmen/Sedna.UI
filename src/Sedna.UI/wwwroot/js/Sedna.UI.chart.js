@@ -211,6 +211,7 @@ function attrNumber(el, name) {
     const raw = el.getAttribute(name);
     return raw === null || raw === 'auto' ? null : plainNumber(raw);
 }
+const baseline = (lo, hi) => Math.max(lo, Math.min(0, hi));
 function linear(lo, hi, from, to) {
     const span = hi - lo || 1;
     const f = v => from + ((v - lo) / span) * (to - from);
@@ -513,7 +514,7 @@ function drawCartesian(c, g) {
                     to = from + value;
                     if (value >= 0) up = to; else down = to;
                 } else {
-                    from = Math.max(v.axis.lo, Math.min(0, v.axis.hi));
+                    from = baseline(v.axis.lo, v.axis.hi);
                     to = value;
                 }
                 const a = v(from), b = v(to);
@@ -542,7 +543,7 @@ function drawCartesian(c, g) {
         }
         return;
     }
-    const lowest = v(Math.max(v.axis.lo, Math.min(0, v.axis.hi)));
+    const lowest = v(baseline(v.axis.lo, v.axis.hi));
     const running = new Array(n).fill(0);
     const areas = node('g', { class: 'chart-areas' }, marks);
     const lines = node('g', { class: 'chart-lines' }, marks);
@@ -961,8 +962,17 @@ function hasPlace(c) {
         warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
         return false;
     }
-    const placed = c.data.series.some(s => s.values.some((p, j) => p.v !== null && p.v >= min && p.v <= max
-        && (!scatter || c.data.categories[j].x !== null)));
+    const bars = c.type === 'column' || c.type === 'bar';
+    const base = baseline(min, max);
+    const crosses = (a, b) => Math.min(a, b) < max && Math.max(a, b) > min;
+    const placed = c.data.series.some(s => s.values.some((p, j) => {
+        if (p.v === null) return false;
+        if (p.v >= min && p.v <= max) return !scatter || c.data.categories[j].x !== null;
+        if (scatter) return false;
+        if (bars) return crosses(base, p.v);
+        const next = s.values[j + 1] ? s.values[j + 1].v : null;
+        return next !== null && (crosses(p.v, next) || (c.type === 'area' && crosses(base, p.v)));
+    }));
     if (!placed) warnOnce('range', 'no value lies between data-chart-min and data-chart-max, so there is nothing to draw.');
     return placed;
 }
