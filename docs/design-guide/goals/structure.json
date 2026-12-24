@@ -160,7 +160,7 @@
     "goal": "Let the user see which step of a process they are on and how many are left",
     "phrases": [ "stepper", "progress steps", "step indicator", "wizard progress", "approval chain" ],
     "answer": [
-      { "page": "/collections#steps", "role": "primary" },
+      { "page": "/collections#step-indicator", "role": "primary" },
       { "page": "/page-recipes#step-in-a-longer-task", "role": "part" },
       { "page": "/form-flow", "role": "part" }
     ],

@@ -4,7 +4,7 @@
     "goal": "Let the user see a condition that stays true while the page is open",
     "phrases": [ "inline alert", "alert message", "warning message", "info box", "read-only notice" ],
     "answer": [
-      { "page": "/alert#variants", "role": "primary" },
+      { "page": "/alert#notice-success-warning-error", "role": "primary" },
       { "page": "/alert#with-an-action", "role": "part" },
       { "page": "/alert#read-only-mode", "role": "part" }
     ],
@@ -145,7 +145,7 @@
     "goal": "Let the user see why a view is empty and what to do about it",
     "phrases": [ "empty state", "no data", "nothing to show", "zero state", "blank slate", "nothing found message" ],
     "answer": [
-      { "page": "/empty-state#empty", "role": "primary" },
+      { "page": "/empty-state#kinds-of-empty", "role": "primary" },
       { "page": "/state-art#state-illustrations", "role": "part" },
       { "page": "/list#nothing-in-it", "role": "part" },
       { "page": "/table#nothing-found-and-refreshing", "role": "part" },

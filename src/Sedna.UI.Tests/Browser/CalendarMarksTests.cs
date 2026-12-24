@@ -47,6 +47,30 @@ public class CalendarMarksTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    [BrowserTheory]
+    [InlineData(740, true)]
+    [InlineData(330, false)]
+    public async Task A_marker_keeps_clear_of_the_day_number_at_every_width(int width, bool number)
+    {
+        var (page, errors) = await OpenStyled($"""
+            <div class="cal-month" style="width:{width}px">
+              <div class="cal-row">
+                <div class="cal-day"><span class="cal-day-num" id="num">17</span>
+                  <span class="cal-marks"><button class="cal-mark" id="mark" type="button" aria-label="Messages from 09:00, show them"><i class="ri-mail-send-line"></i><span id="time">09:00</span></button></span>
+                </div>
+                <div class="cal-day"></div><div class="cal-day"></div><div class="cal-day"></div>
+                <div class="cal-day"></div><div class="cal-day"></div><div class="cal-day"></div>
+              </div>
+            </div>
+            """);
+
+        var gap = await page.EvaluateAsync<double>(
+            "() => document.getElementById('mark').getBoundingClientRect().left - document.getElementById('num').getBoundingClientRect().right");
+        Assert.True(gap >= 0, $"The marker starts {-gap:0.#}px before the day number ends.");
+        Assert.Equal(number, await page.Locator("#time").IsVisibleAsync());
+        Assert.Empty(errors);
+    }
+
     [BrowserFact]
     public async Task A_marker_sits_at_the_end_of_the_head_and_opens_its_list()
     {

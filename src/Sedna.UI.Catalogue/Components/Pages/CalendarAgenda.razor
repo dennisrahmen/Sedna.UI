@@ -18,7 +18,7 @@
 </div>
 
 <CatGroup Title="Agenda">
-    <CatExample TExample="Examples.Calendar.Agenda" Title="Agenda list" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Calendar.Agenda" Title="Agenda list" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.cal-agenda</code> is a list of days, each a <code>.cal-agenda-day</code> with a
             <code>.cal-agenda-head</code> &mdash; the weekday, then the date at the end &mdash; and a
@@ -32,7 +32,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Calendar.AgendaPanel" Title="In a narrow panel" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Calendar.AgendaPanel" Title="In a narrow panel" Demo="ex-demo--block" Width="narrow">
         <p>
             Under 30rem of its own width &mdash; a side panel, a phone &mdash; the time moves above the title
             and the column goes, so the title keeps the width. The agenda measures itself, not the window, so
@@ -56,7 +56,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Calendar.BackgroundDays" Title="Background events across days" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Calendar.BackgroundDays" Title="Background events across days" Demo="ex-demo--block" Width="wide">
         <p>
             On a month, <code>.cal-event--background</code> is a pill with no lane: give it the days with
             <code>grid-column</code> and no <code>grid-row</code>, write it before the events, and it tints the
@@ -66,7 +66,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Calendar.MoreEvents" Title="Rest of a busy day" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Calendar.MoreEvents" Title="Rest of a busy day" Demo="ex-demo--block" Width="wide">
         <p>
             <strong>Live &mdash; open "+2 more".</strong> Make the <code>.cal-more</code> a
             <code>&lt;button&gt;</code> with <code>data-popover</code>, and write the popover: a
@@ -79,7 +79,7 @@
 </CatGroup>
 
 <CatGroup Title="Dragging events">
-    <CatExample TExample="Examples.Interop.CalendarMonthMove" Title="Move to another day" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.Interop.CalendarMonthMove" Title="Move to another day" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <strong>Live &mdash; drag a pill, or focus one and press <kbd class="kbd">Space</kbd>.</strong> Each
             <code>.cal-day</code> is a drop slot: <code>data-drag-zone</code> naming its date,

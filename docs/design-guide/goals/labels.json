@@ -17,7 +17,7 @@
     "phrases": [ "category tag", "colour coded label", "type label", "categorical colours" ],
     "answer": [
       { "page": "/badge#categorical-hues", "role": "primary" },
-      { "page": "/badge#tone-and-emphasis", "role": "part" }
+      { "page": "/badge#badge-tones-and-emphasis", "role": "part" }
     ],
     "how": ".badge--cyan, --orange and --teal mean nothing but different, for a type, a queue or a source. Reach for them only after the semantic set does not fit.",
     "avoid": "Giving a category a semantic tone, which reads as good or bad."
@@ -39,7 +39,7 @@
     "answer": [
       { "page": "/badge#ai-label-on-a-value", "role": "primary" },
       { "page": "/popover#from-a-button", "role": "part" },
-      { "page": "/agent-status#confidence", "role": "part" }
+      { "page": "/agent-status#confidence-of-an-answer", "role": "part" }
     ],
     "how": "A .badge-ai button after the value opens a popover saying which agent, from what, how sure, and what was there before, with Revert to the original at its foot. .badge-ai--icon is the sparkle alone, named by a visually hidden span.",
     "avoid": "Marking a generated value with no way to see why or to undo it."

@@ -780,6 +780,60 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    [BrowserTheory]
+    [InlineData("ltr")]
+    [InlineData("rtl")]
+    public async Task On_a_phone_a_background_event_s_title_keeps_clear_of_the_day_numbers(string dir)
+    {
+        var (page, errors) = await OpenStyled($"""
+            <div dir="{dir}" class="cal-month" style="--cal-lanes: 2; width: 320px">
+              <div class="cal-row" id="row">
+                {Days(7)}
+                <div class="cal-row-events">
+                  <span class="cal-event cal-event--background cal-event--warn" style="grid-column: 2 / span 2"><span id="bg">Stock freeze</span></span>
+                </div>
+              </div>
+            </div>
+            """);
+
+        var overlaps = await page.EvaluateAsync<bool>("""
+            () => {
+                const text = document.createRange();
+                text.selectNodeContents(document.getElementById('bg'));
+                const t = text.getBoundingClientRect();
+                return [...document.querySelectorAll('#row .cal-day-num')].some(n => {
+                    const r = n.getBoundingClientRect();
+                    return r.left < t.right && t.left < r.right && r.top < t.bottom && t.top < r.bottom;
+                });
+            }
+            """);
+        Assert.False(overlaps, "The title lies over a day number.");
+        Assert.Empty(errors);
+    }
+
+    [BrowserFact]
+    public async Task People_on_a_narrow_block_do_not_cover_its_time()
+    {
+        var (page, errors) = await OpenStyled("""
+            <a class="cal-block" href="#" style="position: relative; display: block; inline-size: 122px; block-size: 80px">
+              <span class="avatar-group cal-event-avatars" id="people"><span class="avatar">PN</span><span class="avatar">JW</span></span>
+              <span class="cal-event-time" id="time">Live · 14:00–15:30</span>
+              <span class="cal-event-title">Dispatch</span>
+            </a>
+            """);
+
+        var overlaps = await page.EvaluateAsync<bool>("""
+            () => {
+                const text = document.createRange();
+                text.selectNodeContents(document.getElementById('time'));
+                const p = document.getElementById('people').getBoundingClientRect();
+                return [...text.getClientRects()].some(r => r.right > p.left + 0.5 && r.left < p.right && r.bottom > p.top + 1 && r.top < p.bottom - 1);
+            }
+            """);
+        Assert.False(overlaps, "The avatars lie over the time.");
+        Assert.Empty(errors);
+    }
+
     [BrowserFact]
     public async Task Closed_hours_and_a_background_block_sit_under_the_blocks_across_the_whole_column()
     {

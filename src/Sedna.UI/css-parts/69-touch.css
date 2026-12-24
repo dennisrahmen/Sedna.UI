@@ -24,7 +24,8 @@
     :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
     :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
     :where(.md-editor .segmented-option),
-    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention) { position: relative; }
+    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
+    :where(.breadcrumb-item > a) { position: relative; }
 
     :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
     :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
@@ -50,6 +51,14 @@
         content: "";
         position: absolute;
         inset: min(0px, calc((24px - 100%) / -2));
+    }
+
+    /* A trail's links stand in one row, and each clips what runs past its ends: they grow up and down only. */
+    :where(.breadcrumb-item > a)::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block: min(0px, calc((24px - 100%) / -2));
     }
 
     /* The box on a tile's corner has free room on both sides. */

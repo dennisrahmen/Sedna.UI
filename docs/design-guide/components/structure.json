@@ -8,7 +8,7 @@
       { "page": "/page-recipes#list-page", "how": "The head over a toolbar and a table: the page's create and export in the head, the list's own actions in the toolbar." },
       { "page": "/menu#anchored-under-a-trigger", "how": "The .actions-more menu a folding head shows in place of the buttons it has no room for." },
       { "page": "/carousel", "how": "A slide of the carousel is a page head with a picture, so a hero can be a slideshow." },
-      { "page": "/button#tone-and-emphasis", "how": "The head's secondary action is a .btn--outline, whose edge holds on the scrim." },
+      { "page": "/button#button-tones-and-emphasis", "how": "The head's secondary action is a .btn--outline, whose edge holds on the scrim." },
       { "page": "/card#card-as-a-link", "how": "The offers under the head are cards that are links, in a grid." }
     ],
     "notFor": [
@@ -123,7 +123,7 @@
       { "page": "/empty-state", "how": "In the list's place when a whole view has nothing in it; .list-empty when the list stays among its toolbar and heading." },
       { "page": "/drawer#record-detail", "how": "A row that opens a drawer with the record, so the reader keeps their place." },
       { "page": "/menu", "how": "A menu for a row that is itself a link or a button stands after it in a .list-item, never inside it." },
-      { "page": "/button#icon-only", "how": "A dense list of row tools takes data-density=\"compact\", so its small icon buttons are 24px at the default text size, and never smaller." }
+      { "page": "/button#icon-only-buttons", "how": "A dense list of row tools takes data-density=\"compact\", so its small icon buttons are 24px at the default text size, and never smaller." }
     ],
     "notFor": [
       { "text": "Values compared down columns", "instead": "/table" },
@@ -180,7 +180,7 @@
       { "page": "/chip", "how": "Chips in an entry's body for what it touched." }
     ],
     "notFor": [
-      { "text": "A process the reader is on a step of", "instead": "/collections#steps" },
+      { "text": "A process the reader is on a step of", "instead": "/collections#step-indicator" },
       { "text": "Lines of log output", "instead": "/logs" },
       { "text": "A run whose steps branch and join", "instead": "/workflow" },
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
@@ -200,7 +200,7 @@
     ],
     "notFor": [
       { "text": "Changing a setting or a view mode", "instead": "/segmented" },
-      { "text": "Steps of a process with an order", "instead": "/collections#steps" },
+      { "text": "Steps of a process with an order", "instead": "/collections#step-indicator" },
       { "text": "Sections the reader reads one after another", "instead": "/page-navigation" },
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],

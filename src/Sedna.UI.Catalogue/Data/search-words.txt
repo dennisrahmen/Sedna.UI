@@ -196,7 +196,7 @@ impressum, datenschutz = cookie banner
 modals = modal
 pop up, popups = popup
 treeviews = treeview
-recurrence, recurring, repeats weekly = recurring event
+recurrence, recurring, repeats weekly, serientermin = recurring event
 gantt chart = gantt
 mud data grid = data grid
 mud button = button
@@ -212,5 +212,4 @@ radzen data grid = data grid
 !barcode | Barcode | /qr | barcodes, scan a barcode, barcode scanner, ean code | There is no barcode and no scanner. A QR code is drawn by the library.
 !code-editor | Code editor | /code-blocks | monaco, code mirror, edit source code, json editor, sql editor | There is no code editor. Code is shown with /code-blocks, formatted text is written with /editor.
 !watermark | Watermark | /ribbon | water mark, page watermark, wasserzeichen | There is no watermark. A ribbon marks one card or page as a draft.
-!recurrence | Recurring event | /calendar-agenda | recurring event, repeat every week, repeat every week recurrence, rrule, recurrence rule, serientermin | There is no recurrence field: build it from a select for the unit, a number and a date, and expand the dates in the app.
 !other-charts | Radar, funnel, waterfall and candlestick chart | /chart | radar chart, funnel chart, waterfall chart, candlestick chart, sankey diagram, treemap, bubble chart, polar chart | The library draws no chart of this kind. See /chart for the kinds it has; a bar chart usually answers the same question.

@@ -20,7 +20,11 @@
     @ChildContent
     @if (Shell is null && !AuthShell)
     {
-        <div class="@DemoClass">@Instance</div>
+        @* A demo is live and posts nothing. Without a form mapping an EditForm writes no
+           antiforgery token while the page is prerendered, so no page sets a cookie for one. *@
+        <CascadingValue TValue="FormMappingContext" Value="null">
+            <div class="@DemoClass">@Instance</div>
+        </CascadingValue>
     }
     else
     {

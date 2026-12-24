@@ -158,9 +158,9 @@
     "phrases": [ "site-wide banner", "announcement bar", "outage banner", "maintenance notice", "system message" ],
     "answer": [
       { "page": "/banner#under-the-topbar", "role": "primary" },
-      { "page": "/banner#tones", "role": "part" },
+      { "page": "/banner#banner-tones", "role": "part" },
       { "page": "/banner#more-than-one-line", "role": "part" },
-      { "page": "/banner#dismissing", "role": "part" }
+      { "page": "/banner#remembering-a-dismissed-banner", "role": "part" }
     ],
     "how": "A .page-banner between the topbar and the page, toned by what the reader has to do: danger while something is broken, warn while it will be, go once it is over. Name it as a region, and let the reader dismiss it unless it is an outage in progress.",
     "avoid": "Using a banner for one part of the page, which is an alert in place."
@@ -205,7 +205,7 @@
     "answer": [
       { "page": "/hover-hints#on-any-control", "role": "primary" },
       { "page": "/hover-hints#which-side", "role": "part" },
-      { "page": "/button#icon-only", "role": "part" }
+      { "page": "/button#icon-only-buttons", "role": "part" }
     ],
     "how": "data-tip on the control, saying what it acts on and what changes; one bubble serves the whole document, on hover, on keyboard focus and on a press and hold; the pointer can move onto it, and the control is described by it while it shows. An icon button keeps its name in aria-label and its consequence in the hint.",
     "avoid": "Repeating the label in the hint, or making the hint the only label, which a screen reader does not take as a name."
@@ -373,7 +373,7 @@
     "goal": "Let the user know when the app is back during maintenance",
     "phrases": [ "service unavailable page", "maintenance page", "503 page", "down for maintenance", "under maintenance" ],
     "answer": [
-      { "page": "/common-pages#maintenance", "role": "primary" },
+      { "page": "/common-pages#maintenance-page", "role": "primary" },
       { "page": "/banner#more-than-one-line", "role": "part" }
     ],
     "how": ".auth-layout with one .empty-state--page whose title is the time the app is back, a line on what happens to work already sent, Check again and the status page. A banner warns of the window beforehand.",
@@ -452,7 +452,7 @@
     "phrases": [ "wizard", "wizard page", "multi-step wizard", "setup wizard", "guided steps" ],
     "answer": [
       { "page": "/page-recipes#step-in-a-longer-task", "role": "primary" },
-      { "page": "/collections#steps", "role": "part" },
+      { "page": "/collections#step-indicator", "role": "part" },
       { "page": "/form-flow#task-list", "role": "part" }
     ],
     "how": "The .steps row says where the reader is and how far is left, the card asks one question with Continue as its only button, and a .back-link above the page head goes to the previous step. An option that cannot be chosen says why.",

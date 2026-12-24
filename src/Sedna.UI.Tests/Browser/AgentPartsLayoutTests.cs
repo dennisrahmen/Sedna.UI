@@ -364,4 +364,36 @@ public class AgentPartsLayoutTests : ScriptTestBase
         Assert.Equal("0px", await page.EvaluateAsync<string>(Style("#answer", "padding-left")));
         Assert.NotEqual("0px", await page.EvaluateAsync<string>(Style("#failed", "padding-left")));
     }
+
+    [BrowserTheory]
+    [InlineData("strong")]
+    [InlineData("h2")]
+    [InlineData("h4")]
+    public async Task An_approval_s_title_is_one_size_whatever_element_it_is(string element)
+    {
+        var (page, errors) = await OpenStyled($"""
+            <div class="agent-approval-title"><{element} id="title">Change a schedule</{element}></div>
+            <p id="ref" style="font-size: var(--text-5)">.</p>
+            """);
+        var m = await page.EvaluateAsync<string[]>("""
+            () => { const s = getComputedStyle(document.getElementById('title')); return [s.fontSize, s.marginBlockStart, getComputedStyle(document.getElementById('ref')).fontSize]; }
+            """);
+        Assert.Equal(m[2], m[0]);
+        Assert.Equal("0px", m[1]);
+        Assert.Empty(errors);
+    }
+
+    [BrowserFact]
+    public async Task A_chip_s_dot_takes_the_colour_of_its_series_or_its_tone()
+    {
+        var (page, errors) = await OpenStyled("""
+            <span class="chip"><span class="chip-dot series-3" id="series"></span>Awaiting stock</span>
+            <span class="chip chip--go"><span class="chip-dot" id="tone"></span>Active</span>
+            <span class="chip"><span class="chip-dot" id="plain"></span>All</span>
+            """);
+        var colours = await page.EvaluateAsync<string[]>(
+            "() => ['series', 'tone', 'plain'].map(id => getComputedStyle(document.getElementById(id)).backgroundColor)");
+        Assert.Equal(3, colours.Distinct().Count());
+        Assert.Empty(errors);
+    }
 }

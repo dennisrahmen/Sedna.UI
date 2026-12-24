@@ -90,6 +90,23 @@ public class SaveBarTests : ScriptTestBase
     [BrowserTheory]
     [InlineData("form-actions--save-bar")]
     [InlineData("form-actions--sticky")]
+    public async Task In_a_frame_drawn_inside_a_flowing_page_the_row_reaches_that_frame_s_edge(string rowClass)
+    {
+        var frame = $"""<div class="layout" style="height:400px"><div class="content"><main class="page" id="page">{Form(rowClass)}</main></div></div>""";
+        var (page, errors) = await OpenStyled($"""
+            <div class="layout layout--responsive layout--flow"><div class="content"><main class="page">{frame}</main></div></div>
+            <div id="space5" style="padding-top: var(--space-5)"></div>
+            """);
+        await page.SetViewportSizeAsync(390, 700);
+
+        var m = await Read(page);
+        Assert.Equal(m.Page[3], m.Row[3], 1.0);
+        Assert.Empty(errors);
+    }
+
+    [BrowserTheory]
+    [InlineData("form-actions--save-bar")]
+    [InlineData("form-actions--sticky")]
     public async Task The_row_sticks_to_the_bottom_of_the_page_and_settles_at_the_form_end(string rowClass)
     {
         var (page, errors) = await OpenStyled(Shell("", Form(rowClass)));

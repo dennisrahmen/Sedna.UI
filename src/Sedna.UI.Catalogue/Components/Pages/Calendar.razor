@@ -48,7 +48,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Calendar.NextTwoWeeks" Title="Next two weeks" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Calendar.NextTwoWeeks" Title="Next two weeks" Demo="ex-demo--block" Width="wide">
         <p>
             <strong>Live &mdash; open a marker.</strong> A short rolling range is two rows of the month,
             starting today. <code>.cal-now</code> in today's <code>.cal-row</code> is a rule through the
@@ -75,7 +75,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Calendar.DatedDayHeads" Title="Dated day heads" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Calendar.DatedDayHeads" Title="Dated day heads" Demo="ex-demo--block" Width="wide">
         <p>
             A head that names a date rather than a weekday &mdash; a row of the next days &mdash; takes
             <code>.cal-weekday--date</code>, which sets it as words instead of the weekday label's capitals
@@ -128,7 +128,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Calendar.Day" Title="One day" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Calendar.Day" Title="One day" Demo="ex-demo--block" Width="card">
         <p>
             The same surface with <code>--cal-days: 1</code>. Nothing else changes, so a week view and a day
             view share one set of rules and one layout of blocks. In a card, <code>.cal-week--flush</code>
@@ -193,7 +193,8 @@
             <code>.cal-row-events</code>: the same pills, lanes, <code>.cal-more</code>, fills and
             <code>--continues-*</code>. A column that is a day takes the day's modifiers, and
             <code>.cal-now</code> is a vertical rule at <code>--cal-at</code> columns. Keep it in a
-            <code>.sedna-scroll-x</code>: a column never gets narrower than <code>--cal-column-min</code>.
+            <code>.sedna-scroll-x</code>: a column never gets narrower than <code>--cal-column-min</code>,
+            raised here so a weekday fits beside its date.
             Straight in a card, as here, <code>.cal-timeline--flush</code> leaves the frame to the card.
         </p>
     </CatExample>

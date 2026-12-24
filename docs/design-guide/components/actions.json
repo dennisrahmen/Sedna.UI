@@ -25,8 +25,8 @@
     "useFor": "A few actions on the same thing joined into one control, and the split button that runs an action or opens a menu of its variants.",
     "combineWith": [
       { "page": "/menu#anchored-under-a-trigger", "how": "The split button's caret carries data-menu-toggle and opens a .menu in the same .menu-anchor, the destructive variant last." },
-      { "page": "/button#three-sizes", "how": "Every button in the group takes the same size class; the group itself carries none." },
-      { "page": "/form-text#three-sizes", "how": "A field beside the group takes the matching size, so the row lines up." }
+      { "page": "/button#button-sizes", "how": "Every button in the group takes the same size class; the group itself carries none." },
+      { "page": "/form-text#text-field-sizes", "how": "A field beside the group takes the matching size, so the row lines up." }
     ],
     "notFor": [
       { "text": "Picking one of several options", "instead": "/segmented#one-choice-of-a-few" },

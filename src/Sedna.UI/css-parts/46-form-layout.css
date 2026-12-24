@@ -447,11 +447,12 @@
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));
     }
 }
-/* A flowing page is not a scroller: the viewport is, and it has no padding. */
+/* A flowing page is not a scroller: the viewport is, and it has no padding. A page drawn inside it, a
+   preview of a whole frame, scrolls by itself and keeps the rule above. */
 @media (max-width: 35rem) {
-    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) { inset-block-end: 0; }
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)),
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) {
         inset-block-end: var(--bottombar-reach);
     }
 }

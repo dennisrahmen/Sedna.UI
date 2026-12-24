@@ -8,7 +8,7 @@
 </CatHead>
 
 <CatGroup Title="Reasoning">
-    <CatExample TExample="Examples.AgentSteps.Reasoning" Title="Finished thought" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentSteps.Reasoning" Title="Finished thought" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <code>details.reasoning</code> folds away the thinking behind an answer. It is a native
             <code>&lt;details&gt;</code>, so it opens from the keyboard and with scripting off;
@@ -18,7 +18,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentSteps.Thinking" Title="Still thinking" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentSteps.Thinking" Title="Still thinking" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <code>data-state="running"</code> on a <code>details.reasoning</code> sets the words in
             <code>.reasoning-label</code> shimmering while the agent is still thinking, and
@@ -30,7 +30,7 @@
 </CatGroup>
 
 <CatGroup Title="Tool calls">
-    <CatExample TExample="Examples.AgentSteps.Steps" Title="Steps in order" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentSteps.Steps" Title="Steps in order" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <code>ol.agent-steps</code> is the tool calls behind an answer, in order. Each <code>&lt;li&gt;</code>
             carries <code>data-state</code> &mdash; <code>pending</code>, <code>running</code>,
@@ -47,7 +47,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentSteps.ToolCalls" Title="One tool call" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentSteps.ToolCalls" Title="One tool call" Demo="ex-demo--block ex-demo--pad" Width="wide">
         <p>
             <code>.agent-tool</code> on a <code>details.card</code> is one tool call the reader can open:
             <code>.agent-tool-icon</code>, the tool's <code>.agent-tool-name</code>, a
@@ -73,7 +73,7 @@
 </CatGroup>
 
 <CatGroup Title="Plans and queues">
-    <CatExample TExample="Examples.AgentSteps.Plan" Title="Plan with progress" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentSteps.Plan" Title="Plan with progress" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <code>ul.agent-plan</code> is what the agent means to do and how far it got: <code>data-state</code>
             on each item is <code>done</code>, <code>current</code> or <code>skipped</code>, or nothing for a
@@ -82,7 +82,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentSteps.Queue" Title="Queue and todo" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentSteps.Queue" Title="Queue and todo" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <strong>Live &mdash; hover an item, or tab into it.</strong> <code>.agent-plan--todo</code> is a
             list the reader works through with the agent: the messages queued behind the one being answered,
@@ -111,7 +111,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.AgentSteps.Question" Title="Questions for the reader" Demo="ex-demo--block ex-demo--pad">
+    <CatExample TExample="Examples.AgentSteps.Question" Title="Questions for the reader" Demo="ex-demo--block ex-demo--pad" Width="card">
         <p>
             <code>.agent-approval--question</code> is the agent asking rather than asking leave: the
             approval's head, body and actions in the info colours. Each question is a

@@ -44,7 +44,7 @@
     "answer": [
       { "page": "/modal#component-of-its-own", "role": "primary" },
       { "page": "/modal#asking-before-it-closes", "role": "part" },
-      { "page": "/form#fields", "role": "part" }
+      { "page": "/form#label-field-and-hint", "role": "part" }
     ],
     "how": "A component of its own that writes a dialog.modal with its form, presented with ISednaOverlays.ShowAsync from one SednaOverlayHost in the layout and closed with Overlay.CloseAsync(result). data-close-guard asks before Escape throws away what was typed.",
     "avoid": "Rendering the dialog component inline in the page and opening it through a @ref: it is rendered on every visit and its state outlives each opening."
@@ -67,7 +67,8 @@
     "phrases": [ "drawer", "side sheet", "slide-over panel", "off-canvas panel", "detail panel from the side" ],
     "answer": [
       { "page": "/drawer#record-detail", "role": "primary" },
-      { "page": "/drawer#opened-from-c", "role": "part" },
+      { "page": "/drawer#drawer-opened-from-c", "role": "part" },
+      { "page": "/drawer#drawer-with-tabs", "role": "part" },
       { "page": "/drawer#custom-width", "role": "part" },
       { "page": "/timeline", "role": "part" }
     ],

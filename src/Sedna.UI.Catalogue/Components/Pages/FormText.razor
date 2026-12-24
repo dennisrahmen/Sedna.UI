@@ -7,14 +7,14 @@
 </CatHead>
 
 <CatGroup Title="Editable and read-only">
-    <CatExample TExample="Examples.FormText.TextInput" Title="Text input" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.TextInput" Title="Text input" Demo="ex-demo--block" Width="card">
         <p>
             One class over every text-like type. Pick the type for the keyboard and the validation a phone
             gives you for free, not for the appearance.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.States" Title="Not editable, three ways" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.States" Title="Not editable, three ways" Demo="ex-demo--block" Width="card">
         <p>
             The distinction that gets got wrong: <code>readonly</code> is still submitted and still
             selectable, <code>disabled</code> is neither, and a value that was never editable should not
@@ -22,20 +22,20 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.ReadOnlyValues" Title="Read-only values" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.ReadOnlyValues" Title="Read-only values" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.form-value-display</code> is the shape of an input without being one. It takes the
             input's height, so a form of mixed editable and read-only rows does not step up and down.
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.MixedRow" Title="Editable beside read-only" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.MixedRow" Title="Editable beside read-only" Demo="ex-demo--block" Width="wide">
         <p>That height agreement, in a <code>.sedna-grid</code> where it is visible.</p>
     </CatExample>
 </CatGroup>
 
 <CatGroup Title="Affixes">
-    <CatExample TExample="Examples.FormText.InputGroups" Title="Input groups" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.InputGroups" Title="Input groups" Demo="ex-demo--block" Width="card">
         <p>
             One border around a control and its affixes. The affixes are real siblings rather than padding
             plus a background image, so a button stays clickable and a unit stays selectable. The focus
@@ -46,7 +46,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.AffixKinds" Title="Kinds of affix" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.AffixKinds" Title="Kinds of affix" Demo="ex-demo--block" Width="card">
         <p>
             A unit, a currency, a button &mdash; on either side, and more than one. The order in the markup
             is the order on screen.
@@ -55,7 +55,7 @@
 </CatGroup>
 
 <CatGroup Title="Sizes and widths">
-    <CatExample TExample="Examples.FormText.Sizes" Title="Three sizes" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.Sizes" Title="Text field sizes" Demo="ex-demo--block" Width="card">
         <p>
             <code>.form-input--sm</code>, the default and <code>.form-input--lg</code>, matching
             <code>.btn--sm</code>, <code>.btn</code> and <code>.btn--lg</code> exactly. An input group takes
@@ -65,7 +65,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.Widths" Title="Narrower fields" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.Widths" Title="Narrower fields" Demo="ex-demo--block" Width="card">
         <p>
             <code>.sedna-w-fit</code> sizes to the content, <code>.sedna-w</code> takes a width from
             <code>--sedna-w</code> with <code>--sm</code>, <code>--md</code> and <code>--lg</code> as
@@ -77,7 +77,7 @@
 </CatGroup>
 
 <CatGroup Title="Passwords and formats">
-    <CatExample TExample="Examples.FormText.PasswordReveal" Title="Showing a password" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.PasswordReveal" Title="Showing a password" Demo="ex-demo--block" Width="narrow">
         <p>
             An <code>.input-reveal</code> button with <code>data-reveal</code> shows the password in the
             field its <code>aria-controls</code> names, and hides it again. The script switches the
@@ -88,7 +88,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.PasswordStrength" Title="Choosing a new password" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.PasswordStrength" Title="Choosing a new password" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>autocomplete="new-password"</code> is what makes a password manager offer one. The strength
             is the app&rsquo;s to compute: write it as a <a href="/bars"><code>.meter</code></a> with its
@@ -96,7 +96,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.Formats" Title="Entering a format" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.Formats" Title="Entering a format" Demo="ex-demo--block" Width="wide">
         <p>
             There is no input mask. A mask rewrites the value while it is typed, which moves the caret,
             fights a paste and an autofill, and reads every inserted character to a screen reader. Ask the
@@ -133,7 +133,7 @@
         <code>aria-invalid</code> and points at it with <code>aria-describedby</code>.
     </p>
 
-    <CatExample TExample="Examples.FormText.AskName" Title="Names" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.AskName" Title="Asking for a name" Demo="ex-demo--block" Width="card">
         <p>
             One field, labelled &ldquo;Full name&rdquo;, with <code>autocomplete="name"</code>, takes
             every name there is. Split it only when the service needs the parts, and label them
@@ -143,7 +143,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.AskAddress" Title="Addresses" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.AskAddress" Title="Asking for an address" Demo="ex-demo--block" Width="card">
         <p>
             Separate fields in a <code>.form-section</code> whose legend says which address it is:
             <code>address-line1</code>, <code>address-line2</code>, <code>address-level2</code> for the
@@ -155,7 +155,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.AskEmail" Title="Email addresses" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.AskEmail" Title="Email addresses" Demo="ex-demo--block" Width="card">
         <p>
             <code>type="email"</code> brings the keyboard with the at sign on it;
             <code>autocomplete="email"</code> and <code>spellcheck="false"</code> stop the phone
@@ -165,7 +165,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.AskPhone" Title="Phone numbers" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.AskPhone" Title="Phone numbers" Demo="ex-demo--block" Width="card">
         <p>
             <code>type="tel"</code> opens the dial pad and <code>autocomplete="tel"</code> fills the
             reader's own number. Accept spaces, brackets, dashes and a leading <code>+</code>, and strip
@@ -174,7 +174,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.FormText.AskBankDetails" Title="Bank details" Demo="ex-demo--block">
+    <CatExample TExample="Examples.FormText.AskBankDetails" Title="Bank details" Demo="ex-demo--block" Width="card">
         <p>
             Account numbers and sort codes are codes, not quantities: <code>type="text"</code> with
             <code>inputmode="numeric"</code>, never <code>type="number"</code>, which drops a leading

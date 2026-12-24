@@ -24,7 +24,11 @@
 
 <CatGroup Title="Card parts">
     <CatExample TExample="Examples.Card.HeadBody" Title="Head and body" Demo="ex-demo--block">
-        <p>Group multiple right-hand items in <code>.card-head-right</code> so they share a gap.</p>
+        <p>
+            The title is a heading of the level the card stands on, so a reader who moves by headings finds
+            every card. <code>&lt;strong&gt;</code> is for a card that repeats in a list of like cards.
+            Group multiple right-hand items in <code>.card-head-right</code> so they share a gap.
+        </p>
         <p>
             Both slots, <code>.card-head-lead</code> before the title and <code>.card-head-right</code>
             after it, may be written unconditionally: one with nothing in it takes no room, whether it is
@@ -53,10 +57,10 @@
         <p>Drop the head when the content names itself.</p>
     </CatExample>
 
-    <CatExample TExample="Examples.Card.BodyFlush" Title="Body without padding" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.BodyFlush" Title="Body without padding" Demo="ex-demo--block" Width="card">
         <p>
             <code>.card-body--flush</code> drops the padding, for content drawn edge to edge inside the
-            card &mdash; a canvas, a chart, a map. It is the sibling of
+            card &mdash; a canvas, a chart, a map. How tall the content is stays its own decision. It is the sibling of
             <a href="/list"><code>.list-row--flush</code></a>.
         </p>
     </CatExample>
@@ -70,7 +74,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Card.FootStart" Title="Foot aligned to the start" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.FootStart" Title="Foot aligned to the start" Demo="ex-demo--block" Width="card">
         <p>
             <code>.card-foot--start</code> aligns the row to the leading edge, for a work card rather
             than a form: the primary action first and its secondaries after it, with one trailing control
@@ -82,7 +86,7 @@
 </CatGroup>
 
 <CatGroup Title="Inside a card">
-    <CatExample TExample="Examples.Card.Sections" Title="Sections inside one body" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.Sections" Title="Sections inside one body" Demo="ex-demo--block" Width="card">
         <p>
             <code>.card-section</code> divides sub-sections of one body with a hairline and the card's
             own spacing. The rule is drawn only above a section that has something before it, so a
@@ -108,7 +112,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Card.KeyValueRows" Title="Key/value rows" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.KeyValueRows" Title="Key/value rows" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>.kv</code> pushes label and value apart; the value is set in the body font with
             tabular figures, broken only between words. A value the reader copies or compares character
@@ -117,7 +121,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Card.CaveatAboutCardSOwn" Title="Caveat about its content" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.CaveatAboutCardSOwn" Title="Caveat about its content" Demo="ex-demo--block" Width="narrow">
         <p>
             <code>.card-warning</code> pins an amber strip to the card's bottom edge &mdash; a stale
             figure, a degraded source, a partial result.
@@ -136,7 +140,7 @@
 </CatGroup>
 
 <CatGroup Title="Linked cards">
-    <CatExample TExample="Examples.Card.Link" Title="Card as a link" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.Link" Title="Card as a link" Demo="ex-demo--block" Width="narrow">
         <p>
             Write <code>&lt;a class="card" href="…"&gt;</code> and the whole card is the target: a service, a
             reference, a product. The frame answers hover &mdash; the edge steps up and the surface warms &mdash; and
@@ -155,7 +159,7 @@
 </CatGroup>
 
 <CatGroup Title="Guards">
-    <CatExample TExample="Examples.Card.Guarded" Title="Guarded card" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.Guarded" Title="Guarded card" Demo="ex-demo--block" Width="card">
         <p>
             A card the reader can read but must claim, accept or unlock before acting on.
             <code>.guard</code> covers the element it is a child of &mdash; here the card, which the
@@ -164,7 +168,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Card.GuardedTall" Title="Over taller content" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.GuardedTall" Title="Over taller content" Demo="ex-demo--block" Width="card">
         <p>
             The prompt is centred, not stretched: over a card taller than it, the guard card
             hovers in the middle and the blurred content stays visible above and below it.
@@ -199,7 +203,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Card.ResizeHandleOutside" Title="Handle outside the card" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Card.ResizeHandleOutside" Title="Handle outside the card" Demo="ex-demo--block" Width="card">
         <p>
             A handle resizes its parent unless <code>data-resize-on</code> names another element by id &mdash;
             here the handle sits after the card, in markup the card does not own. <code>data-resize-step</code>

@@ -21,7 +21,7 @@
 </div>
 
 <CatGroup Title="Threads">
-    <CatExample TExample="Examples.Chat.Thread" Title="One-to-one conversation" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Thread" Title="One-to-one conversation" Demo="ex-demo--block" Width="card">
         <p>
             <code>.chat-message</code> is avatar and <code>.chat-body</code>; <code>--mine</code> puts
             it on the end with no avatar, <code>--continued</code> is the same author's next message
@@ -36,7 +36,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.GroupThread" Title="Group conversation" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.GroupThread" Title="Group conversation" Demo="ex-demo--block" Width="wide">
         <p>
             The same markup with more people: every message carries its avatar and
             <code>.chat-author</code>, a <code>.chat-system</code> line tells what the app did, a
@@ -47,7 +47,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Flat" Title="Flat channel" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Flat" Title="Flat channel" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.chat--flat</code> on the thread is a channel rather than a conversation: no
             bubbles, every message full width on the start with the author beside the time, the row
@@ -57,7 +57,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Loading" Title="Loading history" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Loading" Title="Loading history" Demo="ex-demo--block" Width="card">
         <p>
             The history arriving is <a href="/skeleton">skeletons</a> in the thread's own shapes: a
             <code>.skeleton-circle</code> at the avatar's size, a <code>.skeleton-text</code> for the
@@ -70,7 +70,7 @@
 </CatGroup>
 
 <CatGroup Title="Messages">
-    <CatExample TExample="Examples.Chat.Reactions" Title="Reactions" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Reactions" Title="Reactions" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; open the picker.</strong> <code>.chat-reactions</code> under a bubble
             is a pill per emoji with its count, <code>aria-pressed="true"</code> on the ones that are
@@ -82,7 +82,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Actions" Title="Message actions" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Actions" Title="Message actions" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; hover a message, or tab into it.</strong> <code>.chat-actions</code>
             is a row of ghost icon buttons in the gap above the bubble's far corner, shown on hover
@@ -95,7 +95,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.EditResend" Title="Edits and resends" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.EditResend" Title="Edits and resends" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.chat-bubble--editing</code> is a message being edited: the bubble becomes a form holding
             the field, with Cancel and Send under it, and the message takes the width it may have. Sending it
@@ -105,7 +105,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Failed" Title="Failed messages" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Failed" Title="Failed messages" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.chat-bubble--failed</code> is a message that did not go or an answer that did not come.
             Mine keeps its text, with <code>.chat-status--failed</code> and a retry in the meta line. An
@@ -115,7 +115,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Contents" Title="Bubble contents" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Contents" Title="Bubble contents" Demo="ex-demo--block" Width="wide">
         <p>
             <code>.chat-forwarded</code> above the text says where a message came from;
             <code>.chat-bubble--deleted</code> keeps a taken-back message's place and says so. A
@@ -128,7 +128,7 @@
 </CatGroup>
 
 <CatGroup Title="Writing">
-    <CatExample TExample="Examples.Chat.Composer" Title="Composer" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Composer" Title="Composer" Demo="ex-demo--block" Width="card">
         <p>
             <code>.chat-composer</code> is what is being answered, what is attached, the field and the
             send. <code>.chat-composer-reply</code> quotes the message being replied to with a way to
@@ -149,7 +149,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Mention" Title="Mentions" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Mention" Title="Mentions" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; type <kbd class="kbd">@@</kbd>.</strong> The composer's field inside a
             <a href="/form-textarea"><code>.mention-field</code></a>, which takes the row's room as a bare field does.
@@ -158,7 +158,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.QuickReplies" Title="Quick replies and closed chats" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.QuickReplies" Title="Quick replies and closed chats" Demo="ex-demo--block" Width="card">
         <p>
             <code>.chat-quick-replies</code> under a message is a row of <a href="/chip">chips</a>
             that are buttons &mdash; the answers a bot or an assistant offers, each sending itself as
@@ -169,7 +169,7 @@
 </CatGroup>
 
 <CatGroup Title="Files and media">
-    <CatExample TExample="Examples.Chat.Attachments" Title="Files and pictures" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Attachments" Title="Files and pictures" Demo="ex-demo--block" Width="card">
         <p>
             A file in a bubble is the <a href="/files"><code>.file-item</code></a> every other file
             list uses &mdash; an <code>&lt;a&gt;</code> with the <code>.file-icon</code>, the name and
@@ -180,7 +180,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.ChatGallery" Title="Galleries and lightbox" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.ChatGallery" Title="Galleries and lightbox" Demo="ex-demo--block" Width="card">
         <p>
             <strong>Live &mdash; open a picture.</strong> Several pictures in one message are a
             <a href="/media"><code>.gallery--tight</code></a> inside a media bubble, two across, each a
@@ -194,7 +194,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Cards" Title="Links, voice and uploads" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Cards" Title="Links, voice and uploads" Demo="ex-demo--block" Width="wide">
         <p>
             A <a href="/media"><code>.link-preview</code></a> unfurls a link the message carries &mdash; the picture, the
             title, a line and the host in <code>.link-preview-body</code>; the app fetches the
@@ -224,7 +224,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Pane" Title="Full-page chat" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Pane" Title="Full-page chat" Demo="ex-demo--block" Width="wide" Height="medium">
         <p>
             <strong>Live &mdash; scroll the thread.</strong> <code>.chat-pane</code> is the chat as
             a page's whole height: give it a height &mdash; <code>100%</code> inside a
@@ -242,7 +242,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Interop.ChatStreamed" Title="Following a streamed answer" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Interop.ChatStreamed" Title="Following a streamed answer" Demo="ex-demo--block" Width="card" Height="medium">
         <p>
             <strong>Live &mdash; send the question, and scroll up while the answer is written.</strong> Text that grows
             inside the last message keeps the thread at its end as a new message does, and so does a composer that
@@ -252,7 +252,7 @@
         </p>
     </CatExample>
 
-    <CatExample TExample="Examples.Chat.Conversations" Title="Conversation list" Demo="ex-demo--block">
+    <CatExample TExample="Examples.Chat.Conversations" Title="Conversation list" Demo="ex-demo--block" Width="card">
         <p>
             The list of chats is a <a href="/list"><code>.list</code></a>: an avatar, the name and the
             last line, the time and an unread <a href="/badge">badge</a> &mdash; the row that

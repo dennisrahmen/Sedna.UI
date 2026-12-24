@@ -1,43 +1,41 @@
-<div class="sedna-scroll" style="max-height:22.5rem; max-width:40rem">
-    <form method="post" data-dirty>
-        <fieldset class="form-section">
-            <legend>Depot opening hours</legend>
-            <div class="form-section-body">
-                <div class="sedna-grid sedna-grid--sm sedna-grid--fit">
-                    <div class="form-field">
-                        <label class="form-label" for="sb-open">Opens</label>
-                        <input name="open" class="form-input" id="sb-open" type="time" value="06:30" />
-                    </div>
-                    <div class="form-field">
-                        <label class="form-label" for="sb-close">Closes</label>
-                        <input name="close" class="form-input" id="sb-close" type="time" value="18:00" />
-                    </div>
+<form method="post" data-dirty>
+    <fieldset class="form-section">
+        <legend>Depot opening hours</legend>
+        <div class="form-section-body">
+            <div class="sedna-grid sedna-grid--sm sedna-grid--fit">
+                <div class="form-field">
+                    <label class="form-label" for="sb-open">Opens</label>
+                    <input name="open" class="form-input" id="sb-open" type="time" value="06:30" />
                 </div>
                 <div class="form-field">
-                    <label class="form-label" for="sb-cutoff">Same-day cut-off</label>
-                    <input name="cutoff" class="form-input" id="sb-cutoff" type="time" value="14:00" />
-                    <p class="form-hint">Orders placed after this leave the next working day.</p>
+                    <label class="form-label" for="sb-close">Closes</label>
+                    <input name="close" class="form-input" id="sb-close" type="time" value="18:00" />
                 </div>
             </div>
-        </fieldset>
-        <fieldset class="form-section">
-            <legend>Goods in</legend>
-            <div class="form-section-body">
-                <div class="form-field">
-                    <label class="form-label" for="sb-dock">Loading dock</label>
-                    <input name="dock" class="form-input" id="sb-dock" type="text" value="Dock 3, rear entrance" />
-                </div>
-                <div class="form-field">
-                    <label class="form-label" for="sb-notes">Instructions for drivers</label>
-                    <textarea name="notes" class="form-input" id="sb-notes" rows="4">Ring the bell at the shutter. Pallets over 1.2 m go to dock 4.</textarea>
-                </div>
-                <label class="form-check"><input name="accept-deliveries-on-saturdays" type="checkbox" checked /> <span>Accept deliveries on Saturdays</span></label>
+            <div class="form-field">
+                <label class="form-label" for="sb-cutoff">Same-day cut-off</label>
+                <input name="cutoff" class="form-input" id="sb-cutoff" type="time" value="14:00" />
+                <p class="form-hint">Orders placed after this leave the next working day.</p>
             </div>
-        </fieldset>
-        <div class="form-actions form-actions--save-bar">
-            <p class="form-actions-status" role="status"><i class="ri-error-warning-line"></i><span>Unsaved changes</span></p>
-            <button class="btn" type="reset">Discard</button>
-            <button class="btn btn--brand btn--solid" type="submit">Save</button>
         </div>
-    </form>
-</div>
+    </fieldset>
+    <fieldset class="form-section">
+        <legend>Goods in</legend>
+        <div class="form-section-body">
+            <div class="form-field">
+                <label class="form-label" for="sb-dock">Loading dock</label>
+                <input name="dock" class="form-input" id="sb-dock" type="text" value="Dock 3, rear entrance" />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="sb-notes">Instructions for drivers</label>
+                <textarea name="notes" class="form-input" id="sb-notes" rows="4">Ring the bell at the shutter. Pallets over 1.2 m go to dock 4.</textarea>
+            </div>
+            <label class="form-check"><input name="accept-deliveries-on-saturdays" type="checkbox" checked /> <span>Accept deliveries on Saturdays</span></label>
+        </div>
+    </fieldset>
+    <div class="form-actions form-actions--save-bar">
+        <p class="form-actions-status" role="status"><i class="ri-error-warning-line"></i><span>Unsaved changes</span></p>
+        <button class="btn" type="reset">Discard</button>
+        <button class="btn btn--brand btn--solid" type="submit">Save</button>
+    </div>
+</form>

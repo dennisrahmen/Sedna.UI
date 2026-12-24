@@ -845,7 +845,7 @@ what lets one file follow four themes.
 missing has a glyph of its own:
 
 ```html
-<i class="ri-file-list-3-line state-icon" aria-hidden="true"></i>
+<i class="ri-file-list-3-line state-icon"></i>
 ```
 
 The same three steps, as font sizes — `--sm` at `--text-10`, the bare class at `--text-11`, `--lg` at

@@ -54,14 +54,14 @@
 .chip:not(.chip--lg) > .avatar { --avatar-size: 1.25rem; }
 
 /* A status dot inside a chip, for a filter whose value carries a state. It takes the chip's
-   own tone, or a colour from a semantic token in the markup; with neither it says nothing.
+   own tone, or a `.series-*` class of its own; with neither it says nothing.
    It steps with the chip's size, as the text beside it does. */
 .chip-dot {
     width: var(--dot-size);
     height: var(--dot-size);
     border-radius: 50%;
     flex-shrink: 0;
-    background: var(--tone-solid, var(--border-hover));
+    background: var(--series-color, var(--tone-solid, var(--border-hover)));
 }
 .chip--sm .chip-dot { width: var(--dot-size-sm); height: var(--dot-size-sm); }
 

@@ -117,7 +117,7 @@
       { "page": "/frame", "how": "Written once in the host page, outside the layout, so it shows over whichever shell the page uses." }
     ],
     "notFor": [
-      { "text": "Planned maintenance or an outage of a service", "instead": "/banner#tones" },
+      { "text": "Planned maintenance or an outage of a service", "instead": "/banner#banner-tones" },
       { "text": "An error the reader can fix on the page", "instead": "/alert" },
       { "text": "A page that failed to load", "instead": "/common-pages#something-went-wrong" },
       { "text": "The state of one live feed on a page", "instead": "/status-dot#connection-state" }
@@ -130,14 +130,14 @@
     "useFor": "A notice about the whole app under the topbar: a maintenance window, an outage, the phase a service is in, an action that ended on another page, and the cookie choice.",
     "combineWith": [
       { "page": "/frame#full-shell", "how": "A sibling of .topbar and .page in .content or .bare-layout, so the page scrolls below it." },
-      { "page": "/button#three-sizes", "how": "Its actions are .btn--sm buttons in .page-banner-actions; the cookie choice puts them in a row under the words." },
+      { "page": "/button#button-sizes", "how": "Its actions are .btn--sm buttons in .page-banner-actions; the cookie choice puts them in a row under the words." },
       { "page": "/badge", "how": "The phase banner leads with a .badge naming the phase." }
     ],
     "notFor": [
-      { "text": "A condition of one part of a page", "instead": "/alert#every-tone" },
+      { "text": "A condition of one part of a page", "instead": "/alert#alert-tones" },
       { "text": "A receipt for something done on this page", "instead": "/toast" },
       { "text": "The connection to the server dropping", "instead": "/status-bar" },
-      { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance" }
+      { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance-page" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
     "stamp": "03c06079e34f0b83"
@@ -146,7 +146,7 @@
     "page": "/hover-hints",
     "useFor": "Saying in one line what a control does, or what a mark or a cut-off text means, when the reader hovers, focuses or presses and holds it. The bubble can be reached with the pointer to read or select its text, and describes its control while it shows.",
     "combineWith": [
-      { "page": "/button#icon-only", "how": "An icon button has its name in aria-label and its consequence in data-tip." },
+      { "page": "/button#icon-only-buttons", "how": "An icon button has its name in aria-label and its consequence in data-tip." },
       { "page": "/badge", "how": "A badge or a status chip says what its state means in its data-tip." },
       { "page": "/nav#collapsed-rail", "how": "A rail link's data-tip is its label: the hint shows it beside the icon on hover, keyboard focus and a long press." },
       { "page": "/spotlight#three-step-tour", "how": "sednaUi.tips.gate turns the hints off while a guided tour owns the reader's attention." }

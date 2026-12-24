@@ -2,11 +2,11 @@
 @if (!_dismissed)
 {
     <div class="page-banner page-banner--info" role="region" aria-label="Service notice">
-        <i class="ri-information-line" aria-hidden="true"></i>
+        <i class="ri-information-line"></i>
         <div class="page-banner-body"><span>@_notice.Text</span></div>
         <button class="page-banner-dismiss" type="button" aria-label="Dismiss this notice"
                 @onclick="DismissAsync">
-            <i class="ri-close-line" aria-hidden="true"></i>
+            <i class="ri-close-line"></i>
         </button>
     </div>
 }

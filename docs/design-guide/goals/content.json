@@ -111,8 +111,8 @@
     "goal": "Let the user play a call recording, a voicemail or a track list",
     "phrases": [ "audio player", "voicemail", "call recording", "podcast player", "playlist", "track list" ],
     "answer": [
-      { "page": "/audio#player", "role": "primary" },
-      { "page": "/audio#waveform", "role": "part" },
+      { "page": "/audio#audio-player", "role": "primary" },
+      { "page": "/audio#waveform-of-a-recording", "role": "part" },
       { "page": "/audio#track-list", "role": "part" }
     ],
     "how": "The native audio element inside a .media-player under its title, with the transcript speaker by speaker; a voice message is an .audio-wave whose play button names the length. A playlist is an ordered list whose rows play, the one playing marked aria-current.",
@@ -216,7 +216,7 @@
     "phrases": [ "diff viewer", "code diff", "side by side diff", "unified diff", "compare files", "git diff" ],
     "answer": [
       { "page": "/diff#unified-diff", "role": "primary" },
-      { "page": "/diff#side-by-side", "role": "part" },
+      { "page": "/diff#two-versions-side-by-side", "role": "part" },
       { "page": "/prose#what-changed", "role": "part" }
     ],
     "how": "A .diff with the app's head and a .diff-table of old number, new number and text, each changed row marked .diff-add or .diff-del and drawn with a + or a − as well as a tint. --split puts the old beside the new; a .diff-fold row stands for lines left out.",
@@ -267,7 +267,7 @@
       { "page": "/editor#note-editor", "role": "primary" },
       { "page": "/editor#every-control", "role": "part" },
       { "page": "/editor#in-a-form", "role": "part" },
-      { "page": "/form#fields", "role": "part" }
+      { "page": "/form#label-field-and-hint", "role": "part" }
     ],
     "how": "An .editor frame with the app's toolbar and a hidden textarea[data-editor-value] that holds the HTML, so a form posts it and Blazor binds it. The toolbar's formats are the only ones the document can hold; what is pasted is cut down to them.",
     "avoid": "Offering a format in the toolbar the server will not keep, or keeping one the toolbar does not offer: the two lists are the same list."
@@ -297,7 +297,7 @@
     "goal": "Let the user put and edit a table in formatted text",
     "phrases": [ "table in a rich text editor", "insert a table in wysiwyg", "table editing in an editor", "add a row to a table in text" ],
     "answer": [
-      { "page": "/editor#tables", "role": "primary" }
+      { "page": "/editor#tables-in-the-text", "role": "primary" }
     ],
     "how": "Toolbar buttons with data-editor-action table-insert and the row and column actions make the editor take tables; the actions are disabled where they do not apply.",
     "avoid": "Offering the row and column actions without table-insert: the editor takes tables from any of them, but the reader has no way to start one."
@@ -307,7 +307,7 @@
     "goal": "Let the user write formatted text with the editor filling the screen",
     "phrases": [ "full screen editor", "distraction free editor", "expand the editor", "maximise the editor" ],
     "answer": [
-      { "page": "/editor#full-screen", "role": "primary" }
+      { "page": "/editor#editor-in-full-screen", "role": "primary" }
     ],
     "how": "A data-fullscreen button in the toolbar with aria-controls naming the editor; the frame takes the display and the document the height the toolbar leaves.",
     "avoid": "Calling it from a timer or on load: the browser allows full screen only from the reader's own press."
@@ -328,7 +328,7 @@
     "goal": "Let the user put pictures and videos into what they write",
     "phrases": [ "insert image in editor", "video in rich text", "image upload in editor", "paste a screenshot" ],
     "answer": [
-      { "page": "/editor#images-and-videos", "role": "primary" },
+      { "page": "/editor#images-and-videos-in-the-text", "role": "primary" },
       { "page": "/editor#your-own-image-picker", "role": "part" },
       { "page": "/editor#refused-pictures", "role": "part" },
       { "page": "/markdown#images-and-videos-in-markdown", "role": "part" }

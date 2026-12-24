@@ -6,11 +6,11 @@
     text or the reader drags it, and which way.
 </CatHead>
 
-<CatExample TExample="Examples.FormTextarea.Textarea" Title="Text area" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.Textarea" Title="Text area" Demo="ex-demo--block" Width="card">
     <p>Label, control, hint, exactly as a single-line field.</p>
 </CatExample>
 
-<CatExample TExample="Examples.FormTextarea.Resize" Title="Locking the resize" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.Resize" Title="Locking the resize" Demo="ex-demo--block" Width="card">
     <p>
         <strong>Vertical is the default, not a class.</strong> The browser ships
         <code>resize: both</code>, and a text area dragged wider than its column breaks the row it is
@@ -19,7 +19,7 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormTextarea.Grow" Title="Growing with the text" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.Grow" Title="Growing with the text" Demo="ex-demo--block" Width="card">
     <p>
         <strong>Live &mdash; type a few lines.</strong> <code>.form-input--grow</code> starts at
         <code>rows</code>, grows with what is typed and scrolls once it is <code>--form-grow-height</code>
@@ -29,18 +29,18 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormTextarea.InAGrid" Title="Inside a two-up grid" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.InAGrid" Title="Inside a two-up grid" Demo="ex-demo--block" Width="wide">
     <p>Why the default is the safe axis, with something beside it to break.</p>
 </CatExample>
 
-<CatExample TExample="Examples.FormTextarea.Counter" Title="Character budget" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.Counter" Title="Character budget" Demo="ex-demo--block" Width="card">
     <p>
         <code>maxlength</code> stops the typing. The count itself is the app's to render &mdash; there
         is no class for it, because where the number comes from is the app's state.
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormTextarea.Mention" Title="Naming someone in the text" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.Mention" Title="Naming someone in the text" Demo="ex-demo--block" Width="card">
     <p>
         <strong>Live &mdash; type <kbd class="kbd">@@</kbd> in it.</strong> Wrap the text area and a
         <a href="/menu"><code>.menu</code></a> of the people it can name in <code>.mention-field</code>, and point
@@ -57,14 +57,14 @@
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormTextarea.Invalid" Title="Rejected" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.Invalid" Title="Rejected text area" Demo="ex-demo--block" Width="card">
     <p>
         <code>aria-invalid</code> and <code>.form-error</code> reach a text area unchanged &mdash; see
         <a href="/form-validation">validation</a> for the rule.
     </p>
 </CatExample>
 
-<CatExample TExample="Examples.FormTextarea.Sizes" Title="Three sizes" Demo="ex-demo--block">
+<CatExample TExample="Examples.FormTextarea.Sizes" Title="Text area sizes" Demo="ex-demo--block" Width="card">
     <p>
         The tier moves the type; <code>rows</code> moves the height. They are independent, so a small
         text area can still be six rows tall.

@@ -29,7 +29,7 @@ public class FrameReviewTests : ScriptTestBase
             "() => ['ref', 'plain', 'drawn'].map(id => getComputedStyle(document.getElementById(id)).backgroundColor)");
 
         Assert.Equal(ground[0], ground[1]);
-        Assert.Equal("rgba(0, 0, 0, 0)", ground[2]);
+        Assert.Equal(0, await ColourReader.Alpha(page, ground[2]));
         Assert.Empty(errors);
     }
 

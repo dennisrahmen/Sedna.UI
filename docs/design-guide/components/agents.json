@@ -56,7 +56,7 @@
       { "page": "/card#head-and-body", "how": "Mochi and the card share a .mochi-host, and data-perch says which edge it sits on, peeks over or hangs from." },
       { "page": "/structure#horizontal-and-vertical-dividers", "how": "A divider in a .mochi-host is a line Mochi sits on, stands on or hangs from." },
       { "page": "/chat#one-to-one-conversation", "how": "A .mochi--bust takes the avatar's place on an agent's message." },
-      { "page": "/empty-state#empty", "how": "Mochi asleep on an empty state says the agent has nothing to do." },
+      { "page": "/empty-state#kinds-of-empty", "how": "Mochi asleep on an empty state says the agent has nothing to do." },
       { "page": "/list", "how": "One small Mochi per row of what the agents finished, got stuck on or are waiting for." }
     ],
     "notFor": [
