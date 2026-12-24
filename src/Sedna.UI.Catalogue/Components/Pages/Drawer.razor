@@ -68,6 +68,19 @@
             <code>bool?</code>, where cancelled has to differ from a real <code>false</code>.
         </p>
     </CatExample>
+
+    <CatExample TExample="Examples.Interop.DrawerModeless" Title="Modeless drawer" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; open it, then use the page.</strong> <code>data-modeless</code> on a
+            <code>&lt;dialog class="drawer"&gt;</code> or a <code>.sheet</code> makes
+            <code>sednaUi.modal.show(id)</code> &mdash; and <code>ISednaUi.ShowModalAsync(id)</code>, with
+            its <code>CancellationToken</code>, and <code>ISednaOverlays.ShowAsync</code> &mdash; open it
+            with <code>show()</code>: no backdrop, no focus trap, and the page behind stays usable. It is
+            awaited the same way, and <kbd>Escape</kbd> with the focus inside it closes it, asking first
+            when it carries <code>data-close-guard</code>. Use it for a panel the reader works beside
+            &mdash; filters next to the list they filter.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <CatGroup Title="Sheets">
@@ -94,21 +107,6 @@
             <code>.drawer-body--flush</code> so the rows meet the sheet's edges; reach for a sheet
             rather than a menu when the actions need a second line each, or when a 36px menu row is a
             small target on a touch screen.
-        </p>
-    </CatExample>
-</CatGroup>
-
-<CatGroup Title="Beside the page">
-    <CatExample TExample="Examples.Interop.DrawerModeless" Title="Modeless drawer" Demo="ex-demo--block">
-        <p>
-            <strong>Live &mdash; open it, then use the page.</strong> <code>data-modeless</code> on a
-            <code>&lt;dialog class="drawer"&gt;</code> or a <code>.sheet</code> makes
-            <code>sednaUi.modal.show(id)</code> &mdash; and <code>ISednaUi.ShowModalAsync(id)</code>, with
-            its <code>CancellationToken</code>, and <code>ISednaOverlays.ShowAsync</code> &mdash; open it
-            with <code>show()</code>: no backdrop, no focus trap, and the page behind stays usable. It is
-            awaited the same way, and <kbd>Escape</kbd> with the focus inside it closes it, asking first
-            when it carries <code>data-close-guard</code>. Use it for a panel the reader works beside
-            &mdash; filters next to the list they filter.
         </p>
     </CatExample>
 </CatGroup>

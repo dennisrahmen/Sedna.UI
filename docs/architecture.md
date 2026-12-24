@@ -227,7 +227,7 @@ A **roving-tabindex** widget is the exception the exclusions carve out: a `.tab`
 listbox option sits at `tabindex="-1"` and *is* reached, by arrow key. Every one of those is a control,
 so an interactive tag or any ARIA role keeps its ring.
 
-A **skip-link target** — `<main id="main" tabindex="-1">` — loses its ring, deliberately: it is a
+A **skip-link target** — `<main class="page" id="main" tabindex="-1">` — loses its ring, deliberately: it is a
 viewport-sized box that says nothing, `<main>` is not keyboard-operable, and the skip link itself keeps
 its ring while it is the focused control. To put it back, write `main:focus-visible { outline: … }` in
 your own stylesheet; it is unlayered and beats the library.
