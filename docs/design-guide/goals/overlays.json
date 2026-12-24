@@ -66,6 +66,7 @@
     "answer": [
       { "page": "/drawer#record-detail", "role": "primary" },
       { "page": "/drawer#drawer-opened-from-c", "role": "part" },
+      { "page": "/drawer#drawer-with-tabs", "role": "part" },
       { "page": "/drawer#custom-width", "role": "part" },
       { "page": "/timeline", "role": "part" }
     ],

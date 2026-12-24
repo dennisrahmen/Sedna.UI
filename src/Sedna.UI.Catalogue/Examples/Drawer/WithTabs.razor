@@ -1,0 +1,39 @@
+<button class="btn" type="button" command="show-modal" commandfor="order-panel">
+    <i class="ri-side-bar-line"></i> <span>Open ORD-4213</span>
+</button>
+
+<dialog class="drawer" id="order-panel" aria-labelledby="order-panel-title">
+    <div class="drawer-header">
+        <h3 id="order-panel-title">ORD-4213</h3>
+        <button class="modal-close" type="button" aria-label="Close"
+                command="close" commandfor="order-panel"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="tabs" role="tablist" data-tabs aria-label="ORD-4213, sections">
+        <button class="tab" role="tab" type="button" aria-selected="true" id="op-details" aria-controls="op-details-panel">Details</button>
+        <button class="tab" role="tab" type="button" aria-selected="false" id="op-lines" aria-controls="op-lines-panel" tabindex="-1"><span>Lines</span> <span class="tab-count">2</span></button>
+        <button class="tab" role="tab" type="button" aria-selected="false" id="op-history" aria-controls="op-history-panel" tabindex="-1">History</button>
+    </div>
+    <div class="drawer-body">
+        <div class="tab-panel" role="tabpanel" id="op-details-panel" aria-labelledby="op-details" tabindex="0">
+            <div class="kv"><span class="k">State</span><span class="v"><span class="badge badge--warn">Pending</span></span></div>
+            <div class="kv"><span class="k">Customer</span><span class="v">Northwind Retail</span></div>
+            <div class="kv"><span class="k">Ships from</span><span class="v">EU-West</span></div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="op-lines-panel" aria-labelledby="op-lines" tabindex="0" hidden="until-found">
+            <div class="kv"><span class="k">Pallet labels</span><span class="v">3</span></div>
+            <div class="kv"><span class="k">Scanner battery</span><span class="v">12</span></div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="op-history-panel" aria-labelledby="op-history" tabindex="0" hidden="until-found">
+            <ol role="list" class="timeline">
+                <li><span class="timeline-when">09:14</span><span class="timeline-what">Order received.</span></li>
+                <li><span class="timeline-when">09:18</span><span class="timeline-what">Held: one line is out of stock.</span></li>
+            </ol>
+        </div>
+    </div>
+    <div class="drawer-footer">
+        <button class="btn" type="button" command="close" commandfor="order-panel">Close</button>
+        <button class="btn btn--go btn--solid" type="button" command="close" commandfor="order-panel">
+            <i class="ri-send-plane-line"></i> <span>Dispatch</span>
+        </button>
+    </div>
+</dialog>

@@ -27,6 +27,7 @@
       { "page": "/list", "how": "A sheet's body is a list of button rows, and a record's drawer is opened from its row." },
       { "page": "/timeline", "how": "The record's history under its fields in .drawer-body, after a divider." },
       { "page": "/card#key-value-rows", "how": "The record's fields as .kv rows at the top of .drawer-body." },
+      { "page": "/tabs", "how": "A record with more than one screen of detail has a tab strip between the header and .drawer-body." },
       { "page": "/bottombar#menu-first", "how": "A bottom bar's menu button opens every page of the app in a sheet." },
       { "page": "/modal", "how": "A modal opened from inside a drawer covers it, for a confirmation of something done in the drawer." }
     ],

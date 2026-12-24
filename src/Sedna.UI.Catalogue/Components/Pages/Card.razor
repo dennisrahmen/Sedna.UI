@@ -24,7 +24,11 @@
 
 <CatGroup Title="Card parts">
     <CatExample TExample="Examples.Card.HeadBody" Title="Head and body" Demo="ex-demo--block">
-        <p>Group multiple right-hand items in <code>.card-head-right</code> so they share a gap.</p>
+        <p>
+            The title is a heading of the level the card stands on, so a reader who moves by headings finds
+            every card. <code>&lt;strong&gt;</code> is for a card that repeats in a list of like cards.
+            Group multiple right-hand items in <code>.card-head-right</code> so they share a gap.
+        </p>
         <p>
             Both slots, <code>.card-head-lead</code> before the title and <code>.card-head-right</code>
             after it, may be written unconditionally: one with nothing in it takes no room, whether it is
@@ -56,7 +60,7 @@
     <CatExample TExample="Examples.Card.BodyFlush" Title="Body without padding" Demo="ex-demo--block" Width="card">
         <p>
             <code>.card-body--flush</code> drops the padding, for content drawn edge to edge inside the
-            card &mdash; a canvas, a chart, a map. It is the sibling of
+            card &mdash; a canvas, a chart, a map. How tall the content is stays its own decision. It is the sibling of
             <a href="/list"><code>.list-row--flush</code></a>.
         </p>
     </CatExample>

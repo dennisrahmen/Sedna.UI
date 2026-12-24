@@ -27,10 +27,11 @@
   {
     "id": "show-field-errors",
     "goal": "Let the user see which field is wrong and how to put it right",
-    "phrases": [ "form validation", "field error message", "inline validation", "invalid input", "required field marker", "warning on a field" ],
+    "phrases": [ "form validation", "field error message", "inline validation", "invalid input", "required field marker", "warning on a field", "blazor editform validation" ],
     "answer": [
       { "page": "/form-validation#error-and-warning", "role": "primary" },
       { "page": "/form-validation#inside-a-two-up-row", "role": "part" },
+      { "page": "/form-validation#validation-with-editform", "role": "part" },
       { "page": "/alert#validation-summary", "role": "part" }
     ],
     "how": "aria-invalid on the control draws the rejected edge, and a .form-error under it, tied by aria-describedby, says what is wrong and how to fix it; a value that is kept but unusual is data-state=\"warn\" with a .form-warning. A form that rejected several fields also lists them once at the top in a validation summary.",
@@ -245,6 +246,17 @@
     ],
     "how": "Two dates two-up inside one .form-section whose legend names the pair; min and max grey out what the server would reject, and the end's min moves with the start.",
     "avoid": "Two loose date fields with no legend, which a screen reader announces as two unrelated dates."
+  },
+  {
+    "id": "repeat-an-event",
+    "goal": "Let the user say how often an event repeats and when it stops",
+    "phrases": [ "recurring event", "recurrence rule", "repeat every week", "repeat until a date", "rrule" ],
+    "answer": [
+      { "page": "/form-datetime#repeat-rule-for-an-event", "role": "primary" },
+      { "page": "/form-choice#dependent-options", "role": "part" }
+    ],
+    "how": "A number and a unit in one input group, the days of the week as an inline check list, and the end as radio buttons that each uncover their own field. A sentence says the rule in words after every change, and the app works out the dates.",
+    "avoid": "Asking for the rule in its technical form, or saving it without saying it back in words: every 2 weeks on Monday reads the same to everybody."
   },
   {
     "id": "set-a-time-range-for-a-dashboard",

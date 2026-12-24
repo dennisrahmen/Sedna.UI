@@ -51,3 +51,25 @@
         <a href="/alert">validation summary</a> linking to each.
     </p>
 </CatExample>
+
+<CatExample TExample="Examples.Interop.EditFormValidation" Title="Validation with EditForm" Demo="ex-demo--block" Width="card">
+    <p>
+        <strong>Live &mdash; empty a field and save.</strong> Blazor's own form components take the
+        library's classes as they are: <code>.form-input</code> on <code>InputText</code> and
+        <code>InputNumber</code>, <code>.form-select</code> on <code>InputSelect</code>. A component sets
+        <code>aria-invalid</code> itself when its value is rejected, so the field turns red with no class
+        of yours.
+    </p>
+    <p>
+        Three things are the app's. <code>novalidate</code> on the <code>EditForm</code>, or the browser
+        stops the submit with its own bubble and no message appears. <code>class="form-error"</code> and an
+        <code>id</code> on each <code>ValidationMessage</code>, with <code>aria-describedby</code> on the
+        control naming it. And a summary above the fields that takes the focus after a refused submit, or a
+        reader who cannot see the form is told nothing. With <code>novalidate</code> a control says
+        <code>aria-required</code> instead of <code>required</code>.
+    </p>
+    <p>
+        <code>EditContext.IsModified()</code> drives <code>data-dirty</code>, which shows the
+        <a href="/form-saving#save-bar">save bar</a>.
+    </p>
+</CatExample>

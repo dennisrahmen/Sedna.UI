@@ -351,6 +351,8 @@ money input | /form-text
 empty search | /empty-state
 error page | /common-pages
 let the user delete a record | /modal
+recurring event | /form-datetime
+repeat every week recurrence | /form-datetime
 
 ## What the library does not have
 
@@ -362,8 +364,6 @@ barcode | absent:barcode
 scan a barcode | absent:barcode
 code editor | absent:code-editor
 watermark | absent:watermark
-recurring event | absent:recurrence
-repeat every week recurrence | absent:recurrence
 radar chart | absent:other-charts
 funnel chart | absent:other-charts
 waterfall chart | absent:other-charts
