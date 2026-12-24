@@ -1,24 +1,67 @@
 /* ── Hit areas on a touch screen ─────────────────────────────────────────────
    A finger needs a bigger target than a pointer, and the small controls — a chip's
    dismiss, a field's clear button, a column filter, a dialog's close — are drawn
-   smaller than that on purpose. On a coarse pointer each one's hit area grows to
-   --touch-target around its centre through a pseudo-element, so nothing on screen
-   moves or changes size: the deck dot's technique, applied to every small control.
+   smaller than that on purpose. On a coarse pointer each one's hit area grows around
+   its centre through a pseudo-element, so nothing on screen moves or changes size.
+
+   Three measures, by the room there is round the control:
+
+     stands alone        --touch-target both ways
+     in a row of others  as tall as --touch-target, and no wider than it is drawn, so it
+                         takes nothing from the control beside it
+     in a line of text   24px, the least a target may be
 
    :where() keeps this at zero specificity, so a control an app or a component has
    already positioned — the clear button absolutely inside the search box, a dismiss
    pinned to a thumbnail's corner — keeps its own position; the pseudo-element hangs
-   off whichever box it has. TouchTargetTests finds every control drawn under the
-   target size and holds it to this list. */
+   off whichever box it has. HitAreaScanTests measures every control on every page. */
 @media (pointer: coarse) {
     :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.th-filter), :where(.modal-close),
-    :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark) { position: relative; }
-    :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before, :where(.th-filter)::before,
-    :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before, :where(button.cal-mark)::before {
+    :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark), :where(.status-bar-dismiss), :where(.badge-copy),
+    :where(.code-block-copy), :where(.spotlight-tip-exit), :where(.drag-handle), :where(.form-combo-btn),
+    :where(.btn--sm), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
+    :where(.page-toc-title), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
+    :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
+    :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
+    :where(.md-editor .segmented-option),
+    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention) { position: relative; }
+
+    :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
+    :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
+    :where(button.cal-mark)::before, :where(.status-bar-dismiss)::before, :where(.badge-copy)::before, :where(.code-block-copy)::before,
+    :where(.spotlight-tip-exit)::before, :where(.drag-handle)::before, :where(.form-combo-btn)::before {
         content: "";
         position: absolute;
         inset: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
+    :where(.btn--sm)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
+    :where(button.chart-key)::before, :where(.back-link)::before, :where(.page-toc-title)::before, :where(.media-transcript-time)::before,
+    :where(.form-check)::before, :where(.switch)::before, :where(.segmented--sm > .segmented-option)::before,
+    :where(.md-editor .segmented-option)::before, :where(.cal-agenda-title)::before, :where(.chat-replies)::before, :where(.form-section-action)::before,
+    :where(.output-frame-loc)::before, :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
+    :where(.output-details > summary)::after, :where(.output-frames-fold > summary)::after, :where(.reasoning > summary)::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block: min(0px, calc((var(--touch-target) - 100%) / -2));
+    }
+    :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before,
+    :where(:is(a, button).chat-mention)::before {
+        content: "";
+        position: absolute;
+        inset: min(0px, calc((24px - 100%) / -2));
+    }
+
+    /* The box on a tile's corner has free room on both sides. */
+    :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }
+
+    /* A range is as tall as the target; its track and thumb are drawn as they were. */
+    .form-range { block-size: var(--touch-target); }
+
+    /* An entry of a calendar stands right under the next, so there is no room to grow into: the
+       entries themselves are as tall as a target has to be. */
+    .cal-month,
+    .cal-timeline { --cal-event-height: 1.5rem; }
 
     /* A rating's stars sit side by side, so a hit area grown around one would land on
        its neighbour: the editable stars themselves grow to the target instead, and a
