@@ -125,6 +125,10 @@ survives re-renders by construction.
 - **An unknown address renders `Components/Pages/NotFound.razor`** with a 404, through the router's
   `NotFoundPage` and `UseStatusCodePagesWithReExecute`. Its route is `CataloguePages.NotFoundRoute` and
   it is not in `All`; `NotFoundTests` covers it.
+- **The legal notice and the privacy notice name whoever runs the deployment.** `Navigation/SiteOperator.cs`
+  reads name, address and email from the `Operator` settings; **never write them in the repository**. Without
+  them both pages answer 404 and the footer has no link. `Privacy.razor` states what the site processes, in
+  English and German: a new outside host, a cookie or a log changes both texts.
 - **A page's search and preview metadata comes from the registry.** `Navigation/SiteMeta.cs` derives
   the description, canonical, Open Graph and X card, JSON-LD, `/sitemap.xml` and `/robots.txt` from
   `CataloguePages`, with each page's date from `build/page-dates.sh` when the build has it (`PageDates`); `Components/Layout/CatalogueHead.razor` writes them into the head. **A page's

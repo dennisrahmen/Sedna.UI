@@ -1,0 +1,161 @@
+@attribute [Route(SiteOperator.PrivacyRoute)]
+@inject SiteOperator Operator
+@inject NavigationManager Nav
+
+@* Every statement here is what the site does: the host, its region and how long it keeps its request
+   log, the host the photographs come from (CatalogueLinks.PhotoHost), and what Sedna.UI.js writes in
+   the browser. Whoever changes one of those changes both languages here. *@
+<PageTitle>Privacy — Sedna.UI</PageTitle>
+
+@if (Operator.IsKnown)
+{
+    <article class="prose">
+        <h1>Privacy</h1>
+        <p>As of 24 December 2026, for sedna-ui.com and its MCP server. <a href="@(SiteOperator.PrivacyRoute + "#datenschutz")" lang="de">Deutsche Fassung</a></p>
+
+        <h2>Controller</h2>
+        <OperatorAddress />
+        <p>Email: <a href="@($"mailto:{Operator.Email}")">@Operator.Email</a></p>
+
+        <h2>What is processed, why and for how long</h2>
+        <h3>Opening a page or calling the MCP server</h3>
+        <p>
+            Each request carries the IP address, the date and time, the address requested, the status and size of the
+            answer, and the name of the browser or program. They are used to deliver the answer, to find faults and to
+            prevent abuse, which is our legitimate interest (Art. 6(1)(f) GDPR). The host's log keeps them for 30 days.
+            The MCP server also counts calls per IP address in memory, to limit how many one caller can make. The site
+            does not write what a call asks for to a log.
+        </p>
+        <h3>What you type</h3>
+        <p>
+            The site has no accounts and stores nothing you enter. While a page is open it is connected to the server,
+            and what you type into an example can be sent there to run it. It is discarded shortly after the page is closed.
+        </p>
+        <h3>Writing to us</h3>
+        <p>
+            We use what you send to answer you (Art. 6(1)(f) GDPR) and delete it when the matter is settled, unless the
+            law requires us to keep it.
+        </p>
+
+        <h2>Recipients</h2>
+        <ul>
+            <li>
+                <strong>Railway</strong> (Railway Corporation, 548 Market St PMB 68956, San Francisco, CA 94104, USA) runs
+                the server, which is in Amsterdam, Netherlands. Access from the USA is possible. Railway states that it is
+                certified under the EU-US Data Privacy Framework (Decision (EU) 2023/1795, Art. 45 GDPR); see its
+                <CatLink Href="https://railway.com/legal/dpa">data processing agreement</CatLink>.
+            </li>
+            <li>
+                <strong>Unsplash</strong> delivers the photographs in some examples. Your browser loads them from
+                @CatalogueLinks.PhotoHost, which receives your IP address and the name of your browser, and may process
+                them outside the EU. Our legitimate interest is showing the examples with real pictures (Art. 6(1)(f)
+                GDPR). See its <CatLink Href="https://unsplash.com/privacy">privacy policy</CatLink>.
+            </li>
+        </ul>
+
+        <h2>Cookies and storage in the browser</h2>
+        <p>
+            Nothing is stored when you open the site. When you change a display setting, such as light or dark, your
+            browser keeps it in its local storage until you clear it; a language you choose is also kept in a cookie. Some
+            examples store what they demonstrate in the same way. This is needed for what you asked for, so no consent is
+            required (§ 25(2) no. 2 TDDDG). There is no advertising and no tracking.
+        </p>
+
+        <h2>Your rights</h2>
+        <p>
+            You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18)
+            and data portability (Art. 20). A message to the address above is enough. You can complain to any data
+            protection authority (Art. 77). Ours is the
+            <CatLink Href="https://www.ldi.nrw.de/beschwerde">authority for North Rhine-Westphalia</CatLink>. You are not
+            obliged to provide any data, but without an IP address no page can be delivered. There is no automated
+            decision-making.
+        </p>
+        <h2>Your right to object</h2>
+        <p>
+            <strong>You can object at any time, on grounds relating to your particular situation, to processing based on
+            Art. 6(1)(f) GDPR (Art. 21(1)).</strong> We then stop, unless there are compelling legitimate grounds that
+            override your interests, or the processing serves legal claims.
+        </p>
+    </article>
+
+    <article class="prose" lang="de">
+        <h1 id="datenschutz">Datenschutzerklärung</h1>
+        <p>Stand: 24. Dezember 2026, für sedna-ui.com und den MCP-Server.</p>
+
+        <h2>Verantwortlich</h2>
+        <OperatorAddress />
+        <p>E-Mail: <a href="@($"mailto:{Operator.Email}")">@Operator.Email</a></p>
+
+        <h2>Was verarbeitet wird, wozu und wie lange</h2>
+        <h3>Aufruf der Seiten und des MCP-Servers</h3>
+        <p>
+            Bei jedem Aufruf fallen IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse, Antwortstatus, übertragene
+            Datenmenge und die Kennung des Browsers oder Programms an. Sie dienen der Auslieferung, der Fehlersuche und dem
+            Schutz vor Missbrauch. Darin liegt auch unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO). Das
+            Protokoll des Hosters bewahrt sie 30 Tage auf. Der MCP-Server zählt außerdem die Aufrufe je IP-Adresse im
+            Arbeitsspeicher, um ihre Zahl je Aufrufer zu begrenzen. Was ein Aufruf abfragt, schreibt die Seite in kein
+            Protokoll.
+        </p>
+        <h3>Eingaben</h3>
+        <p>
+            Die Seite hat keine Konten und speichert keine Eingaben. Solange eine Seite geöffnet ist, ist sie mit dem
+            Server verbunden, und Eingaben in ein Beispiel können dorthin übertragen werden, um es auszuführen. Kurz
+            nach dem Schließen der Seite werden sie verworfen.
+        </p>
+        <h3>Nachrichten an uns</h3>
+        <p>
+            Angaben aus Nachrichten verwenden wir, um zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Sie werden gelöscht,
+            sobald das Anliegen erledigt ist und keine gesetzliche Aufbewahrungspflicht besteht.
+        </p>
+
+        <h2>Empfänger</h2>
+        <ul>
+            <li>
+                <strong>Railway</strong> (Railway Corporation, 548 Market St PMB 68956, San Francisco, CA 94104, USA)
+                betreibt den Server. Er steht in Amsterdam, Niederlande. Ein Zugriff aus den USA ist möglich. Railway ist nach
+                eigenen Angaben im EU-US Data Privacy Framework zertifiziert (Beschluss (EU) 2023/1795, Art. 45 DSGVO), siehe
+                <CatLink Href="https://railway.com/legal/dpa">Vertrag zur Auftragsverarbeitung</CatLink>.
+            </li>
+            <li>
+                <strong>Unsplash</strong> liefert die Fotos in einigen Beispielen. Der Browser lädt sie von
+                @CatalogueLinks.PhotoHost. Dabei erhält Unsplash die IP-Adresse und die Kennung des Browsers und kann sie
+                außerhalb der EU verarbeiten. Unser berechtigtes Interesse ist, die Beispiele mit echten Bildern zu zeigen
+                (Art. 6 Abs. 1 lit. f DSGVO). Siehe die
+                <CatLink Href="https://unsplash.com/privacy">Datenschutzerklärung von Unsplash</CatLink>.
+            </li>
+        </ul>
+
+        <h2>Cookies und Speicher im Browser</h2>
+        <p>
+            Beim Aufruf wird nichts gespeichert. Wer eine Einstellung der Darstellung ändert, etwa hell oder dunkel, dessen
+            Browser merkt sie sich im lokalen Speicher, bis dieser geleert wird; eine gewählte Sprache steht zusätzlich in
+            einem Cookie. Einige Beispiele speichern auf dieselbe Weise, was sie vorführen. Das ist für die gewünschte
+            Funktion nötig, eine Einwilligung ist dafür nicht erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Werbung
+            und kein Tracking.
+        </p>
+
+        <h2>Ihre Rechte</h2>
+        <p>
+            Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der
+            Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Eine Nachricht an die Adresse oben genügt. Sie können
+            sich bei einer Datenschutzaufsichtsbehörde Ihrer Wahl beschweren (Art. 77). Für uns zuständig ist die
+            <CatLink Href="https://www.ldi.nrw.de/beschwerde">Landesbeauftragte für Datenschutz und Informationsfreiheit
+            Nordrhein-Westfalen</CatLink>. Sie sind nicht verpflichtet, Daten bereitzustellen; ohne IP-Adresse lässt sich
+            aber keine Seite ausliefern. Eine automatisierte Entscheidungsfindung findet nicht statt.
+        </p>
+        <h2>Ihr Widerspruchsrecht</h2>
+        <p>
+            <strong>Sie können der Verarbeitung Ihrer Daten, die auf Art. 6 Abs. 1 lit. f DSGVO beruht, jederzeit aus
+            Gründen widersprechen, die sich aus Ihrer besonderen Situation ergeben (Art. 21 Abs. 1 DSGVO).</strong> Wir
+            verarbeiten die Daten dann nicht mehr, es sei denn, es gibt zwingende schutzwürdige Gründe, die Ihre Interessen
+            überwiegen, oder die Verarbeitung dient Rechtsansprüchen.
+        </p>
+    </article>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Operator.IsKnown) Nav.NotFound();
+    }
+}

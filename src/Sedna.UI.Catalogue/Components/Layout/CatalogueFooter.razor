@@ -1,5 +1,7 @@
 @* On every page from one definition, which is also where the Remix Icon
    attribution lives. *@
+@inject SiteOperator Operator
+
 <footer class="cat-footer">
     <p>
         <strong>Sedna.UI</strong> —
@@ -12,4 +14,11 @@
         <CatLink Href="@CatalogueLinks.Icons">Remix Icon</CatLink>, licensed under the
         Remix Icon License v1.0.
     </p>
+    @if (Operator.IsKnown)
+    {
+        <p>
+            <a href="@SiteOperator.ImprintRoute" lang="de">Impressum</a> ·
+            <a href="@SiteOperator.PrivacyRoute">Privacy</a>
+        </p>
+    }
 </footer>

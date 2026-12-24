@@ -58,6 +58,10 @@ builder.Services.AddHostedService<ReleasedHistoryFetcher>();
 builder.Services.AddSingleton<CatalogueSearch>();
 builder.Services.AddSingleton<PageContents>();
 
+// Who runs this copy of the site, for the legal notice and the privacy notice: from the
+// deployment's settings, never from the public source.
+builder.Services.AddSingleton(services => SiteOperator.From(services.GetRequiredService<IConfiguration>()));
+
 // Each page as Markdown and the llms.txt pair, converted from the page's own HTML, which is
 // fetched from this server. No redirect is followed: the address is this server's own.
 builder.Services.AddHttpClient(AgentText.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30))
