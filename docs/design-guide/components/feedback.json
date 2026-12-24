@@ -92,7 +92,7 @@
       { "text": "A view that has loaded and holds nothing", "instead": "/empty-state#empty" }
     ],
     "goals": [ "show-content-loading", "show-route-progress", "search-a-server-list" ],
-    "stamp": "a5849b1d356214b8"
+    "stamp": "432031798ffd3daa"
   },
   {
     "page": "/empty-state",

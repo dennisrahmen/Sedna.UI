@@ -95,6 +95,8 @@
 }
 /* With a head, the button sits in the head row instead of over the code. */
 .code-block-head .code-block-copy { position: static; opacity: 1; }
+/* The name and the button's word are centred on their capitals, so they and the icon stand on one line. */
+:is(.code-block-head, .code-block-copy) > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 
 /* ── Clamped ────────────────────────────────────────────────────────────────
    A long block bounded to a readable height, scrolling inside, with a fading lip and
