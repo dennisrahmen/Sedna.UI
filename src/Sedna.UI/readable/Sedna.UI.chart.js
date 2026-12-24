@@ -547,9 +547,18 @@ function layoutCartesian(c, shown, stacked) {
         const tickText = c.format.ticksOf(axis);
         const gutter = Math.ceil(Math.max(0, ...tickText.map(m.width))) + 10;
         const startPad = gutter;
-        let endPad = pad;
-        // A scatter's last number, or a line's last category, needs half its width past the plot.
-        if (scatter || c.type === 'line' || c.type === 'area') endPad = Math.max(pad, Math.ceil((scatter ? 0 : Math.min(widest, 120)) / 2));
+        let endPad = pad, xAxisTicks, xAxisText;
+        if (scatter) {
+            // The last number is centred on the plot's end, so half of it needs room past it.
+            const xs = cats.map(cat => cat.x).filter(x => x !== null);
+            xAxisTicks = niceAxis(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1,
+                Math.max(2, Math.floor((w - startPad - pad) / 90)), {});
+            xAxisText = c.format.ticksOf(xAxisTicks);
+            endPad = Math.max(pad, Math.ceil(m.width(xAxisText[xAxisText.length - 1] ?? '') / 2) + 2);
+        } else if (c.type === 'line' || c.type === 'area') {
+            endPad = Math.max(pad, Math.ceil(Math.min(widest, 120) / 2));
+        }
+
         const x0 = c.rtl ? endPad : startPad;
         const x1 = w - (c.rtl ? startPad : endPad);
         plot = { x0, x1, y0: top, y1: top + plotH };
@@ -558,11 +567,8 @@ function layoutCartesian(c, shown, stacked) {
         values.text = tickText;
         const span = x1 - x0;
         if (scatter) {
-            const xs = cats.map(cat => cat.x).filter(x => x !== null);
-            const xAxisTicks = niceAxis(Math.min(...xs, Infinity) === Infinity ? 0 : Math.min(...xs),
-                xs.length ? Math.max(...xs) : 1, Math.max(2, Math.floor(span / 90)), {});
             const sx = c.rtl ? linear(xAxisTicks.lo, xAxisTicks.hi, x1, x0) : linear(xAxisTicks.lo, xAxisTicks.hi, x0, x1);
-            xAxis = { scale: sx, axis: xAxisTicks, text: c.format.ticksOf(xAxisTicks) };
+            xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
         } else if (c.type === 'column') {

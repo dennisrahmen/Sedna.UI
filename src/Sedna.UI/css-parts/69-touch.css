@@ -61,6 +61,9 @@
         inset-block: min(0px, calc((24px - 100%) / -2));
     }
 
+    /* A box without words beside it, as in a table's cell, is narrower than a target. */
+    :where(.form-check)::before { inset-inline: min(0px, calc((24px - 100%) / -2)); }
+
     /* The box on a tile's corner has free room on both sides. */
     :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }
 

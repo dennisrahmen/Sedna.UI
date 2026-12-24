@@ -1506,6 +1506,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 .brand:hover { text-decoration: none; }
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
+.brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 .brand-text > * { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; min-width: 0; }
@@ -1734,7 +1735,7 @@ a.topbar-version--pre:hover {
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; min-width: 0; }
-.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 24px; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: max(24px, 1em + 2px); }
 .topbar-section { white-space: nowrap; }
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
 .topbar-section :where(span):not(:has(> *), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
@@ -2971,12 +2972,12 @@ html {
         --page-sticky-gap: 0px;
         --page-sticky-bottom: 0px;
         --toolbar-sticky-reach: 0px;
-        --sticky-reach-start: 0px;
-        --sticky-reach-end: 0px;
         position: relative;
         overflow-x: auto;
         overflow-y: hidden;
     }
+    .card[data-table-wide] :is(.table--sticky, .table--sticky .tr-group) { --sticky-reach-start: inherit; }
+    .card[data-table-wide] .table--sticky-foot { --sticky-reach-end: inherit; }
     .card-body:has(> .table:not(.table--sticky, .table--sticky-foot)),
     .card-body[data-table-wide] { position: relative; overflow-x: auto; overflow-y: hidden; }
 }
@@ -5883,9 +5884,9 @@ fieldset.form-field > legend {
     }
 }
 @media (max-width: 35rem) {
-    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) { inset-block-end: 0; }
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) { inset-block-end: 0; }
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)),
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) {
         inset-block-end: var(--bottombar-reach);
     }
 }
@@ -7909,7 +7910,7 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
     height: var(--dot-size);
     border-radius: 50%;
     flex-shrink: 0;
-    background: var(--tone-solid, var(--border-hover));
+    background: var(--series-color, var(--tone-solid, var(--border-hover)));
 }
 .chip--sm .chip-dot { width: var(--dot-size-sm); height: var(--dot-size-sm); }
 .chip-dismiss {
@@ -9015,7 +9016,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     line-height: var(--heatmap-cell);
     white-space: nowrap;
 }
-.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; }
+.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; line-height: 1rem; }
 .heatmap-cols > span { grid-row: 1; inline-size: 0; }
 .heatmap-rows { grid-column: 1; grid-row: 2; grid-auto-rows: var(--heatmap-cell); text-align: end; }
 .heatmap-plot > .heatmap { --heatmap-cell: inherit; grid-column: 2; grid-row: 2; }
@@ -13695,7 +13696,10 @@ button.badge-ai:hover { background: var(--info-bg-hover); border-color: var(--in
     font-size: var(--text-8);
 }
 .agent-approval-title { display: grid; gap: var(--space-1); min-inline-size: 0; }
-.agent-approval-title > strong { font-size: var(--text-5); }
+.agent-approval-title > strong,
+.agent-approval-title > h2,
+.agent-approval-title > h3,
+.agent-approval-title > h4 { margin: 0; font-size: var(--text-5); }
 .agent-approval-title > span { color: var(--muted); font-size: var(--text-3); }
 .agent-approval-change {
     display: grid;
@@ -14137,6 +14141,7 @@ button.cal-event { border-block: none; border-inline-end: none; font-family: inh
 .cal-event-avatars > .avatar { --avatar-size: 1.125rem; --avatar-gap: 1px; font-size: var(--text-1); letter-spacing: -0.04em; }
 .cal-event-avatars > .avatar-more { padding-inline: var(--space-1) 0; font-size: var(--text-1); color: inherit; }
 .cal-block .cal-event-avatars { float: inline-end; margin-block-start: var(--space-1); margin-inline-start: var(--space-2); line-height: 1; }
+.cal-block .cal-event-avatars ~ .cal-event-time { white-space: normal; }
 .cal-more {
     grid-row: -2 / -1;
     margin-inline: var(--space-2);
@@ -14514,6 +14519,7 @@ button.cal-day:hover { background: var(--bg-hover); }
     .cal-holiday-name { display: none; }
 }
 .cal-day:has(> .cal-marks) {
+    container: cal-cell / inline-size;
     display: flex;
     align-items: flex-start;
     gap: var(--space-2);
@@ -14553,6 +14559,11 @@ button.cal-day:hover { background: var(--bg-hover); }
 }
 .cal-mark > i { color: var(--muted); font-size: var(--text-3); }
 .cal-mark > span:not([class]):not(:has(> *)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
+@container cal-cell (max-width: 4.5rem) {
+    .cal-day > .cal-marks { margin-inline-end: -2px; }
+    .cal-day > .cal-marks > .cal-mark { padding: 0; background: none; }
+    .cal-day > .cal-marks > .cal-mark > i + span { display: none; }
+}
 button.cal-mark { cursor: pointer; }
 button.cal-mark:hover { background: var(--bg-hover); color: var(--fg); }
 button.cal-mark[aria-expanded="true"] { background: var(--brand-tint); color: var(--brand-text); }
@@ -14689,6 +14700,14 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
     padding-block-start: var(--space-2);
     padding-inline: calc(var(--space-3) + var(--cal-day-head) + var(--space-1)) var(--space-3);
     line-height: 1.5rem;
+}
+@container cal-pill (max-width: 7rem) {
+    .cal-row-events > .cal-event--background > span {
+        position: absolute;
+        inset-inline: var(--space-2);
+        inset-block-end: var(--space-1);
+        line-height: 1.25;
+    }
 }
 .cal-row-events > .cal-event--background ~ :not(.cal-event--background) { position: relative; z-index: 1; }
 .cal-timeline-row > .cal-row-events > .cal-event--background {
@@ -18415,7 +18434,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
     :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
     :where(.md-editor .segmented-option),
-    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention) { position: relative; }
+    :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
+    :where(.breadcrumb-item > a) { position: relative; }
     :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
     :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
     :where(button.cal-mark)::before, :where(.status-bar-dismiss)::before, :where(.badge-copy)::before, :where(.code-block-copy)::before,
@@ -18441,6 +18461,13 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         position: absolute;
         inset: min(0px, calc((24px - 100%) / -2));
     }
+    :where(.breadcrumb-item > a)::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block: min(0px, calc((24px - 100%) / -2));
+    }
+    :where(.form-check)::before { inset-inline: min(0px, calc((24px - 100%) / -2)); }
     :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }
     .form-range { block-size: var(--touch-target); }
     .cal-month,
