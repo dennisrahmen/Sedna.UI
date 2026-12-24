@@ -70,7 +70,7 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
     [BrowserTheory]
     [InlineData(1280, 900, false)]
     [InlineData(375, 812, true)]
-    public async Task After_scrolling_the_toolbar_and_the_head_are_in_view_the_head_right_under_the_toolbar(
+    public async Task After_scrolling_the_toolbar_is_in_view_and_the_head_of_a_table_that_fits_right_under_it(
         int width, int height, bool wraps)
     {
         var page = await OpenAt(width, height);
@@ -81,9 +81,16 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
         Assert.True(r.Pad > 0, "The toolbar has no band.");
         // The band reaches the page's edge, and the head starts where the band ends.
         Assert.Equal(r.PageTop, r.ToolbarTop - r.Pad, 1);
-        Assert.Equal(r.ToolbarBottom + r.Pad, r.TheadTop, 1);
-        Assert.True(r.TheadBottom <= r.PageBottom, "The head was below the page's visible edge.");
         Assert.Equal(r.ToolbarHeight, r.Measured, 1);
+
+        // On a phone the table is wider than its card, and the card scrolls it sideways: the head goes with its rows.
+        var wide = await page.EvaluateAsync<bool>("() => document.querySelector('.toolbar--sticky').closest('.page').querySelector('.table--sticky').closest('.card').hasAttribute('data-table-wide')");
+        Assert.Equal(wraps, wide);
+        if (!wide)
+        {
+            Assert.Equal(r.ToolbarBottom + r.Pad, r.TheadTop, 1);
+            Assert.True(r.TheadBottom <= r.PageBottom, "The head was below the page's visible edge.");
+        }
 
         if (wraps)
             Assert.True(r.ToolbarHeight > r.Control * 1.5,
@@ -92,7 +99,7 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
         // Further down the list the two stay together.
         var further = await Scrolled(page, 800);
         Assert.Equal(further.PageTop, further.ToolbarTop - further.Pad, 1);
-        Assert.Equal(further.ToolbarBottom + further.Pad, further.TheadTop, 1);
+        if (!wide) Assert.Equal(further.ToolbarBottom + further.Pad, further.TheadTop, 1);
 
         await page.Context.CloseAsync();
     }

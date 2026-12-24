@@ -83,7 +83,7 @@
     line-height: var(--heatmap-cell);
     white-space: nowrap;
 }
-.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; }
+.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; line-height: 1rem; }
 .heatmap-cols > span { grid-row: 1; inline-size: 0; }
 .heatmap-rows { grid-column: 1; grid-row: 2; grid-auto-rows: var(--heatmap-cell); text-align: end; }
 .heatmap-plot > .heatmap { --heatmap-cell: inherit; grid-column: 2; grid-row: 2; }
