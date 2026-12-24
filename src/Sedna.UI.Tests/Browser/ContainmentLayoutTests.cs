@@ -206,7 +206,7 @@ public class ContainmentLayoutTests : ScriptTestBase
             <div class="card" id="card" style="width:320px">
               <div class="card-body">
                 <div class="prose prose--foreign">
-                  <p id="url">https://helpdesk.example.gov/ticket/4182/comments?thread=a7f3c1e9b2&amp;expand=attachments</p>
+                  <p id="url">https://helpdesk.example.com/ticket/4182/comments?thread=a7f3c1e9b2&amp;expand=attachments</p>
                   <table id="grid">
                     <tr><th>Host</th><th>Mailbox</th><th>Database</th><th>Quota</th><th>Used</th><th>Last logon</th></tr>
                     <tr><td>EXCH02</td><td>servicedesk</td><td>PRIMARYONE</td><td>50 GB</td><td>49.8 GB</td><td>2026-08-28</td></tr>
