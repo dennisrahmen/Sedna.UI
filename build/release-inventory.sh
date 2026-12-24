@@ -82,7 +82,7 @@ if [[ "$NOTES" == "1" ]]; then
     if [[ -s "$TMP/removed.classes" || -s "$TMP/removed.tokens" || -s "$TMP/removed.members" ]]; then
         echo "## Breaking"
         echo
-        echo "**These are gone. `docs/renames/` says what to write instead:**"
+        echo '**These are gone. `docs/renames/` says what to write instead:**'
         echo
         echo '```'
         cat "$TMP/removed.classes" | decorate classes | columns
