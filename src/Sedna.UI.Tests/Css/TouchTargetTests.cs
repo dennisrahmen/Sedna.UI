@@ -26,6 +26,18 @@ public class TouchTargetTests
         Assert.Matches(@"\.input-reveal(?![-\w])[^{}]*::before", coarse);
     }
 
+    /// <summary>A trail's link clips what runs past its ends, so its hit area grows up and down only.</summary>
+    [Fact]
+    public void A_breadcrumbs_link_is_one_of_them()
+    {
+        var css = Assets.StripComments(Assets.Css);
+        var coarse = string.Concat(Assets.MediaBlocks(css)
+            .Where(m => m.Condition.Contains("pointer: coarse", StringComparison.Ordinal))
+            .Select(m => m.Body));
+
+        Assert.Matches(@"\.breadcrumb-item\s*>\s*a\)::before\s*\{[^{}]*inset-inline:\s*0", coarse);
+    }
+
     /// <summary>
     /// A rating's stars sit side by side, so a hit area grown around one would land on its
     /// neighbour: on a coarse pointer the editable stars grow to the target themselves, and

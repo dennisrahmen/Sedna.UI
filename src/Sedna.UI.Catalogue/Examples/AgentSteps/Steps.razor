@@ -3,14 +3,14 @@
         <span class="agent-step-icon"><i class="ri-check-line"></i></span>
         <details class="agent-step">
             <summary><span class="agent-step-label"><i class="ri-search-line"></i><span>Searched the runbook for &ldquo;sync timeout&rdquo;</span></span><span class="agent-step-meta">4 results &middot; 1.2 s</span></summary>
-            <pre class="code-block"><code>search(index: "runbook", query: "sync timeout", limit: 4)</code></pre>
+            <pre class="code-block" tabindex="0"><code>search(index: "runbook", query: "sync timeout", limit: 4)</code></pre>
         </details>
     </li>
     <li data-state="done"><span class="visually-hidden">Completed: </span>
         <span class="agent-step-icon"><i class="ri-check-line"></i></span>
         <details class="agent-step" open>
             <summary><span class="agent-step-label"><i class="ri-file-text-line"></i><span>Read 3 log files on build-runner-04</span></span><span class="agent-step-meta">2.4 s</span></summary>
-            <pre class="code-block"><code>02:14:07 sync  ERROR  timed out after 600 s waiting for lock on orders
+            <pre class="code-block" tabindex="0"><code>02:14:07 sync  ERROR  timed out after 600 s waiting for lock on orders
 02:25:31 maint INFO   vacuum finished on orders (681 s)</code></pre>
         </details>
     </li>
@@ -18,21 +18,21 @@
         <span class="agent-step-icon"><i class="ri-alert-line"></i></span>
         <details class="agent-step">
             <summary><span class="agent-step-label"><i class="ri-history-line"></i><span>Fetched the last 24 h of sync runs</span></span><span class="agent-step-meta">2 of 3 hosts answered</span></summary>
-            <pre class="code-block"><code>runs(since: "24h") → build-runner-04: 31 runs, build-runner-05: 30 runs, build-runner-06: timed out</code></pre>
+            <pre class="code-block" tabindex="0"><code>runs(since: "24h") → build-runner-04: 31 runs, build-runner-05: 30 runs, build-runner-06: timed out</code></pre>
         </details>
     </li>
     <li data-state="failed"><span class="visually-hidden">Failed: </span>
         <span class="agent-step-icon"><i class="ri-close-line"></i></span>
         <details class="agent-step">
             <summary><span class="agent-step-label"><i class="ri-terminal-box-line"></i><span>Opened a shell on orders-console-01</span></span><span class="agent-step-meta">Permission denied</span></summary>
-            <pre class="code-block"><code>ssh orders-console-01: the agent's role may not open a shell here</code></pre>
+            <pre class="code-block" tabindex="0"><code>ssh orders-console-01: the agent's role may not open a shell here</code></pre>
         </details>
     </li>
     <li data-state="running">
         <span class="agent-step-icon"><span class="orb orb--sm" data-orb="working" role="img" aria-label="Running"></span></span>
         <details class="agent-step">
             <summary><span class="agent-step-label"><i class="ri-database-2-line"></i><span>Querying src-db-14 for locks held over 60 s</span></span><span class="agent-step-meta">0.8 s</span></summary>
-            <pre class="code-block"><code>SELECT relation, mode, duration FROM lock_history WHERE duration &gt; interval '60 s';</code></pre>
+            <pre class="code-block" tabindex="0"><code>SELECT relation, mode, duration FROM lock_history WHERE duration &gt; interval '60 s';</code></pre>
         </details>
     </li>
     <li data-state="pending">
