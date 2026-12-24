@@ -3,7 +3,7 @@
   "from": "0.40.1",
   "about": "A state is an attribute, an outcome is data-state, and one look has one name. The state illustrations have ids of their own, and the C# services are used through their interfaces.",
   "changes": [
-    { "kind": "class", "old": "active", "on": ["nav-link", "nav-area", "topbar-nav-link", "bottombar-item", "menu-item", "page-toc-link"], "attribute": "aria-current=page" },
+    { "kind": "class", "old": "active", "on": ["nav-link", "nav-area", "topbar-nav-link", "bottombar-item", "menu-item", "page-toc-link"], "attribute": "aria-current=page", "note": "On a button, such as a choice in a menu, write aria-current=\"true\"." },
     { "kind": "class", "old": "tab--active", "removed": "The attribute marks the chosen tab: aria-selected=\"true\" on a role=\"tab\", aria-current=\"page\" on a link." },
     { "kind": "class", "old": "chip--active", "removed": "A chip that toggles takes aria-pressed=\"true\", a link aria-current=\"page\", and a filter that is only shown .chip--brand." },
     { "kind": "class", "old": "search-item--sel", "attribute": "aria-selected=true" },
@@ -63,6 +63,8 @@
     { "kind": "token", "old": "--workflow-end-x", "removed": "Leave it out: nothing read it." },
     { "kind": "attribute", "old": "data-output-follow", "new": ["data-follow-resume"] },
     { "kind": "attribute", "old": "data-workflow-follow", "new": ["data-follow-resume"] },
+    { "kind": "attribute", "old": "data-copy-live=#*", "new": ["data-copy-live=*"], "note": "It takes an id, not a selector." },
+    { "kind": "attribute", "old": "data-copy-target=#*", "new": ["data-copy-target=*"], "note": "It takes an id, not a selector." },
     { "kind": "attribute", "old": "data-copy-live", "changed": "It takes an id, not a selector: write it without the #." },
     { "kind": "attribute", "old": "data-copy-target", "changed": "It takes an id, not a selector: write it without the #. Left empty, it still means the pre of its .code-block." },
     { "kind": "script", "old": "sednaUi.reveal", "new": ["sednaUi.scrollTo"] },

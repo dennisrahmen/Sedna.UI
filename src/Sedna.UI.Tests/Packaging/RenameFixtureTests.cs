@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Sedna.UI.Tooling;
@@ -106,6 +107,68 @@ public class RenameFixtureTests
         foreach (var kind in RenamedNames.Kinds) Assert.Contains(said, s => s.Finding.Kind == kind && s.Said is not null);
     }
 
+    public static TheoryData<string> Cases() => [.. RenameCase.All.Select(c => c.Name)];
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void The_script_changes_what_is_certain_and_names_the_rest(string name)
+    {
+        var one = RenameCase.Of(name);
+        using var app = new TemporaryCopy();
+        app.Write(one.File, one.Before);
+
+        var output = Run(app.Root, ["-I", Script, "--from", "0.40.1", "--to", "0.41.0", "."]);
+
+        Assert.Equal(one.After, Files(app.Root)[one.File]);
+        var lines = one.Before.Split('\n');
+        var byHand = output.Split("Left as they are:")[0].Split('\n').Where(l => l.StartsWith("./", StringComparison.Ordinal))
+            .Select(l => l.Split(':')).Select(p => lines[int.Parse(p[1], CultureInfo.InvariantCulture) - 1][(int.Parse(p[2], CultureInfo.InvariantCulture) - 1)..]).ToList();
+        Assert.True(one.ByHand.Count == byHand.Count, output);
+        Assert.All(one.ByHand.Zip(byHand), p => Assert.StartsWith(p.First, p.Second, StringComparison.Ordinal));
+
+        // What a person is left with stays, and nothing else is changed by a second run.
+        Run(app.Root, ["-I", Script, "--from", "0.40.1", "--to", "0.41.0", "."]);
+        Assert.Equal(one.After, Files(app.Root)[one.File]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void The_class_check_warns_of_every_place_an_old_name_is_used(string name)
+    {
+        var one = RenameCase.Of(name);
+        var maps = Directory.GetFiles(Path.Combine(Assets.RepoRoot, "docs", "renames"), "*.json").Select(ReadMap);
+        var names = new RenamedNames(maps, ReadHistory(Path.Combine(Assets.ProjectDir, "Contract", "class-history.json")));
+
+        var warned = NameScanner.Scan(one.Before, one.File, names).Select(f => (f.Written, Said: ClassCheckTask.Judge(f)))
+            .Where(f => f.Said is not null).Select(f => $"{f.Said!.Value.Code[^1]} {f.Written.Split('=')[0]}");
+
+        Assert.Equal(one.Check.Select(c => $"{c.Code} {c.Written.Split('=')[0]}"), warned);
+    }
+
+    /// <summary>Markup that is not a page but an attempt to keep the reader busy.</summary>
+    [Theory]
+    [MemberData(nameof(Tangles.All), MemberType = typeof(Tangles))]
+    public void The_work_of_a_scan_grows_with_the_file_and_not_with_its_square(string start, string repeated)
+    {
+        var maps = Directory.GetFiles(Path.Combine(Assets.RepoRoot, "docs", "renames"), "*.json").Select(ReadMap);
+        var names = new RenamedNames(maps, ReadHistory(Path.Combine(Assets.ProjectDir, "Contract", "class-history.json")));
+        // A name the maps know, so that the text is read at all.
+        long Steps(int length)
+        {
+            NameScanner.Scan("<i class=\"badge--ghost\"></i>" + Tangles.Of(start, repeated, length), "page.razor", names, out var steps);
+            return steps;
+        }
+
+        try
+        {
+            Assert.InRange(Steps(32_000), 0, 3 * Steps(16_000));
+        }
+        catch (InvalidDataException refused)
+        {
+            Assert.NotEmpty(refused.Message);
+        }
+    }
+
     // ── Plumbing ─────────────────────────────────────────────────────────────────────
 
     private static RenameMap ReadMap(string path)
@@ -170,6 +233,10 @@ public class RenameFixtureTests
     private sealed class TemporaryCopy : IDisposable
     {
         public string Root { get; } = Directory.CreateTempSubdirectory("sedna-ui-rename-").FullName;
+
+        public TemporaryCopy()
+        {
+        }
 
         public TemporaryCopy(string from)
         {
