@@ -10794,13 +10794,17 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     margin: 0 0 var(--space-7);
     padding: 0;
     display: flex;
+    flex-wrap: wrap;
     counter-reset: sedna-step;
+    container: sedna-steps / inline-size;
+    width: 100%;
 }
 .steps > li {
     position: relative;
     flex: 1;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -10847,6 +10851,27 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-color: var(--brand-soft);
     color: var(--brand-text);
     box-shadow: 0 0 0 3px var(--brand-glow);
+}
+@container sedna-steps (width < 30rem) {
+    .steps:has(> li:nth-child(4)) > li {
+        flex: 0 0 100%;
+        flex-direction: row;
+        align-items: baseline;
+        gap: var(--space-5);
+        padding: 0;
+        text-align: start;
+    }
+    .steps:has(> li:nth-child(4)) > li:not(:last-child) { padding-block-end: var(--space-6); }
+    .steps:has(> li:nth-child(4)) > li::before { flex-shrink: 0; }
+    .steps:has(> li:nth-child(4)) > li:not(:last-child)::after {
+        top: var(--step-marker);
+        bottom: 0;
+        inset-inline-start: calc(var(--step-marker) / 2);
+        width: 0;
+        border-top: 0;
+        border-inline-start: 1px solid var(--border);
+    }
+    .steps:has(> li:nth-child(4)) > li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
 }
 html { --group-head-h: 2rem; }
 .sticky-group-head {

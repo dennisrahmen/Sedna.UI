@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "383f6ee2cb362487"
+    "stamp": "84122fb68da083ec"
   },
   {
     "page": "/video",
@@ -81,7 +81,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "da02630b9bb65718"
+    "stamp": "7021f4d02f159dad"
   },
   {
     "page": "/prose",
@@ -212,6 +212,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "873689f7b6f4ffd6"
+    "stamp": "606821c482327066"
   }
 ]

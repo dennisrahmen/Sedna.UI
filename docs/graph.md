@@ -138,7 +138,7 @@ On the `[data-graph]` element:
             </div>
             <canvas class="graph-minimap" data-graph-minimap aria-hidden="true"></canvas>
         </div>
-        <aside class="card card--fill sedna-split-aside graph-detail" data-graph-detail hidden>…</aside>
+        <aside class="card card--fill sedna-split-aside graph-detail" data-graph-detail hidden aria-label="Selected service">…</aside>
     </div>
 </div>
 ```

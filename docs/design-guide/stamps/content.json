@@ -6,7 +6,7 @@
     "src/Sedna.UI.Catalogue/Examples/Audio/Playlist.razor": "b68511bbd2b516b8",
     "src/Sedna.UI.Catalogue/Examples/Audio/Recordings.razor": "c433f5b0e139ecc7",
     "src/Sedna.UI/css-parts/16-frame-page-scroll.css": "b3b0c87f57552baa",
-    "src/Sedna.UI/css-parts/60-lists.css": "e7b36c91726d9581",
+    "src/Sedna.UI/css-parts/60-lists.css": "24ba5729f3fc5019",
     "src/Sedna.UI/css-parts/64-files.css": "1925b7b3df73a9b4",
     "src/Sedna.UI/css-parts/64-media-player.css": "4cb9db188a192448"
   },
@@ -51,7 +51,7 @@
     "src/Sedna.UI/css-parts/47-form-file.css": "fb102a57d0c310e0",
     "src/Sedna.UI/css-parts/52-avatar.css": "e85825a71cfc682c",
     "src/Sedna.UI/css-parts/58-menu.css": "d391b840289cc935",
-    "src/Sedna.UI/css-parts/60-lists.css": "e7b36c91726d9581",
+    "src/Sedna.UI/css-parts/60-lists.css": "24ba5729f3fc5019",
     "src/Sedna.UI/css-parts/61-buttons-extra.css": "8ef70da5c4d58cd8",
     "src/Sedna.UI/css-parts/62-media-and-prose.css": "2a28a85b6b972463",
     "src/Sedna.UI/css-parts/64-files.css": "1925b7b3df73a9b4",
@@ -163,7 +163,7 @@
     "src/Sedna.UI/css-parts/47-form-file.css": "fb102a57d0c310e0",
     "src/Sedna.UI/css-parts/57-navigation-aids.css": "aedee14861329ad6",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "923abf3299055610",
-    "src/Sedna.UI/css-parts/60-lists.css": "e7b36c91726d9581",
+    "src/Sedna.UI/css-parts/60-lists.css": "24ba5729f3fc5019",
     "src/Sedna.UI/css-parts/64-files.css": "1925b7b3df73a9b4",
     "src/Sedna.UI/js-parts/21-dependent.js": "d29a1b4bf9dca79f",
     "src/Sedna.UI/js-parts/26-dropzone.js": "3b05a26812178377"
