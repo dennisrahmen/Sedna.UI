@@ -6947,6 +6947,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     letter-spacing: 0.08em;
     color: var(--muted);
 }
+.form-select optgroup { border: 0; }
 .form-select:not([multiple], [size]:not([size="1"])) :is(optgroup, option) + optgroup {
     margin-block-start: var(--space-2);
     border-block-start: 1px solid var(--divider);
