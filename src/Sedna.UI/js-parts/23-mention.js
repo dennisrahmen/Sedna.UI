@@ -38,7 +38,7 @@
 (function (ui) {
 
     var TRIGGER = /(^|\s)@([^\s@]{0,40})$/;
-    var ids = 0;
+
     var open = null;    // { field, list, start, end } while a list is open
     var dismissed = new WeakMap();
 
@@ -73,7 +73,7 @@
             all[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
         if (item) {
-            field.setAttribute('aria-activedescendant', item.id);
+            field.setAttribute('aria-activedescendant', ui._.idOf(item, 'sedna-mention-'));
             item.scrollIntoView({ block: 'nearest' });
         } else {
             field.removeAttribute('aria-activedescendant');
@@ -124,12 +124,9 @@
 
         if (open && open.list !== list) close();
         list.setAttribute('role', 'listbox');
-        if (!list.id) list.id = 'sedna-mention-list-' + (++ids);
-        for (var k = 0; k < all.length; k++) {
-            all[k].setAttribute('role', 'option');
-            if (!all[k].id) all[k].id = 'sedna-mention-' + (++ids);
-        }
-        if (!field.hasAttribute('aria-controls')) field.setAttribute('aria-controls', list.id);
+        var listId = ui._.idOf(list, 'sedna-mention-list-');
+        for (var k = 0; k < all.length; k++) all[k].setAttribute('role', 'option');
+        if (!field.hasAttribute('aria-controls')) field.setAttribute('aria-controls', listId);
         list.hidden = false;
         open = { field: field, list: list, start: at.start, end: at.end };
 
@@ -178,10 +175,18 @@
     // On the window, while capturing, so a handler of the app's on the field — Enter to
     // send — does not hear a key the list took.
     window.addEventListener('keydown', function (e) {
+        // A render that took the list away took the choice with it; the key is the field's again.
+        if (open && !open.list.isConnected) close();
         if (!open || e.target !== open.field || ui._.composing(e)) return;
         var plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
         if (e.key === 'ArrowDown' && plain) move(1);
         else if (e.key === 'ArrowUp' && plain) move(-1);
+        else if ((e.key === 'PageUp' || e.key === 'PageDown') && plain) {
+            var ends = shown(open.list);
+            if (ends.length) setActive(open.list, open.field, ends[e.key === 'PageUp' ? 0 : ends.length - 1]);
+        } else if (plain && ui._.keyIdle(open.field, e.key)) {
+            // Nothing for the caret to do, and the page would scroll by it and close the list.
+        }
         else if ((e.key === 'Enter' || e.key === 'Tab') && plain) {
             choose(shown(open.list).filter(function (it) { return it.hasAttribute('data-active'); })[0]);
         } else if (e.key === 'Escape') {
