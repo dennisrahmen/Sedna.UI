@@ -116,28 +116,37 @@ public class FieldStateMarkTests : ScriptTestBase
         Assert.Matches(@"text-decoration\s*:\s*underline", rule.Groups["body"].Value);
     }
 
-    [Theory]
+    private const string Tiles = """
+        <div class="choice-tiles" role="radiogroup" aria-label="Layout">
+          <label class="choice-tile" id="a"><input type="radio" name="l" checked><span class="choice-tile-title">Stage</span></label>
+          <label class="choice-tile" id="b"><input type="radio" name="l"><span class="choice-tile-title">Grid</span></label>
+        </div>
+        """;
+
+    private const string TileMark = "id => getComputedStyle(document.getElementById(id), '::after').content";
+
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task A_chosen_tile_carries_a_tick_and_a_plain_one_does_not(string variant)
     {
-        if (NoBrowser) return;
-        var (page, _) = await OpenStyled("""
-            <div class="choice-tiles" role="radiogroup" aria-label="Layout">
-              <label class="choice-tile" id="a"><input type="radio" name="l" checked><span class="choice-tile-title">Stage</span></label>
-              <label class="choice-tile" id="b"><input type="radio" name="l"><span class="choice-tile-title">Grid</span></label>
-            </div>
-            """);
+        var (page, _) = await OpenStyled(Tiles);
         await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
 
-        string After(string id) => page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id), '::after').content", id).GetAwaiter().GetResult();
-        Assert.Contains("✓", After("a"), StringComparison.Ordinal);
-        Assert.DoesNotContain("✓", After("b"), StringComparison.Ordinal);
+        Assert.Contains("✓", await page.EvaluateAsync<string>(TileMark, "a"), StringComparison.Ordinal);
+        Assert.DoesNotContain("✓", await page.EvaluateAsync<string>(TileMark, "b"), StringComparison.Ordinal);
+    }
 
-        // Chosen is a mark and not only a colour: it stays in a forced palette, where the tile's edge is one pixel.
-        if (!BrowserEngine.EmulatesForcedColors) return;
+    /// <summary>Chosen is a mark and not only a colour: it stays in a forced palette, where the tile's edge is one pixel.</summary>
+    [BrowserTheory(Needs = Capability.ForcedColors)]
+    [InlineData("dark")]
+    [InlineData("light")]
+    public async Task A_chosen_tile_keeps_its_tick_in_forced_colours(string variant)
+    {
+        var (page, _) = await OpenStyled(Tiles);
+        await page.EvaluateAsync<object?>("v => document.documentElement.setAttribute('data-variant', v)", variant);
         await page.EmulateMediaAsync(new() { ForcedColors = Microsoft.Playwright.ForcedColors.Active });
-        Assert.Contains("✓", After("a"), StringComparison.Ordinal);
+        Assert.Contains("✓", await page.EvaluateAsync<string>(TileMark, "a"), StringComparison.Ordinal);
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('a'), '::after').forcedColorAdjust"));
     }
 

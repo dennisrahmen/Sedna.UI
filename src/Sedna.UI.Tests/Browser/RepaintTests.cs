@@ -7,11 +7,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class RepaintTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task Interactive_states_repaint_when_the_state_changes()
     {
-        if (OptedOut) return;
-
         // A state that only paints correctly on first render is the worst failure
         // shape there is — the control looks operable and is not — so it is worth a
         // real browser.

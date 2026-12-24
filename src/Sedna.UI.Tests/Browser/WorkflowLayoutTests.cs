@@ -408,11 +408,17 @@ public class WorkflowLayoutTests : ScriptTestBase
             "A squeezed overview does not scroll.");
     }
 
-    [Fact]
-    public async Task A_diagram_that_scrolls_is_reached_and_scrolled_by_the_keyboard()
+    /// <summary>Scrolling a focused scroll container is the browser's own default.</summary>
+    [BrowserFact(Needs = Capability.ArrowKeyScroll)]
+    public async Task A_diagram_that_scrolls_is_scrolled_by_the_keyboard()
     {
-        if (NoBrowser) return;
-        var page = await OpenRun($"""
+        var page = await OpenTooWideRun();
+        await page.Keyboard.PressAsync(Keys.Tab);
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.WaitForFunctionAsync("() => document.getElementById('wf').scrollLeft > 0");
+    }
+
+    private Task<IPage> OpenTooWideRun() => OpenRun($"""
             <div style="width: 500px">
                 <ol class="workflow" id="wf" tabindex="0" aria-label="A run too wide for its box">
                     <li class="workflow-step" data-state="done">{Node("k1", "One")}</li>
@@ -423,15 +429,14 @@ public class WorkflowLayoutTests : ScriptTestBase
             <span id="probe"></span>
             """);
 
+    [BrowserFact]
+    public async Task A_diagram_that_scrolls_is_reached_by_the_keyboard()
+    {
+        var page = await OpenTooWideRun();
         await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal("wf", await page.EvaluateAsync<string>("() => document.activeElement.id"));
         // The ring is drawn inside the diagram, which clips anything outside it.
         Assert.Contains("inset", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('wf')).boxShadow"), StringComparison.Ordinal);
-
-        // Scrolling it is the browser's own default for a focused scroll container.
-        if (!BrowserEngine.ScrollsWithArrowKeys) return;
-        await page.Keyboard.PressAsync("ArrowRight");
-        await page.WaitForFunctionAsync("() => document.getElementById('wf').scrollLeft > 0");
     }
 
     private const string AddNode = """

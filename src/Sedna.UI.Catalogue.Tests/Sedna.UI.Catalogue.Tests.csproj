@@ -35,9 +35,9 @@
     <!-- Linked, not duplicated. Assets is the one implementation of "where do the
          shipped files live and how is this stylesheet parsed", and two copies of
          that is exactly the drift its own comments warn about.
-         BrowserTestBase is deliberately NOT linked: it owns a browser per test
-         class, and this suite has to start an app as well, so the lifetime is a
-         collection fixture instead. The gate it defines is reproduced there. -->
+         BrowserTestBase is deliberately NOT linked: this suite has to start an app
+         beside the browser, so the lifetime of both is a collection fixture,
+         CatalogueAppFixture. -->
     <Compile Include="..\Sedna.UI.Tests\TestSupport\Assets.cs" Link="TestSupport\Assets.cs" />
     <!-- The tier 3 registry reader, for the same reason: the pages are held to the table the
          library's tests read, not to a second parse of it. -->
@@ -57,6 +57,8 @@
     <Compile Include="..\Sedna.UI.Tests\TestSupport\Keys.cs" Link="TestSupport\Keys.cs" />
     <Compile Include="..\Sedna.UI.Tests\TestSupport\Expectations.cs" Link="TestSupport\Expectations.cs" />
     <Compile Include="..\Sedna.UI.Tests\TestSupport\BrowserEngine.cs" Link="TestSupport\BrowserEngine.cs" />
+    <!-- How a browser test is marked, and reported as skipped where it cannot run. -->
+    <Compile Include="..\Sedna.UI.Tests\TestSupport\BrowserFact.cs" Link="TestSupport\BrowserFact.cs" />
   </ItemGroup>
 
 </Project>

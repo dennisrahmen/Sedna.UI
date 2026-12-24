@@ -23,23 +23,24 @@ public class TabStripLineTests : ScriptTestBase
         </div>
         """;
 
-    public static TheoryData<string, string, bool> Cases()
-    {
-        var data = new TheoryData<string, string, bool>();
-        foreach (var dir in new[] { "ltr", "rtl" })
-            foreach (var forced in new[] { false, true })
-            {
-                data.Add("strip", dir, forced);
-                data.Add("card head", dir, forced);
-            }
-        return data;
-    }
+    [BrowserTheory]
+    [InlineData("strip", "ltr")]
+    [InlineData("card head", "ltr")]
+    [InlineData("strip", "rtl")]
+    [InlineData("card head", "rtl")]
+    public Task The_indicator_lies_over_the_line_and_the_strip_does_not_scroll_vertically(string where, string dir) =>
+        IndicatorOverLine(where, dir, forced: false);
 
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public async Task The_indicator_lies_over_the_line_and_the_strip_does_not_scroll_vertically(string where, string dir, bool forced)
+    [BrowserTheory(Needs = Capability.ForcedColors)]
+    [InlineData("strip", "ltr")]
+    [InlineData("card head", "ltr")]
+    [InlineData("strip", "rtl")]
+    [InlineData("card head", "rtl")]
+    public Task The_indicator_lies_over_the_line_in_forced_colours(string where, string dir) =>
+        IndicatorOverLine(where, dir, forced: true);
+
+    private async Task IndicatorOverLine(string where, string dir, bool forced)
     {
-        if (NoBrowser || (forced && !BrowserEngine.EmulatesForcedColors)) return;
         var body = where == "strip"
             ? $"""<div dir="{dir}" style="padding:16px; width:480px" id="frame">{Tabs}</div>"""
             : $"""<div dir="{dir}" style="padding:16px; width:480px"><div class="card" id="frame"><div class="card-head card-head--tabs" id="head">{Tabs}</div><div class="card-body">Twelve orders wait for a first response.</div></div></div>""";
