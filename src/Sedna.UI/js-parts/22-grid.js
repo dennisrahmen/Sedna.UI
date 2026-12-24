@@ -269,7 +269,10 @@
         var s = stateOf(grid);
         if (isTree(grid)) { showBranches(grid); settleLoading(); }
         var rows = rowsOf(grid);
-        if (!rows.length) return;
+        if (!rows.length) {
+            if (!grid.getClientRects().length) unseen.observe(grid);
+            return;
+        }
         tame(grid);
 
         var lost = holder === grid && lostFocus();
@@ -311,6 +314,15 @@
             s.rowEdit = null;
         }
     }
+
+    /* A grid in a closed panel, dialog, tab or section gets its tab stop when it is first shown. */
+    var unseen = new ResizeObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (!e.target.getClientRects().length) return;
+            unseen.unobserve(e.target);
+            refresh(e.target);
+        });
+    });
 
     /* The first tab stop: a cell the app marked `tabindex="0"`, else the first cell of
        the first body row, else of the first row. */
@@ -649,6 +661,8 @@
         // An open menu, popover or list inside the cell has the keys.
         var layer = e.target.closest('[popover], [role="menu"], [role="listbox"], dialog');
         if (layer && cell.contains(layer)) return;
+        // And so has the open list of a combo field or a search, whose focus stays in the field.
+        if (e.key !== 'Tab' && e.target.matches('input[aria-expanded="true"]')) return;
 
         for (var k = 0; k < core.keys.length; k++) {
             if (core.keys[k](e, grid, cell)) return;

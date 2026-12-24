@@ -173,8 +173,7 @@
         opener.focus();
     });
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+    ui._.layer.onEscape(function (e) {
         var open = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
         if (!open) return;
         // The Escape closed the menu, and nothing else: not a dialog or a drawer it is in.
